@@ -5578,7 +5578,7 @@ def _native_memory_fixture():
     assert len(raw) == 183259
     assert (
         hashlib.sha256(raw).hexdigest()
-        == "cc4fa7e3debae43668d4e35ad117a869177776ec179939624bc5418462856e31"
+        == "da3f86e2016f663dd47cdb7898bcf4b06e2fd8f563cb1b53917b202201591d87"
     )
     data = json.loads(raw)
     assert set(data) == {"format", "literals", "observability", "selection", "source_metadata"}
@@ -5614,9 +5614,9 @@ def _native_memory_fixture():
     }
     assert rebinding == {
         "format": "recoryn.inventory-native-source-rebinding.v1",
-        "prior_fixture_sha256": "60d821ec770f44d9601b43384620f73512c67f315a469fb2ffe979011b6b895b",
-        "prior_source_sha256": "9dc967aa1a20ba859693f64d889a034aba5d9abe65d0112a5c09dee43006b8bb",
-        "current_source_sha256": "2ad56feb2ff4f6a141f7b7076447ab618a78fe15f3a866278746e8cbd27b4052",
+        "prior_fixture_sha256": "cc4fa7e3debae43668d4e35ad117a869177776ec179939624bc5418462856e31",
+        "prior_source_sha256": "2ad56feb2ff4f6a141f7b7076447ab618a78fe15f3a866278746e8cbd27b4052",
+        "current_source_sha256": "e476503ea340932aeeef73d0fe7fed616f7bedae2b860db2969abe909ca622e3",
         "coordinates": [
             {
                 "pointer": "/literals/cases/1/calls/0/product_query_program/3/failure_prefix/current_source_raise_line",
@@ -5661,7 +5661,7 @@ def _native_memory_fixture():
         == "6df581cd6a587f72e11eb206feb11f7de447d80d6ef42f6513e85bf73fb8448f"
     )
     assert data["literals"]["source_binding"] == {
-        "current_source_SHA256": "2ad56feb2ff4f6a141f7b7076447ab618a78fe15f3a866278746e8cbd27b4052",
+        "current_source_SHA256": "e476503ea340932aeeef73d0fe7fed616f7bedae2b860db2969abe909ca622e3",
         "locations_for_future_rebinding_only": {
             "read_rows": [3261, 3309],
             "stamp": [3312, 3316],
@@ -5729,7 +5729,67 @@ def _native_memory_fixture():
                 hashlib.sha256(raw_call).hexdigest()
                 == prior_effective[call["descriptive_call_key"]]
             )
-    previous_fixture = json.loads(json.dumps(data))
+    d20_fixture = json.loads(json.dumps(data))
+    d20_fixture["source_metadata"]["rebinding"] = {
+        "format": "recoryn.inventory-native-source-rebinding.v1",
+        "prior_fixture_sha256": "60d821ec770f44d9601b43384620f73512c67f315a469fb2ffe979011b6b895b",
+        "prior_source_sha256": "9dc967aa1a20ba859693f64d889a034aba5d9abe65d0112a5c09dee43006b8bb",
+        "current_source_sha256": "2ad56feb2ff4f6a141f7b7076447ab618a78fe15f3a866278746e8cbd27b4052",
+        "coordinates": [
+            {
+                "pointer": "/literals/cases/1/calls/0/product_query_program/3/failure_prefix/current_source_raise_line",
+                "prior_line": 3296,
+                "current_line": 3296,
+            },
+            {
+                "pointer": "/literals/cases/3/calls/0/product_query_program/1/failure_prefix/current_source_raise_line",
+                "prior_line": 3305,
+                "current_line": 3305,
+            },
+            {
+                "pointer": "/literals/mutation_candidates_max3_unadopted/0/current_source_line",
+                "prior_line": 3270,
+                "current_line": 3270,
+            },
+            {
+                "pointer": "/literals/mutation_candidates_max3_unadopted/1/current_source_line",
+                "prior_line": 3305,
+                "current_line": 3305,
+            },
+            {
+                "pointer": "/literals/mutation_candidates_max3_unadopted/2/current_source_line",
+                "prior_line": 3295,
+                "current_line": 3295,
+            },
+        ],
+        "effective_call_canonical_sha256": {
+            "empty-direct": "7f258014fef3325f95cc980f6d1f197b347cdb9ea4ba36acc41415b0b8a6ae1c",
+            "empty-forward": "f594db3f9db13435d71fd69e8db0d11efb4b72160de5d60a797cd5fd196c42a0",
+            "empty-row2": "9b2f4a6c961216d8f05edf038582dac6aed55b8bdb765ac104edf8ea7bcd3950",
+            "r08-positive": "40f0f3064b4480e9afba613ddb2ba3e5c6587bfda3fd7fd7f3c10f7af74fbf36",
+            "r08-text33": "fc1f24710a018d5bd165dbe3152b8ee44a3418911f06ca94e50f5c52abf18abd",
+        },
+    }
+    d20_fixture["literals"]["source_binding"] = {
+        "current_source_SHA256": "2ad56feb2ff4f6a141f7b7076447ab618a78fe15f3a866278746e8cbd27b4052",
+        "locations_for_future_rebinding_only": {
+            "read_rows": [3261, 3309],
+            "stamp": [3312, 3316],
+            "collector": [3319, 3390],
+            "project": [3110, 3223],
+            "inner_text_raise": 3305,
+            "slot_raise": 3296,
+        },
+        "future_source_BASE_pin_required": True,
+        "origin_probe_parent_actual_spawn": "source/unit/code/globals/module hash only; no native connection or collector calls in origin probe",
+    }
+    d20_raw = (json.dumps(d20_fixture, ensure_ascii=False, indent=2) + "\n").encode("utf8")
+    assert len(d20_raw) == 183259
+    assert (
+        hashlib.sha256(d20_raw).hexdigest()
+        == "cc4fa7e3debae43668d4e35ad117a869177776ec179939624bc5418462856e31"
+    )
+    previous_fixture = json.loads(json.dumps(d20_fixture))
     previous_fixture["source_metadata"]["rebinding"] = {
         "format": "recoryn.inventory-native-source-rebinding.v1",
         "prior_fixture_sha256": "a7285387178335c6ada4f0159e612149c32711efee74d55359f53e2898a2bbef",
@@ -17578,3 +17638,741 @@ def test_private_registry_facts_literal_audit(request):
     chosen = [i for i in request.session.items if "::test_private_registry_facts" in i.nodeid]
     assert len(chosen) == 44 and {i.nodeid for i in chosen} == expected
     assert not any(i.get_closest_marker("skip") or i.get_closest_marker("xfail") for i in chosen)
+
+
+# D21 closed hand outcomes, transcribed from scope r2 and D20 input/oracle rows.
+_D21_OUTCOMES = (
+    "CURRENT",
+    "CURRENT",
+    "CURRENT",
+    "CURRENT",
+    "INVALID",
+    "INVALID",
+    "INVALID",
+    "UNSUPPORTED",
+    "UNSUPPORTED",
+    "INDETERMINATE",
+    "INVALID",
+    "INVALID",
+    "INVALID",
+    "INVALID",
+    "INVALID",
+    "INVALID",
+    "INVALID",
+    "INDETERMINATE",
+    "INDETERMINATE",
+    "INVALID",
+    "INVALID",
+    "INVALID",
+    "INVALID",
+    "INVALID",
+    "INVALID",
+    "INVALID",
+    "INVALID",
+    "INVALID",
+    "INVALID",
+    "INVALID",
+    "INVALID",
+    "INVALID",
+    "NONE",
+    "INVALID",
+    "RAISE",
+    "RAISE",
+    "INDETERMINATE",
+    "CURRENT",
+    "INDETERMINATE",
+    "CURRENT",
+    "INDETERMINATE",
+    "CURRENT",
+    "RAISE",
+)
+_D21_PASSTHROUGH = (
+    ("inventory", ("OTHER",)),
+    ("registry", ("OTHER",)),
+    ("profile", ("OTHER",)),
+    ("inventory-child", ("LIMIT",)),
+    ("registry-child", ("SCHEMA_COMPONENT_MISMATCH",)),
+    ("profile-child", ("SCHEMA_COMPONENT_MISMATCH",)),
+    ("registry", ("SCHEMA_COMPONENT_MISMATCH", "x")),
+    ("value-child", ("Unsupported component shape",)),
+    ("runtime", ("INVALID_CURRENT_PROFILE_CATALOG",)),
+    ("type", ("D21_TYPE_E",)),
+)
+_D21_COMPONENTS = {
+    profile: tuple(row[:3] for row in rows) for profile, rows in _D20_REGISTRY.items()
+}
+_D21_INVENTORY_PREFIX = (
+    "PRAGMA main.schema_version",
+    "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+    "PRAGMA main.table_list",
+    'PRAGMA main.table_xinfo("attempts")',
+    'PRAGMA main.index_list("attempts")',
+    'PRAGMA main.index_xinfo("sqlite_autoindex_attempts_1")',
+    'PRAGMA main.index_xinfo("sqlite_autoindex_attempts_2")',
+    'PRAGMA main.table_xinfo("events")',
+    'PRAGMA main.index_list("events")',
+    'PRAGMA main.table_xinfo("job_checkpoints")',
+    'PRAGMA main.index_list("job_checkpoints")',
+    'PRAGMA main.index_xinfo("sqlite_autoindex_job_checkpoints_1")',
+    'PRAGMA main.table_xinfo("job_create_receipts")',
+    'PRAGMA main.index_list("job_create_receipts")',
+    'PRAGMA main.index_xinfo("sqlite_autoindex_job_create_receipts_1")',
+    'PRAGMA main.table_xinfo("job_local_readers")',
+    'PRAGMA main.index_list("job_local_readers")',
+    'PRAGMA main.index_xinfo("sqlite_autoindex_job_local_readers_1")',
+    'PRAGMA main.table_xinfo("job_remote_intents")',
+    'PRAGMA main.index_list("job_remote_intents")',
+    'PRAGMA main.index_xinfo("sqlite_autoindex_job_remote_intents_1")',
+    'PRAGMA main.table_xinfo("job_sessions")',
+    'PRAGMA main.index_list("job_sessions")',
+    'PRAGMA main.index_xinfo("job_session_lookup")',
+    'PRAGMA main.index_xinfo("sqlite_autoindex_job_sessions_1")',
+    'PRAGMA main.table_xinfo("jobs")',
+    'PRAGMA main.index_list("jobs")',
+    'PRAGMA main.index_xinfo("jobs_dedup")',
+    'PRAGMA main.index_xinfo("sqlite_autoindex_jobs_1")',
+    'PRAGMA main.table_xinfo("recoryn_maintenance")',
+    'PRAGMA main.index_list("recoryn_maintenance")',
+    'PRAGMA main.table_xinfo("recoryn_schema_components")',
+    'PRAGMA main.index_list("recoryn_schema_components")',
+    'PRAGMA main.index_xinfo("sqlite_autoindex_recoryn_schema_components_1")',
+    'PRAGMA main.table_xinfo("sqlite_sequence")',
+    'PRAGMA main.index_list("sqlite_sequence")',
+    "PRAGMA main.schema_version",
+)
+_D21_SHAPE_PREFIX = (
+    "PRAGMA main.schema_version",
+    "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+    'PRAGMA main.table_xinfo("recoryn_maintenance")',
+    'PRAGMA main.foreign_key_list("recoryn_maintenance")',
+    'PRAGMA main.index_list("recoryn_maintenance")',
+    'PRAGMA main.table_xinfo("recoryn_schema_components")',
+    'PRAGMA main.foreign_key_list("recoryn_schema_components")',
+    'PRAGMA main.index_list("recoryn_schema_components")',
+    'PRAGMA main.index_xinfo("sqlite_autoindex_recoryn_schema_components_1")',
+    "PRAGMA main.schema_version",
+    "PRAGMA main.schema_version",
+    "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+    'PRAGMA main.table_xinfo("job_checkpoints")',
+    'PRAGMA main.foreign_key_list("job_checkpoints")',
+    'PRAGMA main.index_list("job_checkpoints")',
+    'PRAGMA main.index_xinfo("sqlite_autoindex_job_checkpoints_1")',
+    "PRAGMA main.schema_version",
+    "PRAGMA main.schema_version",
+    "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+    'PRAGMA main.table_xinfo("attempts")',
+    'PRAGMA main.foreign_key_list("attempts")',
+    'PRAGMA main.index_list("attempts")',
+    'PRAGMA main.index_xinfo("sqlite_autoindex_attempts_2")',
+    'PRAGMA main.index_xinfo("sqlite_autoindex_attempts_1")',
+    'PRAGMA main.table_xinfo("events")',
+    'PRAGMA main.foreign_key_list("events")',
+    'PRAGMA main.index_list("events")',
+    'PRAGMA main.table_xinfo("job_local_readers")',
+    'PRAGMA main.foreign_key_list("job_local_readers")',
+    'PRAGMA main.index_list("job_local_readers")',
+    'PRAGMA main.index_xinfo("sqlite_autoindex_job_local_readers_1")',
+    'PRAGMA main.table_xinfo("job_remote_intents")',
+    'PRAGMA main.foreign_key_list("job_remote_intents")',
+    'PRAGMA main.index_list("job_remote_intents")',
+    'PRAGMA main.index_xinfo("sqlite_autoindex_job_remote_intents_1")',
+    'PRAGMA main.table_xinfo("job_sessions")',
+    'PRAGMA main.foreign_key_list("job_sessions")',
+    'PRAGMA main.index_list("job_sessions")',
+    'PRAGMA main.index_xinfo("sqlite_autoindex_job_sessions_1")',
+    'PRAGMA main.table_xinfo("jobs")',
+    'PRAGMA main.foreign_key_list("jobs")',
+    'PRAGMA main.index_list("jobs")',
+    'PRAGMA main.index_xinfo("sqlite_autoindex_jobs_1")',
+    'PRAGMA main.index_list("job_sessions")',
+    'PRAGMA main.index_xinfo("job_session_lookup")',
+    'PRAGMA main.index_list("jobs")',
+    'PRAGMA main.index_xinfo("jobs_dedup")',
+    "PRAGMA main.schema_version",
+    "PRAGMA main.schema_version",
+    "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+    'PRAGMA main.table_xinfo("job_create_receipts")',
+    'PRAGMA main.foreign_key_list("job_create_receipts")',
+    'PRAGMA main.index_list("job_create_receipts")',
+    'PRAGMA main.index_xinfo("sqlite_autoindex_job_create_receipts_1")',
+    "PRAGMA main.schema_version",
+)
+_D21_ORACLE_SHA256 = "ea7e1c751125ee15fa735085ba4232f079bfc2e4ca016a33cb157aec39822aa3"
+
+
+def _d21_assert_current(result, profile, label):
+    assert type(result) is s._CurrentCandidateInspection
+    assert [f.name for f in dataclasses.fields(result)] == [
+        "kind",
+        "reason",
+        "physical_version",
+        "profile_id",
+        "components",
+        "pointer",
+    ]
+    assert (
+        result.kind == "CURRENT"
+        and result.reason == "NONE"
+        and result.physical_version == 2
+        and result.profile_id == profile
+    )
+    assert type(result.components) is tuple and all(
+        type(c) is s.ComponentFact for c in result.components
+    )
+    assert (
+        tuple((c.name, c.version, c.fingerprint) for c in result.components)
+        == _D21_COMPONENTS[profile]
+    )
+    commit = label.startswith("commit-")
+    expected = (
+        {
+            "kind": "COMMIT",
+            "dataset_id": "a" * 32,
+            "operation_id": "b" * 32,
+            "epoch": 2**63 - 1 if label == "commit-max" else 1,
+            "input_digest": "c" * 64,
+        }
+        if commit
+        else {"kind": "FRESH", "dataset_id": "a" * 32, "epoch": 0}
+    )
+    assert type(result.pointer) is (s.CommitPointer if commit else s.FreshPointer)
+    assert dataclasses.asdict(result.pointer) == expected
+    assert (
+        not hasattr(result, "__dict__")
+        and "a" * 32 not in repr(result)
+        and "b" * 32 not in repr(result)
+    )
+    _, error = _wire_capture(lambda: setattr(result, "kind", "INVALID"))
+    assert type(error) is dataclasses.FrozenInstanceError
+
+
+def _d21_assert_noncurrent(result, kind):
+    assert type(result) is s._CurrentCandidateInspection
+    assert result.kind == kind
+    assert (
+        result.reason
+        == {
+            "INVALID": "SCHEMA_COMPONENT_MISMATCH",
+            "UNSUPPORTED": "UNSUPPORTED_SCHEMA",
+            "INDETERMINATE": "SCHEMA_INSPECTION_UNAVAILABLE",
+        }[kind]
+    )
+    assert result.physical_version is result.profile_id is result.pointer is None
+    assert type(result.components) is tuple and result.components == ()
+
+
+class _D21CodeCursor(_D20Cursor):
+    def execute(self, sql):
+        self.code_stage = self.state["stage"]
+        self.ordinal = 1 + sum(e[0] == self.code_stage for e in self.state["executed"])
+        self.state["executed"].append((self.code_stage, sql))
+        return super().execute(sql)
+
+    @property
+    def description(self):
+        value = super().description
+        if self.state["code"] == 2 and self.code_stage == "inventory" and self.ordinal == 1:
+            return (("unexpected", None, None, None, None, None, None),)
+        return value
+
+    def fetchmany(self, size):
+        rows = super().fetchmany(size)
+        if (
+            rows
+            and self.sql == "PRAGMA main.schema_version"
+            and (
+                (self.state["code"] == 1 and self.code_stage == "inventory" and self.ordinal == 37)
+                or (self.state["code"] == 4 and self.code_stage == "shape" and self.ordinal == 55)
+            )
+        ):
+            return [(rows[0][0] + 1,)]
+        if (
+            rows
+            and self.state["code"] == 3
+            and self.code_stage == "inventory"
+            and self.sql == "PRAGMA main.table_list"
+        ):
+            changed = list(rows)
+            index = next(j for j, row in enumerate(changed) if row[1] != "sqlite_schema")
+            row = changed[index]
+            changed[index] = (*row[:2], "virtual", *row[3:])
+            return changed
+        return rows
+
+
+class _D21CodeConnection(_D20Connection):
+    def cursor(self):
+        return _D21CodeCursor(self.real.cursor(), self.state)
+
+
+def _d21_code(code, monkeypatch, request):
+    state = {
+        "label": "fresh-j",
+        "code": code,
+        "prefix": [],
+        "cursors": [],
+        "executed": [],
+        "stage": "inventory",
+        "E": None,
+    }
+    native = sqlite3.connect(":memory:", isolation_level=None)
+    io_events = []
+    real_registry, real_collect = s._collect_registry_facts, s._collect_supplied_inventory
+    log = {"id": "PRIVATE-CI" + str(43 + code).zfill(3), "family": "CODES", "source": "P"}
+    try:
+        _d20_prepare(native, "fresh-j", "F2_J")
+        native.row_factory, native.text_factory = sqlite3.Row, str
+        native.execute("BEGIN").close()
+        changes = native.total_changes
+        connection = _D21CodeConnection(native, state)
+
+        def collector(*args):
+            state["stage"] = "inventory"
+            try:
+                return real_collect(*args)
+            finally:
+                state["stage"] = "shape"
+
+        def registry(*args):
+            state["registry_calls"] = state.get("registry_calls", 0) + 1
+            try:
+                return real_registry(*args)
+            except Exception as actual:
+                state["actual_exception"] = actual
+                frames = []
+                tb = actual.__traceback__
+                while tb is not None:
+                    if tb.tb_frame.f_globals is s.__dict__:
+                        frames.append((tb.tb_frame.f_code.co_name, tb.tb_lineno))
+                    tb = tb.tb_next
+                state["actual_frames"] = frames
+                raise
+
+        budgets = [s._InventoryReadBudget(1000000, 1000000) for _ in range(3)]
+        with monkeypatch.context() as patch:
+            patch.setattr(s, "_collect_supplied_inventory", collector)
+            patch.setattr(s, "_collect_registry_facts", registry)
+            with _management_no_io(io_events):
+                result, error = _wire_capture(
+                    lambda: s._inspect_current_candidate(connection, *budgets)
+                )
+        expected_sql = _D21_INVENTORY_PREFIX[: {1: 37, 2: 1, 3: 3, 4: 37}[code]] + (
+            _D21_SHAPE_PREFIX if code == 4 else ()
+        )
+        assert tuple(sql for _, sql in state["executed"]) == expected_sql, (
+            "D21_CODES_EXACT_PHASE_SQL_PREFIX"
+        )
+        assert not state["prefix"] and state["registry_calls"] == 1
+        actual = state["actual_exception"]
+        if code == 4:
+            assert error is actual and type(actual) is ValueError, (
+                "D21_ACTUAL_PRODUCT_VALUEERROR_IDENTITY"
+            )
+            assert actual.args == ("Unsupported component shape",) and result is None
+            assert ("_component_shape_wire_read", 657) in state["actual_frames"]
+        else:
+            assert error is None
+            _d21_assert_noncurrent(result, "INDETERMINATE")
+            assert type(actual) is s._InventoryCollectionError and actual.args == (
+                {1: "SCHEMA_CHANGED", 2: "CAPABILITY", 3: "UNSUPPORTED_ENGINE"}[code],
+            )
+        assert all(c["close_attempt"] == 1 and c["closed"] for c in state["cursors"])
+        if code == 2:
+            assert not state["cursors"][0]["fetchmany"]
+        assert (
+            native.total_changes == changes
+            and native.in_transaction
+            and native.row_factory is sqlite3.Row
+            and native.text_factory is str
+            and not io_events
+        )
+        log.update(
+            executed=state["executed"],
+            actual_error_type=type(actual).__name__,
+            actual_error_args=actual.args,
+            actual_frames=state["actual_frames"],
+            actual_identity_preserved=error is actual if code == 4 else None,
+            registry_calls=1,
+            IO_attempts=io_events,
+        )
+    finally:
+        if "actual_exception" in state:
+            state["actual_exception"].__traceback__ = None
+        native.rollback()
+        native.close()
+        _, closed = _wire_capture(lambda: native.execute("SELECT 1"))
+        assert type(closed) is sqlite3.ProgrammingError
+        log["native_closed"] = True
+        request.node.user_properties.append(("d21_current", json.dumps(log, sort_keys=True)))
+
+
+def _d21_passthrough(index, monkeypatch, request):
+    class InventoryChild(s._InventoryCollectionError):
+        pass
+
+    class RegistryChild(s._RegistryFactsError):
+        pass
+
+    class ProfileChild(s._ProfileShapeError):
+        pass
+
+    class ValueChild(ValueError):
+        pass
+
+    tag, args = _D21_PASSTHROUGH[index]
+    cls = {
+        "inventory": s._InventoryCollectionError,
+        "registry": s._RegistryFactsError,
+        "profile": s._ProfileShapeError,
+        "inventory-child": InventoryChild,
+        "registry-child": RegistryChild,
+        "profile-child": ProfileChild,
+        "value-child": ValueChild,
+        "runtime": RuntimeError,
+        "type": TypeError,
+    }[tag]
+    original = cls(*args)
+    calls, reads, io_events = [], [], []
+
+    def upstream(*values):
+        calls.append(values)
+        raise original
+
+    def read(*values):
+        reads.append(values)
+        raise AssertionError("D21_ADDITIONAL_READ")
+
+    connection = object()
+    budgets = [s._InventoryReadBudget(1000000, 1000000) for _ in range(3)]
+    with monkeypatch.context() as patch:
+        patch.setattr(s, "_collect_registry_facts", upstream)
+        patch.setattr(s, "_inventory_read_rows", read)
+        with _management_no_io(io_events):
+            result, error = _wire_capture(
+                lambda: s._inspect_current_candidate(connection, *budgets)
+            )
+    assert error is original and result is None, "D21_UNEXPECTED_EXACT_OBJECT_PASSTHROUGH"
+    assert len(calls) == 1 and calls[0] == (connection, *budgets) and not reads and not io_events
+    request.node.user_properties.append(
+        (
+            "d21_current",
+            json.dumps(
+                {
+                    "id": "PRIVATE-CI" + str(48 + index).zfill(3),
+                    "family": "PASSTHROUGH",
+                    "source": "S",
+                    "tag": tag,
+                    "args": args,
+                    "identity_preserved": True,
+                    "registry_calls": 1,
+                    "reads": 0,
+                    "IO_attempts": io_events,
+                },
+                sort_keys=True,
+            ),
+        )
+    )
+
+
+@pytest.mark.parametrize(
+    "index", range(57), ids=["PRIVATE-CI" + str(i).zfill(3) for i in range(1, 58)]
+)
+def test_private_current_inspection(index, monkeypatch, request):
+    if index < 43:
+        _d21_reuse(index, monkeypatch, request)
+    elif index < 47:
+        _d21_code(index - 42, monkeypatch, request)
+    else:
+        _d21_passthrough(index - 47, monkeypatch, request)
+
+
+def test_private_current_inspection_literal_audit(request):
+    raw = (Path(__file__).resolve().parents[1] / "fixtures/g09_schema_v1.json").read_bytes()
+    assert (
+        len(raw) == 306337
+        and hashlib.sha256(raw).hexdigest()
+        == "8b3611904a5db6371d2ebef831f7477a9cd8fa2c6b13ad55f0774417911dedbb"
+    )
+    golden = json.loads(raw)
+    for profile, components in _D21_COMPONENTS.items():
+        assert components == tuple(
+            tuple(row[:3]) for row in golden["target_profiles"][profile]["expected_registry_rows"]
+        )
+    oracle = {
+        "outcomes43": _D21_OUTCOMES,
+        "pass10": _D21_PASSTHROUGH,
+        "inventory37": _D21_INVENTORY_PREFIX,
+        "shape55": _D21_SHAPE_PREFIX,
+        "components": _D21_COMPONENTS,
+    }
+    wire = json.dumps(oracle, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode(
+        "utf8"
+    )
+    assert hashlib.sha256(wire).hexdigest() == _D21_ORACLE_SHA256
+    assert len(_D21_OUTCOMES) == len(_D20_CASES) == 43 and len(_D21_PASSTHROUGH) == 10
+    assert len(_D21_INVENTORY_PREFIX) == 37 and len(_D21_SHAPE_PREFIX) == 55
+    expected = {
+        "tests/unit/test_schema_catalog.py::test_private_current_inspection[PRIVATE-CI"
+        + str(i).zfill(3)
+        + "]"
+        for i in range(1, 58)
+    } | {"tests/unit/test_schema_catalog.py::test_private_current_inspection_literal_audit"}
+    items = [
+        item for item in request.session.items if "::test_private_current_inspection" in item.nodeid
+    ]
+    assert len(items) == 58 and {item.nodeid for item in items} == expected
+    assert not any(
+        item.get_closest_marker("skip") or item.get_closest_marker("xfail") for item in items
+    )
+
+
+def _d21_reuse(index, monkeypatch, request):
+    row = _D20_CASES[index]
+    identifier, family, origin, label, wanted, prefix = row
+    identifier = "PRIVATE-CI" + str(index + 1).zfill(3)
+    profile = "F2_LJC_CONS_COST2" if label in {"fresh-ljc", "commit-ljc-reverse"} else "F2_J"
+    state = {
+        "label": label,
+        "prefix": [],
+        "cursors": [],
+        "reads": [],
+        "validations": [],
+        "stage": "entry",
+        "profile_calls": 0,
+        "E": sqlite3.DatabaseError("D20_DRIVER_E"),
+    }
+    native = sqlite3.connect(":memory:", isolation_level=None)
+    io_events = []
+    trace = []
+    log = {"id": identifier, "family": "REUSE", "reuse_family": family, "source": origin}
+    try:
+        _d20_prepare(native, label, profile)
+        native.row_factory, native.text_factory = sqlite3.Row, str
+        native.execute("BEGIN").close()
+        native.set_trace_callback(trace.append)
+        before_changes = native.total_changes
+        connection = _D20Connection(native, state)
+        forbidden_actions = {
+            sqlite3.SQLITE_INSERT,
+            sqlite3.SQLITE_UPDATE,
+            sqlite3.SQLITE_DELETE,
+            sqlite3.SQLITE_CREATE_TABLE,
+            sqlite3.SQLITE_CREATE_INDEX,
+            sqlite3.SQLITE_CREATE_TRIGGER,
+            sqlite3.SQLITE_CREATE_VIEW,
+            sqlite3.SQLITE_DROP_TABLE,
+            sqlite3.SQLITE_DROP_INDEX,
+            sqlite3.SQLITE_DROP_TRIGGER,
+            sqlite3.SQLITE_DROP_VIEW,
+            sqlite3.SQLITE_ALTER_TABLE,
+            sqlite3.SQLITE_TRANSACTION,
+            sqlite3.SQLITE_SAVEPOINT,
+            sqlite3.SQLITE_ATTACH,
+            sqlite3.SQLITE_DETACH,
+        }
+        write_attempts = []
+
+        def authorize(action, first, second, database, source):
+            if action in forbidden_actions or (
+                action == sqlite3.SQLITE_PRAGMA and second is not None and first == "user_version"
+            ):
+                write_attempts.append((action, first, second))
+                return sqlite3.SQLITE_DENY
+            return sqlite3.SQLITE_OK
+
+        native.set_authorizer(authorize)
+        budgets = [s._InventoryReadBudget(1000000, 1000000) for _ in range(3)]
+        if label == "invalid-registry-empty":
+            object.__setattr__(budgets[2], "max_rows", 0)
+        elif label == "header-limit":
+            budgets[2] = s._InventoryReadBudget(1000000, 11)
+        elif label in {"row-exact", "row-short"}:
+            budgets[2] = s._InventoryReadBudget(6 if label == "row-exact" else 5, 1000000)
+        elif label in {"text-exact", "text-short"}:
+            budgets[2] = s._InventoryReadBudget(1000000, 545 if label == "text-exact" else 544)
+        elif label == "same-budget":
+            budgets = [budgets[0]] * 3
+        real_valid, real_read = s._inventory_budget_valid, s._inventory_read_rows
+        real_profile, real_collect = s._collect_profile_shape_facts, s._collect_supplied_inventory
+        real_registry = s._collect_registry_facts
+
+        def valid(budget):
+            state["validations"].append(budget)
+            try:
+                return real_valid(budget)
+            except Exception as actual:
+                state["budget_error"] = actual
+                raise
+
+        def read(c, sql, header, budget, usage):
+            event = {
+                "stage": state["stage"],
+                "sql": sql,
+                "header": header,
+                "before": list(usage),
+                "usage_ref": usage,
+                "budget_ref": budget,
+            }
+            state["reads"].append(event)
+            try:
+                answer = real_read(c, sql, header, budget, usage)
+                event["rows"] = answer[1]
+                return answer
+            except Exception as error:
+                event["error"] = (type(error).__name__, error.args)
+                raise
+            finally:
+                event["after"] = list(usage)
+
+        def collector(*args):
+            state["stage"] = "inventory"
+            try:
+                return real_collect(*args)
+            finally:
+                state["stage"] = "shape"
+
+        def describe(*args):
+            state["profile_calls"] += 1
+            try:
+                return real_profile(*args)
+            finally:
+                state["stage"] = "registry"
+
+        def registry(*args):
+            state["registry_calls"] = state.get("registry_calls", 0) + 1
+            state["upstream_read_start"] = len(state["reads"])
+            try:
+                answer = real_registry(*args)
+                state["upstream_facts"] = answer
+                return answer
+            except Exception as actual:
+                state["upstream_error"] = actual
+                raise
+            finally:
+                state["upstream_read_end"] = len(state["reads"])
+
+        with monkeypatch.context() as patch:
+            patch.setattr(s, "_collect_registry_facts", registry)
+            patch.setattr(s, "_inventory_budget_valid", valid)
+            patch.setattr(s, "_inventory_read_rows", read)
+            patch.setattr(s, "_collect_supplied_inventory", collector)
+            patch.setattr(s, "_collect_profile_shape_facts", describe)
+            with _management_no_io(io_events):
+                result, error = _wire_capture(
+                    lambda: s._inspect_current_candidate(connection, *budgets)
+                )
+        assert state["prefix"] == list(_D20_SQL[:prefix]), "D20_EXACT_FIRST_FAILURE_READ_PREFIX"
+        assert len(state["validations"]) >= 3
+        assert all(a is b for a, b in zip(state["validations"][:3], budgets, strict=True)), (
+            "D20_THREE_ENTRY_BUDGETS_FIRST"
+        )
+        reg = [e for e in state["reads"] if e["stage"] == "registry"]
+        assert len(reg) == prefix
+        if state.get("registry_calls"):
+            assert state["upstream_read_start"] == 0 and state["upstream_read_end"] == len(
+                state["reads"]
+            ), "D21_NO_SQL_OUTSIDE_REAL_D20"
+        if profile == "F2_J" and label not in {
+            "candidate-none",
+            "invalid-registry-empty",
+            "inventory-E",
+            "shape-mismatch",
+        }:
+            assert (
+                tuple(e["sql"] for e in state["reads"] if e["stage"] == "inventory")
+                == _D21_INVENTORY_PREFIX
+            )
+            assert (
+                tuple(e["sql"] for e in state["reads"] if e["stage"] == "shape")
+                == _D21_SHAPE_PREFIX
+            )
+        classification = _D21_OUTCOMES[index]
+        assert state.get("registry_calls", 0) == (0 if label == "invalid-registry-empty" else 1), (
+            "D21_ONE_UPSTREAM_CALL_NO_EXTRA_READ"
+        )
+        if classification == "CURRENT":
+            assert error is None
+            _d21_assert_current(result, profile, label)
+            assert result.pointer is state["upstream_facts"].pointer
+            commit = label.startswith("commit-")
+            total = (1612 if commit else 1510) if profile != "F2_J" else (647 if commit else 545)
+            assert reg[-1]["after"] == [len(_D20_REGISTRY[profile]) + 2, total]
+            assert all(e["usage_ref"] is reg[0]["usage_ref"] for e in reg)
+            if label == "commit-ljc-reverse":
+                assert reg[1]["rows"] == tuple(reversed(_D20_REGISTRY[profile]))
+            if label == "same-budget":
+                inv = [e for e in state["reads"] if e["stage"] == "inventory"]
+                shape = [e for e in state["reads"] if e["stage"] == "shape"]
+                assert (
+                    len(
+                        {
+                            id(inv[0]["usage_ref"]),
+                            id(shape[0]["usage_ref"]),
+                            id(reg[0]["usage_ref"]),
+                        }
+                    )
+                    == 3
+                )
+                assert inv[0]["before"] == shape[0]["before"] == reg[0]["before"] == [0, 0]
+                assert inv[-1]["after"] == [127, 6661] and shape[-1]["after"] == [198, 19402]
+        elif classification == "NONE":
+            assert result is None and error is None and state["profile_calls"] == 1
+        elif classification == "RAISE":
+            if wanted == "DRIVER_E":
+                assert error is state["E"] is state["upstream_error"] and result is None
+            else:
+                assert error is state["budget_error"] and type(error) is ValueError
+                assert error.args == ("INVALID_INVENTORY_READ_BUDGET",) and result is None
+        else:
+            assert error is None
+            _d21_assert_noncurrent(result, classification)
+            upstream = state["upstream_error"]
+            cls = s._RegistryFactsError
+            code = wanted
+            if wanted in {"INVALID_RESPONSE", "LIMIT"}:
+                cls = s._InventoryCollectionError
+            elif wanted == "PROFILE_ERROR":
+                cls, code = s._ProfileShapeError, "SCHEMA_COMPONENT_MISMATCH"
+            assert type(upstream) is cls and upstream.args == (code,)
+        if label == "invalid-registry-empty":
+            assert state["profile_calls"] == 0 and not state["reads"] and not state["cursors"]
+        if label == "header-limit":
+            assert reg[-1]["after"] == [0, 12] and not state["cursors"][-1]["fetchmany"]
+        if label == "row-short":
+            assert reg[-1]["after"] == [5, 507]
+        if label == "text-short":
+            assert reg[-1]["after"] == [6, 545]
+        assert not io_events and not write_attempts and native.total_changes == before_changes
+        assert (
+            native.row_factory is sqlite3.Row
+            and native.text_factory is str
+            and native.in_transaction
+        )
+        assert all(c["close_attempt"] == 1 and c["closed"] for c in state["cursors"])
+        native.execute("SELECT 1 /* D20 caller after */").close()
+        assert trace[-1] == "SELECT 1 /* D20 caller after */"
+        log.update(
+            executed_SQL=[(e["stage"], e["sql"]) for e in state["reads"]],
+            kind=getattr(result, "kind", None),
+            reason=getattr(result, "reason", None),
+            registry_calls=state.get("registry_calls", 0),
+            upstream_error_type=type(state.get("upstream_error")).__name__,
+            upstream_error_args=getattr(state.get("upstream_error"), "args", None),
+            prefix=state["prefix"],
+            registry_reads=[
+                {k: v for k, v in e.items() if k not in {"usage_ref", "budget_ref"}} for e in reg
+            ],
+            profile_calls=state["profile_calls"],
+            error_type=type(error).__name__ if error is not None else None,
+            IO_attempts=io_events,
+        )
+    finally:
+        if "upstream_error" in state:
+            state["upstream_error"].__traceback__ = None
+        native.set_authorizer(None)
+        native.rollback()
+        native.close()
+        _, closed = _wire_capture(lambda: native.execute("SELECT 1"))
+        assert type(closed) is sqlite3.ProgrammingError
+        log["native_closed"] = True
+        request.node.user_properties.append(("d21_current", json.dumps(log, sort_keys=True)))

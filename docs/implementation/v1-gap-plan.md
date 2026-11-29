@@ -270,3 +270,13 @@ D20의 기준은 `449006d2eb0456bb815e8908e7510f1317b4a7cc`다. D19는 395dc99�
 진행은 Codex 사용을 줄인 형태다. 현재까지 root 범위, 비작성자 범위 검토, pA 구현, pB 제품 검토(변이 8 포함)를 마쳤다. 이후 비작성자 문서 검토, root 정확 tree QA, 공개 순서로 진행한다. 이 절을 쓸 때 정확 tree QA와 공개 CI는 아직 실행하지 않았다. D19의 다단계 손 준비·native baseline·QA 도구 재pin은 반복하지 않았다. 정확 tree QA는 D19 CI 실패의 후속 관측(QA-CRLF-PARITY)에 따라 Windows CI와 같은 CRLF 체크아웃에서 full·coverage·wheel을 돌린다.
 
 이 증분은 public CURRENT나 운영 권위를 만들지 않는다. 다음 G09a 증분의 후보는 legacy·G1U·ABSENT 경로와 public inspector이며 범위는 따로 정한다. 전체 G09a·v1이나 Windows 실장비 완료를 뜻하지 않는다.
+
+## G09a D21: current 후보 경로의 schema 분류
+
+D21의 runtime 기준은 `55d995767c4117af7a47d9602a0877969cafd408`(D20 공개, CI 46279479748 성공3)이고 공개 BASE는 배정표 마무리 commit `2b5d9ba06afebe9230885542f8349489f205e745`(CI 46287632909 성공3)다. D20까지의 private 검사 연결 결과를 cases §8의 분류로 옮기는 private helper 하나를 더한다. CURRENT·INVALID·UNSUPPORTED·INDETERMINATE 네 분류만 다루고, 그 밖의 오류는 같은 객체로 전파한다. 계약과 분모는 [D21 경우의 수 절](../testing/g09-migration-backup-cases.md)에 있다.
+
+공개 단위는 정확 8이다. runtime 4는 `src/recoryn/schema.py`(끝에 추가), `tests/unit/test_schema_catalog.py`, native-memory fixture, root companion의 property 선택이다. 문서 4는 이 절, cases D21 절, [D21 독립 검토](../reviews/g09a-current-inspection-d21-review.md), 배정표다.
+
+진행은 D20과 같은 Codex 최소 형태다. root 범위 r1 → 비작성자 범위 검토 R1(S2 3건) → r2 → 재확인 ACCEPTABLE → root 채택 → pA 구현 → pB 제품 검토(변이 포함)를 마쳤다. 이후 비작성자 문서 검토, root 정확 tree QA(`qa_crlf_tree.py`로 CRLF 복제본에서 정적3·full·coverage 예산·wheel), 공개 순서로 진행한다. 이 절을 쓸 때 정확 tree QA와 공개 CI는 아직 실행하지 않았다.
+
+S1 기술기의 ValueError는 기술할 수 없는 DDL과 shape 단계의 schema_version 변경을 구별하지 못해 이번에 분류하지 않았다. 이 증분은 public CURRENT나 운영 권위를 만들지 않는다. 다음 G09a 증분의 후보는 EMPTY·legacy·G1U·ABSENT 경로와, 연결·read 범위를 소유하는 public inspector다. 전체 G09a·v1이나 Windows 실장비 완료를 뜻하지 않는다.

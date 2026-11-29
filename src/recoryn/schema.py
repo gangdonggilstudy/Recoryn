@@ -3554,3 +3554,65 @@ def _collect_registry_facts(
     else:
         raise _RegistryFactsError("SCHEMA_COMPONENT_MISMATCH")
     return _RegistryFacts(facts.profile_candidate, facts.shape_facts, physical, pointer)
+
+
+@_mc_dataclass(frozen=True, slots=True, repr=False)
+class _CurrentCandidateInspection:
+    kind: _mc_Literal["CURRENT", "INVALID", "UNSUPPORTED", "INDETERMINATE"]
+    reason: _mc_Literal[
+        "NONE", "SCHEMA_COMPONENT_MISMATCH", "UNSUPPORTED_SCHEMA", "SCHEMA_INSPECTION_UNAVAILABLE"
+    ]
+    physical_version: int | None
+    profile_id: str | None
+    components: tuple[ComponentFact, ...]
+    pointer: FreshPointer | CommitPointer | None
+
+
+def _inspect_current_candidate(
+    connection: sqlite3.Connection,
+    inventory_budget: _InventoryReadBudget,
+    shape_budget: _InventoryReadBudget,
+    registry_budget: _InventoryReadBudget,
+    /,
+) -> _CurrentCandidateInspection | None:
+    """Classify conditional current-schema facts, without owning a view or granting admission."""
+    _inventory_budget_valid(inventory_budget)
+    _inventory_budget_valid(shape_budget)
+    _inventory_budget_valid(registry_budget)
+    try:
+        facts = _collect_registry_facts(connection, inventory_budget, shape_budget, registry_budget)
+    except (_RegistryFactsError, _ProfileShapeError, _InventoryCollectionError) as error:
+        if (
+            type(error) is _RegistryFactsError or type(error) is _ProfileShapeError
+        ) and error.args == ("SCHEMA_COMPONENT_MISMATCH",):
+            return _CurrentCandidateInspection(
+                "INVALID", "SCHEMA_COMPONENT_MISMATCH", None, None, (), None
+            )
+        if type(error) is _RegistryFactsError and error.args == ("UNSUPPORTED_SCHEMA",):
+            return _CurrentCandidateInspection(
+                "UNSUPPORTED", "UNSUPPORTED_SCHEMA", None, None, (), None
+            )
+        if type(error) is _InventoryCollectionError and any(
+            error.args == (code,)
+            for code in (
+                "LIMIT",
+                "SCHEMA_CHANGED",
+                "INVALID_RESPONSE",
+                "CAPABILITY",
+                "UNSUPPORTED_ENGINE",
+            )
+        ):
+            return _CurrentCandidateInspection(
+                "INDETERMINATE", "SCHEMA_INSPECTION_UNAVAILABLE", None, None, (), None
+            )
+        raise
+    if facts is None:
+        return None
+    return _CurrentCandidateInspection(
+        "CURRENT",
+        "NONE",
+        facts.physical_version,
+        facts.profile_candidate.profile_id,
+        tuple(ComponentFact(*row) for row in facts.shape_facts),
+        facts.pointer,
+    )

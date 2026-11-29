@@ -1997,3 +1997,31 @@ reader가 먼저 거부하는 값(REAL·BLOB, 잘못된 header, user_version 행
 결과는 다음과 같다. 작성자 w5:pA는 신규 44와 property·schema 두 모듈 556을 PASS했다. 비작성자 w5:pB는 property·schema·API 세 모듈 841을 LF와 CRLF 조건에서 각각 PASS했다. 단일 변이 8개는 모두 KILLED였고 MASKED·SURVIVED·INVALID는 0이다. [D20 독립 검토](../reviews/g09a-registry-d20-review.md)는 ACCEPTABLE, OPEN 0이다. 정확 tree full·coverage·wheel과 공개 CI는 이 절을 쓴 뒤의 별도 gate다.
 
 남은 범위는 legacy·G1U·ABSENT 경로, 관리 파일과 journal·floor·identity 대조, public `inspect_schema`, EMPTY/WAL/readonly, 운영 배선이다.
+
+### D21 current 후보 경로의 schema 분류
+
+D20 다음 단계다. 범위는 root 제안 r2다. 비작성자 범위 검토는 R1 CHANGES_REQUESTED(S2 3건) 뒤 r2 재확인에서 ACCEPTABLE이었다. private helper `_inspect_current_candidate`는 세 budget을 read 전에 검사하고 D20 `_collect_registry_facts`를 한 번 부른다. 새 read·쓰기·트랜잭션은 없으며 SQL 순서와 수는 D20과 같다. 그 결과를 §8 표와 §3 `SchemaInspection`의 앞 5필드 형태로 옮긴다.
+
+| D20 결과 | 분류 |
+| --- | --- |
+| `_RegistryFacts` | CURRENT/NONE, physical 2, profile_id, components(`ComponentFact`, component 이름순), pointer(`FreshPointer`·`CommitPointer`) |
+| `_RegistryFactsError("SCHEMA_COMPONENT_MISMATCH")`, `_ProfileShapeError("SCHEMA_COMPONENT_MISMATCH")` | INVALID/SCHEMA_COMPONENT_MISMATCH |
+| `_RegistryFactsError("UNSUPPORTED_SCHEMA")` | UNSUPPORTED/UNSUPPORTED_SCHEMA |
+| `_InventoryCollectionError`의 `LIMIT`·`SCHEMA_CHANGED`·`INVALID_RESPONSE`·`CAPABILITY`·`UNSUPPORTED_ENGINE` | INDETERMINATE/SCHEMA_INSPECTION_UNAVAILABLE |
+| None(current 후보 아님) | None |
+
+code는 `type(error) is 클래스`이고 `error.args == (code,)`일 때만 분류한다. 그 밖은 같은 객체를 그대로 전파한다: driver 예외, 표에 없는 code, args가 1개가 아닌 오류, 하위 클래스, RuntimeError, TypeError. §8의 "unexpected를 INDETERMINATE로 세지 않는다"를 따른다. 비CURRENT 결과의 physical_version·profile_id·pointer는 None, components는 `()`다. D20 오류가 관측한 user_version을 싣지 않으므로 UNSUPPORTED의 physical_version도 None이다.
+
+S1 기술기의 `ValueError("Unsupported component shape")`는 분류하지 않고 전파한다. 이 예외는 기술할 수 없는 DDL에도, shape 단계 안의 schema_version 변경에도 나온다. 앞의 것은 component 불일치이고 뒤의 것은 coherent-cut 불명(INDETERMINATE)이라 하나로 매핑할 수 없다. 이 매핑은 안정 cut을 소유하는 public inspector 단위나 두 신호를 구별하는 후속 단위에서 닫는다.
+
+DTO `_CurrentCandidateInspection`은 frozen·slots·repr=False private 6필드다. kind·reason은 위 4쌍의 str literal이다. public `SchemaKind`·`SchemaReason`·`SchemaInspection`과 `inspect_schema`는 만들지 않았다. pointer는 이후 maintenance 검사로 옮길 사실일 뿐 권위가 아니다. CURRENT는 schema 사실이며 입장·소유·true-fresh 증명이 아니다. caller가 같은 안정 view를 준다는 D17~D20의 전제를 유지한다.
+
+유한 선택은 `PRIVATE-CI001`~`PRIVATE-CI057`의 기능 57과 `test_private_current_inspection_literal_audit` 감사 1, 합계 신규 58이다. REUSE 43은 D20 RG001~RG043의 입력을 같은 준비 함수와 연결 double로 다시 만들고, D20 결과 열을 손으로 옮긴 분류표와 대조한다. CODES 4는 실제 helper 연결로 낸다: inventory 끝 schema_version 변경(SCHEMA_CHANGED), 첫 header 불일치(CAPABILITY), table_list의 virtual 행(UNSUPPORTED_ENGINE), shape 단계 마지막 schema_version 변경(S1 ValueError 전파). PASSTHROUGH 10은 D20 helper seam으로 표에 없는 code 3, 닫힌 code의 하위 클래스 3, args 2개 1, S1 args ValueError 하위 클래스 1, RuntimeError 1, TypeError 1을 내고 같은 객체 전파와 추가 read 0을 단언한다. 출처는 실제 memory SQLite 39, protocol 연결 8, seam 10이다.
+
+CODES의 read prefix는 작성자가 구현 전에 D17·S1 코드 행 근거로 고정했다(SCHEMA_CHANGED 37 read, CAPABILITY 1, UNSUPPORTED_ENGINE 3, S1 stamp 변경 92, 모두 registry read 0). S1 ValueError 행은 제품이 실제로 낸 예외 객체를 잡아 `is`로 비교한다. 기대 components는 D20 시험의 손 literal `_D20_REGISTRY` 앞 3칸이며, 제품 `_RegistryFacts`·catalog·분류 코드로 기대값을 만들지 않는다. formal G09 분모 증분은 0이다.
+
+`src/recoryn/schema.py`는 끝에만 추가했다. D18 native-memory fixture는 현재 좌표를 유지한다. 바뀐 것은 원본 해시 1곳과 rebinding 해시 3곳(prior fixture·prior source·current source)뿐이고, 이 4곳을 되돌리면 D20 fixture 183259B(`cc4fa7e3…`) 전체가 복원된다. 시험은 D20 fixture 전체 역복구를 더하고, 기존 D19 역복구와 최초 D18 historical 비교를 그대로 둔다.
+
+결과는 다음과 같다. 작성자 w5:pA는 신규 58과 D20 회귀 두 모듈 556을 PASS했다. 비작성자 w5:pB는 property·schema·API 세 모듈 899(기존 841과 신규 58)를 LF와 CRLF 조건에서 각각 PASS했다. 단일 변이 8개는 모두 KILLED였고 MASKED·SURVIVED·INVALID는 0이다. [D21 독립 검토](../reviews/g09a-current-inspection-d21-review.md)는 ACCEPTABLE, OPEN 0이다. 정확 tree full·coverage·wheel과 공개 CI는 이 절을 쓴 뒤의 별도 gate다.
+
+남은 범위는 S1 ValueError의 분류, EMPTY·legacy·G1U·ABSENT 경로, 관리 파일과 journal·floor·identity 대조, public `inspect_schema`, 연결·트랜잭션·readonly/WAL과 driver 오류 분류, 운영 배선이다.
