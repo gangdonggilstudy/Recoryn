@@ -5575,10 +5575,10 @@ def _native_memory_fixture():
         / "fixtures/g09_inventory_native_memory_literals_v1.json"
     )
     raw = path.read_bytes()
-    assert len(raw) == 181424
+    assert len(raw) == 183259
     assert (
         hashlib.sha256(raw).hexdigest()
-        == "a7285387178335c6ada4f0159e612149c32711efee74d55359f53e2898a2bbef"
+        == "60d821ec770f44d9601b43384620f73512c67f315a469fb2ffe979011b6b895b"
     )
     data = json.loads(raw)
     assert set(data) == {"format", "literals", "observability", "selection", "source_metadata"}
@@ -5589,31 +5589,136 @@ def _native_memory_fixture():
         "native_connections",
         "planned_nodes",
     }
-    assert set(data["source_metadata"]) == {"literals_raw_sha256", "observability_raw_sha256"}
+    assert set(data["source_metadata"]) == {
+        "literals_raw_sha256",
+        "observability_raw_sha256",
+        "rebinding",
+    }
     assert data["selection"]["semantic_count"] == data["selection"]["node_count"] == 4
     assert data["selection"]["native_connections"] == 5
-    expected = {
+    historical = {
         "empty-direct": "7f258014fef3325f95cc980f6d1f197b347cdb9ea4ba36acc41415b0b8a6ae1c",
         "empty-forward": "f594db3f9db13435d71fd69e8db0d11efb4b72160de5d60a797cd5fd196c42a0",
         "empty-row2": "3ce0f971a55c4fd8599788f1b266467827a318515f4f5c47ae703c263e338e33",
         "r08-positive": "40f0f3064b4480e9afba613ddb2ba3e5c6587bfda3fd7fd7f3c10f7af74fbf36",
         "r08-text33": "ae4056aafe2baa6a0d7373a4a8a1cb5ae78239cac6967b16db3e0ad17127feb6",
     }
+    rebinding = data["source_metadata"]["rebinding"]
+    assert set(rebinding) == {
+        "format",
+        "prior_fixture_sha256",
+        "prior_source_sha256",
+        "current_source_sha256",
+        "coordinates",
+        "effective_call_canonical_sha256",
+    }
+    assert rebinding == {
+        "format": "recoryn.inventory-native-source-rebinding.v1",
+        "prior_fixture_sha256": "a7285387178335c6ada4f0159e612149c32711efee74d55359f53e2898a2bbef",
+        "prior_source_sha256": "ec384a2a7e91e4d9b510ff4f7df66e897dab442b3db967cc7dc483a931a14563",
+        "current_source_sha256": "9dc967aa1a20ba859693f64d889a034aba5d9abe65d0112a5c09dee43006b8bb",
+        "coordinates": [
+            {
+                "pointer": "/literals/cases/1/calls/0/product_query_program/3/failure_prefix/current_source_raise_line",
+                "prior_line": 3251,
+                "current_line": 3296,
+            },
+            {
+                "pointer": "/literals/cases/3/calls/0/product_query_program/1/failure_prefix/current_source_raise_line",
+                "prior_line": 3260,
+                "current_line": 3305,
+            },
+            {
+                "pointer": "/literals/mutation_candidates_max3_unadopted/0/current_source_line",
+                "prior_line": 3225,
+                "current_line": 3270,
+            },
+            {
+                "pointer": "/literals/mutation_candidates_max3_unadopted/1/current_source_line",
+                "prior_line": 3260,
+                "current_line": 3305,
+            },
+            {
+                "pointer": "/literals/mutation_candidates_max3_unadopted/2/current_source_line",
+                "prior_line": 3250,
+                "current_line": 3295,
+            },
+        ],
+        "effective_call_canonical_sha256": {
+            "empty-direct": "7f258014fef3325f95cc980f6d1f197b347cdb9ea4ba36acc41415b0b8a6ae1c",
+            "empty-forward": "f594db3f9db13435d71fd69e8db0d11efb4b72160de5d60a797cd5fd196c42a0",
+            "empty-row2": "9b2f4a6c961216d8f05edf038582dac6aed55b8bdb765ac104edf8ea7bcd3950",
+            "r08-positive": "40f0f3064b4480e9afba613ddb2ba3e5c6587bfda3fd7fd7f3c10f7af74fbf36",
+            "r08-text33": "fc1f24710a018d5bd165dbe3152b8ee44a3418911f06ca94e50f5c52abf18abd",
+        },
+    }
+    assert (
+        data["source_metadata"]["literals_raw_sha256"]
+        == "0e73a261465b9b18132551e7846ee4099885b9e74a8babac4d065e361880a564"
+    )
+    assert (
+        data["source_metadata"]["observability_raw_sha256"]
+        == "6df581cd6a587f72e11eb206feb11f7de447d80d6ef42f6513e85bf73fb8448f"
+    )
+    assert data["literals"]["source_binding"] == {
+        "current_source_SHA256": "9dc967aa1a20ba859693f64d889a034aba5d9abe65d0112a5c09dee43006b8bb",
+        "locations_for_future_rebinding_only": {
+            "read_rows": [3261, 3309],
+            "stamp": [3312, 3316],
+            "collector": [3319, 3390],
+            "project": [3110, 3223],
+            "inner_text_raise": 3305,
+            "slot_raise": 3296,
+        },
+        "future_source_BASE_pin_required": True,
+        "origin_probe_parent_actual_spawn": "source/unit/code/globals/module hash only; no native connection or collector calls in origin probe",
+    }
+    assert (
+        hashlib.sha256(Path(s.__file__).read_bytes()).hexdigest()
+        == rebinding["current_source_sha256"]
+    )
+    for coordinate in rebinding["coordinates"]:
+        assert set(coordinate) == {"pointer", "prior_line", "current_line"}
+        assert type(coordinate["prior_line"]) is type(coordinate["current_line"]) is int
+        assert coordinate["prior_line"] > 0 and coordinate["current_line"] > 0
+    effective = {
+        "empty-direct": "7f258014fef3325f95cc980f6d1f197b347cdb9ea4ba36acc41415b0b8a6ae1c",
+        "empty-forward": "f594db3f9db13435d71fd69e8db0d11efb4b72160de5d60a797cd5fd196c42a0",
+        "empty-row2": "9b2f4a6c961216d8f05edf038582dac6aed55b8bdb765ac104edf8ea7bcd3950",
+        "r08-positive": "40f0f3064b4480e9afba613ddb2ba3e5c6587bfda3fd7fd7f3c10f7af74fbf36",
+        "r08-text33": "fc1f24710a018d5bd165dbe3152b8ee44a3418911f06ca94e50f5c52abf18abd",
+    }
+    assert set(effective) == set(historical)
     calls = [call for case in data["literals"]["cases"] for call in case["calls"]]
-    assert [call["descriptive_call_key"] for call in calls] == list(expected)
+    assert [call["descriptive_call_key"] for call in calls] == list(historical)
     for call, observation in zip(calls, data["observability"]["calls"], strict=True):
         canonical = json.dumps(
             call, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False
         )
         assert (
             hashlib.sha256(canonical.encode("utf8")).hexdigest()
-            == expected[call["descriptive_call_key"]]
+            == effective[call["descriptive_call_key"]]
         )
         assert (
             observation["original_binding"]["whole_original_call_canonical_sha256"]
-            == expected[call["descriptive_call_key"]]
+            == historical[call["descriptive_call_key"]]
         )
         assert observation["descriptive_call_key"] == call["descriptive_call_key"]
+    restored = json.loads(json.dumps(data))
+    for coordinate in rebinding["coordinates"]:
+        parts = coordinate["pointer"].split("/")[1:]
+        owner = restored
+        for part in parts[:-1]:
+            owner = owner[int(part)] if isinstance(owner, list) else owner[part]
+        key = int(parts[-1]) if isinstance(owner, list) else parts[-1]
+        assert owner[key] == coordinate["current_line"]
+        owner[key] = coordinate["prior_line"]
+    for case in restored["literals"]["cases"]:
+        for call in case["calls"]:
+            raw_call = json.dumps(
+                call, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False
+            ).encode("utf8")
+            assert hashlib.sha256(raw_call).hexdigest() == historical[call["descriptive_call_key"]]
     return data, {call["descriptive_call_key"]: call for call in calls}
 
 
@@ -6085,3 +6190,10750 @@ def test_private_inventory_native_r08_projection(monkeypatch, request):
 
 def test_private_inventory_native_r08_text_limit(monkeypatch, request):
     _native_memory_call("r08-text33", monkeypatch, request)
+
+
+# D19 approved private profile shape unit delta.
+_D19_HAND_RAW = r"""{
+  "format": "recoryn.profile-shape-hand.v1",
+  "cases": [
+    {
+      "provisional_local_ID": "PRIVATE-PS001",
+      "label": "H01:complete-F2J-shape-match",
+      "family": "MATCH",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS001]",
+      "input": {
+        "sealed_hand_candidate": {
+          "descriptive_label": "complete-F2J-shape-match",
+          "family": "MATCH",
+          "formal_ID": null,
+          "nodeid": null,
+          "selected": false,
+          "baseline_ref": "F2_J",
+          "inventory_budget": [
+            127,
+            6661
+          ],
+          "shape_budget": [
+            198,
+            19402
+          ],
+          "expected": "All four independent fixed wire/FP equal; real collector/project/matcher, then _ProfileShapeFacts candidate F2_J; not CURRENT/authority"
+        },
+        "normal_baseline_closure": "complete hand F2_J creation12/response46/None2/NOCASE3, sealed SHA1c8f; future versioned data subset, not build runtime reads"
+      },
+      "hand_oracle": "All four independent fixed wire/FP equal; real collector/project/matcher, then _ProfileShapeFacts candidate F2_J; not CURRENT/authority",
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": {
+        "path": "build/g09a-profile-shape-d19-hand-prep/literals.json",
+        "sha256": "1c8fadd79870e5b6e4c4c283b269eb0f13ab3c45904e7369728f0d6ebd61a2ee",
+        "pointer": "/proposed_minimal_cases16_unselected/0"
+      },
+      "adopted": false,
+      "additional_oracles_same_input_no_extra_row": {
+        "facts_fields": [
+          "profile_candidate",
+          "shape_facts"
+        ],
+        "exact_frozen_slots_reprFalse": true,
+        "candidate_and4_triples": "literal full values from independent F2_J golden, not source catalog expected",
+        "partial_or_iterator_return": false,
+        "no_connection_cursor_exception_stored": true,
+        "bounded_read_sites8_edges3": "real delegates log same closure identity at all edges; default _read bomb never invoked",
+        "EOF_at_exact_budget": "last fetchmany1 yields empty EOF; total105 shape fetchmany",
+        "no_extra_constructor_count_restriction": "Only observable full return/publication is constrained; do not infer forbidden internal allocation"
+      },
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS002",
+      "label": "H02:column-NOCASE",
+      "family": "FP",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS002]",
+      "input": {
+        "sealed_hand_candidate": {
+          "descriptive_label": "column-NOCASE",
+          "family": "FP",
+          "formal_ID": null,
+          "nodeid": null,
+          "selected": false,
+          "baseline_ref": "F2_J",
+          "variant_ref": "/NOCASE_variants/0",
+          "expected": {
+            "components_described": [
+              "g09.management",
+              "jobs.checkpoints"
+            ],
+            "shape_query_count": 17,
+            "shape_usage": [
+              69,
+              8889
+            ],
+            "completed_private_components_before_failure": 1,
+            "partial_facts_return": false,
+            "result": "_ProfileShapeError",
+            "args": [
+              "SCHEMA_COMPONENT_MISMATCH"
+            ]
+          }
+        },
+        "normal_baseline_closure": "complete hand F2_J creation12/response46/None2/NOCASE3, sealed SHA1c8f; future versioned data subset, not build runtime reads"
+      },
+      "hand_oracle": {
+        "components_described": [
+          "g09.management",
+          "jobs.checkpoints"
+        ],
+        "shape_query_count": 17,
+        "shape_usage": [
+          69,
+          8889
+        ],
+        "completed_private_components_before_failure": 1,
+        "partial_facts_return": false,
+        "result": "_ProfileShapeError",
+        "args": [
+          "SCHEMA_COMPONENT_MISMATCH"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": {
+        "path": "build/g09a-profile-shape-d19-hand-prep/literals.json",
+        "sha256": "1c8fadd79870e5b6e4c4c283b269eb0f13ab3c45904e7369728f0d6ebd61a2ee",
+        "pointer": "/proposed_minimal_cases16_unselected/1"
+      },
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS003",
+      "label": "H03:column-nocase",
+      "family": "FP",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS003]",
+      "input": {
+        "sealed_hand_candidate": {
+          "descriptive_label": "column-nocase",
+          "family": "FP",
+          "formal_ID": null,
+          "nodeid": null,
+          "selected": false,
+          "baseline_ref": "F2_J",
+          "variant_ref": "/NOCASE_variants/1",
+          "expected": {
+            "components_described": [
+              "g09.management",
+              "jobs.checkpoints"
+            ],
+            "shape_query_count": 17,
+            "shape_usage": [
+              69,
+              8889
+            ],
+            "completed_private_components_before_failure": 1,
+            "partial_facts_return": false,
+            "result": "_ProfileShapeError",
+            "args": [
+              "SCHEMA_COMPONENT_MISMATCH"
+            ]
+          }
+        },
+        "normal_baseline_closure": "complete hand F2_J creation12/response46/None2/NOCASE3, sealed SHA1c8f; future versioned data subset, not build runtime reads"
+      },
+      "hand_oracle": {
+        "components_described": [
+          "g09.management",
+          "jobs.checkpoints"
+        ],
+        "shape_query_count": 17,
+        "shape_usage": [
+          69,
+          8889
+        ],
+        "completed_private_components_before_failure": 1,
+        "partial_facts_return": false,
+        "result": "_ProfileShapeError",
+        "args": [
+          "SCHEMA_COMPONENT_MISMATCH"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": {
+        "path": "build/g09a-profile-shape-d19-hand-prep/literals.json",
+        "sha256": "1c8fadd79870e5b6e4c4c283b269eb0f13ab3c45904e7369728f0d6ebd61a2ee",
+        "pointer": "/proposed_minimal_cases16_unselected/2"
+      },
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS004",
+      "label": "H04:key-nocase",
+      "family": "FP",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS004]",
+      "input": {
+        "sealed_hand_candidate": {
+          "descriptive_label": "key-nocase",
+          "family": "FP",
+          "formal_ID": null,
+          "nodeid": null,
+          "selected": false,
+          "baseline_ref": "F2_J",
+          "variant_ref": "/NOCASE_variants/2",
+          "expected": {
+            "components_described": [
+              "g09.management",
+              "jobs.checkpoints"
+            ],
+            "shape_query_count": 17,
+            "shape_usage": [
+              69,
+              8889
+            ],
+            "completed_private_components_before_failure": 1,
+            "partial_facts_return": false,
+            "result": "_ProfileShapeError",
+            "args": [
+              "SCHEMA_COMPONENT_MISMATCH"
+            ]
+          }
+        },
+        "normal_baseline_closure": "complete hand F2_J creation12/response46/None2/NOCASE3, sealed SHA1c8f; future versioned data subset, not build runtime reads"
+      },
+      "hand_oracle": {
+        "components_described": [
+          "g09.management",
+          "jobs.checkpoints"
+        ],
+        "shape_query_count": 17,
+        "shape_usage": [
+          69,
+          8889
+        ],
+        "completed_private_components_before_failure": 1,
+        "partial_facts_return": false,
+        "result": "_ProfileShapeError",
+        "args": [
+          "SCHEMA_COMPONENT_MISMATCH"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": {
+        "path": "build/g09a-profile-shape-d19-hand-prep/literals.json",
+        "sha256": "1c8fadd79870e5b6e4c4c283b269eb0f13ab3c45904e7369728f0d6ebd61a2ee",
+        "pointer": "/proposed_minimal_cases16_unselected/3"
+      },
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS005",
+      "label": "H05:projection-None",
+      "family": "NONE",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS005]",
+      "input": {
+        "sealed_hand_candidate": {
+          "descriptive_label": "projection-None",
+          "family": "NONE",
+          "formal_ID": null,
+          "nodeid": null,
+          "selected": false,
+          "baseline_ref": "projection-None",
+          "none_path_ref": "/None_paths/0",
+          "expected": {
+            "collector_result": null,
+            "D16_calls": 1,
+            "matcher_calls": 0,
+            "shape_reads": 0,
+            "profile_facts_return": null
+          }
+        },
+        "normal_baseline_closure": "complete hand F2_J creation12/response46/None2/NOCASE3, sealed SHA1c8f; future versioned data subset, not build runtime reads"
+      },
+      "hand_oracle": {
+        "collector_result": null,
+        "D16_calls": 1,
+        "matcher_calls": 0,
+        "shape_reads": 0,
+        "profile_facts_return": null
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": {
+        "path": "build/g09a-profile-shape-d19-hand-prep/literals.json",
+        "sha256": "1c8fadd79870e5b6e4c4c283b269eb0f13ab3c45904e7369728f0d6ebd61a2ee",
+        "pointer": "/proposed_minimal_cases16_unselected/4"
+      },
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS006",
+      "label": "H06:candidate-None",
+      "family": "NONE",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS006]",
+      "input": {
+        "sealed_hand_candidate": {
+          "descriptive_label": "candidate-None",
+          "family": "NONE",
+          "formal_ID": null,
+          "nodeid": null,
+          "selected": false,
+          "baseline_ref": "candidate-None",
+          "none_path_ref": "/None_paths/1",
+          "expected": {
+            "collector_projection": "real Projection with profile_candidate None",
+            "D16_calls": 1,
+            "matcher_calls": 1,
+            "shape_reads": 0,
+            "profile_facts_return": null
+          }
+        },
+        "normal_baseline_closure": "complete hand F2_J creation12/response46/None2/NOCASE3, sealed SHA1c8f; future versioned data subset, not build runtime reads"
+      },
+      "hand_oracle": {
+        "collector_projection": "real Projection with profile_candidate None",
+        "D16_calls": 1,
+        "matcher_calls": 1,
+        "shape_reads": 0,
+        "profile_facts_return": null
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": {
+        "path": "build/g09a-profile-shape-d19-hand-prep/literals.json",
+        "sha256": "1c8fadd79870e5b6e4c4c283b269eb0f13ab3c45904e7369728f0d6ebd61a2ee",
+        "pointer": "/proposed_minimal_cases16_unselected/5"
+      },
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS007",
+      "label": "H07:inventory-budget-invalid-entry",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS007]",
+      "input": {
+        "sealed_hand_candidate": {
+          "descriptive_label": "inventory-budget-invalid-entry",
+          "family": "BUDGET_ENTRY",
+          "formal_ID": null,
+          "nodeid": null,
+          "selected": false,
+          "baseline_ref": "F2_J",
+          "inventory_budget": {
+            "real_instance_entry_recheck_patch": {
+              "max_rows": 0
+            },
+            "valid_seed": [
+              127,
+              6661
+            ]
+          },
+          "shape_budget": [
+            198,
+            19402
+          ],
+          "expected": {
+            "error": "builtins.ValueError",
+            "args": [
+              "INVALID_INVENTORY_READ_BUDGET"
+            ],
+            "validation_order": [
+              "inventory"
+            ],
+            "all_cursors": 0
+          }
+        },
+        "normal_baseline_closure": "complete hand F2_J creation12/response46/None2/NOCASE3, sealed SHA1c8f; future versioned data subset, not build runtime reads"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "validation_order": [
+          "inventory"
+        ],
+        "all_cursors": 0
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": {
+        "path": "build/g09a-profile-shape-d19-hand-prep/literals.json",
+        "sha256": "1c8fadd79870e5b6e4c4c283b269eb0f13ab3c45904e7369728f0d6ebd61a2ee",
+        "pointer": "/proposed_minimal_cases16_unselected/6"
+      },
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS008",
+      "label": "H08:shape-invalid-even-when-inventory-would-None",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS008]",
+      "input": {
+        "sealed_hand_candidate": {
+          "descriptive_label": "shape-invalid-even-when-inventory-would-None",
+          "family": "BUDGET_ENTRY",
+          "formal_ID": null,
+          "nodeid": null,
+          "selected": false,
+          "baseline_ref": "projection-None",
+          "inventory_budget": [
+            5,
+            195
+          ],
+          "shape_budget": {
+            "real_instance_entry_recheck_patch": {
+              "max_rows": 0
+            },
+            "valid_seed": [
+              1,
+              1
+            ]
+          },
+          "expected": {
+            "error": "builtins.ValueError",
+            "args": [
+              "INVALID_INVENTORY_READ_BUDGET"
+            ],
+            "validation_order": [
+              "inventory",
+              "shape"
+            ],
+            "collector_calls": 0,
+            "all_cursors": 0
+          }
+        },
+        "normal_baseline_closure": "complete hand F2_J creation12/response46/None2/NOCASE3, sealed SHA1c8f; future versioned data subset, not build runtime reads"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "validation_order": [
+          "inventory",
+          "shape"
+        ],
+        "collector_calls": 0,
+        "all_cursors": 0
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": {
+        "path": "build/g09a-profile-shape-d19-hand-prep/literals.json",
+        "sha256": "1c8fadd79870e5b6e4c4c283b269eb0f13ab3c45904e7369728f0d6ebd61a2ee",
+        "pointer": "/proposed_minimal_cases16_unselected/7"
+      },
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS009",
+      "label": "H09:shape-global-row-limit-after-first-component",
+      "family": "LIMIT",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS009]",
+      "input": {
+        "sealed_hand_candidate": {
+          "descriptive_label": "shape-global-row-limit-after-first-component",
+          "family": "LIMIT",
+          "formal_ID": null,
+          "nodeid": null,
+          "selected": false,
+          "baseline_ref": "F2_J",
+          "inventory_budget": [
+            127,
+            6661
+          ],
+          "shape_budget": [
+            37,
+            19402
+          ],
+          "expected": {
+            "error": "_InventoryCollectionError",
+            "args": [
+              "LIMIT"
+            ],
+            "shape_read_prefix": 11,
+            "usage_at_error": [
+              37,
+              4531
+            ],
+            "last_SQL": "PRAGMA main.schema_version",
+            "last_row_offered_not_framed": true,
+            "completed_components": 1,
+            "partial_facts_return": false
+          },
+          "mutation_target": "per-component usage reset; exact read prefix/usage ASSERT_FAIL even if a later LIMIT still occurs; earlier interception MASKED"
+        },
+        "normal_baseline_closure": "complete hand F2_J creation12/response46/None2/NOCASE3, sealed SHA1c8f; future versioned data subset, not build runtime reads"
+      },
+      "hand_oracle": {
+        "error": "_InventoryCollectionError",
+        "args": [
+          "LIMIT"
+        ],
+        "shape_read_prefix": 11,
+        "usage_at_error": [
+          37,
+          4531
+        ],
+        "last_SQL": "PRAGMA main.schema_version",
+        "last_row_offered_not_framed": true,
+        "completed_components": 1,
+        "partial_facts_return": false
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": {
+        "path": "build/g09a-profile-shape-d19-hand-prep/literals.json",
+        "sha256": "1c8fadd79870e5b6e4c4c283b269eb0f13ab3c45904e7369728f0d6ebd61a2ee",
+        "pointer": "/proposed_minimal_cases16_unselected/8"
+      },
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS010",
+      "label": "H10:shape-global-text-last-header",
+      "family": "LIMIT",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS010]",
+      "input": {
+        "sealed_hand_candidate": {
+          "descriptive_label": "shape-global-text-last-header",
+          "family": "LIMIT",
+          "formal_ID": null,
+          "nodeid": null,
+          "selected": false,
+          "baseline_ref": "F2_J",
+          "inventory_budget": [
+            127,
+            6661
+          ],
+          "shape_budget": [
+            198,
+            19401
+          ],
+          "expected": {
+            "error": "_InventoryCollectionError",
+            "args": [
+              "LIMIT"
+            ],
+            "shape_read_prefix": 55,
+            "usage_at_error": [
+              197,
+              19402
+            ],
+            "last_header_added_before_fetch": true,
+            "last_fetch_calls": 0,
+            "last_close_attempts": 1,
+            "partial_facts_return": false
+          }
+        },
+        "normal_baseline_closure": "complete hand F2_J creation12/response46/None2/NOCASE3, sealed SHA1c8f; future versioned data subset, not build runtime reads"
+      },
+      "hand_oracle": {
+        "error": "_InventoryCollectionError",
+        "args": [
+          "LIMIT"
+        ],
+        "shape_read_prefix": 55,
+        "usage_at_error": [
+          197,
+          19402
+        ],
+        "last_header_added_before_fetch": true,
+        "last_fetch_calls": 0,
+        "last_close_attempts": 1,
+        "partial_facts_return": false
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": {
+        "path": "build/g09a-profile-shape-d19-hand-prep/literals.json",
+        "sha256": "1c8fadd79870e5b6e4c4c283b269eb0f13ab3c45904e7369728f0d6ebd61a2ee",
+        "pointer": "/proposed_minimal_cases16_unselected/9"
+      },
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS011",
+      "label": "H11:shape-first-component-in-cut-end-stamp-changes",
+      "family": "STAMP",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS011]",
+      "input": {
+        "sealed_hand_candidate": {
+          "descriptive_label": "shape-first-component-in-cut-end-stamp-changes",
+          "family": "STAMP",
+          "formal_ID": null,
+          "nodeid": null,
+          "selected": false,
+          "baseline_ref": "F2_J",
+          "inventory_budget": [
+            127,
+            6661
+          ],
+          "shape_budget": [
+            198,
+            19402
+          ],
+          "patch": {
+            "shape_ordinal": 10,
+            "rows_before": [
+              [
+                0
+              ]
+            ],
+            "rows_after": [
+              [
+                1
+              ]
+            ]
+          },
+          "expected": {
+            "error": "builtins.ValueError",
+            "args": [
+              "Unsupported component shape"
+            ],
+            "shape_read_prefix": 10,
+            "actual_wire_returned_for_component": false,
+            "fixedFP_comparison_reached": false,
+            "partial_facts_return": false
+          },
+          "mutation_target": "S1 in-cut stamp check removal, not whole-function gap fence"
+        },
+        "normal_baseline_closure": "complete hand F2_J creation12/response46/None2/NOCASE3, sealed SHA1c8f; future versioned data subset, not build runtime reads"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "Unsupported component shape"
+        ],
+        "shape_read_prefix": 10,
+        "actual_wire_returned_for_component": false,
+        "fixedFP_comparison_reached": false,
+        "partial_facts_return": false
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": {
+        "path": "build/g09a-profile-shape-d19-hand-prep/literals.json",
+        "sha256": "1c8fadd79870e5b6e4c4c283b269eb0f13ab3c45904e7369728f0d6ebd61a2ee",
+        "pointer": "/proposed_minimal_cases16_unselected/10"
+      },
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS012",
+      "label": "H12:known-header-unexpected-close-OK",
+      "family": "HEADER",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS012]",
+      "input": {
+        "sealed_hand_candidate": {
+          "descriptive_label": "known-header-unexpected-close-OK",
+          "family": "HEADER",
+          "formal_ID": null,
+          "nodeid": null,
+          "selected": false,
+          "baseline_ref": "F2_J",
+          "inventory_budget": [
+            127,
+            6661
+          ],
+          "shape_budget": [
+            16,
+            1024
+          ],
+          "patch": {
+            "shape_ordinal": 1,
+            "actual_description": [
+              [
+                "unexpected",
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ]
+            ],
+            "close": "OK"
+          },
+          "expected": {
+            "error": "_InventoryCollectionError",
+            "args": [
+              "CAPABILITY"
+            ],
+            "shape_cursor": 1,
+            "execute": 1,
+            "description": 1,
+            "fetch": 0,
+            "close_attempt": 1,
+            "shape_usage": [
+              0,
+              0
+            ],
+            "earlier_inventory_cursors": 37,
+            "partial_facts_return": false
+          }
+        },
+        "normal_baseline_closure": "complete hand F2_J creation12/response46/None2/NOCASE3, sealed SHA1c8f; future versioned data subset, not build runtime reads"
+      },
+      "hand_oracle": {
+        "error": "_InventoryCollectionError",
+        "args": [
+          "CAPABILITY"
+        ],
+        "shape_cursor": 1,
+        "execute": 1,
+        "description": 1,
+        "fetch": 0,
+        "close_attempt": 1,
+        "shape_usage": [
+          0,
+          0
+        ],
+        "earlier_inventory_cursors": 37,
+        "partial_facts_return": false
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": {
+        "path": "build/g09a-profile-shape-d19-hand-prep/literals.json",
+        "sha256": "1c8fadd79870e5b6e4c4c283b269eb0f13ab3c45904e7369728f0d6ebd61a2ee",
+        "pointer": "/proposed_minimal_cases16_unselected/11"
+      },
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS013",
+      "label": "H13:known-header-unexpected-close-F",
+      "family": "HEADER",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS013]",
+      "input": {
+        "sealed_hand_candidate": {
+          "descriptive_label": "known-header-unexpected-close-F",
+          "family": "HEADER",
+          "formal_ID": null,
+          "nodeid": null,
+          "selected": false,
+          "baseline_ref": "F2_J",
+          "inventory_budget": [
+            127,
+            6661
+          ],
+          "shape_budget": [
+            16,
+            1024
+          ],
+          "patch": {
+            "shape_ordinal": 1,
+            "actual_description": [
+              [
+                "unexpected",
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ]
+            ],
+            "close": "F"
+          },
+          "expected": {
+            "error": "same actual F object",
+            "args": [
+              "D19-HAND-CLOSE-F"
+            ],
+            "shape_cursor": 1,
+            "execute": 1,
+            "description": 1,
+            "fetch": 0,
+            "close_attempt": 1,
+            "shape_usage": [
+              0,
+              0
+            ],
+            "earlier_inventory_cursors": 37,
+            "partial_facts_return": false
+          }
+        },
+        "normal_baseline_closure": "complete hand F2_J creation12/response46/None2/NOCASE3, sealed SHA1c8f; future versioned data subset, not build runtime reads"
+      },
+      "hand_oracle": {
+        "error": "same actual F object",
+        "args": [
+          "D19-HAND-CLOSE-F"
+        ],
+        "shape_cursor": 1,
+        "execute": 1,
+        "description": 1,
+        "fetch": 0,
+        "close_attempt": 1,
+        "shape_usage": [
+          0,
+          0
+        ],
+        "earlier_inventory_cursors": 37,
+        "partial_facts_return": false
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": {
+        "path": "build/g09a-profile-shape-d19-hand-prep/literals.json",
+        "sha256": "1c8fadd79870e5b6e4c4c283b269eb0f13ab3c45904e7369728f0d6ebd61a2ee",
+        "pointer": "/proposed_minimal_cases16_unselected/12"
+      },
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS014",
+      "label": "H14:shape-read-E-close-F-identity",
+      "family": "DRIVER",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS014]",
+      "input": {
+        "sealed_hand_candidate": {
+          "descriptive_label": "shape-read-E-close-F-identity",
+          "family": "DRIVER",
+          "formal_ID": null,
+          "nodeid": null,
+          "selected": false,
+          "baseline_ref": "F2_J",
+          "inventory_budget": [
+            127,
+            6661
+          ],
+          "shape_budget": [
+            16,
+            1024
+          ],
+          "patch": {
+            "shape_ordinal": 1,
+            "execute_error": "E",
+            "close_error": "F",
+            "literal_error_objects": {
+              "E": {
+                "class": "sqlite3.OperationalError",
+                "args": [
+                  "D19-HAND-READ-E"
+                ]
+              },
+              "F": {
+                "class": "sqlite3.DatabaseError",
+                "args": [
+                  "D19-HAND-CLOSE-F"
+                ]
+              }
+            }
+          },
+          "expected": {
+            "surviving_error_identity": "F is original close object",
+            "shape_cursor": 1,
+            "execute_attempt": 1,
+            "description": 0,
+            "fetch": 0,
+            "close_attempt": 1,
+            "partial_facts_return": false
+          }
+        },
+        "normal_baseline_closure": "complete hand F2_J creation12/response46/None2/NOCASE3, sealed SHA1c8f; future versioned data subset, not build runtime reads"
+      },
+      "hand_oracle": {
+        "surviving_error_identity": "F is original close object",
+        "shape_cursor": 1,
+        "execute_attempt": 1,
+        "description": 0,
+        "fetch": 0,
+        "close_attempt": 1,
+        "partial_facts_return": false
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": {
+        "path": "build/g09a-profile-shape-d19-hand-prep/literals.json",
+        "sha256": "1c8fadd79870e5b6e4c4c283b269eb0f13ab3c45904e7369728f0d6ebd61a2ee",
+        "pointer": "/proposed_minimal_cases16_unselected/13"
+      },
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS015",
+      "label": "H15:unknown-generated-query-dispatch",
+      "family": "DISPATCH",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS015]",
+      "input": {
+        "sealed_hand_candidate": {
+          "descriptive_label": "unknown-generated-query-dispatch",
+          "family": "DISPATCH",
+          "formal_ID": null,
+          "nodeid": null,
+          "selected": false,
+          "baseline_ref": "F2_J",
+          "inventory_budget": [
+            127,
+            6661
+          ],
+          "shape_budget": [
+            16,
+            1024
+          ],
+          "patch": {
+            "shape_ordinal": 1,
+            "generated_SQL": "PRAGMA main.d19_unknown_query",
+            "injection_scope": "bounded closure unit seam only, not a public caller-SQL override"
+          },
+          "expected": {
+            "error": "_InventoryCollectionError",
+            "args": [
+              "CAPABILITY"
+            ],
+            "shape_cursor_execute_fetch_close": 0,
+            "shape_usage": [
+              0,
+              0
+            ],
+            "earlier_inventory_cursors": 37,
+            "partial_facts_return": false
+          }
+        },
+        "normal_baseline_closure": "complete hand F2_J creation12/response46/None2/NOCASE3, sealed SHA1c8f; future versioned data subset, not build runtime reads"
+      },
+      "hand_oracle": {
+        "error": "_InventoryCollectionError",
+        "args": [
+          "CAPABILITY"
+        ],
+        "shape_cursor_execute_fetch_close": 0,
+        "shape_usage": [
+          0,
+          0
+        ],
+        "earlier_inventory_cursors": 37,
+        "partial_facts_return": false
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": {
+        "path": "build/g09a-profile-shape-d19-hand-prep/literals.json",
+        "sha256": "1c8fadd79870e5b6e4c4c283b269eb0f13ab3c45904e7369728f0d6ebd61a2ee",
+        "pointer": "/proposed_minimal_cases16_unselected/14"
+      },
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS016",
+      "label": "budget-field:inventory.max_rows:BOOL_FALSE",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS016]",
+      "input": {
+        "baseline": "F2_J",
+        "valid_seed": {
+          "inventory": [
+            127,
+            6661
+          ],
+          "shape": [
+            198,
+            19402
+          ]
+        },
+        "entry_patch": {
+          "budget": "inventory",
+          "field": "max_rows",
+          "typed_literal_tag": "BOOL_FALSE",
+          "value": false
+        },
+        "construction": "Real exact frozen class instance then test-only object.__setattr__; do not substitute constructor failure"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "foreign_magic_calls": 0,
+        "entry_validation_order": [
+          "inventory"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS017",
+      "label": "budget-field:inventory.max_rows:BOOL_TRUE",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS017]",
+      "input": {
+        "baseline": "F2_J",
+        "valid_seed": {
+          "inventory": [
+            127,
+            6661
+          ],
+          "shape": [
+            198,
+            19402
+          ]
+        },
+        "entry_patch": {
+          "budget": "inventory",
+          "field": "max_rows",
+          "typed_literal_tag": "BOOL_TRUE",
+          "value": true
+        },
+        "construction": "Real exact frozen class instance then test-only object.__setattr__; do not substitute constructor failure"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "foreign_magic_calls": 0,
+        "entry_validation_order": [
+          "inventory"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS018",
+      "label": "budget-field:inventory.max_rows:INT_NEGATIVE",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS018]",
+      "input": {
+        "baseline": "F2_J",
+        "valid_seed": {
+          "inventory": [
+            127,
+            6661
+          ],
+          "shape": [
+            198,
+            19402
+          ]
+        },
+        "entry_patch": {
+          "budget": "inventory",
+          "field": "max_rows",
+          "typed_literal_tag": "INT_NEGATIVE",
+          "value": -1
+        },
+        "construction": "Real exact frozen class instance then test-only object.__setattr__; do not substitute constructor failure"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "foreign_magic_calls": 0,
+        "entry_validation_order": [
+          "inventory"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS019",
+      "label": "budget-field:inventory.max_rows:INT_TOO_HIGH",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS019]",
+      "input": {
+        "baseline": "F2_J",
+        "valid_seed": {
+          "inventory": [
+            127,
+            6661
+          ],
+          "shape": [
+            198,
+            19402
+          ]
+        },
+        "entry_patch": {
+          "budget": "inventory",
+          "field": "max_rows",
+          "typed_literal_tag": "INT_TOO_HIGH",
+          "value": 9223372036854775808
+        },
+        "construction": "Real exact frozen class instance then test-only object.__setattr__; do not substitute constructor failure"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "foreign_magic_calls": 0,
+        "entry_validation_order": [
+          "inventory"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS020",
+      "label": "budget-field:inventory.max_rows:FLOAT_ONE",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS020]",
+      "input": {
+        "baseline": "F2_J",
+        "valid_seed": {
+          "inventory": [
+            127,
+            6661
+          ],
+          "shape": [
+            198,
+            19402
+          ]
+        },
+        "entry_patch": {
+          "budget": "inventory",
+          "field": "max_rows",
+          "typed_literal_tag": "FLOAT_ONE",
+          "value": 1.0
+        },
+        "construction": "Real exact frozen class instance then test-only object.__setattr__; do not substitute constructor failure"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "foreign_magic_calls": 0,
+        "entry_validation_order": [
+          "inventory"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS021",
+      "label": "budget-field:inventory.max_rows:STR_ONE",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS021]",
+      "input": {
+        "baseline": "F2_J",
+        "valid_seed": {
+          "inventory": [
+            127,
+            6661
+          ],
+          "shape": [
+            198,
+            19402
+          ]
+        },
+        "entry_patch": {
+          "budget": "inventory",
+          "field": "max_rows",
+          "typed_literal_tag": "STR_ONE",
+          "value": "1"
+        },
+        "construction": "Real exact frozen class instance then test-only object.__setattr__; do not substitute constructor failure"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "foreign_magic_calls": 0,
+        "entry_validation_order": [
+          "inventory"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS022",
+      "label": "budget-field:inventory.max_rows:NONE",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS022]",
+      "input": {
+        "baseline": "F2_J",
+        "valid_seed": {
+          "inventory": [
+            127,
+            6661
+          ],
+          "shape": [
+            198,
+            19402
+          ]
+        },
+        "entry_patch": {
+          "budget": "inventory",
+          "field": "max_rows",
+          "typed_literal_tag": "NONE",
+          "value": null
+        },
+        "construction": "Real exact frozen class instance then test-only object.__setattr__; do not substitute constructor failure"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "foreign_magic_calls": 0,
+        "entry_validation_order": [
+          "inventory"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS023",
+      "label": "budget-field:inventory.max_rows:INT_SUBCLASS_ONE",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS023]",
+      "input": {
+        "baseline": "F2_J",
+        "valid_seed": {
+          "inventory": [
+            127,
+            6661
+          ],
+          "shape": [
+            198,
+            19402
+          ]
+        },
+        "entry_patch": {
+          "budget": "inventory",
+          "field": "max_rows",
+          "typed_literal_tag": "INT_SUBCLASS_ONE",
+          "value": {
+            "symbolic_constructor": "IntChild(1)",
+            "coercion_or_order_method_calls": 0
+          }
+        },
+        "construction": "Real exact frozen class instance then test-only object.__setattr__; do not substitute constructor failure"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "foreign_magic_calls": 0,
+        "entry_validation_order": [
+          "inventory"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS024",
+      "label": "budget-field:inventory.max_text_bytes:BOOL_FALSE",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS024]",
+      "input": {
+        "baseline": "F2_J",
+        "valid_seed": {
+          "inventory": [
+            127,
+            6661
+          ],
+          "shape": [
+            198,
+            19402
+          ]
+        },
+        "entry_patch": {
+          "budget": "inventory",
+          "field": "max_text_bytes",
+          "typed_literal_tag": "BOOL_FALSE",
+          "value": false
+        },
+        "construction": "Real exact frozen class instance then test-only object.__setattr__; do not substitute constructor failure"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "foreign_magic_calls": 0,
+        "entry_validation_order": [
+          "inventory"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS025",
+      "label": "budget-field:inventory.max_text_bytes:BOOL_TRUE",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS025]",
+      "input": {
+        "baseline": "F2_J",
+        "valid_seed": {
+          "inventory": [
+            127,
+            6661
+          ],
+          "shape": [
+            198,
+            19402
+          ]
+        },
+        "entry_patch": {
+          "budget": "inventory",
+          "field": "max_text_bytes",
+          "typed_literal_tag": "BOOL_TRUE",
+          "value": true
+        },
+        "construction": "Real exact frozen class instance then test-only object.__setattr__; do not substitute constructor failure"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "foreign_magic_calls": 0,
+        "entry_validation_order": [
+          "inventory"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS026",
+      "label": "budget-field:inventory.max_text_bytes:INT_ZERO",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS026]",
+      "input": {
+        "baseline": "F2_J",
+        "valid_seed": {
+          "inventory": [
+            127,
+            6661
+          ],
+          "shape": [
+            198,
+            19402
+          ]
+        },
+        "entry_patch": {
+          "budget": "inventory",
+          "field": "max_text_bytes",
+          "typed_literal_tag": "INT_ZERO",
+          "value": 0
+        },
+        "construction": "Real exact frozen class instance then test-only object.__setattr__; do not substitute constructor failure"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "foreign_magic_calls": 0,
+        "entry_validation_order": [
+          "inventory"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS027",
+      "label": "budget-field:inventory.max_text_bytes:INT_NEGATIVE",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS027]",
+      "input": {
+        "baseline": "F2_J",
+        "valid_seed": {
+          "inventory": [
+            127,
+            6661
+          ],
+          "shape": [
+            198,
+            19402
+          ]
+        },
+        "entry_patch": {
+          "budget": "inventory",
+          "field": "max_text_bytes",
+          "typed_literal_tag": "INT_NEGATIVE",
+          "value": -1
+        },
+        "construction": "Real exact frozen class instance then test-only object.__setattr__; do not substitute constructor failure"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "foreign_magic_calls": 0,
+        "entry_validation_order": [
+          "inventory"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS028",
+      "label": "budget-field:inventory.max_text_bytes:INT_TOO_HIGH",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS028]",
+      "input": {
+        "baseline": "F2_J",
+        "valid_seed": {
+          "inventory": [
+            127,
+            6661
+          ],
+          "shape": [
+            198,
+            19402
+          ]
+        },
+        "entry_patch": {
+          "budget": "inventory",
+          "field": "max_text_bytes",
+          "typed_literal_tag": "INT_TOO_HIGH",
+          "value": 9223372036854775808
+        },
+        "construction": "Real exact frozen class instance then test-only object.__setattr__; do not substitute constructor failure"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "foreign_magic_calls": 0,
+        "entry_validation_order": [
+          "inventory"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS029",
+      "label": "budget-field:inventory.max_text_bytes:FLOAT_ONE",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS029]",
+      "input": {
+        "baseline": "F2_J",
+        "valid_seed": {
+          "inventory": [
+            127,
+            6661
+          ],
+          "shape": [
+            198,
+            19402
+          ]
+        },
+        "entry_patch": {
+          "budget": "inventory",
+          "field": "max_text_bytes",
+          "typed_literal_tag": "FLOAT_ONE",
+          "value": 1.0
+        },
+        "construction": "Real exact frozen class instance then test-only object.__setattr__; do not substitute constructor failure"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "foreign_magic_calls": 0,
+        "entry_validation_order": [
+          "inventory"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS030",
+      "label": "budget-field:inventory.max_text_bytes:STR_ONE",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS030]",
+      "input": {
+        "baseline": "F2_J",
+        "valid_seed": {
+          "inventory": [
+            127,
+            6661
+          ],
+          "shape": [
+            198,
+            19402
+          ]
+        },
+        "entry_patch": {
+          "budget": "inventory",
+          "field": "max_text_bytes",
+          "typed_literal_tag": "STR_ONE",
+          "value": "1"
+        },
+        "construction": "Real exact frozen class instance then test-only object.__setattr__; do not substitute constructor failure"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "foreign_magic_calls": 0,
+        "entry_validation_order": [
+          "inventory"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS031",
+      "label": "budget-field:inventory.max_text_bytes:NONE",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS031]",
+      "input": {
+        "baseline": "F2_J",
+        "valid_seed": {
+          "inventory": [
+            127,
+            6661
+          ],
+          "shape": [
+            198,
+            19402
+          ]
+        },
+        "entry_patch": {
+          "budget": "inventory",
+          "field": "max_text_bytes",
+          "typed_literal_tag": "NONE",
+          "value": null
+        },
+        "construction": "Real exact frozen class instance then test-only object.__setattr__; do not substitute constructor failure"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "foreign_magic_calls": 0,
+        "entry_validation_order": [
+          "inventory"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS032",
+      "label": "budget-field:inventory.max_text_bytes:INT_SUBCLASS_ONE",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS032]",
+      "input": {
+        "baseline": "F2_J",
+        "valid_seed": {
+          "inventory": [
+            127,
+            6661
+          ],
+          "shape": [
+            198,
+            19402
+          ]
+        },
+        "entry_patch": {
+          "budget": "inventory",
+          "field": "max_text_bytes",
+          "typed_literal_tag": "INT_SUBCLASS_ONE",
+          "value": {
+            "symbolic_constructor": "IntChild(1)",
+            "coercion_or_order_method_calls": 0
+          }
+        },
+        "construction": "Real exact frozen class instance then test-only object.__setattr__; do not substitute constructor failure"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "foreign_magic_calls": 0,
+        "entry_validation_order": [
+          "inventory"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS033",
+      "label": "budget-field:shape.max_rows:BOOL_FALSE",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS033]",
+      "input": {
+        "baseline": "F2_J",
+        "valid_seed": {
+          "inventory": [
+            127,
+            6661
+          ],
+          "shape": [
+            198,
+            19402
+          ]
+        },
+        "entry_patch": {
+          "budget": "shape",
+          "field": "max_rows",
+          "typed_literal_tag": "BOOL_FALSE",
+          "value": false
+        },
+        "construction": "Real exact frozen class instance then test-only object.__setattr__; do not substitute constructor failure"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "foreign_magic_calls": 0,
+        "entry_validation_order": [
+          "inventory",
+          "shape"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS034",
+      "label": "budget-field:shape.max_rows:BOOL_TRUE",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS034]",
+      "input": {
+        "baseline": "F2_J",
+        "valid_seed": {
+          "inventory": [
+            127,
+            6661
+          ],
+          "shape": [
+            198,
+            19402
+          ]
+        },
+        "entry_patch": {
+          "budget": "shape",
+          "field": "max_rows",
+          "typed_literal_tag": "BOOL_TRUE",
+          "value": true
+        },
+        "construction": "Real exact frozen class instance then test-only object.__setattr__; do not substitute constructor failure"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "foreign_magic_calls": 0,
+        "entry_validation_order": [
+          "inventory",
+          "shape"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS035",
+      "label": "budget-field:shape.max_rows:INT_NEGATIVE",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS035]",
+      "input": {
+        "baseline": "F2_J",
+        "valid_seed": {
+          "inventory": [
+            127,
+            6661
+          ],
+          "shape": [
+            198,
+            19402
+          ]
+        },
+        "entry_patch": {
+          "budget": "shape",
+          "field": "max_rows",
+          "typed_literal_tag": "INT_NEGATIVE",
+          "value": -1
+        },
+        "construction": "Real exact frozen class instance then test-only object.__setattr__; do not substitute constructor failure"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "foreign_magic_calls": 0,
+        "entry_validation_order": [
+          "inventory",
+          "shape"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS036",
+      "label": "budget-field:shape.max_rows:INT_TOO_HIGH",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS036]",
+      "input": {
+        "baseline": "F2_J",
+        "valid_seed": {
+          "inventory": [
+            127,
+            6661
+          ],
+          "shape": [
+            198,
+            19402
+          ]
+        },
+        "entry_patch": {
+          "budget": "shape",
+          "field": "max_rows",
+          "typed_literal_tag": "INT_TOO_HIGH",
+          "value": 9223372036854775808
+        },
+        "construction": "Real exact frozen class instance then test-only object.__setattr__; do not substitute constructor failure"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "foreign_magic_calls": 0,
+        "entry_validation_order": [
+          "inventory",
+          "shape"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS037",
+      "label": "budget-field:shape.max_rows:FLOAT_ONE",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS037]",
+      "input": {
+        "baseline": "F2_J",
+        "valid_seed": {
+          "inventory": [
+            127,
+            6661
+          ],
+          "shape": [
+            198,
+            19402
+          ]
+        },
+        "entry_patch": {
+          "budget": "shape",
+          "field": "max_rows",
+          "typed_literal_tag": "FLOAT_ONE",
+          "value": 1.0
+        },
+        "construction": "Real exact frozen class instance then test-only object.__setattr__; do not substitute constructor failure"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "foreign_magic_calls": 0,
+        "entry_validation_order": [
+          "inventory",
+          "shape"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS038",
+      "label": "budget-field:shape.max_rows:STR_ONE",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS038]",
+      "input": {
+        "baseline": "F2_J",
+        "valid_seed": {
+          "inventory": [
+            127,
+            6661
+          ],
+          "shape": [
+            198,
+            19402
+          ]
+        },
+        "entry_patch": {
+          "budget": "shape",
+          "field": "max_rows",
+          "typed_literal_tag": "STR_ONE",
+          "value": "1"
+        },
+        "construction": "Real exact frozen class instance then test-only object.__setattr__; do not substitute constructor failure"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "foreign_magic_calls": 0,
+        "entry_validation_order": [
+          "inventory",
+          "shape"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS039",
+      "label": "budget-field:shape.max_rows:NONE",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS039]",
+      "input": {
+        "baseline": "F2_J",
+        "valid_seed": {
+          "inventory": [
+            127,
+            6661
+          ],
+          "shape": [
+            198,
+            19402
+          ]
+        },
+        "entry_patch": {
+          "budget": "shape",
+          "field": "max_rows",
+          "typed_literal_tag": "NONE",
+          "value": null
+        },
+        "construction": "Real exact frozen class instance then test-only object.__setattr__; do not substitute constructor failure"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "foreign_magic_calls": 0,
+        "entry_validation_order": [
+          "inventory",
+          "shape"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS040",
+      "label": "budget-field:shape.max_rows:INT_SUBCLASS_ONE",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS040]",
+      "input": {
+        "baseline": "F2_J",
+        "valid_seed": {
+          "inventory": [
+            127,
+            6661
+          ],
+          "shape": [
+            198,
+            19402
+          ]
+        },
+        "entry_patch": {
+          "budget": "shape",
+          "field": "max_rows",
+          "typed_literal_tag": "INT_SUBCLASS_ONE",
+          "value": {
+            "symbolic_constructor": "IntChild(1)",
+            "coercion_or_order_method_calls": 0
+          }
+        },
+        "construction": "Real exact frozen class instance then test-only object.__setattr__; do not substitute constructor failure"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "foreign_magic_calls": 0,
+        "entry_validation_order": [
+          "inventory",
+          "shape"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS041",
+      "label": "budget-field:shape.max_text_bytes:BOOL_FALSE",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS041]",
+      "input": {
+        "baseline": "F2_J",
+        "valid_seed": {
+          "inventory": [
+            127,
+            6661
+          ],
+          "shape": [
+            198,
+            19402
+          ]
+        },
+        "entry_patch": {
+          "budget": "shape",
+          "field": "max_text_bytes",
+          "typed_literal_tag": "BOOL_FALSE",
+          "value": false
+        },
+        "construction": "Real exact frozen class instance then test-only object.__setattr__; do not substitute constructor failure"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "foreign_magic_calls": 0,
+        "entry_validation_order": [
+          "inventory",
+          "shape"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS042",
+      "label": "budget-field:shape.max_text_bytes:BOOL_TRUE",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS042]",
+      "input": {
+        "baseline": "F2_J",
+        "valid_seed": {
+          "inventory": [
+            127,
+            6661
+          ],
+          "shape": [
+            198,
+            19402
+          ]
+        },
+        "entry_patch": {
+          "budget": "shape",
+          "field": "max_text_bytes",
+          "typed_literal_tag": "BOOL_TRUE",
+          "value": true
+        },
+        "construction": "Real exact frozen class instance then test-only object.__setattr__; do not substitute constructor failure"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "foreign_magic_calls": 0,
+        "entry_validation_order": [
+          "inventory",
+          "shape"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS043",
+      "label": "budget-field:shape.max_text_bytes:INT_ZERO",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS043]",
+      "input": {
+        "baseline": "F2_J",
+        "valid_seed": {
+          "inventory": [
+            127,
+            6661
+          ],
+          "shape": [
+            198,
+            19402
+          ]
+        },
+        "entry_patch": {
+          "budget": "shape",
+          "field": "max_text_bytes",
+          "typed_literal_tag": "INT_ZERO",
+          "value": 0
+        },
+        "construction": "Real exact frozen class instance then test-only object.__setattr__; do not substitute constructor failure"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "foreign_magic_calls": 0,
+        "entry_validation_order": [
+          "inventory",
+          "shape"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS044",
+      "label": "budget-field:shape.max_text_bytes:INT_NEGATIVE",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS044]",
+      "input": {
+        "baseline": "F2_J",
+        "valid_seed": {
+          "inventory": [
+            127,
+            6661
+          ],
+          "shape": [
+            198,
+            19402
+          ]
+        },
+        "entry_patch": {
+          "budget": "shape",
+          "field": "max_text_bytes",
+          "typed_literal_tag": "INT_NEGATIVE",
+          "value": -1
+        },
+        "construction": "Real exact frozen class instance then test-only object.__setattr__; do not substitute constructor failure"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "foreign_magic_calls": 0,
+        "entry_validation_order": [
+          "inventory",
+          "shape"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS045",
+      "label": "budget-field:shape.max_text_bytes:INT_TOO_HIGH",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS045]",
+      "input": {
+        "baseline": "F2_J",
+        "valid_seed": {
+          "inventory": [
+            127,
+            6661
+          ],
+          "shape": [
+            198,
+            19402
+          ]
+        },
+        "entry_patch": {
+          "budget": "shape",
+          "field": "max_text_bytes",
+          "typed_literal_tag": "INT_TOO_HIGH",
+          "value": 9223372036854775808
+        },
+        "construction": "Real exact frozen class instance then test-only object.__setattr__; do not substitute constructor failure"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "foreign_magic_calls": 0,
+        "entry_validation_order": [
+          "inventory",
+          "shape"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS046",
+      "label": "budget-field:shape.max_text_bytes:FLOAT_ONE",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS046]",
+      "input": {
+        "baseline": "F2_J",
+        "valid_seed": {
+          "inventory": [
+            127,
+            6661
+          ],
+          "shape": [
+            198,
+            19402
+          ]
+        },
+        "entry_patch": {
+          "budget": "shape",
+          "field": "max_text_bytes",
+          "typed_literal_tag": "FLOAT_ONE",
+          "value": 1.0
+        },
+        "construction": "Real exact frozen class instance then test-only object.__setattr__; do not substitute constructor failure"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "foreign_magic_calls": 0,
+        "entry_validation_order": [
+          "inventory",
+          "shape"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS047",
+      "label": "budget-field:shape.max_text_bytes:STR_ONE",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS047]",
+      "input": {
+        "baseline": "F2_J",
+        "valid_seed": {
+          "inventory": [
+            127,
+            6661
+          ],
+          "shape": [
+            198,
+            19402
+          ]
+        },
+        "entry_patch": {
+          "budget": "shape",
+          "field": "max_text_bytes",
+          "typed_literal_tag": "STR_ONE",
+          "value": "1"
+        },
+        "construction": "Real exact frozen class instance then test-only object.__setattr__; do not substitute constructor failure"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "foreign_magic_calls": 0,
+        "entry_validation_order": [
+          "inventory",
+          "shape"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS048",
+      "label": "budget-field:shape.max_text_bytes:NONE",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS048]",
+      "input": {
+        "baseline": "F2_J",
+        "valid_seed": {
+          "inventory": [
+            127,
+            6661
+          ],
+          "shape": [
+            198,
+            19402
+          ]
+        },
+        "entry_patch": {
+          "budget": "shape",
+          "field": "max_text_bytes",
+          "typed_literal_tag": "NONE",
+          "value": null
+        },
+        "construction": "Real exact frozen class instance then test-only object.__setattr__; do not substitute constructor failure"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "foreign_magic_calls": 0,
+        "entry_validation_order": [
+          "inventory",
+          "shape"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS049",
+      "label": "budget-field:shape.max_text_bytes:INT_SUBCLASS_ONE",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS049]",
+      "input": {
+        "baseline": "F2_J",
+        "valid_seed": {
+          "inventory": [
+            127,
+            6661
+          ],
+          "shape": [
+            198,
+            19402
+          ]
+        },
+        "entry_patch": {
+          "budget": "shape",
+          "field": "max_text_bytes",
+          "typed_literal_tag": "INT_SUBCLASS_ONE",
+          "value": {
+            "symbolic_constructor": "IntChild(1)",
+            "coercion_or_order_method_calls": 0
+          }
+        },
+        "construction": "Real exact frozen class instance then test-only object.__setattr__; do not substitute constructor failure"
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "foreign_magic_calls": 0,
+        "entry_validation_order": [
+          "inventory",
+          "shape"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS050",
+      "label": "budget-object:inventory:NONE",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS050]",
+      "input": {
+        "baseline": "F2_J",
+        "other_budget_valid": [
+          198,
+          19402
+        ],
+        "budget_under_test": "inventory",
+        "typed_object": "NONE",
+        "construction": "None",
+        "tested_object_field_seed": [
+          127,
+          6661
+        ]
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "trap_calls": 0,
+        "entry_validation_order": [
+          "inventory"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS051",
+      "label": "budget-object:inventory:TUPLE_LOOKALIKE",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS051]",
+      "input": {
+        "baseline": "F2_J",
+        "other_budget_valid": [
+          198,
+          19402
+        ],
+        "budget_under_test": "inventory",
+        "typed_object": "TUPLE_LOOKALIKE",
+        "construction": "exact tuple(127,6661)",
+        "tested_object_field_seed": [
+          127,
+          6661
+        ]
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "trap_calls": 0,
+        "entry_validation_order": [
+          "inventory"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS052",
+      "label": "budget-object:inventory:PROPERTY_TRAP_LOOKALIKE",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS052]",
+      "input": {
+        "baseline": "F2_J",
+        "other_budget_valid": [
+          198,
+          19402
+        ],
+        "budget_under_test": "inventory",
+        "typed_object": "PROPERTY_TRAP_LOOKALIKE",
+        "construction": "Distinct object with forbidden attribute/coercion counters",
+        "tested_object_field_seed": [
+          127,
+          6661
+        ]
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "trap_calls": 0,
+        "entry_validation_order": [
+          "inventory"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS053",
+      "label": "budget-object:inventory:BUDGET_SUBCLASS",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS053]",
+      "input": {
+        "baseline": "F2_J",
+        "other_budget_valid": [
+          198,
+          19402
+        ],
+        "budget_under_test": "inventory",
+        "typed_object": "BUDGET_SUBCLASS",
+        "construction": "object.__new__(BudgetChild) then object.__setattr__ fields; constructor not called",
+        "tested_object_field_seed": [
+          127,
+          6661
+        ]
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "trap_calls": 0,
+        "entry_validation_order": [
+          "inventory"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS054",
+      "label": "budget-object:shape:NONE",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS054]",
+      "input": {
+        "baseline": "F2_J",
+        "other_budget_valid": [
+          127,
+          6661
+        ],
+        "budget_under_test": "shape",
+        "typed_object": "NONE",
+        "construction": "None",
+        "tested_object_field_seed": [
+          198,
+          19402
+        ]
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "trap_calls": 0,
+        "entry_validation_order": [
+          "inventory",
+          "shape"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS055",
+      "label": "budget-object:shape:TUPLE_LOOKALIKE",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS055]",
+      "input": {
+        "baseline": "F2_J",
+        "other_budget_valid": [
+          127,
+          6661
+        ],
+        "budget_under_test": "shape",
+        "typed_object": "TUPLE_LOOKALIKE",
+        "construction": "exact tuple(127,6661)",
+        "tested_object_field_seed": [
+          198,
+          19402
+        ]
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "trap_calls": 0,
+        "entry_validation_order": [
+          "inventory",
+          "shape"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS056",
+      "label": "budget-object:shape:PROPERTY_TRAP_LOOKALIKE",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS056]",
+      "input": {
+        "baseline": "F2_J",
+        "other_budget_valid": [
+          127,
+          6661
+        ],
+        "budget_under_test": "shape",
+        "typed_object": "PROPERTY_TRAP_LOOKALIKE",
+        "construction": "Distinct object with forbidden attribute/coercion counters",
+        "tested_object_field_seed": [
+          198,
+          19402
+        ]
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "trap_calls": 0,
+        "entry_validation_order": [
+          "inventory",
+          "shape"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS057",
+      "label": "budget-object:shape:BUDGET_SUBCLASS",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS057]",
+      "input": {
+        "baseline": "F2_J",
+        "other_budget_valid": [
+          127,
+          6661
+        ],
+        "budget_under_test": "shape",
+        "typed_object": "BUDGET_SUBCLASS",
+        "construction": "object.__new__(BudgetChild) then object.__setattr__ fields; constructor not called",
+        "tested_object_field_seed": [
+          198,
+          19402
+        ]
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "collector_calls": 0,
+        "cursor": 0,
+        "trap_calls": 0,
+        "entry_validation_order": [
+          "inventory",
+          "shape"
+        ]
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS058",
+      "label": "budget-lower-bound:inventory",
+      "family": "BUDGET_VALID",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS058]",
+      "input": {
+        "baseline": "F2_J",
+        "inventory": [
+          1,
+          1
+        ],
+        "shape": [
+          198,
+          19402
+        ]
+      },
+      "hand_oracle": {
+        "validation_accepted": true,
+        "error": "_InventoryCollectionError",
+        "args": [
+          "LIMIT"
+        ],
+        "stage": "inventory",
+        "query": 1,
+        "usage": [
+          0,
+          14
+        ],
+        "fetch": 0,
+        "close_attempt": 1,
+        "not_budget_ValueError": true
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS059",
+      "label": "budget-lower-bound:shape",
+      "family": "BUDGET_VALID",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS059]",
+      "input": {
+        "baseline": "F2_J",
+        "inventory": [
+          127,
+          6661
+        ],
+        "shape": [
+          1,
+          1
+        ]
+      },
+      "hand_oracle": {
+        "validation_accepted": true,
+        "error": "_InventoryCollectionError",
+        "args": [
+          "LIMIT"
+        ],
+        "stage": "shape",
+        "query": 1,
+        "usage": [
+          0,
+          14
+        ],
+        "fetch": 0,
+        "close_attempt": 1,
+        "not_budget_ValueError": true
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS060",
+      "label": "budget-same-instance-int64-max",
+      "family": "BUDGET_VALID",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS060]",
+      "input": {
+        "baseline": "F2_J",
+        "budget_seed": [
+          9223372036854775807,
+          9223372036854775807
+        ],
+        "same_real_instance_for_both_arguments": true
+      },
+      "hand_oracle": {
+        "full_facts": "independent F2_J literal4",
+        "separate_usage_ids": true,
+        "each_stage_initial_usage": [
+          0,
+          0
+        ],
+        "inventory_final": [
+          127,
+          6661
+        ],
+        "shape_final": [
+          198,
+          19402
+        ],
+        "budget_immutable": true
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS061",
+      "label": "budget-both-invalid-inventory-first",
+      "family": "BUDGET_ENTRY",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS061]",
+      "input": {
+        "baseline": "F2_J",
+        "inventory_entry_patch": {
+          "max_rows": 0
+        },
+        "shape_entry_patch": {
+          "max_text_bytes": 0
+        },
+        "valid_seeds": [
+          [
+            127,
+            6661
+          ],
+          [
+            198,
+            19402
+          ]
+        ],
+        "distinct_budget_instances": true
+      },
+      "hand_oracle": {
+        "error": "builtins.ValueError",
+        "args": [
+          "INVALID_INVENTORY_READ_BUDGET"
+        ],
+        "validation_calls": [
+          "inventory"
+        ],
+        "collector_calls": 0,
+        "cursor": 0
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS062",
+      "label": "call-binding:zero",
+      "family": "CALL_BINDING",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS062]",
+      "input": {
+        "args": [],
+        "kwargs": {},
+        "connection": "no-IO trap",
+        "budgets": "valid real or never-accessed distinct sentinels"
+      },
+      "hand_oracle": {
+        "exact_error_type": "builtins.TypeError",
+        "version_specific_message_not_frozen": true,
+        "body_budget_validation": 0,
+        "collector": 0,
+        "cursor": 0
+      },
+      "actual_route_required": "Python argument binding of actual new helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS063",
+      "label": "call-binding:one",
+      "family": "CALL_BINDING",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS063]",
+      "input": {
+        "args": [
+          "connection"
+        ],
+        "kwargs": {},
+        "connection": "no-IO trap",
+        "budgets": "valid real or never-accessed distinct sentinels"
+      },
+      "hand_oracle": {
+        "exact_error_type": "builtins.TypeError",
+        "version_specific_message_not_frozen": true,
+        "body_budget_validation": 0,
+        "collector": 0,
+        "cursor": 0
+      },
+      "actual_route_required": "Python argument binding of actual new helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS064",
+      "label": "call-binding:two",
+      "family": "CALL_BINDING",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS064]",
+      "input": {
+        "args": [
+          "connection",
+          "inventory"
+        ],
+        "kwargs": {},
+        "connection": "no-IO trap",
+        "budgets": "valid real or never-accessed distinct sentinels"
+      },
+      "hand_oracle": {
+        "exact_error_type": "builtins.TypeError",
+        "version_specific_message_not_frozen": true,
+        "body_budget_validation": 0,
+        "collector": 0,
+        "cursor": 0
+      },
+      "actual_route_required": "Python argument binding of actual new helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS065",
+      "label": "call-binding:four",
+      "family": "CALL_BINDING",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS065]",
+      "input": {
+        "args": [
+          "connection",
+          "inventory",
+          "shape",
+          "extra"
+        ],
+        "kwargs": {},
+        "connection": "no-IO trap",
+        "budgets": "valid real or never-accessed distinct sentinels"
+      },
+      "hand_oracle": {
+        "exact_error_type": "builtins.TypeError",
+        "version_specific_message_not_frozen": true,
+        "body_budget_validation": 0,
+        "collector": 0,
+        "cursor": 0
+      },
+      "actual_route_required": "Python argument binding of actual new helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS066",
+      "label": "call-binding:unexpected-keyword",
+      "family": "CALL_BINDING",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS066]",
+      "input": {
+        "args": [
+          "connection",
+          "inventory",
+          "shape"
+        ],
+        "kwargs": {
+          "reader": "never-called"
+        },
+        "connection": "no-IO trap",
+        "budgets": "valid real or never-accessed distinct sentinels"
+      },
+      "hand_oracle": {
+        "exact_error_type": "builtins.TypeError",
+        "version_specific_message_not_frozen": true,
+        "body_budget_validation": 0,
+        "collector": 0,
+        "cursor": 0
+      },
+      "actual_route_required": "Python argument binding of actual new helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS067",
+      "label": "call-binding:positional-only-keywords",
+      "family": "CALL_BINDING",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS067]",
+      "input": {
+        "args": [],
+        "kwargs": {
+          "connection": "connection",
+          "inventory_budget": "inventory",
+          "shape_budget": "shape"
+        },
+        "connection": "no-IO trap",
+        "budgets": "valid real or never-accessed distinct sentinels"
+      },
+      "hand_oracle": {
+        "exact_error_type": "builtins.TypeError",
+        "version_specific_message_not_frozen": true,
+        "body_budget_validation": 0,
+        "collector": 0,
+        "cursor": 0
+      },
+      "actual_route_required": "Python argument binding of actual new helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS068",
+      "label": "default-old2-host",
+      "family": "DEFAULT_COMPAT",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS068]",
+      "input": {
+        "baseline": "F2_J",
+        "call": "public component_shape_wire(connection,jobs.core)",
+        "three_private_wrappers": "old positional2 only, delegate real originals",
+        "reader_default": "omitted"
+      },
+      "hand_oracle": {
+        "wire": "golden8b36 jobs.core full3911B/2a9a2a79...",
+        "fetchall": 31,
+        "fetchmany": 0,
+        "verify_old2": 6,
+        "index_keys_old2": 8,
+        "core_old2": 1
+      },
+      "actual_route_required": "old public default path, not new helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS069",
+      "label": "default-runtime-read-A-B-C",
+      "family": "DEFAULT_COMPAT",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS069]",
+      "input": {
+        "baseline": "F2_J",
+        "component": "jobs.core",
+        "read_wrappers": "A then B after first stamp, then C after first table_xinfo; all delegate real original _read",
+        "old2_wrappers": false
+      },
+      "hand_oracle": {
+        "A_calls": 1,
+        "B_calls": 2,
+        "C_calls": 28,
+        "wire": "independent jobs.core golden",
+        "per_read_runtime_lookup": true
+      },
+      "actual_route_required": "old default S1 with real _read delegation",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS070",
+      "label": "shape-read-E-only",
+      "family": "DRIVER",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS070]",
+      "input": {
+        "baseline": "F2_J",
+        "shape_query1": "execute raises original OperationalError E; close OK"
+      },
+      "hand_oracle": {
+        "surviving_error": "same E object",
+        "inventory_queries": 37,
+        "shape_cursor": 1,
+        "fetch": 0,
+        "close": 1,
+        "no_mismatch_conversion": true
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS071",
+      "label": "shape-success-read-close-F",
+      "family": "DRIVER",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS071]",
+      "input": {
+        "baseline": "F2_J",
+        "shape_query1": "normal stamp row then original DatabaseError F on close"
+      },
+      "hand_oracle": {
+        "surviving_error": "same F object",
+        "shape_usage": [
+          1,
+          14
+        ],
+        "next_shape_query": 0,
+        "FP_reached": false
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS072",
+      "label": "unrelated-catalog-failure-after-schema",
+      "family": "CATALOG",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS072]",
+      "input": {
+        "baseline": "F2_J",
+        "arm_after": "real collector normally returns original projection",
+        "injection": "_expected delegates real except library.core lookup raises same KeyError K during S1 all-catalog scan; do not replace model/return"
+      },
+      "hand_oracle": {
+        "surviving_error": "same K object",
+        "shape_queries": 2,
+        "shape_usage": [
+          23,
+          4059
+        ],
+        "before_table_read": true,
+        "no_None_or_mismatch_fold": true
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS073",
+      "label": "raw-inventory-row-order-reversed",
+      "family": "RAW_ORDER",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS073]",
+      "input": {
+        "baseline": "F2_J",
+        "patch": "Reverse response rows only for sqlite_schema and table_list, retaining original tuple leaves/identities",
+        "shape_rows": "same snapshot schema permutation in all components"
+      },
+      "hand_oracle": {
+        "facts": "same independent F2_J candidate and4 fingerprints",
+        "inventory_usage": [
+          127,
+          6661
+        ],
+        "shape_usage": [
+          198,
+          19402
+        ],
+        "input_rows_not_mutated_or_recopied_by_product": true
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS074",
+      "label": "native-bounded:direct",
+      "family": "NATIVE",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS074]",
+      "input": {
+        "baseline": "complete hand CREATE12",
+        "native_memory_connections": 1,
+        "mode": "direct",
+        "caller": "fresh Row/str stable TX, setup/cleanup outside product",
+        "independent_preread": "actual native metadata, stamp relation only; no protocol0/order forcing"
+      },
+      "hand_oracle": {
+        "collector": 1,
+        "components": 4,
+        "inventory_queries": 37,
+        "shape_queries": 55,
+        "inventory_fetchmany": 71,
+        "shape_fetchmany": 105,
+        "shape_fetchall": 0,
+        "inventory_usage": [
+          127,
+          6661
+        ],
+        "shape_usage": [
+          198,
+          19402
+        ],
+        "wire4": "golden8b36",
+        "caller_and_cleanup": "observe preserve",
+        "not_same_as_predecessor_default_unbounded": true
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS075",
+      "label": "native-bounded:forward",
+      "family": "NATIVE",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS075]",
+      "input": {
+        "baseline": "complete hand CREATE12",
+        "native_memory_connections": 1,
+        "mode": "forward",
+        "caller": "fresh Row/str stable TX, setup/cleanup outside product",
+        "independent_preread": "actual native metadata, stamp relation only; no protocol0/order forcing"
+      },
+      "hand_oracle": {
+        "collector": 1,
+        "components": 4,
+        "inventory_queries": 37,
+        "shape_queries": 55,
+        "inventory_fetchmany": 71,
+        "shape_fetchmany": 105,
+        "shape_fetchall": 0,
+        "inventory_usage": [
+          127,
+          6661
+        ],
+        "shape_usage": [
+          198,
+          19402
+        ],
+        "wire4": "golden8b36",
+        "caller_and_cleanup": "observe preserve",
+        "not_same_as_predecessor_default_unbounded": true
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS076",
+      "label": "dispatch-allowed:PRAGMA main.schema_version",
+      "family": "DISPATCH",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS076]",
+      "input": {
+        "SQL": "PRAGMA main.schema_version",
+        "private_classifier_name_proposal": "_profile_shape_header",
+        "I/O": 0
+      },
+      "hand_oracle": {
+        "exact_header_tuple": [
+          "schema_version"
+        ],
+        "profile_or_catalog_acceptance_claim": false
+      },
+      "actual_route_required": "proposed pure internal classifier; helper H01/H15 separately prove wiring",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS077",
+      "label": "dispatch-allowed:SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+      "family": "DISPATCH",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS077]",
+      "input": {
+        "SQL": "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+        "private_classifier_name_proposal": "_profile_shape_header",
+        "I/O": 0
+      },
+      "hand_oracle": {
+        "exact_header_tuple": [
+          "type",
+          "name",
+          "tbl_name",
+          "sql"
+        ],
+        "profile_or_catalog_acceptance_claim": false
+      },
+      "actual_route_required": "proposed pure internal classifier; helper H01/H15 separately prove wiring",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS078",
+      "label": "dispatch-allowed:PRAGMA main.table_xinfo(\"jobs\")",
+      "family": "DISPATCH",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS078]",
+      "input": {
+        "SQL": "PRAGMA main.table_xinfo(\"jobs\")",
+        "private_classifier_name_proposal": "_profile_shape_header",
+        "I/O": 0
+      },
+      "hand_oracle": {
+        "exact_header_tuple": [
+          "cid",
+          "name",
+          "type",
+          "notnull",
+          "dflt_value",
+          "pk",
+          "hidden"
+        ],
+        "profile_or_catalog_acceptance_claim": false
+      },
+      "actual_route_required": "proposed pure internal classifier; helper H01/H15 separately prove wiring",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS079",
+      "label": "dispatch-allowed:PRAGMA main.foreign_key_list(\"job_checkpoints\")",
+      "family": "DISPATCH",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS079]",
+      "input": {
+        "SQL": "PRAGMA main.foreign_key_list(\"job_checkpoints\")",
+        "private_classifier_name_proposal": "_profile_shape_header",
+        "I/O": 0
+      },
+      "hand_oracle": {
+        "exact_header_tuple": [
+          "id",
+          "seq",
+          "table",
+          "from",
+          "to",
+          "on_update",
+          "on_delete",
+          "match"
+        ],
+        "profile_or_catalog_acceptance_claim": false
+      },
+      "actual_route_required": "proposed pure internal classifier; helper H01/H15 separately prove wiring",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS080",
+      "label": "dispatch-allowed:PRAGMA main.index_list(\"jobs\")",
+      "family": "DISPATCH",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS080]",
+      "input": {
+        "SQL": "PRAGMA main.index_list(\"jobs\")",
+        "private_classifier_name_proposal": "_profile_shape_header",
+        "I/O": 0
+      },
+      "hand_oracle": {
+        "exact_header_tuple": [
+          "seq",
+          "name",
+          "unique",
+          "origin",
+          "partial"
+        ],
+        "profile_or_catalog_acceptance_claim": false
+      },
+      "actual_route_required": "proposed pure internal classifier; helper H01/H15 separately prove wiring",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS081",
+      "label": "dispatch-allowed:PRAGMA main.index_xinfo(\"sqlite_autoindex_jobs_1\")",
+      "family": "DISPATCH",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS081]",
+      "input": {
+        "SQL": "PRAGMA main.index_xinfo(\"sqlite_autoindex_jobs_1\")",
+        "private_classifier_name_proposal": "_profile_shape_header",
+        "I/O": 0
+      },
+      "hand_oracle": {
+        "exact_header_tuple": [
+          "seqno",
+          "cid",
+          "name",
+          "desc",
+          "coll",
+          "key"
+        ],
+        "profile_or_catalog_acceptance_claim": false
+      },
+      "actual_route_required": "proposed pure internal classifier; helper H01/H15 separately prove wiring",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS082",
+      "label": "dispatch-allowed:PRAGMA main.index_xinfo(\"sqlite_autoindex_jo\"\"bs_1\")",
+      "family": "DISPATCH",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS082]",
+      "input": {
+        "SQL": "PRAGMA main.index_xinfo(\"sqlite_autoindex_jo\"\"bs_1\")",
+        "private_classifier_name_proposal": "_profile_shape_header",
+        "I/O": 0
+      },
+      "hand_oracle": {
+        "exact_header_tuple": [
+          "seqno",
+          "cid",
+          "name",
+          "desc",
+          "coll",
+          "key"
+        ],
+        "profile_or_catalog_acceptance_claim": false
+      },
+      "actual_route_required": "proposed pure internal classifier; helper H01/H15 separately prove wiring",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS083",
+      "label": "dispatch-rejected:PRAGMA main.schema_version;",
+      "family": "DISPATCH",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS083]",
+      "input": {
+        "SQL": "PRAGMA main.schema_version;",
+        "I/O": 0
+      },
+      "hand_oracle": {
+        "exact_error": "_InventoryCollectionError",
+        "args": [
+          "CAPABILITY"
+        ],
+        "cursor_execute_fetch_close": 0
+      },
+      "actual_route_required": "proposed pure internal classifier; no public caller-SQL API",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS084",
+      "label": "dispatch-rejected:pragma main.schema_version",
+      "family": "DISPATCH",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS084]",
+      "input": {
+        "SQL": "pragma main.schema_version",
+        "I/O": 0
+      },
+      "hand_oracle": {
+        "exact_error": "_InventoryCollectionError",
+        "args": [
+          "CAPABILITY"
+        ],
+        "cursor_execute_fetch_close": 0
+      },
+      "actual_route_required": "proposed pure internal classifier; no public caller-SQL API",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS085",
+      "label": "dispatch-rejected:PRAGMA schema_version",
+      "family": "DISPATCH",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS085]",
+      "input": {
+        "SQL": "PRAGMA schema_version",
+        "I/O": 0
+      },
+      "hand_oracle": {
+        "exact_error": "_InventoryCollectionError",
+        "args": [
+          "CAPABILITY"
+        ],
+        "cursor_execute_fetch_close": 0
+      },
+      "actual_route_required": "proposed pure internal classifier; no public caller-SQL API",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS086",
+      "label": "dispatch-rejected:PRAGMA main.table_list",
+      "family": "DISPATCH",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS086]",
+      "input": {
+        "SQL": "PRAGMA main.table_list",
+        "I/O": 0
+      },
+      "hand_oracle": {
+        "exact_error": "_InventoryCollectionError",
+        "args": [
+          "CAPABILITY"
+        ],
+        "cursor_execute_fetch_close": 0
+      },
+      "actual_route_required": "proposed pure internal classifier; no public caller-SQL API",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS087",
+      "label": "dispatch-rejected:PRAGMA user_version",
+      "family": "DISPATCH",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS087]",
+      "input": {
+        "SQL": "PRAGMA user_version",
+        "I/O": 0
+      },
+      "hand_oracle": {
+        "exact_error": "_InventoryCollectionError",
+        "args": [
+          "CAPABILITY"
+        ],
+        "cursor_execute_fetch_close": 0
+      },
+      "actual_route_required": "proposed pure internal classifier; no public caller-SQL API",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS088",
+      "label": "dispatch-rejected:SELECT type, name,tbl_name,sql FROM main.sqlite_schema",
+      "family": "DISPATCH",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS088]",
+      "input": {
+        "SQL": "SELECT type, name,tbl_name,sql FROM main.sqlite_schema",
+        "I/O": 0
+      },
+      "hand_oracle": {
+        "exact_error": "_InventoryCollectionError",
+        "args": [
+          "CAPABILITY"
+        ],
+        "cursor_execute_fetch_close": 0
+      },
+      "actual_route_required": "proposed pure internal classifier; no public caller-SQL API",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS089",
+      "label": "dispatch-rejected:PRAGMA main.table_xinfo(jobs)",
+      "family": "DISPATCH",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS089]",
+      "input": {
+        "SQL": "PRAGMA main.table_xinfo(jobs)",
+        "I/O": 0
+      },
+      "hand_oracle": {
+        "exact_error": "_InventoryCollectionError",
+        "args": [
+          "CAPABILITY"
+        ],
+        "cursor_execute_fetch_close": 0
+      },
+      "actual_route_required": "proposed pure internal classifier; no public caller-SQL API",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS090",
+      "label": "dispatch-rejected:PRAGMA main.index_xinfo('jobs')",
+      "family": "DISPATCH",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS090]",
+      "input": {
+        "SQL": "PRAGMA main.index_xinfo('jobs')",
+        "I/O": 0
+      },
+      "hand_oracle": {
+        "exact_error": "_InventoryCollectionError",
+        "args": [
+          "CAPABILITY"
+        ],
+        "cursor_execute_fetch_close": 0
+      },
+      "actual_route_required": "proposed pure internal classifier; no public caller-SQL API",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS091",
+      "label": "dispatch-rejected:PRAGMA main.index_xinfo(\"jo\"bs\")",
+      "family": "DISPATCH",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS091]",
+      "input": {
+        "SQL": "PRAGMA main.index_xinfo(\"jo\"bs\")",
+        "I/O": 0
+      },
+      "hand_oracle": {
+        "exact_error": "_InventoryCollectionError",
+        "args": [
+          "CAPABILITY"
+        ],
+        "cursor_execute_fetch_close": 0
+      },
+      "actual_route_required": "proposed pure internal classifier; no public caller-SQL API",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS092",
+      "label": "dispatch-rejected:PRAGMA main.index_xinfo(\"jobs\"); SELECT 1",
+      "family": "DISPATCH",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS092]",
+      "input": {
+        "SQL": "PRAGMA main.index_xinfo(\"jobs\"); SELECT 1",
+        "I/O": 0
+      },
+      "hand_oracle": {
+        "exact_error": "_InventoryCollectionError",
+        "args": [
+          "CAPABILITY"
+        ],
+        "cursor_execute_fetch_close": 0
+      },
+      "actual_route_required": "proposed pure internal classifier; no public caller-SQL API",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS093",
+      "label": "shape-FK-short-safe-header",
+      "family": "HEADER",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS093]",
+      "input": {
+        "baseline": "F2_J",
+        "shape_query": 4,
+        "description": "foreign_key_list recoryn_maintenance header omits match; all7 safe tuple7 columns",
+        "rows": []
+      },
+      "hand_oracle": {
+        "error": "_InventoryCollectionError",
+        "args": [
+          "CAPABILITY"
+        ],
+        "shape_prefix": 4,
+        "usage": [
+          29,
+          4194
+        ],
+        "last_fetch": 0,
+        "last_close_attempt": 1
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS094",
+      "label": "shape-header-NUL-name",
+      "family": "HEADER",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS094]",
+      "input": {
+        "baseline": "F2_J",
+        "shape_query": 1,
+        "description_name": "schema_version\u0000",
+        "description_other_fields": "None6 in exact tuple7"
+      },
+      "hand_oracle": {
+        "error": "_InventoryCollectionError",
+        "args": [
+          "INVALID_RESPONSE"
+        ],
+        "shape_usage": [
+          0,
+          0
+        ],
+        "fetch": 0,
+        "close_attempt": 1,
+        "not_CAPABILITY_or_mismatch": true
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    },
+    {
+      "provisional_local_ID": "PRIVATE-PS095",
+      "label": "shape-stamp-cell-bool",
+      "family": "HEADER",
+      "primary": "tests/unit/test_schema_catalog.py::test_private_profile_shape_facts[PRIVATE-PS095]",
+      "input": {
+        "baseline": "F2_J",
+        "shape_query": 1,
+        "actual_row": [
+          true
+        ],
+        "header": "schema_version"
+      },
+      "hand_oracle": {
+        "error": "_InventoryCollectionError",
+        "args": [
+          "INVALID_RESPONSE"
+        ],
+        "shape_usage": [
+          1,
+          14
+        ],
+        "close_attempt": 1,
+        "not_new_stamp_semantic_rule": true
+      },
+      "actual_route_required": "new_profile_helper",
+      "source_provenance": null,
+      "adopted": false,
+      "execution_proposed_not_adopted": true
+    }
+  ],
+  "families": {
+    "MATCH": 1,
+    "FP": 3,
+    "NONE": 2,
+    "BUDGET_ENTRY": 45,
+    "LIMIT": 2,
+    "STAMP": 1,
+    "HEADER": 5,
+    "DRIVER": 3,
+    "DISPATCH": 18,
+    "BUDGET_VALID": 3,
+    "CALL_BINDING": 6,
+    "DEFAULT_COMPAT": 2,
+    "CATALOG": 1,
+    "RAW_ORDER": 1,
+    "NATIVE": 2
+  },
+  "creation_steps12": [
+    {
+      "ordinal": 1,
+      "object": "jobs",
+      "kind": "table",
+      "SQL": "CREATE TABLE jobs (\n                    job_id TEXT PRIMARY KEY, kind TEXT NOT NULL, input_key TEXT NOT NULL,\n                    state TEXT NOT NULL, fence INTEGER NOT NULL DEFAULT 0,\n                    attempt_count INTEGER NOT NULL DEFAULT 0, attempt_id TEXT, owner TEXT,\n                    result_ref TEXT, error_code TEXT, blocked_reason TEXT,\n                    cancel_requested INTEGER NOT NULL DEFAULT 0,\n                    state_version INTEGER NOT NULL DEFAULT 0\n                );",
+      "SQL_UTF8_SHA256": "582c11c5cfa8ba8ccd8d852fc5275ec863c70053ca5e7cca7742570d67d07fbc",
+      "source_pointer": "build/g09a-collector-d17-h01-hand-supplement/literals.json#/candidate/query_program/1/chunks/0/8",
+      "generated_engine_objects_not_created_by_hand": true
+    },
+    {
+      "ordinal": 2,
+      "object": "jobs_dedup",
+      "kind": "index",
+      "SQL": "CREATE UNIQUE INDEX jobs_dedup\n                    ON jobs(kind, input_key) WHERE state NOT IN ('FAILED', 'CANCELLED');",
+      "SQL_UTF8_SHA256": "9bc6f38c6a49c778c52a293869fbf0463e0e9deb972e459743bfcfc6e1500a37",
+      "source_pointer": "build/g09a-collector-d17-h01-hand-supplement/literals.json#/candidate/query_program/1/chunks/0/9",
+      "generated_engine_objects_not_created_by_hand": true
+    },
+    {
+      "ordinal": 3,
+      "object": "attempts",
+      "kind": "table",
+      "SQL": "CREATE TABLE attempts (\n                    attempt_id TEXT PRIMARY KEY, job_id TEXT NOT NULL REFERENCES jobs(job_id),\n                    attempt_no INTEGER NOT NULL, state TEXT NOT NULL, fence INTEGER NOT NULL,\n                    owner TEXT NOT NULL, result_ref TEXT, error_code TEXT,\n                    UNIQUE(job_id, attempt_no)\n                );",
+      "SQL_UTF8_SHA256": "496768505661b3b539843d7884f1183ce00eddbfabe4d8e24ab4776e2ffa6bea",
+      "source_pointer": "build/g09a-collector-d17-h01-hand-supplement/literals.json#/candidate/query_program/1/chunks/0/0",
+      "generated_engine_objects_not_created_by_hand": true
+    },
+    {
+      "ordinal": 4,
+      "object": "events",
+      "kind": "table",
+      "SQL": "CREATE TABLE events (\n                    event_id INTEGER PRIMARY KEY AUTOINCREMENT,\n                    job_id TEXT NOT NULL REFERENCES jobs(job_id),\n                    attempt_id TEXT, state TEXT NOT NULL, fence INTEGER NOT NULL,\n                    state_version INTEGER NOT NULL\n                );",
+      "SQL_UTF8_SHA256": "58997be94df73ed312d3d463d48db1a0c6309e505d05183c733deb5fe15abe18",
+      "source_pointer": "build/g09a-collector-d17-h01-hand-supplement/literals.json#/candidate/query_program/1/chunks/0/1",
+      "generated_engine_objects_not_created_by_hand": true
+    },
+    {
+      "ordinal": 5,
+      "object": "job_sessions",
+      "kind": "table",
+      "SQL": "CREATE TABLE job_sessions (\n                    job_id TEXT PRIMARY KEY REFERENCES jobs(job_id), session_id TEXT NOT NULL\n                );",
+      "SQL_UTF8_SHA256": "3d981584c0e123c66281e09116fd9ea06f46ca3ba892e0f9c2d795bbdd78cdc5",
+      "source_pointer": "build/g09a-collector-d17-h01-hand-supplement/literals.json#/candidate/query_program/1/chunks/0/7",
+      "generated_engine_objects_not_created_by_hand": true
+    },
+    {
+      "ordinal": 6,
+      "object": "job_session_lookup",
+      "kind": "index",
+      "SQL": "CREATE INDEX job_session_lookup ON job_sessions(session_id);",
+      "SQL_UTF8_SHA256": "3bc192d822aa508cb223d223fe686b57920d388d6fcf8277072f34b50d5ce444",
+      "source_pointer": "build/g09a-collector-d17-h01-hand-supplement/literals.json#/candidate/query_program/1/chunks/0/6",
+      "generated_engine_objects_not_created_by_hand": true
+    },
+    {
+      "ordinal": 7,
+      "object": "job_local_readers",
+      "kind": "table",
+      "SQL": "CREATE TABLE job_local_readers (\n                    job_id TEXT PRIMARY KEY REFERENCES jobs(job_id),\n                    attempt_id TEXT NOT NULL REFERENCES attempts(attempt_id),\n                    fence INTEGER NOT NULL CHECK(fence > 0),\n                    active INTEGER NOT NULL CHECK(active IN (0,1))\n                );",
+      "SQL_UTF8_SHA256": "3950cf82d4900d4b734e27ef6619996940fe391d78cb3edb1011c96b48250a9d",
+      "source_pointer": "build/g09a-collector-d17-h01-hand-supplement/literals.json#/candidate/query_program/1/chunks/0/4",
+      "generated_engine_objects_not_created_by_hand": true
+    },
+    {
+      "ordinal": 8,
+      "object": "job_remote_intents",
+      "kind": "table",
+      "SQL": "CREATE TABLE job_remote_intents (\n                    attempt_id TEXT NOT NULL REFERENCES attempts(attempt_id),\n                    reservation_id TEXT NOT NULL, job_id TEXT NOT NULL REFERENCES jobs(job_id),\n                    fence INTEGER NOT NULL CHECK(fence > 0),\n                    PRIMARY KEY(attempt_id,reservation_id)\n                );",
+      "SQL_UTF8_SHA256": "3aeb77e65b5842f4ce37f31ae6f68cec315b3dfa655a663d0b017a1ea65318c0",
+      "source_pointer": "build/g09a-collector-d17-h01-hand-supplement/literals.json#/candidate/query_program/1/chunks/0/5",
+      "generated_engine_objects_not_created_by_hand": true
+    },
+    {
+      "ordinal": 9,
+      "object": "job_create_receipts",
+      "kind": "table",
+      "SQL": "CREATE TABLE job_create_receipts (\n                    request_job_id TEXT PRIMARY KEY,\n                    job_id TEXT NOT NULL REFERENCES jobs(job_id)\n                );",
+      "SQL_UTF8_SHA256": "d80a611cd6d8e273a73db27b02a208831c1e9c3862b0a2ba68f004d105a3ada7",
+      "source_pointer": "build/g09a-collector-d17-h01-hand-supplement/literals.json#/candidate/query_program/1/chunks/0/3",
+      "generated_engine_objects_not_created_by_hand": true
+    },
+    {
+      "ordinal": 10,
+      "object": "job_checkpoints",
+      "kind": "table",
+      "SQL": "CREATE TABLE job_checkpoints (job_id TEXT NOT NULL REFERENCES jobs(job_id), attempt_id TEXT NOT NULL, result_ref TEXT NOT NULL, UNIQUE(job_id,result_ref));",
+      "SQL_UTF8_SHA256": "c0c4fc71efeb927e7f5fb8b015c0dbfcf3f2d352116bc33fdd8750b2cc412149",
+      "source_pointer": "build/g09a-collector-d17-h01-hand-supplement/literals.json#/candidate/query_program/1/chunks/0/2",
+      "generated_engine_objects_not_created_by_hand": true
+    },
+    {
+      "ordinal": 11,
+      "object": "recoryn_schema_components",
+      "kind": "table",
+      "SQL": "CREATE TABLE recoryn_schema_components(component TEXT PRIMARY KEY NOT NULL, version INTEGER NOT NULL CHECK(version>0), fingerprint TEXT NOT NULL, profile TEXT NOT NULL);",
+      "SQL_UTF8_SHA256": "6be797b18c05a00f383424928430dc59d764a278f350b4c7cb0379215ea4eed6",
+      "source_pointer": "build/g09a-collector-d17-h01-hand-supplement/literals.json#/candidate/query_program/1/chunks/0/11",
+      "generated_engine_objects_not_created_by_hand": true
+    },
+    {
+      "ordinal": 12,
+      "object": "recoryn_maintenance",
+      "kind": "table",
+      "SQL": "CREATE TABLE recoryn_maintenance(singleton INTEGER PRIMARY KEY CHECK(singleton=1), library_instance_id TEXT NOT NULL, operation_id TEXT, epoch INTEGER NOT NULL CHECK(epoch>=0), commit_state TEXT NOT NULL CHECK(commit_state IN ('NORMAL','DB_COMMITTED')), input_digest TEXT, CHECK((commit_state='NORMAL' AND operation_id IS NULL AND epoch=0 AND input_digest IS NULL) OR (commit_state='DB_COMMITTED' AND operation_id IS NOT NULL AND epoch>0 AND input_digest IS NOT NULL)));",
+      "SQL_UTF8_SHA256": "2442d59184b874f16c192e21b40ba3c79a70589deb9c843a75498257473301c0",
+      "source_pointer": "build/g09a-collector-d17-h01-hand-supplement/literals.json#/candidate/query_program/1/chunks/0/10",
+      "generated_engine_objects_not_created_by_hand": true
+    }
+  ],
+  "component_oracles": {
+    "g09.management": {
+      "expected_byte_length": 1608,
+      "expected_fingerprint": "recoryn-shape-v1:a9e56d69fe77d280595c42a2f18d64bc80b93b0c38c323942208e349cbbb1d1e",
+      "expected_wire_utf8": "{\"component\":\"g09.management\",\"format\":\"recoryn-shape-v1\",\"objects\":[{\"autoincrement\":false,\"autoindexes\":[],\"checks\":[[[\"i\",\"commit_state\"],[\"k\",\"IN\"],[\"p\",\"(\"],[\"s\",\"NORMAL\"],[\"p\",\",\"],[\"s\",\"DB_COMMITTED\"],[\"p\",\")\"]],[[\"i\",\"epoch\"],[\"p\",\">=\"],[\"n\",\"0\"]],[[\"i\",\"singleton\"],[\"p\",\"=\"],[\"n\",\"1\"]],[[\"p\",\"(\"],[\"i\",\"commit_state\"],[\"p\",\"=\"],[\"s\",\"NORMAL\"],[\"k\",\"AND\"],[\"i\",\"operation_id\"],[\"k\",\"IS\"],[\"k\",\"NULL\"],[\"k\",\"AND\"],[\"i\",\"epoch\"],[\"p\",\"=\"],[\"n\",\"0\"],[\"k\",\"AND\"],[\"i\",\"input_digest\"],[\"k\",\"IS\"],[\"k\",\"NULL\"],[\"p\",\")\"],[\"k\",\"OR\"],[\"p\",\"(\"],[\"i\",\"commit_state\"],[\"p\",\"=\"],[\"s\",\"DB_COMMITTED\"],[\"k\",\"AND\"],[\"i\",\"operation_id\"],[\"k\",\"IS\"],[\"k\",\"NOT\"],[\"k\",\"NULL\"],[\"k\",\"AND\"],[\"i\",\"epoch\"],[\"p\",\">\"],[\"n\",\"0\"],[\"k\",\"AND\"],[\"i\",\"input_digest\"],[\"k\",\"IS\"],[\"k\",\"NOT\"],[\"k\",\"NULL\"],[\"p\",\")\"]]],\"columns\":[[\"singleton\",\"INTEGER\",false,null,1,0,\"BINARY\"],[\"library_instance_id\",\"TEXT\",true,null,0,0,\"BINARY\"],[\"operation_id\",\"TEXT\",false,null,0,0,\"BINARY\"],[\"epoch\",\"INTEGER\",true,null,0,0,\"BINARY\"],[\"commit_state\",\"TEXT\",true,null,0,0,\"BINARY\"],[\"input_digest\",\"TEXT\",false,null,0,0,\"BINARY\"]],\"foreign_keys\":[],\"kind\":\"table\",\"name\":\"recoryn_maintenance\",\"rowid\":true,\"strict\":false},{\"autoincrement\":false,\"autoindexes\":[[\"pk\",[[\"component\",\"ASC\",\"BINARY\"]]]],\"checks\":[[[\"i\",\"version\"],[\"p\",\">\"],[\"n\",\"0\"]]],\"columns\":[[\"component\",\"TEXT\",true,null,1,0,\"BINARY\"],[\"version\",\"INTEGER\",true,null,0,0,\"BINARY\"],[\"fingerprint\",\"TEXT\",true,null,0,0,\"BINARY\"],[\"profile\",\"TEXT\",true,null,0,0,\"BINARY\"]],\"foreign_keys\":[],\"kind\":\"table\",\"name\":\"recoryn_schema_components\",\"rowid\":true,\"strict\":false}],\"version\":1}",
+      "model": {
+        "component": "g09.management",
+        "format": "recoryn-shape-v1",
+        "objects": [
+          {
+            "autoincrement": false,
+            "autoindexes": [],
+            "checks": [
+              [
+                [
+                  "i",
+                  "commit_state"
+                ],
+                [
+                  "k",
+                  "IN"
+                ],
+                [
+                  "p",
+                  "("
+                ],
+                [
+                  "s",
+                  "NORMAL"
+                ],
+                [
+                  "p",
+                  ","
+                ],
+                [
+                  "s",
+                  "DB_COMMITTED"
+                ],
+                [
+                  "p",
+                  ")"
+                ]
+              ],
+              [
+                [
+                  "i",
+                  "epoch"
+                ],
+                [
+                  "p",
+                  ">="
+                ],
+                [
+                  "n",
+                  "0"
+                ]
+              ],
+              [
+                [
+                  "i",
+                  "singleton"
+                ],
+                [
+                  "p",
+                  "="
+                ],
+                [
+                  "n",
+                  "1"
+                ]
+              ],
+              [
+                [
+                  "p",
+                  "("
+                ],
+                [
+                  "i",
+                  "commit_state"
+                ],
+                [
+                  "p",
+                  "="
+                ],
+                [
+                  "s",
+                  "NORMAL"
+                ],
+                [
+                  "k",
+                  "AND"
+                ],
+                [
+                  "i",
+                  "operation_id"
+                ],
+                [
+                  "k",
+                  "IS"
+                ],
+                [
+                  "k",
+                  "NULL"
+                ],
+                [
+                  "k",
+                  "AND"
+                ],
+                [
+                  "i",
+                  "epoch"
+                ],
+                [
+                  "p",
+                  "="
+                ],
+                [
+                  "n",
+                  "0"
+                ],
+                [
+                  "k",
+                  "AND"
+                ],
+                [
+                  "i",
+                  "input_digest"
+                ],
+                [
+                  "k",
+                  "IS"
+                ],
+                [
+                  "k",
+                  "NULL"
+                ],
+                [
+                  "p",
+                  ")"
+                ],
+                [
+                  "k",
+                  "OR"
+                ],
+                [
+                  "p",
+                  "("
+                ],
+                [
+                  "i",
+                  "commit_state"
+                ],
+                [
+                  "p",
+                  "="
+                ],
+                [
+                  "s",
+                  "DB_COMMITTED"
+                ],
+                [
+                  "k",
+                  "AND"
+                ],
+                [
+                  "i",
+                  "operation_id"
+                ],
+                [
+                  "k",
+                  "IS"
+                ],
+                [
+                  "k",
+                  "NOT"
+                ],
+                [
+                  "k",
+                  "NULL"
+                ],
+                [
+                  "k",
+                  "AND"
+                ],
+                [
+                  "i",
+                  "epoch"
+                ],
+                [
+                  "p",
+                  ">"
+                ],
+                [
+                  "n",
+                  "0"
+                ],
+                [
+                  "k",
+                  "AND"
+                ],
+                [
+                  "i",
+                  "input_digest"
+                ],
+                [
+                  "k",
+                  "IS"
+                ],
+                [
+                  "k",
+                  "NOT"
+                ],
+                [
+                  "k",
+                  "NULL"
+                ],
+                [
+                  "p",
+                  ")"
+                ]
+              ]
+            ],
+            "columns": [
+              [
+                "singleton",
+                "INTEGER",
+                false,
+                null,
+                1,
+                0,
+                "BINARY"
+              ],
+              [
+                "library_instance_id",
+                "TEXT",
+                true,
+                null,
+                0,
+                0,
+                "BINARY"
+              ],
+              [
+                "operation_id",
+                "TEXT",
+                false,
+                null,
+                0,
+                0,
+                "BINARY"
+              ],
+              [
+                "epoch",
+                "INTEGER",
+                true,
+                null,
+                0,
+                0,
+                "BINARY"
+              ],
+              [
+                "commit_state",
+                "TEXT",
+                true,
+                null,
+                0,
+                0,
+                "BINARY"
+              ],
+              [
+                "input_digest",
+                "TEXT",
+                false,
+                null,
+                0,
+                0,
+                "BINARY"
+              ]
+            ],
+            "foreign_keys": [],
+            "kind": "table",
+            "name": "recoryn_maintenance",
+            "rowid": true,
+            "strict": false
+          },
+          {
+            "autoincrement": false,
+            "autoindexes": [
+              [
+                "pk",
+                [
+                  [
+                    "component",
+                    "ASC",
+                    "BINARY"
+                  ]
+                ]
+              ]
+            ],
+            "checks": [
+              [
+                [
+                  "i",
+                  "version"
+                ],
+                [
+                  "p",
+                  ">"
+                ],
+                [
+                  "n",
+                  "0"
+                ]
+              ]
+            ],
+            "columns": [
+              [
+                "component",
+                "TEXT",
+                true,
+                null,
+                1,
+                0,
+                "BINARY"
+              ],
+              [
+                "version",
+                "INTEGER",
+                true,
+                null,
+                0,
+                0,
+                "BINARY"
+              ],
+              [
+                "fingerprint",
+                "TEXT",
+                true,
+                null,
+                0,
+                0,
+                "BINARY"
+              ],
+              [
+                "profile",
+                "TEXT",
+                true,
+                null,
+                0,
+                0,
+                "BINARY"
+              ]
+            ],
+            "foreign_keys": [],
+            "kind": "table",
+            "name": "recoryn_schema_components",
+            "rowid": true,
+            "strict": false
+          }
+        ],
+        "version": 1
+      }
+    },
+    "jobs.checkpoints": {
+      "expected_byte_length": 490,
+      "expected_fingerprint": "recoryn-shape-v1:08ad04f16fc95966ba8c2c01a4c563500fab44faec263d2c7efdddd72d7c27d5",
+      "expected_wire_utf8": "{\"component\":\"jobs.checkpoints\",\"format\":\"recoryn-shape-v1\",\"objects\":[{\"autoincrement\":false,\"autoindexes\":[[\"u\",[[\"job_id\",\"ASC\",\"BINARY\"],[\"result_ref\",\"ASC\",\"BINARY\"]]]],\"checks\":[],\"columns\":[[\"job_id\",\"TEXT\",true,null,0,0,\"BINARY\"],[\"attempt_id\",\"TEXT\",true,null,0,0,\"BINARY\"],[\"result_ref\",\"TEXT\",true,null,0,0,\"BINARY\"]],\"foreign_keys\":[[[\"job_id\"],\"jobs\",[\"job_id\"],\"NO ACTION\",\"NO ACTION\",\"NONE\"]],\"kind\":\"table\",\"name\":\"job_checkpoints\",\"rowid\":true,\"strict\":false}],\"version\":1}",
+      "model": {
+        "component": "jobs.checkpoints",
+        "format": "recoryn-shape-v1",
+        "objects": [
+          {
+            "autoincrement": false,
+            "autoindexes": [
+              [
+                "u",
+                [
+                  [
+                    "job_id",
+                    "ASC",
+                    "BINARY"
+                  ],
+                  [
+                    "result_ref",
+                    "ASC",
+                    "BINARY"
+                  ]
+                ]
+              ]
+            ],
+            "checks": [],
+            "columns": [
+              [
+                "job_id",
+                "TEXT",
+                true,
+                null,
+                0,
+                0,
+                "BINARY"
+              ],
+              [
+                "attempt_id",
+                "TEXT",
+                true,
+                null,
+                0,
+                0,
+                "BINARY"
+              ],
+              [
+                "result_ref",
+                "TEXT",
+                true,
+                null,
+                0,
+                0,
+                "BINARY"
+              ]
+            ],
+            "foreign_keys": [
+              [
+                [
+                  "job_id"
+                ],
+                "jobs",
+                [
+                  "job_id"
+                ],
+                "NO ACTION",
+                "NO ACTION",
+                "NONE"
+              ]
+            ],
+            "kind": "table",
+            "name": "job_checkpoints",
+            "rowid": true,
+            "strict": false
+          }
+        ],
+        "version": 1
+      }
+    },
+    "jobs.core": {
+      "expected_byte_length": 3911,
+      "expected_fingerprint": "recoryn-shape-v1:2a9a2a799001d3377a969193eaed1955de89a9adfaf0a851a77af9811352de0a",
+      "expected_wire_utf8": "{\"component\":\"jobs.core\",\"format\":\"recoryn-shape-v1\",\"objects\":[{\"autoincrement\":false,\"autoindexes\":[[\"pk\",[[\"attempt_id\",\"ASC\",\"BINARY\"]]],[\"u\",[[\"job_id\",\"ASC\",\"BINARY\"],[\"attempt_no\",\"ASC\",\"BINARY\"]]]],\"checks\":[],\"columns\":[[\"attempt_id\",\"TEXT\",false,null,1,0,\"BINARY\"],[\"job_id\",\"TEXT\",true,null,0,0,\"BINARY\"],[\"attempt_no\",\"INTEGER\",true,null,0,0,\"BINARY\"],[\"state\",\"TEXT\",true,null,0,0,\"BINARY\"],[\"fence\",\"INTEGER\",true,null,0,0,\"BINARY\"],[\"owner\",\"TEXT\",true,null,0,0,\"BINARY\"],[\"result_ref\",\"TEXT\",false,null,0,0,\"BINARY\"],[\"error_code\",\"TEXT\",false,null,0,0,\"BINARY\"]],\"foreign_keys\":[[[\"job_id\"],\"jobs\",[\"job_id\"],\"NO ACTION\",\"NO ACTION\",\"NONE\"]],\"kind\":\"table\",\"name\":\"attempts\",\"rowid\":true,\"strict\":false},{\"autoincrement\":true,\"autoindexes\":[],\"checks\":[],\"columns\":[[\"event_id\",\"INTEGER\",false,null,1,0,\"BINARY\"],[\"job_id\",\"TEXT\",true,null,0,0,\"BINARY\"],[\"attempt_id\",\"TEXT\",false,null,0,0,\"BINARY\"],[\"state\",\"TEXT\",true,null,0,0,\"BINARY\"],[\"fence\",\"INTEGER\",true,null,0,0,\"BINARY\"],[\"state_version\",\"INTEGER\",true,null,0,0,\"BINARY\"]],\"foreign_keys\":[[[\"job_id\"],\"jobs\",[\"job_id\"],\"NO ACTION\",\"NO ACTION\",\"NONE\"]],\"kind\":\"table\",\"name\":\"events\",\"rowid\":true,\"strict\":false},{\"autoincrement\":false,\"autoindexes\":[[\"pk\",[[\"job_id\",\"ASC\",\"BINARY\"]]]],\"checks\":[[[\"i\",\"active\"],[\"k\",\"IN\"],[\"p\",\"(\"],[\"n\",\"0\"],[\"p\",\",\"],[\"n\",\"1\"],[\"p\",\")\"]],[[\"i\",\"fence\"],[\"p\",\">\"],[\"n\",\"0\"]]],\"columns\":[[\"job_id\",\"TEXT\",false,null,1,0,\"BINARY\"],[\"attempt_id\",\"TEXT\",true,null,0,0,\"BINARY\"],[\"fence\",\"INTEGER\",true,null,0,0,\"BINARY\"],[\"active\",\"INTEGER\",true,null,0,0,\"BINARY\"]],\"foreign_keys\":[[[\"attempt_id\"],\"attempts\",[\"attempt_id\"],\"NO ACTION\",\"NO ACTION\",\"NONE\"],[[\"job_id\"],\"jobs\",[\"job_id\"],\"NO ACTION\",\"NO ACTION\",\"NONE\"]],\"kind\":\"table\",\"name\":\"job_local_readers\",\"rowid\":true,\"strict\":false},{\"autoincrement\":false,\"autoindexes\":[[\"pk\",[[\"attempt_id\",\"ASC\",\"BINARY\"],[\"reservation_id\",\"ASC\",\"BINARY\"]]]],\"checks\":[[[\"i\",\"fence\"],[\"p\",\">\"],[\"n\",\"0\"]]],\"columns\":[[\"attempt_id\",\"TEXT\",true,null,1,0,\"BINARY\"],[\"reservation_id\",\"TEXT\",true,null,2,0,\"BINARY\"],[\"job_id\",\"TEXT\",true,null,0,0,\"BINARY\"],[\"fence\",\"INTEGER\",true,null,0,0,\"BINARY\"]],\"foreign_keys\":[[[\"attempt_id\"],\"attempts\",[\"attempt_id\"],\"NO ACTION\",\"NO ACTION\",\"NONE\"],[[\"job_id\"],\"jobs\",[\"job_id\"],\"NO ACTION\",\"NO ACTION\",\"NONE\"]],\"kind\":\"table\",\"name\":\"job_remote_intents\",\"rowid\":true,\"strict\":false},{\"keys\":[[\"session_id\",\"ASC\",\"BINARY\"]],\"kind\":\"index\",\"name\":\"job_session_lookup\",\"origin\":\"c\",\"table\":\"job_sessions\",\"unique\":false,\"where\":null},{\"autoincrement\":false,\"autoindexes\":[[\"pk\",[[\"job_id\",\"ASC\",\"BINARY\"]]]],\"checks\":[],\"columns\":[[\"job_id\",\"TEXT\",false,null,1,0,\"BINARY\"],[\"session_id\",\"TEXT\",true,null,0,0,\"BINARY\"]],\"foreign_keys\":[[[\"job_id\"],\"jobs\",[\"job_id\"],\"NO ACTION\",\"NO ACTION\",\"NONE\"]],\"kind\":\"table\",\"name\":\"job_sessions\",\"rowid\":true,\"strict\":false},{\"autoincrement\":false,\"autoindexes\":[[\"pk\",[[\"job_id\",\"ASC\",\"BINARY\"]]]],\"checks\":[],\"columns\":[[\"job_id\",\"TEXT\",false,null,1,0,\"BINARY\"],[\"kind\",\"TEXT\",true,null,0,0,\"BINARY\"],[\"input_key\",\"TEXT\",true,null,0,0,\"BINARY\"],[\"state\",\"TEXT\",true,null,0,0,\"BINARY\"],[\"fence\",\"INTEGER\",true,[[\"n\",\"0\"]],0,0,\"BINARY\"],[\"attempt_count\",\"INTEGER\",true,[[\"n\",\"0\"]],0,0,\"BINARY\"],[\"attempt_id\",\"TEXT\",false,null,0,0,\"BINARY\"],[\"owner\",\"TEXT\",false,null,0,0,\"BINARY\"],[\"result_ref\",\"TEXT\",false,null,0,0,\"BINARY\"],[\"error_code\",\"TEXT\",false,null,0,0,\"BINARY\"],[\"blocked_reason\",\"TEXT\",false,null,0,0,\"BINARY\"],[\"cancel_requested\",\"INTEGER\",true,[[\"n\",\"0\"]],0,0,\"BINARY\"],[\"state_version\",\"INTEGER\",true,[[\"n\",\"0\"]],0,0,\"BINARY\"]],\"foreign_keys\":[],\"kind\":\"table\",\"name\":\"jobs\",\"rowid\":true,\"strict\":false},{\"keys\":[[\"kind\",\"ASC\",\"BINARY\"],[\"input_key\",\"ASC\",\"BINARY\"]],\"kind\":\"index\",\"name\":\"jobs_dedup\",\"origin\":\"c\",\"table\":\"jobs\",\"unique\":true,\"where\":[[\"i\",\"state\"],[\"k\",\"NOT\"],[\"k\",\"IN\"],[\"p\",\"(\"],[\"s\",\"FAILED\"],[\"p\",\",\"],[\"s\",\"CANCELLED\"],[\"p\",\")\"]]}],\"version\":1}",
+      "model": {
+        "component": "jobs.core",
+        "format": "recoryn-shape-v1",
+        "objects": [
+          {
+            "autoincrement": false,
+            "autoindexes": [
+              [
+                "pk",
+                [
+                  [
+                    "attempt_id",
+                    "ASC",
+                    "BINARY"
+                  ]
+                ]
+              ],
+              [
+                "u",
+                [
+                  [
+                    "job_id",
+                    "ASC",
+                    "BINARY"
+                  ],
+                  [
+                    "attempt_no",
+                    "ASC",
+                    "BINARY"
+                  ]
+                ]
+              ]
+            ],
+            "checks": [],
+            "columns": [
+              [
+                "attempt_id",
+                "TEXT",
+                false,
+                null,
+                1,
+                0,
+                "BINARY"
+              ],
+              [
+                "job_id",
+                "TEXT",
+                true,
+                null,
+                0,
+                0,
+                "BINARY"
+              ],
+              [
+                "attempt_no",
+                "INTEGER",
+                true,
+                null,
+                0,
+                0,
+                "BINARY"
+              ],
+              [
+                "state",
+                "TEXT",
+                true,
+                null,
+                0,
+                0,
+                "BINARY"
+              ],
+              [
+                "fence",
+                "INTEGER",
+                true,
+                null,
+                0,
+                0,
+                "BINARY"
+              ],
+              [
+                "owner",
+                "TEXT",
+                true,
+                null,
+                0,
+                0,
+                "BINARY"
+              ],
+              [
+                "result_ref",
+                "TEXT",
+                false,
+                null,
+                0,
+                0,
+                "BINARY"
+              ],
+              [
+                "error_code",
+                "TEXT",
+                false,
+                null,
+                0,
+                0,
+                "BINARY"
+              ]
+            ],
+            "foreign_keys": [
+              [
+                [
+                  "job_id"
+                ],
+                "jobs",
+                [
+                  "job_id"
+                ],
+                "NO ACTION",
+                "NO ACTION",
+                "NONE"
+              ]
+            ],
+            "kind": "table",
+            "name": "attempts",
+            "rowid": true,
+            "strict": false
+          },
+          {
+            "autoincrement": true,
+            "autoindexes": [],
+            "checks": [],
+            "columns": [
+              [
+                "event_id",
+                "INTEGER",
+                false,
+                null,
+                1,
+                0,
+                "BINARY"
+              ],
+              [
+                "job_id",
+                "TEXT",
+                true,
+                null,
+                0,
+                0,
+                "BINARY"
+              ],
+              [
+                "attempt_id",
+                "TEXT",
+                false,
+                null,
+                0,
+                0,
+                "BINARY"
+              ],
+              [
+                "state",
+                "TEXT",
+                true,
+                null,
+                0,
+                0,
+                "BINARY"
+              ],
+              [
+                "fence",
+                "INTEGER",
+                true,
+                null,
+                0,
+                0,
+                "BINARY"
+              ],
+              [
+                "state_version",
+                "INTEGER",
+                true,
+                null,
+                0,
+                0,
+                "BINARY"
+              ]
+            ],
+            "foreign_keys": [
+              [
+                [
+                  "job_id"
+                ],
+                "jobs",
+                [
+                  "job_id"
+                ],
+                "NO ACTION",
+                "NO ACTION",
+                "NONE"
+              ]
+            ],
+            "kind": "table",
+            "name": "events",
+            "rowid": true,
+            "strict": false
+          },
+          {
+            "autoincrement": false,
+            "autoindexes": [
+              [
+                "pk",
+                [
+                  [
+                    "job_id",
+                    "ASC",
+                    "BINARY"
+                  ]
+                ]
+              ]
+            ],
+            "checks": [
+              [
+                [
+                  "i",
+                  "active"
+                ],
+                [
+                  "k",
+                  "IN"
+                ],
+                [
+                  "p",
+                  "("
+                ],
+                [
+                  "n",
+                  "0"
+                ],
+                [
+                  "p",
+                  ","
+                ],
+                [
+                  "n",
+                  "1"
+                ],
+                [
+                  "p",
+                  ")"
+                ]
+              ],
+              [
+                [
+                  "i",
+                  "fence"
+                ],
+                [
+                  "p",
+                  ">"
+                ],
+                [
+                  "n",
+                  "0"
+                ]
+              ]
+            ],
+            "columns": [
+              [
+                "job_id",
+                "TEXT",
+                false,
+                null,
+                1,
+                0,
+                "BINARY"
+              ],
+              [
+                "attempt_id",
+                "TEXT",
+                true,
+                null,
+                0,
+                0,
+                "BINARY"
+              ],
+              [
+                "fence",
+                "INTEGER",
+                true,
+                null,
+                0,
+                0,
+                "BINARY"
+              ],
+              [
+                "active",
+                "INTEGER",
+                true,
+                null,
+                0,
+                0,
+                "BINARY"
+              ]
+            ],
+            "foreign_keys": [
+              [
+                [
+                  "attempt_id"
+                ],
+                "attempts",
+                [
+                  "attempt_id"
+                ],
+                "NO ACTION",
+                "NO ACTION",
+                "NONE"
+              ],
+              [
+                [
+                  "job_id"
+                ],
+                "jobs",
+                [
+                  "job_id"
+                ],
+                "NO ACTION",
+                "NO ACTION",
+                "NONE"
+              ]
+            ],
+            "kind": "table",
+            "name": "job_local_readers",
+            "rowid": true,
+            "strict": false
+          },
+          {
+            "autoincrement": false,
+            "autoindexes": [
+              [
+                "pk",
+                [
+                  [
+                    "attempt_id",
+                    "ASC",
+                    "BINARY"
+                  ],
+                  [
+                    "reservation_id",
+                    "ASC",
+                    "BINARY"
+                  ]
+                ]
+              ]
+            ],
+            "checks": [
+              [
+                [
+                  "i",
+                  "fence"
+                ],
+                [
+                  "p",
+                  ">"
+                ],
+                [
+                  "n",
+                  "0"
+                ]
+              ]
+            ],
+            "columns": [
+              [
+                "attempt_id",
+                "TEXT",
+                true,
+                null,
+                1,
+                0,
+                "BINARY"
+              ],
+              [
+                "reservation_id",
+                "TEXT",
+                true,
+                null,
+                2,
+                0,
+                "BINARY"
+              ],
+              [
+                "job_id",
+                "TEXT",
+                true,
+                null,
+                0,
+                0,
+                "BINARY"
+              ],
+              [
+                "fence",
+                "INTEGER",
+                true,
+                null,
+                0,
+                0,
+                "BINARY"
+              ]
+            ],
+            "foreign_keys": [
+              [
+                [
+                  "attempt_id"
+                ],
+                "attempts",
+                [
+                  "attempt_id"
+                ],
+                "NO ACTION",
+                "NO ACTION",
+                "NONE"
+              ],
+              [
+                [
+                  "job_id"
+                ],
+                "jobs",
+                [
+                  "job_id"
+                ],
+                "NO ACTION",
+                "NO ACTION",
+                "NONE"
+              ]
+            ],
+            "kind": "table",
+            "name": "job_remote_intents",
+            "rowid": true,
+            "strict": false
+          },
+          {
+            "keys": [
+              [
+                "session_id",
+                "ASC",
+                "BINARY"
+              ]
+            ],
+            "kind": "index",
+            "name": "job_session_lookup",
+            "origin": "c",
+            "table": "job_sessions",
+            "unique": false,
+            "where": null
+          },
+          {
+            "autoincrement": false,
+            "autoindexes": [
+              [
+                "pk",
+                [
+                  [
+                    "job_id",
+                    "ASC",
+                    "BINARY"
+                  ]
+                ]
+              ]
+            ],
+            "checks": [],
+            "columns": [
+              [
+                "job_id",
+                "TEXT",
+                false,
+                null,
+                1,
+                0,
+                "BINARY"
+              ],
+              [
+                "session_id",
+                "TEXT",
+                true,
+                null,
+                0,
+                0,
+                "BINARY"
+              ]
+            ],
+            "foreign_keys": [
+              [
+                [
+                  "job_id"
+                ],
+                "jobs",
+                [
+                  "job_id"
+                ],
+                "NO ACTION",
+                "NO ACTION",
+                "NONE"
+              ]
+            ],
+            "kind": "table",
+            "name": "job_sessions",
+            "rowid": true,
+            "strict": false
+          },
+          {
+            "autoincrement": false,
+            "autoindexes": [
+              [
+                "pk",
+                [
+                  [
+                    "job_id",
+                    "ASC",
+                    "BINARY"
+                  ]
+                ]
+              ]
+            ],
+            "checks": [],
+            "columns": [
+              [
+                "job_id",
+                "TEXT",
+                false,
+                null,
+                1,
+                0,
+                "BINARY"
+              ],
+              [
+                "kind",
+                "TEXT",
+                true,
+                null,
+                0,
+                0,
+                "BINARY"
+              ],
+              [
+                "input_key",
+                "TEXT",
+                true,
+                null,
+                0,
+                0,
+                "BINARY"
+              ],
+              [
+                "state",
+                "TEXT",
+                true,
+                null,
+                0,
+                0,
+                "BINARY"
+              ],
+              [
+                "fence",
+                "INTEGER",
+                true,
+                [
+                  [
+                    "n",
+                    "0"
+                  ]
+                ],
+                0,
+                0,
+                "BINARY"
+              ],
+              [
+                "attempt_count",
+                "INTEGER",
+                true,
+                [
+                  [
+                    "n",
+                    "0"
+                  ]
+                ],
+                0,
+                0,
+                "BINARY"
+              ],
+              [
+                "attempt_id",
+                "TEXT",
+                false,
+                null,
+                0,
+                0,
+                "BINARY"
+              ],
+              [
+                "owner",
+                "TEXT",
+                false,
+                null,
+                0,
+                0,
+                "BINARY"
+              ],
+              [
+                "result_ref",
+                "TEXT",
+                false,
+                null,
+                0,
+                0,
+                "BINARY"
+              ],
+              [
+                "error_code",
+                "TEXT",
+                false,
+                null,
+                0,
+                0,
+                "BINARY"
+              ],
+              [
+                "blocked_reason",
+                "TEXT",
+                false,
+                null,
+                0,
+                0,
+                "BINARY"
+              ],
+              [
+                "cancel_requested",
+                "INTEGER",
+                true,
+                [
+                  [
+                    "n",
+                    "0"
+                  ]
+                ],
+                0,
+                0,
+                "BINARY"
+              ],
+              [
+                "state_version",
+                "INTEGER",
+                true,
+                [
+                  [
+                    "n",
+                    "0"
+                  ]
+                ],
+                0,
+                0,
+                "BINARY"
+              ]
+            ],
+            "foreign_keys": [],
+            "kind": "table",
+            "name": "jobs",
+            "rowid": true,
+            "strict": false
+          },
+          {
+            "keys": [
+              [
+                "kind",
+                "ASC",
+                "BINARY"
+              ],
+              [
+                "input_key",
+                "ASC",
+                "BINARY"
+              ]
+            ],
+            "kind": "index",
+            "name": "jobs_dedup",
+            "origin": "c",
+            "table": "jobs",
+            "unique": true,
+            "where": [
+              [
+                "i",
+                "state"
+              ],
+              [
+                "k",
+                "NOT"
+              ],
+              [
+                "k",
+                "IN"
+              ],
+              [
+                "p",
+                "("
+              ],
+              [
+                "s",
+                "FAILED"
+              ],
+              [
+                "p",
+                ","
+              ],
+              [
+                "s",
+                "CANCELLED"
+              ],
+              [
+                "p",
+                ")"
+              ]
+            ]
+          }
+        ],
+        "version": 1
+      }
+    },
+    "jobs.receipts": {
+      "expected_byte_length": 430,
+      "expected_fingerprint": "recoryn-shape-v1:07e734ac1586231964d4236f8d90b812d5ddf8cdb038605115c6656828b69153",
+      "expected_wire_utf8": "{\"component\":\"jobs.receipts\",\"format\":\"recoryn-shape-v1\",\"objects\":[{\"autoincrement\":false,\"autoindexes\":[[\"pk\",[[\"request_job_id\",\"ASC\",\"BINARY\"]]]],\"checks\":[],\"columns\":[[\"request_job_id\",\"TEXT\",false,null,1,0,\"BINARY\"],[\"job_id\",\"TEXT\",true,null,0,0,\"BINARY\"]],\"foreign_keys\":[[[\"job_id\"],\"jobs\",[\"job_id\"],\"NO ACTION\",\"NO ACTION\",\"NONE\"]],\"kind\":\"table\",\"name\":\"job_create_receipts\",\"rowid\":true,\"strict\":false}],\"version\":1}",
+      "model": {
+        "component": "jobs.receipts",
+        "format": "recoryn-shape-v1",
+        "objects": [
+          {
+            "autoincrement": false,
+            "autoindexes": [
+              [
+                "pk",
+                [
+                  [
+                    "request_job_id",
+                    "ASC",
+                    "BINARY"
+                  ]
+                ]
+              ]
+            ],
+            "checks": [],
+            "columns": [
+              [
+                "request_job_id",
+                "TEXT",
+                false,
+                null,
+                1,
+                0,
+                "BINARY"
+              ],
+              [
+                "job_id",
+                "TEXT",
+                true,
+                null,
+                0,
+                0,
+                "BINARY"
+              ]
+            ],
+            "foreign_keys": [
+              [
+                [
+                  "job_id"
+                ],
+                "jobs",
+                [
+                  "job_id"
+                ],
+                "NO ACTION",
+                "NO ACTION",
+                "NONE"
+              ]
+            ],
+            "kind": "table",
+            "name": "job_create_receipts",
+            "rowid": true,
+            "strict": false
+          }
+        ],
+        "version": 1
+      }
+    }
+  },
+  "profile_fields": {
+    "profile_id": "F2_J",
+    "components": [
+      [
+        "g09.management",
+        1,
+        "recoryn-shape-v1:a9e56d69fe77d280595c42a2f18d64bc80b93b0c38c323942208e349cbbb1d1e"
+      ],
+      [
+        "jobs.checkpoints",
+        1,
+        "recoryn-shape-v1:08ad04f16fc95966ba8c2c01a4c563500fab44faec263d2c7efdddd72d7c27d5"
+      ],
+      [
+        "jobs.core",
+        1,
+        "recoryn-shape-v1:2a9a2a799001d3377a969193eaed1955de89a9adfaf0a851a77af9811352de0a"
+      ],
+      [
+        "jobs.receipts",
+        1,
+        "recoryn-shape-v1:07e734ac1586231964d4236f8d90b812d5ddf8cdb038605115c6656828b69153"
+      ]
+    ],
+    "owned_objects": [
+      [
+        "attempts",
+        "table"
+      ],
+      [
+        "events",
+        "table"
+      ],
+      [
+        "job_checkpoints",
+        "table"
+      ],
+      [
+        "job_create_receipts",
+        "table"
+      ],
+      [
+        "job_local_readers",
+        "table"
+      ],
+      [
+        "job_remote_intents",
+        "table"
+      ],
+      [
+        "job_session_lookup",
+        "index"
+      ],
+      [
+        "job_sessions",
+        "table"
+      ],
+      [
+        "jobs",
+        "table"
+      ],
+      [
+        "jobs_dedup",
+        "index"
+      ],
+      [
+        "recoryn_maintenance",
+        "table"
+      ],
+      [
+        "recoryn_schema_components",
+        "table"
+      ]
+    ],
+    "registry_rows": [
+      [
+        "g09.management",
+        1,
+        "recoryn-shape-v1:a9e56d69fe77d280595c42a2f18d64bc80b93b0c38c323942208e349cbbb1d1e",
+        "F2_J"
+      ],
+      [
+        "jobs.checkpoints",
+        1,
+        "recoryn-shape-v1:08ad04f16fc95966ba8c2c01a4c563500fab44faec263d2c7efdddd72d7c27d5",
+        "F2_J"
+      ],
+      [
+        "jobs.core",
+        1,
+        "recoryn-shape-v1:2a9a2a799001d3377a969193eaed1955de89a9adfaf0a851a77af9811352de0a",
+        "F2_J"
+      ],
+      [
+        "jobs.receipts",
+        1,
+        "recoryn-shape-v1:07e734ac1586231964d4236f8d90b812d5ddf8cdb038605115c6656828b69153",
+        "F2_J"
+      ]
+    ]
+  },
+  "library": {
+    "PRAGMA main.schema_version": {
+      "SQL": "PRAGMA main.schema_version",
+      "description": [
+        [
+          "schema_version",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "SELECT type,name,tbl_name,sql FROM main.sqlite_schema": {
+      "SQL": "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+      "description": [
+        [
+          "type",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "tbl_name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "sql",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          "table",
+          "attempts",
+          "attempts",
+          "CREATE TABLE attempts (\n                    attempt_id TEXT PRIMARY KEY, job_id TEXT NOT NULL REFERENCES jobs(job_id),\n                    attempt_no INTEGER NOT NULL, state TEXT NOT NULL, fence INTEGER NOT NULL,\n                    owner TEXT NOT NULL, result_ref TEXT, error_code TEXT,\n                    UNIQUE(job_id, attempt_no)\n                )"
+        ],
+        [
+          "table",
+          "events",
+          "events",
+          "CREATE TABLE events (\n                    event_id INTEGER PRIMARY KEY AUTOINCREMENT,\n                    job_id TEXT NOT NULL REFERENCES jobs(job_id),\n                    attempt_id TEXT, state TEXT NOT NULL, fence INTEGER NOT NULL,\n                    state_version INTEGER NOT NULL\n                )"
+        ],
+        [
+          "table",
+          "job_checkpoints",
+          "job_checkpoints",
+          "CREATE TABLE job_checkpoints (job_id TEXT NOT NULL REFERENCES jobs(job_id), attempt_id TEXT NOT NULL, result_ref TEXT NOT NULL, UNIQUE(job_id,result_ref))"
+        ],
+        [
+          "table",
+          "job_create_receipts",
+          "job_create_receipts",
+          "CREATE TABLE job_create_receipts (\n                    request_job_id TEXT PRIMARY KEY,\n                    job_id TEXT NOT NULL REFERENCES jobs(job_id)\n                )"
+        ],
+        [
+          "table",
+          "job_local_readers",
+          "job_local_readers",
+          "CREATE TABLE job_local_readers (\n                    job_id TEXT PRIMARY KEY REFERENCES jobs(job_id),\n                    attempt_id TEXT NOT NULL REFERENCES attempts(attempt_id),\n                    fence INTEGER NOT NULL CHECK(fence > 0),\n                    active INTEGER NOT NULL CHECK(active IN (0,1))\n                )"
+        ],
+        [
+          "table",
+          "job_remote_intents",
+          "job_remote_intents",
+          "CREATE TABLE job_remote_intents (\n                    attempt_id TEXT NOT NULL REFERENCES attempts(attempt_id),\n                    reservation_id TEXT NOT NULL, job_id TEXT NOT NULL REFERENCES jobs(job_id),\n                    fence INTEGER NOT NULL CHECK(fence > 0),\n                    PRIMARY KEY(attempt_id,reservation_id)\n                )"
+        ],
+        [
+          "index",
+          "job_session_lookup",
+          "job_sessions",
+          "CREATE INDEX job_session_lookup ON job_sessions(session_id)"
+        ],
+        [
+          "table",
+          "job_sessions",
+          "job_sessions",
+          "CREATE TABLE job_sessions (\n                    job_id TEXT PRIMARY KEY REFERENCES jobs(job_id), session_id TEXT NOT NULL\n                )"
+        ],
+        [
+          "table",
+          "jobs",
+          "jobs",
+          "CREATE TABLE jobs (\n                    job_id TEXT PRIMARY KEY, kind TEXT NOT NULL, input_key TEXT NOT NULL,\n                    state TEXT NOT NULL, fence INTEGER NOT NULL DEFAULT 0,\n                    attempt_count INTEGER NOT NULL DEFAULT 0, attempt_id TEXT, owner TEXT,\n                    result_ref TEXT, error_code TEXT, blocked_reason TEXT,\n                    cancel_requested INTEGER NOT NULL DEFAULT 0,\n                    state_version INTEGER NOT NULL DEFAULT 0\n                )"
+        ],
+        [
+          "index",
+          "jobs_dedup",
+          "jobs",
+          "CREATE UNIQUE INDEX jobs_dedup\n                    ON jobs(kind, input_key) WHERE state NOT IN ('FAILED', 'CANCELLED')"
+        ],
+        [
+          "table",
+          "recoryn_maintenance",
+          "recoryn_maintenance",
+          "CREATE TABLE recoryn_maintenance(singleton INTEGER PRIMARY KEY CHECK(singleton=1), library_instance_id TEXT NOT NULL, operation_id TEXT, epoch INTEGER NOT NULL CHECK(epoch>=0), commit_state TEXT NOT NULL CHECK(commit_state IN ('NORMAL','DB_COMMITTED')), input_digest TEXT, CHECK((commit_state='NORMAL' AND operation_id IS NULL AND epoch=0 AND input_digest IS NULL) OR (commit_state='DB_COMMITTED' AND operation_id IS NOT NULL AND epoch>0 AND input_digest IS NOT NULL)))"
+        ],
+        [
+          "table",
+          "recoryn_schema_components",
+          "recoryn_schema_components",
+          "CREATE TABLE recoryn_schema_components(component TEXT PRIMARY KEY NOT NULL, version INTEGER NOT NULL CHECK(version>0), fingerprint TEXT NOT NULL, profile TEXT NOT NULL)"
+        ],
+        [
+          "index",
+          "sqlite_autoindex_attempts_1",
+          "attempts",
+          null
+        ],
+        [
+          "index",
+          "sqlite_autoindex_attempts_2",
+          "attempts",
+          null
+        ],
+        [
+          "index",
+          "sqlite_autoindex_job_checkpoints_1",
+          "job_checkpoints",
+          null
+        ],
+        [
+          "index",
+          "sqlite_autoindex_job_create_receipts_1",
+          "job_create_receipts",
+          null
+        ],
+        [
+          "index",
+          "sqlite_autoindex_job_local_readers_1",
+          "job_local_readers",
+          null
+        ],
+        [
+          "index",
+          "sqlite_autoindex_job_remote_intents_1",
+          "job_remote_intents",
+          null
+        ],
+        [
+          "index",
+          "sqlite_autoindex_job_sessions_1",
+          "job_sessions",
+          null
+        ],
+        [
+          "index",
+          "sqlite_autoindex_jobs_1",
+          "jobs",
+          null
+        ],
+        [
+          "index",
+          "sqlite_autoindex_recoryn_schema_components_1",
+          "recoryn_schema_components",
+          null
+        ],
+        [
+          "table",
+          "sqlite_sequence",
+          "sqlite_sequence",
+          "CREATE TABLE sqlite_sequence(name,seq)"
+        ]
+      ],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.table_list": {
+      "SQL": "PRAGMA main.table_list",
+      "description": [
+        [
+          "schema",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "type",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "ncol",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "wr",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "strict",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          "main",
+          "recoryn_schema_components",
+          "table",
+          4,
+          0,
+          0
+        ],
+        [
+          "main",
+          "recoryn_maintenance",
+          "table",
+          6,
+          0,
+          0
+        ],
+        [
+          "main",
+          "sqlite_schema",
+          "table",
+          5,
+          0,
+          0
+        ],
+        [
+          "main",
+          "jobs",
+          "table",
+          13,
+          0,
+          0
+        ],
+        [
+          "main",
+          "sqlite_sequence",
+          "table",
+          2,
+          0,
+          0
+        ],
+        [
+          "main",
+          "events",
+          "table",
+          6,
+          0,
+          0
+        ],
+        [
+          "main",
+          "job_checkpoints",
+          "table",
+          3,
+          0,
+          0
+        ],
+        [
+          "main",
+          "job_create_receipts",
+          "table",
+          2,
+          0,
+          0
+        ],
+        [
+          "main",
+          "job_local_readers",
+          "table",
+          4,
+          0,
+          0
+        ],
+        [
+          "main",
+          "attempts",
+          "table",
+          8,
+          0,
+          0
+        ],
+        [
+          "main",
+          "job_remote_intents",
+          "table",
+          4,
+          0,
+          0
+        ],
+        [
+          "main",
+          "job_sessions",
+          "table",
+          2,
+          0,
+          0
+        ]
+      ],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.table_xinfo(\"attempts\")": {
+      "SQL": "PRAGMA main.table_xinfo(\"attempts\")",
+      "description": [
+        [
+          "cid",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "type",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "notnull",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "dflt_value",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "pk",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "hidden",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          "attempt_id",
+          "TEXT",
+          0,
+          null,
+          1,
+          0
+        ],
+        [
+          1,
+          "job_id",
+          "TEXT",
+          1,
+          null,
+          0,
+          0
+        ],
+        [
+          2,
+          "attempt_no",
+          "INTEGER",
+          1,
+          null,
+          0,
+          0
+        ],
+        [
+          3,
+          "state",
+          "TEXT",
+          1,
+          null,
+          0,
+          0
+        ],
+        [
+          4,
+          "fence",
+          "INTEGER",
+          1,
+          null,
+          0,
+          0
+        ],
+        [
+          5,
+          "owner",
+          "TEXT",
+          1,
+          null,
+          0,
+          0
+        ],
+        [
+          6,
+          "result_ref",
+          "TEXT",
+          0,
+          null,
+          0,
+          0
+        ],
+        [
+          7,
+          "error_code",
+          "TEXT",
+          0,
+          null,
+          0,
+          0
+        ]
+      ],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.index_list(\"attempts\")": {
+      "SQL": "PRAGMA main.index_list(\"attempts\")",
+      "description": [
+        [
+          "seq",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "unique",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "origin",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "partial",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          "sqlite_autoindex_attempts_2",
+          1,
+          "u",
+          0
+        ],
+        [
+          1,
+          "sqlite_autoindex_attempts_1",
+          1,
+          "pk",
+          0
+        ]
+      ],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.index_xinfo(\"sqlite_autoindex_attempts_1\")": {
+      "SQL": "PRAGMA main.index_xinfo(\"sqlite_autoindex_attempts_1\")",
+      "description": [
+        [
+          "seqno",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "cid",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "desc",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "coll",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "key",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          0,
+          "attempt_id",
+          0,
+          "BINARY",
+          1
+        ],
+        [
+          1,
+          -1,
+          null,
+          0,
+          "BINARY",
+          0
+        ]
+      ],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.index_xinfo(\"sqlite_autoindex_attempts_2\")": {
+      "SQL": "PRAGMA main.index_xinfo(\"sqlite_autoindex_attempts_2\")",
+      "description": [
+        [
+          "seqno",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "cid",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "desc",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "coll",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "key",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          1,
+          "job_id",
+          0,
+          "BINARY",
+          1
+        ],
+        [
+          1,
+          2,
+          "attempt_no",
+          0,
+          "BINARY",
+          1
+        ],
+        [
+          2,
+          -1,
+          null,
+          0,
+          "BINARY",
+          0
+        ]
+      ],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.table_xinfo(\"events\")": {
+      "SQL": "PRAGMA main.table_xinfo(\"events\")",
+      "description": [
+        [
+          "cid",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "type",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "notnull",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "dflt_value",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "pk",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "hidden",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          "event_id",
+          "INTEGER",
+          0,
+          null,
+          1,
+          0
+        ],
+        [
+          1,
+          "job_id",
+          "TEXT",
+          1,
+          null,
+          0,
+          0
+        ],
+        [
+          2,
+          "attempt_id",
+          "TEXT",
+          0,
+          null,
+          0,
+          0
+        ],
+        [
+          3,
+          "state",
+          "TEXT",
+          1,
+          null,
+          0,
+          0
+        ],
+        [
+          4,
+          "fence",
+          "INTEGER",
+          1,
+          null,
+          0,
+          0
+        ],
+        [
+          5,
+          "state_version",
+          "INTEGER",
+          1,
+          null,
+          0,
+          0
+        ]
+      ],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.index_list(\"events\")": {
+      "SQL": "PRAGMA main.index_list(\"events\")",
+      "description": [
+        [
+          "seq",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "unique",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "origin",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "partial",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.table_xinfo(\"job_checkpoints\")": {
+      "SQL": "PRAGMA main.table_xinfo(\"job_checkpoints\")",
+      "description": [
+        [
+          "cid",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "type",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "notnull",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "dflt_value",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "pk",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "hidden",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          "job_id",
+          "TEXT",
+          1,
+          null,
+          0,
+          0
+        ],
+        [
+          1,
+          "attempt_id",
+          "TEXT",
+          1,
+          null,
+          0,
+          0
+        ],
+        [
+          2,
+          "result_ref",
+          "TEXT",
+          1,
+          null,
+          0,
+          0
+        ]
+      ],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.index_list(\"job_checkpoints\")": {
+      "SQL": "PRAGMA main.index_list(\"job_checkpoints\")",
+      "description": [
+        [
+          "seq",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "unique",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "origin",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "partial",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          "sqlite_autoindex_job_checkpoints_1",
+          1,
+          "u",
+          0
+        ]
+      ],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.index_xinfo(\"sqlite_autoindex_job_checkpoints_1\")": {
+      "SQL": "PRAGMA main.index_xinfo(\"sqlite_autoindex_job_checkpoints_1\")",
+      "description": [
+        [
+          "seqno",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "cid",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "desc",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "coll",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "key",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          0,
+          "job_id",
+          0,
+          "BINARY",
+          1
+        ],
+        [
+          1,
+          2,
+          "result_ref",
+          0,
+          "BINARY",
+          1
+        ],
+        [
+          2,
+          -1,
+          null,
+          0,
+          "BINARY",
+          0
+        ]
+      ],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.table_xinfo(\"job_create_receipts\")": {
+      "SQL": "PRAGMA main.table_xinfo(\"job_create_receipts\")",
+      "description": [
+        [
+          "cid",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "type",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "notnull",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "dflt_value",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "pk",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "hidden",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          "request_job_id",
+          "TEXT",
+          0,
+          null,
+          1,
+          0
+        ],
+        [
+          1,
+          "job_id",
+          "TEXT",
+          1,
+          null,
+          0,
+          0
+        ]
+      ],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.index_list(\"job_create_receipts\")": {
+      "SQL": "PRAGMA main.index_list(\"job_create_receipts\")",
+      "description": [
+        [
+          "seq",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "unique",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "origin",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "partial",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          "sqlite_autoindex_job_create_receipts_1",
+          1,
+          "pk",
+          0
+        ]
+      ],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.index_xinfo(\"sqlite_autoindex_job_create_receipts_1\")": {
+      "SQL": "PRAGMA main.index_xinfo(\"sqlite_autoindex_job_create_receipts_1\")",
+      "description": [
+        [
+          "seqno",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "cid",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "desc",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "coll",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "key",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          0,
+          "request_job_id",
+          0,
+          "BINARY",
+          1
+        ],
+        [
+          1,
+          -1,
+          null,
+          0,
+          "BINARY",
+          0
+        ]
+      ],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.table_xinfo(\"job_local_readers\")": {
+      "SQL": "PRAGMA main.table_xinfo(\"job_local_readers\")",
+      "description": [
+        [
+          "cid",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "type",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "notnull",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "dflt_value",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "pk",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "hidden",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          "job_id",
+          "TEXT",
+          0,
+          null,
+          1,
+          0
+        ],
+        [
+          1,
+          "attempt_id",
+          "TEXT",
+          1,
+          null,
+          0,
+          0
+        ],
+        [
+          2,
+          "fence",
+          "INTEGER",
+          1,
+          null,
+          0,
+          0
+        ],
+        [
+          3,
+          "active",
+          "INTEGER",
+          1,
+          null,
+          0,
+          0
+        ]
+      ],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.index_list(\"job_local_readers\")": {
+      "SQL": "PRAGMA main.index_list(\"job_local_readers\")",
+      "description": [
+        [
+          "seq",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "unique",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "origin",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "partial",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          "sqlite_autoindex_job_local_readers_1",
+          1,
+          "pk",
+          0
+        ]
+      ],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.index_xinfo(\"sqlite_autoindex_job_local_readers_1\")": {
+      "SQL": "PRAGMA main.index_xinfo(\"sqlite_autoindex_job_local_readers_1\")",
+      "description": [
+        [
+          "seqno",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "cid",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "desc",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "coll",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "key",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          0,
+          "job_id",
+          0,
+          "BINARY",
+          1
+        ],
+        [
+          1,
+          -1,
+          null,
+          0,
+          "BINARY",
+          0
+        ]
+      ],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.table_xinfo(\"job_remote_intents\")": {
+      "SQL": "PRAGMA main.table_xinfo(\"job_remote_intents\")",
+      "description": [
+        [
+          "cid",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "type",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "notnull",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "dflt_value",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "pk",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "hidden",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          "attempt_id",
+          "TEXT",
+          1,
+          null,
+          1,
+          0
+        ],
+        [
+          1,
+          "reservation_id",
+          "TEXT",
+          1,
+          null,
+          2,
+          0
+        ],
+        [
+          2,
+          "job_id",
+          "TEXT",
+          1,
+          null,
+          0,
+          0
+        ],
+        [
+          3,
+          "fence",
+          "INTEGER",
+          1,
+          null,
+          0,
+          0
+        ]
+      ],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.index_list(\"job_remote_intents\")": {
+      "SQL": "PRAGMA main.index_list(\"job_remote_intents\")",
+      "description": [
+        [
+          "seq",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "unique",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "origin",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "partial",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          "sqlite_autoindex_job_remote_intents_1",
+          1,
+          "pk",
+          0
+        ]
+      ],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.index_xinfo(\"sqlite_autoindex_job_remote_intents_1\")": {
+      "SQL": "PRAGMA main.index_xinfo(\"sqlite_autoindex_job_remote_intents_1\")",
+      "description": [
+        [
+          "seqno",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "cid",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "desc",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "coll",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "key",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          0,
+          "attempt_id",
+          0,
+          "BINARY",
+          1
+        ],
+        [
+          1,
+          1,
+          "reservation_id",
+          0,
+          "BINARY",
+          1
+        ],
+        [
+          2,
+          -1,
+          null,
+          0,
+          "BINARY",
+          0
+        ]
+      ],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.table_xinfo(\"job_sessions\")": {
+      "SQL": "PRAGMA main.table_xinfo(\"job_sessions\")",
+      "description": [
+        [
+          "cid",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "type",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "notnull",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "dflt_value",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "pk",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "hidden",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          "job_id",
+          "TEXT",
+          0,
+          null,
+          1,
+          0
+        ],
+        [
+          1,
+          "session_id",
+          "TEXT",
+          1,
+          null,
+          0,
+          0
+        ]
+      ],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.index_list(\"job_sessions\")": {
+      "SQL": "PRAGMA main.index_list(\"job_sessions\")",
+      "description": [
+        [
+          "seq",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "unique",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "origin",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "partial",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          "job_session_lookup",
+          0,
+          "c",
+          0
+        ],
+        [
+          1,
+          "sqlite_autoindex_job_sessions_1",
+          1,
+          "pk",
+          0
+        ]
+      ],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.index_xinfo(\"job_session_lookup\")": {
+      "SQL": "PRAGMA main.index_xinfo(\"job_session_lookup\")",
+      "description": [
+        [
+          "seqno",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "cid",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "desc",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "coll",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "key",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          1,
+          "session_id",
+          0,
+          "BINARY",
+          1
+        ],
+        [
+          1,
+          -1,
+          null,
+          0,
+          "BINARY",
+          0
+        ]
+      ],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.index_xinfo(\"sqlite_autoindex_job_sessions_1\")": {
+      "SQL": "PRAGMA main.index_xinfo(\"sqlite_autoindex_job_sessions_1\")",
+      "description": [
+        [
+          "seqno",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "cid",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "desc",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "coll",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "key",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          0,
+          "job_id",
+          0,
+          "BINARY",
+          1
+        ],
+        [
+          1,
+          -1,
+          null,
+          0,
+          "BINARY",
+          0
+        ]
+      ],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.table_xinfo(\"jobs\")": {
+      "SQL": "PRAGMA main.table_xinfo(\"jobs\")",
+      "description": [
+        [
+          "cid",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "type",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "notnull",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "dflt_value",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "pk",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "hidden",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          "job_id",
+          "TEXT",
+          0,
+          null,
+          1,
+          0
+        ],
+        [
+          1,
+          "kind",
+          "TEXT",
+          1,
+          null,
+          0,
+          0
+        ],
+        [
+          2,
+          "input_key",
+          "TEXT",
+          1,
+          null,
+          0,
+          0
+        ],
+        [
+          3,
+          "state",
+          "TEXT",
+          1,
+          null,
+          0,
+          0
+        ],
+        [
+          4,
+          "fence",
+          "INTEGER",
+          1,
+          "0",
+          0,
+          0
+        ],
+        [
+          5,
+          "attempt_count",
+          "INTEGER",
+          1,
+          "0",
+          0,
+          0
+        ],
+        [
+          6,
+          "attempt_id",
+          "TEXT",
+          0,
+          null,
+          0,
+          0
+        ],
+        [
+          7,
+          "owner",
+          "TEXT",
+          0,
+          null,
+          0,
+          0
+        ],
+        [
+          8,
+          "result_ref",
+          "TEXT",
+          0,
+          null,
+          0,
+          0
+        ],
+        [
+          9,
+          "error_code",
+          "TEXT",
+          0,
+          null,
+          0,
+          0
+        ],
+        [
+          10,
+          "blocked_reason",
+          "TEXT",
+          0,
+          null,
+          0,
+          0
+        ],
+        [
+          11,
+          "cancel_requested",
+          "INTEGER",
+          1,
+          "0",
+          0,
+          0
+        ],
+        [
+          12,
+          "state_version",
+          "INTEGER",
+          1,
+          "0",
+          0,
+          0
+        ]
+      ],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.index_list(\"jobs\")": {
+      "SQL": "PRAGMA main.index_list(\"jobs\")",
+      "description": [
+        [
+          "seq",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "unique",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "origin",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "partial",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          "jobs_dedup",
+          1,
+          "c",
+          1
+        ],
+        [
+          1,
+          "sqlite_autoindex_jobs_1",
+          1,
+          "pk",
+          0
+        ]
+      ],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.index_xinfo(\"jobs_dedup\")": {
+      "SQL": "PRAGMA main.index_xinfo(\"jobs_dedup\")",
+      "description": [
+        [
+          "seqno",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "cid",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "desc",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "coll",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "key",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          1,
+          "kind",
+          0,
+          "BINARY",
+          1
+        ],
+        [
+          1,
+          2,
+          "input_key",
+          0,
+          "BINARY",
+          1
+        ],
+        [
+          2,
+          -1,
+          null,
+          0,
+          "BINARY",
+          0
+        ]
+      ],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.index_xinfo(\"sqlite_autoindex_jobs_1\")": {
+      "SQL": "PRAGMA main.index_xinfo(\"sqlite_autoindex_jobs_1\")",
+      "description": [
+        [
+          "seqno",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "cid",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "desc",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "coll",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "key",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          0,
+          "job_id",
+          0,
+          "BINARY",
+          1
+        ],
+        [
+          1,
+          -1,
+          null,
+          0,
+          "BINARY",
+          0
+        ]
+      ],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.table_xinfo(\"recoryn_maintenance\")": {
+      "SQL": "PRAGMA main.table_xinfo(\"recoryn_maintenance\")",
+      "description": [
+        [
+          "cid",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "type",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "notnull",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "dflt_value",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "pk",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "hidden",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          "singleton",
+          "INTEGER",
+          0,
+          null,
+          1,
+          0
+        ],
+        [
+          1,
+          "library_instance_id",
+          "TEXT",
+          1,
+          null,
+          0,
+          0
+        ],
+        [
+          2,
+          "operation_id",
+          "TEXT",
+          0,
+          null,
+          0,
+          0
+        ],
+        [
+          3,
+          "epoch",
+          "INTEGER",
+          1,
+          null,
+          0,
+          0
+        ],
+        [
+          4,
+          "commit_state",
+          "TEXT",
+          1,
+          null,
+          0,
+          0
+        ],
+        [
+          5,
+          "input_digest",
+          "TEXT",
+          0,
+          null,
+          0,
+          0
+        ]
+      ],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.index_list(\"recoryn_maintenance\")": {
+      "SQL": "PRAGMA main.index_list(\"recoryn_maintenance\")",
+      "description": [
+        [
+          "seq",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "unique",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "origin",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "partial",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.table_xinfo(\"recoryn_schema_components\")": {
+      "SQL": "PRAGMA main.table_xinfo(\"recoryn_schema_components\")",
+      "description": [
+        [
+          "cid",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "type",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "notnull",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "dflt_value",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "pk",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "hidden",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          "component",
+          "TEXT",
+          1,
+          null,
+          1,
+          0
+        ],
+        [
+          1,
+          "version",
+          "INTEGER",
+          1,
+          null,
+          0,
+          0
+        ],
+        [
+          2,
+          "fingerprint",
+          "TEXT",
+          1,
+          null,
+          0,
+          0
+        ],
+        [
+          3,
+          "profile",
+          "TEXT",
+          1,
+          null,
+          0,
+          0
+        ]
+      ],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.index_list(\"recoryn_schema_components\")": {
+      "SQL": "PRAGMA main.index_list(\"recoryn_schema_components\")",
+      "description": [
+        [
+          "seq",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "unique",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "origin",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "partial",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          "sqlite_autoindex_recoryn_schema_components_1",
+          1,
+          "pk",
+          0
+        ]
+      ],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.index_xinfo(\"sqlite_autoindex_recoryn_schema_components_1\")": {
+      "SQL": "PRAGMA main.index_xinfo(\"sqlite_autoindex_recoryn_schema_components_1\")",
+      "description": [
+        [
+          "seqno",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "cid",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "desc",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "coll",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "key",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          0,
+          "component",
+          0,
+          "BINARY",
+          1
+        ],
+        [
+          1,
+          -1,
+          null,
+          0,
+          "BINARY",
+          0
+        ]
+      ],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.table_xinfo(\"sqlite_sequence\")": {
+      "SQL": "PRAGMA main.table_xinfo(\"sqlite_sequence\")",
+      "description": [
+        [
+          "cid",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "type",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "notnull",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "dflt_value",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "pk",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "hidden",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          "name",
+          "",
+          0,
+          null,
+          0,
+          0
+        ],
+        [
+          1,
+          "seq",
+          "",
+          0,
+          null,
+          0,
+          0
+        ]
+      ],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.index_list(\"sqlite_sequence\")": {
+      "SQL": "PRAGMA main.index_list(\"sqlite_sequence\")",
+      "description": [
+        [
+          "seq",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "name",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "unique",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "origin",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "partial",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [],
+      "basis": "Original frozen H01 protocol rows, not a new native observation"
+    },
+    "PRAGMA main.foreign_key_list(\"attempts\")": {
+      "SQL": "PRAGMA main.foreign_key_list(\"attempts\")",
+      "description": [
+        [
+          "id",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "seq",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "table",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "from",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "to",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "on_update",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "on_delete",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "match",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          0,
+          "jobs",
+          "job_id",
+          "job_id",
+          "NO ACTION",
+          "NO ACTION",
+          "NONE"
+        ]
+      ],
+      "basis": "Hand FK declarations read from the explicit raw DDL; protocol ids only, native rows/order UNOBSERVED"
+    },
+    "PRAGMA main.foreign_key_list(\"events\")": {
+      "SQL": "PRAGMA main.foreign_key_list(\"events\")",
+      "description": [
+        [
+          "id",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "seq",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "table",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "from",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "to",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "on_update",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "on_delete",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "match",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          0,
+          "jobs",
+          "job_id",
+          "job_id",
+          "NO ACTION",
+          "NO ACTION",
+          "NONE"
+        ]
+      ],
+      "basis": "Hand FK declarations read from the explicit raw DDL; protocol ids only, native rows/order UNOBSERVED"
+    },
+    "PRAGMA main.foreign_key_list(\"job_checkpoints\")": {
+      "SQL": "PRAGMA main.foreign_key_list(\"job_checkpoints\")",
+      "description": [
+        [
+          "id",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "seq",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "table",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "from",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "to",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "on_update",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "on_delete",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "match",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          0,
+          "jobs",
+          "job_id",
+          "job_id",
+          "NO ACTION",
+          "NO ACTION",
+          "NONE"
+        ]
+      ],
+      "basis": "Hand FK declarations read from the explicit raw DDL; protocol ids only, native rows/order UNOBSERVED"
+    },
+    "PRAGMA main.foreign_key_list(\"job_create_receipts\")": {
+      "SQL": "PRAGMA main.foreign_key_list(\"job_create_receipts\")",
+      "description": [
+        [
+          "id",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "seq",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "table",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "from",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "to",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "on_update",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "on_delete",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "match",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          0,
+          "jobs",
+          "job_id",
+          "job_id",
+          "NO ACTION",
+          "NO ACTION",
+          "NONE"
+        ]
+      ],
+      "basis": "Hand FK declarations read from the explicit raw DDL; protocol ids only, native rows/order UNOBSERVED"
+    },
+    "PRAGMA main.foreign_key_list(\"job_local_readers\")": {
+      "SQL": "PRAGMA main.foreign_key_list(\"job_local_readers\")",
+      "description": [
+        [
+          "id",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "seq",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "table",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "from",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "to",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "on_update",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "on_delete",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "match",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          0,
+          "attempts",
+          "attempt_id",
+          "attempt_id",
+          "NO ACTION",
+          "NO ACTION",
+          "NONE"
+        ],
+        [
+          1,
+          0,
+          "jobs",
+          "job_id",
+          "job_id",
+          "NO ACTION",
+          "NO ACTION",
+          "NONE"
+        ]
+      ],
+      "basis": "Hand FK declarations read from the explicit raw DDL; protocol ids only, native rows/order UNOBSERVED"
+    },
+    "PRAGMA main.foreign_key_list(\"job_remote_intents\")": {
+      "SQL": "PRAGMA main.foreign_key_list(\"job_remote_intents\")",
+      "description": [
+        [
+          "id",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "seq",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "table",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "from",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "to",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "on_update",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "on_delete",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "match",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          0,
+          "jobs",
+          "job_id",
+          "job_id",
+          "NO ACTION",
+          "NO ACTION",
+          "NONE"
+        ],
+        [
+          1,
+          0,
+          "attempts",
+          "attempt_id",
+          "attempt_id",
+          "NO ACTION",
+          "NO ACTION",
+          "NONE"
+        ]
+      ],
+      "basis": "Hand FK declarations read from the explicit raw DDL; protocol ids only, native rows/order UNOBSERVED"
+    },
+    "PRAGMA main.foreign_key_list(\"job_sessions\")": {
+      "SQL": "PRAGMA main.foreign_key_list(\"job_sessions\")",
+      "description": [
+        [
+          "id",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "seq",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "table",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "from",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "to",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "on_update",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "on_delete",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "match",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [
+        [
+          0,
+          0,
+          "jobs",
+          "job_id",
+          "job_id",
+          "NO ACTION",
+          "NO ACTION",
+          "NONE"
+        ]
+      ],
+      "basis": "Hand FK declarations read from the explicit raw DDL; protocol ids only, native rows/order UNOBSERVED"
+    },
+    "PRAGMA main.foreign_key_list(\"jobs\")": {
+      "SQL": "PRAGMA main.foreign_key_list(\"jobs\")",
+      "description": [
+        [
+          "id",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "seq",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "table",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "from",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "to",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "on_update",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "on_delete",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "match",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [],
+      "basis": "Hand FK declarations read from the explicit raw DDL; protocol ids only, native rows/order UNOBSERVED"
+    },
+    "PRAGMA main.foreign_key_list(\"recoryn_maintenance\")": {
+      "SQL": "PRAGMA main.foreign_key_list(\"recoryn_maintenance\")",
+      "description": [
+        [
+          "id",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "seq",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "table",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "from",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "to",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "on_update",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "on_delete",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "match",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [],
+      "basis": "Hand FK declarations read from the explicit raw DDL; protocol ids only, native rows/order UNOBSERVED"
+    },
+    "PRAGMA main.foreign_key_list(\"recoryn_schema_components\")": {
+      "SQL": "PRAGMA main.foreign_key_list(\"recoryn_schema_components\")",
+      "description": [
+        [
+          "id",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "seq",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "table",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "from",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "to",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "on_update",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "on_delete",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "match",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "rows": [],
+      "basis": "Hand FK declarations read from the explicit raw DDL; protocol ids only, native rows/order UNOBSERVED"
+    }
+  },
+  "None_paths": [
+    {
+      "label": "projection-None",
+      "source_core_pointer": "/cases/11",
+      "entire_original_core_case": {
+        "descriptive_label": "raw-identity/table-positive-but-unproven",
+        "input": {
+          "objects": [
+            [
+              "table",
+              "Sessions",
+              "Sessions",
+              null
+            ]
+          ],
+          "evidence": [
+            [
+              "Sessions",
+              [],
+              [],
+              []
+            ]
+          ]
+        },
+        "construction": {
+          "default_array_constructor": "exact builtin tuple recursively",
+          "overrides": [],
+          "subclass_traps_are_later_call_only": true
+        },
+        "expected": {
+          "kind": "None",
+          "value": null,
+          "matcher_calls": 0,
+          "actual_file_INVALID_claim": false
+        }
+      },
+      "inventory_program_complete": [
+        {
+          "SQL": "PRAGMA main.schema_version",
+          "description": [
+            [
+              "schema_version",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ],
+          "rows": [
+            [
+              0
+            ]
+          ]
+        },
+        {
+          "SQL": "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+          "description": [
+            [
+              "type",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "name",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "tbl_name",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "sql",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ],
+          "rows": [
+            [
+              "table",
+              "Sessions",
+              "Sessions",
+              null
+            ]
+          ]
+        },
+        {
+          "SQL": "PRAGMA main.table_list",
+          "description": [
+            [
+              "schema",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "name",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "type",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "ncol",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "wr",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "strict",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ],
+          "rows": [
+            [
+              "main",
+              "sqlite_schema",
+              "table",
+              5,
+              0,
+              0
+            ],
+            [
+              "main",
+              "Sessions",
+              "table",
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "SQL": "PRAGMA main.table_xinfo(\"Sessions\")",
+          "description": [
+            [
+              "cid",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "name",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "type",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "notnull",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "dflt_value",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "pk",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "hidden",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ],
+          "rows": []
+        },
+        {
+          "SQL": "PRAGMA main.index_list(\"Sessions\")",
+          "description": [
+            [
+              "seq",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "name",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "unique",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "origin",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "partial",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ],
+          "rows": []
+        },
+        {
+          "SQL": "PRAGMA main.schema_version",
+          "description": [
+            [
+              "schema_version",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ],
+          "rows": [
+            [
+              0
+            ]
+          ]
+        }
+      ],
+      "inventory_budget": [
+        5,
+        195
+      ],
+      "shape_budget": [
+        1,
+        1
+      ],
+      "expected": {
+        "collector_result": null,
+        "D16_calls": 1,
+        "matcher_calls": 0,
+        "shape_reads": 0,
+        "profile_facts_return": null
+      },
+      "native_positive_exclusion": "Protocol-only source-consistency refusal; healthy CREATE cannot yield SQL-NULL zero-column Sessions. Do not fabricate native DDL or use expected projection stub.",
+      "static_query_count": 6,
+      "static_fetch_count": 10
+    },
+    {
+      "label": "candidate-None",
+      "source_core_pointer": "/cases/12",
+      "entire_original_core_case": {
+        "descriptive_label": "explicit-empty-pure-input",
+        "input": {
+          "objects": [],
+          "evidence": []
+        },
+        "construction": {
+          "default_array_constructor": "exact builtin tuple recursively",
+          "overrides": [],
+          "subclass_traps_are_later_call_only": true
+        },
+        "expected": {
+          "kind": "Projection",
+          "matcher_calls": 1,
+          "fields_order": [
+            "logical_objects",
+            "logical_object_rows",
+            "engine_object_rows",
+            "table_evidence",
+            "profile_candidate"
+          ],
+          "fields": {
+            "logical_objects": [],
+            "logical_object_rows": [],
+            "engine_object_rows": [],
+            "table_evidence": [],
+            "profile_candidate": null
+          },
+          "original_row_identity_indices": {
+            "logical": [],
+            "engine": []
+          },
+          "all_input_rows_accounted_once": true,
+          "actual_shape_CURRENT_EMPTY_or_authority": false
+        }
+      },
+      "inventory_program_complete": [
+        {
+          "SQL": "PRAGMA main.schema_version",
+          "description": [
+            [
+              "schema_version",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ],
+          "rows": [
+            [
+              0
+            ]
+          ]
+        },
+        {
+          "SQL": "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+          "description": [
+            [
+              "type",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "name",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "tbl_name",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "sql",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ],
+          "rows": []
+        },
+        {
+          "SQL": "PRAGMA main.table_list",
+          "description": [
+            [
+              "schema",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "name",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "type",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "ncol",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "wr",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "strict",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ],
+          "rows": [
+            [
+              "main",
+              "sqlite_schema",
+              "table",
+              5,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "SQL": "PRAGMA main.schema_version",
+          "description": [
+            [
+              "schema_version",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ],
+          "rows": [
+            [
+              0
+            ]
+          ]
+        }
+      ],
+      "inventory_budget": [
+        3,
+        95
+      ],
+      "shape_budget": [
+        1,
+        1
+      ],
+      "expected": {
+        "collector_projection": "real Projection with profile_candidate None",
+        "D16_calls": 1,
+        "matcher_calls": 1,
+        "shape_reads": 0,
+        "profile_facts_return": null
+      },
+      "native_positive_exclusion": null,
+      "static_query_count": 4,
+      "static_fetch_count": 7
+    }
+  ],
+  "NOCASE_variants": [
+    {
+      "label": "column-NOCASE",
+      "DDL_single_site": {
+        "object": "job_checkpoints",
+        "before": "CREATE TABLE job_checkpoints (job_id TEXT NOT NULL REFERENCES jobs(job_id), attempt_id TEXT NOT NULL, result_ref TEXT NOT NULL, UNIQUE(job_id,result_ref));",
+        "after": "CREATE TABLE job_checkpoints (job_id TEXT NOT NULL REFERENCES jobs(job_id), attempt_id TEXT NOT NULL, result_ref TEXT NOT NULL COLLATE NOCASE, UNIQUE(job_id,result_ref));",
+        "same_name_kind_profile": true
+      },
+      "protocol_response_patches": [
+        {
+          "SQL": "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+          "row_name": "job_checkpoints",
+          "column": 3,
+          "before": "CREATE TABLE job_checkpoints (job_id TEXT NOT NULL REFERENCES jobs(job_id), attempt_id TEXT NOT NULL, result_ref TEXT NOT NULL, UNIQUE(job_id,result_ref))",
+          "after": "CREATE TABLE job_checkpoints (job_id TEXT NOT NULL REFERENCES jobs(job_id), attempt_id TEXT NOT NULL, result_ref TEXT NOT NULL COLLATE NOCASE, UNIQUE(job_id,result_ref))"
+        },
+        {
+          "SQL": "PRAGMA main.index_xinfo(\"sqlite_autoindex_job_checkpoints_1\")",
+          "row": 1,
+          "column": 4,
+          "before": "BINARY",
+          "after": "NOCASE"
+        }
+      ],
+      "technical_component_oracle": {
+        "expected_wire_utf8": "{\"component\":\"jobs.checkpoints\",\"format\":\"recoryn-shape-v1\",\"objects\":[{\"autoincrement\":false,\"autoindexes\":[[\"u\",[[\"job_id\",\"ASC\",\"BINARY\"],[\"result_ref\",\"ASC\",\"NOCASE\"]]]],\"checks\":[],\"columns\":[[\"job_id\",\"TEXT\",true,null,0,0,\"BINARY\"],[\"attempt_id\",\"TEXT\",true,null,0,0,\"BINARY\"],[\"result_ref\",\"TEXT\",true,null,0,0,\"NOCASE\"]],\"foreign_keys\":[[[\"job_id\"],\"jobs\",[\"job_id\"],\"NO ACTION\",\"NO ACTION\",\"NONE\"]],\"kind\":\"table\",\"name\":\"job_checkpoints\",\"rowid\":true,\"strict\":false}],\"version\":1}",
+        "expected_fingerprint": "recoryn-shape-v1:eeef915f23b6ccd2e5ccb0f38733493024f80a26a29fc9a22c0e99c7396a4a13",
+        "expected_byte_length": 490
+      },
+      "fixed_catalog_FP": "recoryn-shape-v1:08ad04f16fc95966ba8c2c01a4c563500fab44faec263d2c7efdddd72d7c27d5",
+      "inventory_budget_to_avoid_MASKED": [
+        127,
+        6676
+      ],
+      "shape_budget_full_changed_program_to_avoid_MASKED": [
+        198,
+        19462
+      ],
+      "expected_reached_prefix_before_fixedFP_mismatch": {
+        "components_described": [
+          "g09.management",
+          "jobs.checkpoints"
+        ],
+        "shape_query_count": 17,
+        "shape_usage": [
+          69,
+          8889
+        ],
+        "completed_private_components_before_failure": 1,
+        "partial_facts_return": false,
+        "result": "_ProfileShapeError",
+        "args": [
+          "SCHEMA_COMPONENT_MISMATCH"
+        ]
+      },
+      "reach": "Static planned D16/candidate and technical success; actual runtime NOT_RUN. Earlier parser/engine/None/limit refusal is MASKED, not FP comparison detection."
+    },
+    {
+      "label": "column-nocase",
+      "DDL_single_site": {
+        "object": "job_checkpoints",
+        "before": "CREATE TABLE job_checkpoints (job_id TEXT NOT NULL REFERENCES jobs(job_id), attempt_id TEXT NOT NULL, result_ref TEXT NOT NULL, UNIQUE(job_id,result_ref));",
+        "after": "CREATE TABLE job_checkpoints (job_id TEXT NOT NULL REFERENCES jobs(job_id), attempt_id TEXT NOT NULL, result_ref TEXT NOT NULL COLLATE nocase, UNIQUE(job_id,result_ref));",
+        "same_name_kind_profile": true
+      },
+      "protocol_response_patches": [
+        {
+          "SQL": "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+          "row_name": "job_checkpoints",
+          "column": 3,
+          "before": "CREATE TABLE job_checkpoints (job_id TEXT NOT NULL REFERENCES jobs(job_id), attempt_id TEXT NOT NULL, result_ref TEXT NOT NULL, UNIQUE(job_id,result_ref))",
+          "after": "CREATE TABLE job_checkpoints (job_id TEXT NOT NULL REFERENCES jobs(job_id), attempt_id TEXT NOT NULL, result_ref TEXT NOT NULL COLLATE nocase, UNIQUE(job_id,result_ref))"
+        },
+        {
+          "SQL": "PRAGMA main.index_xinfo(\"sqlite_autoindex_job_checkpoints_1\")",
+          "row": 1,
+          "column": 4,
+          "before": "BINARY",
+          "after": "nocase"
+        }
+      ],
+      "technical_component_oracle": {
+        "expected_wire_utf8": "{\"component\":\"jobs.checkpoints\",\"format\":\"recoryn-shape-v1\",\"objects\":[{\"autoincrement\":false,\"autoindexes\":[[\"u\",[[\"job_id\",\"ASC\",\"BINARY\"],[\"result_ref\",\"ASC\",\"NOCASE\"]]]],\"checks\":[],\"columns\":[[\"job_id\",\"TEXT\",true,null,0,0,\"BINARY\"],[\"attempt_id\",\"TEXT\",true,null,0,0,\"BINARY\"],[\"result_ref\",\"TEXT\",true,null,0,0,\"NOCASE\"]],\"foreign_keys\":[[[\"job_id\"],\"jobs\",[\"job_id\"],\"NO ACTION\",\"NO ACTION\",\"NONE\"]],\"kind\":\"table\",\"name\":\"job_checkpoints\",\"rowid\":true,\"strict\":false}],\"version\":1}",
+        "expected_fingerprint": "recoryn-shape-v1:eeef915f23b6ccd2e5ccb0f38733493024f80a26a29fc9a22c0e99c7396a4a13",
+        "expected_byte_length": 490
+      },
+      "fixed_catalog_FP": "recoryn-shape-v1:08ad04f16fc95966ba8c2c01a4c563500fab44faec263d2c7efdddd72d7c27d5",
+      "inventory_budget_to_avoid_MASKED": [
+        127,
+        6676
+      ],
+      "shape_budget_full_changed_program_to_avoid_MASKED": [
+        198,
+        19462
+      ],
+      "expected_reached_prefix_before_fixedFP_mismatch": {
+        "components_described": [
+          "g09.management",
+          "jobs.checkpoints"
+        ],
+        "shape_query_count": 17,
+        "shape_usage": [
+          69,
+          8889
+        ],
+        "completed_private_components_before_failure": 1,
+        "partial_facts_return": false,
+        "result": "_ProfileShapeError",
+        "args": [
+          "SCHEMA_COMPONENT_MISMATCH"
+        ]
+      },
+      "reach": "Static planned D16/candidate and technical success; actual runtime NOT_RUN. Earlier parser/engine/None/limit refusal is MASKED, not FP comparison detection."
+    },
+    {
+      "label": "key-nocase",
+      "DDL_single_site": {
+        "object": "job_checkpoints",
+        "before": "CREATE TABLE job_checkpoints (job_id TEXT NOT NULL REFERENCES jobs(job_id), attempt_id TEXT NOT NULL, result_ref TEXT NOT NULL, UNIQUE(job_id,result_ref));",
+        "after": "CREATE TABLE job_checkpoints (job_id TEXT NOT NULL REFERENCES jobs(job_id), attempt_id TEXT NOT NULL, result_ref TEXT NOT NULL, UNIQUE(job_id,result_ref COLLATE nocase));",
+        "same_name_kind_profile": true
+      },
+      "protocol_response_patches": [
+        {
+          "SQL": "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+          "row_name": "job_checkpoints",
+          "column": 3,
+          "before": "CREATE TABLE job_checkpoints (job_id TEXT NOT NULL REFERENCES jobs(job_id), attempt_id TEXT NOT NULL, result_ref TEXT NOT NULL, UNIQUE(job_id,result_ref))",
+          "after": "CREATE TABLE job_checkpoints (job_id TEXT NOT NULL REFERENCES jobs(job_id), attempt_id TEXT NOT NULL, result_ref TEXT NOT NULL, UNIQUE(job_id,result_ref COLLATE nocase))"
+        },
+        {
+          "SQL": "PRAGMA main.index_xinfo(\"sqlite_autoindex_job_checkpoints_1\")",
+          "row": 1,
+          "column": 4,
+          "before": "BINARY",
+          "after": "nocase"
+        }
+      ],
+      "technical_component_oracle": {
+        "expected_wire_utf8": "{\"component\":\"jobs.checkpoints\",\"format\":\"recoryn-shape-v1\",\"objects\":[{\"autoincrement\":false,\"autoindexes\":[[\"u\",[[\"job_id\",\"ASC\",\"BINARY\"],[\"result_ref\",\"ASC\",\"NOCASE\"]]]],\"checks\":[],\"columns\":[[\"job_id\",\"TEXT\",true,null,0,0,\"BINARY\"],[\"attempt_id\",\"TEXT\",true,null,0,0,\"BINARY\"],[\"result_ref\",\"TEXT\",true,null,0,0,\"BINARY\"]],\"foreign_keys\":[[[\"job_id\"],\"jobs\",[\"job_id\"],\"NO ACTION\",\"NO ACTION\",\"NONE\"]],\"kind\":\"table\",\"name\":\"job_checkpoints\",\"rowid\":true,\"strict\":false}],\"version\":1}",
+        "expected_fingerprint": "recoryn-shape-v1:d287ca74a47a529e15c839cc7bd4ddf2b7b6ede66409f31402e145c821dc160a",
+        "expected_byte_length": 490
+      },
+      "fixed_catalog_FP": "recoryn-shape-v1:08ad04f16fc95966ba8c2c01a4c563500fab44faec263d2c7efdddd72d7c27d5",
+      "inventory_budget_to_avoid_MASKED": [
+        127,
+        6676
+      ],
+      "shape_budget_full_changed_program_to_avoid_MASKED": [
+        198,
+        19462
+      ],
+      "expected_reached_prefix_before_fixedFP_mismatch": {
+        "components_described": [
+          "g09.management",
+          "jobs.checkpoints"
+        ],
+        "shape_query_count": 17,
+        "shape_usage": [
+          69,
+          8889
+        ],
+        "completed_private_components_before_failure": 1,
+        "partial_facts_return": false,
+        "result": "_ProfileShapeError",
+        "args": [
+          "SCHEMA_COMPONENT_MISMATCH"
+        ]
+      },
+      "reach": "Static planned D16/candidate and technical success; actual runtime NOT_RUN. Earlier parser/engine/None/limit refusal is MASKED, not FP comparison detection."
+    }
+  ],
+  "excluded_H16": {
+    "label": "H16:caller-gap-change-not-a-fence-claim",
+    "family": "CALLER_BOUNDARY",
+    "input": {
+      "sealed_hand_candidate": {
+        "descriptive_label": "caller-gap-change-not-a-fence-claim",
+        "family": "CALLER_BOUNDARY",
+        "formal_ID": null,
+        "nodeid": null,
+        "selected": false,
+        "baseline_ref": "F2_J",
+        "inventory_budget": [
+          127,
+          6661
+        ],
+        "shape_budget": [
+          202,
+          19662
+        ],
+        "patch": {
+          "between_inventory_end_and_shape_start": "actor adds unrelated ordinary table d19_gap_extra(x TEXT)",
+          "all_shape_schema_rows_append": [
+            "table",
+            "d19_gap_extra",
+            "d19_gap_extra",
+            "CREATE TABLE d19_gap_extra(x TEXT)"
+          ],
+          "inventory_stamps": [
+            0,
+            0
+          ],
+          "shape_stamps_each_component": [
+            1,
+            1
+          ]
+        },
+        "expected": "Facts may return; no whole-function gap detector, stable-view/readonly/CURRENT/authority claim. Caller stable-view precondition violated.",
+        "accepted_steady_view_positive": false,
+        "exclusion": "Boundary demonstration only; not supported stable-view positive or actual native observation",
+        "static_response_arithmetic": {
+          "extra_schema_rows_per_component": 1,
+          "components": 4,
+          "extra_row_text_UTF8": 65,
+          "total_rows": 202,
+          "total_text": 19662,
+          "shape_queries": 55,
+          "meaning": "Full-program hand allowance after adding this exact row in each component sqlite_schema read; stamp ints change0to1 without text charge. Not an observed native budget."
+        }
+      },
+      "normal_baseline_closure": "complete hand F2_J creation12/response46/None2/NOCASE3, sealed SHA1c8f; future versioned data subset, not build runtime reads"
+    },
+    "hand_oracle": "Facts may return; no whole-function gap detector, stable-view/readonly/CURRENT/authority claim. Caller stable-view precondition violated.",
+    "actual_route_required": "new_profile_helper",
+    "source_provenance": {
+      "path": "build/g09a-profile-shape-d19-hand-prep/literals.json",
+      "sha256": "1c8fadd79870e5b6e4c4c283b269eb0f13ab3c45904e7369728f0d6ebd61a2ee",
+      "pointer": "/proposed_minimal_cases16_unselected/15"
+    },
+    "adopted": false,
+    "functional_execution_proposed": false,
+    "exclusion_reason": "Caller stable-view precondition violated. Preserve complete H16 literal and boundary model, do not demand guaranteed outcome or count native/functional positive."
+  },
+  "hand_provenance_sha256": "1c8fadd79870e5b6e4c4c283b269eb0f13ab3c45904e7369728f0d6ebd61a2ee",
+  "golden_provenance_sha256": "8b3611904a5db6371d2ebef831f7477a9cd8fa2c6b13ad55f0774417911dedbb"
+}
+"""
+_D19_HAND_SHA256 = "54229132e3750c061b1a2b30c99283e5f843e3a237ccdbb77b77c2624356368e"
+_D19_DATA = json.loads(_D19_HAND_RAW)
+
+
+def _d19_tuple(value):
+    if type(value) is list:
+        return tuple(_d19_tuple(v) for v in value)
+    return value
+
+
+class _D19Cursor:
+    def __init__(self, connection):
+        self.connection = connection
+        state = connection.state
+        self.phase = state["phase"]
+        self.ordinal = 1 + sum(r["phase"] == self.phase for r in connection.records)
+        self.record = {
+            "phase": self.phase,
+            "ordinal": self.ordinal,
+            "SQL": None,
+            "factory_none": False,
+            "fetchmany": [],
+            "fetchall": 0,
+            "close_attempts": 0,
+            "close_completed": False,
+        }
+        connection.records.append(self.record)
+        self._factory = connection.row_factory
+        self._description = None
+        self.rows = []
+        self.offset = 0
+
+    @property
+    def row_factory(self):
+        return self._factory
+
+    @row_factory.setter
+    def row_factory(self, value):
+        self._factory = value
+        self.record["factory_none"] = value is None
+
+    def execute(self, sql):
+        self.record["SQL"] = sql
+        state = self.connection.state
+        if self.phase == "shape" and self.ordinal == 1 and state["fault"] in {"execute-E", "dual"}:
+            raise state["errors"]["E"]
+        response = self.connection.library[sql]
+        self._description = _d19_tuple(response["description"])
+        self.rows = [_d19_tuple(r) for r in response["rows"]]
+        self.offset = 0
+        if self.phase == "shape":
+            fault = state["fault"]
+            if self.ordinal == 1 and fault in {"header", "header-F"}:
+                self._description = (("unexpected", None, None, None, None, None, None),)
+            if self.ordinal == 1 and fault == "NUL":
+                self._description = (("schema_version\0", None, None, None, None, None, None),)
+            if self.ordinal == 1 and fault == "bool-cell":
+                self.rows = [(True,)]
+            if self.ordinal == 4 and fault == "FK-short":
+                self._description = self._description[:-1]
+            if self.ordinal == 10 and fault == "stamp":
+                self.rows = [(1,)]
+        return self
+
+    @property
+    def description(self):
+        self.record["description"] = self._description
+        return self._description
+
+    def fetchmany(self, size):
+        self.record["fetchmany"].append(size)
+        value = self.rows[self.offset : self.offset + size]
+        self.offset += len(value)
+        return value
+
+    def fetchall(self):
+        self.record["fetchall"] += 1
+        value = self.rows[self.offset :]
+        self.offset = len(self.rows)
+        return value
+
+    def close(self):
+        self.record["close_attempts"] += 1
+        if (
+            self.phase == "shape"
+            and self.ordinal == 1
+            and self.connection.state["fault"] in {"header-F", "dual", "close-F"}
+        ):
+            raise self.connection.state["errors"]["F"]
+        self.record["close_completed"] = True
+
+
+class _D19Connection:
+    def __init__(self, library, state):
+        self.library, self.state = library, state
+        self.records = []
+        self.row_factory, self.text_factory = sqlite3.Row, str
+        self.isolation_level, self.in_transaction = None, True
+
+    def cursor(self):
+        return _D19Cursor(self)
+
+
+class _D19ForwardCursor:
+    def __init__(self, inner, record):
+        self.inner, self.record = inner, record
+
+    @property
+    def row_factory(self):
+        return self.inner.row_factory
+
+    @row_factory.setter
+    def row_factory(self, value):
+        self.record["factory_none"] = value is None
+        self.inner.row_factory = value
+
+    @property
+    def description(self):
+        return self.inner.description
+
+    def execute(self, sql):
+        self.record["SQL"] = sql
+        return self.inner.execute(sql)
+
+    def fetchmany(self, size):
+        self.record["fetchmany"].append(size)
+        return self.inner.fetchmany(size)
+
+    def close(self):
+        self.record["close_attempts"] += 1
+        value = self.inner.close()
+        self.record["close_completed"] = True
+        return value
+
+
+class _D19ForwardConnection:
+    def __init__(self, native, state):
+        self.native, self.state, self.records = native, state, []
+
+    def cursor(self):
+        actual = self.native.cursor()
+        phase = self.state["phase"]
+        record = {
+            "phase": phase,
+            "ordinal": 1 + sum(r["phase"] == phase for r in self.records),
+            "factory_none": False,
+            "fetchmany": [],
+            "close_attempts": 0,
+            "close_completed": False,
+        }
+        self.records.append(record)
+        return _D19ForwardCursor(actual, record)
+
+
+def _d19_facts(result):
+    expected = _D19_DATA["profile_fields"]
+    assert type(result) is s._ProfileShapeFacts, "FULL_F2J_FACTS_NO_EARLY_LIMIT"
+    assert [f.name for f in dataclasses.fields(result)] == ["profile_candidate", "shape_facts"]
+    actual = {
+        f.name: getattr(result.profile_candidate, f.name)
+        for f in dataclasses.fields(result.profile_candidate)
+    }
+    assert actual == {k: _d19_tuple(v) for k, v in expected.items()}
+    triples = tuple((r[0], r[1], r[2]) for r in expected["components"])
+    assert type(result.shape_facts) is tuple and result.shape_facts == triples, (
+        "FULL_FOUR_TRIPLES_NO_PARTIAL_RETURN"
+    )
+    assert all(type(row) is tuple for row in result.shape_facts)
+    assert not hasattr(result, "__dict__")
+    assert "F2_J" not in repr(result) and "recoryn-shape-v1:" not in repr(result)
+    for name in ("profile_candidate", "shape_facts"):
+        _, error = _wire_capture(lambda name=name: setattr(result, name, None))
+        assert type(error) is dataclasses.FrozenInstanceError, "FACTS_FIELD_ASSIGNMENT_REJECTED"
+
+
+def _d19_assert_error(error, cls, args):
+    assert type(error) is cls, ("D19_EXACT_ERROR_AFTER_ACTUAL_CALL", type(error), args)
+    assert error.args == tuple(args), "D19_ERROR_LITERAL_AFTER_ACTUAL_CALL"
+
+
+def _d19_case(case, monkeypatch, request):
+    label = case["label"]
+    state = {
+        "phase": "entry",
+        "fault": None,
+        "read": [],
+        "default": [],
+        "core": [],
+        "edges": [],
+        "validations": [],
+        "collector": 0,
+        "project": 0,
+        "matcher": 0,
+        "traps": [],
+        "native_created": 0,
+        "native_closed": 0,
+        "setup_CREATE": 0,
+        "errors": {
+            "E": sqlite3.OperationalError("D19-HAND-READ-E"),
+            "F": sqlite3.DatabaseError("D19-HAND-CLOSE-F"),
+            "K": KeyError("D19_LITERAL_CATALOG_F"),
+        },
+    }
+    log = {"ID": case["provisional_local_ID"], "family": case["family"], "label": label}
+    request.node.user_properties.append(("d19_family", case["family"]))
+    if label.startswith("dispatch-"):
+        with _management_no_io([]):
+            result, error = _wire_capture(lambda: s._profile_shape_header(case["input"]["SQL"]))
+        if label.startswith("dispatch-allowed:"):
+            assert error is None
+            assert result == tuple(case["hand_oracle"]["exact_header_tuple"])
+        else:
+            _d19_assert_error(error, s._InventoryCollectionError, ["CAPABILITY"])
+        log.update(actual_classifier_calls=1, helper_body_calls=0, cursor=0)
+        request.node.user_properties.append(("d19_observation", json.dumps(log, sort_keys=True)))
+        return
+
+    library = json.loads(json.dumps(_D19_DATA["library"]))
+    inv_values, shape_values = [127, 6661], [198, 19402]
+    if label.startswith(("H05:", "H08:")):
+        entry = _D19_DATA["None_paths"][0]
+        library = {r["SQL"]: r for r in entry["inventory_program_complete"]}
+        inv_values, shape_values = [5, 195], [1, 1]
+    elif label.startswith("H06:"):
+        entry = _D19_DATA["None_paths"][1]
+        library = {r["SQL"]: r for r in entry["inventory_program_complete"]}
+        inv_values, shape_values = [3, 95], [1, 1]
+    elif label.startswith(("H02:", "H03:", "H04:")):
+        variant = _D19_DATA["NOCASE_variants"][int(label[2]) - 2]
+        for patch in variant["protocol_response_patches"]:
+            response = library[patch["SQL"]]
+            if "row_name" in patch:
+                row = next(r for r in response["rows"] if r[1] == patch["row_name"])
+                row[patch["column"]] = patch["after"]
+            else:
+                response["rows"][patch["row"]][patch["column"]] = patch["after"]
+        inv_values, shape_values = [127, 6676], [198, 19462]
+    if label.startswith("H09:"):
+        shape_values = [37, 19402]
+    if label.startswith("H10:"):
+        shape_values = [198, 19401]
+    if label.startswith("H11:"):
+        state["fault"] = "stamp"
+    if label.startswith("H12:"):
+        state["fault"] = "header"
+    if label.startswith("H13:"):
+        state["fault"] = "header-F"
+    if label.startswith("H14:"):
+        state["fault"] = "dual"
+    if label.startswith("shape-read-E-only"):
+        state["fault"] = "execute-E"
+    if label.startswith("shape-success-read-close-F"):
+        state["fault"] = "close-F"
+    if label.startswith("shape-FK-short"):
+        state["fault"] = "FK-short"
+    if label.startswith("shape-header-NUL"):
+        state["fault"] = "NUL"
+    if label.startswith("shape-stamp-cell-bool"):
+        state["fault"] = "bool-cell"
+    if label.startswith("raw-inventory-row-order"):
+        library["SELECT type,name,tbl_name,sql FROM main.sqlite_schema"]["rows"].reverse()
+        library["PRAGMA main.table_list"]["rows"].reverse()
+    if label.startswith("budget-lower-bound:"):
+        if label.endswith("inventory"):
+            inv_values = [1, 1]
+        else:
+            shape_values = [1, 1]
+    if label == "budget-same-instance-int64-max":
+        inv_values = shape_values = [9223372036854775807, 9223372036854775807]
+    inventory = s._InventoryReadBudget(*inv_values)
+    shape = (
+        inventory
+        if label == "budget-same-instance-int64-max"
+        else s._InventoryReadBudget(*shape_values)
+    )
+
+    def trap(*args):
+        del args
+        state["traps"].append("D19_BUDGET_TRAP")
+        raise AssertionError("D19_BUDGET_TRAP")
+
+    class IntChild(int):
+        __lt__ = __le__ = __gt__ = __ge__ = __eq__ = trap
+        __int__ = __index__ = __bool__ = trap
+
+    class BudgetLookalike:
+        max_rows = property(trap)
+        max_text_bytes = property(trap)
+
+    class BudgetChild(s._InventoryReadBudget):
+        pass
+
+    if label.startswith("budget-field:"):
+        patch = case["input"]["entry_patch"]
+        value = IntChild(1) if patch["typed_literal_tag"] == "INT_SUBCLASS_ONE" else patch["value"]
+        object.__setattr__(
+            inventory if patch["budget"] == "inventory" else shape, patch["field"], value
+        )
+    if label.startswith(("H07:", "H08:")):
+        object.__setattr__(inventory if label.startswith("H07:") else shape, "max_rows", 0)
+    if label.startswith("budget-object:"):
+        spec = case["input"]
+        value = None
+        if spec["typed_object"] == "TUPLE_LOOKALIKE":
+            value = (127, 6661)
+        if spec["typed_object"] == "PROPERTY_TRAP_LOOKALIKE":
+            value = BudgetLookalike()
+        if spec["typed_object"] == "BUDGET_SUBCLASS":
+            value = object.__new__(BudgetChild)
+            for name, item in zip(
+                ("max_rows", "max_text_bytes"), spec["tested_object_field_seed"], strict=True
+            ):
+                object.__setattr__(value, name, item)
+        if spec["budget_under_test"] == "inventory":
+            inventory = value
+        else:
+            shape = value
+    if label == "budget-both-invalid-inventory-first":
+        object.__setattr__(inventory, "max_rows", 0)
+        object.__setattr__(shape, "max_text_bytes", 0)
+
+    native = None
+    connection = _D19Connection(library, state)
+    original = {
+        name: getattr(s, name)
+        for name in (
+            "_collect_supplied_inventory",
+            "_project_supplied_inventory",
+            "_current_profile_candidate",
+            "_inventory_budget_valid",
+            "_inventory_read_rows",
+            "_component_shape_wire_read",
+            "_verify_table",
+            "_index_keys",
+            "_read",
+            "_expected",
+        )
+    }
+    for fn in original.values():
+        assert inspect.unwrap(fn).__globals__ is s.__dict__
+
+    @functools.wraps(original["_collect_supplied_inventory"])
+    def collector(*args, **kwargs):
+        state["collector"] += 1
+        state["phase"] = "inventory"
+        try:
+            return original["_collect_supplied_inventory"](*args, **kwargs)
+        finally:
+            state["phase"] = "shape"
+
+    def observe_pure(name, counter):
+        real = original[name]
+
+        @functools.wraps(real)
+        def wrapped(*args, **kwargs):
+            state[counter] += 1
+            return real(*args, **kwargs)
+
+        return wrapped
+
+    @functools.wraps(original["_inventory_budget_valid"])
+    def valid(budget):
+        state["validations"].append(budget)
+        return original["_inventory_budget_valid"](budget)
+
+    @functools.wraps(original["_inventory_read_rows"])
+    def read(c, sql, header, budget, usage):
+        event = {
+            "phase": state["phase"],
+            "SQL": sql,
+            "header": header,
+            "before": list(usage),
+            "usage_ref": usage,
+            "budget_ref": budget,
+        }
+        state["read"].append(event)
+        try:
+            result = original["_inventory_read_rows"](c, sql, header, budget, usage)
+            event["returned"] = True
+            return result
+        except BaseException as error:
+            event["error"] = type(error).__name__
+            event["error_args"] = error.args
+            raise
+        finally:
+            event["after"] = list(usage)
+
+    @functools.wraps(original["_read"])
+    def default(c, sql):
+        state["default"].append(sql)
+        return original["_read"](c, sql)
+
+    @functools.wraps(original["_component_shape_wire_read"])
+    def core(c, expected, *, reader=None):
+        state["core"].append(reader)
+        if label.startswith("H15:"):
+            return reader(c, "PRAGMA main.d19_unknown_query")
+        return (
+            original["_component_shape_wire_read"](c, expected, reader=reader)
+            if reader is not None
+            else original["_component_shape_wire_read"](c, expected)
+        )
+
+    def edge(name):
+        real = original[name]
+
+        @functools.wraps(real)
+        def wrapped(c, value, *, reader=None):
+            state["edges"].append((name, reader))
+            return real(c, value, reader=reader) if reader is not None else real(c, value)
+
+        return wrapped
+
+    @functools.wraps(original["_expected"])
+    def expected(component):
+        if (
+            label.startswith("unrelated-catalog-failure")
+            and state["phase"] == "shape"
+            and component == "library.core"
+        ):
+            raise state["errors"]["K"]
+        return original["_expected"](component)
+
+    io_attempts = []
+    result = error = None
+    trace = []
+    progress = []
+    try:
+        if label.startswith("native-bounded:"):
+            native = sqlite3.connect(":memory:", isolation_level=None)
+            state["native_created"] += 1
+            assert type(native) is sqlite3.Connection
+            for step in _D19_DATA["creation_steps12"]:
+                c = native.cursor()
+                try:
+                    c.execute(step["SQL"])
+                    state["setup_CREATE"] += 1
+                finally:
+                    c.close()
+            native.row_factory, native.text_factory = sqlite3.Row, str
+            native.set_trace_callback(trace.append)
+            native.set_progress_handler(lambda: progress.append(1) or 0, 1)
+            native.execute("BEGIN").close()
+            c = native.execute("SELECT 1 /* D19 caller before */")
+            try:
+                assert c.fetchone()[0] == 1
+            finally:
+                c.close()
+            connection = (
+                native if label.endswith("direct") else _D19ForwardConnection(native, state)
+            )
+        with monkeypatch.context() as patch:
+            patch.setattr(s, "_collect_supplied_inventory", collector)
+            patch.setattr(
+                s,
+                "_project_supplied_inventory",
+                observe_pure("_project_supplied_inventory", "project"),
+            )
+            patch.setattr(
+                s,
+                "_current_profile_candidate",
+                observe_pure("_current_profile_candidate", "matcher"),
+            )
+            patch.setattr(s, "_inventory_budget_valid", valid)
+            patch.setattr(s, "_inventory_read_rows", read)
+            patch.setattr(s, "_read", default)
+            patch.setattr(s, "_component_shape_wire_read", core)
+            patch.setattr(s, "_verify_table", edge("_verify_table"))
+            patch.setattr(s, "_index_keys", edge("_index_keys"))
+            patch.setattr(s, "_expected", expected)
+            if label == "default-old2-host":
+                state["old2"] = Counter()
+
+                def old2(name):
+                    real = original[name]
+
+                    @functools.wraps(real)
+                    def wrapped(c, value):
+                        state["old2"][name] += 1
+                        return real(c, value)
+
+                    return wrapped
+
+                for name in ("_component_shape_wire_read", "_verify_table", "_index_keys"):
+                    patch.setattr(s, name, old2(name))
+            if label == "default-runtime-read-A-B-C":
+                state["lookup"] = []
+
+                def lookup(role):
+                    @functools.wraps(original["_read"])
+                    def wrapped(c, sql):
+                        state["lookup"].append(role)
+                        value = original["_read"](c, sql)
+                        if role == "A":
+                            patch.setattr(s, "_read", lookup("B"))
+                        elif role == "B" and sql.startswith("PRAGMA main.table_xinfo"):
+                            patch.setattr(s, "_read", lookup("C"))
+                        return value
+
+                    return wrapped
+
+                patch.setattr(s, "_read", lookup("A"))
+            with _management_no_io(io_attempts):
+                if label.startswith("default-"):
+                    state["phase"] = "default"
+                    result, error = _wire_capture(
+                        lambda: s.component_shape_wire(connection, "jobs.core")
+                    )
+                elif label.startswith("call-binding:"):
+                    objects = {
+                        "connection": connection,
+                        "inventory": inventory,
+                        "shape": shape,
+                        "extra": object(),
+                        "never-called": object(),
+                    }
+                    args = [objects[v] for v in case["input"]["args"]]
+                    kwargs = {k: objects[v] for k, v in case["input"]["kwargs"].items()}
+                    result, error = _wire_capture(
+                        lambda: s._collect_profile_shape_facts(*args, **kwargs)
+                    )
+                else:
+                    result, error = _wire_capture(
+                        lambda: s._collect_profile_shape_facts(connection, inventory, shape)
+                    )
+        assert not io_attempts
+        assert not state["traps"]
+        inv = [e for e in state["read"] if e["phase"] == "inventory"]
+        shp = [e for e in state["read"] if e["phase"] == "shape"]
+        if label.startswith("H01:"):
+            for event in state["read"]:
+                wanted_header = tuple(c[0] for c in library[event["SQL"]]["description"])
+                assert event["header"] == wanted_header, (
+                    "D19_EXPECTED_HEADER_BOUND_TO_GENERATED_SQL"
+                )
+        if case["family"] == "BUDGET_ENTRY":
+            _d19_assert_error(error, ValueError, ["INVALID_INVENTORY_READ_BUDGET"])
+            assert state["collector"] == 0 and not state["read"], "BEFORE_ANY_CURSOR_SHAPE_INVALID"
+            records = getattr(connection, "records", [])
+            assert not records
+            if label == "budget-both-invalid-inventory-first":
+                assert len(state["validations"]) == 1 and state["validations"][0] is inventory, (
+                    "INVENTORY_IS_FIRST_AND_ONLY_INVALID_VALIDATION"
+                )
+            elif (
+                label.startswith("H08:")
+                or (
+                    label.startswith("budget-field:")
+                    and case["input"]["entry_patch"]["budget"] == "shape"
+                )
+                or (
+                    label.startswith("budget-object:")
+                    and case["input"]["budget_under_test"] == "shape"
+                )
+            ):
+                assert (
+                    len(state["validations"]) == 2
+                    and state["validations"][0] is inventory
+                    and state["validations"][1] is shape
+                )
+            else:
+                assert len(state["validations"]) == 1 and state["validations"][0] is inventory
+        elif label.startswith("call-binding:"):
+            assert type(error) is TypeError
+            assert not state["validations"] and not state["read"] and state["collector"] == 0
+        elif label.startswith("default-"):
+            assert error is None
+            assert result == _D19_DATA["component_oracles"]["jobs.core"][
+                "expected_wire_utf8"
+            ].encode("utf8")
+            assert len(connection.records) == 31 and all(
+                r["fetchall"] == 1 for r in connection.records
+            )
+            if label == "default-old2-host":
+                assert state["old2"] == {
+                    "_component_shape_wire_read": 1,
+                    "_verify_table": 6,
+                    "_index_keys": 8,
+                }, "OLD2_HOST_NORMAL_WIRE_NO_KEYWORD_ERROR"
+            else:
+                assert state["lookup"] == ["A"] + ["B"] * 2 + ["C"] * 28, "RUNTIME_LOOKUP_A1_B2_C28"
+        elif label.startswith(("H05:", "H06:")):
+            assert error is None and result is None
+            assert state["collector"] == state["project"] == 1
+            assert state["matcher"] == (0 if label.startswith("H05:") else 1)
+            assert not shp and not state["core"]
+        elif label.startswith(("H02:", "H03:", "H04:")):
+            _d19_assert_error(error, s._ProfileShapeError, ["SCHEMA_COMPONENT_MISMATCH"])
+            assert isinstance(error, RuntimeError) and str(error) == "SCHEMA_COMPONENT_MISMATCH"
+            assert len(shp) == 17 and shp[-1]["after"] == [69, 8889]
+            assert len(state["core"]) == 2 and result is None
+        elif label.startswith("H09:"):
+            _d19_assert_error(error, s._InventoryCollectionError, ["LIMIT"])
+            assert len(shp) == 11 and shp[-1]["after"] == [37, 4531], (
+                "FIRST_LIMIT_QUERY11_USAGE37_4531"
+            )
+        elif label.startswith("H10:"):
+            _d19_assert_error(error, s._InventoryCollectionError, ["LIMIT"])
+            assert len(shp) == 55 and shp[-1]["after"] == [197, 19402]
+            assert not connection.records[-1]["fetchmany"]
+        elif label.startswith("H11:"):
+            _d19_assert_error(error, ValueError, ["Unsupported component shape"])
+            assert len(shp) == 10 and result is None, "S1_STAMP_VALUEERROR_BEFORE_WIRE"
+        elif label.startswith("H12:"):
+            _d19_assert_error(error, s._InventoryCollectionError, ["CAPABILITY"])
+            assert len(shp) == 1 and shp[0]["after"] == [0, 0]
+            assert not connection.records[-1]["fetchmany"]
+        elif label.startswith(("H13:", "H14:", "shape-success-read-close-F")):
+            assert error is state["errors"]["F"], "DUAL_READ_CLOSE_ORIGINAL_F_IDENTITY"
+            assert len(shp) == 1 and result is None
+            assert shp[-1]["after"] == ([1, 14] if label.startswith("shape-success") else [0, 0])
+        elif label.startswith("H15:"):
+            _d19_assert_error(error, s._InventoryCollectionError, ["CAPABILITY"])
+            assert len(inv) == 37 and not shp
+            assert not [r for r in connection.records if r["phase"] == "shape"]
+        elif label.startswith("budget-lower-bound:"):
+            _d19_assert_error(error, s._InventoryCollectionError, ["LIMIT"])
+            target = inv if label.endswith("inventory") else shp
+            assert len(target) == 1 and target[-1]["after"] == [0, 14]
+            assert not connection.records[-1]["fetchmany"]
+        elif label.startswith("shape-read-E-only"):
+            assert error is state["errors"]["E"] and len(shp) == 1
+        elif label.startswith("unrelated-catalog-failure"):
+            assert error is state["errors"]["K"]
+            assert len(shp) == 2 and shp[-1]["after"] == [23, 4059]
+        elif label.startswith("shape-FK-short"):
+            _d19_assert_error(error, s._InventoryCollectionError, ["CAPABILITY"])
+            assert len(shp) == 4 and shp[-1]["after"] == [29, 4194]
+            assert not connection.records[-1]["fetchmany"]
+        elif label.startswith(("shape-header-NUL", "shape-stamp-cell-bool")):
+            _d19_assert_error(error, s._InventoryCollectionError, ["INVALID_RESPONSE"])
+            assert len(shp) == 1 and shp[-1]["after"] == (
+                [0, 0] if label.startswith("shape-header") else [1, 14]
+            )
+        else:
+            assert error is None, (
+                "FULL_F2J_FACTS_NO_EARLY_LIMIT",
+                type(error),
+                getattr(error, "args", None),
+            )
+            _d19_facts(result)
+            assert state["collector"] == state["project"] == state["matcher"] == 1
+            assert len(inv) == 37 and inv[-1]["after"] == [127, 6661]
+            assert len(shp) == 55 and shp[-1]["after"] == [198, 19402]
+            assert len(state["core"]) == 4
+            reader = state["core"][0]
+            assert reader is not None and all(r is reader for r in state["core"])
+            assert state["edges"] and all(r is reader for _, r in state["edges"])
+            assert not state["default"], "BOUNDED_ROUTE_DEFAULT_READ_ZERO"
+            if label == "budget-same-instance-int64-max":
+                inv_ref, shape_ref = inv[0]["usage_ref"], shp[0]["usage_ref"]
+                assert inv_ref is not shape_ref, "D19_STAGE_COUNTER_REFERENCE_DISTINCT"
+                assert all(e["usage_ref"] is inv_ref for e in inv)
+                assert all(e["usage_ref"] is shape_ref for e in shp)
+                assert inv[0]["before"] == shp[0]["before"] == [0, 0]
+                assert inventory is shape and (inventory.max_rows, inventory.max_text_bytes) == (
+                    9223372036854775807,
+                    9223372036854775807,
+                )
+        if native is not None:
+            assert (
+                native.row_factory is sqlite3.Row
+                and native.text_factory is str
+                and native.in_transaction
+            )
+            before_trace, before_progress = len(trace), len(progress)
+            c = native.execute("SELECT 1 /* D19 caller after */")
+            try:
+                assert c.fetchone()[0] == 1
+            finally:
+                c.close()
+            assert len(trace) > before_trace and len(progress) > before_progress
+            assert state["setup_CREATE"] == 12
+        records = getattr(connection, "records", [])
+        assert all(r["close_attempts"] == 1 for r in records)
+        if state["fault"] not in {"header-F", "dual", "close-F"}:
+            assert all(r["close_completed"] for r in records)
+        if type(connection) is _D19Connection:
+            assert (
+                connection.row_factory is sqlite3.Row
+                and connection.text_factory is str
+                and connection.in_transaction
+            )
+        log.update(
+            collector=state["collector"],
+            project=state["project"],
+            matcher=state["matcher"],
+            inventory_read=len(inv),
+            shape_read=len(shp),
+            default_read=len(state["default"]),
+            actual_error=type(error).__name__ if error is not None else None,
+            actual_error_args=getattr(error, "args", None),
+            read=[
+                {k: v for k, v in e.items() if k not in {"usage_ref", "budget_ref"}}
+                for e in state["read"]
+            ],
+            cursor=records,
+            native_created=state["native_created"],
+            setup_CREATE=state["setup_CREATE"],
+            original_delegation=True,
+            IO_attempts=io_attempts,
+        )
+    finally:
+        if native is not None:
+            try:
+                native.rollback()
+            finally:
+                native.close()
+                state["native_closed"] += 1
+            _, closed_error = _wire_capture(lambda: native.execute("SELECT 1"))
+            assert type(closed_error) is sqlite3.ProgrammingError
+        log["native_closed"] = state["native_closed"]
+        request.node.user_properties.append(("d19_observation", json.dumps(log, sort_keys=True)))
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "case", _D19_DATA["cases"], ids=[r["provisional_local_ID"] for r in _D19_DATA["cases"]]
+)
+def test_private_profile_shape_facts(case, monkeypatch, request):
+    _d19_case(case, monkeypatch, request)
+
+
+@pytest.mark.unit
+def test_private_profile_shape_literal_audit(request):
+    assert hashlib.sha256(_D19_HAND_RAW.encode("ascii")).hexdigest() == _D19_HAND_SHA256
+    rows = _D19_DATA["cases"]
+    assert [r["provisional_local_ID"] for r in rows] == [
+        "PRIVATE-PS" + str(i).zfill(3) for i in range(1, 96)
+    ]
+    assert Counter(r["family"] for r in rows) == _D19_DATA["families"]
+    assert len({json.dumps(r["input"], sort_keys=True, ensure_ascii=True) for r in rows}) == 95
+    assert len(_D19_DATA["creation_steps12"]) == 12 and len(_D19_DATA["library"]) == 46
+    assert _D19_DATA["excluded_H16"]["functional_execution_proposed"] is False
+    ids = {r["primary"] for r in rows} | {
+        "tests/unit/test_schema_catalog.py::test_private_profile_shape_literal_audit"
+    }
+    selected = [item for item in request.session.items if item.nodeid in ids]
+    assert len(selected) == len({item.nodeid for item in selected}) == 96
+    assert not any(
+        item.get_closest_marker("skip") or item.get_closest_marker("xfail") for item in selected
+    )
+    for value in _D19_DATA["component_oracles"].values():
+        raw = value["expected_wire_utf8"].encode("utf8")
+        assert len(raw) == value["expected_byte_length"]
+        assert (
+            "recoryn-shape-v1:" + hashlib.sha256(raw).hexdigest() == value["expected_fingerprint"]
+        )
+    assert (
+        _D19_DATA["NOCASE_variants"][0]["technical_component_oracle"]
+        == _D19_DATA["NOCASE_variants"][1]["technical_component_oracle"]
+    )
+    assert (
+        _D19_DATA["NOCASE_variants"][1]["technical_component_oracle"]
+        != _D19_DATA["NOCASE_variants"][2]["technical_component_oracle"]
+    )
+    _native_memory_fixture()

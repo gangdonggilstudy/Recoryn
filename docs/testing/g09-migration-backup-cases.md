@@ -1928,3 +1928,52 @@ caller의 실제 row_factory=sqlite3.Row/text_factory=str·열린 transaction/�
 X00 common preliminary2의 원 raw prefix/손·계수/snapshot 전사, root UNIT pin 한 식·tree helper 적응은 비작성자 p8의 정적 CLOSED/OPEN0이다. p8 작성 QA 도구는 X00가 원5 전체 역raw/AST·원 flags/env17/coverage7/wheel87/origin8/smoke 보존과 기존 XML native4/record5 감사만 추가된 것을 확인했다. 저장 기록 도구 점검 양성1/부정4·UNIT 미pin 사전거부는 제품/DB/pytest/full 실행0이다. root XML utf8 선언 오류1과 tree adapter basename count5/실제4 가정 오류1은 각각 보존해 최소 교정했다. 도구 점검이나 pin을 실제 전체 실행으로 부르지 않는다.
 
 이 단위의 정확7은 source0, unit/native fixture/root property와 case/gap·assignments snapshot·공식 검토다. 전체455/비소유448·예상 수집30846을 동결 tree에 결속한다. 이 상태절 작성 시 최종 정확 tree full1회/coverage7/offline wheel Python87·copy/wheel 부모/실spawn origin8와 기존 smoke·범위 commit/push/새SHA CI3는 아직 후속이다. 실제 immutable state/final·tree/ref/run으로 별도 종결하며 자기 SHA 기입을 위한 반복 commit은 만들지 않는다. 전체 G09a/v1·실장비/readonly·안정 snapshot·CURRENT/EMPTY·운영 권위·native allocator 강제상한 완료는 아니다.
+
+
+### D19 caller 제공 연결의 bounded private profile-shape 사실 수집
+
+기준은 D18까지 공개한 `643830e5883773e852dd2b9ab1c3e0b11492b154` / tree `2de84c9d4fef44b12d5bdf2fed28c048ac95ccea`다. 같은 SHA의 CI46142065244 core3.11·core3.13·optional-runtime 성공3·BASE 인수는 오케스트레이터가 발급한 기존 receipt/통지이며 이번 작성자의 원격 재조회 결과가 아니다. 아래96/797은 작성자가 해당 archive에서 만든 새 사본의 실제 결과다. 이전 D18/D17 실패·미검증 snapshot을 새 성공으로 소급 변경하지 않는다.
+
+계약 출처는 approved scope `127c47fed14c77887ec58bcdfbe1c0223d61521ca0cae079b9df80c8d0835540`, scope decision `093483384f80bcfb77b62ac7a37f8e4c239b8e5f706c3bbd1011580df8891c35`, FIX2 `15e55ae6…`와 seam `8514a583…`·hand `37a364de…`의 고정 기록이다. 이는 각각 `x00-profile-shape-d19-approved-scope.json`, `x00-profile-shape-d19-scope-decision-candidate.md`, `x00-profile-shape-decisions-d19-fix2.md` 및 seam/hand static-closed 기록으로 식별한다. 이 절은 그 선택·오류·도달 경계를 요약하며 ignored build 경로만을 제품 runtime 기대의 정본으로 사용하지 않는다.
+
+이번 단위는 private `_collect_profile_shape_facts(connection, inventory_budget, shape_budget, /)`와 frozen/slots/repr=False 사실 DTO(candidate·shape_facts), 내부 SQL header seam을 추가한다. 기존 public `expected_shape_wire`/`component_shape_wire`의 서명·정상 wire·오류 의미는 보존한다. caller의 안정된 view를 전제로 기존 실제 collector→D16/matcher 뒤 선택된 component의 shape를 읽는 조건부 사실이며 전체 observer·CURRENT/EMPTY·DB 완전성·owner/ACK/입장 권위를 발급하지 않는다.
+
+유한 선택은 `PRIVATE-PS001`~`PRIVATE-PS095`의 기능95/가족15와 `test_private_profile_shape_literal_audit` 감사1, 합계 신규96이다. 기존 관리701과 서로소이며 결합797은 아래 실제 수집으로 확인했다. formal G09 의미 분모 증분은0이고 기존70/4105/명시245/보류10을 바꾸지 않는다. 원 hand H01~15와 보강80을 유지하며 전제 밖 H16 caller-gap은 지원 양성에서 제외해 보존한다. 전체 건강한 DB 입력이나 타입·장애의 Cartesian 전수라고 부르지 않는다.
+
+| 가족(수) | 대표 입력·ID | 독립 손 기대 | 도달 경계 |
+| --- | --- | --- | --- |
+| MATCH(1) | 완전 F2_J, PS001 | 고정4 wire/FP와 사실 triple4, inventory127/6661·shape198/19402 | 실제 collector/D16/matcher 각1 뒤 shape55 read; 권위 성공 아님 |
+| FP(3) | column NOCASE/nocase·key nocase, PS002~004 | shape17 read·usage69/8889에서 `_ProfileShapeError("SCHEMA_COMPONENT_MISMATCH")` | 고정 FP 비교만 전용 오류; 부분 facts 반환0 |
+| NONE(2) | projection None·candidate None, PS005~006 | facts None·shape read0; D16 각1, matcher0/1 | 수집/매칭의 부재와 오류를 구분 |
+| BUDGET_ENTRY(45) | 원 hand2·필드 보강34·객체8·양측 invalid1 | exact budget/int·1..2**63-1, bool/subclass/foreign 거부; `ValueError("INVALID_INVENTORY_READ_BUDGET")` | inventory→shape 선검사; collector/cursor0, 양측 invalid는 inventory만 검사 |
+| LIMIT(2) | 누적 row37·마지막 header text19401, PS009~010 | LIMIT/query11·usage37/4531 또는 query55·usage197/19402 | component 경계를 넘어 누적; 마지막 header 차감 뒤 fetch0·부분 facts0 |
+| STAMP(1) | 첫 component 종료 stamp 변경, PS011 | 기존 `ValueError("Unsupported component shape")`·shape10 read | wire/FP 반환 전 실패; FP 오류로 접지 않음 |
+| HEADER(5) | 안전한 다른 header/F·FK 짧음·NUL·bool stamp cell | CAPABILITY 또는 INVALID_RESPONSE; F이면 원 F identity | 실제 execute/description 뒤 fetch 전 차단과 accepted prefix를 구분 |
+| DRIVER(3) | read E 단독·read E+close F·read 성공+close F | 원 E/F 객체 그대로, finally의 F가 우선 | 첫 shape cursor·close attempt1; 다음 query/FP 미도달 |
+| DISPATCH(18) | helper 미지 query1 + pure header 양성/부정17 | header6의 손 tuple 또는 CAPABILITY | 미지 생성 SQL은 shape cursor0; pure17은 SQL/I/O0 |
+| BUDGET_VALID(3) | 각 stage(1,1)·같은 budget 객체 INT64_MAX | 유효한 작은 quota는 LIMIT; MAX는 정상 facts·stage별 별도 usage 참조 | 각 stage 초기0,0; 객체 동일과 counter 공유를 구분 |
+| CALL_BINDING(6) | 인수0/1/2/4·unexpected/positional-only keyword | exact TypeError, 버전별 문구는 고정하지 않음 | helper body/validation/collector/cursor0 |
+| DEFAULT_COMPAT(2) | old2 host·runtime `_read` A→B→C, PS068~069 | 독립 jobs.core wire, fetchall31; old2 core1/verify6/index8 또는 A1/B2/C28 | default None은 매 read 현재 `_read` lookup; 불필요한 reader keyword0 |
+| CATALOG(1) | schema 읽은 뒤 원 catalog K, PS072 | 같은 K 객체·shape2 read·usage23/4059 | table read 전; None/FP mismatch로 변환0 |
+| RAW_ORDER(1) | inventory/schema/table_list 행 역순, PS073 | 같은 손 candidate/FP4·inventory127/6661·shape198/19402 | 입력 순서·raw leaf와 정규 결과를 구분 |
+| NATIVE(2) | 완전 손 CREATE12, builtin direct/forward 각 새 memory1 | 실제 collector1·inventory37/shape55·usage127/6661 및198/19402 | bounded 실제 경로·caller/cleanup; 이전 unbounded S1 관측과 별도 |
+
+두 budget은 어떤 collector/cursor보다 먼저 inventory→shape 순서로 검증한다. 필드4×부정값9의 분할에서 hand H07/H08에 대응하는2와 보강34의 완전 입력 차이를 보존하며, 행 수가 같다는 이유로 같은 전체 입력이라고 간주하지 않는다. 각 stage는 독립 usage를 가지며 shape는 component마다 reset하지 않는다. 기존 S1의 직접 read8과 전파 edge3에 reader를 결속하고 header6을 고정 tuple로 대조한다. default None은 매 read의 현재 `_read`를 사용하고 기존 positional2 host를 유지한다. E/F·기존 ValueError/collector error/catalog K를 보존하며 새 FP-only 오류는 실제 wire hash와 고정 FP가 다를 때만 낸다. 응답 행/UTF8 text quota는 SQLite allocator 강제상한이나 native 실행 전체 비용의 보장이 아니다.
+
+독립 oracle는 unit의 ASCII `_D19_HAND_RAW` 255238B/SHA `54229132e3750c061b1a2b30c99283e5f843e3a237ccdbb77b77c2624356368e`다. 손 CREATE12/응답/None·NOCASE·선택95·고정 wire/FP를 전사하고 decoded bytes/hash·LF/CRLF 동등성을 감사한다. [기존 schema golden](../../tests/fixtures/g09_schema_v1.json)의 고정8b361190…를 기준으로 쓰며 제품 parser/catalog/expected API/실제 반환에서 expected를 생성하지 않는다. runtime은 ignored build 손자료를 읽지 않는다.
+
+[기존 D18 native fixture](../../tests/fixtures/g09_inventory_native_memory_literals_v1.json)의 historical whole-call map5와 현재 effective map5를 분리한다. 후보는183259B/60d821ec…이며 source_metadata exact3·rebinding exact6·ordered coordinate5(각 pointer/prior_line/current_line exact3)를 검증한다. original_binding은 historical, 현재 call은 effective, 좌표 역복구 call은 historical과 비교한다. 원 literal/observability raw2·original_binding5는 보존하고 physical 좌표에 의한 empty-row2/r08-text33만 effective SHA가 달라지며 나머지3은 같다. 허용 metadata delta를 역복구하면 원181424B/a7285387… 전체 raw와 같고, loader/append 역복구도 원 unit 전체 raw와 같다. source 이동을 새 오류 기대나 새 권위로 바꾸지 않는다.
+
+작성자 resume-r1은 기능95 call PASS 뒤 loader가 exact2 metadata를 요구해 감사1 FAIL이었다. JUnit의 platform.node가 socket.gethostname을 호출해 차단되어 XML38B가 미완결 INVALID였고, 이를 정상96 PASS로 쓰지 않는다. resume-r2는 치환 감사에서 추가 비유일 대상을 찾아 실행 전 BLOCKED로 멈췄다. 후속 결정으로 실제 effective/historical 결과3곳과 expected 참조0을 대조하고 unit의 exact3 assertion 한 문장만 고쳤다. runner는 hook 전 platform.uname 캐시 선계산만 추가했으며 socket 거부를 완화하지 않았다.
+
+resume-r3은 같은 source9dc967aa…/unitd57eabf2…/fixture60d821ec… 정확3에서 신규96 수집·각 setup/call/teardown96 PASS, 완결 XML96/오류·skip·xfail0이다. archive456→overlay3/비소유453·부모/실spawn·CI 범위 정적3종을 대조했고 준비·복사·정적·import·선택·시험 포함20.799초였다. 정상 뒤 dispatch cursor=0을 list로 읽은 집계 TypeError1은 후처리 INVALID로 별도 보존하고 원 XML/audit만 재집계했으며 시험 재실행0이다.
+
+새 exact4 활성화 뒤 root property f5f11756…/12145B만 더한 단회 결합은 **property3/unit509/API285=797 PASS**였다. 원 normal701.xml에서 복원한701과 신규96의 서로소 합집합을 실제 수집 hook에서 call 전에 대조했고 누락/추가/중복0이다. -x/collect-only/retry 없이 총2391phase(각 setup/call/teardown797)·완결 XML797/오류·skip·xfail0, 준비·pin·복사·import·선택·시험 포함11.779초였다. archive456→overlay4/비소유452 raw·실제 부모/child 출처·관리 call-once/I-O0을 확인했다. 오케스트레이터는 XML797·원701 포함/추가96을 별도 재계수해 작성자 증거의 수신으로 인수했으며 제품 승인으로 부르지 않았다.
+
+신규 native2는 각각 실제 CREATE12·collector1·inventory37/shape55·연결 close1이며 CREATE attempt/return 합계24/24다. 제품 execute 뒤 factory None184·caller factory/transaction·전후 SELECT·trace/progress·rollback/close/닫힌 연결 오류를 확인했다. protocol cursor1211은 close attempt1이고 PS013/014/071의 명시적 F fault3건만 close_completed=false인 원 기대를 유지한다. 결합의 기존 D18 memory5 및 S1 자기 pytest TEMP 파일DB20/닫힘20을 신규 native2와 구분한다. direct 도출/미관측과 forwarding 실측은 이전 기록 그대로다. 전체701에 trace/profile을 강제하지 않았고 신규96의 call profile96회·전역 연결 factory를 복원했다.
+
+비작성자 w5:pB의 [제품 독립 검토](../reviews/g09a-profile-shape-d19-review.md)는 R1에서 정적 코드 대조·D18 metadata 역복구(원181424B/a7285387… 전체 raw 동일)·작성자 native2 증거의 읽기 감사를 OPEN0으로 마쳤다. 다만 검토 실행기가 child를 Windows venv launcher로 띄워 PPID 단일 hop 단언이 시험 전에 실패했으므로 INVALID(D19PR-RUN-01, S3)·BLOCKED였다. R2는 실제 interpreter를 직접 실행해 같은 단언을 유지한 채 이를 해소했다. 독립 검토 입력 IR01~07(기존 PS001과 같은 정상 대조1 + 원95와 full tuple이 다른6)은 7 PASS·준비 포함3.38초였다. 단일 변이 A(component마다 shape usage 초기화)와 B(private 경로 대신 public wrapper 호출)는 각각 control PASS 뒤 목표 첫 assertion FAIL이었다. R2 초기 venv site 순서로 생긴 사전 INVALID1도 보존했다. 결론은 private helper delta ACCEPTABLE·제품 OPEN0이다. IR08 native 직접 실행은 작성자 증거 감사로 충분하다고 판단해 하지 않았다.
+
+채택한 변이20(M01~M20, 각 단일 연속 span)은 작성자 pA가 mutant마다 새 사본에서 control→target 순서로 한 번씩 실행했다. KILLED20/MASKED0/CONTROL_BROKEN0/SURVIVED0/INVALID0이고, 실제 첫 실패 assertion이 채택 예측과 모두 같았다(순차156.155초). M06·M16은 pB의 A·B와 같은 mutant bytes이며 서로 다른 probe에서 각각 검출됐다. pB는 독립 diff 적용기로 mutant SHA·정역 복구·XML·실패 줄을 다시 계산하는 읽기 감사를 ACCEPTABLE·OPEN0으로 마쳤다. 이 결과는 20개 고정 delta와 선택한 control/target의 민감도이며 source 전역 mutation coverage나 formal 분모 증가가 아니다.
+
+공개 단위는 runtime4·case/gap2·배정 snapshot1·[공식 독립 검토](../reviews/g09a-profile-shape-d19-review.md)1의 정확8이다. 후보는 643 archive에서 만들었다. 그 뒤 H-P03(협업 문서2)은 공개됐고, CI 불안정 시험 동기화 수정 T-P01(시험 helper1·검토 문서1)도 독립 검토와 재확인을 거쳐 `3ef592ad` (부모1ca309f)로 공개됐다. 그 CI 결과는 실제 run이 정본이다. 두 단위 모두 runtime4와 D19 입력을 바꾸지 않으며, 최종 BASE/tree와 QA 도구 pin은 T-P01 commit 기준으로 다시 고정한다. 최종 정확 tree의 full 단일 실행(T-P01 BASE 기준 계획30943 = D18 30846 + T-P01 회귀1 + 신규96, 실제 수는 실행 시 수집 대조로 확정)·coverage7·offline wheel87·origin8과 범위 commit/push·새 SHA CI3는 이 절 작성 시 아직 후속이며, 실제 결과는 QA evidence·Git ref·CI run으로 결속한다. 전체 observer/G09a/v1·readonly/WAL/안정 snapshot·CURRENT/owner/ACK·Windows 실장비 완료로 확대하지 않는다.

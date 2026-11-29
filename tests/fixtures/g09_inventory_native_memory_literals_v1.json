@@ -2391,7 +2391,7 @@
                 "expected_usage_after_complete_query": null,
                 "failure_prefix": {
                   "phase": "row-slot check before row framing",
-                  "current_source_raise_line": 3251,
+                  "current_source_raise_line": 3296,
                   "usage_at_error": [
                     2,
                     95
@@ -4255,7 +4255,7 @@
                 "expected_usage_after_complete_query": null,
                 "failure_prefix": {
                   "phase": "inner row string byte quota",
-                  "current_source_raise_line": 3260,
+                  "current_source_raise_line": 3305,
                   "usage_at_error": [
                     2,
                     38
@@ -4337,26 +4337,26 @@
       "driver_fact_mismatch": "preserve facts/version/DDL/pre-read and actual error, report INPUT_OR_ENVIRONMENT_MISMATCH; no repair/skip/xfail"
     },
     "source_binding": {
-      "current_source_SHA256": "ec384a2a7e91e4d9b510ff4f7df66e897dab442b3db967cc7dc483a931a14563",
+      "current_source_SHA256": "9dc967aa1a20ba859693f64d889a034aba5d9abe65d0112a5c09dee43006b8bb",
       "locations_for_future_rebinding_only": {
         "read_rows": [
-          3216,
-          3264
+          3261,
+          3309
         ],
         "stamp": [
-          3267,
-          3271
+          3312,
+          3316
         ],
         "collector": [
-          3274,
-          3345
+          3319,
+          3390
         ],
         "project": [
-          3065,
-          3178
+          3110,
+          3223
         ],
-        "inner_text_raise": 3260,
-        "slot_raise": 3251
+        "inner_text_raise": 3305,
+        "slot_raise": 3296
       },
       "future_source_BASE_pin_required": true,
       "origin_probe_parent_actual_spawn": "source/unit/code/globals/module hash only; no native connection or collector calls in origin probe"
@@ -4382,7 +4382,7 @@
     "mutation_candidates_max3_unadopted": [
       {
         "proposed_site": "own cursor factory setting removal",
-        "current_source_line": 3225,
+        "current_source_line": 3270,
         "normal_control": "empty parity at original source",
         "target": "same positive parity with caller Row, actual tuple/result oracle",
         "original_test_reference": "test_private_supplied_inventory_collection[CINV004] is a protocol-double Row control, not native proof",
@@ -4394,7 +4394,7 @@
       },
       {
         "proposed_site": "inner row text raise removal",
-        "current_source_line": 3260,
+        "current_source_line": 3305,
         "normal_control": "R08 positive15/526",
         "target": "R08 text33 actual inner raise/usage2,38/SQLprefix2",
         "original_test_reference": "CINV033 text94 covers a header limit and is not an inner/native replacement",
@@ -4413,7 +4413,7 @@
       },
       {
         "proposed_site": "row slot >= to >",
-        "current_source_line": 3250,
+        "current_source_line": 3295,
         "normal_control": "empty3/95",
         "target": "empty row2 offered-end vs accepted-end/EOF/usage2,95 before framing",
         "original_test_reference": "CINV006 positive and CINV111/112 protocol row-slot pair are existing controls, not native measurements",
@@ -4891,6 +4891,46 @@
   },
   "source_metadata": {
     "literals_raw_sha256": "0e73a261465b9b18132551e7846ee4099885b9e74a8babac4d065e361880a564",
-    "observability_raw_sha256": "6df581cd6a587f72e11eb206feb11f7de447d80d6ef42f6513e85bf73fb8448f"
+    "observability_raw_sha256": "6df581cd6a587f72e11eb206feb11f7de447d80d6ef42f6513e85bf73fb8448f",
+    "rebinding": {
+      "format": "recoryn.inventory-native-source-rebinding.v1",
+      "prior_fixture_sha256": "a7285387178335c6ada4f0159e612149c32711efee74d55359f53e2898a2bbef",
+      "prior_source_sha256": "ec384a2a7e91e4d9b510ff4f7df66e897dab442b3db967cc7dc483a931a14563",
+      "current_source_sha256": "9dc967aa1a20ba859693f64d889a034aba5d9abe65d0112a5c09dee43006b8bb",
+      "coordinates": [
+        {
+          "pointer": "/literals/cases/1/calls/0/product_query_program/3/failure_prefix/current_source_raise_line",
+          "prior_line": 3251,
+          "current_line": 3296
+        },
+        {
+          "pointer": "/literals/cases/3/calls/0/product_query_program/1/failure_prefix/current_source_raise_line",
+          "prior_line": 3260,
+          "current_line": 3305
+        },
+        {
+          "pointer": "/literals/mutation_candidates_max3_unadopted/0/current_source_line",
+          "prior_line": 3225,
+          "current_line": 3270
+        },
+        {
+          "pointer": "/literals/mutation_candidates_max3_unadopted/1/current_source_line",
+          "prior_line": 3260,
+          "current_line": 3305
+        },
+        {
+          "pointer": "/literals/mutation_candidates_max3_unadopted/2/current_source_line",
+          "prior_line": 3250,
+          "current_line": 3295
+        }
+      ],
+      "effective_call_canonical_sha256": {
+        "empty-direct": "7f258014fef3325f95cc980f6d1f197b347cdb9ea4ba36acc41415b0b8a6ae1c",
+        "empty-forward": "f594db3f9db13435d71fd69e8db0d11efb4b72160de5d60a797cd5fd196c42a0",
+        "empty-row2": "9b2f4a6c961216d8f05edf038582dac6aed55b8bdb765ac104edf8ea7bcd3950",
+        "r08-positive": "40f0f3064b4480e9afba613ddb2ba3e5c6587bfda3fd7fd7f3c10f7af74fbf36",
+        "r08-text33": "fc1f24710a018d5bd165dbe3152b8ee44a3418911f06ca94e50f5c52abf18abd"
+      }
+    }
   }
 }

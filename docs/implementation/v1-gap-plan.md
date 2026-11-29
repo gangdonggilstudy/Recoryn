@@ -241,3 +241,22 @@ D17TR-01 종결은 이 선정된 실제 CTracer/G·A·B·H→K 경계뿐이며 �
 공용 preliminary2·UNIT pin1·tree helper의 X00 delta는 p8 비작성자 검토를, QA 원5 적응은 X00 비작성자 검토를 거쳤다. root 저장 XML 도구 점검·인코딩/adapter literal count 오류와 정정은 실제 제품/전체 실행이 아니다. source0·semantic4/node4/native5·원70/4105/245/보류10은 유지한다.
 
 정확7/455파일·비소유448·전체 예상30846은 최종 snapshot으로 결속하되 이 갱신 작성 시 full1회/coverage7/offline wheel87·실제 copy/wheel 부모/spawn origin8·기존 smoke/새SHA CI3·commit/push는 아직 실행하지 않았다. 실제 immutable state/final·정확 tree·Git/CI에 후속 결론을 연결한다. 다음 기능 증분의 정적 준비와 별도 BASE/계약·실행 배정을 구분하며 전체 observer/G09a/v1·실제 DB cut·EMPTY/CURRENT/입장/owner/ACK·Windows 실장비 완료로 확대하지 않는다.
+
+
+## G09a D19: bounded private profile-shape 사실 수집
+
+D18 뒤 기준은 `643830e5883773e852dd2b9ab1c3e0b11492b154` / tree2de84c9d다. CI46142065244 core3.11·core3.13·optional-runtime 성공3과 BASE 인수는 기존 오케스트레이터 receipt/통지이며 이번 작성자가 원격을 재조회한 결과가 아니다. D18/D17과 아래 초기 실패·미검증 snapshot은 원형 보존한다.
+
+approved scope127c47fe…·scope decision09348338…·FIX2 15e55ae6…·seam8514a583…·hand37a364de…에 따라 caller 제공 연결의 기존 실제 collector/D16/matcher 뒤 고정 component shape를 bounded read로 수집하는 private helper와 facts DTO를 추가한다. public S1 API2는 불변이고 default None의 매 read `_read` lookup·old2 host를 유지한다. 두 budget 선검사·독립 stage usage/shape 누적·read8/edge3/header6·원 E/F 및 기존 오류를 보존하며 FP-only mismatch만 별도 오류다. 전체 observer·CURRENT/EMPTY·owner/ACK/입장·운영 DB의 안정 cut/완전성·실장비를 인증하지 않는다.
+
+기능95/가족15+감사1의 신규96이며 formal G09 분모 증분0이다. 손 inline255238B/54229132…와 독립 golden의 wire/FP를 사용하고 제품 기대값 생성기를 쓰지 않는다. D18 historical/effective whole-call 각5·rebinding6·coordinate5를 분리하여 원 provenance와 현재 source를 함께 결속하며 원 fixture181424B/a728의 전체 raw 역복구를 확인한다. [D19 경우의 수·관측 경계](../testing/g09-migration-backup-cases.md)에 유한 분할과 제외 사유를 둔다.
+
+작성자 resume-r1은 기능95 PASS/감사1 FAIL 뒤 JUnit socket 차단으로 XML38B INVALID였다. resume-r2는 추가 비유일 치환을 실행 전에 보고해 BLOCKED였다. 실제 전사 결과를 대조한 뒤 metadata exact3 assertion 한 문장과 runner의 hook 전 platform.uname 선계산만 최소 수정했고 원 FAIL/INVALID는 보존했다. 수정 resume-r3의 정확3은 신규96/각 phase/완결 XML PASS·오류skipxfail0·준비포함20.799초 및 정적3종이었다. 후처리 집계 TypeError1은 별도 INVALID로 남기고 저장 자료만 재집계했으며 시험 retry0이다.
+
+후속 명시 활성화의 exact4는 source9dc967aa…/unitd57eabf2…/fixture60d821ec…/root property f5f11756…이다. 단회 property-first 결합은 원 XML701과 신규96의 서로소 합집합 **797 PASS**(property3/unit509/API285), 수집 누락·추가·중복0·2391phase·완결 XML/오류skipxfail0·준비포함11.779초였다. 비소유452 raw·실제 부모/child 출처·관리 I/O0을 대조했다. 이 수치는 작성자 실측이며 오케스트레이터의 XML 재계수/증거 수신은 제품 독립 승인과 구분한다.
+
+신규 native2/CREATE24·caller/cleanup과 F fault3건 close_completed=false를 원 기대대로 관측했다. 기존 D18 memory5와 S1 자기 TEMP 연결20/닫힘20을 따로 기록했다. quota는 응답 행/UTF8 text 비용이며 allocator 강제상한·파일DB/WAL/안정 snapshot/운영 권위의 보장이 아니다.
+
+비작성자 pB의 [제품 독립 검토](../reviews/g09a-profile-shape-d19-review.md)는 R1의 실행기 출처 INVALID(S3)를 R2에서 실제 interpreter 직접 실행으로 해소한 뒤 독립 입력7 PASS와 단일 변이 A·B의 목표 assertion FAIL로 ACCEPTABLE·제품 OPEN0이었다. 작성자 변이20은 KILLED20·MASKED/SURVIVED/INVALID0이고 pB의 읽기 감사도 OPEN0이다.
+
+계획은 runtime4와 직접 case/gap2·배정 snapshot1·공식 D19 독립 검토1의 정확8이다. 최종 정확 tree full(T-P01 BASE 기준 계획30943, 실제 수는 수집 대조로 확정)·coverage7·offline wheel87·새 SHA CI3와 범위 commit/push는 이 절 작성 시 후속이다. 기존 작성자96/797 성공을 그 후속 결과나 전체 G09a/v1·Windows 실장비 완료로 전사하지 않는다.

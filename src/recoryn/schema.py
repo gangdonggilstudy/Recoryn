@@ -6,11 +6,14 @@ import json
 import re
 import sqlite3
 import types as _mc_types
+from collections.abc import Callable as _ShapeCallable
+from collections.abc import Sequence as _ShapeSequence
 from dataclasses import dataclass as _mc_dataclass
 from dataclasses import fields as _mc_fields
 from enum import Enum as _mgmt_Enum
 from functools import cache as _mc_cache
 from functools import lru_cache
+from hashlib import sha256 as _shape_sha256
 from typing import Any
 from typing import Literal as _mc_Literal
 from typing import TypeAlias as _mgmt_TypeAlias
@@ -18,6 +21,11 @@ from typing import cast as _mc_cast
 from typing import get_args as _mc_get_args
 from typing import get_origin as _mc_get_origin
 from typing import get_type_hints as _mc_get_type_hints
+
+_ShapeReader: _mgmt_TypeAlias = _ShapeCallable[
+    [sqlite3.Connection, str], _ShapeSequence[_ShapeSequence[Any]]
+]
+
 
 _CATALOG: dict[str, tuple[int, str]] = {
     "library.core": (
@@ -514,9 +522,13 @@ def _pragma_default(tokens: list[_Token] | None) -> list[_Token] | None:
     return tokens
 
 
-def _index_keys(connection: sqlite3.Connection, name: str) -> list[list[str]]:
+def _index_keys(
+    connection: sqlite3.Connection, name: str, *, reader: _ShapeReader | None = None
+) -> list[list[str]]:
     keys = []
-    for row in _read(connection, f"PRAGMA main.index_xinfo({_quote(name)})"):
+    for row in (_read if reader is None else reader)(
+        connection, f"PRAGMA main.index_xinfo({_quote(name)})"
+    ):
         if row[5]:
             if row[1] < 0 or row[2] is None:
                 raise _invalid()
@@ -526,9 +538,13 @@ def _index_keys(connection: sqlite3.Connection, name: str) -> list[list[str]]:
     return keys
 
 
-def _verify_table(connection: sqlite3.Connection, obj: _Shape) -> None:
+def _verify_table(
+    connection: sqlite3.Connection, obj: _Shape, *, reader: _ShapeReader | None = None
+) -> None:
     name = obj["name"]
-    info = _read(connection, f"PRAGMA main.table_xinfo({_quote(name)})")
+    info = (_read if reader is None else reader)(
+        connection, f"PRAGMA main.table_xinfo({_quote(name)})"
+    )
     if len(info) != len(obj["columns"]):
         raise _invalid()
     indexed_primary = any(index[0] == "pk" for index in obj["autoindexes"])
@@ -546,7 +562,9 @@ def _verify_table(connection: sqlite3.Connection, obj: _Shape) -> None:
         ):
             raise _invalid()
     actual_foreign: dict[int, list[Any]] = {}
-    for row in _read(connection, f"PRAGMA main.foreign_key_list({_quote(name)})"):
+    for row in (_read if reader is None else reader)(
+        connection, f"PRAGMA main.foreign_key_list({_quote(name)})"
+    ):
         if row[0] not in actual_foreign:
             actual_foreign[row[0]] = [[], str(row[2]).lower(), [], row[5], row[6], row[7]]
         fk = actual_foreign[row[0]]
@@ -555,19 +573,34 @@ def _verify_table(connection: sqlite3.Connection, obj: _Shape) -> None:
     if _wire(sorted(actual_foreign.values(), key=_wire)) != _wire(obj["foreign_keys"]):
         raise _invalid()
     autoindexes = []
-    for row in _read(connection, f"PRAGMA main.index_list({_quote(name)})"):
+    for row in (_read if reader is None else reader)(
+        connection, f"PRAGMA main.index_list({_quote(name)})"
+    ):
         if row[3] not in {"pk", "u"}:
             continue
         if not re.fullmatch("sqlite_autoindex_" + re.escape(name) + "_[1-9][0-9]*", row[1], re.I):
             raise _invalid()
-        autoindexes.append([row[3], _index_keys(connection, row[1])])
+        autoindexes.append(
+            [
+                row[3],
+                (
+                    _index_keys(connection, row[1])
+                    if reader is None
+                    else _index_keys(connection, row[1], reader=reader)
+                ),
+            ]
+        )
     if _wire(sorted(autoindexes, key=_wire)) != _wire(obj["autoindexes"]):
         raise _invalid()
 
 
-def _component_shape_wire_read(connection: sqlite3.Connection, expected: _Shape) -> bytes:
-    stamp = _read(connection, "PRAGMA main.schema_version")
-    rows = _read(connection, "SELECT type,name,tbl_name,sql FROM main.sqlite_schema")
+def _component_shape_wire_read(
+    connection: sqlite3.Connection, expected: _Shape, *, reader: _ShapeReader | None = None
+) -> bytes:
+    stamp = (_read if reader is None else reader)(connection, "PRAGMA main.schema_version")
+    rows = (_read if reader is None else reader)(
+        connection, "SELECT type,name,tbl_name,sql FROM main.sqlite_schema"
+    )
     required = {obj["name"]: obj for obj in expected["objects"]}
     all_objects = {obj["name"]: obj for name in _CATALOG for obj in _expected(name)["objects"]}
     by_name = {str(row[1]).lower(): row for row in rows}
@@ -590,7 +623,10 @@ def _component_shape_wire_read(connection: sqlite3.Connection, expected: _Shape)
             if len(parsed) != 1 or parsed[0]["name"] != name:
                 raise _invalid()
             observed[name] = parsed[0]
-            _verify_table(connection, parsed[0])
+            if reader is None:
+                _verify_table(connection, parsed[0])
+            else:
+                _verify_table(connection, parsed[0], reader=reader)
     for name, obj in required.items():
         if obj["kind"] == "table":
             continue
@@ -599,16 +635,25 @@ def _component_shape_wire_read(connection: sqlite3.Connection, expected: _Shape)
             raise _invalid()
         observed[name] = parsed[0]
         if obj["kind"] == "index":
-            info = _read(connection, f"PRAGMA main.index_list({_quote(obj['table'])})")
+            info = (_read if reader is None else reader)(
+                connection, f"PRAGMA main.index_list({_quote(obj['table'])})"
+            )
             found = [row for row in info if str(row[1]).lower() == name]
             if (
                 len(found) != 1
                 or bool(found[0][2]) != parsed[0]["unique"]
                 or bool(found[0][4]) != (parsed[0]["where"] is not None)
-                or (_index_keys(connection, name) != parsed[0]["keys"])
+                or (
+                    (
+                        _index_keys(connection, name)
+                        if reader is None
+                        else _index_keys(connection, name, reader=reader)
+                    )
+                    != parsed[0]["keys"]
+                )
             ):
                 raise _invalid()
-    if stamp != _read(connection, "PRAGMA main.schema_version"):
+    if stamp != (_read if reader is None else reader)(connection, "PRAGMA main.schema_version"):
         raise _invalid()
     return _wire(
         {**expected, "objects": sorted(observed.values(), key=lambda o: (o["name"], o["kind"]))}
@@ -3343,3 +3388,73 @@ def _collect_supplied_inventory(
     if start != end:
         raise _InventoryCollectionError("SCHEMA_CHANGED")
     return _project_supplied_inventory(objects, tuple(evidence))
+
+
+@_mc_dataclass(frozen=True, slots=True, repr=False)
+class _ProfileShapeFacts:
+    profile_candidate: _CurrentProfileSpec
+    shape_facts: tuple[tuple[str, int, str], ...]
+
+
+class _ProfileShapeError(RuntimeError):
+    """Fixed fingerprint mismatch, without dataset admission or ownership authority."""
+
+
+def _profile_shape_header(sql: str, /) -> tuple[str, ...]:
+    if sql == "PRAGMA main.schema_version":
+        return ("schema_version",)
+    if sql == "SELECT type,name,tbl_name,sql FROM main.sqlite_schema":
+        return ("type", "name", "tbl_name", "sql")
+    templates = (
+        (
+            "PRAGMA main.table_xinfo",
+            ("cid", "name", "type", "notnull", "dflt_value", "pk", "hidden"),
+        ),
+        (
+            "PRAGMA main.foreign_key_list",
+            ("id", "seq", "table", "from", "to", "on_update", "on_delete", "match"),
+        ),
+        ("PRAGMA main.index_list", ("seq", "name", "unique", "origin", "partial")),
+        ("PRAGMA main.index_xinfo", ("seqno", "cid", "name", "desc", "coll", "key")),
+    )
+    for prefix, header in templates:
+        if sql.startswith(prefix + "(") and sql.endswith(")"):
+            quoted = sql[len(prefix) + 1 : -1]
+            if re.fullmatch(r'"(?:[^"]|"")*"', quoted):
+                name = quoted[1:-1].replace('""', '"')
+                if _quote(name) == quoted:
+                    return header
+    raise _InventoryCollectionError("CAPABILITY")
+
+
+def _collect_profile_shape_facts(
+    connection: sqlite3.Connection,
+    inventory_budget: _InventoryReadBudget,
+    shape_budget: _InventoryReadBudget,
+    /,
+) -> _ProfileShapeFacts | None:
+    """Describe conditional shape facts on the caller's stable view; issue no authority."""
+    _inventory_budget_valid(inventory_budget)
+    _inventory_budget_valid(shape_budget)
+    projection = _collect_supplied_inventory(connection, inventory_budget)
+    if projection is None:
+        return None
+    candidate = projection.profile_candidate
+    if candidate is None:
+        return None
+    shape_usage = [0, 0]
+
+    def read(
+        actual_connection: sqlite3.Connection, sql: str
+    ) -> _ShapeSequence[_ShapeSequence[Any]]:
+        header = _profile_shape_header(sql)
+        return _inventory_read_rows(actual_connection, sql, header, shape_budget, shape_usage)[1]
+
+    facts = []
+    for component, version, fixed_fp in candidate.components:
+        wire = _component_shape_wire_read(connection, _expected(component), reader=read)
+        observed_fp = "recoryn-shape-v1:" + _shape_sha256(wire).hexdigest()
+        if observed_fp != fixed_fp:
+            raise _ProfileShapeError("SCHEMA_COMPONENT_MISMATCH")
+        facts.append((component, version, observed_fp))
+    return _ProfileShapeFacts(candidate, tuple(facts))
