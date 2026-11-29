@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import threading
 import time
+import weakref
 from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack, contextmanager
@@ -12,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import QApplication
 
 from recoryn.security import ConsentStore, CostLedger, SecurityError
@@ -64,15 +65,68 @@ def spin_privacy(predicate: Callable[[], bool], timeout: float = 5) -> None:
 
 
 def settle_privacy(panel: Any, timeout: float = 5) -> None:
-    spin_privacy(lambda: panel.backend.idle and not any(panel._view_pending.values()), timeout)
-    # A scope query intentionally tries its lock without waiting. If setup held
-    # that lock, its first result may be CHECKING after all work has exited.
-    # Drive one real retry; persistent journal uncertainty remains CHECKING.
-    if not panel._closed and any(
+    if panel._closed:
+        spin_privacy(lambda: panel.backend.idle and not any(panel._view_pending.values()), timeout)
+        return
+
+    first = not hasattr(panel, "_test_view_receipts")
+    if first:
+        panel._test_view_receipts = {}
+        owner = weakref.ref(panel)
+
+        def completed(reply: PrivacyReply) -> None:
+            target = owner()
+            if target is None or target._closed or reply.tag != "view":
+                return
+            kind = reply.kind
+            view = target._views.get(kind)
+            if (
+                reply.generation == target._selection_generation
+                and reply.nonce == target._view_nonces.get(kind)
+                and target._sent_views.get(kind) == target._desired_views.get(kind)
+                and not target._view_pending.get(kind)
+                and view is not None
+            ):
+                target._test_view_receipts[kind] = (
+                    reply.nonce,
+                    reply.generation,
+                    target._sent_views[kind],
+                    view,
+                )
+
+        # Keep actual receipts across helper calls without retaining the panel.
+        # Connecting once also avoids losing a reply between two helper calls.
+        panel.work_ready.connect(completed, Qt.ConnectionType.QueuedConnection)
+
+    def settled() -> bool:
+        receipts = panel._test_view_receipts
+        return (
+            panel.backend.idle
+            and not any(panel._view_pending.values())
+            and all(
+                kind in receipts
+                and receipts[kind][:3]
+                == (panel._view_nonces.get(kind), panel._selection_generation, intent)
+                and receipts[kind][3] is panel._views.get(kind)
+                for kind, intent in panel._desired_views.items()
+            )
+            and (
+                not panel._scope_retry.isActive()
+                or any(view.scope.get("state") == "checking" for view in panel._views.values())
+            )
+        )
+
+    checking = any(view.scope.get("state") == "checking" for view in panel._views.values())
+    if first or checking:
+        # Pre-entry caches have no receipt yet. Query only for this bootstrap;
+        # later calls must not refresh away user-entered settlement confirmation.
+        panel._retry_scope_views()
+    spin_privacy(settled, timeout)
+    if not checking and any(
         view.scope.get("state") == "checking" for view in panel._views.values()
     ):
         panel._retry_scope_views()
-        spin_privacy(lambda: panel.backend.idle and not any(panel._view_pending.values()), timeout)
+        spin_privacy(settled, timeout)
 
 
 def prepare_privacy(
@@ -775,3 +829,56 @@ def test_control_during_read(
             spin_privacy(lambda: window._closing)
             window.deleteLater()
             app.processEvents()
+
+
+def test_settle_privacy_checking_other_kind_cannot_mask_rejected_scope(tmp_path: Path) -> None:
+    from tests.integration.test_egress_independent import _configure, _panel
+
+    app = QApplication.instance() or QApplication([])
+    with _panel(tmp_path) as (panel, _, _):
+        _configure(panel)
+        settle_privacy(panel)
+        assert panel._views["stt"].scope["state"] == "ready"
+        journal = tmp_path / "deletion-journal"
+        journal.mkdir(exist_ok=True)
+        marker = journal / ".tmp-privacy-retry"
+        marker.write_bytes(b"")
+        panel._request_view("summary")
+        spin_privacy(
+            lambda: (
+                panel.backend.idle
+                and not any(panel._view_pending.values())
+                and panel._views["summary"].scope["state"] == "checking"
+            )
+        )
+        marker.unlink()
+        panel._scope_retry.setInterval(600_000)
+        panel._scope_retry.start()
+        previous_view = panel._views["stt"]
+        previous_intent = panel._sent_views["stt"]
+        held = 0
+        try:
+            while panel.backend._capacity.acquire(blocking=False):
+                held += 1
+            assert held == 32
+            panel.controls["stt"].scope.setCurrentIndex(0)
+            assert panel._desired_views["stt"] != previous_intent
+            assert panel._views["stt"] is previous_view
+            assert panel._desired_views == panel._sent_views
+            assert panel.backend.idle and not any(panel._view_pending.values())
+            returned = False
+            try:
+                settle_privacy(panel, timeout=0.03)
+                returned = True
+            except AssertionError as error:
+                assert "bounded fixture gate" in str(error)
+            assert not returned, "CHECKING_OTHER_KIND_MUST_NOT_MASK_REJECTED_NEW_SCOPE_VIEW"
+        finally:
+            for _ in range(held):
+                panel.backend._capacity.release()
+            panel._scope_retry.stop()
+            panel._scope_retry.setInterval(50)
+        settle_privacy(panel)
+        assert panel._views["stt"] is not previous_view
+        assert panel._sent_views["stt"] == panel._desired_views["stt"]
+    app.processEvents()
