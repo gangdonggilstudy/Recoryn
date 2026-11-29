@@ -3616,3 +3616,99 @@ def _inspect_current_candidate(
         tuple(ComponentFact(*row) for row in facts.shape_facts),
         facts.pointer,
     )
+
+
+@_mc_dataclass(frozen=True, slots=True, repr=False)
+class _SchemaInspectionFacts:
+    kind: _mc_Literal["EMPTY", "KNOWN_LEGACY", "CURRENT", "INVALID", "UNSUPPORTED", "INDETERMINATE"]
+    reason: _mc_Literal[
+        "NONE",
+        "MIGRATION_REQUIRED",
+        "SCHEMA_COMPONENT_MISMATCH",
+        "UNSUPPORTED_SCHEMA",
+        "SCHEMA_INSPECTION_UNAVAILABLE",
+    ]
+    physical_version: int | None
+    profile_id: str | None
+    components: tuple[ComponentFact, ...]
+    pointer: FreshPointer | CommitPointer | None
+
+
+def _inspect_schema_facts(
+    connection: sqlite3.Connection,
+    empty_budget: _InventoryReadBudget,
+    inventory_budget: _InventoryReadBudget,
+    shape_budget: _InventoryReadBudget,
+    registry_budget: _InventoryReadBudget,
+    /,
+) -> _SchemaInspectionFacts | None:
+    """Describe empty/current schema facts without granting initialization or ownership."""
+    _inventory_budget_valid(empty_budget)
+    _inventory_budget_valid(inventory_budget)
+    _inventory_budget_valid(shape_budget)
+    _inventory_budget_valid(registry_budget)
+    usage = [0, 0]
+    try:
+        count = _inventory_stamp(
+            _inventory_read_rows(
+                connection,
+                "SELECT count(*) FROM main.sqlite_schema",
+                ("count(*)",),
+                empty_budget,
+                usage,
+            )[1]
+        )
+        _inventory_response(count >= 0)
+        if count == 0:
+            version = _inventory_stamp(
+                _inventory_read_rows(
+                    connection, "PRAGMA main.user_version", ("user_version",), empty_budget, usage
+                )[1]
+            )
+            free = _inventory_stamp(
+                _inventory_read_rows(
+                    connection,
+                    "PRAGMA main.freelist_count",
+                    ("freelist_count",),
+                    empty_budget,
+                    usage,
+                )[1]
+            )
+            _inventory_response(free >= 0)
+            if version >= 3:
+                return _SchemaInspectionFacts(
+                    "UNSUPPORTED", "UNSUPPORTED_SCHEMA", None, None, (), None
+                )
+            if version == 0 and free == 0:
+                return _SchemaInspectionFacts("EMPTY", "NONE", 0, None, (), None)
+            return _SchemaInspectionFacts(
+                "INVALID", "SCHEMA_COMPONENT_MISMATCH", None, None, (), None
+            )
+    except _InventoryCollectionError as error:
+        if type(error) is _InventoryCollectionError and any(
+            error.args == (code,)
+            for code in (
+                "LIMIT",
+                "SCHEMA_CHANGED",
+                "INVALID_RESPONSE",
+                "CAPABILITY",
+                "UNSUPPORTED_ENGINE",
+            )
+        ):
+            return _SchemaInspectionFacts(
+                "INDETERMINATE", "SCHEMA_INSPECTION_UNAVAILABLE", None, None, (), None
+            )
+        raise
+    current = _inspect_current_candidate(
+        connection, inventory_budget, shape_budget, registry_budget
+    )
+    if current is None:
+        return None
+    return _SchemaInspectionFacts(
+        current.kind,
+        current.reason,
+        current.physical_version,
+        current.profile_id,
+        current.components,
+        current.pointer,
+    )

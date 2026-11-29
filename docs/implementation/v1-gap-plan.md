@@ -280,3 +280,22 @@ D21의 runtime 기준은 `55d995767c4117af7a47d9602a0877969cafd408`(D20 공개, 
 진행은 D20과 같은 Codex 최소 형태다. root 범위 r1 → 비작성자 범위 검토 R1(S2 3건) → r2 → 재확인 ACCEPTABLE → root 채택 → pA 구현 → pB 제품 검토(변이 포함)를 마쳤다. 이후 비작성자 문서 검토, root 정확 tree QA(`qa_crlf_tree.py`로 CRLF 복제본에서 정적3·full·coverage 예산·wheel), 공개 순서로 진행한다. 이 절을 쓸 때 정확 tree QA와 공개 CI는 아직 실행하지 않았다.
 
 S1 기술기의 ValueError는 기술할 수 없는 DDL과 shape 단계의 schema_version 변경을 구별하지 못해 이번에 분류하지 않았다. 이 증분은 public CURRENT나 운영 권위를 만들지 않는다. 다음 G09a 증분의 후보는 EMPTY·legacy·G1U·ABSENT 경로와, 연결·read 범위를 소유하는 public inspector다. 전체 G09a·v1이나 Windows 실장비 완료를 뜻하지 않는다.
+
+## G09a D22: 빈 schema 분류와 current 경로 위임
+
+D22의 기준은 `53f40239308b4ecf8693f3a025abe1c8a2889992`(D21 공개, CI 46301335323 성공3)다. D21의 current 후보 분류 앞에 빈 schema 판정을 두는 private 조립 helper 하나를 더한다. `sqlite_schema`가 비어 있으면 user_version과 freelist_count로 EMPTY·INVALID·UNSUPPORTED를 정하고, 비어 있지 않으면 D21에 그대로 위임한다. 계약과 분모는 [D22 경우의 수 절](../testing/g09-migration-backup-cases.md)에 있다.
+
+공개 단위는 정확 8이다. runtime 4는 `src/recoryn/schema.py`(끝에 추가), `tests/unit/test_schema_catalog.py`, native-memory fixture, root companion의 property 선택이다. 문서 4는 이 절, cases D22 절, [D22 독립 검토](../reviews/g09a-empty-inspection-d22-review.md), 배정표(D22 행과 D21 마무리 행)다.
+
+진행은 D21과 같은 Codex 최소 형태다. 지금까지 다음 단계를 마쳤다.
+
+1. root 범위 r1
+2. 비작성자 범위 검토 R1(S2 3건)
+3. r2와 재확인 ACCEPTABLE
+4. root 채택
+5. pA 구현
+6. pB 제품 검토(변이 포함)
+
+이후 비작성자 문서 검토, root 정확 tree QA(`qa_crlf_tree.py`), 공개 순서로 진행한다. 이 절을 쓸 때 정확 tree QA와 공개 CI는 아직 실행하지 않았다.
+
+EMPTY는 schema 사실이며 새 DB 생성·초기화 허가가 아니다. auto_vacuum=FULL에서 표를 지운 DB는 새 빈 DB와 구별되지 않는다. 이 증분은 public CURRENT나 운영 권위를 만들지 않는다. 다음 G09a 증분의 후보는 KNOWN_LEGACY·G1U·foreign 분류와, 연결·read 범위를 소유하는 public inspector다. 전체 G09a·v1이나 Windows 실장비 완료를 뜻하지 않는다.

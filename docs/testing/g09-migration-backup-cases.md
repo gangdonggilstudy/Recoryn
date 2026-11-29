@@ -2025,3 +2025,36 @@ CODES의 read prefix는 작성자가 구현 전에 D17·S1 코드 행 근거로 
 결과는 다음과 같다. 작성자 w5:pA는 신규 58과 D20 회귀 두 모듈 556을 PASS했다. 비작성자 w5:pB는 property·schema·API 세 모듈 899(기존 841과 신규 58)를 LF와 CRLF 조건에서 각각 PASS했다. 단일 변이 8개는 모두 KILLED였고 MASKED·SURVIVED·INVALID는 0이다. [D21 독립 검토](../reviews/g09a-current-inspection-d21-review.md)는 ACCEPTABLE, OPEN 0이다. 정확 tree full·coverage·wheel과 공개 CI는 이 절을 쓴 뒤의 별도 gate다.
 
 남은 범위는 S1 ValueError의 분류, EMPTY·legacy·G1U·ABSENT 경로, 관리 파일과 journal·floor·identity 대조, public `inspect_schema`, 연결·트랜잭션·readonly/WAL과 driver 오류 분류, 운영 배선이다.
+
+### D22 빈 schema 분류와 current 경로 위임
+
+D21 다음 단계다. 범위는 root 제안 r2다. 비작성자 범위 검토는 R1 CHANGES_REQUESTED(S2 3건) 뒤 r2 재확인에서 ACCEPTABLE이었다. private helper `_inspect_schema_facts`는 네 budget을 read 전에 검사한다. 그다음 empty 단계 usage로 `SELECT count(*) FROM main.sqlite_schema`를 읽는다.
+
+- 행이 0개이면 같은 usage로 `PRAGMA main.user_version`과 `PRAGMA main.freelist_count`를 읽고 분류한다. D21은 부르지 않는다.
+- 행이 있으면 empty 단계의 다른 read 없이 D21 `_inspect_current_candidate`를 한 번 부른다. D21의 결과 필드를 그대로 옮기고, D21이 None이면 None, D21이 전파한 예외는 그대로 전파한다.
+
+| 빈 schema의 관측 | 분류 |
+| --- | --- |
+| user_version ≥ 3 | UNSUPPORTED/UNSUPPORTED_SCHEMA |
+| user_version 0, freelist_count 0 | EMPTY/NONE, physical 0 |
+| 그 밖(user_version 1·2·음수, 또는 user_version 0이지만 freelist_count > 0) | INVALID/SCHEMA_COMPONENT_MISMATCH |
+
+근거는 §3.1 앞부분이다. 형식1은 Library가 표를 가진 형식이고, 표 없는 형식2는 "registry 없는 형식2"이며, 형식>2는 명시 미지원이다. 빈 page가 남은 형식0은 "기존 자료"의 흔적이라 새 DB로 보지 않는다. `sqlite_sequence`·`sqlite_stat1` 같은 엔진 표도 `sqlite_schema` 행이므로, 엔진 표만 남은 DB는 빈 schema가 아니다. 이런 DB는 D21로 가서 후보가 없어 None이다. root의 SQLite 3.45.3 측정에서 AUTOINCREMENT 표를 DROP하면 `sqlite_sequence`가 남았고, 빈 DB의 ANALYZE는 `sqlite_stat1`을 만들었다.
+
+empty 단계 read의 `_InventoryCollectionError`는 D21과 같이 정확 type과 `args == (code,)`인 닫힌 code 5개만 INDETERMINATE/SCHEMA_INSPECTION_UNAVAILABLE로 옮긴다. 그 밖은 같은 객체로 전파한다. EMPTY의 사실 필드는 physical 0, profile_id None, components `()`, pointer None이다. `AbsentPointer`는 §2.1의 "정확 legacy0/1 또는 검증된 legacy CR target"용이라 쓰지 않는다. 그 밖의 분류는 D21과 같이 사실 필드를 비운다. DTO `_SchemaInspectionFacts`는 frozen·slots·repr=False private 6필드다. kind·reason 타입은 §3 SchemaKind 6값·SchemaReason 5값 전체의 str Literal이다. 이 단위가 만드는 쌍은 EMPTY/NONE과 D21의 4쌍이고 KNOWN_LEGACY/MIGRATION_REQUIRED는 만들지 않는다.
+
+한계: auto_vacuum=FULL에서 표를 DROP한 DB는 빈 page가 남지 않아 새 빈 DB와 구별되지 않고 EMPTY로 본다(측정: count 0·user_version 0·freelist 0). freelist 0도 과거 이력이 없다는 증명이 아니다. EMPTY는 schema 사실일 뿐 새 DB 생성·초기화 허가가 아니며, 외부 witness·floor·history 확인은 유지보수 단위가 한다(G09a-C2-R06). caller가 같은 안정 view를 준다는 D17~D21 전제를 유지한다.
+
+유한 선택은 `PRIVATE-SF001`~`PRIVATE-SF039`의 기능 39와 `test_private_schema_facts_literal_audit` 감사 1, 합계 신규 40이다. family는 EMPTY 10, READ 17, DELEGATE 8, BUDGET 4다. 입력 26개는 실제 memory SQLite(N)이고, 13개(P)는 실제 memory 연결 위에서 지정 응답이나 예외만 protocol double로 바꾼다.
+
+- READ는 header·행 수·음수·REAL 응답의 INVALID_RESPONSE·CAPABILITY와 행·text 한도 경계를 다룬다. text 한도는 header 합 34B(`count(*)` 8 + `user_version` 12 + `freelist_count` 14)에서 통과하고 33B에서 ③ header가 거부된다. 첫 empty cursor가 원 객체를 던지는 행도 있다: `SCHEMA_CHANGED`·`UNSUPPORTED_ENGINE`은 INDETERMINATE이고, `OTHER`·하위 클래스·args 2개·TypeError·driver 오류는 같은 객체로 전파한다.
+- DELEGATE는 D21 경로의 CURRENT·INVALID·UNSUPPORTED·INDETERMINATE·전파와, 후보 없는 DB·`sqlite_sequence`만 있는 DB·`sqlite_stat1`만 있는 DB의 None이다.
+- BUDGET은 빈 DB에서 네 budget을 하나씩 무효로 만들고 ValueError·cursor/read 0·D21 호출 0을 단언한다.
+
+작성자는 구현 전에 phase와 위임 span별 손 SQL prefix와 첫 오류를 39행 모두 고정했다. 기대값은 손 literal이며 D21 반환값으로 기대를 만들지 않는다. formal G09 분모 증분은 0이다.
+
+`src/recoryn/schema.py`는 끝에만 추가했다. D18 native-memory fixture는 현재 좌표를 유지하고, 원본 해시 1곳과 rebinding 해시 3곳만 바꿨다(prior는 D21 fixture `da3f86e2…`, source `e476503e…`). 시험은 D21 fixture 전체 역복구를 더하고, 기존 D20·D19 역복구와 최초 D18 historical 비교를 그대로 둔다.
+
+결과는 다음과 같다. 작성자 w5:pA는 신규 40과 D21 회귀 두 모듈 614를 PASS했다. 비작성자 w5:pB는 property·schema·API 세 모듈 939(기존 899와 신규 40)를 LF와 CRLF 조건에서 각각 PASS했다. 단일 변이 8개는 모두 KILLED였고 MASKED·SURVIVED·INVALID는 0이다. [D22 독립 검토](../reviews/g09a-empty-inspection-d22-review.md)는 ACCEPTABLE, OPEN 0이다. 정확 tree full·coverage·wheel과 공개 CI는 이 절을 쓴 뒤의 별도 gate다.
+
+남은 범위는 KNOWN_LEGACY·G1U·ABSENT pointer·부분·foreign 분류(D22 None 경로의 나머지), S1 ValueError의 분류, public `inspect_schema`, 연결·트랜잭션·readonly/WAL과 driver 오류 분류, 관리 파일과 journal·floor·identity 대조, 운영 배선이다.

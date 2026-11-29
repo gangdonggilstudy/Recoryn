@@ -5578,7 +5578,7 @@ def _native_memory_fixture():
     assert len(raw) == 183259
     assert (
         hashlib.sha256(raw).hexdigest()
-        == "da3f86e2016f663dd47cdb7898bcf4b06e2fd8f563cb1b53917b202201591d87"
+        == "8fd488b43186b928cd7b42295bf5944bf37dae6892a0b79bf90e4fb5bd5502e2"
     )
     data = json.loads(raw)
     assert set(data) == {"format", "literals", "observability", "selection", "source_metadata"}
@@ -5614,9 +5614,9 @@ def _native_memory_fixture():
     }
     assert rebinding == {
         "format": "recoryn.inventory-native-source-rebinding.v1",
-        "prior_fixture_sha256": "cc4fa7e3debae43668d4e35ad117a869177776ec179939624bc5418462856e31",
-        "prior_source_sha256": "2ad56feb2ff4f6a141f7b7076447ab618a78fe15f3a866278746e8cbd27b4052",
-        "current_source_sha256": "e476503ea340932aeeef73d0fe7fed616f7bedae2b860db2969abe909ca622e3",
+        "prior_fixture_sha256": "da3f86e2016f663dd47cdb7898bcf4b06e2fd8f563cb1b53917b202201591d87",
+        "prior_source_sha256": "e476503ea340932aeeef73d0fe7fed616f7bedae2b860db2969abe909ca622e3",
+        "current_source_sha256": "f5eba4ce4a0100d1fcfd56cfabc509036555befd3ea93b3d3fc988c5ed10acf8",
         "coordinates": [
             {
                 "pointer": "/literals/cases/1/calls/0/product_query_program/3/failure_prefix/current_source_raise_line",
@@ -5661,7 +5661,7 @@ def _native_memory_fixture():
         == "6df581cd6a587f72e11eb206feb11f7de447d80d6ef42f6513e85bf73fb8448f"
     )
     assert data["literals"]["source_binding"] == {
-        "current_source_SHA256": "e476503ea340932aeeef73d0fe7fed616f7bedae2b860db2969abe909ca622e3",
+        "current_source_SHA256": "f5eba4ce4a0100d1fcfd56cfabc509036555befd3ea93b3d3fc988c5ed10acf8",
         "locations_for_future_rebinding_only": {
             "read_rows": [3261, 3309],
             "stamp": [3312, 3316],
@@ -5729,7 +5729,67 @@ def _native_memory_fixture():
                 hashlib.sha256(raw_call).hexdigest()
                 == prior_effective[call["descriptive_call_key"]]
             )
-    d20_fixture = json.loads(json.dumps(data))
+    d21_fixture = json.loads(json.dumps(data))
+    d21_fixture["source_metadata"]["rebinding"] = {
+        "format": "recoryn.inventory-native-source-rebinding.v1",
+        "prior_fixture_sha256": "cc4fa7e3debae43668d4e35ad117a869177776ec179939624bc5418462856e31",
+        "prior_source_sha256": "2ad56feb2ff4f6a141f7b7076447ab618a78fe15f3a866278746e8cbd27b4052",
+        "current_source_sha256": "e476503ea340932aeeef73d0fe7fed616f7bedae2b860db2969abe909ca622e3",
+        "coordinates": [
+            {
+                "pointer": "/literals/cases/1/calls/0/product_query_program/3/failure_prefix/current_source_raise_line",
+                "prior_line": 3296,
+                "current_line": 3296,
+            },
+            {
+                "pointer": "/literals/cases/3/calls/0/product_query_program/1/failure_prefix/current_source_raise_line",
+                "prior_line": 3305,
+                "current_line": 3305,
+            },
+            {
+                "pointer": "/literals/mutation_candidates_max3_unadopted/0/current_source_line",
+                "prior_line": 3270,
+                "current_line": 3270,
+            },
+            {
+                "pointer": "/literals/mutation_candidates_max3_unadopted/1/current_source_line",
+                "prior_line": 3305,
+                "current_line": 3305,
+            },
+            {
+                "pointer": "/literals/mutation_candidates_max3_unadopted/2/current_source_line",
+                "prior_line": 3295,
+                "current_line": 3295,
+            },
+        ],
+        "effective_call_canonical_sha256": {
+            "empty-direct": "7f258014fef3325f95cc980f6d1f197b347cdb9ea4ba36acc41415b0b8a6ae1c",
+            "empty-forward": "f594db3f9db13435d71fd69e8db0d11efb4b72160de5d60a797cd5fd196c42a0",
+            "empty-row2": "9b2f4a6c961216d8f05edf038582dac6aed55b8bdb765ac104edf8ea7bcd3950",
+            "r08-positive": "40f0f3064b4480e9afba613ddb2ba3e5c6587bfda3fd7fd7f3c10f7af74fbf36",
+            "r08-text33": "fc1f24710a018d5bd165dbe3152b8ee44a3418911f06ca94e50f5c52abf18abd",
+        },
+    }
+    d21_fixture["literals"]["source_binding"] = {
+        "current_source_SHA256": "e476503ea340932aeeef73d0fe7fed616f7bedae2b860db2969abe909ca622e3",
+        "locations_for_future_rebinding_only": {
+            "read_rows": [3261, 3309],
+            "stamp": [3312, 3316],
+            "collector": [3319, 3390],
+            "project": [3110, 3223],
+            "inner_text_raise": 3305,
+            "slot_raise": 3296,
+        },
+        "future_source_BASE_pin_required": True,
+        "origin_probe_parent_actual_spawn": "source/unit/code/globals/module hash only; no native connection or collector calls in origin probe",
+    }
+    d21_raw = (json.dumps(d21_fixture, ensure_ascii=False, indent=2) + "\n").encode("utf8")
+    assert len(d21_raw) == 183259
+    assert (
+        hashlib.sha256(d21_raw).hexdigest()
+        == "da3f86e2016f663dd47cdb7898bcf4b06e2fd8f563cb1b53917b202201591d87"
+    )
+    d20_fixture = json.loads(json.dumps(d21_fixture))
     d20_fixture["source_metadata"]["rebinding"] = {
         "format": "recoryn.inventory-native-source-rebinding.v1",
         "prior_fixture_sha256": "60d821ec770f44d9601b43384620f73512c67f315a469fb2ffe979011b6b895b",
@@ -18376,3 +18436,811 @@ def _d21_reuse(index, monkeypatch, request):
         assert type(closed) is sqlite3.ProgrammingError
         log["native_closed"] = True
         request.node.user_properties.append(("d21_current", json.dumps(log, sort_keys=True)))
+
+
+_D22_SQL = (
+    "SELECT count(*) FROM main.sqlite_schema",
+    "PRAGMA main.user_version",
+    "PRAGMA main.freelist_count",
+)
+# Hand rows: ID/family/origin/input/result/empty-prefix/delegate-prefix/first-error.
+_D22_CASES = (
+    ("PRIVATE-SF001", "EMPTY", "N", "fresh", "EMPTY", 3, "-", "NONE"),
+    ("PRIVATE-SF002", "EMPTY", "N", "uv1", "INVALID", 3, "-", "NONE"),
+    ("PRIVATE-SF003", "EMPTY", "N", "uv2", "INVALID", 3, "-", "NONE"),
+    ("PRIVATE-SF004", "EMPTY", "N", "uv-1", "INVALID", 3, "-", "NONE"),
+    ("PRIVATE-SF005", "EMPTY", "N", "uv3", "UNSUPPORTED", 3, "-", "NONE"),
+    ("PRIVATE-SF006", "EMPTY", "N", "uv2147483647", "UNSUPPORTED", 3, "-", "NONE"),
+    ("PRIVATE-SF007", "EMPTY", "N", "drop", "INVALID", 3, "-", "NONE"),
+    ("PRIVATE-SF008", "EMPTY", "N", "drop-uv3", "UNSUPPORTED", 3, "-", "NONE"),
+    ("PRIVATE-SF009", "EMPTY", "N", "drop-uv2", "INVALID", 3, "-", "NONE"),
+    ("PRIVATE-SF010", "EMPTY", "N", "drop-full", "EMPTY", 3, "-", "NONE"),
+    ("PRIVATE-SF011", "READ", "P", "header", "INDETERMINATE", 1, "-", "CAPABILITY"),
+    ("PRIVATE-SF012", "READ", "P", "count-two", "INDETERMINATE", 1, "-", "INVALID_RESPONSE"),
+    ("PRIVATE-SF013", "READ", "P", "count-negative", "INDETERMINATE", 1, "-", "INVALID_RESPONSE"),
+    ("PRIVATE-SF014", "READ", "P", "uv-real", "INDETERMINATE", 2, "-", "INVALID_RESPONSE"),
+    ("PRIVATE-SF015", "READ", "P", "free-negative", "INDETERMINATE", 3, "-", "INVALID_RESPONSE"),
+    ("PRIVATE-SF016", "READ", "N", "text7", "INDETERMINATE", 1, "-", "LIMIT"),
+    ("PRIVATE-SF017", "READ", "N", "rows3", "EMPTY", 3, "-", "NONE"),
+    ("PRIVATE-SF018", "READ", "N", "rows2", "INDETERMINATE", 3, "-", "LIMIT"),
+    ("PRIVATE-SF019", "READ", "N", "text34", "EMPTY", 3, "-", "NONE"),
+    ("PRIVATE-SF020", "READ", "N", "text33", "INDETERMINATE", 3, "-", "LIMIT"),
+    ("PRIVATE-SF021", "READ", "P", "driver-uv", "RAISE", 2, "-", "DRIVER"),
+    ("PRIVATE-SF022", "READ", "P", "schema-changed", "INDETERMINATE", 1, "-", "SCHEMA_CHANGED"),
+    (
+        "PRIVATE-SF023",
+        "READ",
+        "P",
+        "unsupported-engine",
+        "INDETERMINATE",
+        1,
+        "-",
+        "UNSUPPORTED_ENGINE",
+    ),
+    ("PRIVATE-SF024", "READ", "P", "other", "RAISE", 1, "-", "OTHER"),
+    ("PRIVATE-SF025", "READ", "P", "child", "RAISE", 1, "-", "SUBCLASS"),
+    ("PRIVATE-SF026", "READ", "P", "args2", "RAISE", 1, "-", "ARGS2"),
+    ("PRIVATE-SF027", "READ", "P", "type", "RAISE", 1, "-", "TYPE"),
+    ("PRIVATE-SF028", "DELEGATE", "N", "current", "CURRENT", 1, "R3", "NONE"),
+    (
+        "PRIVATE-SF029",
+        "DELEGATE",
+        "N",
+        "registry-bad",
+        "INVALID",
+        1,
+        "R2",
+        "SCHEMA_COMPONENT_MISMATCH",
+    ),
+    ("PRIVATE-SF030", "DELEGATE", "N", "current-uv3", "UNSUPPORTED", 1, "R1", "UNSUPPORTED_SCHEMA"),
+    ("PRIVATE-SF031", "DELEGATE", "N", "registry-limit", "INDETERMINATE", 1, "R1", "LIMIT"),
+    ("PRIVATE-SF032", "DELEGATE", "P", "registry-driver", "RAISE", 1, "R2", "DRIVER"),
+    ("PRIVATE-SF033", "DELEGATE", "N", "foreign", "NONE", 1, "foreign", "NONE"),
+    ("PRIVATE-SF034", "DELEGATE", "N", "sequence", "NONE", 1, "sequence", "NONE"),
+    ("PRIVATE-SF035", "DELEGATE", "N", "stat1", "NONE", 1, "stat1", "NONE"),
+    ("PRIVATE-SF036", "BUDGET", "N", "budget0", "BUDGET", 0, "-", "BUDGET"),
+    ("PRIVATE-SF037", "BUDGET", "N", "budget1", "BUDGET", 0, "-", "BUDGET"),
+    ("PRIVATE-SF038", "BUDGET", "N", "budget2", "BUDGET", 0, "-", "BUDGET"),
+    ("PRIVATE-SF039", "BUDGET", "N", "budget3", "BUDGET", 0, "-", "BUDGET"),
+)
+_D22_DELEGATE_PREFIX = {
+    "-": (),
+    "R1": (
+        "PRAGMA main.schema_version",
+        "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+        "PRAGMA main.table_list",
+        'PRAGMA main.table_xinfo("attempts")',
+        'PRAGMA main.index_list("attempts")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_attempts_1")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_attempts_2")',
+        'PRAGMA main.table_xinfo("events")',
+        'PRAGMA main.index_list("events")',
+        'PRAGMA main.table_xinfo("job_checkpoints")',
+        'PRAGMA main.index_list("job_checkpoints")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_job_checkpoints_1")',
+        'PRAGMA main.table_xinfo("job_create_receipts")',
+        'PRAGMA main.index_list("job_create_receipts")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_job_create_receipts_1")',
+        'PRAGMA main.table_xinfo("job_local_readers")',
+        'PRAGMA main.index_list("job_local_readers")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_job_local_readers_1")',
+        'PRAGMA main.table_xinfo("job_remote_intents")',
+        'PRAGMA main.index_list("job_remote_intents")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_job_remote_intents_1")',
+        'PRAGMA main.table_xinfo("job_sessions")',
+        'PRAGMA main.index_list("job_sessions")',
+        'PRAGMA main.index_xinfo("job_session_lookup")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_job_sessions_1")',
+        'PRAGMA main.table_xinfo("jobs")',
+        'PRAGMA main.index_list("jobs")',
+        'PRAGMA main.index_xinfo("jobs_dedup")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_jobs_1")',
+        'PRAGMA main.table_xinfo("recoryn_maintenance")',
+        'PRAGMA main.index_list("recoryn_maintenance")',
+        'PRAGMA main.table_xinfo("recoryn_schema_components")',
+        'PRAGMA main.index_list("recoryn_schema_components")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_recoryn_schema_components_1")',
+        'PRAGMA main.table_xinfo("sqlite_sequence")',
+        'PRAGMA main.index_list("sqlite_sequence")',
+        "PRAGMA main.schema_version",
+        "PRAGMA main.schema_version",
+        "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+        'PRAGMA main.table_xinfo("recoryn_maintenance")',
+        'PRAGMA main.foreign_key_list("recoryn_maintenance")',
+        'PRAGMA main.index_list("recoryn_maintenance")',
+        'PRAGMA main.table_xinfo("recoryn_schema_components")',
+        'PRAGMA main.foreign_key_list("recoryn_schema_components")',
+        'PRAGMA main.index_list("recoryn_schema_components")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_recoryn_schema_components_1")',
+        "PRAGMA main.schema_version",
+        "PRAGMA main.schema_version",
+        "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+        'PRAGMA main.table_xinfo("job_checkpoints")',
+        'PRAGMA main.foreign_key_list("job_checkpoints")',
+        'PRAGMA main.index_list("job_checkpoints")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_job_checkpoints_1")',
+        "PRAGMA main.schema_version",
+        "PRAGMA main.schema_version",
+        "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+        'PRAGMA main.table_xinfo("attempts")',
+        'PRAGMA main.foreign_key_list("attempts")',
+        'PRAGMA main.index_list("attempts")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_attempts_2")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_attempts_1")',
+        'PRAGMA main.table_xinfo("events")',
+        'PRAGMA main.foreign_key_list("events")',
+        'PRAGMA main.index_list("events")',
+        'PRAGMA main.table_xinfo("job_local_readers")',
+        'PRAGMA main.foreign_key_list("job_local_readers")',
+        'PRAGMA main.index_list("job_local_readers")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_job_local_readers_1")',
+        'PRAGMA main.table_xinfo("job_remote_intents")',
+        'PRAGMA main.foreign_key_list("job_remote_intents")',
+        'PRAGMA main.index_list("job_remote_intents")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_job_remote_intents_1")',
+        'PRAGMA main.table_xinfo("job_sessions")',
+        'PRAGMA main.foreign_key_list("job_sessions")',
+        'PRAGMA main.index_list("job_sessions")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_job_sessions_1")',
+        'PRAGMA main.table_xinfo("jobs")',
+        'PRAGMA main.foreign_key_list("jobs")',
+        'PRAGMA main.index_list("jobs")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_jobs_1")',
+        'PRAGMA main.index_list("job_sessions")',
+        'PRAGMA main.index_xinfo("job_session_lookup")',
+        'PRAGMA main.index_list("jobs")',
+        'PRAGMA main.index_xinfo("jobs_dedup")',
+        "PRAGMA main.schema_version",
+        "PRAGMA main.schema_version",
+        "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+        'PRAGMA main.table_xinfo("job_create_receipts")',
+        'PRAGMA main.foreign_key_list("job_create_receipts")',
+        'PRAGMA main.index_list("job_create_receipts")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_job_create_receipts_1")',
+        "PRAGMA main.schema_version",
+        "PRAGMA main.user_version",
+    ),
+    "R2": (
+        "PRAGMA main.schema_version",
+        "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+        "PRAGMA main.table_list",
+        'PRAGMA main.table_xinfo("attempts")',
+        'PRAGMA main.index_list("attempts")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_attempts_1")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_attempts_2")',
+        'PRAGMA main.table_xinfo("events")',
+        'PRAGMA main.index_list("events")',
+        'PRAGMA main.table_xinfo("job_checkpoints")',
+        'PRAGMA main.index_list("job_checkpoints")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_job_checkpoints_1")',
+        'PRAGMA main.table_xinfo("job_create_receipts")',
+        'PRAGMA main.index_list("job_create_receipts")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_job_create_receipts_1")',
+        'PRAGMA main.table_xinfo("job_local_readers")',
+        'PRAGMA main.index_list("job_local_readers")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_job_local_readers_1")',
+        'PRAGMA main.table_xinfo("job_remote_intents")',
+        'PRAGMA main.index_list("job_remote_intents")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_job_remote_intents_1")',
+        'PRAGMA main.table_xinfo("job_sessions")',
+        'PRAGMA main.index_list("job_sessions")',
+        'PRAGMA main.index_xinfo("job_session_lookup")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_job_sessions_1")',
+        'PRAGMA main.table_xinfo("jobs")',
+        'PRAGMA main.index_list("jobs")',
+        'PRAGMA main.index_xinfo("jobs_dedup")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_jobs_1")',
+        'PRAGMA main.table_xinfo("recoryn_maintenance")',
+        'PRAGMA main.index_list("recoryn_maintenance")',
+        'PRAGMA main.table_xinfo("recoryn_schema_components")',
+        'PRAGMA main.index_list("recoryn_schema_components")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_recoryn_schema_components_1")',
+        'PRAGMA main.table_xinfo("sqlite_sequence")',
+        'PRAGMA main.index_list("sqlite_sequence")',
+        "PRAGMA main.schema_version",
+        "PRAGMA main.schema_version",
+        "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+        'PRAGMA main.table_xinfo("recoryn_maintenance")',
+        'PRAGMA main.foreign_key_list("recoryn_maintenance")',
+        'PRAGMA main.index_list("recoryn_maintenance")',
+        'PRAGMA main.table_xinfo("recoryn_schema_components")',
+        'PRAGMA main.foreign_key_list("recoryn_schema_components")',
+        'PRAGMA main.index_list("recoryn_schema_components")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_recoryn_schema_components_1")',
+        "PRAGMA main.schema_version",
+        "PRAGMA main.schema_version",
+        "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+        'PRAGMA main.table_xinfo("job_checkpoints")',
+        'PRAGMA main.foreign_key_list("job_checkpoints")',
+        'PRAGMA main.index_list("job_checkpoints")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_job_checkpoints_1")',
+        "PRAGMA main.schema_version",
+        "PRAGMA main.schema_version",
+        "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+        'PRAGMA main.table_xinfo("attempts")',
+        'PRAGMA main.foreign_key_list("attempts")',
+        'PRAGMA main.index_list("attempts")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_attempts_2")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_attempts_1")',
+        'PRAGMA main.table_xinfo("events")',
+        'PRAGMA main.foreign_key_list("events")',
+        'PRAGMA main.index_list("events")',
+        'PRAGMA main.table_xinfo("job_local_readers")',
+        'PRAGMA main.foreign_key_list("job_local_readers")',
+        'PRAGMA main.index_list("job_local_readers")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_job_local_readers_1")',
+        'PRAGMA main.table_xinfo("job_remote_intents")',
+        'PRAGMA main.foreign_key_list("job_remote_intents")',
+        'PRAGMA main.index_list("job_remote_intents")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_job_remote_intents_1")',
+        'PRAGMA main.table_xinfo("job_sessions")',
+        'PRAGMA main.foreign_key_list("job_sessions")',
+        'PRAGMA main.index_list("job_sessions")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_job_sessions_1")',
+        'PRAGMA main.table_xinfo("jobs")',
+        'PRAGMA main.foreign_key_list("jobs")',
+        'PRAGMA main.index_list("jobs")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_jobs_1")',
+        'PRAGMA main.index_list("job_sessions")',
+        'PRAGMA main.index_xinfo("job_session_lookup")',
+        'PRAGMA main.index_list("jobs")',
+        'PRAGMA main.index_xinfo("jobs_dedup")',
+        "PRAGMA main.schema_version",
+        "PRAGMA main.schema_version",
+        "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+        'PRAGMA main.table_xinfo("job_create_receipts")',
+        'PRAGMA main.foreign_key_list("job_create_receipts")',
+        'PRAGMA main.index_list("job_create_receipts")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_job_create_receipts_1")',
+        "PRAGMA main.schema_version",
+        "PRAGMA main.user_version",
+        "SELECT component,version,fingerprint,profile FROM main.recoryn_schema_components",
+    ),
+    "R3": (
+        "PRAGMA main.schema_version",
+        "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+        "PRAGMA main.table_list",
+        'PRAGMA main.table_xinfo("attempts")',
+        'PRAGMA main.index_list("attempts")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_attempts_1")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_attempts_2")',
+        'PRAGMA main.table_xinfo("events")',
+        'PRAGMA main.index_list("events")',
+        'PRAGMA main.table_xinfo("job_checkpoints")',
+        'PRAGMA main.index_list("job_checkpoints")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_job_checkpoints_1")',
+        'PRAGMA main.table_xinfo("job_create_receipts")',
+        'PRAGMA main.index_list("job_create_receipts")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_job_create_receipts_1")',
+        'PRAGMA main.table_xinfo("job_local_readers")',
+        'PRAGMA main.index_list("job_local_readers")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_job_local_readers_1")',
+        'PRAGMA main.table_xinfo("job_remote_intents")',
+        'PRAGMA main.index_list("job_remote_intents")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_job_remote_intents_1")',
+        'PRAGMA main.table_xinfo("job_sessions")',
+        'PRAGMA main.index_list("job_sessions")',
+        'PRAGMA main.index_xinfo("job_session_lookup")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_job_sessions_1")',
+        'PRAGMA main.table_xinfo("jobs")',
+        'PRAGMA main.index_list("jobs")',
+        'PRAGMA main.index_xinfo("jobs_dedup")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_jobs_1")',
+        'PRAGMA main.table_xinfo("recoryn_maintenance")',
+        'PRAGMA main.index_list("recoryn_maintenance")',
+        'PRAGMA main.table_xinfo("recoryn_schema_components")',
+        'PRAGMA main.index_list("recoryn_schema_components")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_recoryn_schema_components_1")',
+        'PRAGMA main.table_xinfo("sqlite_sequence")',
+        'PRAGMA main.index_list("sqlite_sequence")',
+        "PRAGMA main.schema_version",
+        "PRAGMA main.schema_version",
+        "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+        'PRAGMA main.table_xinfo("recoryn_maintenance")',
+        'PRAGMA main.foreign_key_list("recoryn_maintenance")',
+        'PRAGMA main.index_list("recoryn_maintenance")',
+        'PRAGMA main.table_xinfo("recoryn_schema_components")',
+        'PRAGMA main.foreign_key_list("recoryn_schema_components")',
+        'PRAGMA main.index_list("recoryn_schema_components")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_recoryn_schema_components_1")',
+        "PRAGMA main.schema_version",
+        "PRAGMA main.schema_version",
+        "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+        'PRAGMA main.table_xinfo("job_checkpoints")',
+        'PRAGMA main.foreign_key_list("job_checkpoints")',
+        'PRAGMA main.index_list("job_checkpoints")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_job_checkpoints_1")',
+        "PRAGMA main.schema_version",
+        "PRAGMA main.schema_version",
+        "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+        'PRAGMA main.table_xinfo("attempts")',
+        'PRAGMA main.foreign_key_list("attempts")',
+        'PRAGMA main.index_list("attempts")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_attempts_2")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_attempts_1")',
+        'PRAGMA main.table_xinfo("events")',
+        'PRAGMA main.foreign_key_list("events")',
+        'PRAGMA main.index_list("events")',
+        'PRAGMA main.table_xinfo("job_local_readers")',
+        'PRAGMA main.foreign_key_list("job_local_readers")',
+        'PRAGMA main.index_list("job_local_readers")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_job_local_readers_1")',
+        'PRAGMA main.table_xinfo("job_remote_intents")',
+        'PRAGMA main.foreign_key_list("job_remote_intents")',
+        'PRAGMA main.index_list("job_remote_intents")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_job_remote_intents_1")',
+        'PRAGMA main.table_xinfo("job_sessions")',
+        'PRAGMA main.foreign_key_list("job_sessions")',
+        'PRAGMA main.index_list("job_sessions")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_job_sessions_1")',
+        'PRAGMA main.table_xinfo("jobs")',
+        'PRAGMA main.foreign_key_list("jobs")',
+        'PRAGMA main.index_list("jobs")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_jobs_1")',
+        'PRAGMA main.index_list("job_sessions")',
+        'PRAGMA main.index_xinfo("job_session_lookup")',
+        'PRAGMA main.index_list("jobs")',
+        'PRAGMA main.index_xinfo("jobs_dedup")',
+        "PRAGMA main.schema_version",
+        "PRAGMA main.schema_version",
+        "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+        'PRAGMA main.table_xinfo("job_create_receipts")',
+        'PRAGMA main.foreign_key_list("job_create_receipts")',
+        'PRAGMA main.index_list("job_create_receipts")',
+        'PRAGMA main.index_xinfo("sqlite_autoindex_job_create_receipts_1")',
+        "PRAGMA main.schema_version",
+        "PRAGMA main.user_version",
+        "SELECT component,version,fingerprint,profile FROM main.recoryn_schema_components",
+        "SELECT singleton,library_instance_id,operation_id,epoch,commit_state,input_digest FROM main.recoryn_maintenance",
+    ),
+    "foreign": (
+        "PRAGMA main.schema_version",
+        "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+        "PRAGMA main.table_list",
+        'PRAGMA main.table_xinfo("d22_foreign")',
+        'PRAGMA main.index_list("d22_foreign")',
+        "PRAGMA main.schema_version",
+    ),
+    "sequence": (
+        "PRAGMA main.schema_version",
+        "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+        "PRAGMA main.table_list",
+        'PRAGMA main.table_xinfo("sqlite_sequence")',
+        'PRAGMA main.index_list("sqlite_sequence")',
+        "PRAGMA main.schema_version",
+    ),
+    "stat1": (
+        "PRAGMA main.schema_version",
+        "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+        "PRAGMA main.table_list",
+        'PRAGMA main.table_xinfo("sqlite_stat1")',
+        'PRAGMA main.index_list("sqlite_stat1")',
+        "PRAGMA main.schema_version",
+    ),
+}
+_D22_ORACLE_SHA256 = "f591b3a3482432d8fcb9b0ec8d1f49130225a2984fd4a7a5243224dcbb052d21"
+
+
+class _D22Cursor(_D20Cursor):
+    def execute(self, sql):
+        self.product_phase = self.state["phase"]
+        self.sql, self.event["sql"] = sql, sql
+        self.state["executed"].append((self.product_phase, sql))
+        label = self.state["case_label"]
+        if self.product_phase == "empty" and (
+            (
+                sql == _D22_SQL[0]
+                and label
+                in {"schema-changed", "unsupported-engine", "other", "child", "args2", "type"}
+            )
+            or (sql == _D22_SQL[1] and label == "driver-uv")
+        ):
+            raise self.state["E"]
+        return super().execute(sql)
+
+    @property
+    def description(self):
+        if (
+            self.product_phase == "empty"
+            and self.sql == _D22_SQL[0]
+            and self.state["case_label"] == "header"
+        ):
+            return (("unexpected", None, None, None, None, None, None),)
+        return super().description
+
+    def fetchmany(self, size):
+        label = self.state["case_label"]
+        if self.product_phase == "empty" and self.sql == _D22_SQL[0] and label == "count-two":
+            self.event["fetchmany"].append(size)
+            if not self.sent:
+                self.sent = True
+                return [(0,), (0,)]
+            return []
+        rows = super().fetchmany(size)
+        if rows and self.product_phase == "empty":
+            if self.sql == _D22_SQL[0] and label == "count-negative":
+                return [(-1,)]
+            if self.sql == _D22_SQL[1] and label == "uv-real":
+                return [(2.5,)]
+            if self.sql == _D22_SQL[2] and label == "free-negative":
+                return [(-1,)]
+        return rows
+
+
+class _D22Connection(_D20Connection):
+    def cursor(self):
+        return _D22Cursor(self.real.cursor(), self.state)
+
+
+def _d22_prepare(native, label):
+    if label in {"current", "registry-bad", "current-uv3", "registry-limit", "registry-driver"}:
+        _d20_prepare(
+            native,
+            {
+                "current": "fresh-j",
+                "registry-bad": "registry-fp",
+                "current-uv3": "version-3",
+                "registry-limit": "fresh-j",
+                "registry-driver": "registry-E",
+            }[label],
+            "F2_J",
+        )
+    elif label == "foreign":
+        native.execute("CREATE TABLE d22_foreign(x)").close()
+    elif label == "stat1":
+        native.execute("ANALYZE").close()
+    elif label == "sequence" or label.startswith("drop"):
+        if label == "drop-full":
+            native.execute("PRAGMA auto_vacuum=FULL").close()
+        ddl = (
+            "CREATE TABLE d22_trace(a INTEGER PRIMARY KEY AUTOINCREMENT,b TEXT)"
+            if label == "sequence"
+            else "CREATE TABLE d22_trace(a,b)"
+        )
+        native.execute(ddl).close()
+        if label == "sequence":
+            native.executemany("INSERT INTO d22_trace(b) VALUES(?)", [("x" * 3000,)] * 20).close()
+        else:
+            native.executemany("INSERT INTO d22_trace VALUES(?,?)", [(1, "x" * 3000)] * 20).close()
+        native.execute("DROP TABLE d22_trace").close()
+        c = native.execute("PRAGMA freelist_count")
+        try:
+            free = c.fetchone()[0]
+        finally:
+            c.close()
+        assert free == 0 if label == "drop-full" else free > 0
+        if label in {"drop-uv2", "drop-uv3"}:
+            native.execute("PRAGMA user_version=" + label[-1]).close()
+    elif label.startswith("uv") and label != "uv-real":
+        native.execute("PRAGMA user_version=" + str(int(label[2:]))).close()
+
+
+@pytest.mark.parametrize("row", _D22_CASES, ids=[r[0] for r in _D22_CASES])
+def test_private_schema_facts(row, monkeypatch, request):
+    identifier, family, origin, label, expected, empty_count, delegate_tag, first = row
+
+    class InventoryChild(s._InventoryCollectionError):
+        pass
+
+    injected = {
+        "schema-changed": lambda: s._InventoryCollectionError("SCHEMA_CHANGED"),
+        "unsupported-engine": lambda: s._InventoryCollectionError("UNSUPPORTED_ENGINE"),
+        "other": lambda: s._InventoryCollectionError("OTHER"),
+        "child": lambda: InventoryChild("LIMIT"),
+        "args2": lambda: s._InventoryCollectionError("LIMIT", "x"),
+        "type": lambda: TypeError("D22_TYPE_E"),
+        "driver-uv": lambda: sqlite3.OperationalError("D22_DRIVER_E"),
+        "registry-driver": lambda: sqlite3.DatabaseError("D22_REGISTRY_DRIVER_E"),
+    }
+    original = injected[label]() if label in injected else None
+    state = {
+        "case_label": label,
+        "label": "registry-E" if label == "registry-driver" else label,
+        "E": original,
+        "phase": "empty",
+        "executed": [],
+        "prefix": [],
+        "cursors": [],
+        "reads": [],
+        "raised": [],
+        "validations": [],
+        "delegate_calls": 0,
+    }
+    native = sqlite3.connect(":memory:", isolation_level=None)
+    io_events, write_attempts = [], []
+    log = {"id": identifier, "family": family, "source": origin}
+    try:
+        _d22_prepare(native, label)
+        native.row_factory, native.text_factory = sqlite3.Row, str
+        native.execute("BEGIN").close()
+        changes = native.total_changes
+        connection = _D22Connection(native, state)
+        budgets = [s._InventoryReadBudget(1000000, 1000000) for _ in range(4)]
+        bad = int(label[-1]) if family == "BUDGET" else None
+        if bad is not None:
+            object.__setattr__(budgets[bad], "max_rows", 0)
+        elif label in {"text7", "text34", "text33"}:
+            budgets[0] = s._InventoryReadBudget(1000000, int(label[4:]))
+        elif label in {"rows3", "rows2"}:
+            budgets[0] = s._InventoryReadBudget(int(label[-1]), 1000000)
+        elif label == "registry-limit":
+            budgets[3] = s._InventoryReadBudget(1000000, 11)
+        real_valid, real_read, real_response = (
+            s._inventory_budget_valid,
+            s._inventory_read_rows,
+            s._inventory_response,
+        )
+        real_d21, real_registry = s._inspect_current_candidate, s._collect_registry_facts
+
+        def valid(value):
+            state["validations"].append(value)
+            try:
+                return real_valid(value)
+            except Exception as actual:
+                state["raised"].append(actual)
+                raise
+
+        def response(value):
+            try:
+                return real_response(value)
+            except Exception as actual:
+                state["raised"].append(actual)
+                raise
+
+        def read(c, sql, header, budget, usage):
+            event = {"phase": state["phase"], "sql": sql, "before": list(usage), "usage_ref": usage}
+            state["reads"].append(event)
+            try:
+                return real_read(c, sql, header, budget, usage)
+            except Exception as actual:
+                state["raised"].append(actual)
+                raise
+            finally:
+                event["after"] = list(usage)
+
+        def registry(*args):
+            try:
+                return real_registry(*args)
+            except Exception as actual:
+                state["raised"].append(actual)
+                raise
+
+        def delegate(*args):
+            state["delegate_calls"] += 1
+            assert len(args) == 4 and args[0] is connection
+            assert all(a is b for a, b in zip(args[1:], budgets[1:], strict=True))
+            state["phase"] = "d21"
+            state["delegate_start"] = len(state["executed"])
+            try:
+                answer = real_d21(*args)
+                state["delegate_result"] = answer
+                return answer
+            except Exception as actual:
+                state["raised"].append(actual)
+                raise
+            finally:
+                state["delegate_end"] = len(state["executed"])
+
+        forbidden = {
+            sqlite3.SQLITE_INSERT,
+            sqlite3.SQLITE_UPDATE,
+            sqlite3.SQLITE_DELETE,
+            sqlite3.SQLITE_CREATE_TABLE,
+            sqlite3.SQLITE_CREATE_INDEX,
+            sqlite3.SQLITE_CREATE_TRIGGER,
+            sqlite3.SQLITE_CREATE_VIEW,
+            sqlite3.SQLITE_DROP_TABLE,
+            sqlite3.SQLITE_DROP_INDEX,
+            sqlite3.SQLITE_DROP_TRIGGER,
+            sqlite3.SQLITE_DROP_VIEW,
+            sqlite3.SQLITE_ALTER_TABLE,
+            sqlite3.SQLITE_TRANSACTION,
+            sqlite3.SQLITE_SAVEPOINT,
+            sqlite3.SQLITE_ATTACH,
+            sqlite3.SQLITE_DETACH,
+        }
+
+        def authorize(action, a, b, database, source):
+            if action in forbidden or (
+                action == sqlite3.SQLITE_PRAGMA
+                and a in {"user_version", "freelist_count"}
+                and b is not None
+            ):
+                write_attempts.append((action, a, b))
+                return sqlite3.SQLITE_DENY
+            return sqlite3.SQLITE_OK
+
+        native.set_authorizer(authorize)
+        with monkeypatch.context() as patch:
+            patch.setattr(s, "_inventory_budget_valid", valid)
+            patch.setattr(s, "_inventory_response", response)
+            patch.setattr(s, "_inventory_read_rows", read)
+            patch.setattr(s, "_collect_registry_facts", registry)
+            patch.setattr(s, "_inspect_current_candidate", delegate)
+            with _management_no_io(io_events):
+                result, error = _wire_capture(lambda: s._inspect_schema_facts(connection, *budgets))
+        empty_sql = tuple(sql for phase, sql in state["executed"] if phase == "empty")
+        delegated_sql = tuple(sql for phase, sql in state["executed"] if phase == "d21")
+        assert empty_sql == _D22_SQL[:empty_count], "D22_HAND_EMPTY_PHASE_PREFIX"
+        assert delegated_sql == _D22_DELEGATE_PREFIX[delegate_tag], "D22_HAND_D21_SPAN_PREFIX"
+        assert state["delegate_calls"] == (1 if family == "DELEGATE" else 0)
+        if family == "DELEGATE":
+            assert state["delegate_start"] == 1 and state["delegate_end"] == len(state["executed"])
+        validated = budgets[: bad + 1] if bad is not None else budgets
+        assert all(
+            a is b for a, b in zip(state["validations"][: len(validated)], validated, strict=True)
+        )
+        if expected in {"RAISE", "BUDGET"}:
+            assert result is None and error is state["raised"][-1], (
+                "D22_ACTUAL_PROPAGATED_OBJECT_IS"
+            )
+            if expected == "RAISE":
+                assert error is original
+            else:
+                assert type(error) is ValueError and error.args == (
+                    "INVALID_INVENTORY_READ_BUDGET",
+                )
+                assert not state["cursors"] and not state["reads"] and state["delegate_calls"] == 0
+        elif expected == "NONE":
+            assert result is None and error is None
+        else:
+            assert error is None and type(result) is s._SchemaInspectionFacts
+            assert [f.name for f in dataclasses.fields(result)] == [
+                "kind",
+                "reason",
+                "physical_version",
+                "profile_id",
+                "components",
+                "pointer",
+            ]
+            assert result.kind == expected
+            assert (
+                result.reason
+                == {
+                    "EMPTY": "NONE",
+                    "CURRENT": "NONE",
+                    "INVALID": "SCHEMA_COMPONENT_MISMATCH",
+                    "UNSUPPORTED": "UNSUPPORTED_SCHEMA",
+                    "INDETERMINATE": "SCHEMA_INSPECTION_UNAVAILABLE",
+                }[expected]
+            )
+            if expected == "CURRENT":
+                assert (
+                    result.physical_version == 2
+                    and type(result.physical_version) is int
+                    and result.profile_id == "F2_J"
+                )
+                assert type(result.components) is tuple and all(
+                    type(c) is s.ComponentFact for c in result.components
+                )
+                assert (
+                    tuple((c.name, c.version, c.fingerprint) for c in result.components)
+                    == _D21_COMPONENTS["F2_J"]
+                )
+                assert type(result.pointer) is s.FreshPointer and dataclasses.asdict(
+                    result.pointer
+                ) == {"kind": "FRESH", "dataset_id": "a" * 32, "epoch": 0}
+                assert (
+                    result.components is state["delegate_result"].components
+                    and result.pointer is state["delegate_result"].pointer
+                )
+            else:
+                assert result.physical_version == (0 if expected == "EMPTY" else None)
+                if expected == "EMPTY":
+                    assert type(result.physical_version) is int
+                assert (
+                    result.profile_id is result.pointer is None
+                    and type(result.components) is tuple
+                    and result.components == ()
+                )
+            assert not hasattr(result, "__dict__") and "a" * 32 not in repr(result)
+            _, frozen = _wire_capture(lambda: setattr(result, "kind", "INVALID"))
+            assert type(frozen) is dataclasses.FrozenInstanceError
+        if first not in {"NONE", "BUDGET", "DRIVER", "OTHER", "SUBCLASS", "ARGS2", "TYPE"}:
+            actual = state["raised"][-1]
+            cls = (
+                s._RegistryFactsError
+                if label in {"registry-bad", "current-uv3"}
+                else s._InventoryCollectionError
+            )
+            assert type(actual) is cls and actual.args == (first,)
+        empty_reads = [r for r in state["reads"] if r["phase"] == "empty"]
+        if empty_reads:
+            assert all(r["usage_ref"] is empty_reads[0]["usage_ref"] for r in empty_reads)
+        if label in {"rows3", "text34"}:
+            assert empty_reads[-1]["after"] == [3, 34]
+        if label in {"rows2", "text33"}:
+            assert empty_reads[-1]["after"] == [2, 34]
+        if label in {"header", "text7", "text33"}:
+            assert not state["cursors"][-1]["fetchmany"]
+        if label == "text7":
+            assert empty_reads[-1]["after"] == [0, 8]
+        assert (
+            not io_events
+            and not write_attempts
+            and native.total_changes == changes
+            and native.in_transaction
+        )
+        assert native.row_factory is sqlite3.Row and native.text_factory is str
+        assert all(c["close_attempt"] == 1 and c["closed"] for c in state["cursors"])
+        native.execute("SELECT 1 /* D22 caller after */").close()
+        log.update(
+            empty_SQL=empty_sql,
+            d21_SQL=delegated_sql,
+            delegate_calls=state["delegate_calls"],
+            result_kind=getattr(result, "kind", None),
+            first_error_type=type(state["raised"][-1]).__name__ if state["raised"] else None,
+            first_error_args=state["raised"][-1].args if state["raised"] else None,
+            propagated_identity=error is original if expected == "RAISE" else None,
+            usage=[{k: v for k, v in r.items() if k != "usage_ref"} for r in state["reads"]],
+            IO_attempts=io_events,
+            write_attempts=write_attempts,
+        )
+    finally:
+        for actual in state["raised"]:
+            actual.__traceback__ = None
+        native.set_authorizer(None)
+        native.rollback()
+        native.close()
+        _, closed = _wire_capture(lambda: native.execute("SELECT 1"))
+        assert type(closed) is sqlite3.ProgrammingError
+        log["native_closed"] = True
+        request.node.user_properties.append(("d22_schema", json.dumps(log, sort_keys=True)))
+
+
+def test_private_schema_facts_literal_audit(request):
+    import typing
+
+    assert len(_D22_CASES) == 39
+    assert [r[0] for r in _D22_CASES] == ["PRIVATE-SF" + str(i).zfill(3) for i in range(1, 40)]
+    assert Counter(r[1] for r in _D22_CASES) == {
+        "EMPTY": 10,
+        "READ": 17,
+        "DELEGATE": 8,
+        "BUDGET": 4,
+    }
+    assert Counter(r[2] for r in _D22_CASES) == {"N": 26, "P": 13}
+    assert sum(len(v.encode("utf8")) for v in ("count(*)", "user_version", "freelist_count")) == 34
+    raw = (Path(__file__).resolve().parents[1] / "fixtures/g09_schema_v1.json").read_bytes()
+    assert (
+        hashlib.sha256(raw).hexdigest()
+        == "8b3611904a5db6371d2ebef831f7477a9cd8fa2c6b13ad55f0774417911dedbb"
+    )
+    assert _D21_COMPONENTS["F2_J"] == tuple(
+        tuple(r[:3]) for r in json.loads(raw)["target_profiles"]["F2_J"]["expected_registry_rows"]
+    )
+    literal = {
+        "cases39": _D22_CASES,
+        "sql3": _D22_SQL,
+        "prefixes": _D22_DELEGATE_PREFIX,
+        "current_components": _D21_COMPONENTS["F2_J"],
+    }
+    wire = json.dumps(literal, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode(
+        "utf8"
+    )
+    assert hashlib.sha256(wire).hexdigest() == _D22_ORACLE_SHA256
+    hints = typing.get_type_hints(s._SchemaInspectionFacts)
+    assert set(typing.get_args(hints["kind"])) == {
+        "EMPTY",
+        "KNOWN_LEGACY",
+        "CURRENT",
+        "INVALID",
+        "UNSUPPORTED",
+        "INDETERMINATE",
+    }
+    assert set(typing.get_args(hints["reason"])) == {
+        "NONE",
+        "MIGRATION_REQUIRED",
+        "SCHEMA_COMPONENT_MISMATCH",
+        "UNSUPPORTED_SCHEMA",
+        "SCHEMA_INSPECTION_UNAVAILABLE",
+    }
+    expected = {
+        "tests/unit/test_schema_catalog.py::test_private_schema_facts[PRIVATE-SF"
+        + str(i).zfill(3)
+        + "]"
+        for i in range(1, 40)
+    } | {"tests/unit/test_schema_catalog.py::test_private_schema_facts_literal_audit"}
+    chosen = [v for v in request.session.items if "::test_private_schema_facts" in v.nodeid]
+    assert len(chosen) == 40 and {v.nodeid for v in chosen} == expected
+    assert not any(v.get_closest_marker("skip") or v.get_closest_marker("xfail") for v in chosen)
