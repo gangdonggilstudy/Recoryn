@@ -1977,3 +1977,23 @@ resume-r3은 같은 source9dc967aa…/unitd57eabf2…/fixture60d821ec… 정확3
 채택한 변이20(M01~M20, 각 단일 연속 span)은 작성자 pA가 mutant마다 새 사본에서 control→target 순서로 한 번씩 실행했다. KILLED20/MASKED0/CONTROL_BROKEN0/SURVIVED0/INVALID0이고, 실제 첫 실패 assertion이 채택 예측과 모두 같았다(순차156.155초). M06·M16은 pB의 A·B와 같은 mutant bytes이며 서로 다른 probe에서 각각 검출됐다. pB는 독립 diff 적용기로 mutant SHA·정역 복구·XML·실패 줄을 다시 계산하는 읽기 감사를 ACCEPTABLE·OPEN0으로 마쳤다. 이 결과는 20개 고정 delta와 선택한 control/target의 민감도이며 source 전역 mutation coverage나 formal 분모 증가가 아니다.
 
 공개 단위는 runtime4·case/gap2·배정 snapshot1·[공식 독립 검토](../reviews/g09a-profile-shape-d19-review.md)1의 정확8이다. 후보는 643 archive에서 만들었다. 그 뒤 H-P03(협업 문서2)은 공개됐고, CI 불안정 시험 동기화 수정 T-P01(시험 helper1·검토 문서1)도 독립 검토와 재확인을 거쳐 `3ef592ad` (부모1ca309f)로 공개됐다. 그 CI 결과는 실제 run이 정본이다. 두 단위 모두 runtime4와 D19 입력을 바꾸지 않으며, 최종 BASE/tree와 QA 도구 pin은 T-P01 commit 기준으로 다시 고정한다. 최종 정확 tree의 full 단일 실행(T-P01 BASE 기준 계획30943 = D18 30846 + T-P01 회귀1 + 신규96, 실제 수는 실행 시 수집 대조로 확정)·coverage7·offline wheel87·origin8과 범위 commit/push·새 SHA CI3는 이 절 작성 시 아직 후속이며, 실제 결과는 QA evidence·Git ref·CI run으로 결속한다. 전체 observer/G09a/v1·readonly/WAL/안정 snapshot·CURRENT/owner/ACK·Windows 실장비 완료로 확대하지 않는다.
+
+### D20 current 후보의 물리 version·registry 행·maintenance pointer 대조
+
+D19 다음 단계다. 범위는 root 제안 r2와 root 보정 A1이다. 비작성자 범위 검토는 R1 CHANGES_REQUESTED(S2 3건) 뒤 r2 재확인에서 ACCEPTABLE이었다. private helper `_collect_registry_facts`는 세 budget을 read 전에 검사하고 D19 `_collect_profile_shape_facts`를 그대로 부른다. D19가 후보와 shape 일치를 돌려주면 같은 caller 연결에서 SQL 3개를 이 순서로 bounded read한다.
+
+1. `PRAGMA main.user_version`: 2만 통과한다. 3 이상은 `UNSUPPORTED_SCHEMA`, 0·1·음수는 `SCHEMA_COMPONENT_MISMATCH`다.
+2. `recoryn_schema_components` 전체 행: 값마다 exact 타입을 확인한 뒤 행 수와 정렬한 행 목록이 후보 profile의 registry 행과 같아야 한다. 중복 행도 불일치다. observed FP나 profile로 expected를 고르지 않는다.
+3. `recoryn_maintenance`: 정확히 1행이다. NORMAL은 `FreshPointer`, DB_COMMITTED는 `CommitPointer`로 기술한다. Id는 ASCII 소문자 hex32, digest는 ASCII 소문자 hex64이고 COMMIT epoch는 1..2^63−1이다. 그 밖은 `SCHEMA_COMPONENT_MISMATCH`다.
+
+reader가 먼저 거부하는 값(REAL·BLOB, 잘못된 header, user_version 행 수)은 D17 `_InventoryCollectionError`의 원 code를 유지한다. 같은 budget 객체를 받아도 inventory·shape·registry usage는 단계별로 따로 세고, registry 단계의 SQL 3개만 누적한다. helper는 BEGIN·commit·close·쓰기를 하지 않는다. caller가 D19 첫 read부터 마지막 read까지 같은 안정 view를 준다고 전제한다. 결과는 조건부 사실이며 public CURRENT, owner/ACK, true-fresh·genesis·floor 증명이 아니다.
+
+유한 선택은 `PRIVATE-RG001`~`PRIVATE-RG043`의 기능 43과 `test_private_registry_facts_literal_audit` 감사 1, 합계 신규 44다. family는 PASS 4, VERSION 6, REGISTRY 9, POINTER 13, STAGE 3, BUDGET 7, DRIVER 1이다. 입력 39개는 실제 memory SQLite(N)다. 나머지 4개(P)는 실제 SQLite로 만들 수 없는 응답만 protocol 연결로 주입한다. user_version 2행, registry 완전 중복, inventory·registry driver 오류가 그것이다. 음성 행은 모두 첫 오류와 registry read prefix를 함께 단언한다.
+
+기대 registry 행은 golden `tests/fixtures/g09_schema_v1.json`(306337B, `8b361190…`)의 F2_J·F2_LJC_CONS_COST2 `expected_registry_rows`를 손으로 옮긴 16행이다. 감사는 출처 hash, 행 수와 전사 hash(`078ea325…`)를 확인한다. BUDGET의 text 합계(F2_J NORMAL 545B, COMMIT 647B)는 손 산술이다. 제품 catalog·parser·`expected_shape_wire`로 기대값을 만들지 않는다. formal G09 분모 증분은 0이다.
+
+`src/recoryn/schema.py`는 끝에만 추가했으므로 D18 native-memory fixture의 줄 좌표는 그대로다(A1). fixture는 원본 해시 1곳, rebinding 해시 3곳, prior_line 5곳만 바뀌었다. 이 9개를 되돌리면 D19 fixture 183259B(`60d821ec…`) 전체가 복원된다. 시험은 최초 D18 historical 비교를 유지하고 직전 D19 비교를 더한다.
+
+결과는 다음과 같다. 작성자 w5:pA는 신규 44와 property·schema 두 모듈 556을 PASS했다. 비작성자 w5:pB는 property·schema·API 세 모듈 841을 LF와 CRLF 조건에서 각각 PASS했다. 단일 변이 8개는 모두 KILLED였고 MASKED·SURVIVED·INVALID는 0이다. [D20 독립 검토](../reviews/g09a-registry-d20-review.md)는 ACCEPTABLE, OPEN 0이다. 정확 tree full·coverage·wheel과 공개 CI는 이 절을 쓴 뒤의 별도 gate다.
+
+남은 범위는 legacy·G1U·ABSENT 경로, 관리 파일과 journal·floor·identity 대조, public `inspect_schema`, EMPTY/WAL/readonly, 운영 배선이다.

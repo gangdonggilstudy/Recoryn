@@ -3458,3 +3458,99 @@ def _collect_profile_shape_facts(
             raise _ProfileShapeError("SCHEMA_COMPONENT_MISMATCH")
         facts.append((component, version, observed_fp))
     return _ProfileShapeFacts(candidate, tuple(facts))
+
+
+@_mc_dataclass(frozen=True, slots=True, repr=False)
+class _RegistryFacts:
+    profile_candidate: _CurrentProfileSpec
+    shape_facts: tuple[tuple[str, int, str], ...]
+    physical_version: int
+    pointer: FreshPointer | CommitPointer
+
+
+class _RegistryFactsError(RuntimeError):
+    """Closed registry/physical-pointer mismatch; this grants no dataset authority."""
+
+
+def _collect_registry_facts(
+    connection: sqlite3.Connection,
+    inventory_budget: _InventoryReadBudget,
+    shape_budget: _InventoryReadBudget,
+    registry_budget: _InventoryReadBudget,
+    /,
+) -> _RegistryFacts | None:
+    """Describe a current candidate on the caller's stable view, without taking ownership."""
+    _inventory_budget_valid(inventory_budget)
+    _inventory_budget_valid(shape_budget)
+    _inventory_budget_valid(registry_budget)
+    facts = _collect_profile_shape_facts(connection, inventory_budget, shape_budget)
+    if facts is None:
+        return None
+    usage = [0, 0]
+    physical = _inventory_stamp(
+        _inventory_read_rows(
+            connection, "PRAGMA main.user_version", ("user_version",), registry_budget, usage
+        )[1]
+    )
+    if physical != 2:
+        raise _RegistryFactsError(
+            "UNSUPPORTED_SCHEMA" if physical >= 3 else "SCHEMA_COMPONENT_MISMATCH"
+        )
+    rows = _inventory_read_rows(
+        connection,
+        "SELECT component,version,fingerprint,profile FROM main.recoryn_schema_components",
+        ("component", "version", "fingerprint", "profile"),
+        registry_budget,
+        usage,
+    )[1]
+    if any(
+        type(component) is not str
+        or type(version) is not int
+        or type(fingerprint) is not str
+        or type(profile) is not str
+        for component, version, fingerprint, profile in rows
+    ):
+        raise _RegistryFactsError("SCHEMA_COMPONENT_MISMATCH")
+    expected = facts.profile_candidate.registry_rows
+    if len(rows) != len(expected) or tuple(sorted(rows)) != tuple(sorted(expected)):
+        raise _RegistryFactsError("SCHEMA_COMPONENT_MISMATCH")
+    pointers = _inventory_read_rows(
+        connection,
+        "SELECT singleton,library_instance_id,operation_id,epoch,commit_state,input_digest FROM main.recoryn_maintenance",
+        (
+            "singleton",
+            "library_instance_id",
+            "operation_id",
+            "epoch",
+            "commit_state",
+            "input_digest",
+        ),
+        registry_budget,
+        usage,
+    )[1]
+    if len(pointers) != 1:
+        raise _RegistryFactsError("SCHEMA_COMPONENT_MISMATCH")
+    singleton, dataset, operation, epoch, state, digest = pointers[0]
+    if (
+        type(singleton) is not int
+        or singleton != 1
+        or type(dataset) is not str
+        or re.fullmatch("[0-9a-f]{32}", dataset) is None
+        or type(epoch) is not int
+    ):
+        raise _RegistryFactsError("SCHEMA_COMPONENT_MISMATCH")
+    pointer: FreshPointer | CommitPointer
+    if state == "NORMAL" and operation is None and digest is None and epoch == 0:
+        pointer = FreshPointer("FRESH", dataset, 0)
+    elif (
+        state == "DB_COMMITTED"
+        and type(operation) is str
+        and re.fullmatch("[0-9a-f]{32}", operation) is not None
+        and 1 <= epoch <= 2**63 - 1
+        and type(digest) is str
+        and re.fullmatch("[0-9a-f]{64}", digest) is not None
+    ):
+        pointer = CommitPointer("COMMIT", dataset, operation, epoch, digest)
+    else:
+        raise _RegistryFactsError("SCHEMA_COMPONENT_MISMATCH")
+    return _RegistryFacts(facts.profile_candidate, facts.shape_facts, physical, pointer)

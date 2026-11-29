@@ -4337,7 +4337,7 @@
       "driver_fact_mismatch": "preserve facts/version/DDL/pre-read and actual error, report INPUT_OR_ENVIRONMENT_MISMATCH; no repair/skip/xfail"
     },
     "source_binding": {
-      "current_source_SHA256": "9dc967aa1a20ba859693f64d889a034aba5d9abe65d0112a5c09dee43006b8bb",
+      "current_source_SHA256": "2ad56feb2ff4f6a141f7b7076447ab618a78fe15f3a866278746e8cbd27b4052",
       "locations_for_future_rebinding_only": {
         "read_rows": [
           3261,
@@ -4894,33 +4894,33 @@
     "observability_raw_sha256": "6df581cd6a587f72e11eb206feb11f7de447d80d6ef42f6513e85bf73fb8448f",
     "rebinding": {
       "format": "recoryn.inventory-native-source-rebinding.v1",
-      "prior_fixture_sha256": "a7285387178335c6ada4f0159e612149c32711efee74d55359f53e2898a2bbef",
-      "prior_source_sha256": "ec384a2a7e91e4d9b510ff4f7df66e897dab442b3db967cc7dc483a931a14563",
-      "current_source_sha256": "9dc967aa1a20ba859693f64d889a034aba5d9abe65d0112a5c09dee43006b8bb",
+      "prior_fixture_sha256": "60d821ec770f44d9601b43384620f73512c67f315a469fb2ffe979011b6b895b",
+      "prior_source_sha256": "9dc967aa1a20ba859693f64d889a034aba5d9abe65d0112a5c09dee43006b8bb",
+      "current_source_sha256": "2ad56feb2ff4f6a141f7b7076447ab618a78fe15f3a866278746e8cbd27b4052",
       "coordinates": [
         {
           "pointer": "/literals/cases/1/calls/0/product_query_program/3/failure_prefix/current_source_raise_line",
-          "prior_line": 3251,
+          "prior_line": 3296,
           "current_line": 3296
         },
         {
           "pointer": "/literals/cases/3/calls/0/product_query_program/1/failure_prefix/current_source_raise_line",
-          "prior_line": 3260,
+          "prior_line": 3305,
           "current_line": 3305
         },
         {
           "pointer": "/literals/mutation_candidates_max3_unadopted/0/current_source_line",
-          "prior_line": 3225,
+          "prior_line": 3270,
           "current_line": 3270
         },
         {
           "pointer": "/literals/mutation_candidates_max3_unadopted/1/current_source_line",
-          "prior_line": 3260,
+          "prior_line": 3305,
           "current_line": 3305
         },
         {
           "pointer": "/literals/mutation_candidates_max3_unadopted/2/current_source_line",
-          "prior_line": 3250,
+          "prior_line": 3295,
           "current_line": 3295
         }
       ],

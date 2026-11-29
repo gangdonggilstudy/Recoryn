@@ -260,3 +260,13 @@ approved scope127c47fe…·scope decision09348338…·FIX2 15e55ae6…·seam8514
 비작성자 pB의 [제품 독립 검토](../reviews/g09a-profile-shape-d19-review.md)는 R1의 실행기 출처 INVALID(S3)를 R2에서 실제 interpreter 직접 실행으로 해소한 뒤 독립 입력7 PASS와 단일 변이 A·B의 목표 assertion FAIL로 ACCEPTABLE·제품 OPEN0이었다. 작성자 변이20은 KILLED20·MASKED/SURVIVED/INVALID0이고 pB의 읽기 감사도 OPEN0이다.
 
 계획은 runtime4와 직접 case/gap2·배정 snapshot1·공식 D19 독립 검토1의 정확8이다. 최종 정확 tree full(T-P01 BASE 기준 계획30943, 실제 수는 수집 대조로 확정)·coverage7·offline wheel87·새 SHA CI3와 범위 commit/push는 이 절 작성 시 후속이다. 기존 작성자96/797 성공을 그 후속 결과나 전체 G09a/v1·Windows 실장비 완료로 전사하지 않는다.
+
+## G09a D20: current 후보의 registry 행·pointer 대조
+
+D20의 기준은 `449006d2eb0456bb815e8908e7510f1317b4a7cc`다. D19는 395dc99로 공개됐고, 그 CI의 CRLF 해시 실패는 4e021d6에서 고쳤다. 배정표 정리는 449006d다. 규범 검사 순서의 마지막 단계를 private helper 하나로 추가한다. 그 단계는 expected registry 행과 observed 전체의 비교이고, 물리 user_version과 maintenance pointer 기술도 함께 한다. 계약과 분모는 [D20 경우의 수 절](../testing/g09-migration-backup-cases.md)에 있다.
+
+공개 단위는 정확 8이다. runtime 4는 `src/recoryn/schema.py`, `tests/unit/test_schema_catalog.py`, native-memory fixture, root companion의 property 선택이다. 문서 4는 이 절, cases D20 절, [D20 독립 검토](../reviews/g09a-registry-d20-review.md), 배정표다.
+
+진행은 Codex 사용을 줄인 형태다. 현재까지 root 범위, 비작성자 범위 검토, pA 구현, pB 제품 검토(변이 8 포함)를 마쳤다. 이후 비작성자 문서 검토, root 정확 tree QA, 공개 순서로 진행한다. 이 절을 쓸 때 정확 tree QA와 공개 CI는 아직 실행하지 않았다. D19의 다단계 손 준비·native baseline·QA 도구 재pin은 반복하지 않았다. 정확 tree QA는 D19 CI 실패의 후속 관측(QA-CRLF-PARITY)에 따라 Windows CI와 같은 CRLF 체크아웃에서 full·coverage·wheel을 돌린다.
+
+이 증분은 public CURRENT나 운영 권위를 만들지 않는다. 다음 G09a 증분의 후보는 legacy·G1U·ABSENT 경로와 public inspector이며 범위는 따로 정한다. 전체 G09a·v1이나 Windows 실장비 완료를 뜻하지 않는다.
