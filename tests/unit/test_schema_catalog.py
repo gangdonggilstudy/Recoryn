@@ -5673,10 +5673,9 @@ def _native_memory_fixture():
         "future_source_BASE_pin_required": True,
         "origin_probe_parent_actual_spawn": "source/unit/code/globals/module hash only; no native connection or collector calls in origin probe",
     }
-    assert (
-        hashlib.sha256(Path(s.__file__).read_bytes()).hexdigest()
-        == rebinding["current_source_sha256"]
-    )
+    # The fixture binds the LF Git blob; a Windows checkout may write CRLF.
+    source_lf = Path(s.__file__).read_bytes().replace(b"\r\n", b"\n")
+    assert hashlib.sha256(source_lf).hexdigest() == rebinding["current_source_sha256"]
     for coordinate in rebinding["coordinates"]:
         assert set(coordinate) == {"pointer", "prior_line", "current_line"}
         assert type(coordinate["prior_line"]) is type(coordinate["current_line"]) is int
