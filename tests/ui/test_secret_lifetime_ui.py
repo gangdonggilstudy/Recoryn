@@ -71,6 +71,9 @@ def settle_privacy(panel: Any, timeout: float = 5) -> None:
 
     first = not hasattr(panel, "_test_view_receipts")
     if first:
+        # Drain replies emitted before the receipt observer is connected. The
+        # fresh bootstrap below must submit every kind after this drain.
+        spin_privacy(lambda: panel.backend.idle and not any(panel._view_pending.values()), timeout)
         panel._test_view_receipts = {}
         owner = weakref.ref(panel)
 
@@ -881,4 +884,51 @@ def test_settle_privacy_checking_other_kind_cannot_mask_rejected_scope(tmp_path:
         settle_privacy(panel)
         assert panel._views["stt"] is not previous_view
         assert panel._sent_views["stt"] == panel._desired_views["stt"]
+    app.processEvents()
+
+
+@pytest.mark.parametrize("kinds", [("stt",), ("summary",), ("stt", "summary")])
+@pytest.mark.parametrize("deliver_first", [False, True], ids=["target", "control"])
+def test_first_settle_receives_all_views_emitted_before_connection(
+    tmp_path: Path, kinds: tuple[str, ...], deliver_first: bool
+) -> None:
+    from tests.integration.test_egress_independent import _panel
+
+    app = QApplication.instance() or QApplication([])
+    with _panel(tmp_path) as (panel, _, _):
+        spin_privacy(lambda: panel.backend.idle and not any(panel._view_pending.values()))
+        panel._scope_retry.stop()
+        assert all(panel._views.get(kind) is not None for kind in panel.controls)
+        assert all(view.scope["state"] != "checking" for view in panel._views.values())
+        assert not hasattr(panel, "_test_view_receipts")
+        emitted = {kind: threading.Event() for kind in kinds}
+
+        def observe(reply: PrivacyReply) -> None:
+            if reply.tag == "view" and reply.kind in emitted:
+                emitted[reply.kind].set()
+
+        panel.work_ready.connect(observe, Qt.ConnectionType.DirectConnection)
+        try:
+            for kind in kinds:
+                panel._request_view(kind)
+            # No GUI dispatch until all real emissions and backend completions.
+            assert all(event.wait(5) for event in emitted.values())
+            with panel.backend._condition:
+                assert panel.backend._condition.wait_for(lambda: panel.backend._active == 0, 5)
+            assert panel.backend.idle and all(panel._view_pending[kind] for kind in kinds)
+            if deliver_first:
+                app.processEvents()
+                assert not any(panel._view_pending.values())
+            settle_privacy(panel, timeout=1)
+            assert not any(panel._view_pending.values())
+            assert set(panel._test_view_receipts) == set(panel.controls)
+            for kind, receipt in panel._test_view_receipts.items():
+                assert receipt[:3] == (
+                    panel._view_nonces[kind],
+                    panel._selection_generation,
+                    panel._desired_views[kind],
+                )
+                assert receipt[3] is panel._views[kind]
+        finally:
+            panel.work_ready.disconnect(observe)
     app.processEvents()
