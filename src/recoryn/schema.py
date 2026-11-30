@@ -3631,7 +3631,7 @@ class _SchemaInspectionFacts:
     physical_version: int | None
     profile_id: str | None
     components: tuple[ComponentFact, ...]
-    pointer: FreshPointer | CommitPointer | None
+    pointer: AbsentPointer | FreshPointer | CommitPointer | None
 
 
 def _inspect_schema_facts(
@@ -3712,3 +3712,91 @@ def _inspect_schema_facts(
         current.components,
         current.pointer,
     )
+
+
+_LEGACY_JOBS_PROFILES: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("LEGACY_JOBS_R0K0", ("jobs.core",)),
+    ("LEGACY_JOBS_R0K1", ("jobs.checkpoints", "jobs.core")),
+    ("LEGACY_JOBS_R1K0", ("jobs.core", "jobs.receipts")),
+    ("LEGACY_JOBS_R1K1", ("jobs.checkpoints", "jobs.core", "jobs.receipts")),
+)
+
+
+def _inspect_schema_with_legacy_jobs(
+    connection: sqlite3.Connection,
+    empty_budget: _InventoryReadBudget,
+    inventory_budget: _InventoryReadBudget,
+    shape_budget: _InventoryReadBudget,
+    registry_budget: _InventoryReadBudget,
+    legacy_budget: _InventoryReadBudget,
+    /,
+) -> _SchemaInspectionFacts | None:
+    """Describe standalone Jobs legacy facts on the caller's stable view, without authority."""
+    for budget in (empty_budget, inventory_budget, shape_budget, registry_budget, legacy_budget):
+        _inventory_budget_valid(budget)
+    previous = _inspect_schema_facts(
+        connection, empty_budget, inventory_budget, shape_budget, registry_budget
+    )
+    if previous is not None:
+        return previous
+    try:
+        projection = _collect_supplied_inventory(connection, inventory_budget)
+        if projection is None:
+            return None
+        for _profile_id, names in _LEGACY_JOBS_PROFILES:
+            components = tuple(component for component in _CP_COMPONENTS if component[0] in names)
+            objects = tuple(sorted(obj for component in components for obj in component[3]))
+            if projection.logical_objects == objects:
+                break
+        else:
+            return None
+        shape_usage = [0, 0]
+
+        def read(
+            actual_connection: sqlite3.Connection, sql: str
+        ) -> _ShapeSequence[_ShapeSequence[Any]]:
+            return _inventory_read_rows(
+                actual_connection, sql, _profile_shape_header(sql), shape_budget, shape_usage
+            )[1]
+
+        facts = []
+        for name, version, fixed_fp, _ in components:
+            wire = _component_shape_wire_read(connection, _expected(name), reader=read)
+            observed_fp = "recoryn-shape-v1:" + _shape_sha256(wire).hexdigest()
+            if observed_fp != fixed_fp:
+                return _SchemaInspectionFacts(
+                    "INVALID", "SCHEMA_COMPONENT_MISMATCH", None, None, (), None
+                )
+            facts.append(ComponentFact(name, version, observed_fp))
+        physical = _inventory_stamp(
+            _inventory_read_rows(
+                connection, "PRAGMA main.user_version", ("user_version",), legacy_budget, [0, 0]
+            )[1]
+        )
+        if physical in (0, 1):
+            return _SchemaInspectionFacts(
+                "KNOWN_LEGACY",
+                "MIGRATION_REQUIRED",
+                physical,
+                _profile_id,
+                tuple(facts),
+                AbsentPointer("ABSENT"),
+            )
+        if physical >= 3:
+            return _SchemaInspectionFacts("UNSUPPORTED", "UNSUPPORTED_SCHEMA", None, None, (), None)
+        return _SchemaInspectionFacts("INVALID", "SCHEMA_COMPONENT_MISMATCH", None, None, (), None)
+    except _InventoryCollectionError as error:
+        if type(error) is _InventoryCollectionError and any(
+            error.args == (code,)
+            for code in (
+                "LIMIT",
+                "SCHEMA_CHANGED",
+                "INVALID_RESPONSE",
+                "CAPABILITY",
+                "UNSUPPORTED_ENGINE",
+            )
+        ):
+            return _SchemaInspectionFacts(
+                "INDETERMINATE", "SCHEMA_INSPECTION_UNAVAILABLE", None, None, (), None
+            )
+        raise

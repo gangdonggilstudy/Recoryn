@@ -299,3 +299,13 @@ D22의 기준은 `53f40239308b4ecf8693f3a025abe1c8a2889992`(D21 공개, CI 46301
 이후 비작성자 문서 검토, root 정확 tree QA(`qa_crlf_tree.py`), 공개 순서로 진행한다. 이 절을 쓸 때 정확 tree QA와 공개 CI는 아직 실행하지 않았다.
 
 EMPTY는 schema 사실이며 새 DB 생성·초기화 허가가 아니다. auto_vacuum=FULL에서 표를 지운 DB는 새 빈 DB와 구별되지 않는다. 이 증분은 public CURRENT나 운영 권위를 만들지 않는다. 다음 G09a 증분의 후보는 KNOWN_LEGACY·G1U·foreign 분류와, 연결·read 범위를 소유하는 public inspector다. 전체 G09a·v1이나 Windows 실장비 완료를 뜻하지 않는다.
+
+## G09a D23: 단독 Jobs legacy 분류
+
+D23의 기준은 `eaacff05ea8cf4965be1a93e423ad28a1ee3250b`(D22 공개, CI 46314262754 성공3)다. D22 None 경로의 첫 KNOWN_LEGACY로, 오늘 `JobStore`가 실제로 만드는 단독 Jobs DB와 그 이전 형태 네 가지(R0K0·R0K1·R1K0·R1K1)를 분류하는 private helper 하나를 더한다. 계약과 분모는 [D23 경우의 수 절](../testing/g09-migration-backup-cases.md)에 있다.
+
+공개 단위는 정확 8이다. runtime 4는 `src/recoryn/schema.py`(끝에 추가와 D22 DTO pointer 타입 한 줄), `tests/unit/test_schema_catalog.py`, native-memory fixture, root companion의 property 선택이다. 문서 4는 이 절, cases D23 절, [D23 독립 검토](../reviews/g09a-legacy-jobs-d23-review.md), 배정표(D23 행과 D22 마무리 행)다.
+
+진행은 D22와 같다. root 범위 r1 → 비작성자 범위 검토 R1(S2 2건) → r2 → 재확인 ACCEPTABLE → root 채택 → pA 구현 → pB 제품 검토(변이 포함)를 마쳤다. 이후 비작성자 문서 검토, root 정확 tree QA(`qa_crlf_tree.py`), 공개 순서로 진행한다. 이 절을 쓸 때 정확 tree QA와 공개 CI는 아직 실행하지 않았다.
+
+KNOWN_LEGACY는 schema 사실이며 migration 허가가 아니다. inventory를 두 번 읽고, 두 결과의 일치는 caller의 안정 view 전제에 기댄다. 다음 후보는 Library·Content·security legacy와 G1U다. G1U는 D16 투영이 그 이름을 모르므로 투영 확장 설계가 먼저 필요하다. 그 뒤가 연결·read 범위를 소유하고 한 번 읽기로 정리하는 public inspector다. 전체 G09a·v1이나 Windows 실장비 완료를 뜻하지 않는다.

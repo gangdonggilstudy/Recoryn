@@ -2058,3 +2058,49 @@ empty 단계 read의 `_InventoryCollectionError`는 D21과 같이 정확 type과
 결과는 다음과 같다. 작성자 w5:pA는 신규 40과 D21 회귀 두 모듈 614를 PASS했다. 비작성자 w5:pB는 property·schema·API 세 모듈 939(기존 899와 신규 40)를 LF와 CRLF 조건에서 각각 PASS했다. 단일 변이 8개는 모두 KILLED였고 MASKED·SURVIVED·INVALID는 0이다. [D22 독립 검토](../reviews/g09a-empty-inspection-d22-review.md)는 ACCEPTABLE, OPEN 0이다. 정확 tree full·coverage·wheel과 공개 CI는 이 절을 쓴 뒤의 별도 gate다.
 
 남은 범위는 KNOWN_LEGACY·G1U·ABSENT pointer·부분·foreign 분류(D22 None 경로의 나머지), S1 ValueError의 분류, public `inspect_schema`, 연결·트랜잭션·readonly/WAL과 driver 오류 분류, 관리 파일과 journal·floor·identity 대조, 운영 배선이다.
+
+### D23 단독 Jobs legacy 분류
+
+D22 다음 단계이며 None 경로의 첫 KNOWN_LEGACY다. 범위는 root 제안 r2다. 비작성자 범위 검토는 R1 CHANGES_REQUESTED(S2 2건) 뒤 r2 재확인에서 ACCEPTABLE이었다. private helper `_inspect_schema_with_legacy_jobs`는 다섯 budget을 read 전에 검사하고 D22 `_inspect_schema_facts`를 한 번 부른다. D22 결과가 None이 아니면 그대로 돌려주고, D22가 전파한 예외도 그대로 전파한다. None이면 legacy 단계로 간다.
+
+1. `_collect_supplied_inventory`로 inventory를 다시 읽는다(새 usage). 투영이 None이면 None이다.
+2. logical 객체 집합이 아래 catalog 4개 중 하나와 정확히 같아야 한다. 같은 것이 없으면 None이다.
+3. 그 구성요소마다 D19 방식으로 shape를 읽어 FP를 현재 catalog 고정 FP와 비교한다. 다르면 INVALID/SCHEMA_COMPONENT_MISMATCH다.
+4. `PRAGMA main.user_version`을 legacy budget으로 읽는다. 0·1이면 KNOWN_LEGACY/MIGRATION_REQUIRED, 3 이상이면 UNSUPPORTED/UNSUPPORTED_SCHEMA, 2·음수는 INVALID/SCHEMA_COMPONENT_MISMATCH다.
+
+| profile_id | 구성요소 |
+| --- | --- |
+| `LEGACY_JOBS_R0K0` | jobs.core |
+| `LEGACY_JOBS_R0K1` | jobs.core, jobs.checkpoints |
+| `LEGACY_JOBS_R1K0` | jobs.core, jobs.receipts |
+| `LEGACY_JOBS_R1K1` | jobs.core, jobs.receipts, jobs.checkpoints |
+
+KNOWN_LEGACY 결과는 physical 0 또는 1, 위 profile_id, component 이름순 `ComponentFact`, `AbsentPointer("ABSENT")`다(§2.1의 "ABSENT: 정확 legacy0/1"). 그 밖 분류는 사실 필드를 비운다. legacy 단계의 `_InventoryCollectionError`는 D21·D22와 같은 닫힌 code 5개(정확 type·`args == (code,)`)만 INDETERMINATE로 옮긴다. S1 `ValueError("Unsupported component shape")`와 그 밖은 같은 객체로 전파한다.
+
+근거: root의 TEMP 측정에서 오늘 `JobStore`는 user_version 0·1만 받고, 처음 열 때 jobs.core와 `job_create_receipts`를 만들며(R1K0), `job_checkpoints`는 첫 checkpoint 게시 때 만든다(R1K1). receipts를 지운 R0K0·R0K1도 만들었다. 네 형태 모두 D17 투영이 성공하고, 있는 구성요소의 FP가 현재 catalog 고정 FP와 같았으며, current 후보가 없어 D22 결과는 None이었다. 측정한 user_version은 모두 0이다. user_version 1은 제품 코드와 계약 근거다. D13의 `LEGACY_JOBS_R0K0`는 local OUTPUT wire 선례일 뿐이며, 네 whole-file profile의 분류는 이 단위가 처음 만든다.
+
+shape를 user_version보다 먼저 본다(D19→D20 순서). 그래서 투영·catalog가 맞고 S1 기술에 성공했지만 고정 FP가 다른 미래 version DB는 INVALID다. inventory는 D22 경로와 legacy 단계에서 두 번 읽힌다. 각 inventory 안의 시작·끝 stamp는 D17이 비교하지만, 두 inventory가 서로 같다는 것은 caller가 같은 안정 view를 준다는 전제이며 이 helper가 검증하지 않는다. 한 번 읽기로 정리하는 일은 public inspector 단위의 몫이다.
+
+source는 끝에 추가했고, 예외로 D22 DTO `_SchemaInspectionFacts`의 pointer 타입 한 줄을 같은 줄에서 `AbsentPointer | FreshPointer | CommitPointer | None`으로 넓혔다. 그 한 줄을 되돌리고 추가분을 빼면 BASE가 복구되며, D22 동작과 D18 좌표는 그대로다. KNOWN_LEGACY는 schema 사실이며 migration·초기화 허가가 아니다.
+
+유한 선택은 `PRIVATE-LJ001`~`PRIVATE-LJ042`의 기능 42와 `test_private_legacy_jobs_literal_audit` 감사 1, 합계 신규 43이다. family는 PASS 8, VERSION 4, SHAPE 4, MATCH 4, DELEGATE 4, READ 13, BUDGET 5다. 입력 30개는 실제 memory SQLite(N)이고 12개(P)는 지정 응답이나 예외만 protocol double로 바꾼다. 각 family가 다루는 것은 다음과 같다.
+
+- PASS는 네 형태 × user_version 0·1이다.
+- SHAPE는 `jobs.result_ref`·`job_create_receipts.job_id`·`job_checkpoints.attempt_id` 중 한 열만 BINARY → NOCASE로 바꿔 FP 불일치에 도달한다. 여기에 S1 ValueError 전파 한 행을 더한다.
+- MATCH는 부분 jobs, receipts·checkpoints만 있는 경우, 모르는 표가 더해진 경우, management 두 표(user_version 2)가 있는 경우다. management 행은 D22 경로의 빈 registry 비교에서 INVALID가 된다.
+- READ는 두 번째 inventory의 끝 stamp(SCHEMA_CHANGED), header(CAPABILITY), virtual 표(UNSUPPORTED_ENGINE)를 다룬다. 이어서 user_version 응답, legacy budget text 12·11 경계, 전파 5행을 확인한다.
+
+작성자는 구현 전에 단계별 손 SQL prefix와 첫 오류를 42행 모두 고정했다. 기대 FP·객체는 golden components에서 옮긴 손 literal이며 제품 `_CP_COMPONENTS`·D22 반환값으로 기대를 만들지 않는다. formal G09 분모 증분은 0이다.
+
+D18 native-memory fixture는 현재 좌표를 유지하고, 원본 해시 1곳과 rebinding 해시 3곳만 바꿨다(prior는 D22 fixture `8fd488b4…`, source `f5eba4ce…`). 시험은 D22 fixture 전체 역복구를 더하고, 기존 D21·D20·D19 역복구와 최초 D18 historical 비교를 그대로 둔다.
+
+결과는 다음과 같다. 작성자 w5:pA는 신규 43과 D22 회귀 두 모듈 654를 PASS했다. 정적 준비 오류 2건과 첫 정적 실행의 Ruff B007은 원 자료를 보존한 채 고쳤다. 비작성자 w5:pB는 property·schema·API 세 모듈 982(기존 939와 신규 43)를 LF와 CRLF 조건에서 각각 PASS했다. 단일 변이 8개는 모두 KILLED였고 MASKED·SURVIVED·INVALID는 0이다. [D23 독립 검토](../reviews/g09a-legacy-jobs-d23-review.md)는 ACCEPTABLE, OPEN 0이다. 정확 tree full·coverage·wheel과 공개 CI는 이 절을 쓴 뒤의 별도 gate다.
+
+남은 범위는 다음과 같다.
+
+- Library·Content·security legacy(H0/G0·H3/G0·H3/G3, summary0/1, CONS2 local3, cost meta8), G1U(D16 투영이 모르는 이름), 섞인 legacy family
+- S1 ValueError의 분류
+- public `inspect_schema`와 한 번 읽기 정리
+- 연결·트랜잭션·readonly/WAL과 driver 오류 분류
+- 관리 파일과 journal·floor·identity 대조
+- 운영 배선
