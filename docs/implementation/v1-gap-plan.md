@@ -355,3 +355,15 @@ attempt1의 출처 감사 FAIL26(D26P-01), attempt2 LS021 recorder IndexError1(D
 pB [제품 검토 원문](../reviews/g09a-legacy-security-d26-review.md) 51bf088c는 LF/CRLF 각1069 PASS·동적 KILLED6·OPEN0이며 root가 인수했다. 제품 변이 INVALID0과 검토 하네스 읽기/준비 오류 이력은 구별한다. 실제 LS020/021 우회 방지·누적 quota57query/R214/T22612와 exact/−1·cleanup을 확인했고 원본/출처 한계를 보존한다. 실제 사용자 DB/업그레이드·witness/비용/동의·owner/ACK·U/C05·local3/meta8·cost-only·Library 동거·readonly-WAL/public inspector는 완료하지 않았다.
 
 작성 시점은 **문서 초안→p8 검토→정확8 tree QA→root 공개 대기**다. 이번 문서에 함께 기록하는 G04-F3 수정 단위 CI46860929680 성공과 D25 push db2edae..248586f/CI46871245747 성공은 저장 공개 기록의 마무리이며 D26 새 CI 성공이 아니다. D26 full/coverage7/wheel/지원 Python·새 원격 CI·운영/실장비 검증은 별도 gate다. G04-F3-HOLD 설계 진행은 배정표의 별도 행이 기록하며 그 제품 결함 S2 OPEN을 이 증분으로 닫지 않는다.
+
+## G09a D27: LC constructor prefix4와 D25 기대의 한정 갱신
+
+D26 공개 `0c3bcafac726eafd9b279060216d275d2bcce44a`/같은 SHA CI46902089791 success3를 BASE로, private legacy 표18행에 C02/C07/C14/C18의 LC4를 더해22행으로 만들었다. Library H0G0/S0, H0G0/S1, H3G0/S1, H3G3/S1의 정확한 Content 공존형이며 physical1만 허용한다. 새 조립 함수/inventory 읽기·helper/body/docstring·기존18행 정책 변경0이다. prefix라는 사실을 손상 수선이나 migration/owner/ACK 권한으로 바꾸지 않는다.
+
+범위 r1 `47d1f4a6…`는 p8 `87b7e903…`의 ACCEPTABLE/OPEN0 뒤 root가 `dd24ac34…`로 기능17+감사1 축소를 채택했다. LC005~007을 생략하고 전체22행 version-tuple 감사·generic helper 불변·LL004/009/010 실제 PASS를 전제로 한다. 신규18=기능 PASS4/VERSION3/SHAPE2/MATCH4/QUOTA4+감사1, N17/P0, formal 증분0이다. B1069+18=1087, 계열130+18=148은 서로 다른 선택 집합이다.
+
+**D27-AM1은 D25 LD017~LD020의 과거 None 기대를 LC KNOWN_LEGACY로 대체했다.** 같은 ID/입력/sequence 잔존과 원 hand/None literal을 보존하고 LC용 손 DTO/phase prefix만 명시 적응했다. 기존 D26-AM1 LD030은 불변이다. 다른122 기능의 유효 의미를 보존했으며 기존 감사4 중 D26 제품표 비교 한 곳만 prefix18로 적응했다. D25 과거 본문은 고치지 않고 새 D27 절에서 기대 대체를 기록한다. 새 PASS4의 sequence 부재와 기존 AM1의 sequence 잔존은 다른 입력이다.
+
+pB 작성자 report `f3c0523b…`는 신규18/세 모듈1087/최종 hash 정적3종 PASS와 원 lint·LC015 준비·최종 정적 AST 감사의 실패/정정3건을 보존했다. fixture는 current/prior source hash와 prior-fixture hash를 포함한 metadata4값만 재결속하고 D26 전체 역복구를 확인했다. p8 [제품 검토](../reviews/g09a-legacy-lcprefix-d27-review.md) `e4598de3…`는 LF/CRLF 각1087 PASS·실목표 KILLED6/OPEN0이며 root가 인수했다. 작성/독립 검토, child pytest/부모 wall, 고유 행/반복 관측을 구분한다.
+
+정확8 tree/full·coverage7·wheel·실3.11·새CI/공개는 문서 작성 시점에 별도 gate다. public `inspect_schema(path)` 설계/격리 입증→G1U 투영 확장이라는 후속 순서는 root의 `build/v1-next-survey/root-decision.json`에서 채택됐지만 미완료이며 같은 schema.py 제품 작성은 직렬화한다. G1U·다른 명명 legacy·readonly-WAL/public inspector·운영 연결/권위·실사용자 자료/전체 G09a/v1·실장비 완료를 이 증분으로 선언하지 않는다.

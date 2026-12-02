@@ -2265,3 +2265,73 @@ pB [제품 독립 검토 원문](../reviews/g09a-legacy-security-d26-review.md)�
 pB의 단일 span 변이6은 profile 제거/physical1 거부/physical2 허용/subset 완화/FP 검사 생략/usage reset이며 **동적 KILLED6·MASKED0·SURVIVED0·제품 변이 INVALID0**, 감사 단독 검출0이다. M01/M04/M05/M06은 지정 phase-prefix assertion 검출이므로 최종 반환까지 도달한 검출로 확대하지 않는다. control/target 표는 비교 쌍이고 실행 순서가 아니며 추가 실패/감사 실패도 원 XML에 보존됐다. 작성자는 변이 제안만 했고 실행은 pB다.
 
 검토 하네스의 정적 준비2·LF 성공 뒤 선택 감사1·seal mapping 읽기1 오류도 보존했다. 정정은 읽기 감사/형식만이며 LF 전수 재실행0이다. “제품 변이 INVALID0”을 전체 검토 이력 INVALID0으로 확대하지 않는다. 정확 최종 tree full/coverage7/wheel·지원 Python/새CI·문서 검토·공개는 후속 gate다. U/G1U(C04/C05), cost-only, local3/meta8의 별도 profile, Library/security 동거·powerset·public inspector/readonly-WAL/운영 배선·witness/금융/동의/owner 유효성·실사용 자료/장비는 이번 지원 범위 밖이다.
+
+## G09a D27: LC constructor prefix 4형과 D25 기대의 명시 대체
+
+### 범위·채택·BASE
+
+D26 공개 `0c3bcafac726eafd9b279060216d275d2bcce44a`(tree `5159469fd72d61abdbacde04c5cb4134f703e951`, 저장 CI46902089791 success3)를 BASE로 삼았다. p9 범위안 `47d1f4a6…`·음성 기대 정적 대조 `8a25bb01…`를 p8이 `87b7e903…`에서 ACCEPTABLE/OPEN0으로 검토했고, root가 `adopted.json` `dd24ac34…`로 채택했다. 원 r1의 기능20+감사1 대신 p8의 비례성 권고인 **기능17+감사1**을 채택했다. D27은 U2 runtime7과 겹치지 않아 U2보다 먼저 공개할 수 있도록 BASE/역할을 다시 정했다. 원안의 U2 선공개 순서는 당시 제안 이력이다.
+
+기능17은 PASS4/VERSION3/SHAPE2/MATCH4/QUOTA4, N17/P0다. 원 ID LC005~007만 생략했고 LC001~004·LC008~020을 유지한다. 축소 전제는 **제품22행 전체의 정확 version-tuple 손 감사·generic version helper body 불변·기존 Library physical0 node LL004/009/010의 실제 PASS**다. 감사의 정책 오기 검출과 실제 version predicate의 동적 검출을 구분한다. 이 전제가 깨지면 분모를 임의로 줄이지 않고 재검토한다. formal G09 분모 증분0이다.
+
+### profile·분류·비권위
+
+| 관측 | 새 profile_id | 이름순 component 집합 | 허용 physical |
+| --- | --- | --- | --- |
+| C02 | LEGACY_LIBRARY_H0G0_CONTENT_S0 | content.core, library.core | `(1,)` |
+| C07 | LEGACY_LIBRARY_H0G0_CONTENT_S1 | content.core, content.summary_requests, library.core | `(1,)` |
+| C14 | LEGACY_LIBRARY_H3G0_CONTENT_S1 | capture.health, content.core, content.summary_requests, library.core | `(1,)` |
+| C18 | LEGACY_LIBRARY_H3G3_CONTENT_S1 | capture.health, content.core, content.summary_requests, library.core, storage.projection | `(1,)` |
+
+logical 객체 수는 각각9/10/15/23이며 golden §2.2의 전체 객체·고정 FP를 사용한다. 관측은 과거 코드로 빈 파일을 생성한 constructor prefix이며 실제 사용자 DB/업그레이드·전체 과거 형태나 독립 oracle 증거가 아니다. 새 준비는 실제 Library→READY→ContentStore까지만 생성·종료한 뒤 golden 기준 객체를 제거하며 재생성하지 않는다. 새 양성4에는 sequence가 없다. 기존 D25 네 LC 입력은 Jobs 생성 후 제거로 sequence가 남아 있으므로 같은 logical 형태의 별도 engine 입력으로 보존했다. LC015의 jobs.core-only 부정 준비에서는 AUTOINCREMENT에 따른 sequence를 그대로 유지한다.
+
+source는 기존18행 뒤 tuple4 추가뿐이며 helper/docstring/body·이름·기존18행의 값과 physical 정책은 불변이다. budget5 검사→D22 분류→None인 경우만 두 번째 inventory→전체 exact 객체→실제 S1/고정 FP→legacy user_version 순서다. 정확 새4/1은 KNOWN_LEGACY/MIGRATION_REQUIRED·정확 profile/ComponentFact·AbsentPointer다. FP mismatch는 version보다 먼저 INVALID, physical0/2는 INVALID,3 이상은 UNSUPPORTED다. 닫힌 오류 mapping·원 예외 identity/cleanup과 현재/EMPTY 우선 단락을 유지한다. 새 조립 함수·inventory 추가 읽기·SQL/파일 쓰기·권위 발급0이다.
+
+부분 content/index·LC+R0·LC+security·H0G3 등은 새 exact profile이 아니며 손상 수선에 이용하지 않는다. G1U·다른 legacy 명명형·public inspector/readonly-WAL 파일 cut·migration/초기화·owner/ACK·동의/비용/삭제 권위는 이 단위 밖이다. 두 inventory의 일관성은 caller의 안정 view 전제이며 새 원자 snapshot 인증이 아니다.
+
+### D27-AM1: D25 LD017~LD020의 기대 대체
+
+**D25의 과거 절과 원 None literal은 고치지 않는다.** root가 D27-AM1을 채택해 다음 네 기존 ID·입력의 유효 기대만 D27 정책으로 대체했다.
+
+| 같은 기존 ID | 원 ID | D27의 정확 기대 | 실제 d22 / inventory2 / shape / version 읽기 수 |
+| --- | --- | --- | --- |
+| PRIVATE-LD017 | LD055 | C02 LC KNOWN_LEGACY DTO | 28 / 27 / 35 / 1 |
+| PRIVATE-LD018 | LD056 | C07 LC KNOWN_LEGACY DTO | 31 / 30 / 42 / 1 |
+| PRIVATE-LD019 | LD057 | C14 LC KNOWN_LEGACY DTO | 42 / 41 / 61 / 1 |
+| PRIVATE-LD020 | LD058 | C18 LC KNOWN_LEGACY DTO | 50 / 49 / 75 / 1 |
+
+D23~D26 기능126·감사4의 정적 대조에서 역사적 None29 중 기존 D26-AM1 LD030을 뺀 유효 None28을 확인했고, 새4와 겹친 것은 위4뿐이다. 다른 유효 None24는 불변이다. 같은 ID/row/config/constructor·sequence/분모를 유지하고 별도 손 AM1의 전체 frozen DTO와 phase prefix를 두 guarded 접점에서 선택한다. D25의 Jobs 포함 `profiles8[profile]`를 LC 기대에 재사용하지 않는다. 원 `_D25_HAND`·해시·None 입력 literal은 역사로 보존한다. 기존 D26-AM1 LD030의 의미·prefix·DTO도 불변이다.
+
+기존 기능126 중 이4를 제외한122의 유효 의미를 보존했다. D25 선택43·입력 family/N/P 분모는 유지한다. 기존 감사4 중 D26의 제품표 전체18 비교 한 곳만 `[:18]`로 적응했고, 기존 손18·다른 단언/선택27은 유지한다. D24 prefix7·D25 prefix15 감사는 불변이며 새 감사는 **22행 전체**를 독립 손22 literal과 정확 대조한다. 기능 불변과 감사 비교 적응을 섞어 모두 무수정이라고 표현하지 않는다.
+
+### 구현·준비·손 oracle·변경 범위
+
+D04 재배정에 따라 pB가 구현/property를 작성하고 p8이 비작성자 제품 검토를 했다. 코드 전 plan `5dc7e881…`·hand-oracle `23c00129…`는 작성 전 봉인한 뒤 불변이다. golden 및 동결 DDL/PRAGMA 응답 모델에서 기대를 전사했고 제품 반환/usage로 역생성하지 않았다. C18 shape는 **75 query·누적 R321/T43673B**, 마지막 stamp 전 R320/T43659다. exact와−1의 손 경계를 모두 실행했으며 T−1은 마지막 fetch0·LIMIT/뒤 version0이다. 새 C18 양성의 읽기 수48/47/75/1은 sequence 잔존 LD020과 구분한다.
+
+| 최종 후보 | LF bytes | SHA256 |
+| --- | ---: | --- |
+| schema.py | 145711 | `ceaab4a3c982cee82851f1d19443bff151faa1958d0b0a4061068492f7c9b578` |
+| test_schema_catalog.py | 4152822 | `a373765fefc43990743b9570263c14d230630ba17de5959070fa99236a8ba08a` |
+| g09_inventory_native_memory_literals_v1.json | 183259 | `de7490be20520ac5cf7356abb99a28884c18dcd85eb84e512700f90f4a283d15` |
+| test_management_wire_case_space.py | 14765 | `b9aa53a1f01a0d747738a31e6a8def10ffca44d42cb717440e23009fc881ee0a` |
+
+source의4 tuple을 제거하면 BASE LF 전체와 기존 함수 AST/좌표가 복원된다. fixture는 source binding1과 rebinding의 current/prior source·prior fixture3의 **총4 hash 값**만 재결속하고, 역치환하면 D26 fixture `6131d4a2…` 전체가 복원된다. unit loader는 D26 역복구와 source/fixture pin을 더하고 기존 D18 historical/effective5·좌표/예산/관측 의미와 역복구 사슬을 유지한다. property는 순수 선택 함수1+union1뿐이며 제거하면 BASE AST로 돌아간다.
+
+### 실행 결과와 원 실패 보존
+
+| 실행 | 결과 | 부모 process/command wall초 | child pytest 구간초 |
+| --- | --- | ---: | ---: |
+| 작성자 신규18 단독 | 18 PASS | 2.247 | 1.876 |
+| 작성자 property/schema/API | 1087 PASS | 12.137 | 11.666 |
+| p8 독립 LF 조건 | 1087 PASS | 14.305 | 13.638 |
+| p8 독립 CRLF 조건 | 1087 PASS | 14.157 | 13.539 |
+
+각 행의 setup/call/teardown은 각18 또는1087 PASS, failure/error/skip0이다. B1069+신규18의 정확 집합·교집합/중복0, D23~D27 계열130+18=148을 확인했다. 작성자의 신규18을 모듈에서도 실행한 것이나 독립 LF/CRLF의2174 관측을 새 고유 행 수에 더하지 않는다. 작성자 Ruff check/format/mypy는 최종 hash에서 PASS이며 mypy는 같은 사본의 유효 cache를 쓴 증분 검사다. 최종 runner wall15.148초와 작성/준비 전체 wall 미측정을 구분한다.
+
+p8은 archive에 후보4만 overlay해 LF와 CRLF 텍스트 변환 조건으로 검증했다. canonical fixture 등의 `-text` bytes는 보존했으며 archive 조건 모사를 실제 Git Windows checkout 실행이라 부르지 않는다. BASE468/비소유464 raw·사본 import 출처·PPID/base interpreter·helper 진입/반환과 I/O/write0을 확인했다. 독립 정적3종은 재실행하지 않고 작성자 로그를 확인했다.
+
+p8의 단일 변이는 profile 제거·uv0 허용·uv2 허용·exact→subset·FP 비교 생략·component별 usage reset의6건이다. 각 control PASS→실제 helper 진입1회 뒤 지정 call assertion FAIL로 **KILLED6, 감사만 검출0, MASKED/SURVIVED/INVALID0**이다. 정상2+변이6의 부모 command wall 합계73.806초는 신규18 단독 시간이나 준비/정적 검토 전체 시간이 아니다.
+
+작성자의 원 기록은 세 갈래다. (1) 최초 Ruff I001/B007은 새 helper import 순서/미사용 변수명만 제품 실행 전에 정정했다. (2) 최초 신규18은 call17 PASS/LC015 준비FAIL1, setup/teardown 각18 PASS였다. CREATE 선언 대상 대신 FK 참조까지 substring 대조해 여분의 표를 만들었으므로 LC015는 helper 전 준비 집합 단언에서 멈췄다. 원 후보/XML/log를 보존하고 선언 대상만 고르는 recipe로 정정해 새 hash에서 검증했다. 제품/hand/기대는 불변이며 실패를 성공으로 소급하지 않았고 무변경 자동 retry0이다. (3) 마지막 정적 감사 preview에는 원 decorator가 빠져 기존 함수 AST 비교가 실패했다. 잘못된 property 단계 추정과 decorator 원인 정정을 보존했고 후보/기대/시험 결과 변경·재시험0이었다.
+
+상세와 한계는 [p8 제품 검토 원문](../reviews/g09a-legacy-lcprefix-d27-review.md)을 따른다. 원문 hash는 `e4598de38039559df2553bd3685cf313dbe4220dadc739fd0546e03c968a3b84`, 작성자 report는 `f3c0523b…`/seal `2297e547…`이며 root가 한정 결과를 인수했다. 정확8 tree full·coverage7·offline wheel·실3.11·새CI/공개, public inspector/운영 권위·실사용자 DB/장치/model은 **이 문서 작성 시점에 미실행 또는 후속**이다. 문서 검토p8, 정확 tree QA p9(v2), 최종 판정/공개root를 별도 gate로 둔다.

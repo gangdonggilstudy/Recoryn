@@ -3896,4 +3896,26 @@ _LEGACY_INSPECTION_PROFILES: tuple[tuple[str, tuple[str, ...], tuple[int, ...]],
         ("security.consent", "security.cost", "security.cost.legacy"),
         (0, 1),
     ),
+    ("LEGACY_LIBRARY_H0G0_CONTENT_S0", ("content.core", "library.core"), (1,)),
+    (
+        "LEGACY_LIBRARY_H0G0_CONTENT_S1",
+        ("content.core", "content.summary_requests", "library.core"),
+        (1,),
+    ),
+    (
+        "LEGACY_LIBRARY_H3G0_CONTENT_S1",
+        ("capture.health", "content.core", "content.summary_requests", "library.core"),
+        (1,),
+    ),
+    (
+        "LEGACY_LIBRARY_H3G3_CONTENT_S1",
+        (
+            "capture.health",
+            "content.core",
+            "content.summary_requests",
+            "library.core",
+            "storage.projection",
+        ),
+        (1,),
+    ),
 )

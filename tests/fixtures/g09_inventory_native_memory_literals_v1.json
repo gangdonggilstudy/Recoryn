@@ -4337,7 +4337,7 @@
       "driver_fact_mismatch": "preserve facts/version/DDL/pre-read and actual error, report INPUT_OR_ENVIRONMENT_MISMATCH; no repair/skip/xfail"
     },
     "source_binding": {
-      "current_source_SHA256": "f78c67f6f986cab0b58e105d3efce59d7e02faa2eb72eb7e072b6540cd28c587",
+      "current_source_SHA256": "ceaab4a3c982cee82851f1d19443bff151faa1958d0b0a4061068492f7c9b578",
       "locations_for_future_rebinding_only": {
         "read_rows": [
           3261,
@@ -4894,9 +4894,9 @@
     "observability_raw_sha256": "6df581cd6a587f72e11eb206feb11f7de447d80d6ef42f6513e85bf73fb8448f",
     "rebinding": {
       "format": "recoryn.inventory-native-source-rebinding.v1",
-      "prior_fixture_sha256": "10895cd4b8801659e44534e89a6a6caacbeebf5d19a7c348417f821a33673b83",
-      "prior_source_sha256": "f5a190e0e0a3b40c4d94a5421c169afa644a0c06847b2b96cf5ee928d66e4e51",
-      "current_source_sha256": "f78c67f6f986cab0b58e105d3efce59d7e02faa2eb72eb7e072b6540cd28c587",
+      "prior_fixture_sha256": "6131d4a2c6b390014df30f4fafa6016387d86d7935ad29849226448a1be1f3e9",
+      "prior_source_sha256": "f78c67f6f986cab0b58e105d3efce59d7e02faa2eb72eb7e072b6540cd28c587",
+      "current_source_sha256": "ceaab4a3c982cee82851f1d19443bff151faa1958d0b0a4061068492f7c9b578",
       "coordinates": [
         {
           "pointer": "/literals/cases/1/calls/0/product_query_program/3/failure_prefix/current_source_raise_line",

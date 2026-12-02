@@ -398,6 +398,14 @@ def _private_legacy_security_nodes():
     }
 
 
+def _private_legacy_lcprefix_nodes():
+    base = "tests/unit/test_schema_catalog.py::"
+    return {
+        base + "test_private_legacy_lcprefix[PRIVATE-LC" + str(i).zfill(3) + "]"
+        for i in (1, 2, 3, 4, *range(8, 21))
+    } | {base + "test_private_legacy_lcprefix_literal_audit"}
+
+
 def test_management_wire_selected_scope(request):
     own = (
         "tests/unit/test_schema_catalog.py::",
@@ -423,6 +431,7 @@ def test_management_wire_selected_scope(request):
         | _private_legacy_library_nodes()
         | _private_legacy_desktop_nodes()
         | _private_legacy_security_nodes()
+        | _private_legacy_lcprefix_nodes()
     )
     assert not any(
         item.get_closest_marker("skip") or item.get_closest_marker("xfail")
