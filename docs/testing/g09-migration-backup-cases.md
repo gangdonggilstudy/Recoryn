@@ -2197,3 +2197,71 @@ source는 같은 줄의 docstring1개와 끝 표의8행만 추가했다.8행 제
 pB의 단일 변이는 **동적 KILLED7+정책 감사 검출1**이다. M01~04는 profile 제거/S0 summary 오기/K1 checkpoint 누락/R0 혼합 수락, M05는 version0 허용, M07은 FP 비교 생략, M08은 component별 usage reset을 실제 기능 목표에서 검출했다. M01~04/M07~08의 첫 실패는 고정 단계 prefix이며 이후 반환까지 도달했다고 확대하지 않는다. M06(version2 허용)은 기능42 PASS·전체15행 감사 FAIL이므로 새 혼합 physical2의 동적 거부 검증으로 세지 않는다. MASKED/SURVIVED/실행 INVALID0이다. [독립 제품 검토](../reviews/g09a-legacy-desktop-d25-review.md)는 ACCEPTABLE/OPEN0이며 제품 전체/공개 승인과 구별한다.
 
 D24 CI46829485506은 core3.11·optional 성공, core3.13은 D24와 무관한 G04 성능 시험1건 실패였고 D23/D24 node는 두 Python에서 PASS였다. root의 gate_amendment는 pinned D24 runtime4에서의 D25 격리 착수만 허용했다. **D25 공개는 G04-F3 수정 단위의 CI 성공 뒤**이며 실제 부모의 CI3 성공이 필요하다. 부모가 runtime4를 바꾸면 재기준·재검토한다. 이 절은 G04-F3 단위 자체의 진행 상태를 전사하지 않는다. D25 정확 tree QA/full·coverage7·wheel·실3.11·새 CI 및 운영/실사용자 경계는 후속 gate다.
+
+### D26 별도 security-only legacy 3조합과 D25 LD030 기대 대체
+
+BASE는 D25 공개 `248586f454cf93803d0fc0aa473f4fb15d18b5d7`(tree `d141649a529f6916e37b79d1c3415679cbc1bef0`)다. root가 저장한 CI46871245747의 core3.11/core3.13/optional-runtime success3를 선행 gate로 인수했다. 이번 문서 작성자는 새 원격 조회나 제품/시험 실행을 하지 않았다. 기존 private `_inspect_schema_with_legacy_jobs`의 끝 catalog에 security3을 더해 기존15+신규3=18행으로 확장했다. 새 조립 함수·추가 inventory 읽기·public inspector·helper body/docstring 변경0이다.
+
+p9의 이력 조사와 선택지 메모는 빈 파일/합성 사용의 사실 근거이며 실제 사용자 파일 전체·업그레이드·독립 oracle가 아니다. root는 B안(C10/C11/C12)과 이 세 행의 physical0/1만 채택했다. 규범 §3.1의 별도 파일별 physical, §2.2 명명형, §4.1 owner 경계를 따른다. security 파일을 Library 생성자로 열거나 Library owner/삭제 권위를 가져오지 않는다.
+
+| profile_id | component 이름순 집합 | 허용 user_version | 근거 형태 |
+| --- | --- | --- | --- |
+| `LEGACY_SECURITY_CONS2_LOCAL4` | security.consent | `(0,1)` | C10: CONS2 current local4만 |
+| `LEGACY_SECURITY_CONS2_LOCAL4_COST1` | security.consent, security.cost.legacy | `(0,1)` | C11: CONS2+V1 |
+| `LEGACY_SECURITY_CONS2_LOCAL4_COST2_META9` | security.consent, security.cost, security.cost.legacy | `(0,1)` | C12: CONS2+V1+V2 meta9 |
+
+COST2는 V1+V2이며 component version은 각각 consent2/cost2/legacy1이다. 조사에서 관측한 physical은0이고 **physical1은 caller PRAGMA로 만든 규범상 합성 입력**이다. witness protocol과 user_version을 혼동하지 않는다. 기존 Jobs4의0/1 및 Library 관련11의1은 바꾸지 않는다.
+
+#### 분류·정확 경계
+
+D22 `_inspect_schema_facts`가 None이 아니면 같은 결과를 즉시 반환한다. true EMPTY(count0/physical0/freelist0)나 current INVALID/UNSUPPORTED/INDETERMINATE를 legacy로 우회하지 않는다. 그 뒤의 두 번째 inventory→logical 객체 전체 exact match→실제 bounded S1/고정 FP→행별 physical 순서는 그대로다. 새3행의0/1은 KNOWN_LEGACY/MIGRATION_REQUIRED·정확 profile·이름순 ComponentFact·AbsentPointer("ABSENT")다. 형상 기술 성공 뒤 FP 불일치는 INVALID/SCHEMA_COMPONENT_MISMATCH가 version보다 먼저이며,2/음수는 INVALID,3 이상은 UNSUPPORTED/UNSUPPORTED_SCHEMA다. 투영/catalog 불일치는 None, S1 ValueError는 원 객체 전파다. 닫힌 오류5code와 정확 type/args 접기·그 밖 예외 전파는 기존 D23~D25 body/회귀를 유지한다.
+
+고정 FP/version/객체는 golden `tests/fixtures/g09_schema_v1.json`(LF `8b3611904a5db6371d2ebef831f7477a9cd8fa2c6b13ad55f0774417911dedbb`)에서 손 전사했다. 제품 catalog/parser/반환·observed FP로 expected를 생성하지 않았다. 준비는 실제 ConsentStore→close→CostLedger→close 후 golden 제외 객체 제거이며 trigger/FK·caller 상태와 cleanup을 확인한다. 제거 뒤 생성자 재호출·witness 재서명/복원0이다. 생성자의 ledger/witness 초기화는 준비 효과일 뿐 사용 가능한 ledger·잔액/동의·owner/ACK·migration 권위 인증이 아니다.
+
+#### 경우의 수와 기존 감사 적응
+
+| family | 새 기능 수·ID | 손 기대/경계 |
+| --- | --- | --- |
+| PASS | 6·LS001~006 | 3 profile×physical0/1 정확 DTO. LS006은 충분 budget 객체 공유·usage 분리 |
+| VERSION | 2·LS007~008 | C12의2 INVALID·3 UNSUPPORTED |
+| SHAPE | 3·LS009~011 | consent/local endpoint·V1 account·V2 request의 비-key 열 하나 NOCASE. 실제 투영/S1 뒤 고정 FP mismatch·U0 |
+| MATCH | 10·LS012~021 | 부분 객체·Library 동거·U/C05·cost-only·partial G는 None, full G/빈 registry/physical2는 기존 current INVALID 우선 |
+| READ | 1·LS022(P) | 실제 consent S1 마지막 stamp 변경이 낸 ValueError의 동일 객체 전파 |
+| QUOTA | 4·LS023~026 | 세 component 누적 rows/text의 exact와1부족, LIMIT/INDETERMINATE·version read0 |
+
+기능26은 N25/P1, 별도 전체18행 손 literal 감사1을 더한 **고유 선택27**, formal G09 증분0이다. 이전 D23~D25 오류/invalid budget/우선순위 node에 기대는 축약 근거는 채택 plan에 결속했다. D25 감사는 제품표 전체 비교 **한 곳만 `[:15]`**로 적응하고 원15행 손 literal/FP/hash를 보존했다. D26 감사가 제품18행 전체를 정확 비교하며 prefix 밖 정책을 놓치지 않는다.
+
+실제 LS020의 partial G는 d22/I2/legacy-shape/U prefix **44/43/0/0**, 두 projection candidate=None·최종 None이었다. LS021은 current `F2_S_CONS_COST2`·실제 current shape4 이후 registry mismatch로 **115/0/0/0**, 동일 INVALID 결과였으며 legacy 두 번째 inventory/shape/U0을 확인했다. 이 두 경로를 정적 집합 논증만으로 PASS라 하지 않았다. C12에서 V2 전체 제거는 C11, 비용 전체 제거는 C10의 positive다. 일부 V2 객체 제거와 혼동해 None 반례로 세지 않았다.
+
+누적 shape 손 예산은 **57 query/R214/T22612B**, 마지막 stamp 전 R213/T22598이다. LS023/025는 정확 예산에서 KNOWN_LEGACY·U1, LS024/026은 한도1부족에서 실제 LIMIT/INDETERMINATE·U0을 확인했다. T−1 마지막 fetch0도 포함한다. 실제 usage를 기대값으로 복사하지 않았다. 새26행에서 cursor close·native close·helper I/O/write0 및 caller transaction/factory/total_changes·재사용을 확인했다.
+
+#### D26-AM1: D25 LD030의 None 기대를 의도적으로 대체
+
+**위 D25 절의 `PRIVATE-LD030`(원안 LD068) “None·shape0” 기대는 이 D26-AM1 정책으로 대체된다.** D25 원문은 당시 미지원 상태의 이력으로 보존하고 소급 수정하지 않는다. root의 AM1 채택 `a3438b7b5604e8e06d8fcef6fa717d65d1f104d8a26b71bd59e0175ebf821520`은 같은 ID·같은 consent-only5객체·고정 DDL·physical0·준비를 유지하고 **기대만** 새 지원 정책에 맞춰 바꾼다. skip·입력 교체·분모 추가가 아니다.
+
+새 손 기대는 KNOWN_LEGACY/MIGRATION_REQUIRED, physical0, `LEGACY_SECURITY_CONS2_LOCAL4`, `security.consent` version2/FP `recoryn-shape-v1:6a9f50c4185781c91dace5df925d6f4977d6c17499502db0b5531861dc5996e0`, AbsentPointer ABSENT다. d22/I2 **19/18**은 기존 손 자료 그대로, 독립 consent shape22·U1을 더해 **19/18/22/1**이다. golden·고정 protocol에서 코드 전에 만든 `attempt4/ld030-hand.json` raw `e135b720f54ecb525bec0aa990ad6ec96e091d24049aa36d5e9bd95a3e466f60`에 결속했고 product actual로 역생성하지 않았다.
+
+기존 `_D25_HAND`·손42행/입력/hash는 역사 자료로 보존하고 LD030 ID에만 prefix/정확 DTO·consent FP 기대 분기와 별도 literal을 추가했다. D23 43·D24 17 및 D25 나머지 기능41행의 기존 ID·입력·단언을 보존했다. D25 감사1은 앞서 명시한 prefix15 비교 한 곳만 적응했으며, D25 선택43과 기존15행 손 기대를 유지한다. 따라서 “D25 43 ID 불변”과 “LD030 기대 한 행 대체”를 구분하며 기존 모든 단언 무수정이라고 쓰지 않는다. 최종 실행에서 LD030의60 cursor close·caller 상태/I/O/write0·동일 입력 재사용도 확인했다.
+
+#### in-place·fixture·시도 이력
+
+source security3 tuple 제거로 BASE LF 전체를 복원하며 모든 기존 함수 AST/행 좌표·docstring·D18 최대3305 좌표가 같다. native fixture 변경은 current/prior source와 prior-fixture의 **metadata4경로** 재결속뿐이다. 역치환으로 D25 fixture 전체183259B/SHA `10895cd4b8801659e44534e89a6a6caacbeebf5d19a7c348417f821a33673b83`를 복구한다. loader는 D25 역복구를 추가하고 D24~D19 사슬·D18 historical raw/original binding·effective call5·좌표/예산을 보존한다. property는 신규27 선택 함수1+union1이며 역패치로 BASE 전체를 복원한다.
+
+| 작성 시도 | 원 결과·정정 | 보존/한계 |
+| --- | --- | --- |
+| attempt1 / D26P-01 | 감사1 PASS·기능26의 constructor 출처 감사 FAIL, DB/helper0 | 실제 decorated constructor의 정의 위치를 wrapper와 혼동. 원 XML/report/seal/TEMP 보존 |
+| attempt2 / D26P-02 | 26 PASS·LS021 recorder IndexError1, 회귀 NOT_RUN | unwrap/body와 outer wrapper를 따로 검사하도록 P01 정정 후 실행. 내부 registry 예외를 외부 recorder 결과에서 찾던 가정은 별도 정정 대상으로 보존 |
+| attempt3 / D26P-03 | 신규27 PASS·회귀1068 PASS/LD030 FAIL1 | registry 실제 호출/반환·예외 identity·SQL을 유지하는 recorder로 정정. LD030은 관측 문제가 아니라 새 지원 정책과 과거 None 기대의 충돌이므로 중단 |
+| attempt4 / D26-AM1 | 신규27·회귀1069·정적3 PASS | root의 동일 ID/입력 기대 대체를 반영. source/fixture/property는 이전 시도와 동일, 추가 관측 정정0 |
+
+원 plan165744B/SHA `9ac84915260052ccb45c1962aa0894f683d356c88e4d66929bea1a93ce87c8b9`를 byte prefix 그대로 보존하고 AM1 절만 append한 최종 plan172214B/SHA `0e62486a826c49ec6436051b1bf8e1dbe0d9585ebc3ef5ccc0d27e637dda4c99`에 결속했다. 원 실패를 PASS로 소급하지 않으며 자동 retry0이다. P01의 inspect.unwrap은 호출 대체가 아니고, P02 recorder는 실제 registry 함수를 호출·동일 반환·동일 예외를 bare raise하는 관측이다.
+
+#### 작성자·비작성자 실행과 남은 gate
+
+작성자 최종 report `6ad38776519afb3c4e620bb67c0e4383e4bd1c23fa209ae2e37475054e2d95aa`/seal `650ed7ba9442db5785cf429e365c568858020a1a6aa9fd557a25dc4cf7fb1376`은 신규27·세 모듈1069·정적3 PASS다. 신규 child2.342초/회귀12.474초, runner23.047초이며 준비·작성 전체 wall은 미측정이다. 각 setup/call/teardown은 신규27·회귀1069로 모두 PASS, 오류/skip/xfail0이다. 기존 actual1042와 신규27은 서로소 합집합1069이고 두 실행의27을 더해 고유1096으로 세지 않는다.
+
+pB [제품 독립 검토 원문](../reviews/g09a-legacy-security-d26-review.md)은 ACCEPTABLE/OPEN0, LF/CRLF 각1069 PASS(각 setup/call/teardown1069), pytest 구간 10.483/11.054초다. CRLF parent wall 11.739초이며 LF parent wall은 읽기 감사 오류 전 미저장으로 미기록이다. BASE archive467·후보4 overlay·비소유463 raw 보존, direct child/단일 PPID hop·실제 사본 출처·cursor cleanup을 확인했다. reviewer는 Python239파일 CRLF 조건도 사용했다. 이러한 로컬 Python3.13.1 실행을 실3.11/새 원격 CI로 확대하지 않는다.
+
+pB의 단일 span 변이6은 profile 제거/physical1 거부/physical2 허용/subset 완화/FP 검사 생략/usage reset이며 **동적 KILLED6·MASKED0·SURVIVED0·제품 변이 INVALID0**, 감사 단독 검출0이다. M01/M04/M05/M06은 지정 phase-prefix assertion 검출이므로 최종 반환까지 도달한 검출로 확대하지 않는다. control/target 표는 비교 쌍이고 실행 순서가 아니며 추가 실패/감사 실패도 원 XML에 보존됐다. 작성자는 변이 제안만 했고 실행은 pB다.
+
+검토 하네스의 정적 준비2·LF 성공 뒤 선택 감사1·seal mapping 읽기1 오류도 보존했다. 정정은 읽기 감사/형식만이며 LF 전수 재실행0이다. “제품 변이 INVALID0”을 전체 검토 이력 INVALID0으로 확대하지 않는다. 정확 최종 tree full/coverage7/wheel·지원 Python/새CI·문서 검토·공개는 후속 gate다. U/G1U(C04/C05), cost-only, local3/meta8의 별도 profile, Library/security 동거·powerset·public inspector/readonly-WAL/운영 배선·witness/금융/동의/owner 유효성·실사용 자료/장비는 이번 지원 범위 밖이다.

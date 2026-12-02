@@ -3889,4 +3889,11 @@ _LEGACY_INSPECTION_PROFILES: tuple[tuple[str, tuple[str, ...], tuple[int, ...]],
         ),
         (1,),
     ),
+    ("LEGACY_SECURITY_CONS2_LOCAL4", ("security.consent",), (0, 1)),
+    ("LEGACY_SECURITY_CONS2_LOCAL4_COST1", ("security.consent", "security.cost.legacy"), (0, 1)),
+    (
+        "LEGACY_SECURITY_CONS2_LOCAL4_COST2_META9",
+        ("security.consent", "security.cost", "security.cost.legacy"),
+        (0, 1),
+    ),
 )

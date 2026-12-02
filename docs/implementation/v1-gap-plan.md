@@ -341,3 +341,17 @@ pA는 신규43·세 모듈1042 및 정적3 PASS, 실패/재실행0을 제출했�
 D24 CI46829485506은 core3.11/optional 성공, core3.13의 D24와 무관한 G04 성능1실패였으며 D23/D24 node는 양 Python PASS였다. root의 gate_amendment에 따라 pinned D24 runtime4로 격리 착수했으며 CI3 전체 성공으로 쓰지 않는다. **D25 공개는 G04-F3 수정 단위의 CI 성공 뒤**이고 실제 부모 CI3가 필요하다. 부모 runtime4가 바뀌면 재기준·재검토한다. G04-F3 단위의 진행 상태는 그 단위 기록이 맡는다.
 
 이번 문서1단계는 D24 BASE에 cases/gap append·제품 검토 원문 수록 후보3과 D25 배정표 행 조각만 준비한다. 배정표 후보는 만들지 않으며 G04-F3 수정 단위 공개 commit을 BASE로2단계에서 조립한다. 문서 검토·D25 정확 tree/full·coverage7·wheel·실3.11·새 CI/공개 및 public inspector/readonly-WAL·운영 배선·실사용자 자료/전체 G09a/v1·실장비 완료는 별도다.
+
+## G09a D26: 별도 security-only legacy 분류
+
+D25 공개 `248586f454cf93803d0fc0aa473f4fb15d18b5d7`(tree d141649a…)와 저장 CI46871245747 success3를 BASE로, private legacy catalog에 CONS2 local4·CONS2+V1·CONS2+V1+V2 meta9의3행을 더했다. 이 세 행은 physical0/1이며 기존 Jobs4의0/1·Library 관련11의1은 그대로다. 관측 physical은0,1은 caller 합성이다. 새 조립/inventory 읽기·helper body/docstring·public inspector 추가0, schema 사실 분류 밖의 migration/owner·동의/금융 권위는 부여하지 않는다.
+
+scope r1 d946d198·p8 6eb441ef ACCEPTABLE을 root가 채택했고 BASE/CI를 고정했다. **D26-AM1**은 같은 ID/입력인 D25 LD030(consent-only5객체·physical0)의 과거 None·shape0 기대를 KNOWN_LEGACY/MIGRATION_REQUIRED로 대체한다. D25 원문은 역사로 유지하고 [D26 cases](../testing/g09-migration-backup-cases.md)의 새 절에서 명시 대체했다. ID/분모/입력 교체·skip0이며 손 DTO/FP/19/18/22/1 prefix를 golden/고정 자료에서 독립 도출했다. D25 나머지 기능41행의 ID·입력·단언은 보존하고, D25 감사1은 prefix15 비교 한 곳만 적응했다. D25 선택43과 기존15행 손 기대를 유지한다.
+
+구현은 pA, property도 pA가 작성했다. source3tuple 제거로 BASE 전체 LF·기존 함수 AST/좌표/docstring이 복원된다. unit은 새26(N25/P1)+전체18행 감사1·D25 감사 prefix15 비교1곳·native loader 재결속과 승인된 관측 정정/LD030 기대 적응이다. fixture는 source/prior-source/prior-fixture metadata4경로만 재결속해 D25 전체 역복구·기존 사슬/D18 effective5/좌표/예산을 보존한다. property는 선택 함수1+union1이다.
+
+attempt1의 출처 감사 FAIL26(D26P-01), attempt2 LS021 recorder IndexError1(D26P-02), attempt3 신규27 PASS/회귀 LD030 FAIL1(D26P-03)은 원본으로 남았다. root AM1 뒤 attempt4 신규27·세 모듈1069·정적3 PASS, source/fixture/property 불변·자동 retry0이다. 최종 report6ad38776·seal650ed7ba·plan0e62486a에 연결한다. 이 과거 실패를 최종 PASS로 소급하지 않는다.
+
+pB [제품 검토 원문](../reviews/g09a-legacy-security-d26-review.md) 51bf088c는 LF/CRLF 각1069 PASS·동적 KILLED6·OPEN0이며 root가 인수했다. 제품 변이 INVALID0과 검토 하네스 읽기/준비 오류 이력은 구별한다. 실제 LS020/021 우회 방지·누적 quota57query/R214/T22612와 exact/−1·cleanup을 확인했고 원본/출처 한계를 보존한다. 실제 사용자 DB/업그레이드·witness/비용/동의·owner/ACK·U/C05·local3/meta8·cost-only·Library 동거·readonly-WAL/public inspector는 완료하지 않았다.
+
+작성 시점은 **문서 초안→p8 검토→정확8 tree QA→root 공개 대기**다. 이번 문서에 함께 기록하는 G04-F3 수정 단위 CI46860929680 성공과 D25 push db2edae..248586f/CI46871245747 성공은 저장 공개 기록의 마무리이며 D26 새 CI 성공이 아니다. D26 full/coverage7/wheel/지원 Python·새 원격 CI·운영/실장비 검증은 별도 gate다. G04-F3-HOLD 설계 진행은 배정표의 별도 행이 기록하며 그 제품 결함 S2 OPEN을 이 증분으로 닫지 않는다.
