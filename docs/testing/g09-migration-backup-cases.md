@@ -2104,3 +2104,44 @@ D18 native-memory fixture는 현재 좌표를 유지하고, 원본 해시 1곳�
 - 연결·트랜잭션·readonly/WAL과 driver 오류 분류
 - 관리 파일과 journal·floor·identity 대조
 - 운영 배선
+
+### D24 단독 Library legacy 분류
+
+D23의 private helper `_inspect_schema_with_legacy_jobs`가 쓰는 catalog에 Library 단독 세 형태를 더했다. BASE는 D23 공개 `5ab85343f392d1c09bc388e71109f564fa5c2ac5`다. 범위 r1은 D04 이전 root 작성이며, pB 범위 검토에서 S2 D24R-01(H3G0의 version0 금지와 실제 catalog 감사 공백)이 나왔다. r2는 H3G0/version0 행과 제품7행 전체의 독립 손 literal 감사를 모두 보강했고, 재확인 ACCEPTABLE 뒤 root가 채택했다.
+
+| profile_id | 구성요소(component 이름순) | legacy user_version |
+| --- | --- | --- |
+| `LEGACY_JOBS_R0K0`~`LEGACY_JOBS_R1K1`(D23 4행) | D23과 같음 | 0, 1 |
+| `LEGACY_LIBRARY_H0G0` | library.core | 1 |
+| `LEGACY_LIBRARY_H3G0` | capture.health, library.core | 1 |
+| `LEGACY_LIBRARY_H3G3` | capture.health, library.core, storage.projection | 1 |
+
+기존 `_LEGACY_JOBS_PROFILES`는 그대로이고 `_LEGACY_INSPECTION_PROFILES`가 Jobs4와 Library3을 담는다. D22 위임 → legacy inventory 재수집 → logical 객체 전체의 정확 일치 → 존재 구성요소의 shape/고정 FP → user_version 순서는 D23과 같다. 새 inventory 읽기나 조립 함수는 없다. Library 형태는 physical1만 KNOWN_LEGACY/MIGRATION_REQUIRED이며 위 profile, component 이름순 `ComponentFact`, `AbsentPointer("ABSENT")`를 반환한다. 0·2·음수는 INVALID/SCHEMA_COMPONENT_MISMATCH, 3 이상은 UNSUPPORTED/UNSUPPORTED_SCHEMA다. FP 불일치·닫힌 오류5개·원 예외 전파·사실 필드 비움은 D23 계약을 유지한다.
+
+H0/G3, 부분 health/projection, Jobs·Content·security가 섞인 형태를 이 단위에서 정상화하지 않는다. shape 기술에 성공한 뒤 고정 FP가 다르면 version보다 먼저 INVALID다. S1 ValueError는 새 분류로 접지 않는다. inventory 두 번 사이 일관성은 caller의 같은 안정 view 전제이며 helper가 보장하는 새 snapshot이 아니다. KNOWN_LEGACY는 schema 사실이고 migration·초기화·owner/ACK의 권위가 아니다.
+
+근거 이력 조사는 D04 이전 root가 과거9개 commit의 `Library(root)`만 새로 생성하고, 별도 process의 현재 schema 모듈로 기술한 것이다. e589410·30703fe·8e09b62·133b010은 H0G0, 31bc88b·8126c1f는 H3G0, 494342a·d127019·당시 HEAD는 H3G3이었다. user_version은 모두1이고 투영과 존재 구성요소의 고정 FP는 맞았으며 D23 helper는 None이었다. 이는 빈 생성 파일의 모양 관측이지 실제 데이터·업그레이드·손상·모든 이력의 증거가 아니다. script의 FP 대조는 현재 catalog를 참조하며 엄격한 child source hash도 기록하지 않으므로 독립 oracle로 세지 않는다.
+
+신규 선택은 `PRIVATE-LL001`~`PRIVATE-LL016`과 `test_private_legacy_library_literal_audit`의 **기능16+감사1=17**이다. formal G09 분모 증분0, 실제 file SQLite N16/P0다.
+
+| family | 수 | 고정 입력과 기대 |
+| --- | ---: | --- |
+| PASS | 3 | H0G0·H3G0·H3G3, physical1 → 정확 KNOWN_LEGACY DTO |
+| VERSION | 7 | H3G3의 0·2·−1 → INVALID, 3·2147483647 → UNSUPPORTED; H0G0·H3G0 각각0 → INVALID |
+| SHAPE | 3 | sessions.state·capture_health_runs.payload·storage_catalog_meta.version 중 지정 한 열만 BINARY→NOCASE → INVALID |
+| MATCH | 3 | H0G3, H3G0에서 capture_health_tracks 한 표 제거, H3G3+jobs.core/receipts → None |
+| 감사 | 1 | 손 literal과 실제7행 전체의 profile·구성요소·허용 version tuple을 정확 대조하고 FP·선택17·고유 ID를 확인 |
+
+손 FP/version/객체는 golden `g09_schema_v1.json` components에서 옮겼고 제품 표·반환값으로 expected를 만들지 않았다. 작성자는 구현 전에16행의 단계별 SQL prefix와 첫 오류/결정을 고정했다. 각 행은 현재 실제 Library를 한 번 생성·close한 뒤 golden이 정한 제외 객체를 projection trigger5→명시 index→표 순서로 제거해 준비했다. 준비 뒤 생성자 재호출0이며 남은 logical 객체·engine 구조와 고정 FP를 검사했다. 이 준비는 schema counterpart이며 자료 이행이나 과거 이력 복원이 아니다.
+
+SHAPE3는 원 table DDL/행/관련 index·trigger를 보존해 지정 span 하나만 바꿔 재구성했고, 원행과 관련 객체를 복원했다. 다른 schema SQL map은 그대로이며 catalog singleton `(1,0)`도 보존했다. 두 inventory 투영 뒤 지정 FP 불일치에 도달했다. preparation의 CREATE/DROP/INSERT와 helper 호출 중 write/I/O0을 구분한다.
+
+source는 D23 helper의 docstring·catalog for·physical predicate 세 줄을 같은 줄에서 바꾸고7행 표를 끝에 append했다. 세 줄 역패치와 append 제거로 BASE LF 전체와 기존 AST/좌표가 복구된다. D18 좌표는 움직이지 않았다. native-memory fixture는 원본 source binding1과 rebinding의 prior_fixture/prior_source/current_source SHA3, 총4값만 재결속했다. 직전 D23 fixture `793b012c…` 전체 역복구를 더하고 D22/D21/D20/D19 및 최초 D18 raw/binding·effective5·좌표·예산을 유지했다.
+
+작성자 pA의 첫 실행은 정적3 PASS 뒤 신규17 중16 call FAIL/감사1 PASS였다. 실제 Library 생성자의 ro URI를 실행기가 일반 Path로 해석해 OUTSIDE_SYNTHETIC_FIXTURE_DB로 막았고 helper에는 미도달했다. 원 XML·log·감사·실행기를 보존한 뒤 소유 URI 해석기만 교정한 attempt2에서 신규17·회귀714와 정적3을 PASS했다. 원 실패를 PASS로 소급하지 않는다. 회귀714는 기존654+D23의43+신규17이며 신규17 단독 검증과 회귀의 중복을 서로 다른731개 입력으로 세지 않는다.
+
+비작성자 pB는 property/schema/API 세 모듈 **999=982+17**을 LF와 모든 Python source/시험이 CRLF인 별도 사본에서 각각 PASS했다. failure/error/skip0, 각 setup/call/teardown999 PASS다. 단일 변이6은 KILLED6/MASKED0/SURVIVED0/실행 INVALID0이었다. M01/M05의 목표는 prefix 단언이며 뒤 결과까지 도달했다고 확대하지 않는다. exact7 감사의 변이 실패도 보존했고, M03의 전체 첫 실패는 감사였지만 실제 LJ006 실패도 확인했다. [D24 독립 제품 검토](../reviews/g09a-legacy-library-d24-review.md)는 ACCEPTABLE, OPEN0이다. docstring의 `without authority` 복원은 권고이며 현재 후보에 적용됐다는 뜻은 아니다.
+
+D04 이후 property 선택은 pA가 작성했다. D04 이전 root의 미사용 companion과 bytes는 같지만 pA는 읽지 않았다고 보고했고, pB는 BASE에서 같은 규칙으로 candidate 전체 bytes를 재구성했다. 파일 열람 이력 자체는 미검증이다. 정확 tree full·coverage·wheel·실3.11·D24 새 CI는 이 절 작성 시점의 후속 gate다.
+
+다음 범위는 혼합 Library/Content/Jobs legacy, 별도 security·G1U, S1 ValueError 분류, public inspector/한 번 읽기와 readonly/WAL·연결 소유, 관리 파일/journal/floor/identity 대조, 운영 배선이다. 조사한 혼합8조합의 D25 범위안은 별도 검토 중이며 이 D24 절로 채택하거나 구현 완료로 처리하지 않는다.

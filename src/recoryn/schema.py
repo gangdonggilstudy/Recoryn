@@ -3731,7 +3731,7 @@ def _inspect_schema_with_legacy_jobs(
     legacy_budget: _InventoryReadBudget,
     /,
 ) -> _SchemaInspectionFacts | None:
-    """Describe standalone Jobs legacy facts on the caller's stable view, without authority."""
+    """Describe standalone Jobs/Library legacy facts on the caller's stable view."""
     for budget in (empty_budget, inventory_budget, shape_budget, registry_budget, legacy_budget):
         _inventory_budget_valid(budget)
     previous = _inspect_schema_facts(
@@ -3743,7 +3743,7 @@ def _inspect_schema_with_legacy_jobs(
         projection = _collect_supplied_inventory(connection, inventory_budget)
         if projection is None:
             return None
-        for _profile_id, names in _LEGACY_JOBS_PROFILES:
+        for _profile_id, names, _versions in _LEGACY_INSPECTION_PROFILES:
             components = tuple(component for component in _CP_COMPONENTS if component[0] in names)
             objects = tuple(sorted(obj for component in components for obj in component[3]))
             if projection.logical_objects == objects:
@@ -3773,7 +3773,7 @@ def _inspect_schema_with_legacy_jobs(
                 connection, "PRAGMA main.user_version", ("user_version",), legacy_budget, [0, 0]
             )[1]
         )
-        if physical in (0, 1):
+        if physical in _versions:
             return _SchemaInspectionFacts(
                 "KNOWN_LEGACY",
                 "MIGRATION_REQUIRED",
@@ -3800,3 +3800,14 @@ def _inspect_schema_with_legacy_jobs(
                 "INDETERMINATE", "SCHEMA_INSPECTION_UNAVAILABLE", None, None, (), None
             )
         raise
+
+
+_LEGACY_INSPECTION_PROFILES: tuple[tuple[str, tuple[str, ...], tuple[int, ...]], ...] = (
+    ("LEGACY_JOBS_R0K0", ("jobs.core",), (0, 1)),
+    ("LEGACY_JOBS_R0K1", ("jobs.checkpoints", "jobs.core"), (0, 1)),
+    ("LEGACY_JOBS_R1K0", ("jobs.core", "jobs.receipts"), (0, 1)),
+    ("LEGACY_JOBS_R1K1", ("jobs.checkpoints", "jobs.core", "jobs.receipts"), (0, 1)),
+    ("LEGACY_LIBRARY_H0G0", ("library.core",), (1,)),
+    ("LEGACY_LIBRARY_H3G0", ("capture.health", "library.core"), (1,)),
+    ("LEGACY_LIBRARY_H3G3", ("capture.health", "library.core", "storage.projection"), (1,)),
+)

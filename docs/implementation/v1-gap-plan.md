@@ -309,3 +309,19 @@ D23의 기준은 `eaacff05ea8cf4965be1a93e423ad28a1ee3250b`(D22 공개, CI 46314
 진행은 D22와 같다. root 범위 r1 → 비작성자 범위 검토 R1(S2 2건) → r2 → 재확인 ACCEPTABLE → root 채택 → pA 구현 → pB 제품 검토(변이 포함)를 마쳤다. 이후 비작성자 문서 검토, root 정확 tree QA(`qa_crlf_tree.py`), 공개 순서로 진행한다. 이 절을 쓸 때 정확 tree QA와 공개 CI는 아직 실행하지 않았다.
 
 KNOWN_LEGACY는 schema 사실이며 migration 허가가 아니다. inventory를 두 번 읽고, 두 결과의 일치는 caller의 안정 view 전제에 기댄다. 다음 후보는 Library·Content·security legacy와 G1U다. G1U는 D16 투영이 그 이름을 모르므로 투영 확장 설계가 먼저 필요하다. 그 뒤가 연결·read 범위를 소유하고 한 번 읽기로 정리하는 public inspector다. 전체 G09a·v1이나 Windows 실장비 완료를 뜻하지 않는다.
+
+## G09a D24: 단독 Library legacy 분류
+
+BASE는 D23 공개 `5ab85343f392d1c09bc388e71109f564fa5c2ac5`다. D23 CI46327376030 성공3은 root의 공개 기록에 있다. D24는 기존 private `_inspect_schema_with_legacy_jobs`와 같은 경로에서 Library 단독 H0G0/H3G0/H3G3을 더한다. 전체 catalog는 기존 Jobs4+Library3의7행이다. Library는 physical1만 legacy,0·2·음수는 INVALID,3 이상은 UNSUPPORTED이며 exact 객체와 고정 FP를 먼저 확인한다. 구체 분모·경계는 [D24 경우의 수 절](../testing/g09-migration-backup-cases.md)에 있다.
+
+범위 r1·r2와 빈 Library 이력 조사는 D04 이전 root 작성이다. pB 범위 R1의 S2 D24R-01은 r2의 H3G0/version0 행과 제품7행 전체 손 literal 대조로 해소됐고 재확인 ACCEPTABLE 뒤 root가 채택했다. 이력 조사는 과거 생성자의 빈 schema 형태 조사이며 독립 oracle·실제 자료 이행·엄격한 child source 검증이 아니다.
+
+runtime4는 schema.py의 세 줄 in-place+7행 append, unit의 기능16/감사1과 재결속, native-memory fixture의 source/prior-fixture 계열 hash4값, property의 선택 함수1+union1이다. 원3줄 역패치와 append 제거로 source BASE LF 전체를 복구하며 D18 좌표를 보존한다. fixture도 직전 D23 전체를 역복구한다. 문서4는 이 절·cases D24·[pB 원문을 담은 제품 검토](../reviews/g09a-legacy-library-d24-review.md)·배정표다.
+
+D04 이후 구현·property는 pA, 제품 검토·정확 tree QA 실행은 pB, 문서·commit 메시지·범위안·조사 초안은 p9, 문서 검토는 p8이 맡는다. root는 배정·판정·통합·기록을 한다. D04 이전 root companion은 미사용이다. pA 작성 후보와의 byte 동일성은 같은 결정적 규칙의 재구성으로 확인했지만 파일 열람 이력을 확인한 것은 아니다.
+
+작성자 첫 URI 실행기 실패16건은 원자료로 보존됐다. 후보·기대·분모를 바꾸지 않고 URI 해석기만 교정한 attempt2에서 신규17·회귀714·정적3을 PASS했다. pB는 LF/CRLF 각각999 PASS와 변이6 KILLED를 제출했고 필수 제품 OPEN0이다. docstring 비권위 문구 복원은 권고다. 제품 검토 PASS를 전체 완료로 올리지 않는다.
+
+이 문서 작성 시점에 p8 문서 검토·D24 정확 tree QA/full·coverage 예산·wheel·실3.11·새 CI는 아직 완료 근거가 없다. root가 정확 tree를 조립하고 pB가 CI와 같은 CRLF 조건에서 QA를 실행한 뒤 root가 공개를 판정한다. D23의 과거 QA/CI 완료는 배정표 마무리 행에 별도 기록한다. D24 private 분류는 migration·초기화·owner/ACK 권위나 전체 G09a/v1·Windows 실장비 완료를 뜻하지 않는다.
+
+다음 후보는 실제 완료 desktop Library 혼합8조합이다. p9 조사 결과를 root가 사실 근거로 인정하고 선택지2를 결정했다. D25 r1은 p8 범위 검토26f62416에서 CHANGES_REQUESTED였고, root가 D25R-01(D24 감사 prefix7 적응)·D25R-02(범위 검토자 p8)와 기능42+감사1 축소안을 채택했다. p9 r2(proposal-r2.md 94a10cf2)는 p8 재확인3c0a0f52에서 RECHECKED(OPEN0)였으며, root가 adopted.json 13bcfc07로 범위를 채택했다(D25_SCOPE_ADOPTED_BY_ROOT_BASE_PENDING). 구현은 미착수다. BASE는 D24 공개 commit·같은 SHA CI3 확인 뒤 확정하고 그때 구현을 배정한다. security/G1U·public inspector·두 번 읽기/readonly·관리 권위/운영 연결은 여전히 별도다.

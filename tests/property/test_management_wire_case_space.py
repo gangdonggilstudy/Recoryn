@@ -368,6 +368,16 @@ def _private_legacy_jobs_nodes():
     }
 
 
+def _private_legacy_library_nodes():
+    base = "tests/unit/test_schema_catalog.py::"
+    return {
+        base + "test_private_legacy_library[PRIVATE-LL" + str(i).zfill(3) + "]"
+        for i in range(1, 17)
+    } | {
+        base + "test_private_legacy_library_literal_audit",
+    }
+
+
 def test_management_wire_selected_scope(request):
     own = (
         "tests/unit/test_schema_catalog.py::",
@@ -390,6 +400,7 @@ def test_management_wire_selected_scope(request):
         | _private_current_inspection_nodes()
         | _private_schema_facts_nodes()
         | _private_legacy_jobs_nodes()
+        | _private_legacy_library_nodes()
     )
     assert not any(
         item.get_closest_marker("skip") or item.get_closest_marker("xfail")
