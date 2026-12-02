@@ -325,3 +325,19 @@ D04 이후 구현·property는 pA, 제품 검토·정확 tree QA 실행은 pB, �
 이 문서 작성 시점에 p8 문서 검토·D24 정확 tree QA/full·coverage 예산·wheel·실3.11·새 CI는 아직 완료 근거가 없다. root가 정확 tree를 조립하고 pB가 CI와 같은 CRLF 조건에서 QA를 실행한 뒤 root가 공개를 판정한다. D23의 과거 QA/CI 완료는 배정표 마무리 행에 별도 기록한다. D24 private 분류는 migration·초기화·owner/ACK 권위나 전체 G09a/v1·Windows 실장비 완료를 뜻하지 않는다.
 
 다음 후보는 실제 완료 desktop Library 혼합8조합이다. p9 조사 결과를 root가 사실 근거로 인정하고 선택지2를 결정했다. D25 r1은 p8 범위 검토26f62416에서 CHANGES_REQUESTED였고, root가 D25R-01(D24 감사 prefix7 적응)·D25R-02(범위 검토자 p8)와 기능42+감사1 축소안을 채택했다. p9 r2(proposal-r2.md 94a10cf2)는 p8 재확인3c0a0f52에서 RECHECKED(OPEN0)였으며, root가 adopted.json 13bcfc07로 범위를 채택했다(D25_SCOPE_ADOPTED_BY_ROOT_BASE_PENDING). 구현은 미착수다. BASE는 D24 공개 commit·같은 SHA CI3 확인 뒤 확정하고 그때 구현을 배정한다. security/G1U·public inspector·두 번 읽기/readonly·관리 권위/운영 연결은 여전히 별도다.
+
+## G09a D25: 완료 desktop Library 혼합 legacy 분류
+
+BASE는 D24 공개2688a04a442fbcaa872fd3cec24214f93113ef0e다. private `_inspect_schema_with_legacy_jobs`의 catalog에 관측된 Library 시대4×Jobs K0/K1, 총8행만 더해15행으로 확장했다. H0G0/Content S0, H0G0/S1, H3G0/S1, H3G3/S1 각각에 Jobs R1K0/R1K1이며 physical1만 legacy다. exact 객체·고정 FP·그 뒤 user_version 순서, Jobs4의0/1·Library3의1 및 원 오류/None·두 inventory 경계는 보존한다. 새 조립 함수·추가 inventory 읽기·public API0이다.
+
+p9의16 commit 새 생성 파일/최소 합성 이력 조사에서 root가 완료 desktop8조합(C03/C06/C08/C09/C15/C16/C19/C20)을 선택했다. 실제 사용자 DB/업그레이드나 독립 oracle가 아니다. FP·객체·version 기대는 별도 golden 손 literal이며 조사/제품 반환으로 만들지 않았다. R0 혼합·LC prefix·Library+Jobs만·security/U/G1U·부분/비관측 조합은 새 positive가 아니다. KNOWN_LEGACY는 migration·초기화·동의/비용·관리 권위·owner/ACK를 허가하지 않는다.
+
+범위 r1은 p8의 D25R-01(전체7행 감사 충돌)·D25R-02(범위 검토자 p8)를 받았다. root가 두 정정과42+감사1 축소를 채택했고 r2는 p8 재확인 OPEN0 뒤 채택됐다. D24 감사의 비교 한 곳만 제품 prefix7 대 기존 profiles7로 적응하며 D23 43·D24 기능16/선택17 ID는 보존한다. 새 감사는15행 전체를 독립 literal과 대조한다. 생략47행은 기존 LJ/LL 회귀에 결속했다. 새 기능42는 PASS8/VERSION2/SHAPE6/MATCH14/READ3/QUOTA4/BUDGET5(N34/P8)다.
+
+source의 docstring1줄+끝8행은 역패치로 BASE LF/함수 AST/좌표를 복구한다. native fixture의 source binding 및 prior_fixture/prior_source/current_source SHA4값을 재결속해 D24 전체 역복구와 기존 D18~D23 사슬을 유지했다. property는 pA가 선택 함수1+union1을 작성했다. 준비는 현재 생성자·READY·close 뒤 객체를 제거하고 재호출하지 않으며, SHAPE의 지정열/trigger 복원과 누적 quota R673/T95466의 exact·−1을 실제 확인했다.
+
+pA는 신규43·세 모듈1042 및 정적3 PASS, 실패/재실행0을 제출했다. pB는 LF/CRLF 각각1042 PASS·동적 KILLED7+정책 감사 검출1(M06)·OPEN0을 제출했다. M06을 새 physical2의 동적 검출로 세지 않는다. 단독43과 회귀43도 고유 입력으로 중복 합산하지 않는다. [pB 제품 검토 원문](../reviews/g09a-legacy-desktop-d25-review.md)은 별도로 보존한다.
+
+D24 CI46829485506은 core3.11/optional 성공, core3.13의 D24와 무관한 G04 성능1실패였으며 D23/D24 node는 양 Python PASS였다. root의 gate_amendment에 따라 pinned D24 runtime4로 격리 착수했으며 CI3 전체 성공으로 쓰지 않는다. **D25 공개는 G04-F3 수정 단위의 CI 성공 뒤**이고 실제 부모 CI3가 필요하다. 부모 runtime4가 바뀌면 재기준·재검토한다. G04-F3 단위의 진행 상태는 그 단위 기록이 맡는다.
+
+이번 문서1단계는 D24 BASE에 cases/gap append·제품 검토 원문 수록 후보3과 D25 배정표 행 조각만 준비한다. 배정표 후보는 만들지 않으며 G04-F3 수정 단위 공개 commit을 BASE로2단계에서 조립한다. 문서 검토·D25 정확 tree/full·coverage7·wheel·실3.11·새 CI/공개 및 public inspector/readonly-WAL·운영 배선·실사용자 자료/전체 G09a/v1·실장비 완료는 별도다.

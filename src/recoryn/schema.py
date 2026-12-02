@@ -3731,7 +3731,7 @@ def _inspect_schema_with_legacy_jobs(
     legacy_budget: _InventoryReadBudget,
     /,
 ) -> _SchemaInspectionFacts | None:
-    """Describe standalone Jobs/Library legacy facts on the caller's stable view."""
+    """Describe supported standalone/desktop legacy facts on the caller's stable view."""
     for budget in (empty_budget, inventory_budget, shape_budget, registry_budget, legacy_budget):
         _inventory_budget_valid(budget)
     previous = _inspect_schema_facts(
@@ -3810,4 +3810,83 @@ _LEGACY_INSPECTION_PROFILES: tuple[tuple[str, tuple[str, ...], tuple[int, ...]],
     ("LEGACY_LIBRARY_H0G0", ("library.core",), (1,)),
     ("LEGACY_LIBRARY_H3G0", ("capture.health", "library.core"), (1,)),
     ("LEGACY_LIBRARY_H3G3", ("capture.health", "library.core", "storage.projection"), (1,)),
+    (
+        "LEGACY_LIBRARY_H0G0_CONTENT_S0_JOBS_R1K0",
+        ("content.core", "jobs.core", "jobs.receipts", "library.core"),
+        (1,),
+    ),
+    (
+        "LEGACY_LIBRARY_H0G0_CONTENT_S0_JOBS_R1K1",
+        ("content.core", "jobs.checkpoints", "jobs.core", "jobs.receipts", "library.core"),
+        (1,),
+    ),
+    (
+        "LEGACY_LIBRARY_H0G0_CONTENT_S1_JOBS_R1K0",
+        ("content.core", "content.summary_requests", "jobs.core", "jobs.receipts", "library.core"),
+        (1,),
+    ),
+    (
+        "LEGACY_LIBRARY_H0G0_CONTENT_S1_JOBS_R1K1",
+        (
+            "content.core",
+            "content.summary_requests",
+            "jobs.checkpoints",
+            "jobs.core",
+            "jobs.receipts",
+            "library.core",
+        ),
+        (1,),
+    ),
+    (
+        "LEGACY_LIBRARY_H3G0_CONTENT_S1_JOBS_R1K0",
+        (
+            "capture.health",
+            "content.core",
+            "content.summary_requests",
+            "jobs.core",
+            "jobs.receipts",
+            "library.core",
+        ),
+        (1,),
+    ),
+    (
+        "LEGACY_LIBRARY_H3G0_CONTENT_S1_JOBS_R1K1",
+        (
+            "capture.health",
+            "content.core",
+            "content.summary_requests",
+            "jobs.checkpoints",
+            "jobs.core",
+            "jobs.receipts",
+            "library.core",
+        ),
+        (1,),
+    ),
+    (
+        "LEGACY_LIBRARY_H3G3_CONTENT_S1_JOBS_R1K0",
+        (
+            "capture.health",
+            "content.core",
+            "content.summary_requests",
+            "jobs.core",
+            "jobs.receipts",
+            "library.core",
+            "storage.projection",
+        ),
+        (1,),
+    ),
+    (
+        "LEGACY_LIBRARY_H3G3_CONTENT_S1_JOBS_R1K1",
+        (
+            "capture.health",
+            "content.core",
+            "content.summary_requests",
+            "jobs.checkpoints",
+            "jobs.core",
+            "jobs.receipts",
+            "library.core",
+            "storage.projection",
+        ),
+        (1,),
+    ),
 )

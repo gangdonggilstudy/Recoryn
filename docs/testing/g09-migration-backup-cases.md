@@ -2145,3 +2145,55 @@ source는 D23 helper의 docstring·catalog for·physical predicate 세 줄을 �
 D04 이후 property 선택은 pA가 작성했다. D04 이전 root의 미사용 companion과 bytes는 같지만 pA는 읽지 않았다고 보고했고, pB는 BASE에서 같은 규칙으로 candidate 전체 bytes를 재구성했다. 파일 열람 이력 자체는 미검증이다. 정확 tree full·coverage·wheel·실3.11·D24 새 CI는 이 절 작성 시점의 후속 gate다.
 
 다음 범위는 혼합 Library/Content/Jobs legacy, 별도 security·G1U, S1 ValueError 분류, public inspector/한 번 읽기와 readonly/WAL·연결 소유, 관리 파일/journal/floor/identity 대조, 운영 배선이다. 조사한 혼합8조합의 D25 범위안은 별도 검토 중이며 이 D24 절로 채택하거나 구현 완료로 처리하지 않는다.
+
+### D25 완료 desktop Library legacy 8조합
+
+BASE는 D24 공개 `2688a04a442fbcaa872fd3cec24214f93113ef0e`(tree a7ea2e87d5442c3880f07b1164529874c0563ad8)다. 기존 private `_inspect_schema_with_legacy_jobs`의 `_LEGACY_INSPECTION_PROFILES`에 관측한 완료 desktop Library/Content/Jobs8조합을 더해 기존7+신규8=15행으로 확장했다. 새 조립 함수·inventory 추가 읽기·public inspector 추가는 없다.
+
+p9의 과거16 commit 조사에서 앱 순서 Library→ContentStore→JobStore로 생성한 빈 파일·최소 합성 사용을 기술했다. root는 이를 사실 근거로 인정하고 C03·C06·C08·C09·C15·C16·C19·C20만 선택했다. 실제 사용자 DB/업그레이드/모든 과거 이력의 증거나 독립 oracle는 아니다. R1은 constructor부터 존재했고 K1은 checkpoint 게시로 생기며 summary_requests는 해당 시대부터 constructor가 만든다. H/G/S 직적 전체나 R0 혼합을 관측 사실로 발명하지 않는다.
+
+| profile_id | 구성요소(component 이름순) | 허용 user_version |
+| --- | --- | --- |
+| `LEGACY_LIBRARY_H0G0_CONTENT_S0_JOBS_R1K0` | content.core, jobs.core, jobs.receipts, library.core | `(1,)` |
+| `LEGACY_LIBRARY_H0G0_CONTENT_S0_JOBS_R1K1` | content.core, jobs.checkpoints, jobs.core, jobs.receipts, library.core | `(1,)` |
+| `LEGACY_LIBRARY_H0G0_CONTENT_S1_JOBS_R1K0` | content.core, content.summary_requests, jobs.core, jobs.receipts, library.core | `(1,)` |
+| `LEGACY_LIBRARY_H0G0_CONTENT_S1_JOBS_R1K1` | content.core, content.summary_requests, jobs.checkpoints, jobs.core, jobs.receipts, library.core | `(1,)` |
+| `LEGACY_LIBRARY_H3G0_CONTENT_S1_JOBS_R1K0` | capture.health, content.core, content.summary_requests, jobs.core, jobs.receipts, library.core | `(1,)` |
+| `LEGACY_LIBRARY_H3G0_CONTENT_S1_JOBS_R1K1` | capture.health, content.core, content.summary_requests, jobs.checkpoints, jobs.core, jobs.receipts, library.core | `(1,)` |
+| `LEGACY_LIBRARY_H3G3_CONTENT_S1_JOBS_R1K0` | capture.health, content.core, content.summary_requests, jobs.core, jobs.receipts, library.core, storage.projection | `(1,)` |
+| `LEGACY_LIBRARY_H3G3_CONTENT_S1_JOBS_R1K1` | capture.health, content.core, content.summary_requests, jobs.checkpoints, jobs.core, jobs.receipts, library.core, storage.projection | `(1,)` |
+
+S는 Content summary 요청 표 유무, G는 Library storage.projection3표+trigger5의 유무이며 security/G09 management를 뜻하지 않는다. D22 위임→legacy inventory 재수집→logical 객체 전체 exact 일치→구성요소별 현재 고정 FP→user_version 순서를 유지한다. 새8행은 physical1만 KNOWN_LEGACY/MIGRATION_REQUIRED, 정확 profile·이름순 ComponentFact·AbsentPointer("ABSENT")다. 0·2·음수는 INVALID/SCHEMA_COMPONENT_MISMATCH,3 이상은 UNSUPPORTED/UNSUPPORTED_SCHEMA다. 투영/catalog 불일치는 None, 형상 기술 성공 뒤 FP 불일치는 미래 version보다 먼저 INVALID, S1 ValueError는 원 객체 전파다. 정확 type/args의 닫힌 오류5개만 INDETERMINATE로 접고 나머지 전파·사실 필드 비움은 D23/D24와 같다.
+
+R0 혼합·LC prefix4·Library+Jobs만·부분 형태·비관측 H0G3·security 파일·Library/security 동거·U/G1U는 신규 positive가 아니다. 단독 Jobs4의0/1과 Library3의1 정책·기존 결과는 보존한다. 두 inventory 사이 일관성은 caller의 같은 안정 view 전제이며 새 snapshot/readonly-WAL/연결 소유 계약을 만들지 않는다. legacy 명명은 schema 사실로서 migration·초기화·동의/비용·witness·관리 권위·owner/ACK 허가가 아니다.
+
+범위 r1은 p8 검토에서 D25R-01(S2: 전체7행 감사 충돌)·D25R-02(S3: 범위 검토자 표기)를 받았다. root는 두 정정과 기능42+감사1 축소를 채택했고 p9 r2는 p8 재확인 RECHECKED/OPEN0 뒤 채택됐다. D24 감사는 **제품 표 앞7행과 기존 profiles7 손 literal의 비교 한 곳만** 적응한다. D23의43 node·D24 기능16·선택17 ID와 기존 손 literal/나머지 단언은 보존하며 D25 감사는 **제품15행 전체**를 별도 독립 손 literal과 exact 대조한다.
+
+신규 node는 `test_private_legacy_desktop[PRIVATE-LD001]`~`[PRIVATE-LD042]`와 `test_private_legacy_desktop_literal_audit`다. 기능42(N34/P8)+감사1=43, formal G09 분모 증분0이다.
+
+| family | 수·ID | 입력과 독립 기대 |
+| --- | --- | --- |
+| PASS |8, LD001~008|위8행 physical1의 전체 DTO. LD008은 동일 budget 객체를5인자에 공유해도 정상·무변경|
+| VERSION |2, LD009~010|최대 profile의0→INVALID,3→UNSUPPORTED. 행별 `(1,)`는 전체15행 감사, 생략한2/음수/큰 미래값 등은 기존 LJ/LL 회귀와 함께 확인|
+| SHAPE |6, LD011~016|content_revisions.revision_type/content_summary_requests.settings_key/jobs.result_ref/job_create_receipts.job_id/job_checkpoints.attempt_id 중 한 열만 NOCASE로 변경→INVALID. 같은 jobs 변화+physical3도 U read0·INVALID|
+| MATCH |14, LD017~030|LC4·Library+Jobs2·R0혼합2·부분 track/index3·H0G3·consent2가 None, shape/U0|
+| READ |3, LD031~033|I2 끝 stamp 불일치→실제 SCHEMA_CHANGED/INDETERMINATE, 실제 S1 ValueError·cursor close OperationalError의 동일 객체 전파|
+| QUOTA |4, LD034~037|최대형 누적 shape rows R/R−1 및 text T/T−1. exact는 legacy, 부족은 실제 LIMIT/INDETERMINATE·U0|
+| BUDGET |5, LD038~042|정상 생성 뒤 각 인자1개만 무효화→helper ValueError, cursor/read/D22call0|
+| 감사 |1|제품15행 전체·FP/객체/version·행순서·중복 부재·선택43·손 출처 exact 대조|
+
+생략한 원안47행(VERSION38·READ7·QUOTA2)은 r2/plan의 행별 기존 LJ/LL node에 결속했다. 닫힌5code 전체는 새 READ/QUOTA만이 아니라 기존 D23 회귀와 합친 coverage다. 기존 helper body/AST/좌표 불변과 해당 기존 node 실제 PASS가 축소의 조건이며 다르면 재검토한다.
+
+손 FP/version/객체는 golden `g09_schema_v1.json` SHA8b361190…에서 전사했다. Jobs/Library의 독립 손 자료와 Content2 전사를 사용하고 제품 표·반환·parser/expected_shape_wire에서 expected를 만들지 않았다. 작성 전42행의 SQL prefix/첫 오류/원안 결속 및 quota를 고정했다. producer CREATE literal은 fixture 입력이고 FP/객체 expected는 독립 golden이다.
+
+합성 준비는 공개 Library→Content→Jobs 생성·실제 READY·close 뒤 golden 제외 객체를 trigger/index/의존표 순으로 제거했다. K1은 고정 golden-equivalent checkpoint DDL 방법으로 만들었다. 제거 뒤 생성자 재호출0이며 sqlite_sequence 흔적은 남겨 과거 이력을 발명하지 않았다. consent 반례는 명시 golden DDL·caller 소유 파일만 사용했다. SHAPE는 지정 table SQL 한 곳만 바꾸고 원행/index/trigger6을 복원해 다른 schema map 불변·두 inventory 통과·FP 불일치 도달을 확인했다. 이는 schema counterpart이지 데이터 이행/이력 복원이 아니다. 준비 DDL/INSERT와 helper 쓰기0은 분리한다.
+
+독립 손 응답120 query를 합산한 quota는 **R=673행/T=95466 UTF-8 B**다. query119까지[672,95452], 마지막 query120의 header14B+row1로 exact가 된다. rows672는 마지막 row에서 LIMIT, text95465는 마지막 header에서 LIMIT(fetch0)이며 둘 다 뒤 user_version0이다. exact rows/text는 [673,95466]으로 legacy를 반환한다. 모든 component는 누적 shape usage 하나이며 다른 단계 usage와 분리한다. 고정 user_version header12/11은 기존 LJ031/032 회귀가 맡는다. 실제 usage 탐색으로 기대를 역생성하지 않았다.
+
+source는 같은 줄의 docstring1개와 끝 표의8행만 추가했다.8행 제거/docstring 역패치로 BASE LF 전체·기존 함수 AST/좌표를 복구하며 D18 이동0이다. native fixture는 current source binding과 rebinding의 prior_fixture/prior_source/current_source SHA, 총4값만 갱신했다. 직전 D24 source b50bdcb8…/fixture a4aa1474…를 연결하고 D24 전체 역복구와 기존 D23~D19·최초 D18 historical/effective5·좌표·예산 사슬을 유지한다. property는 pA가 순수 선택 함수1+union1만 추가해 기존999∪새43=1042를 선택한다.
+
+작성자 pA는 정적 Ruff check/format/mypy PASS, 신규43 PASS(child3.767초), 세 모듈1042 PASS(11.062초)를 제출했다. 실패/error/skip/xfail/재실행0, phase는 각각129/3126 PASS다. 단독43과 회귀의43 중복을 고유1085입력으로 세지 않는다. pB는 LF·Python source/시험 CRLF 사본에서 각각1042 PASS(10.525/10.373초), 각 phase1042 PASS·관리 I/O/쓰기0을 확인했다. archive465+후보4의 비소유461 raw 불변·실제 source/PPID/연결 종료 근거도 검토했다. 모든 store native handle을 개별 계측했다고 확대하지 않는다.
+
+pB의 단일 변이는 **동적 KILLED7+정책 감사 검출1**이다. M01~04는 profile 제거/S0 summary 오기/K1 checkpoint 누락/R0 혼합 수락, M05는 version0 허용, M07은 FP 비교 생략, M08은 component별 usage reset을 실제 기능 목표에서 검출했다. M01~04/M07~08의 첫 실패는 고정 단계 prefix이며 이후 반환까지 도달했다고 확대하지 않는다. M06(version2 허용)은 기능42 PASS·전체15행 감사 FAIL이므로 새 혼합 physical2의 동적 거부 검증으로 세지 않는다. MASKED/SURVIVED/실행 INVALID0이다. [독립 제품 검토](../reviews/g09a-legacy-desktop-d25-review.md)는 ACCEPTABLE/OPEN0이며 제품 전체/공개 승인과 구별한다.
+
+D24 CI46829485506은 core3.11·optional 성공, core3.13은 D24와 무관한 G04 성능 시험1건 실패였고 D23/D24 node는 두 Python에서 PASS였다. root의 gate_amendment는 pinned D24 runtime4에서의 D25 격리 착수만 허용했다. **D25 공개는 G04-F3 수정 단위의 CI 성공 뒤**이며 실제 부모의 CI3 성공이 필요하다. 부모가 runtime4를 바꾸면 재기준·재검토한다. 이 절은 G04-F3 단위 자체의 진행 상태를 전사하지 않는다. D25 정확 tree QA/full·coverage7·wheel·실3.11·새 CI 및 운영/실사용자 경계는 후속 gate다.
