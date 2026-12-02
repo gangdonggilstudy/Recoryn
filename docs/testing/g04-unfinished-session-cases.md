@@ -1135,3 +1135,62 @@ C00이 CI run45129655909의 core3.11/3.13 실패를 GT-P03으로 배정했다. �
 | load-worker.xml | `fc8f0a739a14e39642f9a0fdaa4e3b43510115ed6bfa40af2da0e1866bfd2b8f` |
 | results.json | `e50643bdfc4b1062d7b81840c55010ce080e6150631edd68a79bd0e571d483ce` |
 
+
+## 18. G04-F3-CI-FIX — 관리 귀속 보유와 SQLite 호출 시간 분리
+
+### 18.1 원 CI 실패·진단·root 판정
+
+BASE는 D24 공개 `2688a04a442fbcaa872fd3cec24214f93113ef0e`(tree a7ea2e87d5442c3880f07b1164529874c0563ad8)다. CI46829485506은 core3.11/optional 성공, core3.13은31150 PASS·G04-F3-PERF-finalize-900 1 FAIL이었다. 원 단언은 관리 root 최장3.5399066초<0.5였고, finalize25.6411206초·rejected213·dropped102240·submitted1255200/stored1152960frames를 기록했다. 실패는 D24 diff 밖이며 원 결과를 PASS로 소급하지 않는다.
+
+p9 진단(`build/g04-f3-ci-d24-diagnosis/diagnosis.md`,178942df…)은 stack의 `_finalize_session:2828`이 최종 root critical section이고 `__exit__:242`가 SQLite가 아닌 시험 RootHoldMeter의 보유 종료 snapshot임을 확인했다. 내부 transaction은 BEGIN IMMEDIATE→상태 UPDATE/event INSERT→COMMIT이며 native 파일 I/O/선점 wall이 보유를 늘릴 수 있다. commit 앞4초를 주입한 원 node는4.005초 보유·153블록/73440frame drop으로 원 시간 단언에 실패했고, 주입 없는 대조는 PASS였다. 이것은 기전 재현이며 CI3.54초의 실제 원인이 느린 I/O인지 OS/GIL 선점인지는 미확정이다.
+
+root 판정(`root-verdict.json`,a9847b02…)은 C안(상한만 확대)을 기각하고 **B안 시험 수정**을 선택했다. 제품 경계 재설계 A안은 별도이며 **G04-F3-HOLD(S2 OPEN)**로 추적한다. 느린 저장소에서 관리 finalize/recover의 root 안 commit이 다른 녹음 writer를 막아 QUEUE_DROP을 만들 수 있다는 영향이다. 합성 입력의 미저장이며 실제 사용자 사고나 이미 수락된 데이터 훼손을 입증한 것은 아니다. 책임 root(설계는 Codex 배정), 기한 G3 성능 예산 게이트·v1 release candidate 전, 해소 조건은 A안 경계 재설계와 독립 검토다. 이 B안 PASS로 결함을 닫지 않는다.
+
+§16 FIX5는 전체 drop0 대신 **관리 작업에 귀속되는 보유**를 판정하고 writer seal/fsync를 저장 계층 S2 후속으로 구분했다. GT04는 이전50.2ms 사례 뒤0.5초로 상한을 조정했다. 이번에는0.5를 유지하면서 관리 root 안 SQLite 호출을 명시적으로 분리한다. §17의 live 거부/수락 회계·accepted block 보존·claim 방어 oracle는 바꾸지 않는다. G15의 청크 seal/root 보유 축소는 별도 구현·검토 이력이 있고, 그 결과가 이번 관리 SQLite commit 위험을 해결했다는 뜻은 아니다.
+
+### 18.2 판정식·구조·손 oracle
+
+입력과 분모는 원 PERF3(inventory7200·finalize900/86400000frames·recover900), 모듈63 및 기존 F3 LOCK3 그대로다. 제품 src 변경0·새 영구 pytest node0이다. 수정 후보는 integration 시험1파일 LF72731B/SHA `1faa2ee02a342380995171d3361ce1d2b0de70c354d7fb5c3ddcab6bc8c17ede`다.
+
+최외곽 root 보유마다 전체 wall T와 **그 안의 실제 Library._connection/cursor 호출 wall 합집합 S**를 기록하고 관리 귀속 **A=T−S<0.5초**를 판정한다. acquire 대기는 제외하며 SQLite 호출 안의 선점/CPU도 S다. S가 native fsync 단독 시간이라는 뜻은 아니다. SQL-depth로 중첩 호출을 중복 합산하지 않고 매 hold 초기화한다. 각 hold의0≤S≤T·T−S=A·호출별 outer 시간 합=S를 대조한다. 전체 T·S·A·SQL 호출명/count/시간·거부/drop을 출력하고 T≥50ms의 long_holds에 분리 값과 stack을 남긴다.
+
+시험 전용 forwarding proxy가 execute/executemany/executescript/cursor/commit/rollback·fetch/반복/close를 실제 호출로 전달한다. 주변 관리 Python·다른 connection 시간은 S로 빼지 않는다. 구조 감시는 timer와 독립적으로 관리 root 안 verify_bundle/scan_prefix/미디어 검사·읽기 및 Path.iterdir/os.scandir/os.listdir 호출0을 요구한다. 각 PERF 행에서 같은 감시의 **mutex 밖 media>0·walk>0**을 따로 확인한다. 중첩 호출 수를 고유 I/O 수로 합산하지 않는다.
+
+열거의 유일한 허용 예외는 BASE library.py927~935 `_list_journal`의 직접 caller code identity와 정확 `<root>/deletion-journal` 경로가 함께 맞는 names-only os.scandir다. `_writer_intent`의 기존 index 확인이며 경로만의 광역 예외가 아니다. 일반 path stat/lstat는 이번 heavy 목록이 아니다. 독립 검토의 실제 예외 probe는 원 메서드/정확 경로 허용, 같은 경로/다른 caller 거부, 원 code/다른 경로 거부를 각각 확인했다. baseline allowed0을 이 분기 실행 증거로 바꾸지 않았다.
+
+코드 전 plan d929e112…의 fake-clock 손 oracle는 T1.0, outer SQL0.2(그 안 nested0.1)+별도 SQL0.3 → S0.5/A0.5, 다음 hold T0.2/SQL0 → S0/A0.2다. 실제 memory SQLite의 행·commit/rollback·cursor self 반환/반복·예외 identity도 작성자와 검토자가 각각 확인했다. 기대를 제품 측정에서 역생성하지 않았다.
+
+독립 검토는 현재 Library 연결에 Python callback/factory/custom adapter가 등록되지 않았음을 대조했다(표준 connection·sqlite3.Row). JobStore authorizer는 별도 연결이다. 실제 Python UDF의 fake0.6초가 S0.6/A0으로 빠지는 한계도 probe로 확인했다. 향후 callback/factory/adapter를 도입하면 이 시간 분류를 재검토해야 한다. 범용 connection API 전체를 검증한 것으로 확대하지 않는다.
+
+### 18.3 작성자 실행·독립 검토·변이
+
+작성 p9, 독립 검토 pA, root 인수이며 D04 역할 조정을 적용했다. 각 실행은 BASE archive+시험 후보1파일 사본, Python3.13.1 base interpreter·출처/직접 PPID·offscreen/offline·네트워크 차단·고유 TEMP 조건이다. CI3.13.17 환경을 그대로 재현하거나 full QA를 실행한 것은 아니다.
+
+| 작성자 실행 | 결과 | pytest/child wall |
+| --- | --- | --- |
+| PERF3 |3 PASS·error/skip/xfail0|85.63/86.431초|
+| 모듈 전체(LOCK3 포함) |63 PASS·error/skip/xfail0|118.16/119.012초|
+| commit 앞4초 |1 PASS, 최장 T4.007206/S4.005841/A0.001365·전체 Amax0.002082, drop73440 유지|45.16/45.629초|
+| SQLite 밖0.6초 |지정 A<0.5 단언 FAIL1, error/skip0. T0.613844/S0.005730/A0.608114|41.06/41.519초|
+| 작은 전달/손 산술·ruff check/format check |각 PASS|저장 기록|
+
+PERF 단독3과 모듈63 안 PERF3은 중복 검증이며 고유66입력이 아니다. 승인된 fault2는 원 finalize node의 별도 조건이다. commit4는 실제 호출 구간에 지연이 들어가고 SQLite 밖0.6은 S에 오분류되지 않는지 확인한다. target의 drop도 그대로 남기므로 새 PASS를 물리 root0.5초·유실0 보장으로 읽지 않는다. 작성자 M1~M6 제안의 변이 실행은0이었다.
+
+pA는 독립 LF/CRLF 모듈 각63 PASS·phase 각189 PASS, private probe4 PASS(phase12)를 제출했다. child wall은125.930/122.828초 및 probe process3.473초다. 정상 관리 Amax는 LF0.000939/0.002593/0.001879, CRLF0.000966/0.002271/0.001893초였다. 구조 inside0·밖 media/walk 양성·drop0 관측이며 유실0의 일반 보장은 아니다. source/시험 CRLF와 `-text` 파일 예외·원465 입력 raw 보존, 비후보464 보존도 대조했다.
+
+| pA 단일 변이 | 실제 첫 실패·판정 |
+| --- | --- |
+| M1 inventory 전체 root |구조 inside0 실패, KILLED(Amax3.239482)|
+| M2 finalize 전체 root |구조 inside0 실패, KILLED(Amax10.965464)|
+| M3 recover 전체 root |구조 inside0 실패, KILLED(Amax5.579714)|
+| M4 root 안 sessions scandir |구조 walk.scandir1로 KILLED, Amax0.000812로 시간만으로는 미검출|
+| M5 root 안 sessions listdir |구조 walk.listdir1로 KILLED, Amax0.000795로 시간만으로는 미검출|
+| M6 SQL 합 대신 전체 elapsed를 S로 오분류 |실제 helper를 부르는 private 손 S0.5 단언에서 KILLED|
+
+KILLED6=구조5+산술1, MASKED/SURVIVED/CONTROL_BROKEN/실행 INVALID0이다. M6를 PERF0.5 단언의 검출로 부르지 않는다. M1~5의 선행 control은 LF 정상3행의 공유 결과, M6는 정상 union probe이며 변이마다 control을 새로 반복했다고 주장하지 않는다. M1~3 drop33600/404160/144960은 의도한 heavy-work 변이의 관측으로 보존한다. [독립 검토 원문](../reviews/g04-f3-ci-fix-review.md)은 ACCEPTABLE·새 OPEN0이며 기존 S2는 OPEN이다.
+
+### 18.4 보존·다음 gate
+
+원 CI 실패, 진단의 원 시간 FAIL, 작성자 outside06 기대 FAIL, pA의 변이 FAIL을 정상 PASS로 소급하지 않는다. pA seal 읽기의 최초 상대 경로 FileNotFoundError1은 static-read-invalid1.json으로 보존·경로만 정정했으며 제품/시험 호출·재실행0이다. 이번 문서 작성은 저장 근거 읽기일 뿐 시험/QA 재실행이 아니다.
+
+정확4파일은 이 시험1+이 §18 문서·검토 원문 문서·배정표3이다. 문서 검토·정확 tree QA/full·coverage·wheel·지원 Python·새 CI/공개는 별도 gate다. 원 CI3.54초의 직접 원인과 G04-F3-HOLD의 제품 경계 해결도 남는다. 결함 ID·책임자·기한·영향·해소 조건을 배정표에 계속 OPEN으로 기록하며, 이 시험 정정이나 이후 CI 성공만으로 S2를 닫지 않는다.

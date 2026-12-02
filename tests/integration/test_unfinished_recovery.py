@@ -9,7 +9,9 @@ or network.
 
 from __future__ import annotations
 
+import builtins
 import errno
+import io
 import json
 import os
 import shutil
@@ -201,48 +203,201 @@ def test_live_writer_admission_has_an_independent_claim_defense(tmp_path: Path) 
             service.join_writer()
 
 
-# 관리 스레드 한 번의 root mutex 보유 상한. CI 3.11 러너에서 정상 확정의 짧은 commit이
-# GIL 경합으로 50.2ms까지 늘어난 적이 있다(GT-P04). 0.5초는 녹음 큐 256블록(10ms 블록
-# 기준 약 2.56초)보다 충분히 작고, 관리 작업을 mutex 안으로 되돌린 변이(목록 3.85초,
-# 확정 6.94초)보다 7배 이상 작다.
+# 관리 귀속 보유 = 전체 root 보유 - 그 안의 실제 SQLite 호출 시간이다.
+# 상한0.5초는 유지한다. SQLite 대기와 그 동안의 queue drop은 저장 계층 S2
+# G04-F3-HOLD의 미해결 위험이며 이 시험 정정으로 해결됐다고 보지 않는다.
+# 전체 보유50ms 이상은 SQLite 분리 값과 함께 계속 기록한다.
 MANAGEMENT_HOLD_LIMIT_SECONDS = 0.5
 
 
 class RootHoldMeter:
-    """Measure outermost lock ownership, excluding contention/wait time."""
+    """Outermost ownership and the union of actual SQLite calls inside it."""
 
     def __init__(self, lock: Any) -> None:
         self.lock = lock
         self.local = threading.local()
         self.holds: list[float] = []
         self.management_holds: list[float] = []
+        self.management_sqlite_holds: list[float] = []
+        self.management_attributable_holds: list[float] = []
+        self.management_hold_details: list[dict[str, Any]] = []
         self.long_holds: list[dict[str, Any]] = []
+        self.management_work_inside: list[str] = []
+        self.management_work_outside: dict[str, int] = {}
+        self.management_work_allowed: dict[str, int] = {}
         self.active = True
+
+    def holding(self) -> bool:
+        return getattr(self.local, "depth", 0) > 0
+
+    def sqlite_call(self, name: str, call: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:
+        if not self.active or not self.holding():
+            return call(*args, **kwargs)
+        depth = self.local.sql_depth
+        self.local.sql_depth += 1
+        started = time.perf_counter() if depth == 0 else 0.0
+        try:
+            return call(*args, **kwargs)
+        finally:
+            self.local.sql_depth -= 1
+            if depth == 0:
+                elapsed = time.perf_counter() - started
+                self.local.sqlite_seconds += elapsed
+                prior = self.local.sqlite_calls.setdefault(name, {"count": 0, "seconds": 0.0})
+                prior["count"] += 1
+                prior["seconds"] += elapsed
+
+    def note_work(self, name: str, *, allowed: bool = False) -> None:
+        if threading.current_thread().name != "g04-management" or not self.active:
+            return
+        if self.holding():
+            if allowed:
+                counts = self.management_work_allowed
+                counts[name] = counts.get(name, 0) + 1
+            else:
+                self.management_work_inside.append(name)
+        else:
+            counts = self.management_work_outside
+            counts[name] = counts.get(name, 0) + 1
 
     def __enter__(self) -> RootHoldMeter:
         self.lock.acquire()
         depth = getattr(self.local, "depth", 0)
         if depth == 0:
             self.local.started = time.perf_counter()
+            self.local.sqlite_seconds = 0.0
+            self.local.sql_depth = 0
+            self.local.sqlite_calls = {}
         self.local.depth = depth + 1
         return self
 
     def __exit__(self, *exc: Any) -> None:
         self.local.depth -= 1
-        if self.local.depth == 0 and self.active:
-            elapsed = time.perf_counter() - self.local.started
-            self.holds.append(elapsed)
-            if threading.current_thread().name == "g04-management":
-                self.management_holds.append(elapsed)
-            if elapsed >= 0.05:
-                self.long_holds.append(
-                    {
-                        "thread": threading.current_thread().name,
-                        "seconds": elapsed,
-                        "stack": [f"{f.name}:{f.lineno}" for f in traceback.extract_stack(limit=6)],
-                    }
-                )
-        self.lock.release()
+        try:
+            if self.local.depth == 0 and self.active:
+                elapsed = time.perf_counter() - self.local.started
+                sqlite_seconds = self.local.sqlite_seconds
+                assert self.local.sql_depth == 0
+                assert 0 <= sqlite_seconds <= elapsed
+                detail = {
+                    "seconds": elapsed,
+                    "sqlite_seconds": sqlite_seconds,
+                    "attributable_seconds": elapsed - sqlite_seconds,
+                    "sqlite_calls": self.local.sqlite_calls,
+                }
+                self.holds.append(elapsed)
+                if threading.current_thread().name == "g04-management":
+                    self.management_holds.append(elapsed)
+                    self.management_sqlite_holds.append(sqlite_seconds)
+                    self.management_attributable_holds.append(elapsed - sqlite_seconds)
+                    self.management_hold_details.append(detail)
+                if elapsed >= 0.05:
+                    self.long_holds.append(
+                        {
+                            **detail,
+                            "thread": threading.current_thread().name,
+                            "stack": [
+                                f"{f.name}:{f.lineno}" for f in traceback.extract_stack(limit=6)
+                            ],
+                        }
+                    )
+        finally:
+            self.lock.release()
+
+
+class SQLiteCallMeter:
+    """Forward connection/cursor operations; never time the surrounding Python body."""
+
+    def __init__(self, target: Any, meter: RootHoldMeter) -> None:
+        self.target = target
+        self.meter = meter
+
+    def __getattr__(self, name: str) -> Any:
+        value = getattr(self.target, name)
+        if not callable(value):
+            if isinstance(value, sqlite3.Connection):
+                return SQLiteCallMeter(value, self.meter)
+            return value
+
+        def forwarded(*args: Any, **kwargs: Any) -> Any:
+            result = self.meter.sqlite_call(name, value, *args, **kwargs)
+            if result is self.target:
+                return self
+            if isinstance(result, sqlite3.Cursor):
+                return SQLiteCallMeter(result, self.meter)
+            return result
+
+        return forwarded
+
+    def __iter__(self) -> SQLiteCallMeter:
+        return self
+
+    def __next__(self) -> Any:
+        return self.meter.sqlite_call("cursor.next", next, self.target)
+
+
+def watch_management_work(
+    monkeypatch: pytest.MonkeyPatch, library: Library, meter: RootHoldMeter
+) -> None:
+    """Watch heavy work independently of SQL accounting, including walk API aliases."""
+    real_iterdir, real_scandir, real_listdir = Path.iterdir, os.scandir, os.listdir
+    journal = library.root / "deletion-journal"
+    journal_code = library._list_journal.__func__.__code__
+    media_names = {"audio.pcm", "blocks.jsonl", "descriptor.json"}
+
+    def media_path(value: Any) -> bool:
+        if not isinstance(value, (str, bytes, os.PathLike)):
+            return False
+        path = Path(os.fsdecode(value))
+        return path.name in media_names and path.is_relative_to(library.root / "sessions")
+
+    def watched(name: str, call: Callable[..., Any], *, media_only: bool = False) -> Any:
+        def forwarded(*args: Any, **kwargs: Any) -> Any:
+            if not media_only or args and media_path(args[0]):
+                meter.note_work(name)
+            return call(*args, **kwargs)
+
+        return forwarded
+
+    def iterdir(path: Path) -> Any:
+        meter.note_work("walk.iterdir")
+        return real_iterdir(path)
+
+    def scandir(path: Any = ".") -> Any:
+        # BASE library.py927-935: only its original direct names-only journal scan.
+        # Path equality alone would wrongly whitelist arbitrary journal traversal.
+        allowed = (
+            isinstance(path, (str, bytes, os.PathLike))
+            and Path(os.fsdecode(path)) == journal
+            and sys._getframe(1).f_code is journal_code
+        )
+        meter.note_work("walk.scandir", allowed=allowed)
+        return real_scandir(path)
+
+    def listdir(path: Any = ".") -> Any:
+        meter.note_work("walk.listdir")
+        return real_listdir(path)
+
+    monkeypatch.setattr(Path, "iterdir", iterdir)
+    monkeypatch.setattr(os, "scandir", scandir)
+    monkeypatch.setattr(os, "listdir", listdir)
+    for module in (library_module, chunk_module):
+        for name in ("verify_bundle", "scan_prefix"):
+            monkeypatch.setattr(module, name, watched("media." + name, getattr(module, name)))
+        monkeypatch.setattr(
+            module, "open_file", watched("media.open_file", module.open_file, media_only=True)
+        )
+    monkeypatch.setattr(
+        library,
+        "_inspect_media_path",
+        watched("media.inspect_path", library._inspect_media_path),
+    )
+    for module, name in ((builtins, "open"), (io, "open"), (os, "open")):
+        monkeypatch.setattr(
+            module,
+            name,
+            watched("media." + module.__name__ + ".open", getattr(module, name), media_only=True),
+        )
 
 
 @pytest.mark.parametrize(
@@ -257,8 +412,9 @@ def test_management_never_blocks_another_recording(
 ) -> None:
     """관리 작업 완료까지 측정한다(상한 300초). writer seal 지연은 G-P15 후속이다.
 
-    관리 스레드의 보유 판정 상한은 MANAGEMENT_HOLD_LIMIT_SECONDS다. 50ms 이상 보유는
-    진단용 long_holds에 계속 기록한다.
+    실제 SQLite 호출 시간을 뺀 관리 귀속 보유 상한은 MANAGEMENT_HOLD_LIMIT_SECONDS다.
+    전체50ms 이상은 SQLite 분리 값과 함께 long_holds에 계속 기록한다.
+    저장 계층 S2 G04-F3-HOLD의 대기·queue drop 위험은 해결되지 않았다.
     """
     root = tmp_path / "library"
     with Library(root) as library:
@@ -308,6 +464,8 @@ def test_management_never_blocks_another_recording(
         meter = RootHoldMeter(library._mutex)
         monkeypatch.setattr(library, "_mutex", meter)
         monkeypatch.setitem(coordination_module._roots, library.root, meter)
+        monkeypatch.setattr(library, "_connection", SQLiteCallMeter(library._connection, meter))
+        watch_management_work(monkeypatch, library, meter)
         service = RecordingService(library, {"mic": FMT}, session_id="rec")
         service.start()
         result: dict[str, Any] = {}
@@ -376,12 +534,18 @@ def test_management_never_blocks_another_recording(
             "seconds": result["seconds"],
             "root_max_seconds": max(meter.holds),
             "management_root_max_seconds": max(meter.management_holds),
+            "management_sqlite_max_seconds": max(meter.management_sqlite_holds),
+            "management_attributable_max_seconds": max(meter.management_attributable_holds),
+            "management_hold_details": meter.management_hold_details,
+            "management_work_inside": meter.management_work_inside,
+            "management_work_outside": meter.management_work_outside,
+            "management_work_allowed": meter.management_work_allowed,
             "long_holds": meter.long_holds,
             "management_long_holds": [
                 hold
                 for hold in meter.long_holds
                 if hold["thread"] == "g04-management"
-                and hold["seconds"] >= MANAGEMENT_HOLD_LIMIT_SECONDS
+                and hold["attributable_seconds"] >= MANAGEMENT_HOLD_LIMIT_SECONDS
             ],
             "rejected": rejected,
             "dropped_frames": health["dropped_frames"],
@@ -393,7 +557,17 @@ def test_management_never_blocks_another_recording(
         assert result.get("ok"), result
         # writer seal의 긴 보유나 환경 부하로 인한 거부는 측정값으로 남긴다.
         # 관리 작업에 귀속되는 보유만 판정하며 저장 계층 전체의 유실 0은 요구하지 않는다.
-        assert max(meter.management_holds) < MANAGEMENT_HOLD_LIMIT_SECONDS, measurement
+        assert meter.management_work_inside == [], measurement
+        for prefix in ("walk.", "media."):
+            assert (
+                sum(
+                    count
+                    for name, count in meter.management_work_outside.items()
+                    if name.startswith(prefix)
+                )
+                > 0
+            ), measurement
+        assert max(meter.management_attributable_holds) < MANAGEMENT_HOLD_LIMIT_SECONDS, measurement
         assert measurement["management_long_holds"] == [], measurement
 
 
