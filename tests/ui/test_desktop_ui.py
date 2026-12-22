@@ -131,3 +131,80 @@ def test_end_to_end_record_pause_resume_stop_ui(application, monkeypatch, tmp_pa
 def test_meter_real_pcm_values(sample_type: str, payload: bytes, expected: int) -> None:
     block = PCMBlock("s", "mic", "e", 0, AudioFormat(48000, 1, sample_type), 1, payload, 0, 0)
     assert peak_percent(block) == expected
+
+
+# --- PRIV-QTIMER-S3: the close shutdown's queued completion vs. a destroyed window ----
+# Hand-written oracle (not derived from main.py): case id -> (shutdown outcome, window at
+# delivery, timer at close request, expected _closing, expected filter removals).
+QT_S3_CASES = {
+    "QT-S3-01": ("finished", "alive", "active", True, 1),
+    "QT-S3-02": ("finished", "alive", "stopped", True, 1),
+    "QT-S3-03": ("finished", "destroyed", "active", True, 1),
+    "QT-S3-04": ("finished", "destroyed", "stopped", True, 1),
+    "QT-S3-05": ("failed", "alive", "active", False, 0),
+    "QT-S3-06": ("failed", "alive", "stopped", False, 0),
+    "QT-S3-07": ("failed", "destroyed", "active", False, 0),
+    "QT-S3-08": ("failed", "destroyed", "stopped", False, 0),
+}
+
+
+@pytest.mark.parametrize("case", sorted(QT_S3_CASES), ids=sorted(QT_S3_CASES))
+def test_close_completion_never_touches_a_destroyed_window(
+    application, monkeypatch, tmp_path: Path, case: str
+) -> None:
+    import sys
+
+    import shiboken6
+    from PySide6.QtCore import QEvent
+
+    outcome, at_delivery, timer_state, closing, removals_expected = QT_S3_CASES[case]
+    reported: list[BaseException] = []
+    # PySide hands an exception raised in a queued Python slot to sys.excepthook.
+    monkeypatch.setattr(sys, "excepthook", lambda kind, error, trace: reported.append(error))
+    removed: list[object] = []
+    real_remove = QApplication.removeNativeEventFilter
+
+    def remove(app: QApplication, native_filter: object) -> None:
+        removed.append(native_filter)
+        real_remove(app, native_filter)
+
+    monkeypatch.setattr(QApplication, "removeNativeEventFilter", remove)
+    with Library(tmp_path / "library") as library:
+        window = MainWindow(library)
+        timer, power_filter = window.timer, window._power_filter
+        if timer_state == "stopped":
+            timer.stop()
+        if outcome == "failed":
+            real_close, failed_once = window.ledger.close, []
+
+            def close_then_fail() -> None:
+                real_close()  # every resource is closed; only the completion differs
+                if not failed_once:
+                    failed_once.append(True)
+                    raise RuntimeError("fixture shutdown failure")
+
+            monkeypatch.setattr(window.ledger, "close", close_then_fail)
+        window.close()
+        assert window._closing_requested and window.busy  # queued, not yet delivered
+        if at_delivery == "destroyed":
+            window.deleteLater()
+            # What a nested loop (a modal's exec) does first: the window's destructor runs
+            # before the queued completion; its control pool waits for the shutdown.
+            QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+            assert not shiboken6.isValid(window) and not shiboken6.isValid(timer)
+        settle(window, application)
+        assert reported == [], [repr(error) for error in reported]
+        assert not window._tasks and window._closing is closing
+        assert removed.count(power_filter) == removals_expected
+        if at_delivery == "alive":
+            assert shiboken6.isValid(window)
+            assert timer.isActive() is (outcome == "failed" and timer_state == "active")
+            if outcome == "failed":
+                assert "OPERATION_FAILED_MEDIA_PRESERVED" in window.warning.text()
+                window.close()  # the second request completes; the fixture fails once
+                settle(window, application)
+                assert window._closing and removed.count(power_filter) == 1
+            window.deleteLater()
+            QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+            application.processEvents()
+            assert reported == [], [repr(error) for error in reported]
