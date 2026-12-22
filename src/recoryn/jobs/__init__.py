@@ -4,15 +4,17 @@ from __future__ import annotations
 
 import sqlite3
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
-from threading import RLock
+from threading import RLock, local
+from typing import NoReturn
 from uuid import uuid4
 
 from recoryn.domain import StateConflict, ValidationError
 from recoryn.jobs.failures import BLOCK_REASONS, CODE_GROUPS, failure_decision
+from recoryn.storage import _library_db as _sql
 
 __all__ = ["AttemptRecord", "AttemptState", "JobRecord", "JobState", "JobStore"]
 
@@ -98,21 +100,29 @@ class JobStore:
         if not isinstance(db_path, Path):
             raise ValidationError("db_path must be a Path")
         self._lock = RLock()
+        self._sql_local = local()
+        self._sql_owner: _sql._DatabaseOwner | None = None
         self._closed = False
         self._in_publication = False
+        self._memory = db_path == Path(":memory:")
         self._db_path = db_path.absolute()
-        self._db = sqlite3.connect(
+        self._connection = sqlite3.connect(
             db_path, timeout=5.0, isolation_level=None, check_same_thread=False
         )
         self._db.row_factory = sqlite3.Row
         try:
-            version = self._db.execute("PRAGMA user_version").fetchone()[0]
-            if version not in (0, 1):
-                raise ValidationError("unsupported library schema version")
-            self._db.execute("PRAGMA foreign_keys=ON")
-            self._db.execute("PRAGMA journal_mode=WAL")
-            self._db.execute("PRAGMA synchronous=FULL")
-            self._db.executescript("""
+            with (
+                nullcontext()
+                if self._memory
+                else _sql._bootstrap_write(self._db_path, self._connection)
+            ):
+                version = self._db.execute("PRAGMA user_version").fetchone()[0]
+                if version not in (0, 1):
+                    raise ValidationError("unsupported library schema version")
+                self._db.execute("PRAGMA foreign_keys=ON")
+                self._db.execute("PRAGMA journal_mode=WAL")
+                self._db.execute("PRAGMA synchronous=FULL")
+                self._db.executescript("""
                 BEGIN IMMEDIATE;
                 CREATE TABLE IF NOT EXISTS jobs (
                     job_id TEXT PRIMARY KEY, kind TEXT NOT NULL, input_key TEXT NOT NULL,
@@ -160,9 +170,24 @@ class JobStore:
                 );
                 COMMIT;
             """)
-        except BaseException:
-            self._db.close()
+                if not self._memory:
+                    coordinator = _sql._coordinator_for(self._db_path)
+                    self._sql_owner = _sql._DatabaseOwner(
+                        coordinator,
+                        legacy=self._connection,
+                        expected_version=(0, 1),
+                        outside=lambda: coordinator._outside(),
+                        preserve_native_timeout=True,
+                        validate_read_version=False,
+                    )
+        except BaseException as primary:
+            try:
+                self._db.close()
+            except BaseException as secondary:
+                primary.add_note("secondary constructor close: " + type(secondary).__name__)
             self._closed = True
+            if isinstance(primary, _sql._LaneError):
+                self._raise_sql_failure(primary, initializing=True)
             raise
 
     def __enter__(self) -> JobStore:
@@ -172,37 +197,118 @@ class JobStore:
     def __exit__(self, *args: object) -> None:
         self.close()
 
+    def _raise_sql_failure(self, error: _sql._LaneError, *, initializing: bool = False) -> NoReturn:
+        if not _sql._known_failure(error):
+            raise error
+        if initializing:
+            if error.args == ("DATABASE_VERSION_INVALID",):
+                raise ValidationError("unsupported library schema version") from error
+            raise StateConflict("DELETION_HISTORY_UNAVAILABLE") from error
+        if self._closed or (self._sql_owner is not None and self._sql_owner.state != "OPEN"):
+            raise StateConflict("JobStore is closed") from error
+        if error.args == ("DATABASE_VERSION_INVALID",):
+            raise ValidationError("unsupported library schema version") from error
+        raise StateConflict("DELETION_HISTORY_UNAVAILABLE") from error
+
     def _ensure_open(self) -> None:
-        if self._closed:
+        if self._closed or (self._sql_owner is not None and self._sql_owner.state != "OPEN"):
             raise StateConflict("JobStore is closed")
         if self._in_publication:
             raise StateConflict("Job publication callbacks cannot reenter JobStore")
 
     def close(self) -> None:
+        try:
+            self._close_impl()
+        except _sql._LaneError as error:
+            self._raise_sql_failure(error)
+
+    def _close_impl(self) -> None:
         with self._lock:
             if self._in_publication:
                 raise StateConflict("Job publication callbacks cannot close JobStore")
-            if not self._closed:
-                self._db.close()
-                self._closed = True
+            if self._closed:
+                return
+            if self._sql_owner is not None:
+                self._sql_owner.mark_closing()
+        if self._sql_owner is not None:
+            self._sql_owner.close()
+        else:
+            self._connection.close()
+        with self._lock:
+            self._closed = True
 
     @contextmanager
     def _transaction(self) -> Iterator[None]:
+        try:
+            with self._transaction_impl() as value:
+                yield value
+        except _sql._LaneError as error:
+            self._raise_sql_failure(error)
+
+    @contextmanager
+    def _transaction_impl(self) -> Iterator[None]:
+        if self._memory:
+            # A native :memory: DB belongs to this one connection, not a path.
+            # Preserve BASE serialization and SQL transaction/error channels.
+            with self._lock:
+                self._ensure_open()
+                self._db.execute("BEGIN IMMEDIATE")
+                try:
+                    yield
+                    self._db.execute("COMMIT")
+                except BaseException as memory_primary:
+                    try:
+                        self._db.execute("ROLLBACK")
+                    except BaseException as memory_cleanup:
+                        _sql._notes(memory_primary, [memory_cleanup])
+                    raise
+            return
         with self._lock:
             self._ensure_open()
-            self._db.execute("BEGIN IMMEDIATE")
+        owner = self._sql_owner
+        assert owner is not None
+        from recoryn.storage import Library
+
+        context = getattr(self._sql_local, "authority_session", None)
+        supplied = Library._job_sql_request(self._db_path, context) if context is not None else None
+        queue = owner.coordinator
+        request = supplied if supplied is not None else queue.request("job")
+        if supplied is None:
+            queue.acquire(request)
+        primary: BaseException | None = None
+        try:
             try:
-                yield
-                self._db.execute("COMMIT")
-            except BaseException:
-                self._db.execute("ROLLBACK")
-                raise
+                with owner.borrow("L", request) as loan, self._lock:
+                    self._ensure_open()
+                    self._sql_local.connection = loan._check()
+                    try:
+                        with loan.transaction():
+                            yield
+                    finally:
+                        self._sql_local.connection = None
+            except _sql._LaneError as error:
+                if not _sql._known_failure(error):
+                    raise
+                if owner.state != "OPEN":
+                    raise StateConflict("JobStore is closed") from None
+                raise StateConflict("DELETION_HISTORY_UNAVAILABLE") from error
+        except BaseException as body_error:
+            primary = body_error
+            raise
+        finally:
+            try:
+                if supplied is None and request.state in ("PENDING", "GRANTED"):
+                    queue.finish(request)
+            except BaseException as secondary:
+                if primary is None:
+                    raise
+                _sql._notes(primary, [secondary])
 
     @contextmanager
     def _session_transaction(self, job_id: str, *, acknowledgement: bool = False) -> Iterator[bool]:
         # Copy immutable binding before asking storage for authority: root -> Job
         # ordering, never Job transaction/lock -> journal I/O/root mutex.
-        with self._lock:
+        with self._connection_read():
             self._ensure_open()
             row = self._db.execute(
                 "SELECT session_id FROM job_sessions WHERE job_id=?", (job_id,)
@@ -227,7 +333,10 @@ class JobStore:
             return
         from recoryn.storage import Library
 
-        with Library.job_authority(self._db_path, session_id) as authority:
+        with (
+            self._authority_session(session_id),
+            Library.job_authority(self._db_path, session_id) as authority,
+        ):
             valid = authority == "VALID"
             if not acknowledgement and not valid:
                 code = (
@@ -265,7 +374,7 @@ class JobStore:
 
     def get(self, job_id: str) -> JobRecord:
         _text(job_id, "job_id", 128)
-        with self._lock:
+        with self._connection_read():
             self._ensure_open()
             return self._get(job_id)
 
@@ -412,7 +521,7 @@ class JobStore:
     def local_reader_active(self, job_id: str) -> bool | None:
         """True=local reader alive, False=explicit inactive, None=legacy/unknown."""
         _text(job_id, "job_id", 128)
-        with self._lock:
+        with self._connection_read():
             self._ensure_open()
             self._get(job_id)
             row = self._db.execute(
@@ -576,7 +685,7 @@ class JobStore:
 
     def list_for_session(self, session_id: str) -> list[JobRecord]:
         _text(session_id, "session_id", 128)
-        with self._lock:
+        with self._connection_read():
             self._ensure_open()
             rows = self._db.execute(
                 "SELECT j.job_id FROM jobs j JOIN job_sessions s "
@@ -614,7 +723,7 @@ class JobStore:
         _text(attempt_id, "attempt_id", 128)
         _fence(fence)
         _text(result_ref, "result_ref")
-        with self._lock:
+        with self._connection_read():
             self._ensure_open()
             job = self._get(job_id)
             if (
@@ -716,7 +825,7 @@ class JobStore:
         _fence(fence)
         if not callable(publisher) or type(complete) is not bool:
             raise ValidationError("Invalid Job publisher")
-        with self._lock:
+        with self._connection_read():
             self._ensure_open()
             job = self._get(job_id)
             if (
@@ -898,3 +1007,42 @@ class JobStore:
                 )
                 recovered.append(self._event(job.job_id))
         return recovered
+
+    @contextmanager
+    def _authority_session(self, session_id: str) -> Iterator[None]:
+        previous = getattr(self._sql_local, "authority_session", None)
+        self._sql_local.authority_session = session_id
+        try:
+            yield
+        finally:
+            self._sql_local.authority_session = previous
+
+    @property
+    def _db(self) -> sqlite3.Connection:
+        return getattr(self._sql_local, "connection", None) or self._connection
+
+    @contextmanager
+    def _connection_read(self) -> Iterator[None]:
+        with self._lock:
+            self._ensure_open()
+        if getattr(self._sql_local, "connection", None) is not None or self._sql_owner is None:
+            with self._lock:
+                yield
+            return
+        try:
+            with self._sql_owner.borrow("R") as loan, loan.transaction():
+                self._sql_local.connection = loan._check()
+                try:
+                    with self._lock:
+                        self._ensure_open()
+                        yield
+                finally:
+                    self._sql_local.connection = None
+        except _sql._LaneError as error:
+            if not _sql._known_failure(error):
+                raise
+            if self._sql_owner.state != "OPEN":
+                raise StateConflict("JobStore is closed") from None
+            if error.args == ("DATABASE_VERSION_INVALID",):
+                raise ValidationError("unsupported library schema version") from None
+            raise StateConflict("DELETION_HISTORY_UNAVAILABLE") from error

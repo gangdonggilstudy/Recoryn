@@ -779,7 +779,7 @@ def test_registration_honors_its_original_busy_deadline(tmp_path, monkeypatch):
     with Library(tmp_path) as library:
         trace = IOTrace(library.root, monkeypatch, library=library)
         writers, caps = raw_capabilities(library, 1)
-        library._db.execute("PRAGMA busy_timeout=60")
+        library._sql_owner.original_timeout_ms = 60
         entered, attempts = registration_trace(library, "g17-register")
         actor = None
         try:
@@ -792,7 +792,7 @@ def test_registration_honors_its_original_busy_deadline(tmp_path, monkeypatch):
                 assert actor[3][0].sqlite_errorcode & 0xFF == sqlite3.SQLITE_BUSY
                 assert len(attempts) >= 2
                 assert is_issued(caps[0]) and has_active_writer(library.root, "s")
-                assert library._db.execute("PRAGMA busy_timeout").fetchone()[0] == 60
+                assert library._sql_owner.original_timeout_ms == 60
                 assert library._db.execute("SELECT count(*) FROM chunks").fetchone()[0] == 0
                 assert max(s for n, s in trace.mutex.holds if n == "g17-register") < 0.5
         finally:
@@ -800,7 +800,7 @@ def test_registration_honors_its_original_busy_deadline(tmp_path, monkeypatch):
                 actor[0].join(10)
             close_raw(writers, caps)
             library._db.set_trace_callback(None)
-            library._db.execute("PRAGMA busy_timeout=5000")
+            library._sql_owner.original_timeout_ms = 5000
 
 
 def test_registration_does_not_retry_readonly_failures(tmp_path, monkeypatch):
@@ -808,7 +808,8 @@ def test_registration_does_not_retry_readonly_failures(tmp_path, monkeypatch):
     with Library(tmp_path) as library:
         IOTrace(library.root, monkeypatch, library=library)
         writers, caps = raw_capabilities(library, 1)
-        library._db.execute("PRAGMA query_only=ON")
+        with library._sql_reservation("s", connection=True, lane="W") as (_request, loan):
+            loan.execute("PRAGMA query_only=ON").close()
         actor = start_action(lambda: library.register_chunk(caps[0]), "g17-register")
         try:
             actor[0].join(1)
@@ -816,10 +817,11 @@ def test_registration_does_not_retry_readonly_failures(tmp_path, monkeypatch):
             assert len(actor[3]) == 1 and isinstance(actor[3][0], sqlite3.OperationalError)
             assert actor[3][0].sqlite_errorcode == sqlite3.SQLITE_READONLY
             assert library._db.execute("SELECT count(*) FROM chunks").fetchone()[0] == 0
-            assert library._db.execute("PRAGMA busy_timeout").fetchone()[0] == 5000
+            assert library._sql_owner.original_timeout_ms == 5000
             assert is_issued(caps[0])
         finally:
-            library._db.execute("PRAGMA query_only=OFF")
+            with library._sql_reservation("s", connection=True, lane="W") as (_request, loan):
+                loan.execute("PRAGMA query_only=OFF").close()
             actor[0].join(10)
             close_raw(writers, caps)
 
@@ -862,7 +864,7 @@ def test_busy_error_families_retry_without_any_shared_lock(tmp_path, monkeypatch
             assert len(calls) == 2 and len(sleeps) == 1 and 0 < sleeps[0] <= 0.01
             assert timeouts == [0, 0]
             assert library._db.execute("SELECT count(*) FROM chunks").fetchone()[0] == 1
-            assert library._db.execute("PRAGMA busy_timeout").fetchone()[0] == 5000
+            assert library._sql_owner.original_timeout_ms == 5000
             assert is_issued(caps[0])
         finally:
             close_raw(writers, caps)
