@@ -128,6 +128,19 @@ class Window:
         self.app.processEvents()
         self._library.__exit__(None, None, None)
 
+    def audit(self) -> None:
+        """Drive the stopped timer's deletion-history duty explicitly, at its own cadence.
+
+        ``window.timer.stop()`` keeps ticks deterministic, but every tick also asks the
+        window's audit coordinator for the periodic (5 s) history audit. Without it the
+        initial 30 s receipt expires mid-module and each Job transition is refused
+        HISTORY_UNAVAILABLE by wall time alone. The window's own coordinator decides
+        whether an audit is due; a started audit is awaited until its answer is delivered.
+        """
+        self.window._request_history()
+        spin(self.app, lambda: not self.window._history_tasks)
+        assert self.library.deletion_history_status() == {"status": "READY", "code": ""}
+
     def click(self, kind: str) -> None:
         bridge = self.bridge
         if kind == "stt":
@@ -214,6 +227,7 @@ def test_ua_policy_display_and_gate(
 ) -> None:
     policy, kind, backend, stage = row
     case = UA_IDS[UA.index(row)]
+    env.audit()  # the product timer's audit cadence; never a policy or Job action
     outcome = expected(policy, kind, backend)
     refused = outcome in REFUSALS
     window, bridge, service = env.window, env.bridge, env.service
@@ -555,6 +569,7 @@ def test_ub_owned_resource_display(
 ) -> None:
     policy, path, stage, estimate = row
     case = UB_IDS[UB.index(row)]
+    env.audit()  # the product timer's audit cadence; never a policy or Job action
     window, bridge, service = env.window, env.bridge, env.service
     kind, backend = ("stt", "LOCAL_CT2") if path == "ct2_stt" else ("diarization", "LOCAL_SHERPA")
     request = ResourceRequest(
