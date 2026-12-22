@@ -1,0 +1,76 @@
+import json
+import sys
+import threading
+import traceback
+from recoryn.storage import Library
+from recoryn.storage import library as module
+from recoryn.app.recording import RecordingService
+from recoryn.domain import AudioFormat
+
+def test_actual_active_health_fence_tick(tmp_path, monkeypatch):
+    events=[];held=threading.Event();release=threading.Event();threads=[]
+    library=Library(tmp_path/'library')
+    recorder=RecordingService(library,{'mic':AudioFormat(48000,1),'system':AudioFormat(48000,1)},session_id='rec')
+    primary=None;cleanup=[]
+    try:
+        recorder.start()
+        assert library.chunks('rec')==[]
+        events.append({'event':'CONTROL_QUERY_OK','ACK':recorder.capture_control_state()})
+        original_call=library._sql_call;original_add=library._sql_fenced.add
+        commits=[]
+        def publish(sid):
+            frame=sys._getframe(1);actual=frame.f_locals['error'];section=library._sql_current.value
+            result=original_add(sid)
+            events.append({'event':'REAL_FENCE','session':sid,'type':type(actual).__name__,'args':actual.args,'trace':traceback.format_exception(actual),'purpose':section.purpose,'commit_returned':section.view.commit_returned,'native_in_transaction':section.loan.slot.connection.in_transaction,'stamp':library._sql_fenced.version(sid),'ACK':recorder.capture_control_state()})
+            release.set()
+            return result
+        def call(operation):
+            section=getattr(library._sql_current,'value',None)
+            def observed():
+                result=operation()
+                if not commits and section is not None and section.purpose=='_health_authority' and section.view.commit_returned:
+                    assert not library._sql_root_owned();commits.append(True)
+                    def peer():
+                        with library._mutex:
+                            held.set();assert release.wait(10)
+                    t=threading.Thread(target=peer,name='r12-actual-health-root-cut');threads.append(t);t.start();assert held.wait(5)
+                return result
+            return original_call(observed)
+        with monkeypatch.context() as patch:
+            patch.setattr(library,'_sql_call',call);patch.setattr(library._sql_fenced,'add',publish)
+            try:recorder._health_call(library.defer_capture_health,'rec',recorder._capture_run_id)
+            except module._HealthDeferred as actual:
+                events.append({'event':'HEALTH_ACTUAL_DEFERRED','type':type(actual).__name__,'args':actual.args})
+        release.set()
+        for t in threads:t.join(5);assert not t.is_alive()
+        assert commits==[True] and library._sql_fenced.version('rec')>0
+        reads=[];original_reconcile=library._reconcile_sql_target
+        def reconcile(*args,**kwargs):
+            reads.append(True);return original_reconcile(*args,**kwargs)
+        with monkeypatch.context() as patch:
+            patch.setattr(library,'_reconcile_sql_target',reconcile)
+            try:
+                value=library.chunks('rec')
+                events.append({'event':'TICK_RETURN','chunks':len(value),'R_reconcile_calls':len(reads),'stamp':library._sql_fenced.version('rec')})
+                assert value==[]
+            except BaseException as actual:
+                with library._sql_owner.borrow("R") as loan, loan.transaction():
+                    independent = {
+                        "version": tuple(loan.execute("PRAGMA user_version").fetchone()),
+                        "session": tuple(loan.execute("SELECT state,state_version,generation,finalized_chunks FROM sessions WHERE session_id=?", ("rec",)).fetchone()),
+                        "deleted": loan.execute("SELECT generation,status FROM deleted_sessions WHERE session_id=?", ("rec",)).fetchone(),
+                        "root_owned": library._sql_root_owned(),
+                    }
+                events.append({"event":"INDEPENDENT_COMMITTED_R_DIAGNOSTIC_ONLY", "facts":independent, "does_not_repair_fence_or_ACK":True})
+                events.append({'event':'TICK_ACTUAL_ERROR','type':type(actual).__name__,'args':actual.args,'trace':traceback.format_exception(actual),'cause':repr(actual.__cause__),'context':repr(actual.__context__),'stamp':library._sql_fenced.version('rec'),'R_reconcile_calls':len(reads),'ACK':recorder.capture_control_state(),'live':recorder.is_live(),'writer_error':repr(recorder._writer_error),'root_owned_current':library._sql_root_owned(),'S':repr(library._session_locks.get('rec')),'H':{'writer':repr(library._sql_h._writer),'readers':len(library._sql_h._readers)},'K':{k:{'writer':repr(v._writer),'readers':len(v._readers)} for k,v in library._sql_gates.items()},'owner':{'id':id(library._sql_owner),'active':library._sql_owner._active,'instance':library._authority.instance,'epoch':library._authority.epoch},'coordinator':repr(library._sql_owner.coordinator._active)})
+                raise
+    except BaseException as actual:primary=actual;raise
+    finally:
+        release.set()
+        for t in threads:t.join(5)
+        try:recorder.stop(timeout=30)
+        except BaseException as error:
+            cleanup.append({'type':type(error).__name__,'args':error.args,'trace':traceback.format_exception(error)})
+        try:library.close()
+        except BaseException as error:cleanup.append({'type':type(error).__name__,'args':error.args})
+        (tmp_path/'r12-actual-tick.json').write_text(json.dumps({'events':events,'primary':{'type':type(primary).__name__,'args':primary.args} if primary else None,'cleanup':cleanup,'ACK_after_cleanup':recorder.capture_control_state(),'actual_worker_alive_after_cleanup':recorder.worker_alive},indent=2,default=str),encoding='utf8')

@@ -1,0 +1,14 @@
+{
+  "verify": [
+    {
+      "site": "library.py:423:__init__ <- test_device_policy_ui.py:160:__init__ <- test_device_policy_ui.py:318:senv",
+      "fresh": "true",
+      "status": "READY",
+      "count": 1
+    }
+  ],
+  "job_authority": {
+    "VALID": 46,
+    "HISTORY_UNAVAILABLE": 78
+  }
+}

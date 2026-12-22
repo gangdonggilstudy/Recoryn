@@ -1,0 +1,9 @@
+{
+  "old_sha256": "a6e05842c4c7f2e66b03dc630a997526507dfd721649609926d1862efdabbec3",
+  "candidate_unformatted_sha256": "b83a71976d9987d8fa5032e1ea70dbb3d653b401d8fb8a9dbc528c8c2f2f2f6c",
+  "scope": "only try root/S retry; active ACK rejection retained and decision-required",
+  "extra_attempts_max": 1000,
+  "wait_seconds": 0.001,
+  "original_budget_seconds": 1.0,
+  "private_signal_public": 0
+}

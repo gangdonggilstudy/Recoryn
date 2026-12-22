@@ -1,0 +1,7 @@
+[
+ "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L14]",
+ "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P10]",
+ "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P13]",
+ "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P14]",
+ "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D08]"
+]

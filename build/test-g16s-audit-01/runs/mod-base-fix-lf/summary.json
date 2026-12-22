@@ -1,0 +1,19 @@
+{
+  "label": "mod-base-fix-lf",
+  "eol": "lf",
+  "overlays": "fix",
+  "nodes": [
+    "tests/ui/test_device_policy_ui.py"
+  ],
+  "lifetime_ns": null,
+  "returncode": 0,
+  "wall_s": 22.576,
+  "applied_LF": {
+    "tests/ui/test_device_policy_ui.py": "910a06e04819f2072e05431ae4d2bb0fc9ae11d326a318875e7240bcf0b5ed28"
+  },
+  "tail": [
+    "........................................................................ [ 82%]",
+    "...............................................                          [100%]",
+    "263 passed in 20.60s"
+  ]
+}

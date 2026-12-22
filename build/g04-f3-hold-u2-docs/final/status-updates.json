@@ -1,0 +1,5 @@
+{
+  "G09a-D27-PUBLISH": "PUSHED_CI_SUCCESS — push0c3bcaf..cf1e561/tree2c3a3736, CI46933008670 core3.11/core3.13/optional-runtime success3. QA9f88d2ea/31239 passed·coverage7/wheel py87, 문서49bea2f1의 subject 정정은 root가 제안과 일치 확인. 저장 공개 기록382cf668 전사·새 원격 조회0",
+  "G04-F3-HOLD-U1-U2-PROGRESS": "U1_PARTIAL_INTAKEN_U2_PRODUCT_CANDIDATE_INTAKEN — U1 PARTIAL/관리 기여 Δ1.5초·정확19/89 유지. pA FIX-R5 f706ed4e/04a27072, pB r1 4a59a42e→r2 ced07782→r3 8122358f 새04 S1→r4 e8a49128 RECHECKED_ACCEPTABLE OPEN0/원01~04 CLOSED. root 후보15 인수. target/전역 두시험계약결정·이전실패 보존. 문서/정확tree·새CI·G04-F3-HOLD S2종결 별도",
+  "G04-F3-HOLD": "OPEN_S2 — 느린 저장소에서 관리 transaction commit이 root를 쥐어 다른 녹음 writer를 막고 QUEUE_DROP 유발 가능. 이미 수락된 데이터 훼손을 입증한 것은 아님. 원CI3.54초/213블록·진단commit4초/153블록 재현. FIX5의 writer seal/fsync S2 분리와 같은 저장 계층 위험 분류이며 G15 기존 청크 seal root 축소 결과가 이 결함 종결 근거는 아님. 해소는 A 경계 재설계·독립 검토이며 B안/CI성공만으로 CLOSED 금지. 해소 후보를 U2 이 단위로 공개 예정이며 정확 tree·같은 SHA CI 성공 뒤 다음 단위에서 종결 기록"
+}

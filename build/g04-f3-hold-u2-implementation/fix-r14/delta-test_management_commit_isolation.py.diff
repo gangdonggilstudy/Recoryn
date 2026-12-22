@@ -1,0 +1,106 @@
+--- fix-r13/candidate/tests/integration/test_management_commit_isolation.py	2026-12-04 05:18:03.209826900 +0900
++++ fix-r14/candidate/tests/integration/test_management_commit_isolation.py	2026-12-08 15:37:33.870777500 +0900
+@@ -37,10 +37,10 @@
+     path = Path(__file__).resolve().with_name("test_commit_publish_races.py")
+     raw = path.read_bytes()
+     literal = raw.replace(b"\r\n", b"\n")
+-    # The pinned original LF blob is 45639 bytes with no CR. Accept EOL only.
+-    assert b"\r" not in literal and len(literal) == 45639
++    # The pinned original LF blob is 48690 bytes with no CR. Accept EOL only.
++    assert b"\r" not in literal and len(literal) == 48690
+     assert hashlib.sha256(literal).hexdigest() == (
+-        "1a12f783760f8ae7244306da015b4cb1074950ab497a153f17beffc3e84abfe9"
++        "7ab6a6c4373b9379caae370b2315698ddef4b7def9b1341379379c6dedce713d"
+     )
+     _PUBLISH_HAND_SOURCE.update(
+         path=str(path),
+@@ -371,6 +371,7 @@
+                 "fence": fence,
+                 "result": result,
+                 "error": error,
++                "stamp_before_entry": fence["stamp_after"],
+                 "stamp_after_entry": library._sql_fenced.version("capture"),
+                 "ACK_after_entry": recorder.capture_control_state(),
+             }
+@@ -385,7 +386,12 @@
+     assert observations[0]["result"] == []
+     assert observations[1]["result"] == ["INTERRUPTED", 2]
+     assert observations[3]["result"] == ["capture"]
+-    assert all(row["stamp_after_entry"] == 0 for row in observations)
++    # R13HAND01(1,2): query-only reads keep the stamp; the strict write clears it.
++    for row in observations:
++        if row["entry"] == "create_session":
++            assert row["stamp_after_entry"] == 0
++        else:
++            assert row["stamp_after_entry"] == row["stamp_before_entry"] > 0
+     assert all(
+         row["ACK_after_entry"] == (recorder._capture_run_id, True, True, True)
+         for row in observations
+@@ -402,8 +408,10 @@
+             session_lock = library._session_locks.setdefault("capture", threading.RLock())
+         entered, release = threading.Event(), threading.Event()
+         writer_rows, attempts, sql_reads = [], [], []
++        query_page_attempts = []
+         original_reconcile = library._reconcile_entry_target
+         original_materialize = lanes._SQLAccess.materialize
++        original_loan_execute = lanes._ConnectionLoan.execute
+ 
+         def peer(
+             mode=mode,
+@@ -462,6 +470,20 @@
+             sql_reads.append(sql)
+             return result
+ 
++        def loan_read(
++            loan,
++            sql,
++            parameters=(),
++            original_loan_execute=original_loan_execute,
++            sql_reads=sql_reads,
++        ):
++            result = original_loan_execute(loan, sql, parameters)
++            if loan.owner is library._sql_owner and loan.lane == "R":
++                # R13HAND01(1): the query-only page proof reads R through the loan.
++                assert loan.request is None and not library._sql_root_owned()
++                sql_reads.append(sql)
++            return result
++
+         result, failure = {}, None
+         other = _actor(peer)
+         try:
+@@ -476,6 +498,7 @@
+                     local.setattr(library, "_read_journal", unreadable)
+                 if mode == "lists":
+                     local.setattr(lanes._SQLAccess, "materialize", staticmethod(read))
++                    local.setattr(lanes._ConnectionLoan, "execute", loan_read)
+                 try:
+                     if mode == "invalidated":
+                         library.invalidate_deletion_history()
+@@ -490,6 +513,7 @@
+                         result["status"] = library.deletion_history_status()
+                     else:
+                         page = library.sessions_page()
++                        query_page_attempts.append(len(attempts))
+                         result["sessions"] = [
+                             (s.session_id, s.state.value, s.state_version) for s in page["sessions"]
+                         ]
+@@ -512,6 +536,7 @@
+             "result": result,
+             "error": failure,
+             "repair_attempts": attempts,
++            "query_page_repair_attempts": query_page_attempts,
+             "stamp_after_global_entry": library._sql_fenced.version("capture"),
+             "writer_uncommitted_rows": writer_rows,
+             "actual_R_SQL": sql_reads,
+@@ -539,7 +564,10 @@
+         "inventory_warnings": {"skipped_entries": 0},
+     }
+     assert listed["writer_uncommitted_rows"] == [("FINALIZING", 5000)]
+-    assert len(listed["repair_attempts"]) >= 3
++    # R13HAND01(1): sessions_page is query-only and makes no strict repair attempt;
++    # pending_deletions and unfinished_inventory still attempt and refuse.
++    assert listed["query_page_repair_attempts"] == [0]
++    assert len(listed["repair_attempts"]) >= 2
+     assert all(
+         row["type"] == "StateConflict" and row["args"] == ("SESSION_OPERATION_IN_PROGRESS",)
+         for row in listed["repair_attempts"]

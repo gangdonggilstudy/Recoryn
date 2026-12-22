@@ -1,0 +1,5 @@
+backup: Recoryn orchestration records [skip ci]
+
+Orphan backup branch under D08. It holds root records, unit reports,
+decisions, candidates, scripts and small evidence from build/, which is
+ignored on main. It holds no runnable project tree.

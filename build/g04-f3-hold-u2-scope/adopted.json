@@ -1,0 +1,68 @@
+{
+  "status": "G04_F3_HOLD_U2_SCOPE_ADOPTED_BASE_PINNED",
+  "at": "2026-12-02T14:19Z",
+  "base": {
+    "commit": "0c3bcafac726eafd9b279060216d275d2bcce44a",
+    "tree": "5159469fd72d61abdbacde04c5cb4134f703e951",
+    "ci": "run 46902089791 success3",
+    "existing_runtime6_blob_and_lf_sha256": {
+      "src/recoryn/storage/library.py": [
+        "d8172a0f6761ab358d8ceab1c033e767a5c07f54",
+        "9f1e625c073afb9ef619e0f2d36af3f0c7b8ad6c396ebf3086ea28c4b3f8c939"
+      ],
+      "src/recoryn/storage/_coordination.py": [
+        "63a8e8c50d4eb21acd01569b64d53dc0d84f01c1",
+        "b0d86a066d80f6e1af45a80e31cd90101d9ca060dacd4ea18e17551a414fda15"
+      ],
+      "src/recoryn/storage/chunks.py": [
+        "a1d7f4d75f9298fdf1707c8369859ddd18ceb26c",
+        "e499f0bdd5c7bb8c2b427836159edda5508ec0d3a63df3be9b6e9b158986f316"
+      ],
+      "src/recoryn/app/recording.py": [
+        "8e80131617ec67aa72ef7b9bd4a8b8f3b692668c",
+        "a4eeee93b61c33aff58cd885ede1597091db6431e38c835e4990184d41a2732e"
+      ],
+      "src/recoryn/jobs/__init__.py": [
+        "e56b9f175af6e533197458ab27bd4caa2b37f6be",
+        "6765d522c9ea13413fe8177bbbea40a3ff942186a13c0750ae6b3473aaca29d2"
+      ],
+      "src/recoryn/content/store.py": [
+        "b0115cf874d114cab3e9e7e9ad7c636d3431f36f",
+        "758381909c4f1d1729bbbd85a7f38f2bc7c19f1bdb0b9756371f9fb9676c8e69"
+      ]
+    },
+    "note": "tests/docs pins are taken by the author from this commit in plan/report",
+    "plan_accepted": "plan-r3 e00cb4f893354d2ffc2288157efd12e8b348ddfdacf5fc77e8e67ce4f18ced7d (pB recheck 0a0084ab)",
+    "pinned_at": "2026-12-02T15:20Z"
+  },
+  "proposal_r1": "b49befd69e1820cfcfab9c1bcff2ec500ea0b6e3c2f044e11a8a27129ebee162",
+  "proposal_r2_adopted": "29eff15f77b882e584f06b207f08f1f22e302fe37f6932ac5e89e20adeefc098",
+  "author": "w5:p9",
+  "review": {
+    "r1": "p8 64f5e163 CHANGES_REQUESTED S3 U2R-01",
+    "recheck_r2": "p8 fd49e2da RECHECKED OPEN0"
+  },
+  "root_decisions": [
+    "exact 16 files (runtime7 + tests5 + docs4) as one integrated publish unit; no primitive-only precursor; internal 4 stages with intermediate reports mandatory",
+    "permit-only expiry mapped to the existing SQLite BUSY channel only in the register adapter, with the p8 limits as explicit conditions (U2-D06)",
+    "plan acceptance gates: A07/D11 stage-wise failure traces and forged capture-class inputs; native BUSY/LOCKED reproduction recipe fixed before code (if impossible, report and root re-decides)",
+    "denominator 86 functional + 3 audit kept; merges only by root on evidence",
+    "Delta <= 1.5 s management contribution budget, E_max envelope, product profile re-measured; failure reopens the budget; G04-F3-HOLD S2 stays OPEN until publish+CI"
+  ],
+  "author_impl": "w5:pA (after D26 publish/CI3)",
+  "product_review": "w5:pB",
+  "amendments": [
+    {
+      "id": "U2-AM1",
+      "by": "root",
+      "at": "2026-12-02T17:25Z",
+      "trigger": "pA stage-2 r3 report 9f6cbf4e (U2OBS02): existing test_storage.py::test_sqlite_commit_failure_not_reported_finalized calls lib._db.set_authorizer(...) on Library's private native connection; under the new owner/lane structure _db is a connection-less access object (AttributeError before the native COMMIT refusal is reached). Other existing tests poke Library private internals (lib._db.execute/commit for seeding, lib._connection = BadClose()).",
+      "decision": [
+        "For every existing test that touches Library private connection internals and is broken by the new structure, pA chooses per case and documents: (A) a faithful private compatibility seam on the Library/_LooseSQLAccess side (no public API, delegates to the real connection the production path uses, e.g. authorizer on the M connection used by finalize; native behaviour not faked), or (B) an observation-only adaptation of the existing test (same input, same original oracle and expected exception/state, original failure preserved) - which adds that test file to the unit.",
+        "Prefer A when it is a thin faithful delegation; use B when A would need hacks (e.g. replacing owner slots for BadClose).",
+        "Inventory first (static): list every such test node, the private attribute used, and the chosen A/B with reasons; include it in the stage report. Only Library's internals are in scope (JobStore/Consent _db uses are untouched unless broken).",
+        "The exact-file list grows only by the test files that need B; record the final list. pB product review checks each A/B against these rules."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,267 @@
+{
+  "updated_at": "2026-12-22T14:14:04Z",
+  "authority": {
+    "orchestrator": "rcy-claude04",
+    "pane": "w5:pC",
+    "kind": "claude",
+    "since": "2026-11-28T14:38Z ORCHESTRATOR_ACCEPTED (D01)",
+    "authority_file": "docs/collaboration/assignments.md H04",
+    "handoff": "docs/collaboration/orchestrator-handoff-d01.md"
+  },
+  "base": {
+    "head": "cf1e561f8972f19c72f1417590fca8e69cdb6cde",
+    "remote_main": "cf1e561f8972f19c72f1417590fca8e69cdb6cde",
+    "tree": "2c3a373698f1a0cd8377ceb60ade4a53765f9f31",
+    "ci": "cf1e561 run 46933008670 success3"
+  },
+  "watchdog": {
+    "pid": 36348,
+    "launcher_pid": 11392,
+    "started": "2026-12-22T13:50:50Z",
+    "cmdline": "D:/project/Recoryn/.venv/Scripts/python.exe D:/project/Recoryn/build/orchestrator-tools/recoryn_watchdog.py",
+    "root": "w5:pC rcy-claude04 root_kind=claude",
+    "workers": [
+      "w5:p8",
+      "w5:p9",
+      "w5:pA",
+      "w5:pB"
+    ],
+    "worker_kind": "claude",
+    "live_canonical": "build/orchestrator-watchdog/process.json (pid) + status.json observed_at (heartbeat)",
+    "previous": "PID 15996 (2026-12-08T06:31Z, D05) ended with the 2026-12-12 reboot"
+  },
+  "in_progress": [
+    {
+      "task": "G09a-D26",
+      "state": "PUSHED 0c3bcaf, CI 46902089791 success3; close-out rows go into U2 docs"
+    },
+    {
+      "task": "G04-F3-HOLD",
+      "state": "S2 OPEN; PAUSED (Codex usage limit until 2026-12-10 16:27); next: resend FIX-R14 to w5:pA"
+    },
+    {
+      "task": "G09a-D27",
+      "state": "PUSHED cf1e561, CI 46933008670 success3; close-out rows go into U2 docs"
+    },
+    {
+      "task": "G09a-PUBLIC-INSPECTOR",
+      "state": "U0 PARTIAL accepted; P1 HELD pending user decision UD-INSPECTOR-01 (root-verdict 2d8bd6c4)"
+    }
+  ],
+  "waiting": [
+    {
+      "session": "w5:pB",
+      "state": "D19 precode plan2 done/frozen (plan 561f3919, prep-inputs db8a1f1b); content intake and product review wait for pA final candidate3"
+    },
+    {
+      "session": "w5:p9",
+      "state": "read-only Codex worker/reviewer pool; no self-review of GS-P04a, f5f11756, D19 root decisions"
+    }
+  ],
+  "pending_assignment_table_updates_after_HP03": [
+    "closed in D19 R4 assignments (verified rows present); remaining table work is the close-out unit build/closeout-r1/make_rows.py"
+  ],
+  "uncommitted": [
+    "untracked hold: docs/reviews/g09a-readiness-cross-review.md, docs/reviews/g09a-readiness-review.md, docs/testing/g10-export-split-cases.md, docs/testing/g14-retention-diagnostics-cases.md"
+  ],
+  "next": [
+    "pB recheck-r2 -> p9 docs finalize (review doc needs recheck verbatim) -> p8 docs review -> exact-tree CRLF full QA (v2) -> publish -> CI3 -> close G04-F3-HOLD in next unit records",
+    "register U2OBS17 S3 follow-up (in U2 docs rows)",
+    "UD-INSPECTOR-01 user decision pending; P1 held",
+    "open follow-ups: PRIV-QTIMER-S3, G1U projection"
+  ],
+  "user_decisions_pending": [
+    "G-P17b recording sync default (per-block vs BATCHED) - see H02 section 7 and latest unit record",
+    "G4 external gates (Microsoft terms, Qt source hosting, signing, legal, clean VM), Git history deletion (hold)",
+    "UD-INSPECTOR-01: public path inspector write-entry interference - A owner-lock (recommended) / B maintenance-only guard / C defer to G09a maintenance workflow"
+  ],
+  "fleet_events_file": "build/orchestrator-watchdog/fleet-events.log",
+  "commander_C02": "replied: A fleet-events.log, B keep lock-free git probe, C accept watcher only, D p9 hold-00, E exception rows 03/04/02 text updates",
+  "d19_publish_plan": {
+    "files8": [
+      "src/recoryn/schema.py",
+      "tests/unit/test_schema_catalog.py",
+      "tests/fixtures/g09_inventory_native_memory_literals_v1.json",
+      "tests/property/test_management_wire_case_space.py",
+      "docs/collaboration/assignments.md",
+      "docs/implementation/v1-gap-plan.md",
+      "docs/testing/g09-migration-backup-cases.md",
+      "docs/reviews/g09a-profile-shape-d19-review.md (new, pB report raw)"
+    ],
+    "base": "1ca309f (after its CI success)",
+    "expected_full": 30942
+  },
+  "mutation_plan": {
+    "adopted": "M01-M20 from pA site-preview manifest 1384b3e2 (all single-span, AST parse only)",
+    "executor": "pA after docs drafts",
+    "independent": "pB R2 runs A(M06)/B(M16); independent review of pA mutation evidence TBD (pB after R2)"
+  },
+  "publish_order": [
+    "T-P01: tests/ui/test_secret_lifetime_ui.py + docs/reviews/priv-flaky-01-review.md (pB report raw) on 1ca309f -> CI3 green",
+    "D19 exact8 on T-P01: re-pin QA BASE/tree (p8 recheck) -> exact tree full/coverage/wheel once -> commit/push -> CI3"
+  ],
+  "status": "RUNNING(D06 all-Claude + D07 all workers/subagents) - HEAD=origin=cf1e561, CI 46933008670 success3; workers p8/p9/pA/pB assigned (assignments_r1); root exact25 QA (FIX-R15 + TEST-G16S-AUDIT-01) running",
+  "tooling_note": "QA now uses build/orchestrator-tools/qa_crlf_tree_v2.py (Codex sandbox cannot write shared .git objects nor local-clone; v2 = git init + alternates, zero shared writes). v1 kept unchanged. | q-ci-read head_sha filter returned empty for cf1e561; use run id via /actions/runs/<id> when that happens.",
+  "d03_d04": {
+    "d03": "PC reboot 2026-11-30 10:31 KST; panes unchanged (w5:pC/p8/p9/pA/pB), terminal IDs new (pC term_6617461dc9d34a, p8 term_6617461dc790b8, p9 term_6617461dc9cf79, pA term_6617461dcc26bb, pB term_6617461dcedf6c); Codex threads restored by commander; old watchdog PID36112 dead (heartbeat stopped 11-30T01:14Z)",
+    "watchdog": "restarted 2026-12-02T04:55Z launcher PID14108 -> watchdog PID21204, status.json heartbeat 2026-12-02T04:54:44Z; config unchanged (pane IDs only)",
+    "d04": "D:/project/Maestryn/directives/D04-2026-12-02-codex-only-work.md: Claude = orchestrator only (assign, verdict, integrate/push, record, educate). Implementation, review, verification (gate analysis, QA) and doc drafts go to Codex workers. Claude-side cross review = orchestrator verdict. Record deviations as D04 exceptions",
+    "roles_after_d04": {
+      "w5:pA": "implementation (product code, unit tests, fixture, property selection companion)",
+      "w5:pB": "product review + exact-tree QA runner",
+      "w5:p9": "docs/commit-message drafts (cases, gap, review doc, assignments rows) and research",
+      "w5:p8": "docs review"
+    },
+    "d04_exceptions_to_record": [
+      "QA runner (Codex) runs build/orchestrator-tools/qa_crlf_tree.py, which writes a dangling QA commit object into the shared object store (no ref/index/worktree change); allowed for the assigned runner",
+      "assignments.md rows are drafted by a Codex docs author as a build/ candidate; only the orchestrator publishes them",
+      "the D24 root companion candidate written by rcy-claude04 before D04 (build/g09a-legacy-library-d24-root-companion, d2dbcdb7) is not used; pA writes the property selection",
+      "the D24 scope r1/r2 and history research were written by rcy-claude04 before D04; future scopes and research are drafted by Codex"
+    ]
+  },
+  "commander_C03": {
+    "at": "2026-12-03T05:18Z",
+    "request": "mae-cmd-00 C03/T-004 restart-recovery runbook v0 check (D:/project/Maestryn/docs/runbooks/restart-recovery.md); read-only, not an authority grant",
+    "q1_row": "diff. path, stop (config.json enabled=false; loop exits within poll 60 s, event 'disabled'), check (new PID) OK. Differences: (a) the script exits unless HERDR_ENV=1 ('HERDR_ENV must be 1'), so Start-Process must run from a herdr pane context (e.g. w5:pC) or after $env:HERDR_ENV='1'; (b) the actual launch also redirects stdout/stderr to build/orchestrator-watchdog/watchdog.stdout.log/.stderr.log; (c) heartbeat = status.json observed_at, written only on a successful pass; process.json holds the live pid, events.jsonl 'started'; (d) canonical: resume procedure in build/orchestrator-current.json pause.watchdog is correct, live pid/heartbeat canonical is build/orchestrator-watchdog/process.json + status.json (current.json 'watchdog' key was stale PID36112, corrected to 21204).",
+    "q2_target_loss": "heartbeat STOPS, no send. Each pass verifies the root by herdr agent get <pane>: agent kind=claude, cwd=D:/project/Recoryn, name=rcy-claude04; any failure raises before status.json is saved, so observed_at goes stale; the reason is written to last-error.json {at,type,message} and events.jsonl 'check_error'. The wake itself targets herdr agent prompt <root_name> only after that check, while the root is idle/done. A missing/foreign WORKER pane does not stop the heartbeat: it appears as workers[pane].agent_status='unavailable' with error type (only the root receives input). No new status key needed now; Maestryn may read last-error.json if useful; a status error_key would be a reviewed watchdog change (Codex-implemented under D04) if the commander requests it.",
+    "q3_herdr_only_restart": "Identity check prevents mis-input (root pane+kind+cwd+name, mismatch -> no send, heartbeat stops), but reconnection after a herdr restart is unverified. Recoryn default: stop first (config.json enabled=false; file-based, anyone incl. commander/user may set it if w5:pC is gone), re-match identity, update config root/workers if pane IDs changed, then restart hidden with HERDR_ENV=1 and verify new PID + fresh observed_at.",
+    "q4": "n/a (Synqestra only)",
+    "evidence": [
+      "build/orchestrator-tools/recoryn_watchdog.py (agent() lines 77-84, main() 138-229)",
+      "build/orchestrator-watchdog/config.json",
+      "build/orchestrator-watchdog/process.json",
+      "build/orchestrator-watchdog/status.json"
+    ]
+  },
+  "lessons": [
+    {
+      "at": "2026-12-03T07:03Z",
+      "lesson": "Unit regression selections (e.g. U2 2338) can miss whole modules; for storage-core changes require a full CRLF suite + coverage budgets in the author's REVIEW_READY gate, not only at final QA."
+    }
+  ],
+  "quota_note": "2026-12-06T12:02Z: Codex weekly limit warning '<5% left' on all worker panes; stop on limit screen per D04",
+  "pause_history": [
+    {
+      "directive": "D04 user rule: stop and notify when a Codex limit screen appears",
+      "paused_at": "2026-12-06T12:04Z",
+      "trigger": "w5:pA screen: 'You've hit your usage limit ... try again at Dec 10th, 2026 4:27 PM' (shared account; all panes showed the weekly <5% warning)",
+      "workers": "w5:pA hit the limit on receiving FIX-R14 (report unchanged e2594b7b); w5:p8/p9/pB idle/done; no turn interrupted, no new prompts sent",
+      "watchdog": "config enabled=false (backup build/orchestrator-watchdog/config.before-codex-limit.json, enabled=true); event 'disabled' 2026-12-06T12:04:08Z; PID 21204 gone. Resume: after the reset (2026-12-10 16:27 local) or a user resume order, set enabled=true and start hidden from a herdr pane context (HERDR_ENV=1): Start-Process D:/project/Recoryn/.venv/Scripts/python.exe -ArgumentList D:/project/Recoryn/build/orchestrator-tools/recoryn_watchdog.py -WorkingDirectory D:/project/Recoryn -WindowStyle Hidden -RedirectStandardOutput build/orchestrator-watchdog/watchdog.stdout.log -RedirectStandardError build/orchestrator-watchdog/watchdog.stderr.log; verify new PID + fresh status.json observed_at",
+      "resume_first_step": "resend FIX-R14 brief (R13HAND01, decision-r13-hand01.json 986ef0c0) to w5:pA; then pB recheck-r7, p9 docs, p8 recheck, QA-R2, publish"
+    }
+  ],
+  "directive_D05": {
+    "source": "D:/project/Maestryn/directives/D05-2026-12-08-claude-sessions-resume.md",
+    "received": "2026-12-08T06:2xZ (commander paste, user words 'claude 세션들만 작업 재개')",
+    "effect": "replaces D04 items 2-3 while in force: root may implement/review/verify/document directly; no input to Codex panes (limit until 2026-12-10 16:27 local); no new Claude sessions; Claude subagent allowed for non-author review; small units, checkpoint on Claude limit screen",
+    "resumed_at": "2026-12-08T06:31Z",
+    "watchdog": "enabled=true; PID 15996 (launcher 48972) started 2026-12-08T06:31:18Z; status.json fresh",
+    "worker_screens_2026-12-08": "p8 idle, p9 idle, pA done, pB done; all empty input; pA FIX-R14 turn ended on limit screen with nothing queued",
+    "fix_r14_owner": "rcy-claude04 (root, D05) - author of FIX-R14; do NOT resend FIX-R14 to w5:pA; non-author review needed before acceptance (Claude subagent or Codex pB after reset)",
+    "checkpoint": {
+      "at": "2026-12-08T09:56Z",
+      "note": "previous checkpoint 'at' 10:3xZ was mis-stamped; it was written about 08:2xZ",
+      "fix_r14": "report fix-r14/report.md BLOCKED (kept as is)",
+      "fix_r15": "report build/g04-f3-hold-u2-implementation/fix-r15/report.md PENDING: exact23 QA (tree 00665b74, QA commit 5eaf637e) static PASS, coverage 7 PASS (storage branch 90.12% 1761/1954), wheel PASS, full suite 31323 PASS / 5 FAIL (ui G16-S-176..180)",
+      "ui_classification": "CLASSIFIED: latent BASE test-fixture defect, not a U2 correctness regression. senv stops window.timer, so the window HistoryAuditCoordinator 5 s audit never runs; the 30 s receipt expires (first fail at S cumulative 29.93 s R14 / 29.92 s R15). Short-lifetime harness: 6 s BASE+old 26 FAIL, BASE+fix 180 PASS, U2+fix 180 PASS; 8 s U2+old 78 FAIL. U2 slows the path ~2.5x (pre-U2 S block 7-12 s, U2 R1-R11 21-23 s).",
+      "u2p_perf_01": "observation for non-author review: _library_db._DatabaseIdentity.read (U2-new DATABASE_REPLACED check) 30,424 calls / 16.3 s cumulative of 34.9 s cProfile, S 180 cases; BASE profile 11.8 s",
+      "new_unit": "TEST-G16S-AUDIT-01 (root author, D05): build/test-g16s-audit-01/, exact 1 file tests/ui/test_device_policy_ui.py LF 41108 910a06e0...; SEnv.audit() drives window._request_history() per S case + waits + asserts READY; module LF/CRLF 263 PASS on BASE, CRLF 263 PASS on U2",
+      "running": "TEST-G16S-AUDIT-01 exact1 QA spec-exact1.json (20da6d46) -> build/test-g16s-audit-01/qa-exact1-r1 (background)",
+      "next": "if exact1 QA passes: unit report REVIEW_READY, non-author review (Claude subagent per D05-3 or Codex after 2026-12-10 16:27), publish separately before U2; then U2 exact23+1 QA (base cf1e561 + 24 files or rebased on the audit commit) to close the FIX-R15 author gate"
+    },
+    "checkpoint_history": [
+      {
+        "at": "2026-12-08T10:3xZ",
+        "fix_r14": "report build/g04-f3-hold-u2-implementation/fix-r14/report.md BLOCKED (storage branch 89.10, UI 17 FAIL unclassified)",
+        "ui_classification": "tests/ui rerun on R14 clone: function 180 PASS, module 263 PASS (+cov 263), tests/ui dir + cov 3573 PASS/0 FAIL (fix-r14/ui-dir-cov-r1.log) -> not reproduced",
+        "fix_r15": "build/g04-f3-hold-u2-implementation/fix-r15/: test_library_db_lanes.py only (L21 helper _r15_query_only_branches, explicit fence injection, no new ID); L21-only coverage gains 21 storage branches (need 18); new89 LF 89/89, CRLF 89/89",
+        "running": "exact23 QA spec-exact23-r15.json (c154fca8) -> fix-r15/qa-exact23-r1 (background)",
+        "next": "if all pass: fix-r15/report.md REVIEW_READY (author root) -> non-author review deferred to Codex pB after 2026-12-10 16:27 (recheck-r7 covering R12/R13 product + R14/R15 tests); if UI recurs: investigate job_authority/journal-stamp window"
+      }
+    ]
+  },
+  "in_progress_note_2026-12-08": "G04-F3-HOLD U2: FIX-R14 executed by root under D05 (author root); next pB-equivalent non-author recheck-r7",
+  "directive_D06": {
+    "source": "D:/project/Maestryn/directives/D06-2026-12-22-all-claude-sessions.md",
+    "received": "2026-12-22 (commander paste, user words '세션들 다 claude로 변경됨 작업 재개')",
+    "effect": "replaces D04 and D05: all fleet sessions are Claude; worker assignment resumes; root returns to assign/verdict/integrate/record, direct work at root judgment; cross-model review (Codex<->Claude) is replaced by a non-author Claude session review and recorded as a D06 exception; shared Claude account limit -> stop and notify on limit screen",
+    "state_at_resume": {
+      "git": "HEAD=origin/main=remote=cf1e561 (verified 2026-12-22 ls-remote); untracked holds 4 unchanged",
+      "reboot": "PC reboot 2026-12-12 01:29 KST; old watchdog PID 15996 gone; background QA runs lost",
+      "identity": "root w5:pC rcy-claude04 term_66339167ffcffa (unchanged name); workers new unnamed Claude sessions: p8 term_66339167fd17d8, p9 term_66339167ffcc79, pA term_6633916802727b, pB term_66339168053d2c",
+      "units": {
+        "TEST-G16S-AUDIT-01": "exact1 QA qa-exact1-r1 completed before reboot: ALL PASS (tree 2239303c, QA commit 60dc8905, 31239 passed, coverage 7 PASS, wheel PASS) -> author gate met; needs non-author review",
+        "G04-F3-HOLD-U2-FIX-R15": "PENDING (fix-r15/report.md); needs exact23+1 QA with the audit fix + non-author review"
+      }
+    },
+    "watchdog": {
+      "config_change": "worker_kind codex->claude + d06 note; backup config.before-d06.json; script unchanged 4bda923f",
+      "dry_run": "2026-12-22T13:50:40Z once/dry-run: root rcy-claude04 working, 4 workers claude idle, CI cf1e561 success",
+      "started": "launcher PID 11392 -> watchdog PID 36348 at 2026-12-22T13:50:50Z; status.json heartbeat 13:50:51Z; no new error",
+      "independent_check": "CONFIRMED by rcy-claude-p8 D06-WATCHDOG-CHECK-R1 (build/d06-onboarding/watchdog-check-p8.md, after start); S3 record findings D06WD-01/02 corrected, re-check R2 assigned"
+    },
+    "roles_plan": {
+      "w5:pA": "implementation (product code, tests, fixtures)",
+      "w5:pB": "product review + exact-tree QA runner",
+      "w5:p9": "docs drafts (cases, gap, review doc, assignments rows) and research",
+      "w5:p8": "docs review",
+      "note": "same split as after D04; names via herdr agent rename after onboarding ACK"
+    },
+    "onboarding": {
+      "sent": "2026-12-22T13:52Z build/d06-onboarding/sent.jsonl",
+      "names": "w5:p8 rcy-claude-p8, w5:p9 rcy-claude-p9, w5:pA rcy-claude-pa, w5:pB rcy-claude-pb (herdr agent rename)",
+      "acks": "4/4 accepted 2026-12-22 (w5-p8/p9/pA/pB-ack.md; only own ACK file written, git status unchanged)",
+      "answers": "independence is per session (new Claude session is not author of predecessor Codex artifacts; record same-pane/different-session); same-model review is a D06 exception, not a substitute for human/hardware checks; workers must not write Claude auto-memory"
+    },
+    "assignments_r1": {
+      "w5:pB": "G04-F3-HOLD-U2-PRODUCT-RECHECK-R7 -> build/g04-f3-hold-u2-product-review/recheck-r7.md",
+      "w5:pA": "TEST-G16S-AUDIT-01-REVIEW-R1 -> build/test-g16s-audit-01/review-pa-r1/report.md",
+      "w5:p8": "D06-WATCHDOG-CHECK-R1 -> build/d06-onboarding/watchdog-check-p8.md",
+      "w5:p9": "G04-F3-HOLD-U2-DOCS-R3-DRAFT -> build/g04-f3-hold-u2-docs/r3-d06/",
+      "log": "build/d06-onboarding/assign-r1-sent.jsonl (text + sha256; never resend)"
+    },
+    "running": "root exact25 QA fix-r15/spec-exact25-r15-audit.json (cbc6436b) -> fix-r15/qa-exact25-r1 (started 13:52Z); workers told no full-suite runs until it ends",
+    "report_hashes": {
+      "fix-r15/report.md": "63b7af5f (23+1 -> exact25 wording, D06 reviewer)",
+      "test-g16s-audit-01/report.md": "cfaf44a9 (REVIEW_READY)"
+    },
+    "assignments_r2": {
+      "w5:p8": "sent 2026-12-22T14:13:55Z: D06-WATCHDOG-CHECK-R2 (-> build/d06-onboarding/watchdog-check-p8-r2.md), GS-P01-REAUDIT (-> build/gs-p01-reaudit/report.md), G09a-LEGACY-REMAINDER-SURVEY (-> build/g09a-legacy-remainder-survey/report.md); D06-WATCHDOG-CHECK-R1 CONFIRMED (watchdog-check-p8.md), D06WD-01/02 fixed by root"
+    }
+  },
+  "directive_D07": {
+    "source": "D:/project/Maestryn/directives/D07-2026-12-22-run-all-workers.md",
+    "received": "2026-12-22 (commander paste)",
+    "effect": "no idle workers; root and workers may use Claude subagents in parallel (D04-3/D05-3 limits lifted); project rules unchanged (no concurrent same-file writes, non-author review); new herdr sessions still user-only; stop on limit screen",
+    "delivered": "2026-12-22T14:00:02Z-14:00:10Z (receipts d07-supplement-sent.jsonl) supplement queued (not interrupting) to pB, pA, p8, p9: build/d06-onboarding/d07-supplement-sent.jsonl; subagents count as the parent session for review independence; max 3 concurrent test processes and no full suite until root exact25 QA notice",
+    "idle_workers": "none (4/4 assigned under assignments_r1)",
+    "root_subagents": [
+      "next-wave survey -> build/d06-onboarding/next-wave-survey.md (read-only, background)"
+    ],
+    "next_wave": {
+      "source": "build/d06-onboarding/next-wave-survey.md (27462 B, sha256 3e81037d..., root subagent, read-only)",
+      "rule": "implement now, publish after U2 (otherwise U2 rebase + QA again); assignments rows go into a later docs commit",
+      "pA": "PRIV-QTIMER-S3 (ui/main.py close callback touching deleted QTimer, assignments row 118 OPEN_S3) then G-P12c (row 532 PLANNED, ui/content.py StateConflict outside slot)",
+      "pB": "TEST-UI-RECEIPT-SWEEP-01 (12 tests/ui modules with stopped timers, 6 s lifetime sweep) after root exact25 QA; alt TEST-CODEC-ORDER-S3 diagnosis",
+      "p9": "G09a-D28-G1U projection scope draft - root decision needed first: G1U was ordered after public inspector P1 (held by UD-INSPECTOR-01)",
+      "p8": "review p9 U2 docs r3 draft, then G1U scope review; filler GS-P01 re-audit",
+      "waiting_units": "G-P16b (after AUDIT publish), U2P-PERF-01 follow-up (after U2 publish + r7 verdict), G-P08b (after U2 publish)",
+      "user_decision_blocked": "G-P17b, G4 external gates, Git history deletion, UD-INSPECTOR-01 (P1 + U0 wording + S1 ValueError)"
+    }
+  },
+  "record_corrections": [
+    {
+      "at": "2026-12-22T14:13:20Z",
+      "by": "rcy-claude04",
+      "source": "p8 D06-WATCHDOG-CHECK-R1 findings D06WD-01/02 (build/d06-onboarding/watchdog-check-p8.md)",
+      "fixes": [
+        "fleet ASSIGN line labeled 14:05Z: actual send 13:56:48-13:56:49Z (assign-r1-sent.jsonl), written 13:57:01Z",
+        "fleet D07 PROGRESS line labeled 14:15Z: actual supplement sends 14:00:02-14:00:10Z",
+        "updated_at values 14:05Z/14:15Z/14:30Z were estimates; actual writes 13:57:01Z / ~14:01Z / 14:12:39Z",
+        "top-level status was the D04-era text; updated to D06/D07"
+      ],
+      "rule": "timestamps come from date -u or receipts, never estimated",
+      "note": "last-error.json still holds the 2026-12-06 PermissionError; current errors are check_error events after the latest started event (none since 13:50:50Z)"
+    }
+  ]
+}

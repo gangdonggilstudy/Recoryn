@@ -1,0 +1,12 @@
+docs: hand Recoryn orchestration to Claude rcy-claude04 (H-P03)
+
+Record user directive D01: the orchestrator moves from X00 (w5:p9 Codex)
+to rcy-claude04 (w5:pC Claude). Add the H04 current-authority section to
+the assignment table and the D01 handoff with its transfer record and the
+watchdog switch to the Claude transport.
+
+Fold in the independent document review: a time boundary for the
+handoff-era present tense, the corrected acceptance order (watchdog
+replaced before the written acceptance), and the uncertain-delivery fix
+in the local watchdog. Documentation only; D19 candidates and the held
+untracked contracts are not included.

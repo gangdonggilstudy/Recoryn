@@ -1,0 +1,12 @@
+feat: show provider facts and custom server trust boundaries
+
+Distinguish adapter declarations from recent observations and expire observations
+when the provider settings or permission epoch change. Explain the trust boundary
+for custom server addresses and retain the Ollama-specific execution notice.
+
+Clear the managed install preview when a replacement manifest is invalid. Cover
+the provider, template, install, and trust contracts with 302 independent case
+IDs and an audit that works with partial test selection.
+
+The independent review reported 28,839 passing tests on the same product and
+test inputs. Provider metadata requests remain deferred.

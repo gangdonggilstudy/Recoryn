@@ -1,0 +1,6 @@
+src\recoryn\storage\library.py:1903: error: Argument 1 to "_query_only_cut" of "Library" has incompatible type "tuple[str, ...] | tuple[str | None]"; expected "tuple[str, ...]"  [arg-type]
+src\recoryn\storage\library.py:1906: error: Argument 1 to "known" of "DeletionHistoryIndex" has incompatible type "str | None"; expected "str"  [arg-type]
+src\recoryn\storage\library.py:1915: error: Item "frozenset[str]" of "frozenset[str] | bool" has no attribute "startswith"  [union-attr]
+src\recoryn\storage\library.py:1915: error: Item "bool" of "frozenset[str] | bool" has no attribute "startswith"  [union-attr]
+src\recoryn\storage\library.py:2002: error: Argument 1 to "_query_only_cut" of "Library" has incompatible type "tuple[str, ...] | tuple[str | None]"; expected "tuple[str, ...]"  [arg-type]
+Found 5 errors in 1 file (checked 101 source files)

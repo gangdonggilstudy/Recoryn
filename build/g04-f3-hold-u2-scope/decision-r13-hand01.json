@@ -1,0 +1,13 @@
+{
+ "decision": "R13HAND01",
+ "unit": "G04-F3-HOLD-U2",
+ "at": "2026-12-06T12:01Z",
+ "decided_by": "rcy-claude04 (root, D04)",
+ "trigger": "pA FIX-R13 report e2594b7b: new89 LF/CRLF 84 PASS / 5 FAIL (L14, P10, P13, P14, D08) because existing expectations assume a read clears the fence or that any stamp change refuses a read",
+ "verdict": "Test-contract consequences of R12-ACK01 are approved: (1) after a query-only read the fence stamp stays (read-side observations in L14/P13/P14/D08 change from stamp 0 to 'unchanged'); (2) stamp 0 remains required only after a strict control/write reconciliation, so the L14 native-debt oracle moves the stamp-0 check to after the strict write path that actually clears the fence; (3) for query-only reads a single stamp change followed by a new stable R cut succeeds (P10 read observation), while the strict-path oracle 'an old snapshot never clears a newer fence' must be preserved by exercising it on a strict control/write entry; (4) the R12 contention subtraces are split into query-only and strict-entry variants with the matching expectation.",
+ "limits": [
+  "Inputs, IDs, denominators and all other hand values unchanged; each changed line listed with this decision as the reason.",
+  "No weakening of strict control/write rules; capture unchanged; GS02 contract unchanged.",
+  "Order work so the CRLF full suite runs once at the end; if a Codex limit screen appears, stop and report (weekly quota warning observed)."
+ ]
+}

@@ -1,0 +1,96 @@
+{
+  "observed_at": "2026-12-22T14:18:03.313070+00:00",
+  "pid": 36348,
+  "root": {
+    "pane_id": "w5:pC",
+    "name": "rcy-claude04",
+    "agent": "claude",
+    "agent_status": "working",
+    "state_change_seq": 162,
+    "completion_seq": null
+  },
+  "root_kind": "claude",
+  "root_name": "rcy-claude04",
+  "workers": {
+    "w5:p8": {
+      "pane_id": "w5:p8",
+      "name": "rcy-claude-p8",
+      "agent": "claude",
+      "agent_status": "working",
+      "state_change_seq": 158,
+      "completion_seq": null
+    },
+    "w5:p9": {
+      "pane_id": "w5:p9",
+      "name": "rcy-claude-p9",
+      "agent": "claude",
+      "agent_status": "working",
+      "state_change_seq": 74,
+      "completion_seq": null
+    },
+    "w5:pA": {
+      "pane_id": "w5:pA",
+      "name": "rcy-claude-pa",
+      "agent": "claude",
+      "agent_status": "done",
+      "state_change_seq": 167,
+      "completion_seq": 167
+    },
+    "w5:pB": {
+      "pane_id": "w5:pB",
+      "name": "rcy-claude-pb",
+      "agent": "claude",
+      "agent_status": "working",
+      "state_change_seq": 71,
+      "completion_seq": null
+    }
+  },
+  "ci": {
+    "head": "cf1e561f8972f19c72f1417590fca8e69cdb6cde",
+    "last_verified_origin_main": "cf1e561f8972f19c72f1417590fca8e69cdb6cde",
+    "queried_heads": [
+      "cf1e561f8972f19c72f1417590fca8e69cdb6cde"
+    ],
+    "runs": [
+      {
+        "name": "Recoryn offline validation",
+        "status": "completed",
+        "conclusion": "success",
+        "head_sha": "cf1e561f8972f19c72f1417590fca8e69cdb6cde",
+        "url": "https://github.com/gangdonggilstudy/Recoryn/actions/runs/46933008670"
+      }
+    ],
+    "jobs": [
+      {
+        "name": "core (3.13)",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-02T17:22:00Z",
+        "active_steps": [],
+        "failed_steps": []
+      },
+      {
+        "name": "core (3.11)",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-02T17:22:00Z",
+        "active_steps": [],
+        "failed_steps": []
+      },
+      {
+        "name": "optional-runtime",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-02T17:22:00Z",
+        "active_steps": [],
+        "failed_steps": []
+      }
+    ],
+    "errors": []
+  },
+  "action": "working_no_input",
+  "pending_followup": true,
+  "poll_seconds": 60,
+  "direct_git_product_assignment_writes": false,
+  "approval_ui_input": false
+}

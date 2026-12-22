@@ -1,0 +1,50 @@
+--- fix-r13/candidate/tests/unit/test_library_db_lanes.py	2026-12-04 05:54:53.212495900 +0900
++++ fix-r14/candidate/tests/unit/test_library_db_lanes.py	2026-12-08 15:35:28.483804200 +0900
+@@ -1008,15 +1008,18 @@
+                 row.update(primary_same=True, primary_notes=list(getattr(primary, "__notes__", [])))
+                 flags["commit"] = False
+                 flags["rollback"] = mode == "refuse"
++                stamp = library._sql_fenced.version("old")
++                assert stamp > 0
+                 old = library.get_session("old")
+                 assert (old.state.value, old.state_version) == ("CREATED", 0)
+-                assert library._sql_fenced.version("old") == 0
++                # R13HAND01(1): a query-only read keeps the logical fence stamp.
++                assert library._sql_fenced.version("old") == stamp
+                 assert flags["M"].in_transaction
+                 # Record old-source absence without masking the committed-row oracle below.
+                 row.update(
+                     debt_after_R=getattr(slot, "native_debt", "ABSENT_IN_PRIOR"),
+                     M_transaction_after_R=True,
+-                    logical_fence_after_R=0,
++                    logical_fence_after_R=stamp,
+                 )
+             else:
+                 library.transition("old", SessionState.RECORDING, 0)
+@@ -1047,6 +1050,8 @@
+                 )
+                 # Static default '{}' in sessions DDL: health is a read, not a cleanup ACK.
+                 health = library.capture_health("old")
++                # R13HAND01(2): capture_health is a strict (non-query-only) entry.
++                assert library._sql_fenced.version("old") == 0
+                 status = library.deletion_history_status()
+                 assert health == {} and slot.native_debt and flags["M"].in_transaction
+                 row.update(health=health, status=status, debt_while_observing=True)
+@@ -1062,6 +1067,17 @@
+             assert committed("old") == (("RECORDING", 1) if mode == "control" else ("CREATED", 0))
+             if mode in ("repair", "refuse"):
+                 assert row["debt_after_R"] is True
++                # R13HAND01(2): stamp 0 only after a strict write reconciles the fence.
++                fence_before = library._sql_fenced.version("old")
++                assert fence_before == (stamp if mode == "repair" else 0)
++                library.transition("old", SessionState.RECORDING, 0)
++                assert library._sql_fenced.version("old") == 0
++                assert committed("old") == ("RECORDING", 1)
++                row.update(
++                    logical_fence_before_strict_write=fence_before,
++                    logical_fence_after_strict_write=0,
++                    committed_old_after_strict_write=committed("old"),
++                )
+         assert owner._active == 0 and owner._local.current is None
+         assert owner.coordinator.snapshot() == ()
+         row.update(cleanup_confirmed=True, native_debt=False, pending=[], active_loans=0)

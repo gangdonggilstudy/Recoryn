@@ -1,0 +1,6 @@
+wip: G04-F3-HOLD U2 FIX-R15 candidate on the audit fixture
+
+Task-branch backup under D08, not a main publish. The exact 23 files of
+unit G04-F3-HOLD-U2 (runtime 7, tests 12, docs 4) at FIX-R15, on top of
+TEST-G16S-AUDIT-01. The four documents are the earlier final drafts and
+will be replaced. The product recheck and exact-tree QA are pending.

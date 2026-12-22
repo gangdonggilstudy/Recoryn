@@ -1,0 +1,4 @@
+docs/implementation/g04-management-commit-boundary.md : new document : raw SHA256 6091912a7ed79c8a6a5f8e965ccdd64dfd42da1cee047d58a886e3f49eeea0bf
+docs/testing/g04-unfinished-session-cases.md : BASE+append only : raw SHA256 3cfbe1c80bc1384a622c15ff3319fa84e59367b7f0f1f1542e830485e36a2dad
+docs/reviews/g04-f3-hold-review.md : new preface+four raw review originals : raw SHA256 93ec81296c5e8de634cd8e491136ea66e06762bb2a73b55b9a2f50798f087977
+docs/collaboration/assignments.md : BASE +11 new rows /3 status cells; inverse restores BASE; 0 replaced rows : raw SHA256 3c22c9326f6a0c70349d8fc40304f96286092fa55e5c8820fe91505e4657ab8c

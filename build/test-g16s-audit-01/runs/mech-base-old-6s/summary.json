@@ -1,0 +1,17 @@
+{
+  "label": "mech-base-old-6s",
+  "eol": "lf",
+  "overlays": "none",
+  "nodes": [
+    "tests/ui/test_device_policy_ui.py::test_a_saved_choice_reaches_only_new_snapshots"
+  ],
+  "lifetime_ns": "6000000000",
+  "returncode": 1,
+  "wall_s": 10.893,
+  "applied_LF": {},
+  "tail": [
+    "FAILED tests/ui/test_device_policy_ui.py::test_a_saved_choice_reaches_only_new_snapshots[G16-S-179]",
+    "FAILED tests/ui/test_device_policy_ui.py::test_a_saved_choice_reaches_only_new_snapshots[G16-S-180]",
+    "26 failed, 154 passed in 9.54s"
+  ]
+}

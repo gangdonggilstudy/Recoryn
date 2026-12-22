@@ -1,0 +1,17 @@
+{
+  "label": "trace-base-old-8s",
+  "eol": "lf",
+  "overlays": "none",
+  "nodes": [
+    "tests/ui/test_device_policy_ui.py::test_a_saved_choice_reaches_only_new_snapshots"
+  ],
+  "lifetime_ns": "8000000000",
+  "returncode": 0,
+  "wall_s": 10.126,
+  "applied_LF": {},
+  "tail": [
+    "........................................................................ [ 80%]",
+    "....................................                                     [100%]",
+    "180 passed in 8.82s"
+  ]
+}

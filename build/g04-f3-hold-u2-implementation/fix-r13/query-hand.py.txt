@@ -1,0 +1,175 @@
+def _r13_query_only_case(tmp_path, monkeypatch, mode):
+    """L21: real active fence; hand state and committed-only query values."""
+    from recoryn.app.recording import RecordingService
+    from recoryn.domain import StateConflict
+
+    folder = tmp_path / ("r13-" + mode)
+    folder.mkdir()
+    library = Library(folder / "library")
+    recorder = RecordingService(
+        library, {"mic": AudioFormat(48000, 1), "system": AudioFormat(48000, 1)}, session_id="rec"
+    )
+    held, release = threading.Event(), threading.Event()
+    peers, commits, fences, facts = [], [], [], []
+    actual_error = None
+    try:
+        recorder.start()
+        assert library.chunks("rec") == []
+        assert recorder.capture_control_state()[1:] == (False, False, False)
+        real_call, real_add = library._sql_call, library._sql_fenced.add
+
+        def publish(sid):
+            frame = sys._getframe(1)
+            primary = frame.f_locals["error"]
+            current = library._sql_current.value
+            result = real_add(sid)
+            fences.append({"primary_type": type(primary).__name__, "primary_args": primary.args,
+                           "purpose": current.purpose, "COMMIT_returned": current.view.commit_returned,
+                           "native_in_transaction": current.loan.slot.connection.in_transaction,
+                           "stamp": library._sql_fenced.version(sid)})
+            release.set()
+            return result
+
+        def sql_call(operation):
+            current = getattr(library._sql_current, "value", None)
+
+            def observed():
+                result = operation()
+                if not commits and current is not None and current.purpose == "_health_authority" and current.view.commit_returned:
+                    commits.append(True)
+                    assert not library._sql_root_owned()
+
+                    def peer():
+                        with library._mutex:
+                            held.set()
+                            assert release.wait(5)
+
+                    worker = threading.Thread(target=peer, name="r13-real-health-root")
+                    peers.append(worker)
+                    worker.start()
+                    assert held.wait(5)
+                return result
+
+            return real_call(observed)
+
+        with monkeypatch.context() as local:
+            local.setattr(library, "_sql_call", sql_call)
+            local.setattr(library._sql_fenced, "add", publish)
+            with pytest.raises(library_module._HealthDeferred) as raised:
+                recorder._health_call(library.defer_capture_health, "rec", recorder._capture_run_id)
+            assert raised.value.args == ("HEALTH_WRITE_DEFERRED",)
+        release.set()
+        for worker in peers:
+            worker.join(5)
+            assert not worker.is_alive()
+        assert commits == [True] and len(fences) == 1
+        assert fences[0]["COMMIT_returned"] and not fences[0]["native_in_transaction"]
+        stamp = library._sql_fenced.version("rec")
+        assert stamp > 0
+        if mode == "read":
+            native = sqlite3.connect(library.db_path, isolation_level=None, timeout=0)
+            try:
+                native.execute("BEGIN IMMEDIATE").close()
+                native.execute("UPDATE sessions SET state='PAUSED',state_version=2 WHERE session_id='rec'").close()
+                assert native.execute("SELECT state,state_version FROM sessions WHERE session_id='rec'").fetchone() == ("PAUSED", 2)
+                session = library.get_session("rec")
+                assert (session.state, session.state_version) == (SessionState.RECORDING, 1)
+                assert library.chunks("rec") == []
+                page = library.sessions_page()
+                assert [(value.session_id, value.state, value.state_version) for value in page["sessions"]] == [("rec", SessionState.RECORDING, 1)]
+                assert [(value.session_id, value.state_version) for value in library.list_sessions()] == [("rec", 1)]
+                assert library._sql_fenced.version("rec") == stamp
+                assert recorder.capture_control_state()[1:] == (False, False, False)
+                for operation in (
+                    lambda: library.create_session("rec"),
+                    lambda: library.capture_control("rec", recorder, recorder._control_registration),
+                ):
+                    with pytest.raises(StateConflict) as refused:
+                        operation()
+                    assert refused.value.args == ("SESSION_OPERATION_IN_PROGRESS",)
+                facts.append({"committed_hand": ["RECORDING", 1], "uncommitted_actual_peer": ["PAUSED", 2], "all_read_values_committed": True, "write_control_refused": 2, "stamp_after_queries": library._sql_fenced.version("rec")})
+            finally:
+                native.rollback()
+                native.close()
+        elif mode in ("stamp-once", "stamp-budget"):
+            owner = library._sql_owner
+            original_execute, original_returned = db._ConnectionLoan.execute, owner._returned
+            original_wait = library_module._entry_wait
+            clock, reads, waits, targets = [1000.0], [], [], []
+            query = "SELECT state,state_version,generation,finalized_chunks FROM sessions WHERE session_id=?"
+
+            def execute(loan, sql, parameters=()):
+                cursor = original_execute(loan, sql, parameters)
+                if loan.owner is owner and sql == query and parameters == ("rec",):
+                    assert loan.lane == "R" and not library._sql_root_owned()
+                    reads.append("REAL_R")
+                    targets.append(loan)
+                return cursor
+
+            def returned(loan):
+                result = original_returned(loan)
+                if targets and loan is targets[-1] and (len(reads) == 1 or mode == "stamp-budget"):
+                    assert loan.closed and not library._sql_root_owned()
+                    # Explicit negative-stamp injection, not a fake native COMMIT/ACK.
+                    library._sql_fenced.add("rec")
+                    if mode == "stamp-budget" and len(reads) == 2:
+                        clock[0] = 1001.0
+                return result
+
+            def wait(delay):
+                assert not library._sql_root_owned()
+                waits.append(delay)
+                if mode == "stamp-budget":
+                    clock[0] += delay
+                else:
+                    original_wait(delay)
+
+            with monkeypatch.context() as local:
+                local.setattr(db._ConnectionLoan, "execute", execute)
+                local.setattr(owner, "_returned", returned)
+                local.setattr(library_module, "_entry_wait", wait)
+                if mode == "stamp-budget":
+                    local.setattr(library_module, "_entry_clock", lambda: clock[0])
+                    with pytest.raises(StateConflict) as refused:
+                        library.get_session("rec")
+                    assert refused.value.args == ("SESSION_OPERATION_IN_PROGRESS",)
+                else:
+                    session = library.get_session("rec")
+                    assert (session.state, session.state_version) == (SessionState.RECORDING, 1)
+            assert reads == ["REAL_R", "REAL_R"] and len(waits) == 1
+            assert library._sql_fenced.version("rec") > stamp
+            facts.append({"R": reads, "waits": waits, "explicit_negative_stamp_injection": True, "after_stamp": library._sql_fenced.version("rec"), "budget_rejected": mode == "stamp-budget"})
+        else:
+            assert mode == "deleted"
+            native = sqlite3.connect(library.db_path, isolation_level=None, timeout=0)
+            try:
+                native.execute("INSERT INTO deleted_sessions VALUES('rec',1,'DELETE_PENDING')").close()
+                for operation in (lambda: library.get_session("rec"), lambda: library.chunks("rec")):
+                    with pytest.raises(StateConflict) as refused:
+                        operation()
+                    assert refused.value.args == ("Session has a deletion intent",)
+                assert library.sessions_page()["sessions"] == []
+                assert library._sql_fenced.version("rec") == stamp
+                facts.append({"actual_committed_SQL_negative": ["rec", 1, "DELETE_PENDING"], "target_queries_refused": 2, "page_excludes_target": True, "stamp": stamp})
+            finally:
+                native.execute("DELETE FROM deleted_sessions WHERE session_id='rec'").close()
+                native.close()
+        assert recorder._writer_error is None
+    except BaseException as error:
+        actual_error = error
+        raise
+    finally:
+        release.set()
+        for worker in peers:
+            worker.join(5)
+        try:
+            response = recorder.stop(timeout=30)
+            assert response["state"] == "FINALIZED"
+            assert recorder.capture_control_state()[1:] == (True, True, True)
+        finally:
+            library.close()
+            (folder / "query-only.json").write_text(json.dumps({"mode": mode, "actual_fence": fences, "facts": facts,
+                "error": {"type": type(actual_error).__name__, "args": actual_error.args} if actual_error else None,
+                "ACK_after_cleanup": recorder.capture_control_state(), "worker_alive_after_cleanup": recorder.worker_alive,
+                "proof_never_clears_fence": True, "strict_control_after_actual_drain": True}, indent=2), encoding="utf8")
+

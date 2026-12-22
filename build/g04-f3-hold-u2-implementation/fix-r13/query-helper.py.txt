@@ -1,0 +1,186 @@
+    def _query_only_eligible(self) -> bool:
+        """No proof may enter a write/control/capture loan or a root-held caller."""
+        owner = self._sql_owner
+        return (
+            not self._sql_root_owned()
+            and getattr(self._sql_current, "value", None) is None
+            and getattr(self._sql_bounds, "current", None) is None
+            and getattr(self._capture_scopes, "current", None) is None
+            and getattr(self._sql_capture, "value", None) is None
+            and (owner is None or getattr(owner._local, "current", None) is None)
+        )
+
+    def _query_only_cut(self, targets: tuple[str, ...], *, page: bool) -> _QueryOnlyCut:
+        """Root held: actual owner/run identities, not a drained ACK or a receipt."""
+        if self._connection is None or self._sql_closing:
+            raise ValueError("Library is closed")
+        owner = self._sql_owner
+        if owner is None or self._missing_deletion_history:
+            raise ValidationError(_HISTORY_UNAVAILABLE)
+        if page:
+            self._require_history()
+        controllers: list[tuple[object, object, str]] = []
+        for registration, reference, target in self._capture_owners.values():
+            controller = reference()
+            if target not in targets or controller is None:
+                continue
+            observe = getattr(controller, "capture_control_state", None)
+            state = observe() if callable(observe) else None
+            if (
+                type(state) is not tuple
+                or len(state) != 4
+                or type(state[0]) is not str
+                or any(type(ack) is not bool for ack in state[1:])
+                or self._live_owners.get(target, {}).get(id(controller), lambda: None)()
+                is not controller
+            ):
+                raise StateConflict("SESSION_OPERATION_IN_PROGRESS")
+            # False ACKs remain false. Only actual registration/owner/run bind this read.
+            controllers.append((registration, controller, state[0]))
+        return _QueryOnlyCut(
+            owner,
+            self._authority.instance,
+            self._authority.epoch,
+            self._history_version,
+            tuple((sid, self._sql_fenced.version(sid)) for sid in targets),
+            tuple(controllers),
+        )
+
+    def _query_only_read(
+        self,
+        session_id: str | None,
+        kind: Literal["session", "chunks", "page"],
+        *,
+        position: dict[str, Any] | None = None,
+        limit: int = 128,
+        expected_catalog_version: int | None = None,
+    ) -> _QueryOnlyResult | None:
+        """One-second committed R proof; never clears a fence or grants a write."""
+        if not self._query_only_eligible():
+            return None
+        if kind != "page" and type(session_id) is not str:
+            return None  # Original public validation still determines invalid-input errors.
+        deadline = _entry_clock() + 1.0
+        for attempt in range(1001):
+            targets = (
+                tuple(sorted(self._sql_fenced.snapshot()))
+                if kind == "page"
+                else (session_id,) if session_id in self._sql_fenced else ()
+            )
+            if not targets:
+                return None
+            contention = [False]
+            changed = False
+            try:
+                with self._reconciliation_root(deadline, _contention=contention):
+                    before = self._query_only_cut(targets, page=kind == "page")
+                    if any(
+                        sid in self._reserved_intents or self._authority.known(sid) is not None
+                        for sid in targets
+                    ) and kind != "page":
+                        raise StateConflict("Session has a deletion intent")
+                try:
+                    # Keep BASE's unidentifiable incomplete-publication negative hint.
+                    names = self._list_journal(self._journal_stamp())
+                    if any(name.startswith(".tmp-") for name in names):
+                        raise ValidationError("Incomplete deletion intent")
+                    paths = {sid: safe_path(self.root, f"deletion-journal/{sid}.json") for sid in targets}
+                    present = {sid for sid, path in paths.items() if path.exists()}
+                except OSError:
+                    raise ValidationError(_HISTORY_UNAVAILABLE) from None
+                page_rows: list[tuple[str, str, int]] = []
+                row: tuple[Any, ...] | None = None
+                descriptors: tuple[str, ...] = ()
+                deleted: set[str] = set()
+                catalog = None
+                with before.owner.readonly_snapshot() as loan, loan.transaction():
+                    version = loan.execute("PRAGMA user_version").fetchone()
+                    if version is None or version[0] != 1:
+                        raise ValidationError("Unsupported library schema")
+                    if kind == "page":
+                        meta = loan.execute(
+                            "SELECT version FROM storage_catalog_meta WHERE singleton=1"
+                        ).fetchone()
+                        if meta is None:
+                            raise ValidationError(_HISTORY_UNAVAILABLE)
+                        catalog = integer(meta[0]) + before.history_version
+                        if (
+                            position is not None
+                            and (position["instance"] != before.instance or position["version"] != catalog)
+                        ) or expected_catalog_version is not None and expected_catalog_version != catalog:
+                            raise StateConflict("STALE_SESSION_VERSION")
+                        page_rows = [tuple(value) for value in loan.execute(
+                            "SELECT s.session_id,s.state,s.state_version FROM storage_visible_sessions v "
+                            "JOIN sessions s ON s.session_id=v.session_id "
+                            "WHERE v.session_id>? ORDER BY v.session_id LIMIT ?",
+                            (position["after"] if position else "", limit),
+                        ).fetchall()]
+                        verify = tuple(dict.fromkeys((*targets, *(value[0] for value in page_rows))))
+                    else:
+                        assert session_id is not None
+                        value = loan.execute(
+                            "SELECT state,state_version,generation,finalized_chunks FROM sessions WHERE session_id=?",
+                            (session_id,),
+                        ).fetchone()
+                        row = tuple(value) if value is not None else None
+                        if kind == "chunks":
+                            descriptors = tuple(value[0] for value in loan.execute(
+                                "SELECT descriptor FROM chunks WHERE session_id=? ORDER BY rowid",
+                                (session_id,),
+                            ).fetchall())
+                        verify = targets
+                    for sid in verify:
+                        value = loan.execute(
+                            "SELECT generation,status FROM deleted_sessions WHERE session_id=?", (sid,)
+                        ).fetchone()
+                        if value is not None:
+                            integer(value[0], minimum=1)
+                            if value[1] not in _DELETION_STATUSES:
+                                raise ValidationError("Unsupported deletion status")
+                            deleted.add(sid)
+                before.owner.identity.check()
+                try:
+                    present.update(sid for sid in verify if safe_path(self.root, f"deletion-journal/{sid}.json").exists())
+                except OSError:
+                    raise ValidationError(_HISTORY_UNAVAILABLE) from None
+                with self._reconciliation_root(deadline, _contention=contention):
+                    following_targets = (
+                        tuple(sorted(self._sql_fenced.snapshot())) if kind == "page" else targets
+                    )
+                    after = self._query_only_cut(following_targets, page=kind == "page")
+                    if before.owner is not after.owner or before.instance != after.instance:
+                        raise ValidationError(_HISTORY_UNAVAILABLE)
+                    changed = before != after
+                    if not changed:
+                        negative = present | deleted | {
+                            sid for sid in verify
+                            if sid in self._reserved_intents or self._authority.known(sid) is not None
+                        }
+                        if kind != "page" and session_id in negative:
+                            raise StateConflict("Session has a deletion intent")
+                        if _entry_clock() >= deadline:
+                            raise StateConflict("SESSION_OPERATION_IN_PROGRESS")
+                        if kind == "page":
+                            sessions = tuple(Session(sid, SessionState(state), ver) for sid, state, ver in page_rows if sid not in negative)
+                            cursor = canonical({
+                                "schema_version": 1, "instance": before.instance,
+                                "version": catalog, "after": page_rows[-1][0],
+                            }).decode("utf8") if len(page_rows) == limit else None
+                            return _QueryOnlyResult(sessions=sessions, next_cursor=cursor, catalog_version=catalog)
+                        if row is None:
+                            raise KeyError(session_id)
+                        assert session_id is not None
+                        return _QueryOnlyResult(session=Session(session_id, SessionState(row[0]), row[1]), descriptors=descriptors)
+            except _sql._LaneError as error:
+                self._raise_sql_failure(error)
+            except StateConflict:
+                if not contention[0]:
+                    raise
+            remaining = deadline - _entry_clock()
+            if attempt == 1000 or remaining <= 0:
+                raise StateConflict("SESSION_OPERATION_IN_PROGRESS")
+            assert contention[0] or changed
+            self._sql_outside()
+            _entry_wait(min(0.001, remaining))
+        raise AssertionError("finite query-only loop")
+

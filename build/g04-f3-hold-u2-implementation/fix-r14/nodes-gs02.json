@@ -1,0 +1,10 @@
+[
+ "test_review_gs02.py::test_review_gs02_repeat[GS02-owned-0-1]",
+ "test_review_gs02.py::test_review_gs02_repeat[GS02-owned-0-2]",
+ "test_review_gs02.py::test_review_gs02_repeat[GS02-owned-1-1]",
+ "test_review_gs02.py::test_review_gs02_repeat[GS02-owned-1-2]",
+ "test_review_gs02.py::test_review_gs02_repeat[GS02-owned-2-1]",
+ "test_review_gs02.py::test_review_gs02_repeat[GS02-owned-2-2]",
+ "test_review_gs02.py::test_review_gs02_repeat[GS02-owned-3-1]",
+ "test_review_gs02.py::test_review_gs02_repeat[GS02-owned-3-2]"
+]

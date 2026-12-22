@@ -1,0 +1,27 @@
+{
+  "candidate19": {
+    "src/recoryn/app/recording.py": "d2895f8b3338d87994c7592121d258e4391a774b3ba1cac7f16dbb9400092b0d",
+    "src/recoryn/content/store.py": "2a862aeb69e9dbd51b6976d4038ed0f824872b61bac3ec8c528315aee50c8451",
+    "src/recoryn/jobs/__init__.py": "80fb17bdc05d7eea6b0b4abff689937a85e9a6c5141eb33ef3254b9a4fe66251",
+    "src/recoryn/storage/_coordination.py": "cf235ba8a6cdea0c0796acf294b33b6be0a6177d2a70180d6ec7ce114f6ec003",
+    "src/recoryn/storage/_library_db.py": "b5c9e8a6ac922612d9a61180c66410bb736386d9140fe75c98a4f3d28996dd67",
+    "src/recoryn/storage/chunks.py": "788472e725625952c17077657ca0f6bb6736419f9d05370647df7ffd9cd9c844",
+    "src/recoryn/storage/library.py": "e24b85a8db55a4b510a55f04e20ea7be985d1177b37c22264b855bd3cb99ab3c",
+    "tests/integration/test_append_fencing.py": "74c247cfb660de0a0844382de1167d17ff84bf0e02ff17371e050f2459bf5665",
+    "tests/integration/test_commit_publish_races.py": "1a12f783760f8ae7244306da015b4cb1074950ab497a153f17beffc3e84abfe9",
+    "tests/integration/test_management_commit_isolation.py": "57d9bbc953dfd696f77b3a3f1f65b0e2c26363179ed14ce125021f2627a34d85",
+    "tests/integration/test_pending_deletion_restart.py": "e3cececdb01d41441c46bf986d2e9bfd452836877392ac1b92311bef51f0f20c",
+    "tests/integration/test_unfinished_recovery.py": "6d8744c1b2f6f70f85db8b8643a2d5534cc5de8ce840201907e419b5d22f336b",
+    "tests/unit/test_deletion_history_index.py": "2d905a18bb2ff9b0c84e071e1d6264ffc9375bbd217c51bf4e84d025bcfe573b",
+    "tests/unit/test_library_db_lanes.py": "bbaa6a4df2a8075e9f6334dc9a574f4e7ecc95978eb2767016a927ca2a7408b7",
+    "tests/unit/test_storage.py": "8918ec57721427ef83a2a77035c775c1b4979cf0be2e63300b161d37655ca6ca",
+    "tests/integration/test_blocked_reason_flow.py": "6f316141d98a53abe167e992b4c0bf5c8d9bd5ed86c48340cb3f42d93f933fa3",
+    "tests/property/test_publication_case_space.py": "ce8f6a8943c65b742ed3bc58f3d958313e000c297c67158fc967ada0b43e3a39",
+    "tests/integration/test_track_health.py": "37420926e89e27dbcaf7c61541f375fa410739bbd624847bd6158496d6df05cc",
+    "tests/integration/test_deletion_history_authority.py": "3feca6ed4bdc5a14a6a93aab6f2ae448776126e5bf2e1a677db273a33861cbad"
+  },
+  "actual_hand_oracle_source": "contention-hand.py.txt",
+  "formal89_delta": 0,
+  "R12_ACK01": "OPEN_NOT_CHANGED",
+  "before_product_import": true
+}

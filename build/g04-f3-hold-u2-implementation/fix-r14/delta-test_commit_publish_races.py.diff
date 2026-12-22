@@ -1,0 +1,206 @@
+--- fix-r13/candidate/tests/integration/test_commit_publish_races.py	2026-12-04 05:20:06.019384400 +0900
++++ fix-r14/candidate/tests/integration/test_commit_publish_races.py	2026-12-08 15:35:36.897430200 +0900
+@@ -391,10 +391,16 @@
+             encoding="utf8",
+         )
+     elif case == 10:
++        assert library._sql_fenced.version("old") > 0
+         assert library.finalize_session("old")["state"] == "FINALIZED"
++        # R13HAND01(2): stamp 0 after the strict write reconciliation.
++        assert library._sql_fenced.version("old") == 0
+         assert_new(library, pending=0)
+-        for mode in ("root", "S", "root-after-R", "budget", "uncertain", "capture-default"):
+-            _r12_entry_wait_case(library.root.parent, patch, mode)
++        # R13HAND01(4): query-only and strict-entry variants of the R12 contention subtraces.
++        for mode in ("root", "S", "root-after-R", "budget", "uncertain"):
++            for entry in ("query", "strict"):
++                _r12_entry_wait_case(library.root.parent, patch, mode, entry)
++        _r12_entry_wait_case(library.root.parent, patch, "capture-default", "strict")
+     assert library._sql_owner.coordinator.snapshot() == ()
+ 
+ 
+@@ -420,6 +426,11 @@
+     assert "old" in library._sql_fenced
+     assert_public_reconciled(library, case)
+     patch.undo()
++    if case == 13:
++        # R13HAND01(2): stamp 0 only after the strict write reconciliation.
++        assert library.finalize_session("old")["state"] == "FINALIZED"
++        assert library._sql_fenced.version("old") == 0
++        assert_new(library, pending=0)
+     if case == 14:
+         path = library.root
+         library.close()
+@@ -455,7 +466,8 @@
+         session = library.get_session("old")
+     assert (session.state.value, session.state_version) == ("FINALIZED", 4)
+     assert observed == ["REAL_COMMITTED_R"]
+-    assert library._sql_fenced.version("old") == 0
++    # R13HAND01(1): the query-only read keeps the fence stamp.
++    assert library._sql_fenced.version("old") == stamp
+     assert_new(library, pending=1)
+     (library.root.parent / f"P{case:02d}-public-reconcile.json").write_text(
+         json.dumps(
+@@ -466,7 +478,8 @@
+                 "generation_hand": 5,
+                 "pending_hand": 1,
+                 "stamp_before": stamp,
+-                "stamp_after": 0,
++                "stamp_after": stamp,
++                "query_only": True,
+             }
+         ),
+         encoding="utf8",
+@@ -479,7 +492,12 @@
+         "SELECT state,state_version,generation,finalized_chunks FROM sessions WHERE session_id=?"
+     )
+     observations = []
+-    for mode in ("budget", "stamp"):
++    for entry, mode in (
++        ("query", "budget"),
++        ("query", "stamp"),
++        ("strict", "budget"),
++        ("strict", "stamp"),
++    ):
+         returned, changed = threading.Event(), threading.Event()
+         clock = [1000.0]
+         trace, target, commits, errors = [], [], [], []
+@@ -571,16 +589,27 @@
+             patch.setattr(owner, "_returned", returned_loan)
+             patch.setattr(coordinator, "committed", committed)
+             other = actor(peer)
++            session = rejected = None
+             try:
+-                with pytest.raises(StateConflict) as raised:
+-                    library.get_session("old")
+-                assert raised.value.args == ("SESSION_OPERATION_IN_PROGRESS",)
++                if entry == "query" and mode == "stamp":
++                    # R13HAND01(3): one stamp change, then a new stable R cut succeeds.
++                    session = library.get_session("old")
++                else:
++                    with pytest.raises(StateConflict) as raised:
++                        if entry == "query":
++                            library.get_session("old")
++                        else:
++                            # R13HAND01(3,4): strict control/write entry reconciliation.
++                            library._reconcile_entry_target("old", retry_contention=True)
++                    rejected = raised.value
++                    assert rejected.args == ("SESSION_OPERATION_IN_PROGRESS",)
+             finally:
+                 changed.set()
+                 join(other)
+-        assert len(target) == 1 and target[0].closed
++        assert all(loan.closed for loan in target)
+         after = library._sql_fenced.version("old")
+         if mode == "budget":
++            assert len(target) == 1
+             assert after == before
+             assert trace == ["R_RETURN", "CLOCK_EXCEEDS_1_SECOND"]
+             assert commits == errors == []
+@@ -588,16 +617,26 @@
+             assert after > before
+             assert trace == ["R_RETURN", "NEW_STAMP_AFTER_REAL_COMMIT"]
+             assert commits == ["REAL_COMMIT_RETURN"] and errors == [explicit]
++            if entry == "query":
++                assert len(target) == 2
++                assert session is not None
++                assert (session.state.value, session.state_version) == ("FINALIZED", 4)
++            else:
++                # An old snapshot never clears a newer fence on the strict path.
++                assert len(target) == 1
+         assert_new(library, pending=1)
+         observations.append(
+             {
++                "entry": entry,
+                 "mode": mode,
+                 "trace": trace,
+                 "stamp_before": before,
+                 "stamp_after": after,
+                 "clock": clock[0],
+-                "error_type": type(raised.value).__name__,
+-                "error_args": raised.value.args,
++                "R_cuts": len(target),
++                "result": None if session is None else [session.state.value, session.state_version],
++                "error_type": None if rejected is None else type(rejected).__name__,
++                "error_args": None if rejected is None else rejected.args,
+                 "real_commit": commits,
+                 "explicit_post_commit_fault": mode == "stamp",
+                 "positive": 0,
+@@ -1013,9 +1052,13 @@
+     assert sum(declared.values()) == 89
+ 
+ 
+-def _r12_entry_wait_case(tmp_path, patch, mode):
+-    """Existing P10: actual native fence plus real try root/S contention."""
+-    folder = tmp_path / ("r12-" + mode)
++def _r12_entry_wait_case(tmp_path, patch, mode, entry):
++    """Existing P10: actual native fence plus real try root/S contention.
++
++    R13HAND01(4): ``strict`` keeps the original R12 oracle on the strict entry
++    reconciliation; ``query`` is the public query-only chunks read.
++    """
++    folder = tmp_path / ("r12-" + mode if entry == "strict" else "r12-query-" + mode)
+     folder.mkdir()
+     primary = OSError("explicit-R12-after-real-COMMIT")
+     waits, reads, trace = [], [], []
+@@ -1102,30 +1145,44 @@
+                     begin_peer(root)
+                 elif mode in ("S", "capture-default"):
+                     begin_peer(session)
++
++                def call():
++                    if mode == "capture-default":
++                        return target._reconcile_entry_target("old")
++                    if entry == "strict":
++                        return target._reconcile_entry_target("old", retry_contention=True)
++                    return target.chunks("old")
++
+                 if mode in ("budget", "capture-default"):
+                     with pytest.raises(StateConflict) as rejected:
+-                        if mode == "capture-default":
+-                            target._reconcile_entry_target("old")
+-                        else:
+-                            target.chunks("old")
++                        call()
+                     actual = rejected.value
+                     assert actual.args == ("SESSION_OPERATION_IN_PROGRESS",)
+                     assert target._sql_fenced.version("old") == stamp and reads == []
+                     assert len(waits) == (1 if mode == "budget" else 0)
+                 elif mode == "uncertain":
+                     with pytest.raises(OSError) as rejected:
+-                        target.chunks("old")
++                        call()
+                     actual = rejected.value
+                     assert actual is read_failure
+                     assert target._sql_fenced.version("old") == stamp and waits == []
+                     assert reads == ["REAL_R"]
+-                else:
+-                    values = target.chunks("old")
+-                    assert [value.to_dict() for value in values] == [CHUNK]
++                elif entry == "strict":
++                    assert call() is None
+                     assert target._sql_fenced.version("old") == 0
+                     assert 1 <= len(waits) <= 1000
+                     assert all(0 < value <= 0.001 for value in waits)
+                     assert reads == ["REAL_R"] * (2 if mode == "root-after-R" else 1)
++                else:
++                    values = call()
++                    assert [value.to_dict() for value in values] == [CHUNK]
++                    # R13HAND01(1): query-only read keeps the stamp and needs no S.
++                    assert target._sql_fenced.version("old") == stamp
++                    assert len(waits) == (0 if mode == "S" else 1)
++                    assert all(0 < value <= 0.001 for value in waits)
++                    assert reads == ["REAL_R"] * (2 if mode == "root-after-R" else 1)
++            if entry == "strict" and mode in ("root", "S", "root-after-R"):
++                assert [value.to_dict() for value in target.chunks("old")] == [CHUNK]
+         finally:
+             release.set()
+             for peer_thread in peers:
+@@ -1135,6 +1192,7 @@
+                 json.dumps(
+                     {
+                         "mode": mode,
++                        "entry": entry,
+                         "native_commit_returned": True,
+                         "actual_commit_primary": type(primary).__name__,
+                         "stamp_before": stamp,

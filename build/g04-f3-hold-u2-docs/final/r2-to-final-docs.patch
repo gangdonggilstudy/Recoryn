@@ -1,0 +1,109 @@
+--- r2/boundary-u2.md
++++ final/boundary-u2.md
+@@ -1,6 +1,6 @@
+ # G04 관리 commit 경계 — HOLD U2
+ 
+-이 문서는 D27 공개 `cf1e561f8972f19c72f1417590fca8e69cdb6cde` 위 U2 FIX-R5 제품 수정 후보를 설명한다. 작성 pA, 제품 검토 pB, 문서 초안 p9·검토 p8, 통합·판정 root(D04)다. 정확 공개 범위는 runtime7+시험8+문서4=19파일이다. pB r1·재확인 r2·r3와 그 뒤 작성자 FIX-R5를 구별한다. **작성 시점에는 U2P-R-04(S1)의 마지막 재확인 r4가 대기 중**이며 수정자 보고로 종결하지 않는다. **G04-F3-HOLD는 OPEN_S2**이고 정확 tree·새 CI 뒤 다음 단위에서 종결 기록한다. 1단계 문서 검토 ACCEPTABLE OPEN0은 당시 초안3건에 한정한다.
++이 문서는 D27 공개 `cf1e561f8972f19c72f1417590fca8e69cdb6cde` 위 U2 FIX-R5 제품 수정 후보를 설명한다. 작성 pA, 제품 검토 pB, 문서 초안 p9·검토 p8, 통합·판정 root(D04)다. 정확 공개 범위는 runtime7+시험8+문서4=19파일이다. pB r1·재확인 r2·r3의 실패 이력과 마지막 r4를 구별한다. **r4는 RECHECKED_ACCEPTABLE OPEN0, U2P-R-04(S1) CLOSED이며 root가 FIX-R5 후보15를 제품 후보로 인수했다. G04-F3-HOLD는 OPEN_S2**이고 정확 tree·같은 SHA CI 성공 뒤 다음 단위에서 종결 기록한다. 문서 최종 검토·QA·공개는 별도 게이트다. 1단계 문서 검토 ACCEPTABLE OPEN0은 당시 초안3건에 한정한다.
+ 
+ ## 문제와 유지 계약
+ 
+@@ -76,10 +76,12 @@
+ 
+ 정상 중첩은 같은 loan·thread·현재 request token의 명시적인 `transaction_frame` 깊이로만 판정한다. Library/Loan.transaction과 Job/Content가 이 frame을 공유하고 constructor/legacy도 명시 connection/threadlocal 깊이를 쓴다. native `in_transaction`은 정리 필요성의 관측이지 중첩의 근거가 아니다. release는 cursor/rollback 오류를 원 primary note에 남기거나 cleanup-only 오류로 전파하면서 실제 loan/C/active 반환을 시도한다. 부채는 확인된 정리/close만 해소한다. R의 committed health/status 반환이나 논리 fence 해제를 native 청소 ACK로 세지 않는다. L14 repair/refuse/control/nested 네 subtrace의 작성자 통과는 pB의 최종 S1 재확인과 구분한다.
+ 
++pB r4는 원 독립 반례2행을 byte 그대로 새 source에서 실행해 정상/장애 후 새 create 모두 PASS로 확인했다. 추가6행은 Library M/Job L/Content L × rollback 예외/no-effect이며, loan body·업무 SQL0 거부와 원 오류/부채 유지·주입 해제 후 실제 정리/재사용을 확인했다. 이6행을 Job/Content 공개 callback 전체 검증으로 확대하지 않는다. 같은 loan/thread/token의 frame 깊이1→2→1→0과 다른 실제 thread/request의 거부, legacy 같은 connection 중첩·다른 connection 거부/종료 뒤 threadlocal 해제도 확인했다. 잘못된 root 보유 선행조건의 최초 frame 표본은 harness INVALID1(9 PASS/1 FAIL)로 보존했고, 선행조건을 바로잡은 단독1회 PASS를 원 실행10 PASS로 소급하지 않았다.
++
+ ## DDL·시험·남은 게이트
+ 
+ U2S4-02에서 생성자 DDL을 옮기며 생긴 공백 변화까지 복원했다. 기존 runtime6의 CREATE TABLE/INDEX/TRIGGER SQL literal multiset은 BASE와 **문자열 byte 동일**, 신규 primitive의 DDL 추가0이다. 의미상 같은 DDL이라는 주장으로 G09 FP/읽기 quota의 원 기대를 적응시키지 않았다.
+ 
+ 경우의 수는 L24/A12/D12/I14/P24=기능86과 감사3이다. FIX-R5 LF/CRLF 신규 각89 PASS, CRLF 회귀2338 중2302 PASS/36 FAIL, 민감4모듈 CRLF 반복1회288 PASS를 [경우의 수](../testing/g04-unfinished-session-cases.md) §19에 원 이력과 구분해 기록한다. 36건은 U2OBS17의 순수 BASE 동일 node/위치/E 문구 실패이며 공개 CI 순서 통과와 별도로 남긴다. 원인 해소·이번 U2 CI 통과를 주장하지 않는다. 별도 S3 후속 `TEST-CODEC-ORDER-S3`는 책임 root·기한 v1 release candidate 전으로 제안한 상태를 유지한다.
+ 
+-독립 판정은 r1 S2 원01/02 → r2 원01/02 CLOSED·새03 S2 → r3 원01~03 CLOSED·새04 S1 순이다. FIX-R5 작성자 보고 `f706ed4e…`/seal `04a27072…`는 새04에 대한 수정 제출이며 r4 독립 판정을 대신하지 않는다. 원 변이 r1 K7/MASKED2/정책1, r2 K3/정책1, r3 K3/MASKED2/INVALID1은 각각 당시 source 결과다. FIX-R5의 M01→D08 직접 KILLED1과 원 P10 MASKED는 별개다. 정확 공개 tree/full/coverage7/wheel/실제3.11·새 같은 SHA CI·실장비·음성·모델·vault·전원 장애 검증은 이 문서 작성 시점 NOT RUN이다.
++독립 판정은 r1 S2 원01/02 → r2 원01/02 CLOSED·새03 S2 → r3 원01~03 CLOSED·새04 S1 → **r4 e8a49128… RECHECKED_ACCEPTABLE OPEN0/새04 CLOSED** 순이다. FIX-R5 작성자 보고 `f706ed4e…`/seal `04a27072…`와 r4 판정을 근거로 root가 후보15를 인수했다. 원 변이 r1 K7/MASKED2/정책1, r2 K3/정책1, r3 K3/MASKED2/INVALID1은 각각 당시 source 결과다. r4는 정상control4와 목표 assertion으로4 KILLED를 확인했고, 별도의 harness INVALID1을 변이 INVALID로 세지 않았다. FIX-R5의 M01→D08 직접 검출을 독립 확인했지만 원 r3 P10 MASKED는 보존한다. 정확 공개 tree/full/coverage7/wheel/실제3.11·새 같은 SHA CI·실장비·음성·모델·vault·전원 장애 검증은 이 문서 작성 시점 NOT RUN이다.
+--- r2/cases-u2.md
++++ final/cases-u2.md
+@@ -112,8 +112,25 @@
+ | recheck-r2 `ced07782…` / FIX-R1 | LF/CRLF89 PASS, 원cleanup·scalar/bootstrap7 PASS·handled-outer 반례FAIL. 새 변이 KILLED3·정책감사1, 원MASKED 보호2 재확인은 별도 | 원01/02 CLOSED·새03 S2. 회귀2338은 이 재확인에서 미실행 |
+ | recheck-r3 `8122358f…` / FIX-R4 | LF89/CRLF89 PASS, CRLF2338=2302/36, CRLF 민감288 PASS·cleanup12 PASS. 변이 KILLED3/MASKED2/INVALID1 | 원01~03 CLOSED·새04 S1. M01(P10) barrier 미도달 MASKED, M05 독립deadline guard에 MASKED, M06 잘못된 ambient recipe는INVALID |
+ | FIX-R5 작성자 M01 / D08 | 원 단일 span·L01 control PASS→D08 공개 target 재조정 생략 assertion 직접FAIL, KILLED1 | 원 P10 MASKED 보존. 승인된 이1건만 실행했고 독립 pB r4의 결과로 쓰지 않음 |
+-| recheck-r4 / FIX-R5 | 원문 도착·해시 결속 대기 | 결과·OPEN 종결·새 변이 수치를 추정하지 않음 |
++| recheck-r4 `e8a49128…` / FIX-R5 | LF/CRLF 신규89 PASS, 원반례2+추가8의 최초실행9 PASS/1 harness INVALID·올바른frame 단독1회PASS. 단일변이4 KILLED | RECHECKED_ACCEPTABLE OPEN0·U2P-R-04 CLOSED. root 후보15 인수. 회귀2338/288·전체QA/CI는 이 재확인에서 미실행 |
+ 
+ 각 변이는 단일 span/정역복구·정상 control·실제 첫 실패와 목표 도달을 구별했다. 과거 서로 다른 source의 kill 수를 최종 source의 합계로 쓰지 않는다. pB r3의 M06 INVALID를 SURVIVED/kill로 바꾸지 않으며 원 runtime target FAIL 수와 의미 kill 수는 별도다.
+ 
+-작성 시점 미완료: pB 마지막 r4·p8 문서2단계 검토·정확19 tree QA/full/coverage7/wheel·실제3.11/새 CI·실장비·음성·모델·vault·전원 장애 검증. **G04-F3-HOLD OPEN_S2 유지**, U2P-R-04는 작성자 정정 제출·독립 재확인 대기다. 공개 inspector는 별도 U0 PARTIAL·UD-INSPECTOR-01 사용자 결정 대기/P1 HOLD이며 이 제품 경계 수정으로 대신 승인하지 않는다.
++### 재확인 r4의 종결 근거와 관측 한계
++
++원 독립 native-debt 반례2행의 bytes와 성공 반환→독립 R의 committed 행 존재 oracle를 유지했다. 추가6행은 Library M / Job L / Content L × rollback 원 예외·정상반환/no-effect다. 모두 실제 transaction을 남긴 연결에서 loan body/업무 SQL0 거부, 같은 OSError 또는 정확 TRANSACTION_CLEANUP_PENDING, native 부채 유지와 주입 해제 후 실제 rollback/재사용을 확인했다. 공개 Job/Content callback 전체를 이6행으로 대체한 검증은 아니다.
++
++frame은 같은 loan/thread/request token의 깊이1→2→1→0, 다른 실제 thread의 SQL_LOAN_OWNER_INVALID·다른 pending request의 TRANSACTION_OWNER_MISMATCH를 확인했다. legacy 같은 connection 중첩/다른 실제 connection 거부·종료 후 threadlocal None도 확인했다. 최초 frame 표본은 root 안 coordinator.request로 ROOT_SQL_REENTRY에 막혀 **9 PASS/1 call FAIL(harness INVALID1)**이었다. 요청 생성/finish만 root 밖의 올바른 선행조건으로 바꾼 새 사본에서 단독1회 PASS했다. 원 실행을10 PASS로 바꾸지 않았고 자동 retry로 세지 않는다.
++
++r4 LF89/CRLF89는 각각89 PASS·error/skip0, 부모 wall106.228/107.212초였다. 최초10행 표본3.812초와 올바른frame 단독3.617초를 구별한다. 정적 Ruff/format/mypy는 모두exit0이다. 다음4변이는 control L01 PASS→실제 목표 call assertion FAIL이고 정역복구/원 raw를 확인했다.
++
++| r4 변이 | 목표/검출 의미 | 판정 |
++| --- | --- | --- |
++| M01 target entry repair 생략 | D08 chunks error가 None 대신 SESSION_OPERATION_IN_PROGRESS | KILLED. 원 r3 M01/P10 barrier MASKED 이력은 그대로 |
++| M02 fresh-loan 실제 rollback만 생략 | L14 repair 양성 실패. 재확인이 남아 안전하게 거부해도 필요한 회복을 잃음 | KILLED |
++| M03 rollback 뒤 native 재확인 제거 | 독립 library/no-effect, CLEANUP_BEFORE_LOAN_BODY | KILLED |
++| M04 fresh write-loan debt guard 전체 생략 | 같은 no-effect 목표, loan body 진입 금지 | KILLED |
++
++4 KILLED·MASKED/감사만/SURVIVED/변이INVALID0이며 앞선 harness INVALID1과 섞지 않는다. source 전체 ambient 호출0과 DDL/권위·전역 정책/Δ gate 불변을 확인한 범위다. 실제 디스크 장애·모든 rollback/close 실패 전수·native I/O hard timeout 보장은 아니다.
++
++마지막 원문 raw SHA256은 `e8a491287bb15ca95bf4f321bf72c4f324d478f7db26cc1e6b36445f06272b49`다. root가 FIX-R5 후보15를 제품 후보로 인수했고 U2P-R-01~04는 독립 검토 이력상 CLOSED다. 작성 시점 미완료: p8 최종 문서 검토·정확19 tree QA/full/coverage7/wheel·실제3.11/새 CI·실장비·음성·모델·vault·전원 장애 검증. **G04-F3-HOLD OPEN_S2 유지**, 해소 후보 이 단위 공개 예정이며 정확 tree·같은 SHA CI 성공 뒤 다음 단위에서 종결 기록한다. 공개 inspector는 별도 U0 PARTIAL·UD-INSPECTOR-01 사용자 결정 대기/P1 HOLD다.
+--- r2/review-preface.md
++++ final/review-preface.md
+@@ -13,5 +13,16 @@
+ - root의 두 시험 계약 결정은 `build/orchestrator-watchdog/fleet-events.log`의 `2026-12-03T02:32Z`와 `02:59Z` U2 VERDICT다. P10/P13/P14의 후속 조회는 재조정 후 진행/미확정 거부, P11 부정은 유지한다. 전역 진입은 target 단위 none/best_effort 명시 정책으로 하고 다른 target fence 때문에 전체 진입을 거부하지 않는다. 단순 관측 적응과 구별했다.
+ - 문서1단계 `build/g04-f3-hold-u2-docs-review/report.md` 04362291… ACCEPTABLE OPEN0은 당시 후보3건·행·메시지에 한정하며 이번 계약/제품 delta와 검토 원문4건 조립의 재검토를 대신하지 않는다.
+ 
+-원 제품 검토 r1 raw SHA256은 `4a59a42eb890ad95bc8f64288bc1f4a483e73be3facd5f51a2e11c2bb0f2c90e`, recheck-r2는 `ced07782888e8e48401ade182446ef78cd73a999f1058a4f3b7ce24b66a8d821`, recheck-r3는 `8122358fe1caea7a89da517f81932feb8ab6016eb2083fc4455b26a4fe28bb3a`다. 마지막 recheck-r4의 실제 path·raw SHA256과 상태는 생성기에 명시 인자로 전달해 확인한다. 네 원문은 각각 byte 그대로 결속하고 build Markdown 링크를 만들지 않는다. 원01/02→새03→새04의 CHANGES_REQUESTED와 현재 독립 종결을 구별한다. 문서 작성자는 제품 시험·변이·QA를 재실행하지 않는다.
++## 제품 판정과 root 최종 제품 후보 인수
+ 
++| 원문 | 해당 시점 판정·요지 |
++| --- | --- |
++| r1 report `4a59a42e…` | CHANGES_REQUESTED, U2P-R-01 CRLF loader·02 native fetch primary S2 두 건. 원 K7/MASKED2/정책1·CRLF collection ERROR 보존 |
++| recheck-r2 `ced07782…` | CHANGES_REQUESTED, 원01/02 CLOSED·새03 S2(ambient handled exception이 cleanup-only 오류를 삼킴). 별도 K3/정책1·원 bootstrap 반례FAIL |
++| recheck-r3 `8122358f…` | CHANGES_REQUESTED, 원01~03 CLOSED·새04 S1(native transaction 잔존의 미저장 성공). 두 시험 계약 결정과 양립함을 확인했지만 전체수락은 불가. K3/MASKED2/INVALID1 보존 |
++| recheck-r4 `e8a49128…` | RECHECKED_ACCEPTABLE OPEN0, 원04 CLOSED·새발견0. 원반례2·owner별6행·frame 소유/중첩·LF/CRLF89·KILLED4. 최초 frame 표본 harness INVALID1과 올바른 선행조건의 단독PASS를 구분 |
++
++root는 이 마지막 판정과 pA report f706ed4e…/seal04a27072…를 근거로 `fix-r5/candidate/`15파일을 이 단위 최종 제품 후보로 인수했다(이번 G04-F3-HOLD-U2-DOCS-FINAL 배정). root의 앞선 계약 결정① P10/13/14 재조정 후 진행·P11 부정 유지, 결정② 전역 target 단위 none/best_effort 원칙은 fleet의 원 판정대로 기록하며 신규01~04의 수정을 단순 관측 정정으로 축소하지 않는다. 제품 후보 인수는 문서/정확 tree/새 CI·공개 승인이나 G04-F3-HOLD 종결을 대신하지 않는다.
++
++네 원문의 raw SHA256은 순서대로 `4a59a42eb890ad95bc8f64288bc1f4a483e73be3facd5f51a2e11c2bb0f2c90e`, `ced07782888e8e48401ade182446ef78cd73a999f1058a4f3b7ce24b66a8d821`, `8122358fe1caea7a89da517f81932feb8ab6016eb2083fc4455b26a4fe28bb3a`, `e8a491287bb15ca95bf4f321bf72c4f324d478f7db26cc1e6b36445f06272b49`다. 마지막 경로는 `build/g04-f3-hold-u2-product-review/recheck-r4.md`이며 생성기에 명시 인자로 전달해 확인한다. 각 원문을 byte 그대로 결속하고 build Markdown 링크를 만들지 않는다. 문서 작성자의 제품 시험·변이·QA 재실행0이다.
++
+--- r2/rows.txt
++++ final/rows.txt
+@@ -1,9 +1,9 @@
+ | G09a-D27-CI | rcy-claude04 저장 공개 기록 | `build/g09a-legacy-lcprefix-d27-publish/commit.json` | commit382cf668·push0c3bcaf..cf1e561·CI46933008670 | PUSHED_CI_SUCCESS — 선행0c3bcaf/CI46902089791 success3 확인 뒤 D27 공개, core3.11/core3.13/optional-runtime success3. 저장 영수증 전사이며 문서 작성자의 새 원격 조회0 |
+ | G09a-D27-QA | w5:p9 정확8 tree QA(v2) | `build/g09a-legacy-lcprefix-d27-qa/report-r1.md` | report9f88d2ea·qa6a38497d·junita98cccaa | PASS — tree2c3a3736/31239 passed·failure/error/skip0·추가18/삭제0·coverage7(all93.81/87.60)·wheel py87·shared_repo_writes0. D27 문서 subject 정정은 tree/QA 무변경 |
+ | G09a-D27-DOCS-R1 | w5:p9 초안·subject 정정 / w5:p8 문서 검토 | `build/g09a-legacy-lcprefix-d27-docs-review/report.md` | report49bea2f1·message de7d65f5·공개commit 기록 | S3_SUBJECT_FIXED_ROOT_CHECKED — D27DOC-01 subject feat: 접두 제안대로 정정, root가 실제 diff로 일치 확인. 본문/문서 후보4/tree/QA 불변. 별도 p8 재확인 결과를 발명하지 않음 |
+-| G04-F3-HOLD-U2-IMPLEMENTATION | w5:pA 단계①~④ 및 FIX-R1~R5 작성 | `build/g04-f3-hold-u2-implementation/` | reportf706ed4e·seal04a27072·fix-r5/candidate/15 | REVIEW_READY_R4_PENDING — 정확19/86+감사3 유지. R5 LF/CRLF 신규89 PASS·CRLF2338=2302 PASS/36 BASE 동일 FAIL·민감4모듈288 PASS1회. target 공통 재조정·전역none/best_effort·local primary·native debt/명시frame 정정. P10/13/14와전역target 원칙은root계약결정, 원실패/관측정정 보존·자기 최종 승인0 |
+-| G04-F3-HOLD-U2-PRODUCT-REVIEW | w5:pB 비작성자 제품 검토·재확인 | `build/g04-f3-hold-u2-product-review/` | r1 4a59a42e→r2 ced07782→r3 8122358f→r4 대기 | R3_CHANGES_REQUESTED_R4_PENDING — r1 원01/02 S2→r2 원01/02 CLOSED·새03 S2→r3 원01~03 CLOSED·새04 S1. R5 작성자 정정은 마지막 S1 재확인 아님. 각시점 K7/M2/정책1·K3/정책1·K3/M2/INVALID1을 최종source 합계로 옮기지 않음 |
+-| G04-F3-HOLD-U2-PUBLISH | rcy-claude04 통합·공개 | 정확19: runtime7+시험8+문서4 | BASEcf1e561·D27 CI46933008670 success3 | PRODUCT_S1_RECHECK_R4_DOC_QA_PUBLISH_PENDING — p8 문서1단계04362291 ACCEPTABLE OPEN0은 당시초안3건. pB r4 원문 뒤 검토문서4건 원문 조립·p8 2단계 검토·정확tree/full/coverage7/wheel/실3.11·같은SHA CI 별도. G04-F3-HOLD OPEN_S2/사용자결정inspector P1 HOLD 유지 |
++| G04-F3-HOLD-U2-IMPLEMENTATION | w5:pA 단계①~④ 및 FIX-R1~R5 작성 | `build/g04-f3-hold-u2-implementation/` | reportf706ed4e·seal04a27072·fix-r5/candidate/15 | FINAL_PRODUCT_CANDIDATE_ROOT_INTAKEN — 정확19/86+감사3 유지. R5 LF/CRLF 신규89 PASS·CRLF2338=2302 PASS/36 BASE 동일 FAIL·민감4모듈288 PASS1회. pB r4 e8a49128 RECHECKED_ACCEPTABLE 뒤 root 후보15 인수. target/전역 계약결정·local primary/native debt·원실패 보존, 문서/QA/공개·CI·HOLD종결 별도 |
++| G04-F3-HOLD-U2-PRODUCT-REVIEW | w5:pB 비작성자 제품 검토·재확인 | `build/g04-f3-hold-u2-product-review/` | r1 4a59a42e→r2 ced07782→r3 8122358f→r4 e8a49128 | RECHECKED_ACCEPTABLE_OPEN0 — r1 CHANGES_REQUESTED 원01/02 S2→r2 CHANGES_REQUESTED 새03 S2→r3 CHANGES_REQUESTED 새04 S1→r4 원01~04 CLOSED·새발견0. r4 LF/CRLF89 PASS·owner6행/frame 확인·4 KILLED. 최초frame harness INVALID1 보존, 원K7/M2/정책1·K3/정책1·K3/M2/INVALID1을 새결과로 소급0 |
++| G04-F3-HOLD-U2-PUBLISH | rcy-claude04 통합·공개 | 정확19: runtime7+시험8+문서4 | BASEcf1e561·D27 CI46933008670 success3 | DOC_REVIEW_EXACT_TREE_QA_PUBLISH_PENDING — 제품r4 RECHECKED_ACCEPTABLE/root 후보15 인수. 원문4건 byte 조립, p8 최종 문서 검토·정확tree/full/coverage7/wheel/실3.11·같은SHA CI 별도. p8 1단계04362291은 당시초안3건. G04-F3-HOLD OPEN_S2 유지·해소후보 이단위공개 예정, 정확tree/같은SHA CI 성공뒤 다음단위종결 |
+ | TEST-CODEC-ORDER-S3 | S3 책임 root / 후속 Codex 미배정 | U2OBS17 codec lazy import·no-I/O guard 선택 순서 상호작용 | 기한 v1 release candidate 전 | OPEN_S3_PROPOSED_ID — 특정 선택 순서36 FAIL은 순수 BASE와 node·최종 assertion 위치 동일, 공개 CI 순서 통과. U2 새 회귀/원인 해소 아님·원 XML/실패 보존. fixture/import 순서와 계약 관측의 분리 후 독립 재검토 필요 |
+ | G09a-PUBLIC-INSPECTOR-SCOPE | w5:p9 설계·범위 / w5:p8 비작성자 검토 | `build/g09a-public-inspector-scope/`·`build/g09a-public-inspector-scope-review/` | r28194c0b8·adoptedd9da3211·검토ba78dd3e→08efb6fe | ADOPTED_U0_ONLY — PIR-01 writer 입장 영향·PIR-02 hot journal 보류 반영, r2 재확인 OPEN0. 정확9/분모51 방향은 U0 뒤 재채택. S0 채택을 P1 구현·공개 승인으로 확대0 |
+ | G09a-PUBLIC-INSPECTOR-U0 | w5:pB 격리 입증 | `build/g09a-public-inspector-u0/report.md` | reportba2b61e2·BASEcf1e561 | PARTIAL_USER_DECISION_PENDING — source 무쓰기/WAL 양성/hot journal·교체와 OS/SQLite writer 입장 방해 관측. app/Library 시작 실패 영향은 코드 추론이며 실행 재현 아님. 제품 import/공개 구현으로 확대0 |
+--- r2/status-updates.json
++++ final/status-updates.json
+@@ -1,5 +1,5 @@
+ {
+   "G09a-D27-PUBLISH": "PUSHED_CI_SUCCESS — push0c3bcaf..cf1e561/tree2c3a3736, CI46933008670 core3.11/core3.13/optional-runtime success3. QA9f88d2ea/31239 passed·coverage7/wheel py87, 문서49bea2f1의 subject 정정은 root가 제안과 일치 확인. 저장 공개 기록382cf668 전사·새 원격 조회0",
+-  "G04-F3-HOLD-U1-U2-PROGRESS": "U1_PARTIAL_INTAKEN_U2_FIX_R5_RECHECK_R4_PENDING — U1 PARTIAL/관리 기여 Δ1.5초·정확19/89 유지. pA f706ed4e/04a27072 FIX-R5, pB r1 4a59a42e→r2 ced07782→r3 8122358f에서 원01~03 CLOSED·새04 S1→r4 대기. target 재조정 뒤 진행/전역target 원칙은root 시험계약결정. 작성자 결과 LF/CRLF89 PASS·CRLF2338=2302/36 BASE 동일·민감2881회. 새full/CI·S2종결아님",
++  "G04-F3-HOLD-U1-U2-PROGRESS": "U1_PARTIAL_INTAKEN_U2_PRODUCT_CANDIDATE_INTAKEN — U1 PARTIAL/관리 기여 Δ1.5초·정확19/89 유지. pA FIX-R5 f706ed4e/04a27072, pB r1 4a59a42e→r2 ced07782→r3 8122358f 새04 S1→r4 e8a49128 RECHECKED_ACCEPTABLE OPEN0/원01~04 CLOSED. root 후보15 인수. target/전역 두시험계약결정·이전실패 보존. 문서/정확tree·새CI·G04-F3-HOLD S2종결 별도",
+   "G04-F3-HOLD": "OPEN_S2 — 느린 저장소에서 관리 transaction commit이 root를 쥐어 다른 녹음 writer를 막고 QUEUE_DROP 유발 가능. 이미 수락된 데이터 훼손을 입증한 것은 아님. 원CI3.54초/213블록·진단commit4초/153블록 재현. FIX5의 writer seal/fsync S2 분리와 같은 저장 계층 위험 분류이며 G15 기존 청크 seal root 축소 결과가 이 결함 종결 근거는 아님. 해소는 A 경계 재설계·독립 검토이며 B안/CI성공만으로 CLOSED 금지. 해소 후보를 U2 이 단위로 공개 예정이며 정확 tree·같은 SHA CI 성공 뒤 다음 단위에서 종결 기록"
+ }
+--- r2/message.txt
++++ final/message.txt
+@@ -11,5 +11,8 @@
+ boundary and case documents plus the D27, codec follow-up, and public
+ inspector records in the assignment ledger.
+ 
++Include all four product review reports and the final independent
++recheck with the accepted candidate hashes.
++
+ Keep G04-F3-HOLD open until exact-tree validation and CI succeed, then
+ record closure in a subsequent unit.

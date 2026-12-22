@@ -1,0 +1,12 @@
+{
+  "labels": [
+    "gs02-eight-1",
+    "gs02-eight-2",
+    "gs02-eight-3"
+  ],
+  "copies": 3,
+  "nodes_each": 8,
+  "no_retry": true,
+  "before_all_three_imports": true,
+  "formal_ID_delta": 0
+}

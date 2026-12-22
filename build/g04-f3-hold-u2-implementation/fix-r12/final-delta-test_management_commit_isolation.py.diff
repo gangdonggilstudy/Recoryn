@@ -1,0 +1,16 @@
+--- R11
++++ R12
+@@ -37,10 +37,10 @@
+     path = Path(__file__).resolve().with_name("test_commit_publish_races.py")
+     raw = path.read_bytes()
+     literal = raw.replace(b"\r\n", b"\n")
+-    # The pinned original LF blob is 39200 bytes with no CR. Accept EOL only.
+-    assert b"\r" not in literal and len(literal) == 39200
++    # The pinned original LF blob is 45639 bytes with no CR. Accept EOL only.
++    assert b"\r" not in literal and len(literal) == 45639
+     assert hashlib.sha256(literal).hexdigest() == (
+-        "884f27e5a2b2b09c1d8a3eeaafb6cb7ae243cd2b28f7618ab6970fe6caaf45b0"
++        "1a12f783760f8ae7244306da015b4cb1074950ab497a153f17beffc3e84abfe9"
+     )
+     _PUBLISH_HAND_SOURCE.update(
+         path=str(path),

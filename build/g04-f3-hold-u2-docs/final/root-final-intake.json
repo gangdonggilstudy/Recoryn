@@ -1,0 +1,12 @@
+{
+  "source": "user assignment G04-F3-HOLD-U2-DOCS-FINAL",
+  "by": "root rcy-claude04",
+  "product_candidate_accepted": true,
+  "candidate_root": "build/g04-f3-hold-u2-implementation/fix-r5/candidate/",
+  "author_report_raw_sha256": "f706ed4ec4235bd3fa3358f9d0cd31c6daefaadfaf2047f0a544403ffa1bd080",
+  "author_seal_raw_sha256": "04a2707276a97c25c033eaed96da598ce9af486895fb0646b87e7691afaa20a9",
+  "recheck_r4_raw_sha256": "e8a491287bb15ca95bf4f321bf72c4f324d478f7db26cc1e6b36445f06272b49",
+  "verdict": "RECHECKED_ACCEPTABLE OPEN0; U2P-R-04 CLOSED",
+  "HOLD": "OPEN_S2; exact tree and same-SHA CI gate, closure recorded in subsequent unit",
+  "publication_approved": false
+}

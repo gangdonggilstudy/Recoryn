@@ -1,0 +1,18 @@
+{
+ "amendment": "U2-AM3",
+ "unit": "G04-F3-HOLD-U2",
+ "at": "2026-12-03T07:28Z",
+ "decided_by": "rcy-claude04 (root, D04)",
+ "trigger": "pA R6-OBS-SCOPE01 (build/g04-f3-hold-u2-implementation/fix-r6-cont/observer-scope-request.md): 9 FAILs in 4 out-of-unit test files after QA-R1",
+ "decision": {
+  "tests/integration/test_blocked_reason_flow.py": "ADD to unit as AM1-B style observation adaptation: private actor enters the real _sql_reservation D order; attempted = actor's real pending request. Condition: static call-graph proof that every production caller of _publish_intent acquires D/H/K first; original session/generation, claim result, commit<intent and JOB_SESSION_DELETED oracles unchanged.",
+  "tests/property/test_publication_case_space.py": "ADD to unit as observation adaptation: observe rival's real D pending instead of native BEGIN before first COMMIT; native BEGIN only after grant; OLD rows before / NEW+CAS after via independent SQLite observer, 4 IDs, inputs, census denominator unchanged.",
+  "tests/integration/test_track_health.py": "ADD to unit as observation adaptation: rebind O-21/O-22 barrier to the current real health CAS/commit guard with the same before/after deletion cut; filesystem observer covers Path.iterdir/os.scandir/os.listdir; outside-positive >0 and inside-violation 0 kept; never inject fake FS calls.",
+  "tests/unit/test_seal_phases.py": "NOT adapted. 'Open: the index answers without a SQLite connection per append' (Section 12.4 (1), G15 performance contract) is a product contract on the capture hot path. Product must restore 0 SQLite connections per append in the normal open, unfenced, authority-valid case; a separate readonly R read is allowed only as a fallback when the session has a fence/uncertainty or the authority is not valid. Test stays byte-identical."
+ },
+ "scope": "exact unit becomes 22 files: runtime 7 + tests 11 (8 + 3 adapted) + docs 4",
+ "limits": [
+  "Adaptations change observation points only, never inputs/hand oracles/IDs/denominators; each change is listed with a reason in the report.",
+  "Any further out-of-unit edit needs a new root decision."
+ ]
+}

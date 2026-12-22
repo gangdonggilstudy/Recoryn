@@ -1,0 +1,11 @@
+{
+  "unit": "TEST-G16S-AUDIT-01",
+  "purpose": "G16-S fixture drives the stopped window timer deletion-history audit (receipt 30 s) explicitly; exact 1 file on BASE",
+  "base": "cf1e561f8972f19c72f1417590fca8e69cdb6cde",
+  "files": {
+    "tests/ui/test_device_policy_ui.py": {
+      "source": "build/test-g16s-audit-01/candidate/tests/ui/test_device_policy_ui.py",
+      "lf_sha256": "910a06e04819f2072e05431ae4d2bb0fc9ae11d326a318875e7240bcf0b5ed28"
+    }
+  }
+}

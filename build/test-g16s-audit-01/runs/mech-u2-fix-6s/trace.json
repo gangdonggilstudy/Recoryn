@@ -1,0 +1,19 @@
+{
+  "verify": [
+    {
+      "site": "history.py:84:execute <- main.py:627:<lambda> <- tasks.py:71:run",
+      "fresh": "false",
+      "status": "READY",
+      "count": 4
+    },
+    {
+      "site": "library.py:423:__init__ <- test_device_policy_ui.py:160:__init__ <- test_device_policy_ui.py:331:senv",
+      "fresh": "true",
+      "status": "READY",
+      "count": 1
+    }
+  ],
+  "job_authority": {
+    "VALID": 164
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "kind": "before-product-import static failure",
+  "original_source_sha256": "1af5bb8c4d72a1402ea61a1a61de524b8e93c7b13e72968bf382ba3289cfbd90",
+  "typing": "explicit str target narrowing",
+  "real_private_contract": "_list_journal returns (frozenset names, settled bool); unpack it, do not require global settled state",
+  "oracle_input_change": false
+}

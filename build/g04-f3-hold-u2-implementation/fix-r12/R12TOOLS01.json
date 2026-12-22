@@ -1,0 +1,6 @@
+{
+  "original_preparation_error": "strict scalar length match found2: same comment and assertion; import/test0",
+  "original_script_sha256": "73a211d22b8d1523ca4968555e6a99270a363f41820afe8ad8f649358460c2fa",
+  "correction": "each intended full span strict1; no input/oracle change",
+  "unused_local_import_removed": true
+}

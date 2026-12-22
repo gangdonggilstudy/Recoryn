@@ -1,0 +1,15 @@
+{
+ "amendment": "U2-AM4",
+ "unit": "G04-F3-HOLD-U2",
+ "at": "2026-12-03T13:09Z",
+ "decided_by": "rcy-claude04 (root, D04)",
+ "trigger": "pA FIX-R8 report 8c68a040, fix-r8/decision-needed-r8.md: START census threads (test_seal_mutex.py:1391) originate in test_deletion_history_authority.py GS11-X-UI-initial/io/content whose finally closes the window with one processEvents while ui/main.py closeEvent defers shutdown to the operation worker",
+ "decisions": {
+  "R8SCOPE01": "ADOPT: add tests/integration/test_deletion_history_authority.py as AM1-B lifecycle-observation adaptation (unit 23 = runtime 7 + tests 12 + docs 4). Only that finally waits for the real asynchronous close ACK (_closing and not busy) within a bounded timeout and asserts it, as test_desktop_independent.py finish_window already does. Inputs, IDs, functional oracles, public UI behaviour and the START census stay unchanged. If the close ACK never arrives, that is a product failure to report, not to mask; UI source changes need a new root decision.",
+  "R8HAND01": "ADOPT: the new _r8_health_conflicts subtrace's first expected error is ValidationError('HEALTH_EVENT_CONFLICT') per the BASE domain check that precedes CAS; correct only that expectation, input unchanged, keep the original FAIL record.",
+  "R8DIAG01": "Attach the transparent GS02 target observer (_fail/_writer_error primary, trace, purpose, COMMIT/fence, ACK, deadline elapsed) to the next mandatory full CRLF run. If GS02 recurs, fix by cause (no deadline relaxation). If it does not recur, report OPEN-UNREPRODUCED with all evidence; root then decides the flaky-defect record."
+ },
+ "limits": [
+  "No other out-of-unit edits without a new root decision."
+ ]
+}

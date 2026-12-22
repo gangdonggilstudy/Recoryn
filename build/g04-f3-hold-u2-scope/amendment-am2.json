@@ -1,0 +1,19 @@
+{
+ "amendment": "U2-AM2",
+ "unit": "G04-F3-HOLD-U2",
+ "at": "2026-12-03T07:14Z",
+ "decided_by": "rcy-claude04 (root, D04)",
+ "trigger": "QA-R1 full CRLF suite under coverage: I10 r=0.542920 s (98.3% seal wall), E_max=2.063090 s, F_required=5 > SEAL_CAPACITY 4 (build/g04-f3-hold-u2-qa/I10-profile-before-gate.json f0529196); pA R6-CAP01 report 76c7bfca",
+ "decision": "Override U2-D10 non-scope for the seal FIFO only: SEAL_CAPACITY 4 -> 5 (each RecordingService), I09/I10 hand profile F=5 with the unchanged formula F >= b + ceil(lambda*E_max), declared Delta 1.5 s unchanged, no clamp of r, no gate relaxation.",
+ "rationale": [
+  "The FIFO condition is the no-QUEUE_DROP invariant; it must hold under the CI condition (full suite + coverage tracing), where the observed E_max exceeded 2.0 s.",
+  "Cost per service: one extra pending ChunkWriter reference (last block payload <= MAX_PCM_BLOCK_BYTES, <= 2 file handles, metadata); PCM stays on disk. F5 keeps the formula true up to E_max <= 3.0 s (0.937 s margin over the observation).",
+  "Option C (lower Delta) needs a new proof; option A (seal-path optimisation) has unverified headroom and must not weaken PER_BLOCK/FULL/fsync/verification."
+ ],
+ "conditions": [
+  "No other public/config contract change; record memory/handle cost in report and docs.",
+  "Re-derive any hand values that depend on F (free = F - qsize, I11 4 s limit accounting) from the formula, not from product output.",
+  "Existing out-of-unit references use the symbol SEAL_CAPACITY (test_seal_mutex.py:25/787); if any out-of-unit test needs editing, stop and report.",
+  "Docs record this as a root scope amendment with the trigger evidence; finite observation, not a general device/load guarantee."
+ ]
+}

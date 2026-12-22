@@ -1,0 +1,1 @@
+["test_review_contention.py::test_contention[root]", "test_review_contention.py::test_contention[S]", "test_review_contention.py::test_contention[root-after-R]", "test_review_contention.py::test_contention[budget]", "test_review_contention.py::test_contention[uncertain]", "test_review_contention.py::test_contention[capture-default]"]

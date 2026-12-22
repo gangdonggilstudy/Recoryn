@@ -1,0 +1,9 @@
+docs: hand temporary orchestration to Codex (H-P02)
+
+Record the user-requested transfer from C00 to X00 and the effective
+single-writer boundary for Git, shared contracts, and assignments. Preserve
+the H02 checkpoint and the approved follow-up plan.
+
+Assign the previous X00 implementation to another Codex session for
+independent review. Keep subsequent publication gated on the G-P17c CI
+result, with the pending product units retaining their file ownership.

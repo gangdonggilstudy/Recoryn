@@ -1,0 +1,145 @@
+--- R11
++++ R12
+@@ -19,6 +19,7 @@
+ from pathlib import Path
+ from time import monotonic as _entry_clock
+ from time import monotonic as _registration_clock
++from time import sleep as _entry_wait
+ from time import sleep as _registration_wait
+ from types import TracebackType
+ from typing import Any, BinaryIO, Literal, NoReturn, Protocol
+@@ -1695,13 +1696,19 @@
+         )
+ 
+     @contextmanager
+-    def _reconciliation_root(self, deadline: float | None) -> Iterator[None]:
++    def _reconciliation_root(
++        self, deadline: float | None, *, _contention: list[bool] | None = None
++    ) -> Iterator[None]:
+         if deadline is None:
+             with self._sql_root():
+                 yield
+             return
+         self._sql_outside()
+-        if _entry_clock() >= deadline or not self._mutex.acquire(blocking=False):
++        if _entry_clock() >= deadline:
++            raise StateConflict("SESSION_OPERATION_IN_PROGRESS")
++        if not self._mutex.acquire(blocking=False):
++            if _contention is not None:
++                _contention[0] = True
+             raise StateConflict("SESSION_OPERATION_IN_PROGRESS")
+         try:
+             yield
+@@ -1716,6 +1723,46 @@
+         control_owner: _sql._DatabaseOwner | None = None,
+         control_binding: tuple[str, int] | None = None,
+         deadline: float | None = None,
++        retry_contention: bool = False,
++    ) -> None:
++        """Public entry retries only failed try root/S; actual uncertainty is unchanged."""
++        if session_id not in self._sql_fenced:
++            return
++        if deadline is None:
++            deadline = _entry_clock() + 1.0
++        for attempt in range(1001 if retry_contention else 1):
++            contention = [False]
++            try:
++                return self._reconcile_entry_attempt(
++                    session_id,
++                    context=context,
++                    control_owner=control_owner,
++                    control_binding=control_binding,
++                    deadline=deadline,
++                    _contention=contention,
++                )
++            except StateConflict as error:
++                remaining = deadline - _entry_clock()
++                if (
++                    not retry_contention
++                    or not contention[0]
++                    or error.args != ("SESSION_OPERATION_IN_PROGRESS",)
++                    or remaining <= 0
++                    or attempt == 1000
++                ):
++                    raise
++                self._sql_outside()
++                _entry_wait(min(0.001, remaining))
++
++    def _reconcile_entry_attempt(
++        self,
++        session_id: str,
++        *,
++        context: CaptureControlContext | None = None,
++        control_owner: _sql._DatabaseOwner | None = None,
++        control_binding: tuple[str, int] | None = None,
++        deadline: float | None = None,
++        _contention: list[bool] | None = None,
+     ) -> None:
+         """One outside-root attempt; only committed, authorized same-stamp facts repair a fence."""
+         if session_id not in self._sql_fenced:
+@@ -1723,7 +1770,7 @@
+         self._sql_outside()
+         if deadline is None:
+             deadline = _entry_clock() + 1.0
+-        with self._reconciliation_root(deadline):
++        with self._reconciliation_root(deadline, _contention=_contention):
+             if self._connection is None or self._sql_closing:
+                 raise ValueError("Library is closed")
+             if context is None:
+@@ -1761,6 +1808,8 @@
+             )
+             lock = self._session_locks.setdefault(session_id, threading.RLock())
+         if not lock.acquire(blocking=False):
++            if _contention is not None:
++                _contention[0] = True
+             raise StateConflict("SESSION_OPERATION_IN_PROGRESS")
+         try:
+             self._reconcile_sql_target(
+@@ -1769,6 +1818,7 @@
+                 control_owner=database,
+                 control_binding=binding,
+                 deadline=deadline,
++                _contention=_contention,
+             )
+         finally:
+             lock.release()
+@@ -5461,7 +5511,12 @@
+             # starting R I/O while holding root, D or a transaction loan.
+             deadline = _entry_clock() + 1.0
+             if session_id is not None:
+-                self._reconcile_entry_target(session_id, deadline=deadline)
++                self._reconcile_entry_target(
++                    session_id,
++                    deadline=deadline,
++                    retry_contention=getattr(self._capture_scopes, "current", None) is None
++                    and getattr(self._sql_capture, "value", None) is None,
++                )
+             elif global_reconciliation == "best_effort":
+                 self._reconcile_global_targets(deadline)
+         if self._sql_owner is None:
+@@ -5692,6 +5747,7 @@
+         control_owner: _sql._DatabaseOwner | None = None,
+         control_binding: tuple[str, int] | None = None,
+         deadline: float | None = None,
++        _contention: list[bool] | None = None,
+     ) -> None:
+         # A new explicit S operation or genuinely drained controller may reconcile;
+         # neither turns the failed native operation into success.
+@@ -5711,7 +5767,7 @@
+                     raise ValidationError(_HISTORY_UNAVAILABLE)
+                 self._validate_capture_binding(session_id, control)
+ 
+-        with self._reconciliation_root(deadline):
++        with self._reconciliation_root(deadline, _contention=_contention):
+             check_authority()
+             owner = self._sql_owner
+             if owner is None or self._connection is None or self._sql_closing:
+@@ -5764,7 +5820,7 @@
+                     raise ValidationError(_HISTORY_UNAVAILABLE) from None
+                 if events != 1:
+                     raise ValidationError(_HISTORY_UNAVAILABLE)
+-        with self._reconciliation_root(deadline):
++        with self._reconciliation_root(deadline, _contention=_contention):
+             if self._connection is None or self._sql_closing:
+                 raise ValueError("Library is closed")
+             if owner is not self._sql_owner or observed != (

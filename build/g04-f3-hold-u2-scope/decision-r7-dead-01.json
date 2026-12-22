@@ -1,0 +1,16 @@
+{
+ "decision": "R7-DEAD-01",
+ "unit": "G04-F3-HOLD-U2",
+ "at": "2026-12-03T10:20Z",
+ "decided_by": "rcy-claude04 (root, D04)",
+ "question": "pA dead-code proposal build/g04-f3-hold-u2-implementation/fix-r7/dead-code-proposal.diff 330dd9b2 (dead-code-review.md)",
+ "facts": [
+  "BASE cf1e561 used _indexed_journal from _deletion_history's no-prefetch arm (library.py:1099) and defined _set_index (:937); U2 restructuring left both private paths without production callers.",
+  "Remaining callers of _deletion_history (test_index_failure.py:91/286/288) always pass a _JournalObservation; the proposal keeps that arm."
+ ],
+ "verdict": "ADOPT deletion of Library._set_index, Library._indexed_journal and the prefetched=None arm (signature requires a supplied observation). Private only; no public API, fixture, test, denominator or coverage-exclude change.",
+ "conditions": [
+  "Re-run a repo-wide reference search (src, tests, scripts, packaging) on the final candidate and record zero references.",
+  "Report the deletion and its reason in report.md (docs will cite it); coverage gain from removed dead code is stated separately from new tests."
+ ]
+}

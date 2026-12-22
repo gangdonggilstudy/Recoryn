@@ -1,0 +1,98 @@
+I001 [*] Import block is un-sorted or un-formatted
+  --> src\recoryn\storage\library.py:3:1
+   |
+ 1 |   """SQLite-authoritative catalog, manifest projection and conservative recovery."""
+ 2 |
+ 3 | / from __future__ import annotations
+ 4 | |
+ 5 | | import json
+ 6 | | import os
+ 7 | | import re
+ 8 | | import sqlite3
+ 9 | | import sys
+10 | | import threading
+11 | | import time
+12 | | import uuid
+13 | | import weakref
+14 | | from collections.abc import Callable, Iterator
+15 | | from collections.abc import Set as AbstractSet
+16 | | from contextlib import ExitStack, contextmanager
+17 | | from dataclasses import dataclass
+18 | | from hashlib import sha256 as _history_digest
+19 | | from pathlib import Path
+20 | | from time import monotonic as _entry_clock
+21 | | from time import sleep as _entry_wait
+22 | | from time import monotonic as _registration_clock
+23 | | from time import sleep as _registration_wait
+24 | | from types import TracebackType
+25 | | from typing import Any, BinaryIO, Literal, NoReturn, Protocol
+26 | |
+27 | | from recoryn.domain import (
+28 | |     PCMBlock,
+29 | |     Session,
+30 | |     SessionState,
+31 | |     StateConflict,
+32 | |     ValidationError,
+33 | |     transition_session,
+34 | | )
+35 | | from recoryn.domain.capture_health import (
+36 | |     CaptureReceipt,
+37 | |     GapFact,
+38 | |     observed_interval,
+39 | |     stable_id,
+40 | |     track_loss,
+41 | |     validate_snapshot,
+42 | | )
+43 | | from recoryn.domain.capture_health import (
+44 | |     encoded as health_encoded,
+45 | | )
+46 | |
+47 | | from . import _library_db as _sql
+48 | | from . import _safe as _safe_io
+49 | | from ._coordination import (
+50 | |     RetryWriteObservation,
+51 | |     bounded_sealed_reads,
+52 | |     register_intent_check,
+53 | |     retry_sealed_read,
+54 | |     root_mutex,
+55 | |     unregister_intent_check,
+56 | | )
+57 | | from ._safe import (
+58 | |     atomic_json,
+59 | |     canonical,
+60 | |     check_path,
+61 | |     identifier,
+62 | |     integer,
+63 | |     mkdir,
+64 | |     open_file,
+65 | |     read_json,
+66 | |     remove_tree,
+67 | |     root_path,
+68 | |     safe_path,
+69 | |     schema,
+70 | |     sha256,
+71 | |     strict_json,
+72 | | )
+73 | | from .chunks import (
+74 | |     ChunkDescriptor,
+75 | |     ChunkWriter,
+76 | |     JournalPrefix,
+77 | |     SealedChunk,
+78 | |     has_active_writer,
+79 | |     issued_descriptor,
+80 | |     scan_prefix,
+81 | |     verify_bundle,
+82 | | )
+83 | | from .deletion_history import (
+84 | |     LIFETIME_NS,
+85 | |     DeletionHistoryIndex,
+86 | |     HistoryClockSample,
+87 | |     HistoryEntry,
+88 | |     read_format_one,
+89 | | )
+   | |_^
+   |
+help: Organize imports
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

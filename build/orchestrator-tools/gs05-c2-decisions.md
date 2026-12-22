@@ -1,0 +1,16 @@
+# GS05-C2 계약 개정 지시
+
+기준 b77cc102a9db818a8c1d1a2840933ffa28e1b14c. 작성 초안 LF 5b2918a9a34346a63780267b1b36a0cbb73ecae484da4b6254467e3de5b4b341, 독립 검토 LF 82bd3b22bb3862b669b7175c73e1e7d649ae6f381373c5645af1fc1d8aa209b0. 작성자 pA가 현재 G09-C2를 제출한 뒤 계약 한 파일만 개정한다. 이 지시는 제품 구현 승인이 아니다. 검토자 pB가 GS05R-01~04를 재확인한 뒤 X00이 공용 계약과 구현 범위를 확정한다.
+
+| 결정 | 개정할 수락 조건 |
+| --- | --- |
+| D01 | **B로 개정한다.** 기준 b77cc10의 `ui/ai_bridge.py:1240–1249`와 `security/consent.py:714–722`의 동의 철회가 `ui/main.py:941–947,1183–1189`의 recorder close와 삭제 fence보다 먼저다. native read를 A처럼 coordinator 아래 유지하면 그 경로가 정지할 수 있다. 현재 동의·비용·취소·기한·정확 binding/epoch를 짧게 확인한 뒤 대상에 묶인 메모리 전용 단회 read ticket을 발급한다. 실제 native read는 consent/ledger/owner/root/Job 잠금 밖에서 수행한다. 철회 commit 뒤 새 ticket 발급은 0이다. 앞서 발급된 ticket과 실제 read 진입 사이의 경쟁은 명시하며, commit 뒤 물리 read 0을 보장하지 않는다. 반환 뒤 현재 권한·기한·키 세대·세션 삭제/취소를 재검사하고 무효 read 값을 폐기한다. open과 첫 header/각 body handoff는 기존 permit/비용/owner 검증과 직렬화 아래 모두 재검사한다. ticket만으로 네트워크 권한을 부여하지 않는다. fake native read를 Event로 멈춘 동안 철회 commit과 정상 소유 해제·삭제 fence가 진행하는지 확인하고, 진입 전·진입 중·반환 뒤 철회 시 결과 폐기와 신규 전송 0을 검증한다. UI action/refresh는 worker 경계에 둔다. |
+| D02 | 기존 Event의 취소 의도와 각 gate의 취소 관측을 구분한다. 진행 중 native read 종료 전 완료 ACK를 표시하지 않는다. 이후 open/header/body/채택을 차단하고 먼저 전달된 원격 처리의 노출은 보존한다. |
+| D03 | 비밀 없는 ref/resolver와 요청별 늦은 읽기, raw auth context 거부를 채택한다. resolver가 permit·동의·비용·endpoint/epoch 재검사를 대신하지 않는다. 정확 API와 쓰기 범위는 후속 승인에서 고정한다. |
+| D04 | 새 권한 계약과 모순되는 기존 세 부류의 기대만 조정할 수 있도록 개정안을 제시한다. 기존 설정 불변·원본 보존·동의 거부·UNKNOWN·CAS oracle을 그대로 유지한다. 실제 구현·시험 수정은 별도 배정한다. |
+| D05 | 기존 redaction hints를 유지하고 메모리 보관 한계를 문서화한다. 이번 범위는 요청 DTO와 앱 소유 header의 수명이다. OS/HTTP 복사본의 제거 보장을 추가하지 않는다. |
+| D06 | 저장 작업을 접수하면 입력란을 비운다. 접수 실패와 접수 뒤 read/write 실패를 구분한다. safe code·재입력·선택 세대/nonce·close 뒤 UI 접근 및 pending 완료 시점을 독립 단언한다. 기존 epoch 무효화·철회를 native set/delete보다 먼저 보존하고, native 변경을 기다리며 공용 coordinator를 보유하는 방식은 피한다. 동일 대상 순서와 변경 완료 전 재동의 금지의 실제 소유 조건을 명시한다. |
+| D07 / R-01·03·04 | 기존 9가족은 520행으로 정정한다. B에서 ticket 발급·사용·read 진입·폐기·전송의 순서를 다시 분할한다. A에만 가능한 순서나 기대는 증거가 있는 B 행으로 교체하고 ID 및 실행 분모의 전후 차이를 적는다. 추가 의미 입력은 독립 literal oracle·ID와 합계를 명시한다. 첫 write가 반환하고 B2 또는 응답 읽기가 아직 대기 중인 시점에 앱 소유 resolver lease와 header 사본이 남지 않는지 단언하고 요청 종료까지 정리를 지연시키는 단일 변이를 지정한다. fake native read 지연과 별도 coordinator 지연을 구분한다. 실제 grant·예산·refresh·시계 재설정·adopt·settle의 GUI 입장과 worker thread, heartbeat, 세대, 녹음 제어 독립성을 검증한다. GUI 경계를 한 경로만 우회하는 변이를 thread/입장 실패로 검출한다. 수정 후 가족/분모와 파일별 primary ID 매핑·변이 수·20파일 영향·60초 제안 근거를 다시 제출한다. |
+| D08 / R-02 | 읽기 전 known-unsent의 닫힌 code를 층별로 적는다. missing/stale는 AUTH_REQUIRED, unavailable은 VAULT_UNAVAILABLE, malformed/invalid UTF-8 및 backend read 실패는 공개 VAULT_READ_FAILED로 정규화한다. 내부 invalid 진단은 공개되지 않는다. 알려진 read 실패는 retryable false·outcome_known true·DNS/open/header/body 0, 이미 예약된 행은 RESERVED·unknown exposure 0, 세션 유효 시 Job BLOCKED/AUTH·Attempt FAILED다. 기존 분류기를 확대하지 않고 gateway와 provider 경계에서 이 의미를 보존한다. post-handoff UNKNOWN을 AUTH로 낮추지 않는다. 실제 fake provider→Run→Gateway→Job 경로에서 예외 text/canary가 새지 않는지 단언한다. 동의/permit code는 기준 API와 기존 차단 우선순위를 대조해 case별 하나로 명시한다. |
+
+형식은 새 정적 계약 revision이며 제품·시험·공용 배정표는 읽기 전용이다. 현재 20파일은 제안 범위다. GS04a 공개·CI 이후 그 hash와 GS11a 경쟁 회귀를 다시 확인하며, G09a와 gateway는 직렬 소유한다. 새 route나 실제 vault/서비스 검증은 범위 밖이다.

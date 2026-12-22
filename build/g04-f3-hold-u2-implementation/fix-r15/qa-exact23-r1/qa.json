@@ -1,0 +1,182 @@
+{
+  "spec": "build/g04-f3-hold-u2-implementation/fix-r15/spec-exact23-r15.json",
+  "base": "cf1e561f8972f19c72f1417590fca8e69cdb6cde",
+  "started": 1796718264.378378,
+  "tool": "qa_crlf_tree_v2",
+  "shared_repo_writes": 0,
+  "tree": "00665b74a1730fb762564b7a5bfff8226628ca0a",
+  "qa_commit": "5eaf637e52985e97a0a8d831c0d7db0f474c74c9",
+  "changed": [
+    "docs/collaboration/assignments.md",
+    "docs/implementation/g04-management-commit-boundary.md",
+    "docs/reviews/g04-f3-hold-review.md",
+    "docs/testing/g04-unfinished-session-cases.md",
+    "src/recoryn/app/recording.py",
+    "src/recoryn/content/store.py",
+    "src/recoryn/jobs/__init__.py",
+    "src/recoryn/storage/_coordination.py",
+    "src/recoryn/storage/_library_db.py",
+    "src/recoryn/storage/chunks.py",
+    "src/recoryn/storage/library.py",
+    "tests/integration/test_append_fencing.py",
+    "tests/integration/test_blocked_reason_flow.py",
+    "tests/integration/test_commit_publish_races.py",
+    "tests/integration/test_deletion_history_authority.py",
+    "tests/integration/test_management_commit_isolation.py",
+    "tests/integration/test_pending_deletion_restart.py",
+    "tests/integration/test_track_health.py",
+    "tests/integration/test_unfinished_recovery.py",
+    "tests/property/test_publication_case_space.py",
+    "tests/unit/test_deletion_history_index.py",
+    "tests/unit/test_library_db_lanes.py",
+    "tests/unit/test_storage.py"
+  ],
+  "checkout_eol": {
+    "src/recoryn/app/recording.py": {
+      "crlf": 1072,
+      "lf_equal": true
+    },
+    "src/recoryn/content/store.py": {
+      "crlf": 1176,
+      "lf_equal": true
+    },
+    "src/recoryn/jobs/__init__.py": {
+      "crlf": 1048,
+      "lf_equal": true
+    },
+    "src/recoryn/storage/_coordination.py": {
+      "crlf": 354,
+      "lf_equal": true
+    },
+    "src/recoryn/storage/_library_db.py": {
+      "crlf": 1137,
+      "lf_equal": true
+    },
+    "src/recoryn/storage/chunks.py": {
+      "crlf": 700,
+      "lf_equal": true
+    },
+    "src/recoryn/storage/library.py": {
+      "crlf": 6307,
+      "lf_equal": true
+    },
+    "tests/integration/test_append_fencing.py": {
+      "crlf": 1064,
+      "lf_equal": true
+    },
+    "tests/integration/test_commit_publish_races.py": {
+      "crlf": 1215,
+      "lf_equal": true
+    },
+    "tests/integration/test_management_commit_isolation.py": {
+      "crlf": 1877,
+      "lf_equal": true
+    },
+    "tests/integration/test_pending_deletion_restart.py": {
+      "crlf": 1401,
+      "lf_equal": true
+    },
+    "tests/integration/test_unfinished_recovery.py": {
+      "crlf": 1898,
+      "lf_equal": true
+    },
+    "tests/unit/test_deletion_history_index.py": {
+      "crlf": 809,
+      "lf_equal": true
+    },
+    "tests/unit/test_library_db_lanes.py": {
+      "crlf": 4667,
+      "lf_equal": true
+    },
+    "tests/unit/test_storage.py": {
+      "crlf": 1061,
+      "lf_equal": true
+    },
+    "tests/integration/test_blocked_reason_flow.py": {
+      "crlf": 1079,
+      "lf_equal": true
+    },
+    "tests/property/test_publication_case_space.py": {
+      "crlf": 583,
+      "lf_equal": true
+    },
+    "tests/integration/test_track_health.py": {
+      "crlf": 1862,
+      "lf_equal": true
+    },
+    "tests/integration/test_deletion_history_authority.py": {
+      "crlf": 764,
+      "lf_equal": true
+    },
+    "docs/implementation/g04-management-commit-boundary.md": {
+      "crlf": 87,
+      "lf_equal": true
+    },
+    "docs/testing/g04-unfinished-session-cases.md": {
+      "crlf": 1333,
+      "lf_equal": true
+    },
+    "docs/reviews/g04-f3-hold-review.md": {
+      "crlf": 366,
+      "lf_equal": true
+    },
+    "docs/collaboration/assignments.md": {
+      "crlf": 722,
+      "lf_equal": true
+    }
+  },
+  "tmp": "C:\\Users\\gangd\\AppData\\Local\\Temp\\recoryn-qa-tmp-lirey2xe",
+  "child_import_origin": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-implementation\\fix-r15\\qa-exact23-r1\\clone\\src\\recoryn\\__init__.py",
+  "steps": {
+    "ruff-check": {
+      "exit": 0,
+      "seconds": 0.399,
+      "tail": [
+        "All checks passed!"
+      ]
+    },
+    "ruff-format": {
+      "exit": 0,
+      "seconds": 0.235,
+      "tail": [
+        "243 files already formatted"
+      ]
+    },
+    "mypy": {
+      "exit": 0,
+      "seconds": 7.616,
+      "tail": [
+        "Success: no issues found in 101 source files"
+      ]
+    },
+    "pytest": {
+      "exit": 1,
+      "seconds": 4489.384,
+      "tail": [
+        "FAILED tests/ui/test_device_policy_ui.py::test_a_saved_choice_reaches_only_new_snapshots[G16-S-179]",
+        "FAILED tests/ui/test_device_policy_ui.py::test_a_saved_choice_reaches_only_new_snapshots[G16-S-180]",
+        "5 failed, 31323 passed in 4471.58s (1:14:31)"
+      ]
+    },
+    "coverage-budgets": {
+      "exit": 0,
+      "seconds": 0.127,
+      "tail": [
+        "security: line=97.35%/95% branch=92.75%/90% PASS",
+        "content: line=96.94%/95% branch=94.64%/90% PASS",
+        "all: line=93.95%/85% branch=87.61%/80% PASS"
+      ]
+    },
+    "wheel": {
+      "exit": 0,
+      "seconds": 4.461,
+      "tail": [
+        "  Created wheel for recoryn: filename=recoryn-0.2.0.dev2-py3-none-any.whl size=451153 sha256=0e8bbb92b7ff684706cecd7578c7ea1ecb60e56afdcbe75ccd8ef9f497df79af",
+        "  Stored in directory: C:\\Users\\gangd\\AppData\\Local\\Temp\\recoryn-qa-tmp-lirey2xe\\pip-ephem-wheel-cache-1aat9p_f\\wheels\\4d\\8f\\94\\d893e83696161e45507d12018d7e2f10591ce0592255e7714f",
+        "Successfully built recoryn"
+      ]
+    }
+  },
+  "finished": 1796722768.7069085,
+  "all_exit_zero": false
+}

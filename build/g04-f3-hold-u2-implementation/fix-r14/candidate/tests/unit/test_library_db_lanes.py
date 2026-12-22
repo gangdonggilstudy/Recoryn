@@ -1,0 +1,4407 @@
+"""U2 hand lane/queue oracles. Actual store routes become connected in stage 2."""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+import sys
+import threading
+from contextlib import ExitStack, contextmanager
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+
+from recoryn.content import ContentStore, Segment
+from recoryn.domain import AudioFormat, PCMBlock, SessionState
+from recoryn.jobs import JobState, JobStore
+from recoryn.storage import ChunkWriter, Library, _coordination
+from recoryn.storage import _library_db as db
+from recoryn.storage import library as library_module
+
+pytestmark = pytest.mark.unit
+L_IDS = tuple(f"G04-HU2-L{i:02d}" for i in range(1, 25))
+A_IDS = tuple(f"G04-HU2-A{i:02d}" for i in range(1, 13))
+
+
+class Clock:
+    def __init__(self):
+        self.now = 100.0
+
+    def __call__(self):
+        return self.now
+
+
+@pytest.fixture
+def model(tmp_path):
+    path = tmp_path / "library.sqlite"
+    connection = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
+    connection.execute("PRAGMA journal_mode=WAL").close()
+    connection.execute("PRAGMA user_version=1").close()
+    connection.execute("CREATE TABLE counter(n INTEGER NOT NULL)").close()
+    connection.execute("INSERT INTO counter VALUES(7)").close()
+    connection.execute("CREATE TABLE deleted_sessions(session_id TEXT,generation INTEGER)").close()
+    connection.close()
+    identity = db._DatabaseIdentity.read(path)
+    owner_key, run, cap = object(), object(), object()
+
+    def genuine(owner, actual_run, capability):
+        return owner is owner_key and actual_run is run and capability is cap
+
+    clock = Clock()
+    queue = db._WriteCoordinator(identity, capture_check=genuine, clock=clock)
+    owner = db._DatabaseOwner(queue, authority_owner=True)
+    yield path, owner, queue, clock, (owner_key, run, cap)
+    # Test actors must explicitly return requests before this owner drain.
+    assert not queue.snapshot(), "a test left a pending/granted request"
+    owner.close()
+
+
+def request(queue, binding, *, kind="management", deadline=None):
+    proof = queue.capture_proof(*binding) if kind == "capture" else None
+    return queue.request(kind, proof=proof, deadline=deadline)
+
+
+@contextmanager
+def grant(queue, binding, *, kind="management"):
+    token = request(queue, binding, kind=kind)
+    queue.acquire(token)
+    try:
+        yield token
+    finally:
+        queue.finish(token)
+
+
+def scalar(owner, sql="SELECT n FROM counter"):
+    with owner.borrow("R") as loan:
+        return loan.execute(sql).fetchone()[0]
+
+
+def actor(function):
+    entered, result, errors = threading.Event(), [], []
+
+    def run():
+        entered.set()
+        try:
+            result.append(function())
+        except BaseException as error:
+            errors.append(error)
+
+    thread = threading.Thread(target=run)
+    thread.start()
+    assert entered.wait(2)
+    return thread, result, errors
+
+
+def joined(value):
+    thread, result, errors = value
+    thread.join(5)
+    assert not thread.is_alive(), "finite cleanup timeout; not a mutation kill oracle"
+    assert not errors, errors
+    return result
+
+
+def store_case(case, tmp_path, monkeypatch):
+    with Library(tmp_path) as library, ContentStore(library) as content:
+        library.create_session("session")
+        if case == 22:
+            connections, nested_library = [], []
+            original_live, original_get = content._live, library.get_session
+            inside = [False]
+
+            def get(*args, **kwargs):
+                if inside[0]:
+                    nested_library.append(True)
+                return original_get(*args, **kwargs)
+
+            def live(connection, session_id):
+                connections.append(connection)
+                inside[0] = True
+                try:
+                    return original_live(connection, session_id)
+                finally:
+                    inside[0] = False
+
+            monkeypatch.setattr(library, "get_session", get)
+            monkeypatch.setattr(content, "_live", live)
+            revision = content.create_transcript("session", [Segment("s1", 0, 1, "literal")])
+            assert content.transcript(revision)["segments"][0]["text"] == "literal"
+            assert connections and all(isinstance(c, sqlite3.Connection) for c in connections)
+            assert nested_library == [], "Content SQL must not reenter Library SQL"
+            return
+        with JobStore(library.db_path) as jobs:
+            job = jobs.create("STT", "literal-input")
+            jobs.bind_session(job.job_id, "session")
+            attempt = jobs.claim(job.job_id, "worker")
+            if case == 21:
+                _library_boundary_subtraces(tmp_path, monkeypatch)
+                original = content._create_transcript
+                supplied, same = [], []
+
+                def create(connection, *args, **kwargs):
+                    supplied.append(connection)
+                    same.append(connection is jobs._db)
+                    return original(connection, *args, **kwargs)
+
+                monkeypatch.setattr(content, "_create_transcript", create)
+                revision = content.publish_transcript(
+                    jobs, attempt, "session", [Segment("s1", 0, 1, "literal")]
+                )
+                assert supplied and same == [True]
+                assert all(isinstance(c, sqlite3.Connection) for c in supplied)
+                assert jobs.get(job.job_id).state == JobState.SUCCEEDED
+                assert jobs.get(job.job_id).result_ref == revision
+                assert len(content.list_revisions("session")) == 1
+                return
+            with sqlite3.connect(library.db_path) as preparation:
+                preparation.execute("CREATE TABLE callback_values(value TEXT)")
+            preparation.close()
+            primary, seen = RuntimeError("literal-callback-failure"), []
+
+            def publisher(connection):
+                assert isinstance(connection, sqlite3.Connection)
+                assert connection is jobs._db
+                connection.execute("INSERT INTO callback_values VALUES('candidate')")
+                if case == 23:
+                    seen.append(primary)
+                    raise primary
+                try:
+                    connection.execute("UPDATE jobs SET fence=fence+1")
+                except sqlite3.DatabaseError as actual:
+                    seen.append(actual)
+                    raise
+                pytest.fail("protected SQL did not reach the native authorizer")
+
+            with pytest.raises(RuntimeError if case == 23 else sqlite3.DatabaseError) as raised:
+                jobs.complete_with(job.job_id, attempt.attempt_id, attempt.fence, publisher)
+            assert raised.value is seen[0]
+            if case == 24:
+                assert raised.value.sqlite_errorcode == 23
+            assert jobs.get(job.job_id).state == JobState.RUNNING
+            with sqlite3.connect(library.db_path) as observation:
+                assert observation.execute("SELECT COUNT(*) FROM callback_values").fetchone() == (
+                    0,
+                )
+            observation.close()
+            observed = []
+
+            def allowed(connection):
+                observed.append(
+                    tuple(connection.execute("SELECT COUNT(*) FROM callback_values").fetchone())
+                )
+                return "good"
+
+            assert (
+                jobs.complete_with(
+                    job.job_id, attempt.attempt_id, attempt.fence, allowed
+                ).result_ref
+                == "good"
+            )
+            assert observed == [(0,)]
+
+
+def _fetch_cleanup_subtrace(tmp_path):
+    """L14: actual native fetch primary + explicitly injected close secondary."""
+    observations = []
+
+    def run(route, fail_fetch, fail_close):
+        primaries, calls, closes = [], [], []
+        secondary = OSError("explicit-cursor-close-secondary")
+
+        class Cursor(sqlite3.Cursor):
+            def fetchone(self):
+                try:
+                    return super().fetchone()
+                except BaseException as actual:
+                    primaries.append(actual)
+                    raise
+
+            def fetchall(self):
+                try:
+                    return super().fetchall()
+                except BaseException as actual:
+                    primaries.append(actual)
+                    raise
+
+            def close(self):
+                super().close()
+                closes.append("actual-close-returned")
+                if fail_close:
+                    raise secondary
+
+        class Connection(sqlite3.Connection):
+            def execute(self, sql, parameters=()):
+                return self.cursor(factory=Cursor).execute(sql, parameters)
+
+        native = sqlite3.connect(":memory:", factory=Connection)
+
+        def expression(value):
+            calls.append(value)
+            if value == 2:
+                raise ValueError("native expression evaluation failure")
+            return value
+
+        native.create_function("cleanup_expression", 1, expression)
+        sql = (
+            "SELECT cleanup_expression(x) FROM (SELECT 1 AS x UNION ALL SELECT 2)"
+            if fail_fetch
+            else "SELECT 7"
+        )
+        try:
+            with pytest.raises(sqlite3.OperationalError if fail_fetch else OSError) as raised:
+                if route == "materialize":
+                    db._SQLAccess.materialize(native, sql, ())
+                else:
+                    db._DatabaseOwner._scalar(native, sql)
+            assert closes == ["actual-close-returned"]
+            if fail_fetch:
+                assert len(primaries) == 1 and calls == [1, 2]
+                assert type(primaries[0]) is sqlite3.OperationalError
+                assert primaries[0].sqlite_errorcode == sqlite3.SQLITE_ERROR
+                assert primaries[0].args == ("user-defined function raised exception",)
+                assert raised.value is primaries[0], "NATIVE_FETCH_PRIMARY_MUST_SURVIVE_CLOSE"
+                assert getattr(raised.value, "__notes__", []) == (
+                    ["secondary SQL cleanup error: OSError"] if fail_close else []
+                )
+            else:
+                assert raised.value is secondary and primaries == [] and calls == []
+            observations.append(
+                {
+                    "route": route,
+                    "native_fetch_fault": fail_fetch,
+                    "explicit_close_fault": fail_close,
+                    "primary_preserved": not fail_fetch or raised.value is primaries[0],
+                    "type": type(raised.value).__name__,
+                    "args": raised.value.args,
+                    "code": getattr(raised.value, "sqlite_errorcode", None),
+                    "notes": getattr(raised.value, "__notes__", []),
+                    "actual_calls": calls,
+                    "close_events": closes,
+                }
+            )
+        finally:
+            native.close()
+
+    for route in ("materialize", "scalar"):
+        for fail_fetch, fail_close in ((True, False), (True, True), (False, True)):
+            run(route, fail_fetch, fail_close)
+    (tmp_path / "L14-fetch-cleanup-subtrace.json").write_text(
+        json.dumps(observations, indent=2), encoding="utf8"
+    )
+
+
+def _owner_lifecycle_subtrace(tmp_path):
+    """L18: no active loan/reader; close Library normally, then use the same Job."""
+    library = Library(tmp_path / "independent-owner")
+    jobs = JobStore(library.db_path)
+    queue = library._sql_owner.coordinator
+    original = jobs.create("STT", "fixed-owner-lifetime")
+    assert queue._owner_count == 2 and queue.snapshot() == ()
+    primary = None
+    try:
+        library.close()
+        assert queue._owner_count == 1 and not queue._closing
+        assert jobs.get(original.job_id) == original
+        later = jobs.create("STT", "after-library-close")
+        assert jobs.get(later.job_id) == later
+        (tmp_path / "L18-independent-owner-subtrace.json").write_text(
+            json.dumps(
+                {
+                    "Library_close_returned": True,
+                    "same_Job_handle_used": True,
+                    "remaining_owner_count": queue._owner_count,
+                    "pending": queue.snapshot(),
+                }
+            ),
+            encoding="utf8",
+        )
+    except BaseException as body_error:
+        primary = body_error
+        raise
+    finally:
+        errors = []
+        for close in (jobs.close, library.close):
+            try:
+                close()
+            except BaseException as secondary:
+                errors.append(secondary)
+        if errors:
+            if primary is not None:
+                for error in errors:
+                    primary.add_note("secondary test cleanup: " + type(error).__name__)
+            else:
+                raise errors[0]
+
+
+def _handled_outer_case(site, mode, tmp_path, monkeypatch):
+    """Actual operations under a handled outer error; cleanup faults are explicit."""
+    library = Library(tmp_path / (site + "-" + mode))
+    library.create_session("session")
+    queue = library._sql_owner.coordinator
+    jobs = JobStore(library.db_path) if site == "job_finish" else None
+    native = sqlite3.connect(library.db_path, isolation_level=None) if site == "bootstrap" else None
+    writer = descriptor = None
+    if site == "register_finish":
+        library.transition("session", SessionState.RECORDING, 0)
+        block = PCMBlock(
+            "session", "mic", "epoch", 0, AudioFormat(48000, 1), 2, b"\x01\x00" * 2, 0, 0, 0
+        )
+        writer = ChunkWriter(library.root, block, chunk_id="actual-sealed")
+        writer.append(block)
+        descriptor = writer.seal()
+    outer = ValueError("handled-outer-not-body")
+    body_error = RuntimeError("explicit-own-body")
+    secondary = (
+        library_module._HealthDeferred("explicit-after-real-root-reacquire")
+        if site == "root_reacquire"
+        else OSError("explicit-after-real-cleanup")
+    )
+    events, escaped = [], None
+    body_fault, cleanup_fault = mode == "body", mode != "success"
+    real_finish = queue.finish
+    real_release = db._ConnectionLoan.release
+    real_acquire = library._acquire_sql_root
+    real_guard = library._registration_commit_guard
+    armed = [False]
+
+    def finish(request):
+        caller = sys._getframe(1).f_code.co_name
+        result = real_finish(request)
+        events.append(("finish", caller, request.state))
+        target = (
+            (site == "bootstrap" and caller == "_bootstrap_write")
+            or (site == "job_finish" and caller == "_transaction_impl")
+            or (site == "reservation_finish" and caller == "_sql_reservation_impl")
+            or (site == "register_finish" and caller == "_register_chunk")
+        )
+        if target and cleanup_fault:
+            raise secondary
+        return result
+
+    def release(loan, primary=None):
+        result = real_release(loan, primary)
+        if site == "reservation_yield" and loan.owner is library._sql_owner and loan.lane == "M":
+            events.append(("loan-release", loan.closed, loan.owner._active))
+            if cleanup_fault:
+                raise secondary
+        return result
+
+    def acquire(state):
+        result = real_acquire(state)
+        if site == "root_reacquire" and armed[0]:
+            events.append(("root-reacquire", library._sql_root_owned()))
+            if cleanup_fault:
+                raise secondary
+        return result
+
+    def guard(*args):
+        result = real_guard(*args)
+        if site == "register_finish" and body_fault:
+            raise body_error
+        return result
+
+    def body():
+        if body_fault:
+            raise body_error
+
+    def operation():
+        if site == "bootstrap":
+            with db._bootstrap_write(library.db_path, native):
+                assert native.execute("SELECT 1").fetchone() == (1,)
+                if body_fault:
+                    native.execute("BEGIN IMMEDIATE").close()
+                body()
+        elif site == "job_finish":
+            with jobs._transaction():
+                assert tuple(jobs._db.execute("SELECT 1").fetchone()) == (1,)
+                body()
+        elif site in ("reservation_finish", "reservation_yield"):
+            with library._sql_reservation("session", connection=site == "reservation_yield") as (
+                request,
+                loan,
+            ):
+                assert request.state == "GRANTED"
+                if loan is not None:
+                    assert tuple(loan.execute("SELECT 1").fetchone()) == (1,)
+                body()
+        elif site == "root_reacquire":
+            with library._sql_bound_scope("health"), library._sql_root():
+                armed[0] = True
+                with library._without_root():
+                    assert not library._sql_root_owned()
+                    body()
+        else:
+            assert site == "register_finish"
+            library.register_chunk(descriptor)
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(queue, "finish", finish)
+            patch.setattr(db._ConnectionLoan, "release", release)
+            patch.setattr(library, "_acquire_sql_root", acquire)
+            patch.setattr(library, "_registration_commit_guard", guard)
+            try:
+                raise outer
+            except ValueError:
+                try:
+                    operation()
+                except BaseException as actual:
+                    escaped = actual
+        expected = body_error if body_fault else secondary if cleanup_fault else None
+        assert escaped is expected, "OWN_BODY_PRIMARY_OR_CLEANUP_ONLY_IDENTITY"
+        assert getattr(outer, "__notes__", []) == [], "HANDLED_OUTER_MUST_NOT_RECEIVE_NOTES"
+        assert getattr(body_error, "__notes__", []) == (
+            ["secondary SQL cleanup error: " + type(secondary).__name__] if body_fault else []
+        )
+        assert queue.snapshot() == () and library._sql_owner._active == 0
+        assert not library._sql_root_owned()
+        if jobs is not None:
+            assert jobs._sql_owner._active == 0 and jobs._db.in_transaction is False
+        if site == "root_reacquire":
+            assert events == [("root-reacquire", True)]
+        if site == "reservation_yield":
+            assert any(e[0] == "loan-release" and e[1] is True for e in events)
+        if site == "register_finish":
+            assert len(library.chunks("session")) == (0 if body_fault else 1)
+            own_finish = [e for e in events if e[:2] == ("finish", "_register_chunk")]
+            assert len(own_finish) == (1 if body_fault else 0)
+        return {
+            "site": site,
+            "mode": mode,
+            "outer_notes": getattr(outer, "__notes__", []),
+            "same_actual_object": escaped is expected,
+            "actual_type": type(escaped).__name__,
+            "actual_args": escaped.args if escaped is not None else None,
+            "notes": getattr(escaped, "__notes__", []),
+            "events": events,
+            "cleanup_fault_explicit": cleanup_fault,
+            "pending": queue.snapshot(),
+        }
+    finally:
+        if native is not None:
+            native.close()
+        if writer is not None:
+            writer.abort()
+        if jobs is not None:
+            jobs.close()
+        library.close()
+
+
+def _handled_outer_subtraces(tmp_path, monkeypatch):
+    rows = []
+    for site in (
+        "bootstrap",
+        "job_finish",
+        "reservation_finish",
+        "reservation_yield",
+        "root_reacquire",
+    ):
+        for mode in ("success", "body", "cleanup"):
+            rows.append(_handled_outer_case(site, mode, tmp_path, monkeypatch))
+    for mode in ("success", "body"):
+        rows.append(_handled_outer_case("register_finish", mode, tmp_path, monkeypatch))
+    assert len(rows) == 17
+    (tmp_path / "L14-handled-outer-subtraces.json").write_text(
+        json.dumps(
+            {
+                "feasible17": rows,
+                "excluded": [
+                    {
+                        "site": "register_finish",
+                        "mode": "cleanup",
+                        "reason": "successful commit already terminalizes supplied request in inner reservation; no fake pending state",
+                    }
+                ],
+            },
+            indent=2,
+        ),
+        encoding="utf8",
+    )
+
+
+@pytest.mark.parametrize("case", range(1, 25), ids=L_IDS)
+def test_library_db_lane(case, model, tmp_path, monkeypatch):
+    path, owner, queue, clock, binding = model
+    if case >= 21:
+        if case == 21:
+            _r8_reconciliation_subtraces(tmp_path, monkeypatch)
+            _r8_registration_inputs(tmp_path)
+            _r8_append_cuts(tmp_path, monkeypatch)
+            _r8_gate_cuts(tmp_path)
+            _r8_content_fence_inputs(tmp_path)
+            _r8_capture_registration_inputs(tmp_path)
+            _r8_session_fence_entries(tmp_path, monkeypatch)
+            _r8_health_detail_inputs(tmp_path)
+            _r8_health_conflicts(tmp_path)
+            _r8_write_fence_cleanup(tmp_path, monkeypatch)
+            _names_publication_subtrace(tmp_path, monkeypatch)
+            _memory_job_subtrace(tmp_path)
+            _append_index_subtrace(tmp_path, monkeypatch)
+            _loose_capture_index_subtrace(tmp_path, monkeypatch)
+            _capture_index_generation_subtrace(tmp_path, monkeypatch)
+            _r10_observation_subtraces(tmp_path, monkeypatch)
+            _r11_subtraces(tmp_path, monkeypatch)
+            for mode in ("read", "stamp-once", "stamp-budget", "deleted", "tmp", "bad-row"):
+                _r13_query_only_case(tmp_path, monkeypatch, mode)
+        store_case(case, tmp_path / "actual-stores", monkeypatch)
+        if case == 22:
+            _store_error_subtraces(tmp_path, monkeypatch)
+        return
+    if case in (1, 2, 3, 12, 14, 16):
+        kind = "capture" if case == 3 else "management"
+        lane = "L" if case == 1 else "W" if case == 3 else "M"
+        with grant(queue, binding, kind=kind) as token, owner.borrow(lane, token) as loan:
+            if case == 1:
+                assert [
+                    loan.execute("PRAGMA " + k).fetchone()[0]
+                    for k in (
+                        "journal_mode",
+                        "synchronous",
+                        "foreign_keys",
+                        "busy_timeout",
+                        "user_version",
+                    )
+                ] == ["wal", 2, 1, 0, 1]
+                assert loan.execute("SELECT n FROM counter").fetchone() == (7,)
+            elif case == 14:
+                original = RuntimeError("body")
+                with pytest.raises(RuntimeError) as raised, loan.transaction():
+                    loan.execute("UPDATE counter SET n=8")
+                    raise original
+                assert raised.value is original
+                assert loan.execute("SELECT n FROM counter").fetchone() == (7,)
+            else:
+                trace = []
+                loan._check().set_trace_callback(trace.append)
+                try:
+                    with loan.transaction():
+                        loan.execute("UPDATE counter SET n=8")
+                        if case == 12:
+                            with owner.borrow("M", token) as inner, inner.transaction():
+                                assert inner is loan
+                                assert inner.execute("SELECT n FROM counter").fetchone() == (8,)
+                        if case == 16:
+
+                            def foreign_rollback():
+                                with pytest.raises(db._LaneError, match="SQL_LOAN_OWNER_INVALID"):
+                                    loan._command("ROLLBACK")
+
+                            joined(actor(foreign_rollback))
+                            assert loan._check().in_transaction
+                    assert trace.count("BEGIN IMMEDIATE") == 1
+                    assert trace.count("COMMIT") == 1
+                    assert loan.execute("SELECT n FROM counter").fetchone() == (8,)
+                finally:
+                    loan._check().set_trace_callback(None)
+        assert scalar(owner) == (7 if case in (1, 14) else 8)
+        if case == 1:
+            _cursor_compat_subtrace(tmp_path, owner)
+            _loan_boundary_subtraces(tmp_path, owner, queue, binding)
+        if case == 14:
+            _fetch_cleanup_subtrace(tmp_path)
+            _handled_outer_subtraces(tmp_path, monkeypatch)
+            _native_debt_subtraces(tmp_path, monkeypatch)
+            _reader_cleanup_subtraces(tmp_path, monkeypatch)
+            _durable_reader_cleanup_subtraces(tmp_path, monkeypatch)
+            _r8_rollback_subtraces(tmp_path)
+            _r8_bootstrap_cleanup(tmp_path)
+    elif case == 4:
+        originals = []
+        with pytest.raises(sqlite3.OperationalError) as raised, owner.borrow("R") as loan:
+            with loan.transaction():
+                try:
+                    loan.execute("UPDATE counter SET n=8")
+                except sqlite3.OperationalError as actual:
+                    originals.append(actual)
+                    raise
+        assert raised.value is originals[0] and raised.value.sqlite_errorcode == 8
+        assert scalar(owner) == 7
+    elif case in (5, 10, 18):
+        token = request(queue, binding) if case == 18 else None
+        owner.close()
+        assert owner.state == "CLOSED"
+        if token is not None:
+            with pytest.raises(db._LaneError, match="COORDINATOR_CLOSED"):
+                queue.try_acquire(token)
+            queue.cancel(token)
+        fresh = db._coordinator_for(path)
+        assert fresh.nonce is not queue.nonce
+        assert fresh.identity == queue.identity
+        if case == 18:
+            _owner_lifecycle_subtrace(tmp_path)
+            _r8_write_fence_cleanup(tmp_path, monkeypatch)
+            _r9_cleanup_subtraces(tmp_path, monkeypatch)
+            _r9_bound_read_cuts(tmp_path, monkeypatch)
+            _r9_health_cas_edges(tmp_path)
+            _r9_registry_identity(tmp_path)
+            _r9_health_rejection_edges(tmp_path)
+    elif case == 6:
+        token = request(queue, binding)
+        queue.acquire(token)
+        loan = owner.try_borrow("M", token)
+        assert loan is not None
+        closing = threading.Event()
+        original = owner.mark_closing
+
+        def mark():
+            original()
+            closing.set()
+
+        monkeypatch.setattr(owner, "mark_closing", mark)
+        close_actor = actor(owner.close)
+        assert closing.wait(2)
+        assert close_actor[0].is_alive() and owner.state == "CLOSING"
+        loan.release()
+        assert close_actor[0].is_alive(), "D request still owns the operation"
+        queue.finish(token)
+        joined(close_actor)
+        assert owner.state == "CLOSED"
+    elif case == 7:
+        owner.mark_closing()
+        with pytest.raises(db._LaneError, match="DATABASE_OWNER_CLOSED"):
+            owner.try_borrow("R")
+        assert owner._active == 0
+    elif case == 8:
+        original = RuntimeError("actual-close-return-fault")
+        calls = []
+
+        class Connection(sqlite3.Connection):
+            def close(self):
+                super().close()
+                calls.append("actual-close")
+                if len(calls) == 1:
+                    raise original
+
+        connection = sqlite3.connect(path, factory=Connection, check_same_thread=False)
+        owner._slots["L"].connection = connection
+        with pytest.raises(RuntimeError) as raised:
+            owner.close()
+        assert raised.value is original and owner.state == "CLOSING"
+        assert calls == ["actual-close"]
+        owner.close()
+    elif case == 9:
+        original = OSError("connect")
+
+        def fail(_lane):
+            raise original
+
+        monkeypatch.setattr(owner, "_open", fail)
+        with grant(queue, binding) as token:
+            with pytest.raises(OSError) as raised:
+                owner.try_borrow("M", token)
+            assert raised.value is original
+            assert token.held == [("D", queue)]
+            assert owner._active == 0
+        _constructor_configuration_subtraces(tmp_path, monkeypatch)
+        _r8_constructor_post_audit_subtraces(tmp_path, monkeypatch)
+    elif case == 11:
+        entered = threading.Event()
+        release = threading.Event()
+
+        def first():
+            with grant(queue, binding) as token, owner.borrow("M", token) as loan:
+                with loan.transaction():
+                    loan.execute("UPDATE counter SET n=n+1")
+                    entered.set()
+                    assert release.wait(3)
+
+        first_actor = actor(first)
+        assert entered.wait(2)
+        second_entered = threading.Event()
+
+        def second():
+            token = request(queue, binding)
+            assert not queue.try_acquire(token)
+            second_entered.set()
+            queue.acquire(token)
+            try:
+                with owner.borrow("M", token) as loan, loan.transaction():
+                    loan.execute("UPDATE counter SET n=n+1")
+            finally:
+                queue.finish(token)
+
+        second_actor = actor(second)
+        assert second_entered.wait(2)
+        release.set()
+        joined(first_actor)
+        joined(second_actor)
+        assert scalar(owner) == 9
+    elif case == 13:
+        with pytest.raises(db._LaneError, match="CAPTURE_BINDING_INVALID"):
+            queue.request("capture")
+        for wrong in (
+            (object(), binding[1], binding[2]),
+            (binding[0], object(), binding[2]),
+            (binding[0], binding[1], object()),
+        ):
+            with pytest.raises(db._LaneError, match="CAPTURE_BINDING_INVALID"):
+                queue.capture_proof(*wrong)
+        proof = queue.capture_proof(*binding)
+        with pytest.raises(db._LaneError, match="CAPTURE_BINDING_INVALID"):
+            queue.request("capture", proof=replace(proof))
+        assert queue.snapshot() == () and scalar(owner) == 7
+    elif case == 15:
+        with grant(queue, binding) as token, owner.borrow("M", token) as loan:
+            with loan.transaction():
+                loan.execute("UPDATE counter SET n=8")
+                assert joined(actor(lambda: scalar(owner))) == [7]
+        assert scalar(owner) == 8
+    elif case == 17:
+        _coordination.check_write_allowed(path.parent, "s")
+        with sqlite3.connect(path) as preparation:
+            preparation.execute("INSERT INTO deleted_sessions VALUES('s',1)")
+        preparation.close()
+        from recoryn.domain import StateConflict
+
+        with pytest.raises(StateConflict, match="Writer deletion generation has been revoked"):
+            _coordination.check_write_allowed(path.parent, "s")
+    elif case == 19:
+        backup = path.with_suffix(".old")
+        path.rename(backup)
+        connection = sqlite3.connect(path)
+        connection.close()
+        with pytest.raises(db._LaneError, match="DATABASE_REPLACED"):
+            owner.try_borrow("R")
+        assert owner._active == 0
+    elif case == 20:
+        with sqlite3.connect(path) as preparation:
+            preparation.execute("PRAGMA user_version=2")
+        preparation.close()
+        with pytest.raises(db._LaneError, match="DATABASE_VERSION_INVALID"):
+            owner.try_borrow("R")
+        assert owner._active == 0
+    else:
+        pytest.fail("unknown hand L row")
+
+
+@pytest.mark.parametrize("case", range(1, 13), ids=A_IDS)
+def test_library_db_arbiter(case, model):
+    _path, owner, queue, clock, binding = model
+    first = request(queue, binding)
+    queue.acquire(first)
+    late = request(
+        queue, binding, kind="content" if case == 4 else "job" if case == 3 else "management"
+    )
+    proof = queue.capture_proof(*binding)
+    capture = queue.request("capture", proof=proof, deadline=105)
+    trace = ["M1"]
+    if case == 2:
+        queue.cancel(late)
+        late = request(queue, binding)
+    if case in (1, 2, 3, 4, 5, 6):
+        extra = None
+        if case in (5, 6):
+            owner2, run2, cap2 = object(), object(), object()
+            genuine = queue._capture_check
+            queue._capture_check = lambda o, r, c: (
+                genuine(o, r, c) or (o is owner2 and r is run2 and c is cap2)
+            )
+            extra = request(queue, (owner2, run2, cap2), kind="capture")
+        queue.finish(first)
+        assert not queue.try_acquire(late)
+        queue.acquire(capture)
+        trace.append("W0")
+        queue.finish(capture)
+        if extra is not None:
+            follow = request(queue, binding, kind="capture") if case == 6 else None
+            if follow is not None:
+                assert not queue.try_acquire(follow)
+            queue.acquire(extra)
+            trace.append("W1")
+            queue.finish(extra)
+            if follow is not None:
+                queue.acquire(follow)
+                trace.append("W0next")
+                queue.finish(follow)
+        queue.acquire(late)
+        trace.append("M2")
+        queue.finish(late)
+        assert trace == (
+            {5: ["M1", "W0", "W1", "M2"], 6: ["M1", "W0", "W1", "W0next", "M2"]}.get(
+                case, ["M1", "W0", "M2"]
+            )
+        )
+        return
+    queue.finish(first)
+    if case == 7:
+        h, k = db._RankGate(queue, "H"), db._RankGate(queue, "K")
+        snapshots = []
+        for failed in ("H", "K", "C"):
+            queue.acquire(capture)
+            before = (capture.ordinal, capture.created, capture.deadline)
+            acquired = []
+            failed_gate = h if failed == "H" else k if failed == "K" else None
+            if failed_gate is not None:
+                failed_gate._mutex.acquire()
+            else:
+                owner._slots["W"] = db._Slot()
+                owner._slots["W"].mutex.acquire()
+            try:
+                for gate in (h, k):
+                    if not gate.try_acquire(capture):
+                        break
+                    acquired.append(gate)
+                else:
+                    assert owner.try_borrow("W", capture) is None
+                held = [rank for rank, _resource in capture.held]
+                assert held == {"H": ["D"], "K": ["D", "H"], "C": ["D", "H", "K"]}[failed]
+            finally:
+                if failed_gate is not None:
+                    failed_gate._mutex.release()
+                else:
+                    owner._slots["W"].mutex.release()
+                for gate in reversed(acquired):
+                    gate.release(capture)
+                queue.yield_permit(capture)
+            assert capture.held == []
+            assert (capture.ordinal, capture.created, capture.deadline) == before
+            assert not queue.try_acquire(late)
+            snapshots.append(capture.state)
+        assert snapshots == ["PENDING", "PENDING", "PENDING"]
+        queue.acquire(capture)
+        queue.finish(capture)
+    elif case == 8:
+        queue.cancel(capture)
+        assert capture.state == "CANCELLED"
+    elif case in (9, 10):
+        if case == 10:
+            for _ in range(3):
+                with queue._condition:
+                    queue._condition.notify_all()
+                assert capture.created == 100 and capture.deadline == 105
+        clock.now = 105
+        with pytest.raises(db._PermitExpired, match="PERMIT_EXPIRED"):
+            queue.try_acquire(capture)
+        assert capture.state == "EXPIRED"
+    elif case == 11:
+        queue.acquire(capture)
+        with owner.borrow("W", capture) as loan:
+            with loan.transaction():
+                loan.execute("UPDATE counter SET n=8")
+            with pytest.raises(db._LaneError, match="TRANSACTION_REQUIRES_NEW_ADMISSION"):
+                with loan.transaction():
+                    pytest.fail("new transaction reused a grant")
+        queue.finish(capture)
+    elif case == 12:
+        queue.acquire(capture)
+        h, k = db._RankGate(queue, "H"), db._RankGate(queue, "K")
+        assert h.try_acquire(capture) and k.try_acquire(capture, exclusive=True)
+        with pytest.raises(db._LaneError, match="LOWER_LEASE_STILL_HELD"):
+            queue.yield_permit(capture)
+        k.release(capture)
+        h.release(capture)
+        queue.finish(capture)
+        assert capture.held == [], "removal S may only start after all lower leases returned"
+    else:
+        pytest.fail("unknown hand A row")
+    queue.acquire(late)
+    queue.finish(late)
+    assert queue.snapshot() == ()
+    if case == 12:
+        _r8_protocol_subtrace(model[0].parent, owner, queue, binding)
+        _request_input_subtrace(tmp_path=model[0].parent, owner=owner, queue=queue, binding=binding)
+
+
+def test_library_db_literal_audit():
+    assert len(L_IDS) == len(set(L_IDS)) == 24
+    assert L_IDS[0] == "G04-HU2-L01" and L_IDS[-1] == "G04-HU2-L24"
+    assert len(A_IDS) == len(set(A_IDS)) == 12
+    assert A_IDS[0] == "G04-HU2-A01" and A_IDS[-1] == "G04-HU2-A12"
+    assert set(L_IDS).isdisjoint(A_IDS)
+    assert sqlite3.SQLITE_READONLY == 8 and sqlite3.SQLITE_AUTH == 23
+    assert sqlite3.SQLITE_BUSY == 5 and sqlite3.SQLITE_LOCKED == 6
+    assert issubclass(db._PermitExpired, db._LaneError)
+    assert not issubclass(db._PermitExpired, sqlite3.Error)
+    assert db._DatabaseIdentity.__dataclass_params__.frozen
+
+
+def _native_debt_case(mode, tmp_path, monkeypatch):
+    """L14: explicit pre-effect faults, independent committed-R hand oracle."""
+    connect = sqlite3.connect
+    primary = OSError("explicit-before-native-M-commit")
+    secondary = OSError("explicit-before-native-M-rollback")
+    flags = {"commit": False, "rollback": False, "M": None}
+    events = []
+
+    class Connection(sqlite3.Connection):
+        def execute(self, sql, parameters=(), /):
+            if self is flags["M"]:
+                events.append(["SQL", sql])
+            return super().execute(sql, parameters)
+
+        def commit(self):
+            if self is flags["M"]:
+                events.append(["COMMIT", "explicit_before_native" if flags["commit"] else "real"])
+                if flags["commit"]:
+                    raise primary
+            return super().commit()
+
+        def rollback(self):
+            if self is flags["M"]:
+                events.append(
+                    ["ROLLBACK", "explicit_before_native" if flags["rollback"] else "real"]
+                )
+                if flags["rollback"]:
+                    raise secondary
+            return super().rollback()
+
+    def factory(*args, **kwargs):
+        kwargs["factory"] = Connection
+        return connect(*args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(sqlite3, "connect", factory)
+        library = Library(tmp_path / ("native-debt-" + mode))
+
+    def committed(sid):
+        connection = connect(library.db_path.as_uri() + "?mode=ro", uri=True, isolation_level=None)
+        try:
+            cursor = connection.execute(
+                "SELECT state,state_version FROM sessions WHERE session_id=?", (sid,)
+            )
+            try:
+                return cursor.fetchone()
+            finally:
+                cursor.close()
+        finally:
+            connection.close()
+
+    row = {"mode": mode, "faults": "explicit pre-native COMMIT/rollback, not disk failures"}
+
+    def save():
+        row["events"] = events
+        (tmp_path / ("L14-native-debt-" + mode + ".json")).write_text(
+            json.dumps(row, indent=2), encoding="utf8"
+        )
+
+    try:
+        library.create_session("old")
+        assert committed("old") == ("CREATED", 0)
+        owner = library._sql_owner
+        slot = owner._slots["M"]
+        flags["M"] = slot.connection
+        if mode == "nested":
+            trace = []
+            flags["M"].set_trace_callback(trace.append)
+            with library._transaction() as outer:
+                loan = outer.loan
+                token = loan.request
+                assert loan.tx_depth == 1
+                with library._transaction() as inner:
+                    assert inner is outer and inner.loan is loan and loan.request is token
+                    assert loan.tx_depth == 2
+                    library.transition("old", SessionState.RECORDING, 0)
+                    assert committed("old") == ("CREATED", 0)
+                assert loan.tx_depth == 1
+            flags["M"].set_trace_callback(None)
+            assert committed("old") == ("RECORDING", 1)
+            assert trace.count("BEGIN IMMEDIATE") == trace.count("COMMIT") == 1
+            assert loan.tx_depth == 0 and loan.tx_request is None
+            row.update(trace=trace, committed_old=committed("old"), explicit_depths=[1, 2, 1, 0])
+        else:
+            if mode in ("repair", "refuse"):
+                flags.update(commit=True, rollback=True)
+                with pytest.raises(OSError) as raised:
+                    library.transition("old", SessionState.RECORDING, 0)
+                assert raised.value is primary
+                assert flags["M"].in_transaction and "old" in library._sql_fenced
+                row.update(primary_same=True, primary_notes=list(getattr(primary, "__notes__", [])))
+                flags["commit"] = False
+                flags["rollback"] = mode == "refuse"
+                stamp = library._sql_fenced.version("old")
+                assert stamp > 0
+                old = library.get_session("old")
+                assert (old.state.value, old.state_version) == ("CREATED", 0)
+                # R13HAND01(1): a query-only read keeps the logical fence stamp.
+                assert library._sql_fenced.version("old") == stamp
+                assert flags["M"].in_transaction
+                # Record old-source absence without masking the committed-row oracle below.
+                row.update(
+                    debt_after_R=getattr(slot, "native_debt", "ABSENT_IN_PRIOR"),
+                    M_transaction_after_R=True,
+                    logical_fence_after_R=stamp,
+                )
+            else:
+                library.transition("old", SessionState.RECORDING, 0)
+                assert committed("old") == ("RECORDING", 1)
+            marker = len(events)
+            outcome = error = None
+            try:
+                outcome = library.create_session("later")
+            except BaseException as actual:
+                error = actual
+            row.update(
+                returned=outcome is not None,
+                committed_later=committed("later"),
+                error_type=type(error).__name__ if error else None,
+                error_same=error is secondary,
+                new_request_events=events[marker:],
+            )
+            save()
+            if outcome is not None:
+                assert committed("later") == ("CREATED", 0), (
+                    "RETURNED_SESSION_MUST_HAVE_COMMITTED_ROW"
+                )
+            if mode == "refuse":
+                assert outcome is None and error is secondary
+                assert committed("later") is None and slot.native_debt and flags["M"].in_transaction
+                assert not any(e[0] == "SQL" for e in events[marker:]), (
+                    "CLEANUP_BEFORE_BUSINESS_SQL"
+                )
+                # Static default '{}' in sessions DDL: health is a read, not a cleanup ACK.
+                health = library.capture_health("old")
+                # R13HAND01(2): capture_health is a strict (non-query-only) entry.
+                assert library._sql_fenced.version("old") == 0
+                status = library.deletion_history_status()
+                assert health == {} and slot.native_debt and flags["M"].in_transaction
+                row.update(health=health, status=status, debt_while_observing=True)
+                assert owner._active == 0 and owner._local.current is None
+                assert owner.coordinator.snapshot() == ()
+                flags["rollback"] = False
+                library.create_session("after-clean")
+                assert committed("after-clean") == ("CREATED", 0)
+                row["committed_after_clean"] = committed("after-clean")
+            else:
+                assert error is None and outcome is not None
+            assert not slot.native_debt and not flags["M"].in_transaction
+            assert committed("old") == (("RECORDING", 1) if mode == "control" else ("CREATED", 0))
+            if mode in ("repair", "refuse"):
+                assert row["debt_after_R"] is True
+                # R13HAND01(2): stamp 0 only after a strict write reconciles the fence.
+                fence_before = library._sql_fenced.version("old")
+                assert fence_before == (stamp if mode == "repair" else 0)
+                library.transition("old", SessionState.RECORDING, 0)
+                assert library._sql_fenced.version("old") == 0
+                assert committed("old") == ("RECORDING", 1)
+                row.update(
+                    logical_fence_before_strict_write=fence_before,
+                    logical_fence_after_strict_write=0,
+                    committed_old_after_strict_write=committed("old"),
+                )
+        assert owner._active == 0 and owner._local.current is None
+        assert owner.coordinator.snapshot() == ()
+        row.update(cleanup_confirmed=True, native_debt=False, pending=[], active_loans=0)
+        save()
+        return row
+    finally:
+        flags.update(commit=False, rollback=False)
+        library.close()
+
+
+def _native_debt_subtraces(tmp_path, monkeypatch):
+    rows = [
+        _native_debt_case(mode, tmp_path, monkeypatch)
+        for mode in ("repair", "refuse", "control", "nested")
+    ]
+    assert len(rows) == 4
+    (tmp_path / "L14-native-debt-subtraces.json").write_text(
+        json.dumps(rows, indent=2), encoding="utf8"
+    )
+
+
+def _memory_job_subtrace(tmp_path):
+    from pathlib import Path
+
+    from recoryn.domain import StateConflict
+
+    observed = {}
+    with JobStore(Path(":memory:")) as first, JobStore(Path(":memory:")) as second:
+        assert first._connection is not second._connection
+        assert first._sql_owner is second._sql_owner is None
+        job = first.create("STT", "memory-hand", job_id="memory-job")
+        with pytest.raises(KeyError):
+            second.get(job.job_id)
+        attempt = first.claim(job.job_id, "worker")
+        supplied = []
+
+        def publisher(connection):
+            assert type(connection) is sqlite3.Connection and connection is first._connection
+            supplied.append(connection)
+            with pytest.raises(StateConflict, match="publication callbacks cannot reenter"):
+                first.get(job.job_id)
+            return "memory-result"
+
+        result = first.complete_with(job.job_id, attempt.attempt_id, attempt.fence, publisher)
+        assert result.state == JobState.SUCCEEDED and result.result_ref == "memory-result"
+        assert len(supplied) == 1 and not first._connection.in_transaction
+        observed.update(
+            independent_memory_DBs=True,
+            same_actual_callback_connection=True,
+            result="SUCCEEDED",
+            native_transaction_after_success=False,
+        )
+    assert first._closed and second._closed
+    primary = RuntimeError("memory-own-body")
+    denied = []
+    with JobStore(Path(":memory:")) as third:
+
+        def authorizer(action, arg1, _arg2, _database, _trigger):
+            if action == sqlite3.SQLITE_TRANSACTION and arg1 == "ROLLBACK":
+                denied.append(arg1)
+                return sqlite3.SQLITE_DENY
+            return sqlite3.SQLITE_OK
+
+        third._connection.set_authorizer(authorizer)
+        try:
+            with pytest.raises(RuntimeError) as raised, third._transaction():
+                raise primary
+            assert raised.value is primary
+            assert primary.__notes__ == ["secondary SQL cleanup error: DatabaseError"]
+            assert denied == ["ROLLBACK"] and third._connection.in_transaction
+            observed.update(
+                primary_same=True,
+                cleanup_notes=list(primary.__notes__),
+                actual_native_authorizer_denied=denied[:],
+                debt_before_cleanup=True,
+            )
+        finally:
+            third._connection.set_authorizer(None)
+            third._connection.rollback()
+        assert not third._connection.in_transaction
+        assert third.create("STT", "after-real-cleanup").state == JobState.QUEUED
+    observed.update(
+        third_closed=third._closed, authorizer_restored=True, actual_rollback_completed=True
+    )
+    (tmp_path / "L21-memory-subtrace.json").write_text(
+        json.dumps(observed, indent=2), encoding="utf8"
+    )
+
+
+def _append_index_subtrace(tmp_path, monkeypatch):
+    observations = []
+    with Library(tmp_path / "append-index") as library:
+        library.create_session("s")
+        owner = library._sql_owner
+        borrow = owner.borrow
+        reads = []
+
+        @contextmanager
+        def borrowed(lane, *args, **kwargs):
+            with borrow(lane, *args, **kwargs) as loan:
+                if lane == "R":
+                    assert not library._sql_root_owned()
+                    reads.append(lane)
+                yield loan
+
+        with monkeypatch.context() as patch:
+            patch.setattr(owner, "borrow", borrowed)
+            assert library._append_check("s") is False and reads == []
+            observations.append({"mode": "valid_index", "R": 0, "result": False})
+            library._authority.invalidate()
+            assert library._append_check("s") is False and reads == ["R"]
+            assert not library._authority.valid(), "a fallback read is not an authority renewal"
+            observations.append({"mode": "invalid_authority", "R": 1, "result": False})
+            with sqlite3.connect(library.db_path) as peer:
+                peer.execute(
+                    "INSERT INTO deleted_sessions(session_id,generation,status) VALUES('s',1,'DELETE_PENDING')"
+                )
+            peer.close()
+            assert library._append_check("s") is True and reads == ["R", "R"]
+            observations.append({"mode": "real_DB_negative", "R": 1, "result": True})
+            with sqlite3.connect(library.db_path) as peer:
+                peer.execute("PRAGMA user_version=2")
+            peer.close()
+            with pytest.raises(ValueError, match="Cannot verify writer deletion intent"):
+                library._append_check("s")
+            observations.append(
+                {"mode": "future_version", "result": "Cannot verify writer deletion intent"}
+            )
+        with sqlite3.connect(library.db_path) as peer:
+            peer.execute("PRAGMA user_version=1")
+        peer.close()
+    (tmp_path / "L21-append-index-subtrace.json").write_text(
+        json.dumps(observations, indent=2), encoding="utf8"
+    )
+
+
+def _names_publication_subtrace(tmp_path, monkeypatch):
+    """Actual old names read, actual publication, then the old read's refusal."""
+    read_done, published = threading.Event(), threading.Event()
+    results, errors, waits = [], [], []
+    with Library(tmp_path / "names-publication") as library:
+        library.create_session("s")
+        library.create_session("gone")
+        assert library.get_session("s").state is SessionState.CREATED
+        original = library._list_journal
+        library._intent_settled = False
+        library._journal_listing = None
+
+        def names(stamp):
+            value = original(stamp)
+            if threading.current_thread().name == "names-old-reader":
+                assert not library._sql_root_owned()
+                read_done.set()
+                assert published.wait(5), "diagnostic barrier timeout, not a kill oracle"
+                waits.append("REAL_OLD_NAMES_RETURN")
+            return value
+
+        def reader():
+            try:
+                results.append(library.get_session("s"))
+            except BaseException as error:
+                errors.append(error)
+
+        with monkeypatch.context() as patch:
+            patch.setattr(library, "_list_journal", names)
+            thread = threading.Thread(target=reader, name="names-old-reader")
+            thread.start()
+            try:
+                assert read_done.wait(5), "reader did not reach the actual names read"
+                library._stage_intent("gone", 1)
+                library._project_intent_retry("gone", 1)
+                receipt = library._authority.receipt
+                epoch = library._authority.epoch
+                stamp = library._authority_stamp
+                version = library._history_version
+                assert receipt is not None and library._authority.valid()
+            finally:
+                published.set()
+                thread.join(5)
+            assert not thread.is_alive(), "finite join timeout, not a target failure"
+        assert waits == ["REAL_OLD_NAMES_RETURN"]
+        assert results == [] and len(errors) == 1
+        assert isinstance(errors[0], library_module.ValidationError)
+        assert errors[0].args == ("DELETION_HISTORY_UNAVAILABLE",)
+        observation = {
+            "hand": "old read refused; new receipt and epoch preserved",
+            "reader_error": [type(errors[0]).__name__, list(errors[0].args)],
+            "published_epoch": epoch,
+            "epoch_after_old_read": library._authority.epoch,
+            "same_receipt": library._authority.receipt is receipt,
+            "same_stamp": library._authority_stamp == stamp,
+            "published_version": version,
+            "version_after_old_read": library._history_version,
+            "root_free_barrier": True,
+        }
+        path = tmp_path / "L21-names-publication-subtrace.json"
+        path.write_text(json.dumps(observation, indent=2), encoding="utf8")
+        assert library._authority.receipt is receipt, "old names failure cancelled new receipt"
+        assert library._authority.epoch == epoch
+        assert library._authority_stamp == stamp and library._authority.valid()
+        assert library.get_session("s").state is SessionState.CREATED
+        assert library.recover_session("gone")["state"] == "DELETE_PENDING"
+        assert library._sql_owner.coordinator.snapshot() == ()
+
+
+def _loose_capture_index_subtrace(tmp_path, monkeypatch):
+    with Library(tmp_path / "loose-capture-index") as library:
+        library.create_session("s")
+        library.create_session("t")
+        receipt, epoch = library._authority.receipt, library._authority.epoch
+        assert not library._capture_index_stale and library._authority.valid()
+        library._db.execute("INSERT INTO deleted_sessions VALUES('s',1,'DELETE_PENDING')")
+        library._db.commit()
+        assert library._capture_index_stale
+        assert library._authority.receipt is receipt and library._authority.epoch == epoch
+        assert library._authority.valid()
+        owner = library._sql_owner
+        borrow = owner.borrow
+        reads = []
+
+        @contextmanager
+        def observed(lane, *args, **kwargs):
+            with borrow(lane, *args, **kwargs) as loan:
+                if lane == "R":
+                    assert not library._sql_root_owned()
+                    reads.append(lane)
+                yield loan
+
+        with monkeypatch.context() as patch:
+            patch.setattr(owner, "borrow", observed)
+            assert library._append_check("s") is True and reads == ["R"]
+        assert library.recover_session("s")["state"] == "DELETE_PENDING"
+        with sqlite3.connect(library.db_path) as peer:
+            health_rows = [
+                peer.execute(f"SELECT * FROM {table}").fetchall()
+                for table in (
+                    "capture_health_runs",
+                    "capture_health_tracks",
+                    "capture_health_events",
+                )
+            ]
+        peer.close()
+        assert health_rows == [[], [], []]
+        library._stage_intent("s", 1)
+        library._project_intent_retry("s", 1)
+        assert library.verify_deletion_history(fresh=True) == {"status": "READY", "code": ""}
+        assert not library._capture_index_stale
+        reads.clear()
+        with monkeypatch.context() as patch:
+            patch.setattr(owner, "borrow", observed)
+            assert library._append_check("t") is False and reads == []
+        (tmp_path / "L21-loose-capture-index-subtrace.json").write_text(
+            json.dumps(
+                {
+                    "raw_write_preserved_receipt_and_epoch": True,
+                    "stale_capture_R_reads": 1,
+                    "negative_result": "DELETE_PENDING",
+                    "health_rows": health_rows,
+                    "stable_real_audit_restored_index": True,
+                    "normal_t_R_reads": len(reads),
+                },
+                indent=2,
+            ),
+            encoding="utf8",
+        )
+
+
+def _capture_index_generation_subtrace(tmp_path, monkeypatch):
+    read_done, resume = threading.Event(), threading.Event()
+    values, errors = [], []
+    with Library(tmp_path / "capture-index-generation") as library:
+        library.create_session("s")
+        original = library._read_journal
+
+        def journal():
+            value = original()
+            if threading.current_thread().name == "capture-cache-audit":
+                assert not library._sql_root_owned()
+                read_done.set()
+                assert resume.wait(5), "audit barrier timeout is not the oracle"
+            return value
+
+        def audit():
+            try:
+                values.append(library.verify_deletion_history(fresh=True))
+            except BaseException as error:
+                errors.append(error)
+
+        with monkeypatch.context() as patch:
+            patch.setattr(library, "_read_journal", journal)
+            thread = threading.Thread(target=audit, name="capture-cache-audit")
+            thread.start()
+            try:
+                assert read_done.wait(5)
+                library._db.execute(
+                    "UPDATE sessions SET manifest_sync_pending=0 WHERE session_id='s'"
+                )
+                library._db.commit()
+            finally:
+                resume.set()
+                thread.join(5)
+        assert not thread.is_alive() and not errors
+        assert values == [{"status": "READY", "code": ""}]
+        assert library._authority.valid() and library._capture_index_stale
+        assert library._append_check("s") is False
+        assert library._capture_index_stale, "one R read cannot certify the full index"
+        assert library.verify_deletion_history(fresh=True) == {"status": "READY", "code": ""}
+        assert not library._capture_index_stale
+        (tmp_path / "L21-capture-generation-subtrace.json").write_text(
+            json.dumps(
+                {
+                    "management_audit_during_raw_write": values,
+                    "capture_generation_changed": library._capture_index_version,
+                    "stale_until_stable_audit": True,
+                    "no_authority_forgery": True,
+                },
+                indent=2,
+            ),
+            encoding="utf8",
+        )
+
+
+def _cursor_compat_subtrace(tmp_path, owner):
+    sql = "SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9"
+    access = db._SQLAccess(owner, lambda operation: operation())
+    rows = access.execute(sql)
+    assert owner._active == 0
+    assert rows.fetchmany() == [(7,)]
+    assert rows.fetchmany(5) == [(8,), (9,)]
+    assert rows.fetchmany() == [] and rows.fetchone() is None
+    rows = access.execute(sql)
+    assert rows.fetchmany(2) == [(7,), (8,)]
+    rows.close()
+    assert rows.fetchall() == []
+    with owner.borrow("R") as loan:
+        cursor = loan.execute(sql)
+        assert cursor.rowcount == -1
+        assert cursor.fetchmany(2) == [(7,), (8,)]
+        assert next(iter(cursor)) == (9,)
+        with pytest.raises(StopIteration):
+            next(cursor)
+        cursor.close()
+        cursor.close()
+        with pytest.raises(db._LaneError, match="^CURSOR_CLOSED$"):
+            cursor.fetchone()
+    with pytest.raises(db._LaneError, match="^SQL_LOAN_OWNER_INVALID$"):
+        cursor.fetchall()
+    (tmp_path / "L01-cursor-subtrace.json").write_text(
+        json.dumps({"hand_rows": [7, 8, 9], "actual_materialized_and_native_cursor": True}),
+        encoding="utf8",
+    )
+
+
+def _constructor_configuration_subtraces(tmp_path, monkeypatch):
+    observations = []
+    for kind, mode in (
+        ("library", "wal"),
+        ("library", "version"),
+        ("job", "wal"),
+        ("job", "version"),
+        ("content", "version"),
+    ):
+        root = tmp_path / f"constructor-{kind}-{mode}"
+        root.mkdir()
+        library = Library(root) if kind == "content" else None
+        path = (
+            library.db_path
+            if library is not None
+            else root / ("library.sqlite" if kind == "library" else "jobs.sqlite")
+        )
+        armed, changes, writable_configuration = [True], [], [False]
+        original = db._DatabaseOwner._scalar
+        original_configure = db._DatabaseOwner._configure
+
+        def configure(
+            self, connection, *, readonly, _original=original_configure, _w=writable_configuration
+        ):
+            _w[0] = not readonly
+            try:
+                return _original(self, connection, readonly=readonly)
+            finally:
+                _w[0] = False
+
+        def scalar(
+            connection,
+            sql,
+            _mode=mode,
+            _armed=armed,
+            _changes=changes,
+            _original=original,
+            _w=writable_configuration,
+        ):
+            target = "PRAGMA journal_mode" if _mode == "wal" else "PRAGMA user_version"
+            if _armed[0] and _w[0] and sql == target:
+                _armed[0] = False
+                command = (
+                    "PRAGMA journal_mode=DELETE" if _mode == "wal" else "PRAGMA user_version=2"
+                )
+                connection.execute(command).close()
+                _changes.append(command)
+            return _original(connection, sql)
+
+        expected_type, expected_args = {
+            ("library", "wal"): (library_module.ValidationError, "DELETION_HISTORY_UNAVAILABLE"),
+            ("library", "version"): (library_module.ValidationError, "Unsupported library schema"),
+            ("job", "wal"): (library_module.StateConflict, "DELETION_HISTORY_UNAVAILABLE"),
+            ("job", "version"): (
+                library_module.ValidationError,
+                "unsupported library schema version",
+            ),
+            ("content", "version"): (
+                library_module.ValidationError,
+                "UNSUPPORTED_CONTENT_LIBRARY_SCHEMA",
+            ),
+        }[kind, mode]
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(db._DatabaseOwner, "_scalar", staticmethod(scalar))
+                patch.setattr(db._DatabaseOwner, "_configure", configure)
+                with pytest.raises(expected_type) as raised:
+                    if kind == "library":
+                        Library(root)
+                    elif kind == "job":
+                        JobStore(path)
+                    else:
+                        ContentStore(library)
+            assert raised.value.args == (expected_args,)
+            actual = raised.value.__cause__
+            assert type(actual) is db._LaneError
+            assert actual.args == (
+                "DATABASE_NOT_WAL" if mode == "wal" else "DATABASE_VERSION_INVALID",
+            )
+            assert len(changes) == 1
+            with sqlite3.connect(path) as preparation:
+                preparation.execute("PRAGMA user_version=1")
+            preparation.close()
+            if kind == "library":
+                with Library(root) as reopened:
+                    assert reopened.create_session("after").state is SessionState.CREATED
+            elif kind == "job":
+                with JobStore(path) as reopened:
+                    assert reopened.create("STT", "after").state is JobState.QUEUED
+            else:
+                with ContentStore(library):
+                    assert library.create_session("after").state is SessionState.CREATED
+            observations.append(
+                {
+                    "kind": kind,
+                    "native_change": changes,
+                    "actual_guard_args": actual.args,
+                    "public_args": raised.value.args,
+                    "reopened_control": True,
+                }
+            )
+        finally:
+            if library is not None:
+                library.close()
+    (tmp_path / "L09-constructor-subtraces.json").write_text(
+        json.dumps(observations, indent=2), encoding="utf8"
+    )
+
+
+def _reader_cleanup_subtraces(tmp_path, monkeypatch):
+    records = []
+    original_connect = sqlite3.connect
+    for body in (False, True):
+        root = tmp_path / f"reader-cleanup-{body}"
+        root.mkdir()
+        path = root / "db.sqlite"
+        with original_connect(path) as prepare:
+            prepare.execute("PRAGMA journal_mode=WAL")
+            prepare.execute("PRAGMA user_version=1")
+            prepare.execute("CREATE TABLE counter(n INTEGER)")
+            prepare.execute("INSERT INTO counter VALUES(7)")
+        prepare.close()
+        owner = db._DatabaseOwner(db._coordinator_for(path))
+        state = {"armed": False, "cursor_closes": 0, "connection_closes": 0}
+        faults = [OSError("cursor-one"), OSError("cursor-two"), OSError("reader-close")]
+        primary = RuntimeError("R7 explicit own body")
+
+        class Cursor(sqlite3.Cursor):
+            def close(self, _state=state, _faults=faults):
+                super().close()
+                if _state["armed"]:
+                    _state["cursor_closes"] += 1
+                    raise _faults[_state["cursor_closes"] - 1]
+
+        class Connection(sqlite3.Connection):
+            def execute(self, sql, parameters=(), _cursor=Cursor):
+                return self.cursor(factory=_cursor).execute(sql, parameters)
+
+            def close(self, _state=state, _faults=faults):
+                super().close()
+                if _state["armed"]:
+                    _state["connection_closes"] += 1
+                    if _state["connection_closes"] <= 2:
+                        raise _faults[2]
+
+        def connect(*args, _connection=Connection, **kwargs):
+            if kwargs.get("uri"):
+                kwargs["factory"] = _connection
+            return original_connect(*args, **kwargs)
+
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(db.sqlite3, "connect", connect)
+                with pytest.raises(RuntimeError if body else OSError) as raised:
+                    with owner.borrow("R") as loan:
+                        control = loan.execute("SELECT n FROM counter")
+                        assert control.fetchone() == (7,)
+                        control.close()
+                        loan.execute("SELECT n FROM counter")
+                        loan.execute("SELECT n FROM counter")
+                        state["armed"] = True
+                        if body:
+                            raise primary
+                assert raised.value is (primary if body else faults[0])
+                assert raised.value.__notes__ == ["secondary SQL cleanup error: OSError"] * (
+                    3 if body else 2
+                )
+                assert state["cursor_closes"] == 2 and state["connection_closes"] == 1
+                assert owner._active == 0 and len(owner.failed_readers) == 1
+                with pytest.raises(OSError) as closed:
+                    owner.close()
+                assert closed.value is faults[2] and owner.state == "CLOSING"
+                assert len(owner.failed_readers) == 1
+                owner.close()
+                assert owner.state == "CLOSED" and not owner.failed_readers
+                assert state["connection_closes"] == 3
+                records.append(
+                    {
+                        "body_primary": body,
+                        "same_object": True,
+                        "notes": raised.value.__notes__,
+                        "actual_native_then_explicit_close_fault": state,
+                        "final_state": owner.state,
+                    }
+                )
+        finally:
+            state["armed"] = False
+            owner.close()
+    (tmp_path / "L14-reader-cleanup-subtraces.json").write_text(
+        json.dumps(records, indent=2), encoding="utf8"
+    )
+
+
+def _store_error_subtraces(tmp_path, monkeypatch):
+    records = []
+    with ExitStack() as stack:
+        library = stack.enter_context(Library(tmp_path / "store-errors"))
+        library.create_session("s")
+        jobs = stack.enter_context(JobStore(library.db_path))
+        content = stack.enter_context(ContentStore(library))
+        job = jobs.create("STT", "row-factory")
+        revision = content.create_transcript("s", [Segment("seg", 0, 1, "hand-text")])
+        for kind, store, get in (
+            ("job", jobs, lambda: jobs.get(job.job_id)),
+            ("content", content, lambda: content.transcript(revision)),
+        ):
+            original = store._connection.row_factory
+            primary = db._LaneError("R7 caller row-factory unknown")
+            calls = []
+
+            def row_factory(_cursor, _row, _primary=primary, _calls=calls):
+                _calls.append("ACTUAL_NATIVE_FETCH_CALLBACK")
+                raise _primary
+
+            store._connection.row_factory = row_factory
+            try:
+                with pytest.raises(db._LaneError) as raised:
+                    get()
+                assert raised.value is primary and calls
+            finally:
+                store._connection.row_factory = original
+            assert store._sql_owner._active == 0
+            assert getattr(store._sql_local, "connection", None) is None
+            assert get() is not None
+            records.append({"mode": kind + "-row-factory", "same_unknown_caller_object": True})
+
+        for kind, store, get, literal in (
+            ("job", jobs, lambda: jobs.get(job.job_id), "JobStore is closed"),
+            ("content", content, lambda: content.transcript(revision), "CONTENT_STORE_CLOSED"),
+        ):
+            entered, release = threading.Event(), threading.Event()
+            borrow = store._sql_owner.borrow
+            errors, values = [], []
+
+            @contextmanager
+            def pending(lane, *args, _borrow=borrow, _enter=entered, _release=release, **kwargs):
+                _enter.set()
+                assert _release.wait(5), "read/close barrier timeout is not the oracle"
+                with _borrow(lane, *args, **kwargs) as loan:
+                    yield loan
+
+            def read(_get=get, _errors=errors, _values=values):
+                try:
+                    _values.append(_get())
+                except BaseException as error:
+                    _errors.append(error)
+
+            with monkeypatch.context() as patch:
+                patch.setattr(store._sql_owner, "borrow", pending)
+                thread = threading.Thread(target=read)
+                thread.start()
+                try:
+                    assert entered.wait(5)
+                    store.close()
+                finally:
+                    release.set()
+                    thread.join(5)
+            assert not thread.is_alive() and values == [] and len(errors) == 1
+            assert type(errors[0]) is library_module.StateConflict
+            assert errors[0].args == (literal,) and store._sql_owner.state == "CLOSED"
+            assert library.get_session("s").state is SessionState.CREATED
+            records.append(
+                {"mode": kind + "-real-close-before-read", "public_args": errors[0].args}
+            )
+
+    for memory in (False, True):
+        path = Path(":memory:") if memory else tmp_path / "publisher-errors.sqlite"
+        with JobStore(path) as jobs:
+            jobs._connection.execute("CREATE TABLE r7_callback_values(n INTEGER)").close()
+            job = jobs.create("STT", "publisher-unknown")
+            attempt = jobs.claim(job.job_id, "worker")
+            primary = db._LaneError("R7 caller publisher unknown")
+
+            def publish(connection, _primary=primary):
+                connection.execute("INSERT INTO r7_callback_values VALUES(7)").close()
+                raise _primary
+
+            with pytest.raises(db._LaneError) as raised:
+                jobs.complete_with(job.job_id, attempt.attempt_id, attempt.fence, publish)
+            assert raised.value is primary
+            assert jobs.get(job.job_id).state is JobState.RUNNING
+            assert (
+                jobs._connection.execute("SELECT count(*) FROM r7_callback_values").fetchone()[0]
+                == 0
+            )
+            assert not jobs._connection.in_transaction
+            records.append(
+                {
+                    "mode": "memory-publisher" if memory else "file-publisher",
+                    "same_unknown_caller_object": True,
+                }
+            )
+            if not memory:
+                actual = []
+
+                def nested(connection, _jobs=jobs, _actual=actual):
+                    connection.execute("INSERT INTO r7_callback_values VALUES(7)").close()
+                    try:
+                        with _jobs._sql_owner.borrow("M"):
+                            pytest.fail("an L loan permitted a different nested M loan")
+                    except db._LaneError as error:
+                        _actual.append(error)
+                        raise
+
+                with pytest.raises(library_module.StateConflict) as refused:
+                    jobs.complete_with(job.job_id, attempt.attempt_id, attempt.fence, nested)
+                assert refused.value.args == ("DELETION_HISTORY_UNAVAILABLE",)
+                assert actual[0].args == ("NESTED_LOAN_MISMATCH",)
+                assert refused.value.__cause__ is actual[0]
+                assert jobs.get(job.job_id).state is JobState.RUNNING
+                assert (
+                    jobs._connection.execute("SELECT count(*) FROM r7_callback_values").fetchone()[
+                        0
+                    ]
+                    == 0
+                )
+                assert jobs._sql_owner._active == 0
+                assert jobs._sql_owner.coordinator.snapshot() == ()
+                records.append({"mode": "file-native-nested-loan", "actual_args": actual[0].args})
+    (tmp_path / "L22-store-error-subtraces.json").write_text(
+        json.dumps(records, indent=2), encoding="utf8"
+    )
+
+
+def _request_input_subtrace(tmp_path, owner, queue, binding):
+    with pytest.raises(db._LaneError, match="^REQUEST_CLASS_INVALID$"):
+        queue.request("unsupported")
+    proof = queue.capture_proof(*binding)
+    with pytest.raises(db._LaneError, match="^CAPTURE_CLASS_MISMATCH$"):
+        queue.request("management", proof=proof)
+    first = queue.request("capture", proof=proof)
+    with pytest.raises(db._LaneError, match="^LOWER_LEASE_STILL_HELD$"):
+        queue.return_capture_proof(proof)
+    extra = queue.capture_proof(*binding)
+    with pytest.raises(db._LaneError, match="^CAPTURE_ALREADY_PENDING$"):
+        queue.request("capture", proof=extra)
+    queue.return_capture_proof(extra)
+    with pytest.raises(db._LaneError, match="^CAPTURE_BINDING_INVALID$"):
+        queue.return_capture_proof(extra)
+    queue.cancel(first)
+    assert queue.snapshot() == () and not queue._proofs
+    queue.begin_close()
+    with pytest.raises(db._LaneError, match="^COORDINATOR_CLOSED$"):
+        owner.try_borrow("R")
+    assert owner._active == 0
+    with pytest.raises(db._LaneError, match="^COORDINATOR_CLOSED$"):
+        db._DatabaseOwner(queue)
+    with pytest.raises(db._LaneError, match="^COORDINATOR_CLOSED$"):
+        queue.capture_proof(*binding)
+    with pytest.raises(db._LaneError, match="^COORDINATOR_CLOSED$"):
+        queue.request("management")
+    owner.close()
+    assert owner.state == "CLOSED" and queue._retired
+    (tmp_path / "A12-input-guards-subtrace.json").write_text(
+        json.dumps({"actual_issuer_proof": True, "pending": [], "proofs": 0, "owner": "CLOSED"}),
+        encoding="utf8",
+    )
+
+
+def _loan_boundary_subtraces(tmp_path, owner, queue, binding):
+    with pytest.raises(db._LaneError, match="^LANE_INVALID$"):
+        owner.try_borrow("unknown")
+    for lane in ("L", "M", "W"):
+        with pytest.raises(db._LaneError, match="^WRITE_LANE_REQUIRES_PERMIT$"):
+            owner.try_borrow(lane)
+    readonly = db._SQLAccess(owner, lambda operation: operation())
+    assert not readonly.in_transaction
+    readonly.commit()
+    readonly.rollback()
+    with pytest.raises(db._LaneError, match="^WRITE_LANE_REQUIRES_PERMIT$"):
+        readonly.executemany("UPDATE counter SET n=?", [(8,)])
+    with grant(queue, binding) as token, owner.borrow("M", token) as loan:
+        for lane, supplied in (("L", token), ("R", None), ("M", None)):
+            with pytest.raises(db._LaneError, match="^NESTED_LOAN_MISMATCH$"):
+                owner.try_borrow(lane, supplied)
+        view = db._SQLAccess(owner, lambda operation: operation(), loan=loan)
+        assert not view.in_transaction
+        view.execute("BEGIN IMMEDIATE")
+        assert view.in_transaction
+        view.executemany("UPDATE counter SET n=?", [(8,), (9,)])
+        assert view.execute("SELECT n FROM counter").fetchone() == (9,)
+        view.rollback()
+        assert not view.in_transaction
+    assert scalar(owner) == 7 and owner._active == 0 and not queue.snapshot()
+    (tmp_path / "L01-loan-guards-subtrace.json").write_text(
+        json.dumps(
+            {
+                "committed_counter": 7,
+                "actual_native_transaction": True,
+                "active": owner._active,
+                "pending": [],
+            }
+        ),
+        encoding="utf8",
+    )
+
+
+def _durable_reader_cleanup_subtraces(tmp_path, monkeypatch):
+    path = tmp_path / "durable-reader.sqlite"
+    original = sqlite3.connect
+    with original(path) as preparation:
+        preparation.execute("CREATE TABLE hand(n INTEGER)")
+        preparation.execute("INSERT INTO hand VALUES(7)")
+    preparation.close()
+    records = []
+    for body in (False, True):
+        for rollback_failure, close_failure in ((True, False), (False, True), (True, True)):
+            rollback_error, close_error = (
+                OSError("explicit rollback fault"),
+                OSError("explicit close fault"),
+            )
+            primary, outer = RuntimeError("hand body"), ValueError("outer handled")
+            events = []
+
+            class Connection(sqlite3.Connection):
+                def rollback(self, _fail=rollback_failure, _error=rollback_error, _events=events):
+                    super().rollback()
+                    _events.append("native-rollback-return")
+                    if _fail:
+                        raise _error
+
+                def close(self, _fail=close_failure, _error=close_error, _events=events):
+                    super().close()
+                    _events.append("native-close-return")
+                    if _fail:
+                        raise _error
+
+            def connect(*args, _factory=Connection, **kwargs):
+                return original(*args, factory=_factory, **kwargs)
+
+            with monkeypatch.context() as patch:
+                patch.setattr(_coordination.sqlite3, "connect", connect)
+                try:
+                    raise outer
+                except ValueError:
+                    with pytest.raises(RuntimeError if body else OSError) as raised:
+                        with _coordination._readonly_connection(path) as connection:
+                            connection.execute("BEGIN").close()
+                            cursor = connection.execute("SELECT n FROM hand")
+                            assert cursor.fetchone() == (7,)
+                            cursor.close()
+                            if body:
+                                raise primary from None
+                expected = primary if body else rollback_error if rollback_failure else close_error
+                assert raised.value is expected
+                assert events == ["native-rollback-return", "native-close-return"]
+                expected_notes = int(rollback_failure) + int(close_failure) - int(not body)
+                assert len(getattr(raised.value, "__notes__", [])) == expected_notes
+                assert not getattr(outer, "__notes__", [])
+                records.append(
+                    {
+                        "body": body,
+                        "rollback_fault": rollback_failure,
+                        "close_fault": close_failure,
+                        "identity": True,
+                        "events": events,
+                    }
+                )
+    (tmp_path / "L14-durable-reader-cleanup-subtraces.json").write_text(
+        json.dumps(records, indent=2), encoding="utf8"
+    )
+
+
+def _library_boundary_subtraces(tmp_path, monkeypatch):
+    with Library(tmp_path / "library-boundaries") as library:
+        library.create_session("s")
+        with library._sql_bound_scope("read"):
+            bound = library._sql_bounds.current
+            with library._sql_bound_scope("read"):
+                assert library._sql_bounds.current is bound
+        with library._mutex:
+            with pytest.raises(library_module.StateConflict, match="^ROOT_SQL_REENTRY$"):
+                with library._sql_bound_scope("health"):
+                    pytest.fail("root-held bound admitted")
+        with library._sql_section("s", purpose="r7-hand-read"):
+            assert not library._db.in_transaction
+            with pytest.raises(
+                library_module.StateConflict, match="^SQL_WRITE_INSIDE_READ_CONTEXT$"
+            ):
+                with library._sql_section("s", write=True):
+                    pytest.fail("read upgraded to write")
+            with pytest.raises(
+                library_module.ValidationError, match="^DELETION_HISTORY_UNAVAILABLE$"
+            ) as refused:
+                library._db.executemany("UPDATE sessions SET generation=?", [(99,)])
+            assert type(refused.value.__cause__) is db._LaneError
+            assert refused.value.__cause__.args == ("WRITE_LANE_REQUIRES_PERMIT",)
+        actual = db._LaneError("caller-defined-unknown")
+        original_open = library._sql_owner._open
+
+        def opened(lane):
+            connection = original_open(lane)
+            if lane == "R":
+
+                def row_factory(_cursor, _row):
+                    raise actual
+
+                connection.row_factory = row_factory
+            return connection
+
+        with monkeypatch.context() as patch:
+            patch.setattr(library._sql_owner, "_open", opened)
+            with pytest.raises(db._LaneError) as raised:
+                library.get_session("s")
+            assert raised.value is actual
+        assert library.get_session("s").state_version == 0
+        with sqlite3.connect(library.db_path) as preparation:
+            preparation.execute("PRAGMA user_version=2")
+        preparation.close()
+        try:
+            with pytest.raises(
+                library_module.ValidationError, match="^Unsupported library schema$"
+            ):
+                library.check_local_catalog()
+        finally:
+            with sqlite3.connect(library.db_path) as restore:
+                restore.execute("PRAGMA user_version=1")
+            restore.close()
+        assert library.get_session("s").state is SessionState.CREATED
+        with sqlite3.connect(library.db_path) as independent:
+            assert independent.execute(
+                "SELECT state_version,generation FROM sessions WHERE session_id='s'"
+            ).fetchone() == (0, 0)
+        independent.close()
+    (tmp_path / "L21-library-boundary-subtraces.json").write_text(
+        json.dumps(
+            {
+                "hand_state": ["CREATED", 0, 0],
+                "unknown_caller_identity": True,
+                "native_future_version_refused": True,
+                "read_to_write_refused": True,
+            }
+        ),
+        encoding="utf8",
+    )
+
+
+def _r8_rollback_subtraces(tmp_path):
+    records = []
+    for mode in ("nested", "native-denied"):
+        path = tmp_path / ("r8-rollback-" + mode + ".sqlite")
+        with sqlite3.connect(path) as preparation:
+            preparation.execute("PRAGMA journal_mode=WAL")
+            preparation.execute("PRAGMA user_version=1")
+            preparation.execute("CREATE TABLE counter(n INTEGER NOT NULL)")
+            preparation.execute("INSERT INTO counter VALUES(7)")
+        preparation.close()
+        queue = db._coordinator_for(path)
+        owner = db._DatabaseOwner(queue)
+        binding = (object(), object(), object())
+        primary = RuntimeError("r8 actual body")
+        denied = []
+
+        def authorizer(action, arg1, _arg2, _database, _trigger, _denied=denied):
+            if action == sqlite3.SQLITE_TRANSACTION and arg1 == "ROLLBACK":
+                _denied.append(arg1)
+                return sqlite3.SQLITE_DENY
+            return sqlite3.SQLITE_OK
+
+        try:
+            with grant(queue, binding) as token:
+                if mode == "nested":
+                    with pytest.raises(db._LaneError, match="^TRANSACTION_ABORTED$"):
+                        with owner.borrow("M", token) as loan, loan.transaction():
+                            with pytest.raises(RuntimeError) as nested:
+                                with owner.borrow("M", token) as inner, inner.transaction():
+                                    inner.execute("UPDATE counter SET n=8")
+                                    raise primary
+                            assert nested.value is primary and loan.rollback_only
+                            assert loan.execute("SELECT n FROM counter").fetchone() == (8,)
+                    assert not owner._slots["M"].connection.in_transaction
+                else:
+                    with pytest.raises(RuntimeError) as raised:
+                        with owner.borrow("M", token) as loan, loan.transaction():
+                            loan.execute("UPDATE counter SET n=8")
+                            loan.set_authorizer(authorizer)
+                            raise primary
+                    assert raised.value is primary
+                    assert denied == ["ROLLBACK", "ROLLBACK"]
+                    assert primary.__notes__ == ["secondary SQL cleanup error: DatabaseError"] * 2
+                    assert owner._slots["M"].native_debt
+                    assert owner._slots["M"].connection.in_transaction
+                    owner._slots["M"].connection.set_authorizer(None)
+            with grant(queue, binding) as fresh, owner.borrow("M", fresh) as clean:
+                assert not clean._check().in_transaction
+                assert clean.execute("SELECT n FROM counter").fetchone() == (7,)
+                assert not clean.slot.native_debt
+            assert scalar(owner) == 7 and owner._active == 0 and queue.snapshot() == ()
+            records.append(
+                {
+                    "mode": mode,
+                    "counter_committed": 7,
+                    "actual_native_DENY": denied,
+                    "primary_identity": True,
+                    "notes": getattr(primary, "__notes__", []),
+                }
+            )
+        finally:
+            connection = owner._slots.get("M")
+            if connection is not None and connection.connection is not None:
+                connection.connection.set_authorizer(None)
+            owner.close()
+    (tmp_path / "L14-R8-rollback-subtraces.json").write_text(json.dumps(records), encoding="utf8")
+
+
+def _r8_protocol_subtrace(tmp_path, owner, queue, binding):
+    errors = []
+
+    def refused(literal, operation):
+        with pytest.raises(db._LaneError, match="^" + literal + "$") as result:
+            operation()
+        assert result.value.args == (literal,)
+        errors.append(literal)
+
+    token = request(queue, binding)
+    resource = object()
+    refused("PERMIT_REQUIRED", lambda: queue.push(token, "H", resource))
+    queue.acquire(token)
+    refused("PERMIT_ALREADY_GRANTED", lambda: queue.try_acquire(token))
+    refused("LOCK_RANK_INVALID", lambda: queue.push(token, "invalid", resource))
+    refused("LEASE_RELEASE_ORDER", lambda: queue.pop(token, "H", resource))
+    gate = db._RankGate(queue, "H")
+    refused("RW_OWNER_INVALID", lambda: gate.release(token))
+    assert gate.try_acquire(token)
+    refused("RW_UPGRADE_OR_REENTRY", lambda: gate.try_acquire(token))
+    assert not gate.try_acquire(token, exclusive=True)
+    refused("LOWER_LEASE_STILL_HELD", lambda: queue.finish(token))
+    refused("LOWER_LEASE_STILL_HELD", lambda: queue.yield_permit(token))
+    gate.release(token)
+    queue.finish(token)
+    refused("REQUEST_NOT_PENDING", lambda: queue.try_acquire(token))
+    with grant(queue, binding) as fresh, owner.borrow("M", fresh) as loan:
+        refused("CLOSE_FROM_ACTIVE_OPERATION", owner.close)
+        assert owner.state == "OPEN"
+
+        def foreign_release():
+            refused("SQL_LOAN_OWNER_INVALID", loan.release)
+
+        joined(actor(foreign_release))
+        with loan.transaction():
+            cursor = loan.executemany("UPDATE counter SET n=?", [(7,), (7,)])
+            assert cursor.rowcount == 2 and cursor.fetchall() == []
+            cursor.close()
+        assert fresh.committed
+    refused("REQUEST_NOT_PENDING", lambda: queue.try_acquire(fresh))
+    proof = queue.capture_proof(*binding)
+    callback_request = queue.request("capture", proof=proof)
+    actual_check = queue._proof_valid
+    callback_error = RuntimeError("explicit-after-real-proof-validation")
+
+    def checked(actual_proof):
+        assert actual_check(actual_proof)
+        raise callback_error
+
+    queue._proof_valid = checked
+    try:
+        with pytest.raises(RuntimeError) as actual:
+            queue.try_acquire(callback_request)
+        assert actual.value is callback_error
+        assert not queue.snapshot()
+    finally:
+        queue._proof_valid = actual_check
+    with grant(queue, binding) as committed:
+        with owner.borrow("M", committed) as loan, loan.transaction():
+            assert loan.execute("SELECT n FROM counter").fetchone() == (7,)
+        refused("COMMITTED_REQUEST_CANNOT_REQUEUE", lambda: queue.yield_permit(committed))
+    assert scalar(owner) == 7 and owner._active == 0 and not queue.snapshot()
+    retiring = db._WriteCoordinator(queue.identity)
+    held = retiring.request("management")
+    retiring.acquire(held)
+    retiring.request("management")
+    retiring.request("management")
+    closed, retired = threading.Event(), threading.Event()
+    original_close = retiring.begin_close
+
+    def closing():
+        result = original_close()
+        closed.set()
+        return result
+
+    retiring.begin_close = closing
+
+    def retire():
+        retiring.retire()
+        retired.set()
+
+    thread = actor(retire)
+    try:
+        assert closed.wait(5)
+        assert not retired.is_set()
+        assert len(retiring.snapshot()) == 1
+    finally:
+        retiring.finish(held)
+    joined(thread)
+    assert retired.is_set() and retiring._retired and not retiring.snapshot()
+    (tmp_path / "A12-R8-protocol-subtrace.json").write_text(
+        json.dumps({"errors": errors, "counter": 7, "pending": [], "active": 0}), encoding="utf8"
+    )
+
+
+def _r8_health_detail_inputs(tmp_path):
+    from recoryn.domain.capture_health import GapFact
+
+    cases = {
+        "run-id": "UPDATE capture_health_runs SET capture_run_id='foreign'",
+        "run-session": 'UPDATE capture_health_runs SET payload=replace(payload,\'"session_id":"s"\',\'"session_id":"foreign"\')',
+        "track-id": "UPDATE capture_health_tracks SET track_id='foreign'",
+        "event-id": "UPDATE capture_health_events SET event_id='foreign'",
+        "event-ordinal": "UPDATE capture_health_events SET ordinal=2",
+        "event-gap": "UPDATE capture_health_events SET gap_id='foreign'",
+        "event-digest": "UPDATE capture_health_events SET digest='invalid'",
+        "orphan-event": "DELETE FROM capture_health_tracks",
+    }
+    records = []
+    for mode, sql in cases.items():
+        with Library(tmp_path / ("r8-health-detail-" + mode)) as library:
+            library.create_session("s")
+            event = GapFact(
+                session_id="s",
+                capture_run_id="run",
+                track_id="mic",
+                epoch_id="epoch",
+                event_id="event",
+                gap_id="gap",
+                ordinal=1,
+                reason="QUEUE_DROP",
+                source="APP_QUEUE",
+                clock_ref="source",
+                start=10,
+                end=20,
+                range_quality="EXACT_SOURCE",
+                lost_frames=10,
+                count_quality="EXACT",
+                open=False,
+            )
+            snapshot = {
+                "schema_version": 2,
+                "session_id": "s",
+                "capture_run_id": "run",
+                "process_clock_id": "clock",
+                "checkpoint_seq": 0,
+                "observed_mono_ns": 1,
+                "tracks": {
+                    "mic": {
+                        "epoch_id": "epoch",
+                        "state": "OK",
+                        "reason": "NONE",
+                        "accepted_frames": 0,
+                        "dropped_frames": 0,
+                        "detail_complete": True,
+                    }
+                },
+                "events": [event.to_dict()],
+            }
+            library.begin_capture_health("s", snapshot, expected_state_version=0)
+            before = library.capture_health_details("s")
+            assert [row["kind"] for row in before["rows"]] == ["run", "track", "event"]
+            assert before["rows"][2]["value"]["lost_frames"] == 10
+            with pytest.raises(library_module.StateConflict, match="^HEALTH_SNAPSHOT_CHANGED$"):
+                library.capture_health_details("s", expected_health_version=99)
+            for key in ("invalid", []):
+                cursor = json.dumps(
+                    {
+                        "schema_version": 1,
+                        "health_version": before["health_version"],
+                        "phase": "event",
+                        "key": key,
+                    }
+                )
+                with pytest.raises(library_module.ValidationError, match="^HEALTH_UNREADABLE$"):
+                    library.capture_health_details("s", cursor=cursor)
+            connection = sqlite3.connect(library.db_path)
+            try:
+                assert connection.execute(sql).rowcount == 1
+                connection.commit()
+            finally:
+                connection.close()
+            with pytest.raises(
+                library_module.ValidationError, match="^HEALTH_UNREADABLE$"
+            ) as actual:
+                library.capture_health_details("s")
+            assert actual.value.args == ("HEALTH_UNREADABLE",)
+            records.append(
+                {
+                    "mode": mode,
+                    "actual_error": actual.value.args,
+                    "sql": sql,
+                    "connection_closed": True,
+                }
+            )
+    with Library(tmp_path / "r8-health-empty-cursor") as library:
+        library.create_session("s")
+        cursor = json.dumps(
+            {"schema_version": 1, "health_version": 0, "phase": "event", "key": None}
+        )
+        page = library.capture_health_details("s", cursor=cursor)
+        assert page["rows"] == [] and page["next_cursor"] is None
+    (tmp_path / "L21-R8-health-detail-inputs.json").write_text(json.dumps(records), encoding="utf8")
+
+
+def _r8_health_conflicts(tmp_path):
+    from recoryn.domain.capture_health import GapFact
+
+    records = []
+    for mode in ("epoch", "frame", "same-seq", "same-event", "same-phase", "orphan-close"):
+        with Library(tmp_path / ("r8-health-conflict-" + mode)) as library:
+            library.create_session("s")
+            event = GapFact(
+                session_id="s",
+                capture_run_id="run",
+                track_id="mic",
+                epoch_id="epoch",
+                event_id="event",
+                gap_id="gap",
+                ordinal=1,
+                reason="QUEUE_DROP",
+                source="APP_QUEUE",
+                clock_ref="source",
+                start=10,
+                end=20,
+                range_quality="EXACT_SOURCE",
+                lost_frames=10,
+                count_quality="EXACT",
+                open=False,
+            ).to_dict()
+            original = {
+                "schema_version": 2,
+                "session_id": "s",
+                "capture_run_id": "run",
+                "process_clock_id": "clock",
+                "checkpoint_seq": 0,
+                "observed_mono_ns": 1,
+                "tracks": {
+                    "mic": {
+                        "epoch_id": "epoch",
+                        "state": "OK",
+                        "reason": "NONE",
+                        "accepted_frames": 1,
+                        "dropped_frames": 0,
+                        "detail_complete": True,
+                    }
+                },
+                "events": [event],
+            }
+            assert library.begin_capture_health("s", original, expected_state_version=0) == 1
+            assert library.checkpoint_capture_health("s", original, expected_health_version=1) == 1
+            changed = json.loads(json.dumps(original))
+            changed["checkpoint_seq"] = 1
+            if mode == "epoch":
+                changed["tracks"]["mic"]["epoch_id"] = "foreign"
+            elif mode == "frame":
+                changed["tracks"]["mic"]["accepted_frames"] = 0
+            elif mode == "same-seq":
+                changed["checkpoint_seq"] = 0
+                changed["observed_mono_ns"] = 2
+            elif mode == "same-event":
+                changed["events"][0]["end"] = 21
+            elif mode == "same-phase":
+                changed["events"][0]["event_id"] = "foreign"
+            else:
+                changed["events"][0].update(kind="CLOSE", gap_id="orphan", event_id="close")
+            expected_type = (
+                library_module.ValidationError
+                if mode in ("epoch", "same-event")
+                else library_module.StateConflict
+            )
+            literal = "HEALTH_UNREADABLE" if mode == "same-event" else "HEALTH_EVENT_CONFLICT"
+            with pytest.raises(expected_type, match="^" + literal + "$") as actual:
+                library.checkpoint_capture_health("s", changed, expected_health_version=1)
+            assert actual.value.args == (literal,)
+            page = library.capture_health_details("s")
+            assert page["health_version"] == 1
+            assert page["rows"][2]["value"] == json.loads(json.dumps(event))
+            records.append(
+                {"mode": mode, "actual_error": actual.value.args, "preserved_version": 1}
+            )
+    (tmp_path / "L21-R8-health-conflicts.json").write_text(json.dumps(records), encoding="utf8")
+
+
+def _r8_write_fence_cleanup(tmp_path, monkeypatch):
+    root = tmp_path / "r8-native-write-fence"
+    records = []
+    with Library(root) as library:
+        library.create_session("s")
+        with _coordination.write_fence(library.root, "s"):
+            with _coordination.write_fence(library.root, "s"):
+                _coordination.check_write_allowed(library.root, "s")
+            assert library._mutex._is_owned()
+        assert not library._mutex._is_owned()
+        actual_stamp = _coordination._journal_stamp
+        for mode in ("cached", "fresh"):
+            primary = OSError("explicit-after-real-journal-stamp-" + mode)
+            calls = []
+
+            def stamp(path, _mode=mode, _primary=primary, _calls=calls):
+                result = actual_stamp(path)
+                _calls.append(result)
+                if len(_calls) == (1 if _mode == "cached" else 2):
+                    raise _primary
+                return result
+
+            generation = _coordination.write_generation(library.root) if mode == "cached" else None
+            with monkeypatch.context() as patch:
+                patch.setattr(_coordination, "_journal_stamp", stamp)
+                with pytest.raises(OSError) as actual:
+                    with _coordination.write_fence(library.root, "s", generation=generation):
+                        pytest.fail("faulted native stamp allowed write body")
+            assert actual.value is primary and not library._mutex._is_owned()
+            records.append(
+                {
+                    "mode": mode,
+                    "actual_stamp_calls": len(calls),
+                    "same_error": True,
+                    "root_released": True,
+                }
+            )
+    (tmp_path / "L21-R8-write-fence-cleanup.json").write_text(json.dumps(records), encoding="utf8")
+
+
+def _r8_reconciliation_subtraces(tmp_path, monkeypatch):
+    records = []
+    original_commit = db._SQLAccess.commit
+    cases = (
+        ("bad-state", "ALIEN", 0, 0, None, 0, ValueError),
+        ("bad-version", "CREATED", -1, 0, None, 0, ValueError),
+        ("bad-generation", "CREATED", 0, -1, None, 0, ValueError),
+        ("bad-json", "FINALIZED", 4, 5, "not-json", 1, library_module.ValidationError),
+        ("not-list", "FINALIZED", 4, 5, "{}", 1, library_module.ValidationError),
+        ("bad-descriptor", "FINALIZED", 4, 5, '["invalid"]', 1, library_module.ValidationError),
+        ("event-absent", "FINALIZED", 4, 5, "[]", 0, library_module.ValidationError),
+        ("event-duplicate", "FINALIZED", 4, 5, "[]", 2, library_module.ValidationError),
+        ("valid-final", "FINALIZED", 4, 5, "[]", 1, None),
+        ("epoch-cut", "CREATED", 0, 0, None, 0, library_module.ValidationError),
+        ("future-config", "CREATED", 0, 0, None, 0, library_module.ValidationError),
+        ("owner-closed", "CREATED", 0, 0, None, 0, ValueError),
+    )
+    for name, state, version, generation, chunks, events, error_type in cases:
+        with Library(tmp_path / ("r8-reconcile-" + name)) as library:
+            primary = OSError("explicit-after-real-create-commit")
+            armed = [True]
+
+            def commit(view, _armed=armed, _primary=primary):
+                result = original_commit(view)
+                if _armed[0]:
+                    _armed[0] = False
+                    raise _primary
+                return result
+
+            with monkeypatch.context() as patch:
+                patch.setattr(db._SQLAccess, "commit", commit)
+                with pytest.raises(OSError) as first:
+                    library.create_session("s")
+                assert first.value is primary
+            stamp = library._sql_fenced.version("s")
+            assert stamp > 0
+            with sqlite3.connect(library.db_path) as preparation:
+                preparation.execute(
+                    "UPDATE sessions SET state=?,state_version=?,generation=?,finalized_chunks=? WHERE session_id='s'",
+                    (state, version, generation, chunks),
+                )
+                for _ in range(events):
+                    preparation.execute(
+                        "INSERT INTO storage_events(session_id,kind,state_version) VALUES('s','FINALIZED',4)"
+                    )
+                if name == "future-config":
+                    preparation.execute("PRAGMA user_version=2")
+            preparation.close()
+            if name == "owner-closed":
+                library._sql_owner.close()
+            if name == "epoch-cut":
+                entered, proceed = threading.Event(), threading.Event()
+                original_open = library._sql_owner._open
+
+                def opened(lane, _original=original_open, _entered=entered, _proceed=proceed):
+                    connection = _original(lane)
+                    if lane == "R":
+                        _entered.set()
+                        assert _proceed.wait(5)
+                    return connection
+
+                def repair(_error_type=error_type):
+                    with pytest.raises(_error_type) as denied:
+                        library._reconcile_entry_target("s")
+                    assert denied.value.args == ("DELETION_HISTORY_UNAVAILABLE",)
+
+                with monkeypatch.context() as patch:
+                    patch.setattr(library._sql_owner, "_open", opened)
+                    task = actor(repair)
+                    try:
+                        assert entered.wait(5)
+                        library.invalidate_deletion_history()
+                    finally:
+                        proceed.set()
+                    joined(task)
+            elif error_type is None:
+                library._reconcile_entry_target("s")
+                assert library._sql_fenced.version("s") == 0
+                current = library.get_session("s")
+                assert current.state is SessionState.FINALIZED and current.state_version == 4
+            else:
+                with pytest.raises(error_type) as negative:
+                    library._reconcile_entry_target("s")
+                if name == "future-config":
+                    assert negative.value.args == ("Unsupported library schema",)
+                if name == "owner-closed":
+                    assert negative.value.args == ("Library is closed",)
+            after = library._sql_fenced.version("s")
+            assert after == (0 if error_type is None else stamp)
+            assert library._sql_owner._active == 0
+            records.append(
+                {
+                    "case": name,
+                    "stamp_before": stamp,
+                    "stamp_after": after,
+                    "error_type": None if error_type is None else error_type.__name__,
+                    "actual_post_commit_primary": True,
+                }
+            )
+    (tmp_path / "L21-R8-reconciliation-subtraces.json").write_text(
+        json.dumps(records, indent=2), encoding="utf8"
+    )
+
+
+def _r9_cleanup_subtraces(tmp_path, monkeypatch):
+    records = []
+    for mode in ("admission", "body", "cleanup-only"):
+        with Library(tmp_path / ("r9-cleanup-" + mode)) as library:
+            library.create_session("s")
+            primary = RuntimeError("explicit-body-" + mode)
+            secondary = OSError("explicit-after-real-cleanup-" + mode)
+            actual_open = library._sql_owner._open
+            actual_release = db._RankGate.release
+            actual_loan_release = db._ConnectionLoan.release
+            events = []
+
+            def opened(lane, _open=actual_open, _primary=primary):
+                connection = _open(lane)
+                connection.close()
+                raise _primary
+
+            def released(
+                gate, token, _release=actual_release, _secondary=secondary, _events=events
+            ):
+                _release(gate, token)
+                _events.append(gate.rank)
+                raise _secondary
+
+            def loan_released(
+                loan, error=None, _release=actual_loan_release, _secondary=secondary, _events=events
+            ):
+                _release(loan, error)
+                _events.append("C-returned")
+                raise _secondary
+
+            with monkeypatch.context() as patch:
+                if mode == "admission":
+                    assert "W" not in library._sql_owner._slots
+                    patch.setattr(library._sql_owner, "_open", opened)
+                    patch.setattr(db._RankGate, "release", released)
+                else:
+                    patch.setattr(db._ConnectionLoan, "release", loan_released)
+                expected = secondary if mode == "cleanup-only" else primary
+                with pytest.raises(type(expected)) as actual:
+                    with library._sql_reservation(
+                        "s", connection=True, lane="W" if mode == "admission" else "M"
+                    ):
+                        if mode == "body":
+                            raise primary
+                assert actual.value is expected
+            if mode != "cleanup-only":
+                assert primary.__notes__ == ["secondary SQL cleanup error: OSError"] * (
+                    2 if mode == "admission" else 1
+                )
+            assert events == (["K", "H"] if mode == "admission" else ["C-returned"])
+            assert library._sql_owner._active == 0 and not library._sql_owner.coordinator.snapshot()
+            assert library.get_session("s").state is SessionState.CREATED
+            records.append(
+                {
+                    "mode": mode,
+                    "same_primary": actual.value is expected,
+                    "cleanup_events": events,
+                    "pending": [],
+                }
+            )
+    for index, error in enumerate((db._LaneError(7), db._LaneError("caller", "second"))):
+        with Library(tmp_path / ("r9-caller-lane-" + str(index))) as library:
+            library.create_session("s")
+            actual_open = library._sql_owner._open
+            callbacks = []
+
+            def opened(lane, _open=actual_open, _error=error, _callbacks=callbacks):
+                connection = _open(lane)
+                if lane == "R":
+
+                    def row_factory(cursor, row):
+                        _callbacks.append(tuple(row))
+                        raise _error
+
+                    connection.row_factory = row_factory
+                return connection
+
+            with monkeypatch.context() as patch:
+                patch.setattr(library._sql_owner, "_open", opened)
+                with pytest.raises(db._LaneError) as actual:
+                    library.get_session("s")
+                assert actual.value is error
+            assert callbacks and library._sql_owner._active == 0
+            records.append(
+                {
+                    "mode": "malformed-caller-lane",
+                    "args": error.args,
+                    "same_object": True,
+                    "actual_rows": callbacks,
+                }
+            )
+    (tmp_path / "L18-R9-cleanup-subtraces.json").write_text(json.dumps(records), encoding="utf8")
+
+
+def _r8_registration_inputs(tmp_path):
+    from recoryn.storage.chunks import SealedChunk
+
+    class Foreign:
+        def __init__(self, state):
+            self.state = state
+
+        def capture_control_state(self):
+            return self.state
+
+    errors = []
+    with Library(tmp_path / "r8-registration-inputs") as library:
+        library.create_session("s")
+        library.transition("s", SessionState.RECORDING, 0)
+        block = PCMBlock("s", "mic", "e1", 0, AudioFormat(48000, 1), 480, b"\0" * 960, 1, 1)
+        writer = ChunkWriter(library.root, block, chunk_id="r8-hand-chunk")
+        writer.hold()
+        try:
+            writer.append(block)
+            writer.seal()
+            capability = writer.capability
+            assert isinstance(capability, SealedChunk)
+            sql = []
+            library._db.set_trace_callback(sql.append)
+            try:
+                for owner in (
+                    object(),
+                    Foreign(("foreign", False, False)),
+                    Foreign(("foreign", False, False, False)),
+                ):
+                    sql.clear()
+                    previous = getattr(library._sql_capture, "value", None)
+                    library._sql_capture.value = (
+                        owner,
+                        object(),
+                        capability,
+                        threading.get_ident(),
+                    )
+                    try:
+                        with pytest.raises(library_module.StateConflict) as refused:
+                            library.register_chunk(capability)
+                        assert refused.value.args == ("SESSION_LIVE",)
+                        assert sql == []
+                    finally:
+                        library._sql_capture.value = previous
+                    errors.append(
+                        {
+                            "owner": type(owner).__name__,
+                            "args": refused.value.args,
+                            "SQL": sql[:],
+                            "pending": library._sql_owner.coordinator.snapshot(),
+                        }
+                    )
+            finally:
+                library._db.set_trace_callback(None)
+            with sqlite3.connect(library.db_path) as independent:
+                assert independent.execute("SELECT COUNT(*) FROM chunks").fetchone() == (0,)
+            independent.close()
+            library.register_chunk(capability)
+            with sqlite3.connect(library.db_path) as independent:
+                assert independent.execute("SELECT COUNT(*) FROM chunks").fetchone() == (1,)
+            independent.close()
+        finally:
+            writer.unhold()
+            writer.abort()
+    (tmp_path / "L21-R8-registration-inputs.json").write_text(
+        json.dumps({"negative": errors, "same_capability_control_committed_chunks": 1}),
+        encoding="utf8",
+    )
+
+
+def _r9_bound_read_cuts(tmp_path, monkeypatch):
+    records = []
+    for kind, error_type, literal in (
+        ("health", library_module._HealthDeferred, "HEALTH_WRITE_DEFERRED"),
+        ("read", library_module.RetryWriteObservation, "WRITE_OBSERVATION_CHANGED"),
+        ("register", db._PermitExpired, "PERMIT_EXPIRED"),
+    ):
+        with Library(tmp_path / ("r9-bound-" + kind)) as library:
+            library.create_session("s")
+            held, release = threading.Event(), threading.Event()
+
+            def holder(_library=library, _held=held, _release=release):
+                with _library._mutex:
+                    _held.set()
+                    assert _release.wait(5)
+
+            trace, tasks = [], []
+            library._db.set_trace_callback(trace.append)
+            try:
+                with pytest.raises(error_type, match="^" + literal + "$") as actual:
+                    with library._sql_bound_scope(kind, 0.0 if kind == "register" else None):
+                        tasks.append(actor(holder))
+                        assert held.wait(5)
+                        try:
+                            with pytest.raises(error_type, match="^" + literal + "$"):
+                                with library._sql_root():
+                                    pytest.fail("peer owns actual root")
+                        finally:
+                            release.set()
+                            joined(tasks[0])
+                assert actual.value.args == (literal,)
+                assert trace == [] and library._sql_owner._active == 0
+            finally:
+                release.set()
+                library._db.set_trace_callback(None)
+            assert library.get_session("s").state is SessionState.CREATED
+            records.append({"mode": kind, "actual_error": literal, "SQL": trace[:]})
+    with Library(tmp_path / "r9-health-version-cut") as library:
+        library.create_session("s")
+        snapshot = {
+            "schema_version": 2,
+            "session_id": "s",
+            "capture_run_id": "run",
+            "process_clock_id": "clock",
+            "checkpoint_seq": 0,
+            "observed_mono_ns": 1,
+            "tracks": {
+                "mic": {
+                    "epoch_id": "epoch",
+                    "state": "OK",
+                    "reason": "NONE",
+                    "accepted_frames": 0,
+                    "dropped_frames": 0,
+                    "detail_complete": True,
+                }
+            },
+            "events": [],
+        }
+        assert library.begin_capture_health("s", snapshot, expected_state_version=0) == 1
+        actual_input = library._health_input
+        first = [True]
+
+        def input_cut(*args, **kwargs):
+            actual = actual_input(*args, **kwargs)
+            if first[0]:
+                first[0] = False
+                next_snapshot = {**snapshot, "checkpoint_seq": 1, "observed_mono_ns": 2}
+
+                def checkpoint():
+                    assert (
+                        library.checkpoint_capture_health(
+                            "s", next_snapshot, expected_health_version=1
+                        )
+                        == 2
+                    )
+
+                joined(actor(checkpoint))
+            return actual
+
+        with monkeypatch.context() as patch:
+            patch.setattr(library, "_health_input", input_cut)
+            with pytest.raises(library_module.StateConflict, match="^HEALTH_SNAPSHOT_CHANGED$"):
+                library.capture_health_details("s")
+        assert library.capture_health_details("s")["health_version"] == 2
+        records.append(
+            {"mode": "real-health-version-cut", "committed": 2, "error": "HEALTH_SNAPSHOT_CHANGED"}
+        )
+    library = Library(tmp_path / "r9-read-close-cut")
+    library.create_session("s")
+    actual_materialize = db._SQLAccess.materialize
+    actual_closing = library._sql_owner.mark_closing
+    marked, closers = threading.Event(), []
+    once = [True]
+
+    def closing():
+        result = actual_closing()
+        marked.set()
+        return result
+
+    def materialize(connection, sql, parameters):
+        result = actual_materialize(connection, sql, parameters)
+        if once[0] and sql == "SELECT state,state_version FROM sessions WHERE session_id=?":
+            once[0] = False
+            closers.append(actor(library.close))
+            assert marked.wait(5)
+            assert closers[0][0].is_alive()
+        return result
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(library._sql_owner, "mark_closing", closing)
+            patch.setattr(db._SQLAccess, "materialize", staticmethod(materialize))
+            with pytest.raises(ValueError, match="^Library is closed$") as actual:
+                library.get_session("s")
+            assert actual.value.args == ("Library is closed",)
+        joined(closers[0])
+        assert library._connection is None and library._sql_owner._active == 0
+        records.append(
+            {
+                "mode": "real-read-close-cut",
+                "error": "Library is closed",
+                "actual_close_completed": True,
+            }
+        )
+    finally:
+        if closers:
+            joined(closers[0])
+        library.close()
+    (tmp_path / "L18-R9-bound-read-cuts.json").write_text(json.dumps(records), encoding="utf8")
+
+
+def _r9_health_cas_edges(tmp_path):
+    from recoryn.domain.capture_health import GapFact
+
+    records = []
+    for mode in (
+        "epoch-consistent",
+        "added-track",
+        "event-valid-change",
+        "duplicate-id",
+        "duplicate-phase",
+        "phase-existing",
+        "orphan-close",
+        "same-seq-new-event",
+    ):
+        with Library(tmp_path / ("r9-cas-" + mode)) as library:
+            library.create_session("s")
+            event = GapFact(
+                session_id="s",
+                capture_run_id="run",
+                track_id="mic",
+                epoch_id="epoch",
+                event_id="event",
+                gap_id="gap",
+                ordinal=1,
+                reason="QUEUE_DROP",
+                source="APP_QUEUE",
+                clock_ref="source",
+                start=10,
+                end=20,
+                range_quality="EXACT_SOURCE",
+                lost_frames=10,
+                count_quality="EXACT",
+                open=False,
+            ).to_dict()
+            original = {
+                "schema_version": 2,
+                "session_id": "s",
+                "capture_run_id": "run",
+                "process_clock_id": "clock",
+                "checkpoint_seq": 0,
+                "observed_mono_ns": 1,
+                "tracks": {
+                    "mic": {
+                        "epoch_id": "epoch",
+                        "state": "OK",
+                        "reason": "NONE",
+                        "accepted_frames": 1,
+                        "dropped_frames": 0,
+                        "detail_complete": True,
+                    }
+                },
+                "events": [event],
+            }
+            assert library.begin_capture_health("s", original, expected_state_version=0) == 1
+            changed = json.loads(json.dumps(original))
+            changed["checkpoint_seq"] = 1
+            if mode == "epoch-consistent":
+                changed["tracks"]["mic"]["epoch_id"] = "foreign"
+                changed["events"][0]["epoch_id"] = "foreign"
+            elif mode == "added-track":
+                changed["tracks"]["system"] = dict(changed["tracks"]["mic"])
+            elif mode == "event-valid-change":
+                changed["events"][0].update(end=21, lost_frames=11)
+            elif mode == "duplicate-id":
+                changed["events"].append({**changed["events"][0], "end": 21, "lost_frames": 11})
+            elif mode == "duplicate-phase":
+                changed["events"].append({**changed["events"][0], "event_id": "foreign"})
+            elif mode == "phase-existing":
+                changed["events"][0]["event_id"] = "foreign"
+            elif mode == "orphan-close":
+                changed["events"][0].update(kind="CLOSE", gap_id="orphan", event_id="close")
+            else:
+                changed["checkpoint_seq"] = 0
+                changed["events"][0].update(gap_id="new-gap", event_id="new-event")
+            with pytest.raises(
+                library_module.StateConflict, match="^HEALTH_EVENT_CONFLICT$"
+            ) as actual:
+                library.checkpoint_capture_health("s", changed, expected_health_version=1)
+            assert actual.value.args == ("HEALTH_EVENT_CONFLICT",)
+            page = library.capture_health_details("s")
+            assert page["health_version"] == 1
+            assert page["rows"][2]["value"] == json.loads(json.dumps(event))
+            records.append(
+                {
+                    "mode": mode,
+                    "error_type": type(actual.value).__name__,
+                    "actual_error": actual.value.args,
+                    "preserved_version": 1,
+                    "event_preserved": True,
+                }
+            )
+    (tmp_path / "L18-R9-valid-CAS-subtraces.json").write_text(json.dumps(records), encoding="utf8")
+
+
+def _r9_registry_identity(tmp_path):
+    path = tmp_path / "r9-live-identity.sqlite"
+    with sqlite3.connect(path) as preparation:
+        preparation.execute("PRAGMA journal_mode=WAL").close()
+        preparation.execute("PRAGMA user_version=1").close()
+    preparation.close()
+
+    def first_issuer(_owner, _run, _capability):
+        return False
+
+    queue = db._coordinator_for(path, capture_check=first_issuer)
+    owner = db._DatabaseOwner(queue, authority_owner=True)
+    replacement_clock = Clock()
+    assert db._coordinator_for(path, capture_check=first_issuer, clock=replacement_clock) is queue
+    assert queue._clock is replacement_clock
+    try:
+        with pytest.raises(db._LaneError, match="^CAPTURE_ISSUER_ALREADY_BOUND$"):
+            db._coordinator_for(path, capture_check=lambda _owner, _run, _capability: False)
+        saved = path.with_suffix(".saved")
+        path.rename(saved)
+        try:
+            with sqlite3.connect(path) as replacement:
+                replacement.execute("PRAGMA journal_mode=WAL").close()
+                replacement.execute("PRAGMA user_version=1").close()
+            replacement.close()
+            with pytest.raises(db._LaneError, match="^DATABASE_REPLACED$"):
+                db._coordinator_for(path)
+        finally:
+            path.unlink()
+            saved.rename(path)
+        token = queue.request("management")
+
+        def foreign_request():
+            with pytest.raises(db._LaneError, match="^REQUEST_OWNER_INVALID$"):
+                queue.try_acquire(token)
+
+        joined(actor(foreign_request))
+        assert len(queue.snapshot()) == 1
+        queue.cancel(token)
+        assert db._coordinator_for(path, capture_check=first_issuer) is queue
+        assert queue._clock is replacement_clock
+        with grant(queue, ()) as permitted, owner.borrow("M", permitted) as loan:
+
+            def foreign_frame():
+                with pytest.raises(db._LaneError, match="^SQL_LOAN_OWNER_INVALID$"):
+                    with loan.transaction_frame():
+                        pytest.fail("foreign thread acquired a genuine frame")
+
+            joined(actor(foreign_frame))
+            with loan.transaction_frame() as outer:
+                assert outer is True
+        with pytest.raises(db._LaneError, match="^LOWER_LEASE_STILL_HELD$"):
+            queue.retire()
+        assert not queue._retired and owner.state == "OPEN"
+    finally:
+        owner.close()
+    assert queue._retired and owner.state == "CLOSED"
+    (tmp_path / "L18-R9-registry-identity.json").write_text(
+        json.dumps(
+            {
+                "issuer_refused": True,
+                "actual_file_replacement_refused": True,
+                "original_file_restored": True,
+                "actual_owner_close": True,
+                "retired": True,
+            }
+        ),
+        encoding="utf8",
+    )
+
+
+def _r9_health_rejection_edges(tmp_path):
+    records = []
+    for mode, literal in (
+        ("marker", "HEALTH_VERSION_UNSUPPORTED"),
+        ("empty", "HEALTH_UNREADABLE"),
+        ("version", "HEALTH_UNREADABLE"),
+    ):
+        with Library(tmp_path / ("r9-health-guard-" + mode)) as library:
+            library.create_session("s")
+            if mode == "version":
+                snapshot = {
+                    "schema_version": 2,
+                    "session_id": "s",
+                    "capture_run_id": "run",
+                    "process_clock_id": "clock",
+                    "checkpoint_seq": 0,
+                    "observed_mono_ns": 1,
+                    "tracks": {
+                        "mic": {
+                            "epoch_id": "epoch",
+                            "state": "OK",
+                            "reason": "NONE",
+                            "accepted_frames": 0,
+                            "dropped_frames": 0,
+                            "detail_complete": True,
+                        }
+                    },
+                    "events": [],
+                }
+                assert library.begin_capture_health("s", snapshot, expected_state_version=0) == 1
+            raw = {
+                "marker": '{"health_schema_version":3,"health_version":0}',
+                "empty": '{"health_schema_version":2,"health_version":0}',
+                "version": '{"health_schema_version":2,"health_version":2}',
+            }[mode]
+            connection = sqlite3.connect(library.db_path)
+            try:
+                assert (
+                    connection.execute(
+                        "UPDATE sessions SET capture_health=? WHERE session_id='s'", (raw,)
+                    ).rowcount
+                    == 1
+                )
+                connection.commit()
+            finally:
+                connection.close()
+            with pytest.raises(library_module.ValidationError, match="^" + literal + "$") as actual:
+                library.capture_health_details("s")
+            assert actual.value.args == (literal,)
+            records.append({"mode": mode, "hand_raw": raw, "actual_error": literal})
+    with Library(tmp_path / "r9-health-commit-negative") as library:
+        library.create_session("s")
+        library.delete_session("s")
+        with pytest.raises(library_module.StateConflict, match="^DELETE_PENDING$"):
+            library._health_commit_guard("s", capture=True)
+        records.append({"mode": "real-deletion-before-health-commit", "error": "DELETE_PENDING"})
+    with Library(tmp_path / "r9-health-authority-negative") as library:
+        library.create_session("s")
+        trace = []
+        library._db.set_trace_callback(trace.append)
+        try:
+            with pytest.raises(library_module.StateConflict, match="^HEALTH_ACK_PENDING$"):
+                library._checkpoint_control_health(
+                    "s", {"capture_run_id": "run"}, expected_health_version=0, receipt=object()
+                )
+            assert trace == []
+        finally:
+            library._db.set_trace_callback(None)
+        library.invalidate_deletion_history()
+        with pytest.raises(library_module.StateConflict, match="^DELETION_HISTORY_UNAVAILABLE$"):
+            library._health_commit_guard("s", capture=False)
+        records.append(
+            {
+                "mode": "real-negative-authority",
+                "error": "DELETION_HISTORY_UNAVAILABLE",
+                "invalid_receipt_SQL0": True,
+            }
+        )
+    (tmp_path / "L18-R9-health-rejection-edges.json").write_text(
+        json.dumps(records), encoding="utf8"
+    )
+
+
+def _r8_constructor_post_audit_subtraces(tmp_path, monkeypatch):
+    original = Library.verify_deletion_history
+    records = []
+    for index, error in enumerate(
+        (RuntimeError("explicit-after-actual-audit"), db._LaneError("caller-unknown-post-audit"))
+    ):
+        root = tmp_path / f"r8-constructor-post-audit-{index}"
+        audits = []
+
+        def audit(library, *args, _error=error, _audits=audits, **kwargs):
+            result = original(library, *args, **kwargs)
+            _audits.append(result)
+            raise _error
+
+        with monkeypatch.context() as patch:
+            patch.setattr(Library, "verify_deletion_history", audit)
+            with pytest.raises(type(error)) as raised:
+                Library(root)
+            assert raised.value is error and audits == [{"status": "READY", "code": ""}]
+        with Library(root) as control:
+            assert control.create_session("s").state is SessionState.CREATED
+        records.append(
+            {
+                "type": type(error).__name__,
+                "same_object": True,
+                "actual_audit": audits,
+                "normal_reopen": True,
+            }
+        )
+    (tmp_path / "L09-R8-post-audit-subtraces.json").write_text(json.dumps(records), encoding="utf8")
+
+
+def _r8_bootstrap_cleanup(tmp_path):
+    path = tmp_path / "r8-bootstrap.sqlite"
+    with sqlite3.connect(path) as preparation:
+        preparation.execute("PRAGMA journal_mode=WAL")
+        preparation.execute("CREATE TABLE counter(n INTEGER)")
+        preparation.execute("INSERT INTO counter VALUES(7)")
+    preparation.close()
+    close_error, primary = OSError("explicit-after-native-close"), RuntimeError("bootstrap-body")
+    denied = []
+
+    class Connection(sqlite3.Connection):
+        def close(self):
+            super().close()
+            raise close_error
+
+    connection = sqlite3.connect(path, factory=Connection, isolation_level=None)
+
+    def authorizer(action, arg1, _arg2, _database, _trigger):
+        if action == sqlite3.SQLITE_TRANSACTION and arg1 == "ROLLBACK":
+            denied.append(arg1)
+            return sqlite3.SQLITE_DENY
+        return sqlite3.SQLITE_OK
+
+    connection.set_authorizer(authorizer)
+    with pytest.raises(RuntimeError) as raised:
+        with db._bootstrap_write(path, connection):
+            connection.execute("BEGIN IMMEDIATE").close()
+            connection.execute("UPDATE counter SET n=8").close()
+            raise primary
+    assert raised.value is primary and denied == ["ROLLBACK"]
+    assert primary.__notes__ == [
+        "secondary SQL cleanup error: DatabaseError",
+        "secondary SQL cleanup error: OSError",
+    ]
+    queue = db._coordinator_for(path)
+    assert not queue.snapshot()
+    with sqlite3.connect(path) as independent:
+        assert independent.execute("SELECT n FROM counter").fetchone() == (7,)
+    independent.close()
+    queue.retire()
+    (tmp_path / "L14-R8-bootstrap-cleanup.json").write_text(
+        json.dumps(
+            {"same_primary": True, "native_DENY": denied, "notes": primary.__notes__, "counter": 7}
+        ),
+        encoding="utf8",
+    )
+
+
+def _r8_append_cuts(tmp_path, monkeypatch):
+    records = []
+    with Library(tmp_path / "r8-append-inputs") as library:
+        library.create_session("s")
+        journal = library.root / "deletion-journal"
+        moved = library.root / "r8-temporary-journal"
+        journal.rename(moved)
+        try:
+            with library._mutex, pytest.raises(library_module.ValidationError) as refused:
+                library._append_check("s")
+            assert refused.value.args == ("Cannot verify writer deletion intent",)
+        finally:
+            moved.rename(journal)
+        records.append({"mode": "missing-root-names", "args": refused.value.args})
+        library._db.execute("INSERT INTO deleted_sessions VALUES('s',1,'INVALID')")
+        with pytest.raises(library_module.ValidationError) as refused:
+            library._append_check("s")
+        assert refused.value.args == ("Cannot verify writer deletion intent",)
+        records.append({"mode": "invalid-status", "args": refused.value.args})
+        library._db.execute("DELETE FROM deleted_sessions WHERE session_id='s'")
+    for mode in ("version", "closed"):
+        library = Library(tmp_path / ("r8-append-cut-" + mode))
+        library.create_session("s")
+        # Actual loose write makes the R fallback mandatory, without new authority.
+        library._db.execute("UPDATE sessions SET manifest_sync_pending=1 WHERE session_id='s'")
+        entered, proceed = threading.Event(), threading.Event()
+        original = library._sql_owner.borrow
+
+        @contextmanager
+        def borrow(lane, request=None, _original=original, _entered=entered, _proceed=proceed):
+            with _original(lane, request) as loan:
+                yield loan
+            if lane == "R":
+                _entered.set()
+                assert _proceed.wait(5)
+
+        def append(_mode=mode, _library=library):
+            if _mode == "version":
+                with pytest.raises(_coordination.RetryWriteObservation) as changed:
+                    _library._append_check("s")
+                assert changed.value.args == ("WRITE_OBSERVATION_CHANGED",)
+                return "RETRY"
+            assert _library._append_check("s") is None
+            return "CLOSED_NONE"
+
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(library._sql_owner, "borrow", borrow)
+                task = actor(append)
+                try:
+                    assert entered.wait(5)
+                    if mode == "version":
+                        library._db.execute(
+                            "INSERT INTO deleted_sessions VALUES('other',1,'DELETE_PENDING')"
+                        )
+                    else:
+                        library.close()
+                finally:
+                    proceed.set()
+                values = joined(task)
+            records.append({"mode": mode, "result": values, "actual_R_returned_before_cut": True})
+        finally:
+            library.close()
+    (tmp_path / "L21-R8-append-cuts.json").write_text(json.dumps(records), encoding="utf8")
+
+
+def _r8_gate_cuts(tmp_path):
+    import time
+
+    rows = []
+    with Library(tmp_path / "r8-gate-cuts") as library:
+        for mode in ("health", "expired", "timeout", "released"):
+            entered, release, tried = threading.Event(), threading.Event(), threading.Event()
+            original = library._sql_gates_lock
+
+            class ObservedLock:
+                def acquire(self, blocking=True, timeout=-1, _original=original, _tried=tried):
+                    value = _original.acquire(blocking, timeout)
+                    if not blocking and not value:
+                        _tried.set()
+                    return value
+
+                def release(self, _original=original):
+                    _original.release()
+
+            observed = ObservedLock()
+            library._sql_gates_lock = observed
+
+            def holder(
+                _observed=observed, _entered=entered, _release=release, _mode=mode, _tried=tried
+            ):
+                _observed.acquire()
+                try:
+                    _entered.set()
+                    assert (_tried if _mode == "released" else _release).wait(5)
+                finally:
+                    _observed.release()
+
+            task = actor(holder)
+            try:
+                assert entered.wait(5)
+                kind = "health" if mode == "health" else "register"
+                deadline = (
+                    None
+                    if kind == "health"
+                    else time.monotonic()
+                    + (-1 if mode == "expired" else 0.01 if mode == "timeout" else 2)
+                )
+                if mode == "released":
+                    with library._sql_bound_scope(kind, deadline):
+                        gate = library._sql_gate("s")
+                    assert gate.rank == "K"
+                else:
+                    error = (
+                        library_module._HealthDeferred if mode == "health" else db._PermitExpired
+                    )
+                    with pytest.raises(error):
+                        with library._sql_bound_scope(kind, deadline):
+                            library._sql_gate("s")
+                rows.append(
+                    {
+                        "mode": mode,
+                        "real_try_failed": tried.is_set(),
+                        "normal_return": mode == "released",
+                    }
+                )
+            finally:
+                release.set()
+                joined(task)
+                library._sql_gates_lock = original
+            assert library._sql_owner.coordinator.snapshot() == ()
+    (tmp_path / "L21-R8-gate-cuts.json").write_text(json.dumps(rows), encoding="utf8")
+
+
+def _r8_content_fence_inputs(tmp_path):
+    records = []
+    with Library(tmp_path / "r8-content-fence") as library:
+        library.create_session("s")
+        connection = sqlite3.connect(library.db_path, isolation_level=None)
+        try:
+            library._content_session_fence(connection, "s")
+            with pytest.raises(KeyError) as absent:
+                library._content_session_fence(connection, "missing")
+            assert absent.value.args == ("missing",)
+            connection.execute("PRAGMA user_version=2").close()
+            with pytest.raises(library_module.ValidationError) as future:
+                library._content_session_fence(connection, "s")
+            assert future.value.args == ("DELETION_HISTORY_UNAVAILABLE",)
+            connection.execute("PRAGMA user_version=1").close()
+            connection.execute("INSERT INTO deleted_sessions VALUES('s',1,'INVALID')").close()
+            with pytest.raises(library_module.ValidationError) as invalid:
+                library._content_session_fence(connection, "s")
+            assert invalid.value.args == ("DELETION_HISTORY_UNAVAILABLE",)
+            records.extend(["valid", "missing", "future", "invalid-status"])
+        finally:
+            connection.close()
+    (tmp_path / "L21-R8-content-fence.json").write_text(json.dumps(records), encoding="utf8")
+
+
+def _r8_capture_registration_inputs(tmp_path):
+    from recoryn.app.recording import RecordingService
+
+    library = Library(tmp_path / "r8-capture-registration")
+    service = RecordingService(library, {"mic": AudioFormat(48000, 1)}, session_id="s")
+    try:
+        service.start()
+        registration = service._control_registration
+        library._validate_capture_registration("s", service, registration)
+        with pytest.raises(library_module.StateConflict, match="^SESSION_LIVE$"):
+            library._validate_capture_registration("s", object(), registration)
+        result = service.stop()
+        assert result["state"] == "FINALIZED" and not service.worker_alive
+        assert service.capture_control_state()[1:] == (True, True, True)
+        library.close()
+        with pytest.raises(ValueError, match="^Library is closed$"):
+            library._validate_capture_registration("s", service, registration)
+    finally:
+        service.join_writer()
+        library.close()
+    (tmp_path / "L21-R8-capture-registration.json").write_text(
+        json.dumps(
+            {
+                "real_registration_valid": True,
+                "foreign_denied": True,
+                "actual_ACK": [True, True, True],
+                "closed_denied": True,
+            }
+        ),
+        encoding="utf8",
+    )
+
+
+def _r8_session_fence_entries(tmp_path, monkeypatch):
+    from recoryn.app.recording import RecordingService
+
+    original_commit = db._SQLAccess.commit
+    records = []
+
+    def ghost(library, purpose, operation):
+        primary = OSError("explicit-after-real-commit-" + purpose)
+        armed = [True]
+
+        def commit(view):
+            result = original_commit(view)
+            current = getattr(library._sql_current, "value", None)
+            if armed[0] and current is not None and current.purpose == purpose:
+                armed[0] = False
+                raise primary
+            return result
+
+        with monkeypatch.context() as patch:
+            patch.setattr(db._SQLAccess, "commit", commit)
+            with pytest.raises(OSError) as raised:
+                operation()
+            assert raised.value is primary and not armed[0]
+        stamp = library._sql_fenced.version("s")
+        assert stamp > 0
+        return stamp
+
+    with Library(tmp_path / "r8-manifest-fence") as library:
+        stamp = ghost(library, "create_session", lambda: library.create_session("s"))
+        result = library.write_manifest("s")
+        assert result["state"] == "CREATED" and result["state_version"] == 0
+        assert library._sql_fenced.version("s") == 0
+        records.append({"mode": "manifest", "stamp_before": stamp, "stamp_after": 0})
+    with Library(tmp_path / "r8-bound-finalize-fence") as library:
+        library.create_session("s")
+        library.transition("s", SessionState.RECORDING, 0)
+        library.transition("s", SessionState.INTERRUPTED, 1)
+        stamp = ghost(
+            library, "transition", lambda: library.transition("s", SessionState.FINALIZING, 2)
+        )
+        binding = library._authority.instance, library._authority.epoch
+        result = library.finalize_session("s", history_binding=binding)
+        assert result["state"] == "FINALIZED" and library.get_session("s").state_version == 4
+        with sqlite3.connect(library.db_path) as independent:
+            assert independent.execute(
+                "SELECT generation FROM sessions WHERE session_id='s'"
+            ).fetchone() == (4,)
+        independent.close()
+        assert library._sql_fenced.version("s") == 0
+        records.append(
+            {"mode": "binding", "stamp_before": stamp, "stamp_after": 0, "hand_v_g": [4, 4]}
+        )
+    library = Library(tmp_path / "r8-capture-fence")
+    service = RecordingService(library, {"mic": AudioFormat(48000, 1)}, session_id="s")
+    try:
+        service.start()
+        assert service.stop()["state"] == "FINALIZED"
+        assert library.get_session("s").state_version == 3
+        context = service._capture_control()
+        for mode in ("control", "session"):
+            stamp = ghost(
+                library,
+                "_finalize_session",
+                lambda _context=context: library.finalize_session("s", capture_control=_context),
+            )
+            if mode == "control":
+                with library._sql_section(None, purpose="r8-read-handoff"):
+                    with library._without_root():
+                        context = library.capture_control(
+                            "s", service, service._control_registration
+                        )
+            else:
+                with (
+                    library._capture_scope("s", context),
+                    library._session_operation("s", exclusive=False),
+                ):
+                    pass
+            assert library._sql_fenced.version("s") == 0
+            assert library.get_session("s").state_version == 3
+            assert service.capture_control_state()[1:] == (True, True, True)
+            records.append(
+                {
+                    "mode": mode,
+                    "stamp_before": stamp,
+                    "stamp_after": 0,
+                    "hand_state": ["FINALIZED", 3],
+                }
+            )
+    finally:
+        service.join_writer()
+        library.close()
+    (tmp_path / "L21-R8-session-fence-entries.json").write_text(
+        json.dumps(records), encoding="utf8"
+    )
+
+
+def _r10_observation_case(tmp_path, monkeypatch, cut, publication):
+    """Real read -> peer publication -> original return; no replacement verdict."""
+    import os
+    import traceback
+
+    read, resume = threading.Event(), threading.Event()
+    events, errors = [], []
+    path = tmp_path / ("r10-" + cut + "-" + publication)
+    with Library(path) as library:
+        library.create_session("s")
+        library.create_session("other")
+        first = PCMBlock("s", "mic", "e1", 0, AudioFormat(48000, 1), 4, b"12" * 4, 0, 0, 0)
+        second = PCMBlock("s", "mic", "e1", 1, AudioFormat(48000, 1), 4, b"34" * 4, 1, 1, 4)
+        writer = ChunkWriter(library.root, first)
+        writer.append(first)
+        library.invalidate_deletion_history()
+        # A real directory stamp change makes the names cache stale.
+        before_stamp = library._journal_stamp()
+        os.utime(
+            path / "deletion-journal", ns=(before_stamp[2] + 1000000, before_stamp[2] + 1000000)
+        )
+        assert library._journal_stamp() != before_stamp
+        armed = [True]
+
+        def state(event, error=None):
+            events.append(
+                {
+                    "event": event,
+                    "version": library._history_version,
+                    "stamp": library._journal_stamp(),
+                    "epoch": library._authority.epoch,
+                    "receipt": id(library._authority.receipt),
+                    "root": library._sql_root_owned(),
+                    "error": [type(error).__name__, error.args] if error else None,
+                    "cause": repr(error.__cause__) if error else None,
+                    "traceback": traceback.format_exc() if error else None,
+                }
+            )
+
+        def barrier():
+            if armed[0] and threading.current_thread().name == "r10-capture":
+                armed[0] = False
+                assert not library._sql_root_owned()
+                state("ACTUAL_READ_RETURN")
+                read.set()
+                assert resume.wait(5), "R10 diagnostic timeout is INVALID"
+                state("PEER_PUBLISHED_RETURN")
+
+        original_names = library._list_journal
+
+        def names(stamp):
+            result = original_names(stamp)
+            if cut == "names":
+                barrier()
+            return result
+
+        borrow = library._sql_owner.borrow
+
+        @contextmanager
+        def borrowed(lane, *args, **kwargs):
+            with borrow(lane, *args, **kwargs) as loan:
+                yield loan
+            if lane == "R" and cut == "R":
+                barrier()
+
+        def append():
+            try:
+                writer.append(second)
+                state("APPEND_OK")
+            except BaseException as error:
+                state("APPEND_ERROR", error)
+                errors.append(error)
+
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(library, "_list_journal", names)
+                patch.setattr(library._sql_owner, "borrow", borrowed)
+                thread = threading.Thread(target=append, name="r10-capture")
+                thread.start()
+                try:
+                    assert read.wait(5), "R10 read cut not reached: INVALID"
+                    target = "s" if publication == "target" else "other"
+                    library._stage_intent(target, 1)
+                    library._project_intent_retry(target, 1)
+                    assert library.verify_deletion_history(fresh=True)["status"] == "READY"
+                    state("ACTUAL_READY_PUBLICATION")
+                finally:
+                    resume.set()
+                    thread.join(5)
+                assert not thread.is_alive(), "R10 diagnostic join timeout is INVALID"
+            if publication == "target":
+                assert len(errors) == 1 and isinstance(errors[0], library_module.StateConflict)
+                assert errors[0].args == ("Writer session has a deletion intent",)
+            else:
+                assert not errors, "TRANSIENT_OBSERVATION_MUST_NOT_STOP_CAPTURE"
+                sealed = writer.seal_chunk()
+                try:
+                    assert sealed.descriptor.frame_count == 8
+                    assert (
+                        path / sealed.descriptor.relative_path / "audio.pcm"
+                    ).read_bytes() == b"12" * 4 + b"34" * 4
+                finally:
+                    sealed.release()
+        finally:
+            writer.abort()
+            (tmp_path / ("R10-" + cut + "-" + publication + ".json")).write_text(
+                json.dumps(events, indent=2), encoding="utf8"
+            )
+
+
+def _r10_observation_subtraces(tmp_path, monkeypatch):
+    _r10_unverifiable_subtrace(tmp_path)
+    for cut in ("names", "R"):
+        for publication in ("other", "target"):
+            _r10_observation_case(tmp_path, monkeypatch, cut, publication)
+
+
+def _r10_unverifiable_subtrace(tmp_path):
+    import traceback
+
+    rows = []
+    with Library(tmp_path / "r10-unverifiable") as library:
+        library.create_session("s")
+        library.invalidate_deletion_history()
+        journal = library.root / "deletion-journal"
+        moved = library.root / "owned-journal-preserved"
+        journal.rename(moved)
+        try:
+            with pytest.raises(library_module.ValidationError) as caught:
+                library._append_check("s")
+            assert caught.value.args == ("Cannot verify writer deletion intent",)
+            rows.append(
+                {
+                    "input": "actual missing journal",
+                    "first": repr(caught.value),
+                    "context": repr(caught.value.__context__),
+                    "trace": traceback.format_exception(caught.value),
+                    "SQL_root": False,
+                }
+            )
+        finally:
+            moved.rename(journal)
+        assert library._append_check("s") is False
+        rows.append({"input": "same target after actual path restoration", "result": False})
+    (tmp_path / "L21-R10-unverifiable.json").write_text(json.dumps(rows, indent=2), encoding="utf8")
+
+
+def _r11_register_case(tmp_path, monkeypatch, mode):
+    import os
+    import time
+    import traceback
+
+    observations, statements = [], []
+    with Library(tmp_path / ("r11-register-" + mode)) as library:
+        library.create_session("s")
+        first = PCMBlock("s", "mic", "e1", 0, AudioFormat(48000, 1), 4, b"12" * 4, 0, 0, 0)
+        writer = ChunkWriter(library.root, first)
+        writer.append(first)
+        sealed = writer.seal_chunk()
+        clock = [time.monotonic()]
+        directory = library.root / "deletion-journal"
+
+        def bump():
+            stamp = library._journal_stamp()
+            os.utime(directory, ns=(stamp[2] + 1000000, stamp[2] + 1000000))
+            assert stamp != library._journal_stamp()
+
+        bump()
+        original_names, original_guard = library._list_journal, library._registration_commit_guard
+        actual_read = library._read_target_snapshot
+        armed = [mode != "final"]
+        counts = {"names": 0, "target": 0, "guard": 0}
+        cuts = []
+        actual_cut = library._writer_target
+
+        def cut(sid):
+            before = counts["names"]
+            try:
+                return actual_cut(sid)
+            finally:
+                used = counts["names"] - before
+                cuts.append(used)
+                assert used <= 3
+
+        def names(stamp):
+            value = original_names(stamp)
+            if armed[0]:
+                counts["names"] += 1
+                bump()
+                if mode == "deadline":
+                    clock[0] += 6.0  # hand: original5s deadline has expired, not a native BUSY.
+            return value
+
+        def read(owner, sid):
+            counts["target"] += 1
+            parent = getattr(owner._local, "current", None)
+            active = owner._active
+            result = actual_read(owner, sid)
+            assert owner._local.current is parent and owner._active == active
+            if mode == "final":
+                assert parent is not None and parent.in_transaction and parent.tx_depth == 1
+            observations.append(
+                {
+                    "actual_target_result": result,
+                    "parent_restored": True,
+                    "active_after": active,
+                    "same_tx": mode == "final",
+                }
+            )
+            return result
+
+        def guard(*args):
+            counts["guard"] += 1
+            armed[0] = True
+            bump()
+            return original_guard(*args)
+
+        try:
+            library._db.set_trace_callback(statements.append)
+            with monkeypatch.context() as patch:
+                patch.setattr(library, "_list_journal", names)
+                patch.setattr(library, "_read_target_snapshot", read)
+                patch.setattr(library, "_writer_target", cut)
+                if mode == "deadline":
+                    assert library._sql_owner.original_timeout_ms == 5000
+                    patch.setattr(library_module, "_registration_clock", lambda: clock[0])
+                if mode == "final":
+                    patch.setattr(library, "_registration_commit_guard", guard)
+                try:
+                    library.register_chunk(sealed)
+                except BaseException as error:
+                    observations.append(
+                        {
+                            "error": type(error).__name__,
+                            "args": error.args,
+                            "trace": traceback.format_exception(error),
+                            "code": getattr(error, "sqlite_errorcode", None),
+                            "notes": getattr(error, "__notes__", []),
+                        }
+                    )
+                    assert mode == "deadline"
+                    assert type(error) is sqlite3.OperationalError
+                    assert error.args == ("database is locked",) and error.sqlite_errorcode == 5
+                    assert any("origin=permit" in note for note in error.__notes__)
+                else:
+                    assert mode != "deadline"
+            library._db.set_trace_callback(None)
+            with sqlite3.connect(library.db_path) as peer:
+                rows = peer.execute("SELECT COUNT(*) FROM chunks WHERE session_id='s'").fetchone()
+            peer.close()
+            assert rows == ((0,) if mode == "deadline" else (1,))
+            if mode == "final":
+                assert counts["guard"] == 1 and counts["target"] >= 1
+                assert sum(sql.lstrip().startswith("INSERT INTO chunks") for sql in statements) == 1
+            elif mode == "churn":
+                # BASE admission + final guard, each writer_intent has two read cuts.
+                assert counts["target"] >= 1 and len(cuts) == 2 * 2
+                assert counts["names"] <= 3 * (2 * 2)
+            assert library._sql_owner.coordinator.snapshot() == ()
+        finally:
+            library._db.set_trace_callback(None)
+            sealed.release()
+            writer.abort()
+            (tmp_path / ("L21-R11-register-" + mode + ".json")).write_text(
+                json.dumps(
+                    {
+                        "counts": counts,
+                        "per_read_cut_names": cuts,
+                        "observations": observations,
+                        "statements": statements,
+                    },
+                    indent=2,
+                ),
+                encoding="utf8",
+            )
+
+
+def _r11_capture_case(tmp_path, monkeypatch, mode):
+    import os
+
+    from recoryn.storage import chunks as chunk_module
+
+    with Library(tmp_path / ("r11-capture-" + mode)) as library:
+        library.create_session("s")
+        first = PCMBlock("s", "mic", "e1", 0, AudioFormat(48000, 1), 4, b"12" * 4, 0, 0, 0)
+        second = PCMBlock("s", "mic", "e1", 1, AudioFormat(48000, 1), 4, b"34" * 4, 1, 1, 4)
+        writer = ChunkWriter(library.root, first)
+        writer.append(first)
+        library.invalidate_deletion_history()
+        directory = library.root / "deletion-journal"
+
+        def bump():
+            stamp = library._journal_stamp()
+            os.utime(directory, ns=(stamp[2] + 1000000, stamp[2] + 1000000))
+            assert stamp != library._journal_stamp()
+
+        bump()
+        original_names, original_read, original_sync = (
+            library._list_journal,
+            library._read_target_snapshot,
+            chunk_module.sync,
+        )
+        counts = {"names": 0, "target": 0, "sync": 0}
+
+        def names(stamp):
+            value = original_names(stamp)
+            counts["names"] += 1
+            bump()
+            return value
+
+        def read(owner, sid):
+            counts["target"] += 1
+            if mode == "target":
+                library._stage_intent("s", 1)
+                library._project_intent_retry("s", 1)
+            if mode == "unverifiable":
+                moved = library.root / "owned-journal-preserved"
+                directory.rename(moved)
+                try:
+                    return original_read(owner, sid)
+                finally:
+                    moved.rename(directory)
+            result = original_read(owner, sid)
+            bump()  # The actual target read succeeds despite a new unrelated directory cut.
+            return result
+
+        def synced(stream):
+            value = original_sync(stream)
+            counts["sync"] += 1
+            bump()  # Also churn between PCM and journal continuation cuts.
+            if mode == "continuation" and counts["sync"] == 1:
+                library._stage_intent("s", 1)
+                library._project_intent_retry("s", 1)
+            return value
+
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(library, "_list_journal", names)
+                patch.setattr(library, "_read_target_snapshot", read)
+                patch.setattr(chunk_module, "sync", synced)
+                if mode in {"target", "continuation"}:
+                    with pytest.raises(
+                        library_module.StateConflict, match="Writer session has a deletion intent"
+                    ):
+                        writer.append(second)
+                elif mode == "unverifiable":
+                    with pytest.raises(
+                        library_module.ValidationError, match="Cannot verify writer deletion intent"
+                    ):
+                        writer.append(second)
+                else:
+                    writer.append(second)
+            assert 1 <= counts["names"] <= 3 and counts["target"] == 1
+            if mode == "churn":
+                assert counts["sync"] == 2
+                sealed = writer.seal_chunk()
+                try:
+                    assert sealed.descriptor.frame_count == 8
+                    assert (
+                        library.root / sealed.descriptor.relative_path / "audio.pcm"
+                    ).read_bytes() == b"12" * 4 + b"34" * 4
+                finally:
+                    sealed.release()
+            else:
+                assert writer._frames == 4
+            assert library._sql_owner._active == 0
+        finally:
+            writer.abort()
+            (tmp_path / ("L21-R11-capture-" + mode + ".json")).write_text(
+                json.dumps(counts), encoding="utf8"
+            )
+
+
+def _r11_subtraces(tmp_path, monkeypatch):
+    _r11_target_lifecycle_inputs(tmp_path, monkeypatch)
+    _r11_target_negative_inputs(tmp_path, monkeypatch)
+    _r11_readonly_parent_inputs(tmp_path)
+    _r11_service_churn(tmp_path, monkeypatch)
+    for mode in ("churn", "deadline", "final"):
+        _r11_register_case(tmp_path, monkeypatch, mode)
+    for mode in ("churn", "target", "continuation", "unverifiable"):
+        _r11_capture_case(tmp_path, monkeypatch, mode)
+    _r11_closed_library_churn(tmp_path, monkeypatch)
+
+
+def _r11_service_churn(tmp_path, monkeypatch):
+    import os
+
+    from recoryn.app.recording import RecordingService
+
+    done = threading.Event()
+    counters = {"names": 0, "target": 0, "appended": 0}
+    with Library(tmp_path / "r11-actual-service") as library:
+        service = RecordingService(library, {"mic": AudioFormat(48000, 1)}, session_id="s")
+        names, read, append = (
+            library._list_journal,
+            library._read_target_snapshot,
+            ChunkWriter.append,
+        )
+
+        def bump():
+            stamp = library._journal_stamp()
+            os.utime(library.root / "deletion-journal", ns=(stamp[2] + 1000000, stamp[2] + 1000000))
+            assert library._journal_stamp() != stamp
+
+        def listed(stamp):
+            result = names(stamp)
+            counters["names"] += 1
+            bump()
+            return result
+
+        def observed(owner, sid):
+            result = read(owner, sid)
+            counters["target"] += 1
+            bump()
+            return result
+
+        def appended(writer, block):
+            result = append(writer, block)
+            if writer.session_id == "s":
+                counters["appended"] += 1
+                if block.sequence == 7:
+                    done.set()
+            return result
+
+        try:
+            service.start()
+            library.invalidate_deletion_history()
+            bump()
+            with monkeypatch.context() as patch:
+                patch.setattr(library, "_list_journal", listed)
+                patch.setattr(library, "_read_target_snapshot", observed)
+                patch.setattr(ChunkWriter, "append", appended)
+                for i in range(8):
+                    block = PCMBlock(
+                        "s",
+                        "mic",
+                        service.epochs["mic"],
+                        i,
+                        AudioFormat(48000, 1),
+                        480,
+                        b"12" * 480,
+                        i * 10000000,
+                        i * 10000000,
+                        i * 480,
+                    )
+                    assert service.submit(block)
+                assert done.wait(10), "R11 diagnostic consume timeout is INVALID"
+                assert service._writer_error is None and counters["target"] >= 1
+            assert library.verify_deletion_history(fresh=True)["status"] == "READY"
+            response = service.stop(timeout=30)
+            assert response["state"] == "FINALIZED"
+            ack = service.capture_control_state()
+            assert ack[1:] == (True, True, True) and service._writer_error is None
+            stored = b"".join(
+                (library.root / c.relative_path / "audio.pcm").read_bytes()
+                for c in library.chunks("s")
+            )
+            assert stored == b"12" * (480 * 8)
+            (tmp_path / "L21-R11-service-churn.json").write_text(
+                json.dumps(
+                    {
+                        "counters": counters,
+                        "actual_response": response,
+                        "actual_ACK": ack,
+                        "accepted_blocks": 8,
+                        "stored_bytes": len(stored),
+                        "hand_bytes": 7680,
+                        "writer_error": None,
+                        "source_stubs": 0,
+                    },
+                    indent=2,
+                ),
+                encoding="utf8",
+            )
+        finally:
+            service.join_writer()
+
+
+def _r11_target_negative_inputs(tmp_path, monkeypatch):
+    cases = ("future", "generation", "status", "target", "other", "tmp", "read_error")
+    rows = []
+    for mode in cases:
+        with Library(tmp_path / ("r11-target-input-" + mode)) as library:
+            library.create_session("s")
+            if mode in {"future", "generation", "status"}:
+                with sqlite3.connect(library.db_path) as peer:
+                    if mode == "future":
+                        peer.execute("PRAGMA user_version=2")
+                    else:
+                        peer.execute("PRAGMA ignore_check_constraints=ON")
+                        peer.execute(
+                            "INSERT INTO deleted_sessions VALUES(?,?,?)",
+                            (
+                                "s",
+                                0 if mode == "generation" else 1,
+                                "BROKEN" if mode == "status" else "DELETE_PENDING",
+                            ),
+                        )
+                peer.close()
+            if mode in {"target", "other", "tmp"}:
+                name = {"target": "s.json", "other": "other.json", "tmp": ".tmp-pending"}[mode]
+                (library.root / "deletion-journal" / name).write_bytes(b"broken body")
+            native_open = library._sql_owner._open
+            denied = []
+
+            def opened(lane, native_open=native_open, mode=mode, denied=denied):
+                connection = native_open(lane)
+                if lane == "R" and mode == "read_error":
+
+                    def auth(action, first, *_):
+                        if action == sqlite3.SQLITE_READ and first == "deleted_sessions":
+                            denied.append(action)
+                            return sqlite3.SQLITE_DENY
+                        return sqlite3.SQLITE_OK
+
+                    connection.set_authorizer(auth)
+                return connection
+
+            with monkeypatch.context() as patch:
+                patch.setattr(library._sql_owner, "_open", opened)
+                if mode in {"future", "generation", "status", "read_error", "tmp"}:
+                    with pytest.raises(library_module.ValidationError) as caught:
+                        library._append_target_check("s")
+                    expected = (
+                        "Incomplete deletion intent"
+                        if mode == "tmp"
+                        else "Cannot verify writer deletion intent"
+                    )
+                    assert caught.value.args == (expected,)
+                    if mode == "read_error":
+                        assert denied and isinstance(caught.value.__cause__, sqlite3.DatabaseError)
+                    rows.append(
+                        {
+                            "mode": mode,
+                            "first": caught.value.args,
+                            "cause": repr(caught.value.__cause__),
+                        }
+                    )
+                else:
+                    assert library._append_target_check("s") is (mode == "target")
+                    rows.append({"mode": mode, "negative": mode == "target"})
+            assert library._sql_owner._active == 0
+    (tmp_path / "L21-R11-target-inputs.json").write_text(
+        json.dumps(rows, indent=2), encoding="utf8"
+    )
+
+
+def _r11_readonly_parent_inputs(tmp_path):
+    rows = []
+    for fail in (False, True):
+        with Library(tmp_path / ("r11-parent-" + str(fail))) as library:
+            with sqlite3.connect(library.db_path) as peer:
+                peer.execute("CREATE TABLE r11_witness(n INTEGER NOT NULL)")
+                peer.execute("INSERT INTO r11_witness VALUES(7)")
+            peer.close()
+            owner = library._sql_owner
+            with library._sql_section(write=True, purpose="r11-readonly-parent"):
+                with library._transaction() as parent_view:
+                    parent_view.execute("UPDATE r11_witness SET n=8")
+                    parent = owner._local.current
+                    actual = []
+                    with library._without_root():
+                        try:
+                            with owner.readonly_snapshot() as child, child.transaction():
+                                assert child.parent is parent and child is not parent
+                                assert owner._active == 2 and parent.in_transaction
+                                assert tuple(
+                                    child.execute("SELECT n FROM r11_witness").fetchone()
+                                ) == (7,)
+                                if fail:
+                                    try:
+                                        child.execute("SELECT * FROM r11_missing_table")
+                                    except sqlite3.OperationalError as error:
+                                        actual.append(error)
+                                        raise
+                        except sqlite3.OperationalError as error:
+                            assert fail and actual == [error] and error is actual[0]
+                        else:
+                            assert not fail
+                        assert owner._local.current is parent and owner._active == 1
+                        assert parent.in_transaction and parent.tx_depth == 1
+                    assert tuple(parent_view.execute("SELECT n FROM r11_witness").fetchone()) == (
+                        8,
+                    )
+            with sqlite3.connect(library.db_path) as peer:
+                assert peer.execute("SELECT n FROM r11_witness").fetchone() == (8,)
+            peer.close()
+            assert owner._active == 0 and owner.coordinator.snapshot() == ()
+            rows.append(
+                {
+                    "actual_native_read_error": fail,
+                    "original_error_identity": bool(actual),
+                    "child_committed_read": 7,
+                    "parent_pending_then_committed": 8,
+                    "parent_restored": True,
+                }
+            )
+    (tmp_path / "L21-R11-readonly-parent.json").write_text(
+        json.dumps(rows, indent=2), encoding="utf8"
+    )
+
+
+def _r11_closed_library_churn(tmp_path, monkeypatch):
+    import os
+
+    library = Library(tmp_path / "r11-closed-churn")
+    library.create_session("s")
+    first = PCMBlock("s", "mic", "e1", 0, AudioFormat(48000, 1), 4, b"12" * 4, 0, 0, 0)
+    second = PCMBlock("s", "mic", "e1", 1, AudioFormat(48000, 1), 4, b"34" * 4, 1, 1, 4)
+    writer = ChunkWriter(library.root, first)
+    writer.append(first)
+    library.close()
+    actual = _coordination._journal_stamp
+    calls = []
+
+    def stamped(root):
+        result = actual(root)
+        calls.append(result)
+        assert len(calls) <= 8, "directory observation bound exceeded"
+        stamp = (root / "deletion-journal").stat().st_mtime_ns
+        os.utime(root / "deletion-journal", ns=(stamp + 1000000, stamp + 1000000))
+        return result
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(_coordination, "_journal_stamp", stamped)
+            writer.append(second)
+        assert 2 <= len(calls) <= 6
+        sealed = writer.seal_chunk()
+        try:
+            assert sealed.descriptor.frame_count == 8
+            assert (
+                library.root / sealed.descriptor.relative_path / "audio.pcm"
+            ).read_bytes() == b"12" * 4 + b"34" * 4
+        finally:
+            sealed.release()
+        (tmp_path / "L21-R11-closed-churn.json").write_text(
+            json.dumps(
+                {
+                    "actual_stamp_calls": len(calls),
+                    "frame_count": 8,
+                    "provider_closed": True,
+                    "native_durable_target_read": True,
+                }
+            ),
+            encoding="utf8",
+        )
+    finally:
+        writer.abort()
+
+
+def _r11_target_lifecycle_inputs(tmp_path, monkeypatch):
+    rows = []
+    # Real missing-history reopen, not a forged missing flag.
+    root = tmp_path / "r11-missing-reopen"
+    with Library(root) as library:
+        library.create_session("s")
+    (root / "deletion-journal").rename(root / "original-journal-preserved")
+    with Library(root) as library:
+        assert library._missing_deletion_history
+        for call in (library._append_target_check, library._target_writer_intent):
+            with pytest.raises(library_module.ValidationError) as caught:
+                with library._mutex:
+                    call("s")
+            assert caught.value.args == ("Cannot verify writer deletion intent",)
+        rows.append({"case": "real missing-history reopen", "refused": 2})
+    # Captured verifier handles cannot authorize after their real owner closes.
+    library = Library(tmp_path / "r11-closed-verifier")
+    library.create_session("s")
+    append_check, target_check = library._append_target_check, library._target_writer_intent
+    library.close()
+    assert append_check("s") is None
+    with library._mutex:
+        with pytest.raises(ValueError, match="^Library is closed$"):
+            target_check("s")
+    rows.append({"case": "actual closed captured verifier", "positive": 0})
+    # Real close after a completed R snapshot, before using its result.
+    library = Library(tmp_path / "r11-close-after-snapshot")
+    library.create_session("s")
+    actual = library._read_target_snapshot
+
+    def closed_after(owner, sid):
+        result = actual(owner, sid)
+        library.close()
+        return result
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(library, "_read_target_snapshot", closed_after)
+            with library._mutex:
+                with pytest.raises(ValueError, match="^Library is closed$"):
+                    library._target_writer_intent("s")
+        assert library._connection is None
+        rows.append({"case": "actual R return then actual close", "positive": 0})
+    finally:
+        library.close()
+    # Close after the callback's initial RAM cut but before the real R open.
+    library = Library(tmp_path / "r11-close-before-R")
+    library.create_session("s")
+    actual = library._read_target_snapshot
+
+    def closed_before(owner, sid):
+        library.close()
+        return actual(owner, sid)
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(library, "_read_target_snapshot", closed_before)
+            assert library._append_target_check("s") is None
+        rows.append(
+            {"case": "actual callback cut then actual close", "legacy_durable_required": True}
+        )
+    finally:
+        library.close()
+    # A real peer changes user_version after R configuration, before BEGIN/read.
+    with Library(tmp_path / "r11-version-after-config") as library:
+        library.create_session("s")
+        native_snapshot = library._sql_owner.readonly_snapshot
+
+        @contextmanager
+        def changed_version():
+            with native_snapshot() as loan:
+                with sqlite3.connect(library.db_path) as peer:
+                    peer.execute("PRAGMA user_version=2")
+                peer.close()
+                yield loan
+
+        with monkeypatch.context() as patch:
+            patch.setattr(library._sql_owner, "readonly_snapshot", changed_version)
+            with pytest.raises(
+                library_module.ValidationError, match="^Cannot verify writer deletion intent$"
+            ):
+                library._append_target_check("s")
+        with sqlite3.connect(library.db_path) as peer:
+            peer.execute("PRAGMA user_version=1")
+        peer.close()
+        rows.append({"case": "actual version changed after R configured", "positive": 0})
+    # A foreign expected physical identity is a binding-corruption input. The
+    # native check remains real; this is not claimed as an OS replacement probe.
+    with Library(tmp_path / "r11-foreign-identity") as library:
+        library.create_session("s")
+        identity = library._sql_owner.identity
+        foreign = tmp_path / "r11-foreign.sqlite"
+        connection = sqlite3.connect(foreign)
+        connection.close()
+        other = db._DatabaseIdentity.read(foreign)
+        assert other.inode != identity.inode
+        with monkeypatch.context() as patch:
+            patch.setattr(library._sql_owner, "identity", replace(identity, inode=other.inode))
+            with pytest.raises(
+                library_module.ValidationError, match="^DELETION_HISTORY_UNAVAILABLE$"
+            ):
+                library._append_target_check("s")
+        rows.append(
+            {
+                "case": "foreign expected identity; actual native stat mismatch",
+                "positive": 0,
+                "binding_corruption_injected": True,
+            }
+        )
+    (tmp_path / "L21-R11-target-lifecycles.json").write_text(
+        json.dumps(rows, indent=2), encoding="utf8"
+    )
+
+
+def _r13_query_only_case(tmp_path, monkeypatch, mode):
+    """L21: real active fence; hand state and committed-only query values."""
+    from recoryn.app.recording import RecordingService
+    from recoryn.domain import StateConflict
+
+    folder = tmp_path / ("r13-" + mode)
+    folder.mkdir()
+    library = Library(folder / "library")
+    recorder = RecordingService(
+        library, {"mic": AudioFormat(48000, 1), "system": AudioFormat(48000, 1)}, session_id="rec"
+    )
+    held, release = threading.Event(), threading.Event()
+    peers, commits, fences, facts = [], [], [], []
+    actual_error = None
+    try:
+        recorder.start()
+        assert library.chunks("rec") == []
+        assert recorder.capture_control_state()[1:] == (False, False, False)
+        real_call, real_add = library._sql_call, library._sql_fenced.add
+
+        def publish(sid):
+            frame = sys._getframe(1)
+            primary = frame.f_locals["error"]
+            current = library._sql_current.value
+            result = real_add(sid)
+            fences.append(
+                {
+                    "primary_type": type(primary).__name__,
+                    "primary_args": primary.args,
+                    "purpose": current.purpose,
+                    "COMMIT_returned": current.view.commit_returned,
+                    "native_in_transaction": current.loan.slot.connection.in_transaction,
+                    "stamp": library._sql_fenced.version(sid),
+                }
+            )
+            release.set()
+            return result
+
+        def sql_call(operation):
+            current = getattr(library._sql_current, "value", None)
+
+            def observed():
+                result = operation()
+                if (
+                    not commits
+                    and current is not None
+                    and current.purpose == "_health_authority"
+                    and current.view.commit_returned
+                ):
+                    commits.append(True)
+                    assert not library._sql_root_owned()
+
+                    def peer():
+                        with library._mutex:
+                            held.set()
+                            assert release.wait(5)
+
+                    worker = threading.Thread(target=peer, name="r13-real-health-root")
+                    peers.append(worker)
+                    worker.start()
+                    assert held.wait(5)
+                return result
+
+            return real_call(observed)
+
+        with monkeypatch.context() as local:
+            local.setattr(library, "_sql_call", sql_call)
+            local.setattr(library._sql_fenced, "add", publish)
+            with pytest.raises(library_module._HealthDeferred) as raised:
+                recorder._health_call(library.defer_capture_health, "rec", recorder._capture_run_id)
+            assert raised.value.args == ("HEALTH_WRITE_DEFERRED",)
+        release.set()
+        for worker in peers:
+            worker.join(5)
+            assert not worker.is_alive()
+        assert commits == [True] and len(fences) == 1
+        assert fences[0]["COMMIT_returned"] and not fences[0]["native_in_transaction"]
+        stamp = library._sql_fenced.version("rec")
+        assert stamp > 0
+        if mode == "read":
+            native = sqlite3.connect(library.db_path, isolation_level=None, timeout=0)
+            try:
+                native.execute("BEGIN IMMEDIATE").close()
+                native.execute(
+                    "UPDATE sessions SET state='PAUSED',state_version=2 WHERE session_id='rec'"
+                ).close()
+                assert native.execute(
+                    "SELECT state,state_version FROM sessions WHERE session_id='rec'"
+                ).fetchone() == ("PAUSED", 2)
+                session = library.get_session("rec")
+                assert (session.state, session.state_version) == (SessionState.RECORDING, 1)
+                assert library.chunks("rec") == []
+                page = library.sessions_page()
+                assert [
+                    (value.session_id, value.state, value.state_version)
+                    for value in page["sessions"]
+                ] == [("rec", SessionState.RECORDING, 1)]
+                assert [
+                    (value.session_id, value.state_version) for value in library.list_sessions()
+                ] == [("rec", 1)]
+                assert library._sql_fenced.version("rec") == stamp
+                assert recorder.capture_control_state()[1:] == (False, False, False)
+                for operation in (
+                    lambda: library.create_session("rec"),
+                    lambda: library.capture_control(
+                        "rec", recorder, recorder._control_registration
+                    ),
+                ):
+                    with pytest.raises(StateConflict) as refused:
+                        operation()
+                    assert refused.value.args == ("SESSION_OPERATION_IN_PROGRESS",)
+                facts.append(
+                    {
+                        "committed_hand": ["RECORDING", 1],
+                        "uncommitted_actual_peer": ["PAUSED", 2],
+                        "all_read_values_committed": True,
+                        "write_control_refused": 2,
+                        "stamp_after_queries": library._sql_fenced.version("rec"),
+                    }
+                )
+            finally:
+                native.rollback()
+                native.close()
+        elif mode in ("stamp-once", "stamp-budget"):
+            owner = library._sql_owner
+            original_execute, original_returned = db._ConnectionLoan.execute, owner._returned
+            original_wait = library_module._entry_wait
+            clock, reads, waits, targets = [1000.0], [], [], []
+            query = "SELECT state,state_version,generation,finalized_chunks FROM sessions WHERE session_id=?"
+
+            def execute(loan, sql, parameters=()):
+                cursor = original_execute(loan, sql, parameters)
+                if loan.owner is owner and sql == query and parameters == ("rec",):
+                    assert loan.lane == "R" and not library._sql_root_owned()
+                    reads.append("REAL_R")
+                    targets.append(loan)
+                return cursor
+
+            def returned(loan):
+                result = original_returned(loan)
+                if targets and loan is targets[-1] and (len(reads) == 1 or mode == "stamp-budget"):
+                    assert loan.closed and not library._sql_root_owned()
+                    # Explicit negative-stamp injection, not a fake native COMMIT/ACK.
+                    library._sql_fenced.add("rec")
+                    if mode == "stamp-budget" and len(reads) == 2:
+                        clock[0] = 1001.0
+                return result
+
+            def wait(delay):
+                assert not library._sql_root_owned()
+                waits.append(delay)
+                if mode == "stamp-budget":
+                    clock[0] += delay
+                else:
+                    original_wait(delay)
+
+            with monkeypatch.context() as local:
+                local.setattr(db._ConnectionLoan, "execute", execute)
+                local.setattr(owner, "_returned", returned)
+                local.setattr(library_module, "_entry_wait", wait)
+                if mode == "stamp-budget":
+                    local.setattr(library_module, "_entry_clock", lambda: clock[0])
+                    with pytest.raises(StateConflict) as refused:
+                        library.get_session("rec")
+                    assert refused.value.args == ("SESSION_OPERATION_IN_PROGRESS",)
+                else:
+                    session = library.get_session("rec")
+                    assert (session.state, session.state_version) == (SessionState.RECORDING, 1)
+            assert reads == ["REAL_R", "REAL_R"] and len(waits) == 1
+            assert library._sql_fenced.version("rec") > stamp
+            facts.append(
+                {
+                    "R": reads,
+                    "waits": waits,
+                    "explicit_negative_stamp_injection": True,
+                    "after_stamp": library._sql_fenced.version("rec"),
+                    "budget_rejected": mode == "stamp-budget",
+                }
+            )
+        elif mode in ("tmp", "bad-row"):
+            from recoryn.domain import ValidationError
+
+            native = sqlite3.connect(library.db_path, isolation_level=None, timeout=0)
+            path = library.root / "deletion-journal/.tmp-r13-explicit-incomplete"
+            try:
+                if mode == "tmp":
+                    path.write_bytes(b"explicit incomplete publication")
+                else:
+                    native.execute("PRAGMA ignore_check_constraints=ON").close()
+                    native.execute(
+                        "INSERT INTO deleted_sessions VALUES('rec',0,'DELETE_PENDING')"
+                    ).close()
+                for operation in (
+                    lambda: library.get_session("rec"),
+                    lambda: library.chunks("rec"),
+                ):
+                    with pytest.raises(ValidationError) as refused:
+                        operation()
+                    assert refused.value.args == ("DELETION_HISTORY_UNAVAILABLE",)
+                assert library._sql_fenced.version("rec") == stamp
+                facts.append(
+                    {
+                        "explicit_verification_fault": mode,
+                        "original_public_literal": "DELETION_HISTORY_UNAVAILABLE",
+                        "stamp": stamp,
+                    }
+                )
+            finally:
+                if path.exists():
+                    path.unlink()
+                native.execute("DELETE FROM deleted_sessions WHERE session_id='rec'").close()
+                native.close()
+                assert library.verify_deletion_history(fresh=True)["status"] == "READY"
+        else:
+            assert mode == "deleted"
+            native = sqlite3.connect(library.db_path, isolation_level=None, timeout=0)
+            try:
+                native.execute(
+                    "INSERT INTO deleted_sessions VALUES('rec',1,'DELETE_PENDING')"
+                ).close()
+                for operation in (
+                    lambda: library.get_session("rec"),
+                    lambda: library.chunks("rec"),
+                ):
+                    with pytest.raises(StateConflict) as refused:
+                        operation()
+                    assert refused.value.args == ("Session has a deletion intent",)
+                assert library.sessions_page()["sessions"] == []
+                assert library._sql_fenced.version("rec") == stamp
+                facts.append(
+                    {
+                        "actual_committed_SQL_negative": ["rec", 1, "DELETE_PENDING"],
+                        "target_queries_refused": 2,
+                        "page_excludes_target": True,
+                        "stamp": stamp,
+                    }
+                )
+            finally:
+                native.execute("DELETE FROM deleted_sessions WHERE session_id='rec'").close()
+                native.close()
+        assert recorder._writer_error is None
+    except BaseException as error:
+        actual_error = error
+        raise
+    finally:
+        release.set()
+        for worker in peers:
+            worker.join(5)
+        try:
+            response = recorder.stop(timeout=30)
+            assert response["state"] == "FINALIZED"
+            assert recorder.capture_control_state()[1:] == (True, True, True)
+        finally:
+            library.close()
+            (folder / "query-only.json").write_text(
+                json.dumps(
+                    {
+                        "mode": mode,
+                        "actual_fence": fences,
+                        "facts": facts,
+                        "error": {"type": type(actual_error).__name__, "args": actual_error.args}
+                        if actual_error
+                        else None,
+                        "ACK_after_cleanup": recorder.capture_control_state(),
+                        "worker_alive_after_cleanup": recorder.worker_alive,
+                        "proof_never_clears_fence": True,
+                        "strict_control_after_actual_drain": True,
+                    },
+                    indent=2,
+                ),
+                encoding="utf8",
+            )

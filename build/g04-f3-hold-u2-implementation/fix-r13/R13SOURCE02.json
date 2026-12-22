@@ -1,0 +1,7 @@
+{
+  "kind": "preflight existing public error literal audit",
+  "before": "6034ecfa0356dc0360eb5f2437abdd4d9b65e456dbb823ec8e4e264e6364cff0",
+  "basis": "BASE _live catches ValueError/OSError from target deletion verification -> DELETION_HISTORY_UNAVAILABLE; page preserves original _db_intent validation",
+  "scope": "only new query-only verification; native session/chunk fetch errors not folded",
+  "oracle_change": false
+}

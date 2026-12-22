@@ -1,0 +1,72 @@
+{
+  "spec": "build/test-g16s-audit-01/spec-exact1.json",
+  "base": "cf1e561f8972f19c72f1417590fca8e69cdb6cde",
+  "started": 1796723652.6767178,
+  "tool": "qa_crlf_tree_v2",
+  "shared_repo_writes": 0,
+  "tree": "2239303c489b7f1339bac3c86f0b65d839735662",
+  "qa_commit": "60dc8905878e76044538de3763f65e911fa30485",
+  "changed": [
+    "tests/ui/test_device_policy_ui.py"
+  ],
+  "checkout_eol": {
+    "tests/ui/test_device_policy_ui.py": {
+      "crlf": 963,
+      "lf_equal": true
+    }
+  },
+  "tmp": "C:\\Users\\gangd\\AppData\\Local\\Temp\\recoryn-qa-tmp-9y0kb584",
+  "child_import_origin": "D:\\project\\Recoryn\\build\\test-g16s-audit-01\\qa-exact1-r1\\clone\\src\\recoryn\\__init__.py",
+  "steps": {
+    "ruff-check": {
+      "exit": 0,
+      "seconds": 0.488,
+      "tail": [
+        "All checks passed!"
+      ]
+    },
+    "ruff-format": {
+      "exit": 0,
+      "seconds": 0.246,
+      "tail": [
+        "239 files already formatted"
+      ]
+    },
+    "mypy": {
+      "exit": 0,
+      "seconds": 8.384,
+      "tail": [
+        "Success: no issues found in 100 source files"
+      ]
+    },
+    "pytest": {
+      "exit": 0,
+      "seconds": 2719.796,
+      "tail": [
+        "Coverage JSON written to file D:\\project\\Recoryn\\build\\test-g16s-audit-01\\qa-exact1-r1\\coverage.json",
+        "Required test coverage of 85% reached. Total coverage: 92.23%",
+        "31239 passed in 2702.82s (0:45:02)"
+      ]
+    },
+    "coverage-budgets": {
+      "exit": 0,
+      "seconds": 0.132,
+      "tail": [
+        "security: line=97.35%/95% branch=92.75%/90% PASS",
+        "content: line=98.31%/95% branch=99.02%/90% PASS",
+        "all: line=93.82%/85% branch=87.62%/80% PASS"
+      ]
+    },
+    "wheel": {
+      "exit": 0,
+      "seconds": 5.1,
+      "tail": [
+        "  Created wheel for recoryn: filename=recoryn-0.2.0.dev2-py3-none-any.whl size=421540 sha256=4aad4fe81333788e0bc5e6ea9e09843a6e1c5600e1ec3f32c2f1c6b3ac68212d",
+        "  Stored in directory: C:\\Users\\gangd\\AppData\\Local\\Temp\\recoryn-qa-tmp-9y0kb584\\pip-ephem-wheel-cache-vl8cth7l\\wheels\\1d\\79\\f7\\dd8ef9739d7d38a407dec25be178804244cd9fb12cc4b036c9",
+        "Successfully built recoryn"
+      ]
+    }
+  },
+  "finished": 1796726387.6664956,
+  "all_exit_zero": true
+}

@@ -1,0 +1,15 @@
+{
+ "decision": "R12-ACK01",
+ "unit": "G04-F3-HOLD-U2",
+ "at": "2026-12-03T20:29Z",
+ "decided_by": "rcy-claude04 (root, D04)",
+ "trigger": "pA FIX-R12 report 0c25954c: on an ACTIVE recording, a post-COMMIT health-deferral fence (stamp 1) makes chunks()/get_session refuse SESSION_OPERATION_IN_PROGRESS because entry reconcile requires drained controller ACKs (False x3); R committed facts were readable (version1, RECORDING v1 g2, no deletion).",
+ "verdict": "Separate a QUERY-ONLY proof from control/write reconciliation. Non-capture read-only public queries (get_session, chunks, list/page reads) on a fenced target may proceed on a query-only proof from a separate readonly R committed snapshot WITHOUT drained ACKs and WITHOUT clearing the fence. Fence clearing and all control/write/admission paths keep the existing strict rule (same owner/run/real ACK, instance/epoch, deletion-first, same stamp).",
+ "conditions": [
+  "Values returned by a query-only read come from the R committed snapshot (or RAM proven identical to it in the same cut); never RAM-only state for a fenced target.",
+  "Same owner/run/instance/epoch and target deletion check; stamp must be identical before/after the R read, else retry within the 1 s budget, then the original refusal.",
+  "No ACK forgery, no fence bypass for writes, no test expectation adaptation (GS02 contract stays).",
+  "Capture paths unchanged.",
+  "Add named subtraces: active-recording fenced read succeeds with committed values and fence stamp unchanged; fenced write/control still refused until drain; stamp change during query -> retry/refuse; deletion -> refuse."
+ ]
+}

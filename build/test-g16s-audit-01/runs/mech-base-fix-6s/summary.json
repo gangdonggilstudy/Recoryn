@@ -1,0 +1,19 @@
+{
+  "label": "mech-base-fix-6s",
+  "eol": "lf",
+  "overlays": "fix",
+  "nodes": [
+    "tests/ui/test_device_policy_ui.py::test_a_saved_choice_reaches_only_new_snapshots"
+  ],
+  "lifetime_ns": "6000000000",
+  "returncode": 0,
+  "wall_s": 10.547,
+  "applied_LF": {
+    "tests/ui/test_device_policy_ui.py": "910a06e04819f2072e05431ae4d2bb0fc9ae11d326a318875e7240bcf0b5ed28"
+  },
+  "tail": [
+    "........................................................................ [ 80%]",
+    "....................................                                     [100%]",
+    "180 passed in 9.18s"
+  ]
+}
