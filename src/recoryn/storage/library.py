@@ -556,9 +556,11 @@ class Library:
                 connection.execute("BEGIN")
                 if connection.execute("PRAGMA user_version").fetchone()[0] != 1:
                     raise ValidationError(_HISTORY_UNAVAILABLE)
+                # U2P-PERF-01 P2: one fetch per statement in the same R transaction;
+                # identity is still checked on every execute/fetch, not once per row.
                 for sid, generation, status in connection.execute(
                     "SELECT session_id,generation,status FROM deleted_sessions"
-                ):
+                ).fetchall():
                     identifier(sid)
                     integer(generation, minimum=1)
                     entry = HistoryEntry(db_generation=generation, db_status=status)
@@ -573,9 +575,9 @@ class Library:
                         if previous is not None
                         else entry
                     )
-                session_rows = list(
-                    connection.execute("SELECT session_id,generation FROM sessions")
-                )
+                session_rows = connection.execute(
+                    "SELECT session_id,generation FROM sessions"
+                ).fetchall()
                 for sid, generation in session_rows:
                     identifier(sid)
                     integer(generation)
@@ -589,7 +591,7 @@ class Library:
                         row[0]
                         for row in connection.execute(
                             "SELECT session_id FROM storage_visible_sessions"
-                        )
+                        ).fetchall()
                     ]
                     if not self._visibility_ready
                     else []
@@ -598,7 +600,7 @@ class Library:
                     row[0]
                     for row in connection.execute(
                         "SELECT session_id FROM storage_pending_deletions"
-                    )
+                    ).fetchall()
                 ]
                 connection.rollback()
             with self._sql_section(
@@ -1158,6 +1160,34 @@ class Library:
         if row[1] not in _DELETION_STATUSES:
             raise ValidationError("Unsupported deletion status")
         return True
+
+    def _db_intents(self, session_ids: list[str]) -> frozenset[str]:
+        """Root mutex held: `_db_intent` for a page in one statement (U2P-PERF-01 P1).
+
+        Same validation as `_db_intent`, applied in the caller's page order so the
+        first invalid record raises exactly where the per-row check raised.
+        """
+        if not session_ids:
+            return frozenset()
+        found = {
+            row[0]: (row[1], row[2])
+            for row in self._db.execute(
+                "SELECT session_id,generation,status FROM deleted_sessions WHERE session_id IN ("
+                + ",".join("?" for _ in session_ids)
+                + ")",
+                tuple(session_ids),
+            ).fetchall()
+        }
+        intents = set()
+        for session_id in session_ids:
+            record = found.get(session_id)
+            if record is None:
+                continue
+            integer(record[0], minimum=1)
+            if record[1] not in _DELETION_STATUSES:
+                raise ValidationError("Unsupported deletion status")
+            intents.add(session_id)
+        return frozenset(intents)
 
     def _writer_intent(self, session_id: str) -> bool:
         """Deletion intent of this one session for the capture path (G05R-04).
@@ -1902,9 +1932,18 @@ class Library:
                 return None
             contention = [False]
             changed = False
+            history_cut: tuple[int, int, tuple[int, int, int] | None, object] | None = None
             try:
+                history_error: ValidationError | None = None
                 with self._reconciliation_root(deadline, _contention=contention):
-                    before = self._query_only_cut(targets, page=kind == "page")
+                    history_cut = self._history_observation_cut()
+                    before = self._query_only_cut(targets, page=False)
+                    if kind == "page":
+                        # The fence-free page checks the schema version before history.
+                        try:
+                            self._require_history()
+                        except ValidationError as error:
+                            history_error = error
                     if (
                         any(
                             sid in self._reserved_intents or self._authority.known(sid) is not None
@@ -1928,11 +1967,14 @@ class Library:
                 row: tuple[Any, ...] | None = None
                 descriptors: tuple[str, ...] = ()
                 deleted: set[str] = set()
+                page_deletions: dict[str, tuple[Any, Any]] = {}
                 catalog = None
                 with before.owner.readonly_snapshot() as loan, loan.transaction():
                     version = loan.execute("PRAGMA user_version").fetchone()
                     if version is None or version[0] != 1:
                         raise ValidationError("Unsupported library schema")
+                    if history_error is not None:
+                        raise history_error
                     if kind == "page":
                         meta = loan.execute(
                             "SELECT version FROM storage_catalog_meta WHERE singleton=1"
@@ -1961,9 +2003,20 @@ class Library:
                                 (position["after"] if position else "", limit),
                             ).fetchall()
                         ]
-                        verify = tuple(
-                            dict.fromkeys((*targets, *(value[0] for value in page_rows)))
-                        )
+                        # U2P-R-09: like the fence-free page, only this page's rows are
+                        # checked; a hidden fenced target is not part of the answer.
+                        verify = tuple(value[0] for value in page_rows)
+                        if verify:
+                            # U2P-PERF-01 P1: one statement per page, validated below
+                            # in page order under the stable after-cut.
+                            page_deletions = {
+                                value[0]: (value[1], value[2])
+                                for value in loan.execute(
+                                    "SELECT session_id,generation,status FROM deleted_sessions "
+                                    "WHERE session_id IN (" + ",".join("?" for _ in verify) + ")",
+                                    verify,
+                                ).fetchall()
+                            }
                     else:
                         assert session_id is not None
                         value = loan.execute(
@@ -1980,21 +2033,19 @@ class Library:
                                 ).fetchall()
                             )
                         verify = targets
-                    for sid in verify:
-                        value = loan.execute(
-                            "SELECT generation,status FROM deleted_sessions WHERE session_id=?",
-                            (sid,),
-                        ).fetchone()
-                        if value is not None:
-                            try:
-                                integer(value[0], minimum=1)
-                                if value[1] not in _DELETION_STATUSES:
-                                    raise ValidationError("Unsupported deletion status")
-                            except ValueError:
-                                if kind == "page":
-                                    raise
-                                raise ValidationError(_HISTORY_UNAVAILABLE) from None
-                            deleted.add(sid)
+                        for sid in verify:
+                            value = loan.execute(
+                                "SELECT generation,status FROM deleted_sessions WHERE session_id=?",
+                                (sid,),
+                            ).fetchone()
+                            if value is not None:
+                                try:
+                                    integer(value[0], minimum=1)
+                                    if value[1] not in _DELETION_STATUSES:
+                                        raise ValidationError("Unsupported deletion status")
+                                except ValueError:
+                                    raise ValidationError(_HISTORY_UNAVAILABLE) from None
+                                deleted.add(sid)
                 before.owner.identity.check()
                 try:
                     present.update(
@@ -2013,6 +2064,21 @@ class Library:
                         raise ValidationError(_HISTORY_UNAVAILABLE)
                     changed = before != after
                     if not changed:
+                        if kind == "page":
+                            # The fence-free page's filter order: authority, reservation,
+                            # then this row's validated DB record (first invalid row raises).
+                            for sid in verify:
+                                if (
+                                    self._authority.known(sid) is not None
+                                    or sid in self._reserved_intents
+                                ):
+                                    continue
+                                found = page_deletions.get(sid)
+                                if found is not None:
+                                    integer(found[0], minimum=1)
+                                    if found[1] not in _DELETION_STATUSES:
+                                        raise ValidationError("Unsupported deletion status")
+                                    deleted.add(sid)
                         negative = (
                             present
                             | deleted
@@ -2056,10 +2122,19 @@ class Library:
                             descriptors=descriptors,
                         )
             except _sql._LaneError as error:
-                self._raise_sql_failure(error)
+                if kind == "page":
+                    self._raise_sql_failure(error)
+                try:
+                    self._raise_sql_failure(error)
+                except ValidationError:
+                    self._query_only_unavailable(history_cut)
             except StateConflict:
                 if not contention[0]:
                     raise
+            except ValidationError:
+                if kind == "page":
+                    raise
+                self._query_only_unavailable(history_cut)
             remaining = deadline - _entry_clock()
             if attempt == 1000 or remaining <= 0:
                 raise StateConflict("SESSION_OPERATION_IN_PROGRESS")
@@ -2067,6 +2142,32 @@ class Library:
             self._sql_outside()
             _entry_wait(min(0.001, remaining))
         raise AssertionError("finite query-only loop")
+
+    def _query_only_unavailable(
+        self, cut: tuple[int, int, tuple[int, int, int] | None, object] | None
+    ) -> NoReturn:
+        """U2P-R-09: the fence-free read's answer to unverifiable deletion facts.
+
+        `_live` invalidates the same observation and reports HISTORY_UNAVAILABLE;
+        a proof for the same committed state does exactly the same, never more.
+        """
+        if cut is not None:
+            with self._sql_root():
+                self._invalidate_same_history_observation(cut)
+        raise ValidationError(_HISTORY_UNAVAILABLE) from None
+
+    def _query_only_retry(self, session_id: object, deadline: float) -> bool:
+        """U2P-R-08: the fence vanished between the refusal and the second proof.
+
+        Only where a proof could apply (never in capture/root/loan scope), only
+        once, and only inside the public call's own one-second budget.
+        """
+        return (
+            type(session_id) is str
+            and self._query_only_eligible()
+            and session_id not in self._sql_fenced
+            and _entry_clock() < deadline
+        )
 
     def _reconcile_global_targets(self, deadline: float) -> None:
         """Optional repair never substitutes RAM facts for the caller's original SQL reads."""
@@ -2184,20 +2285,26 @@ class Library:
             return self.get_session(session_id)
 
     def get_session(self, session_id: str) -> Session:
+        deadline = _entry_clock() + 1.0
         proof = self._query_only_read(session_id, "session")
         if proof is not None:
             assert proof.session is not None
             return proof.session
+        value: Session | None = None
         try:
             value = self._get_session_query(session_id)
         except StateConflict as error:
             if error.args != ("SESSION_OPERATION_IN_PROGRESS",):
                 raise
             proof = self._query_only_read(session_id, "session")
-            if proof is None:
+            if proof is not None:
+                assert proof.session is not None
+                return proof.session
+            if not self._query_only_retry(session_id, deadline):
                 raise
-            assert proof.session is not None
-            return proof.session
+        if value is None:
+            # U2P-R-08: one ordinary retry; its own outcome is the answer.
+            value = self._get_session_query(session_id)
         proof = self._query_only_read(session_id, "session")
         if proof is not None:
             assert proof.session is not None
@@ -2361,12 +2468,20 @@ class Library:
                 "WHERE v.session_id>? ORDER BY v.session_id LIMIT ?",
                 (after, limit),
             ).fetchall()
+            candidates = [
+                row[0]
+                for row in rows
+                if self._authority.known(row[0]) is None and row[0] not in self._reserved_intents
+            ]
+            intents = self._db_intents(candidates)
+            listed = frozenset(candidates)
             result = [
                 Session(row[0], SessionState(row[1]), row[2])
                 for row in rows
-                if self._authority.known(row[0]) is None
+                if row[0] in listed
+                and self._authority.known(row[0]) is None
                 and row[0] not in self._reserved_intents
-                and not self._db_intent(row[0])
+                and row[0] not in intents
             ]
             self._require_history()
             following = (
@@ -2796,18 +2911,24 @@ class Library:
         retry_sealed_read(read_identity)
 
     def chunks(self, session_id: str) -> list[ChunkDescriptor]:
+        deadline = _entry_clock() + 1.0
         proof = self._query_only_read(session_id, "chunks")
         if proof is not None:
             return self._decode_chunks(list(proof.descriptors))
+        value: list[ChunkDescriptor] | None = None
         try:
             value = self._chunks_query(session_id)
         except StateConflict as error:
             if error.args != ("SESSION_OPERATION_IN_PROGRESS",):
                 raise
             proof = self._query_only_read(session_id, "chunks")
-            if proof is None:
+            if proof is not None:
+                return self._decode_chunks(list(proof.descriptors))
+            if not self._query_only_retry(session_id, deadline):
                 raise
-            return self._decode_chunks(list(proof.descriptors))
+        if value is None:
+            # U2P-R-08: one ordinary retry; its own outcome is the answer.
+            value = self._chunks_query(session_id)
         proof = self._query_only_read(session_id, "chunks")
         return self._decode_chunks(list(proof.descriptors)) if proof is not None else value
 
@@ -5810,8 +5931,12 @@ class Library:
         query_only: bool = False,
     ) -> Iterator[None]:
         current = getattr(self._sql_current, "value", None)
+        capture_scope = getattr(self._capture_scopes, "current", None)
+        sql_capture = getattr(self._sql_capture, "value", None)
         if (
-            not query_only
+            # U2P-R-07: only a query-only read outside capture skips entry repair;
+            # a capture-scoped read keeps the original single capture reconciliation.
+            (not query_only or capture_scope is not None or sql_capture is not None)
             and current is None
             and getattr(self._sql_bounds, "current", None) is None
             and not self._sql_root_owned()
@@ -5827,8 +5952,7 @@ class Library:
                 self._reconcile_entry_target(
                     session_id,
                     deadline=deadline,
-                    retry_contention=getattr(self._capture_scopes, "current", None) is None
-                    and getattr(self._sql_capture, "value", None) is None,
+                    retry_contention=capture_scope is None and sql_capture is None,
                 )
             elif global_reconciliation == "best_effort":
                 self._reconcile_global_targets(deadline)

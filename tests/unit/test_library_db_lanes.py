@@ -544,6 +544,24 @@ def test_library_db_lane(case, model, tmp_path, monkeypatch):
             for mode in ("read", "stamp-once", "stamp-budget", "deleted", "tmp", "bad-row"):
                 _r13_query_only_case(tmp_path, monkeypatch, mode)
             _r15_query_only_branches(tmp_path, monkeypatch)
+            _r16_capture_scope_reads(tmp_path, monkeypatch)
+            _r16_retry_once(tmp_path, monkeypatch)
+            _r16_fence_free_differential(tmp_path, monkeypatch)
+            _r16_page_intents(tmp_path)
+            _r16_call_counts(tmp_path, monkeypatch)
+            _r16_replaced_between_statements(tmp_path, monkeypatch)
+            for subtrace in (
+                _r16_p1_invalid_ids,
+                _r16_p5_fence_cleared_between_cuts,
+                _r16_p6a_fence_after_query,
+                _r16_p7_page_fence_after_query,
+                _r16_p8_version_after_r_open,
+                _r16_p10_deletion_status_restored,
+                _r16_m05_recover_session,
+                _r16_m05_capture_scope_reads,
+                _r16_m05_sql_capture_reads,
+            ):
+                subtrace(tmp_path, monkeypatch)
         store_case(case, tmp_path / "actual-stores", monkeypatch)
         if case == 22:
             _store_error_subtraces(tmp_path, monkeypatch)
@@ -4569,6 +4587,10 @@ def _r15_query_only_branches(tmp_path, monkeypatch):
             with pytest.raises(ValidationError) as missing_history:
                 library.get_session("old")
         assert missing_history.value.args == unavailable and fences.version("old") == stamp
+        # R16 (U2P-R-09): like the fence-free read, the refusal invalidated the same
+        # observation; an explicit fresh audit restores it before the next path.
+        assert library.deletion_history_status()["status"] == "UNAVAILABLE"
+        assert library.verify_deletion_history(fresh=True)["status"] == "READY"
         rows.append({"case": "missing-history-flag", "args": missing_history.value.args})
 
         # 7c. Explicitly injected instance change between cuts: HISTORY_UNAVAILABLE.
@@ -4585,6 +4607,8 @@ def _r15_query_only_branches(tmp_path, monkeypatch):
                 library.get_session("old")
         assert moved.value.args == unavailable and len(cuts) == 2
         assert fences.version("old") == stamp
+        assert library.deletion_history_status()["status"] == "UNAVAILABLE"  # R16 U2P-R-09
+        assert library.verify_deletion_history(fresh=True)["status"] == "READY"
         rows.append({"case": "instance-change-between-cuts", "args": moved.value.args})
 
         # 7d. The stamp changes at the after-cut and the 1 s budget is then spent.
@@ -4627,15 +4651,35 @@ def _r15_query_only_branches(tmp_path, monkeypatch):
         rows.append({"case": "global-best-effort-deadline", "repair_attempts": 0})
 
         # 8-10. Committed facts the proof refuses (actual on-disk values, restored after).
+        # R16 (U2P-R-09/10): 8 and 10 expect the fence-free Library's actual outcome for
+        # the same facts in the same order (differential oracle, no product literal).
+        # Path 8 is the R lane's version check at open; the proof's own schema check
+        # (its PRAGMA read) is reached by R16-D's injection at that read.
         stamp = fences.version("old")
         native = sqlite3.connect(library.db_path, isolation_level=None, timeout=5)
+        reference = sqlite3.connect(plain.db_path, isolation_level=None, timeout=5)
+
+        def projections():
+            return [
+                [
+                    row[0]
+                    for row in native.execute("SELECT session_id FROM " + table + " ORDER BY 1")
+                ]
+                for table in ("storage_visible_sessions", "storage_pending_deletions")
+            ]
+
+        before_projections = projections()
         try:
-            native.execute("PRAGMA user_version=2").close()
-            with pytest.raises(ValidationError) as schema:
-                library.get_session("old")
-            native.execute("PRAGMA user_version=1").close()
-            assert schema.value.args == ("Unsupported library schema",)
-            rows.append({"case": "schema", "args": schema.value.args})
+            for connection in (native, reference):
+                connection.execute("PRAGMA user_version=2").close()
+            schema = outcome(lambda: library.get_session("old"))
+            expected_schema = outcome(lambda: plain.get_session("old"))
+            for connection in (native, reference):
+                connection.execute("PRAGMA user_version=1").close()
+            assert schema[0] == "RAISE" and schema == expected_schema
+            for value in (library, plain):  # both refusals invalidated the same observation
+                assert value.verify_deletion_history(fresh=True)["status"] == "READY"
+            rows.append({"case": "schema", "actual": schema, "fence_free": expected_schema})
 
             meta = native.execute("SELECT * FROM storage_catalog_meta WHERE singleton=1").fetchone()
             native.execute("DELETE FROM storage_catalog_meta WHERE singleton=1").close()
@@ -4647,17 +4691,40 @@ def _r15_query_only_branches(tmp_path, monkeypatch):
             assert missing == ("RAISE", "ValidationError", unavailable)
             rows.append({"case": "catalog-meta-missing", "actual": missing})
 
-            native.execute(
-                "INSERT INTO deleted_sessions(session_id,generation,status) VALUES('old',1,'R15')"
-            ).close()
+            for connection in (native, reference):
+                connection.execute(
+                    "INSERT INTO deleted_sessions(session_id,generation,status) VALUES('old',1,'R15')"
+                ).close()
             session_error = outcome(lambda: library.get_session("old"))
+            expected_session = outcome(lambda: plain.get_session("old"))
             page_error = outcome(library.sessions_page)
-            native.execute("DELETE FROM deleted_sessions WHERE session_id='old'").close()
-            assert session_error == ("RAISE", "ValidationError", unavailable)
-            assert page_error == ("RAISE", "ValidationError", ("Unsupported deletion status",))
-            rows.append({"case": "deletion-status", "session": session_error, "page": page_error})
+            expected_page = outcome(plain.sessions_page)
+            for connection in (native, reference):
+                # Full restore: the INSERT trigger also hid 'old' and queued it pending.
+                connection.execute("DELETE FROM deleted_sessions WHERE session_id='old'").close()
+                connection.execute(
+                    "DELETE FROM storage_pending_deletions WHERE session_id='old'"
+                ).close()
+                connection.execute(
+                    "INSERT OR IGNORE INTO storage_visible_sessions VALUES('old')"
+                ).close()
+            assert session_error[0] == "RAISE" and session_error == expected_session
+            assert page_error[0] == "RAISE" and page_error == expected_page
+            assert projections() == before_projections
+            for value in (library, plain):
+                assert value.verify_deletion_history(fresh=True)["status"] == "READY"
+            rows.append(
+                {
+                    "case": "deletion-status",
+                    "session": session_error,
+                    "page": page_error,
+                    "fence_free": [expected_session, expected_page],
+                    "projections_restored": before_projections,
+                }
+            )
         finally:
             native.close()
+            reference.close()
         assert fences.version("old") == stamp
         assert state() == hand and state("other") == hand
         unfence()
@@ -4665,3 +4732,1264 @@ def _r15_query_only_branches(tmp_path, monkeypatch):
     (tmp_path / "L21-R15-query-only-branches.json").write_text(
         json.dumps(rows, indent=2), encoding="utf8"
     )
+
+
+class _R16Drained:
+    """A stopped capture controller: genuinely drained ACKs, not live (pB r7 shape)."""
+
+    def capture_control_state(self):
+        return ("run-r16", True, True, True)
+
+    def is_live(self):
+        return False
+
+
+def _r16_recording(path):
+    """Hand state: create + one RECORDING transition gives RECORDING/1 and no chunks."""
+    library = Library(path)
+    library.create_session("rec")
+    library.transition("rec", SessionState.RECORDING, 0)
+    controller = _R16Drained()
+    registration = library.register_capture_controller("rec", controller)
+    context = library.capture_control("rec", controller, registration)
+    return library, controller, context
+
+
+def _r16_capture_scope_reads(tmp_path, monkeypatch):
+    """L21 R16-C01..C05 (U2P-R-07): a capture-scoped read keeps R11's single capture
+    reconciliation; outside capture the query-only proof keeps the fence.
+
+    Oracle: the R11 library reference (pB recheck-r7 capture-r11lib observations):
+    RECORDING/1 or [] with stamp 0, and a capture-controlled recovery that succeeds
+    (RECORDING -> INTERRUPTED, no warnings). Only explicit fences are injected.
+    """
+    folder = tmp_path / "r16-capture-scope"
+    folder.mkdir()
+    rows = []
+    for case, op in (("R16-C01", "get_session"), ("R16-C02", "chunks")):
+        library, controller, context = _r16_recording(folder / case)
+        try:
+            with library._capture_scope("rec", context):
+                library._sql_fenced.add("rec")
+                stamp = library._sql_fenced.version("rec")
+                assert stamp > 0
+                value = getattr(library, op)("rec")
+                after = library._sql_fenced.version("rec")
+            if op == "get_session":
+                shown = [value.state.value, value.state_version]
+                assert shown == ["RECORDING", 1]
+            else:
+                shown = [item.to_dict() for item in value]
+                assert shown == []
+            assert after == 0 and "rec" not in library._sql_fenced
+            assert controller.capture_control_state() == ("run-r16", True, True, True)
+            rows.append({"case": case, "op": op, "value": shown, "stamp": stamp, "after": after})
+        finally:
+            library.close()
+    library, controller, context = _r16_recording(folder / "R16-C03")
+    fired = []
+    original = Library._require_inspection_safe
+
+    def inject(self, session_id, original=original, fired=fired):
+        original(self, session_id)
+        if not fired:
+            self._sql_fenced.add(session_id)  # explicit negative fact after the strict section
+            fired.append(self._sql_fenced.version(session_id))
+
+    try:
+        with monkeypatch.context() as local:
+            local.setattr(Library, "_require_inspection_safe", inject)
+            result = library.recover_session("rec", capture_control=context)
+        assert fired and fired[0] > 0
+        assert result["previous_state"] == "RECORDING" and result["state"] == "INTERRUPTED"
+        assert result["warnings"] == [] and "rec" not in library._sql_fenced
+        rows.append({"case": "R16-C03", "fired": fired, "state": result["state"]})
+    finally:
+        library.close()
+    for case, op in (("R16-C04", "get_session"), ("R16-C05", "chunks")):
+        library, controller, context = _r16_recording(folder / case)
+        try:
+            library._sql_fenced.add("rec")
+            stamp = library._sql_fenced.version("rec")
+            value = getattr(library, op)("rec")
+            if op == "get_session":
+                shown = [value.state.value, value.state_version]
+                assert shown == ["RECORDING", 1]
+            else:
+                shown = [item.to_dict() for item in value]
+                assert shown == []
+            assert library._sql_fenced.version("rec") == stamp  # proof never clears a fence
+            rows.append({"case": case, "op": op, "value": shown, "stamp_kept": stamp})
+        finally:
+            library.close()
+    (tmp_path / "L21-R16-capture-scope-reads.json").write_text(
+        json.dumps(rows, indent=2), encoding="utf8"
+    )
+
+
+def _r16_retry_once(tmp_path, monkeypatch):
+    """L21 R16-Q01..Q10 (U2P-R-08): one ordinary retry inside the call's own budget.
+
+    Forced order (no sleep): fence published before the ordinary read; the read
+    refuses; that exact stamp is cleared before the second proof. Hand values:
+    create_session gives CREATED/0 and no chunks.
+    """
+    from recoryn.domain import StateConflict
+
+    busy = ("SESSION_OPERATION_IN_PROGRESS",)
+    folder = tmp_path / "r16-retry-once"
+    folder.mkdir()
+    rows = []
+    hand = {"get_session": ["CREATED", 0], "chunks": []}
+
+    def shown(name, value):
+        if name == "get_session":
+            return [value.state.value, value.state_version]
+        return [item.to_dict() for item in value]
+
+    with Library(folder / "library") as library:
+        library.create_session("old")
+        fences = library._sql_fenced
+        clock = [1000.0]
+        for index, (name, query) in enumerate(
+            (("get_session", "_get_session_query"), ("chunks", "_chunks_query"))
+        ):
+            real = getattr(library, query)
+            for offset, mode in enumerate(("cleared", "budget", "refenced", "kept")):
+                case = f"R16-Q{1 + 2 * offset + index:02d}"
+                calls = []
+                clock[0] = 1000.0
+
+                def ordered(sid, real=real, mode=mode, calls=calls):
+                    calls.append(sid)
+                    if len(calls) == 2:
+                        if mode == "refenced":
+                            fences.add(sid)  # a new fence before the single retry
+                        return real(sid)
+                    fences.add(sid)
+                    stamp = fences.version(sid)
+                    try:
+                        return real(sid)
+                    except StateConflict:
+                        if mode != "kept":
+                            assert fences.discard_when(sid, stamp)
+                        if mode == "budget":
+                            clock[0] = 1001.0  # the call's one-second budget is spent
+                        raise
+
+                with monkeypatch.context() as local:
+                    local.setattr(library, query, ordered)
+                    local.setattr(library_module, "_entry_clock", lambda clock=clock: clock[0])
+                    if mode in ("cleared", "kept"):
+                        value = shown(name, getattr(library, name)("old"))
+                        assert value == hand[name]
+                        outcome = ["RETURN", value]
+                    else:
+                        with pytest.raises(StateConflict) as refused:
+                            getattr(library, name)("old")
+                        assert refused.value.args == busy
+                        outcome = ["RAISE", list(refused.value.args)]
+                expected_calls = {"cleared": 2, "budget": 1, "refenced": 2, "kept": 1}[mode]
+                assert len(calls) == expected_calls, (case, calls)
+                if mode == "cleared":
+                    assert "old" not in fences
+                if mode in ("refenced", "kept"):
+                    assert fences.version("old") > 0
+                    assert fences.discard_when("old", fences.version("old"))
+                assert "old" not in fences
+                rows.append(
+                    {
+                        "case": case,
+                        "op": name,
+                        "mode": mode,
+                        "calls": len(calls),
+                        "outcome": outcome,
+                    }
+                )
+    library, controller, context = _r16_recording(folder / "capture")
+    try:
+        for index, (name, query) in enumerate(
+            (("get_session", "_get_session_query"), ("chunks", "_chunks_query"))
+        ):
+            calls = []
+
+            def refusing(sid, calls=calls):
+                calls.append(sid)
+                raise StateConflict(busy[0])
+
+            with library._capture_scope("rec", context):
+                with monkeypatch.context() as local:
+                    local.setattr(library, query, refusing)
+                    with pytest.raises(StateConflict) as refused:
+                        getattr(library, name)("rec")
+            assert refused.value.args == busy and len(calls) == 1  # capture: no retry
+            rows.append({"case": f"R16-Q{9 + index:02d}", "op": name, "calls": len(calls)})
+    finally:
+        library.close()
+    (tmp_path / "L21-R16-retry-once.json").write_text(json.dumps(rows, indent=2), encoding="utf8")
+
+
+_R16_STATES = (
+    "normal",
+    "missing",
+    "db_row_only",
+    "journal_tmp",
+    "corrupt_row",
+    "user_version2",
+    "public_deleted",
+)
+
+
+def _r16_apply_state(library, state):
+    """Hand-chosen committed facts only; returns the queried id."""
+    if state == "missing":
+        return "ghost"
+    native = sqlite3.connect(library.db_path, isolation_level=None, timeout=5)
+    try:
+        if state == "db_row_only":
+            native.execute(
+                "INSERT INTO deleted_sessions(session_id,generation,status) "
+                "VALUES('old',1,'DELETE_PENDING')"
+            ).close()
+        elif state == "corrupt_row":
+            native.execute(
+                "INSERT INTO deleted_sessions(session_id,generation,status) VALUES('old',1,'R16BAD')"
+            ).close()
+        elif state == "user_version2":
+            native.execute("PRAGMA user_version=2").close()
+    finally:
+        native.close()
+    if state == "journal_tmp":
+        (library.root / "deletion-journal" / ".tmp-r16-explicit").write_bytes(b"{}")
+    elif state == "public_deleted":
+        library.delete_session("old")
+    return "old"
+
+
+def _r16_outcome(call):
+    try:
+        value = call()
+    except Exception as error:  # the fence-free Library is the oracle for the outcome
+        return ["RAISE", type(error).__name__, [str(item) for item in error.args]]
+    if isinstance(value, dict):
+        return [
+            "RETURN",
+            [[s.session_id, s.state.value, s.state_version] for s in value["sessions"]],
+            value["next"],
+            value["catalog_version"],
+        ]
+    if isinstance(value, list):
+        return ["RETURN", [getattr(item, "session_id", None) or item.to_dict() for item in value]]
+    return ["RETURN", [value.session_id, value.state.value, value.state_version]]
+
+
+def _r16_fence_free_differential(tmp_path, monkeypatch):
+    """L21 R16-D (U2P-R-09): a fenced Library answers exactly like a fence-free one.
+
+    7 committed states x 2 orders x 4 reads = 56 comparisons, plus the proof's own
+    schema check reached by an explicit version change at its R read (2 comparisons).
+    The oracle is the plain Library's actual outcome, never a product literal.
+    """
+    folder = tmp_path / "r16-fence-free"
+    folder.mkdir()
+    reads = {
+        "get_session": lambda library, sid: library.get_session(sid),
+        "chunks": lambda library, sid: library.chunks(sid),
+        "sessions_page": lambda library, sid: library.sessions_page(),
+        "list_sessions": lambda library, sid: library.list_sessions(),
+    }
+    orders = {
+        "A": ("get_session", "chunks", "sessions_page", "list_sessions"),
+        "B": ("sessions_page", "list_sessions", "get_session", "chunks"),
+    }
+    rows = []
+    for state in _R16_STATES:
+        for order, names in orders.items():
+            libraries = []
+            try:
+                for role in ("plain", "fenced"):
+                    library = Library(folder / f"{state}-{order}-{role}")
+                    library.create_session("old")
+                    library.transition("old", SessionState.RECORDING, 0)
+                    libraries.append(library)
+                plain, fenced = libraries
+                target = _r16_apply_state(plain, state)
+                assert _r16_apply_state(fenced, state) == target
+                fenced._sql_fenced.add(target)
+                stamp = fenced._sql_fenced.version(target)
+                for name in names:
+                    expected = _r16_outcome(
+                        lambda name=name, plain=plain, target=target: reads[name](plain, target)
+                    )
+                    actual = _r16_outcome(
+                        lambda name=name, fenced=fenced, target=target: reads[name](fenced, target)
+                    )
+                    assert actual == expected, (state, order, name, actual, expected)
+                    assert fenced._sql_fenced.version(target) == stamp
+                    rows.append({"state": state, "order": order, "read": name, "outcome": actual})
+            finally:
+                for library in libraries:
+                    library.close()
+    assert len(rows) == 56
+    for name in ("get_session", "chunks"):
+        libraries = []
+        try:
+            for role in ("plain", "fenced"):
+                library = Library(folder / f"proof-schema-{name}-{role}")
+                library.create_session("old")
+                library.transition("old", SessionState.RECORDING, 0)
+                libraries.append(library)
+            plain, fenced = libraries
+            _r16_apply_state(plain, "user_version2")
+            expected = _r16_outcome(lambda name=name, plain=plain: reads[name](plain, "old"))
+            fenced._sql_fenced.add("old")
+            stamp = fenced._sql_fenced.version("old")
+            owner, fired = fenced._sql_owner, []
+            original = db._ConnectionLoan.execute
+
+            def execute(
+                loan, sql, parameters=(), owner=owner, fired=fired, fenced=fenced, original=original
+            ):
+                if (
+                    not fired
+                    and loan.owner is owner
+                    and loan.lane == "R"
+                    and sql == "PRAGMA user_version"
+                    and not fenced._sql_root_owned()
+                ):
+                    # The R lane opened at version 1; the proof's own read now sees 2.
+                    native = sqlite3.connect(fenced.db_path, isolation_level=None, timeout=5)
+                    try:
+                        native.execute("PRAGMA user_version=2").close()
+                    finally:
+                        native.close()
+                    fired.append(sql)
+                return original(loan, sql, parameters)
+
+            with monkeypatch.context() as local:
+                local.setattr(db._ConnectionLoan, "execute", execute)
+                actual = _r16_outcome(lambda name=name, fenced=fenced: reads[name](fenced, "old"))
+            assert fired == ["PRAGMA user_version"]
+            assert actual == expected, (name, actual, expected)
+            assert fenced._sql_fenced.version("old") == stamp
+            rows.append({"state": "user_version2_at_proof_read", "read": name, "outcome": actual})
+        finally:
+            for library in libraries:
+                library.close()
+    assert len(rows) == 58
+    (tmp_path / "L21-R16-fence-free-differential.json").write_text(
+        json.dumps(rows, indent=2), encoding="utf8"
+    )
+
+
+def _r16_page_intents(tmp_path):
+    """L21 R16-P01..P06 (U2P-PERF-01 P1): the per-page intent statement keeps the
+    per-row filter: authority/reservation first, then this row's validated DB record,
+    the first invalid record in page order raising. Visible rows that also carry a
+    deletion record are explicit on-disk corruption (the trigger never leaves them).
+    """
+    from recoryn.domain import ValidationError
+
+    folder = tmp_path / "r16-page-intents"
+    folder.mkdir()
+    rows = []
+    cases = (
+        ("R16-P01", {}, None, ["a1", "a2", "a3"]),
+        ("R16-P02", {"a2": (1, "DELETE_PENDING")}, None, ["a1", "a3"]),
+        ("R16-P03", {"a2": (1, "R16BAD")}, None, ("Unsupported deletion status",)),
+        ("R16-P04", {"a1": (0, "DELETE_PENDING")}, None, ("Invalid integer",)),
+        ("R16-P05", {"a2": (1, "R16BAD")}, "a2", ["a1", "a3"]),
+        (
+            "R16-P06",
+            {"a1": (0, "DELETE_PENDING"), "a3": (1, "R16BAD")},
+            None,
+            ("Invalid integer",),
+        ),
+        (
+            "R16-P06b",
+            {"a1": (1, "R16BAD"), "a3": (0, "DELETE_PENDING")},
+            None,
+            ("Unsupported deletion status",),
+        ),
+    )
+    for case, records, reserved, expected in cases:
+        with Library(folder / case) as library:
+            for sid in ("a1", "a2", "a3"):
+                library.create_session(sid)
+            native = sqlite3.connect(library.db_path, isolation_level=None, timeout=5)
+            try:
+                native.execute("PRAGMA ignore_check_constraints=ON").close()
+                for sid, (generation, status) in records.items():
+                    native.execute(
+                        "INSERT INTO deleted_sessions(session_id,generation,status) VALUES(?,?,?)",
+                        (sid, generation, status),
+                    ).close()
+                    # Explicit corruption: keep the row visible despite the trigger.
+                    native.execute(
+                        "INSERT OR IGNORE INTO storage_visible_sessions VALUES(?)", (sid,)
+                    ).close()
+            finally:
+                native.close()
+            if reserved is not None:
+                library._reserved_intents[reserved] = 1  # explicit reservation fact
+            try:
+                if isinstance(expected, tuple):
+                    with pytest.raises(ValidationError) as refused:
+                        library.sessions_page()
+                    assert refused.value.args == expected
+                    actual = ["RAISE", list(refused.value.args)]
+                else:
+                    page = library.sessions_page()
+                    actual = [value.session_id for value in page["sessions"]]
+                    assert actual == expected
+            finally:
+                if reserved is not None:
+                    library._reserved_intents.pop(reserved, None)
+        rows.append(
+            {
+                "case": case,
+                "records": {key: list(value) for key, value in records.items()},
+                "reserved": reserved,
+                "actual": actual,
+            }
+        )
+    (tmp_path / "L21-R16-page-intents.json").write_text(json.dumps(rows, indent=2), encoding="utf8")
+
+
+def _r16_call_counts(tmp_path, monkeypatch):
+    """L21 R16-N01..N03 (U2P-PERF-01): identity checks and R borrows per list_sessions
+    and per steady-state audit are bounded by pages, not rows (counts, not time).
+
+    Sessions are added by committed SQL inserts (the catalog/visibility triggers run).
+    Page size is sessions_page's default 128 and a full page always asks for the next
+    one, so N reads N//128 + 1 pages: 1/127 read one page, 129/255 two, 257/383 three,
+    each ending in a non-empty partial page. The oracle is invariance across N, not a
+    product-derived number.
+    """
+    folder = tmp_path / "r16-call-counts"
+    folder.mkdir()
+    counts = {"identity": 0, "R": 0}
+    original_check = db._DatabaseIdentity.check
+    original_try = db._DatabaseOwner.try_borrow
+
+    def check(identity, original_check=original_check):
+        counts["identity"] += 1
+        return original_check(identity)
+
+    def try_borrow(owner, lane, *args, original_try=original_try, **kwargs):
+        if lane == "R":
+            counts["R"] += 1
+        return original_try(owner, lane, *args, **kwargs)
+
+    def counted(call):
+        counts.update(identity=0, R=0)
+        with monkeypatch.context() as local:
+            local.setattr(db._DatabaseIdentity, "check", check)
+            local.setattr(db._DatabaseOwner, "try_borrow", try_borrow)
+            result = call()
+        return result, dict(counts)
+
+    def insert(library, names):
+        native = sqlite3.connect(library.db_path, isolation_level=None, timeout=5)
+        try:
+            native.executemany(
+                "INSERT INTO sessions(session_id,state,state_version) VALUES(?,'CREATED',0)",
+                [(name,) for name in names],
+            ).close()
+        finally:
+            native.close()
+
+    path = folder / "library"
+    measured = {}
+    library = Library(path)
+    try:
+        library.create_session("s0000")
+        present = 1
+        for total in (1, 127, 129, 255, 257, 383):
+            insert(library, [f"s{index:04d}" for index in range(present, total)])
+            present = total
+            library.close()
+            library, opened = counted(lambda: Library(path))  # constructor audit included
+            listed, list_counts = counted(library.list_sessions)
+            audit, audit_counts = counted(library.verify_deletion_history)
+            assert len(listed) == total and audit == {"status": "READY", "code": ""}
+            measured[total] = {"open": opened, "list": list_counts, "audit": audit_counts}
+        # A2: at the same catalog size, 3 deletion records (H) and 2 still-present media
+        # folders (pending rows, P) are added by the public deletion path.
+        for sid in ("s0001", "s0002", "s0003"):
+            assert library.delete_session(sid)["state"] == "DELETED_LOCAL"
+        insert(library, ["t0001", "t0002", "t0003"])
+        for sid in ("s0001", "s0002"):
+            (library.root / "sessions" / sid).mkdir(parents=True, exist_ok=True)
+        assert library.verify_deletion_history(fresh=True)["status"] == "READY"
+        assert sorted(item["session_id"] for item in library.pending_deletions()) == [
+            "s0001",
+            "s0002",
+        ]
+        listed, list_counts = counted(library.list_sessions)
+        audit, audit_counts = counted(library.verify_deletion_history)
+        assert len(listed) == 383 and audit == {"status": "READY", "code": ""}
+        measured["383-H3-P2"] = {"list": list_counts, "audit": audit_counts}
+    finally:
+        library.close()
+    lists = {total: measured[total]["list"] for total in measured}
+    audits = {total: measured[total]["audit"] for total in measured}
+    opens = {total: measured[total]["open"] for total in measured if "open" in measured[total]}
+    # N01: same page count, different row count -> same counts.
+    assert lists[1] == lists[127] and lists[129] == lists[255] and lists[257] == lists[383]
+    assert lists["383-H3-P2"] == lists[383]
+    # N02: one more (full) page adds the same constant each time.
+    for key in ("identity", "R"):
+        step = lists[129][key] - lists[1][key]
+        assert step > 0 and lists[257][key] - lists[129][key] == step
+    # N03: the steady-state audit grows neither with rows nor with history/pending rows.
+    assert len({json.dumps(value, sort_keys=True) for value in audits.values()}) == 1
+    # N04: the constructor's audit (visibility rebuild) does not grow with rows.
+    assert len({json.dumps(value, sort_keys=True) for value in opens.values()}) == 1
+    (tmp_path / "L21-R16-call-counts.json").write_text(
+        json.dumps({str(key): value for key, value in measured.items()}, indent=2),
+        encoding="utf8",
+    )
+
+
+def _r16_replaced_between_statements(tmp_path, monkeypatch):
+    """L21 R16-R01 (U2P-PERF-01, no weakening): a database identity mismatch that
+    appears exactly between the statements P1/P2 now batch is still refused.
+
+    (a) list_sessions: after the page rows, before the single per-page intent statement.
+    (b) verify_deletion_history: after its first fetchall, before the next statement.
+    Invariant (hand): neither answers a value or READY. A foreign expected identity is
+    the existing binding-corruption input (r11-foreign-identity), not an OS replacement.
+    """
+    from recoryn.domain import ValidationError
+
+    folder = tmp_path / "r16-replaced"
+    folder.mkdir()
+    rows = []
+    foreign = folder / "foreign.sqlite"
+    sqlite3.connect(foreign).close()
+    with Library(folder / "library") as library:
+        for sid in ("a1", "a2", "a3"):
+            library.create_session(sid)
+        owner = library._sql_owner
+        identity = owner.identity
+        other = db._DatabaseIdentity.read(foreign)
+        assert other.inode != identity.inode
+        foreign_identity = replace(identity, inode=other.inode)
+        real_intents = library._db_intents
+        swapped = []
+        with monkeypatch.context() as local:
+
+            def intents(candidates, real_intents=real_intents, swapped=swapped, local=local):
+                if not swapped:
+                    local.setattr(owner, "identity", foreign_identity)
+                    swapped.append(list(candidates))
+                return real_intents(candidates)
+
+            local.setattr(library, "_db_intents", intents)
+            with pytest.raises(ValidationError) as refused:
+                library.list_sessions()
+        assert swapped == [["a1", "a2", "a3"]] and owner.identity is identity
+        assert refused.value.args == ("DELETION_HISTORY_UNAVAILABLE",)
+        rows.append({"case": "R16-R01a", "refused": list(refused.value.args)})
+        assert library.verify_deletion_history(fresh=True)["status"] == "READY"
+
+        real_fetchall = db._CursorLoan.fetchall
+        fetched = []
+        with monkeypatch.context() as local:
+
+            def fetchall(cursor, real_fetchall=real_fetchall, fetched=fetched, local=local):
+                result = real_fetchall(cursor)
+                if not fetched and cursor.loan.owner is owner and cursor.loan.lane == "R":
+                    fetched.append(len(result))
+                    local.setattr(owner, "identity", foreign_identity)
+                return result
+
+            local.setattr(db._CursorLoan, "fetchall", fetchall)
+            try:
+                audit = library.verify_deletion_history()
+            except (ValidationError, db._LaneError) as error:
+                audit = {"raised": type(error).__name__, "args": list(error.args)}
+        assert fetched and owner.identity is identity
+        assert audit != {"status": "READY", "code": ""}, audit
+        rows.append({"case": "R16-R01b", "audit": audit})
+        assert library.verify_deletion_history(fresh=True)["status"] == "READY"
+        assert [value.session_id for value in library.list_sessions()] == ["a1", "a2", "a3"]
+    (tmp_path / "L21-R16-replaced-between-statements.json").write_text(
+        json.dumps(rows, indent=2), encoding="utf8"
+    )
+
+
+# --- R16 U2P-R-10: discriminating subtraces (t10 draft by a pA sub-agent, run and
+# verified by pA before folding in: work/t10-integrated.py.txt, runs/t10-draft-r1-lf).
+
+_R16T_BUSY = ("SESSION_OPERATION_IN_PROGRESS",)
+_R16T_UNAVAILABLE = ("DELETION_HISTORY_UNAVAILABLE",)
+_R16T_INTENT = ("Session has a deletion intent",)
+_R16T_UNSAFE = ("Unsafe identifier",)
+_R16T_SCHEMA = ("Unsupported library schema",)
+_R16T_STATUS = ("Unsupported deletion status",)
+_R16T_HAND = ("CREATED", 0)
+
+_R16T_TABLES = (
+    "SELECT session_id,generation,status FROM deleted_sessions ORDER BY session_id",
+    "SELECT session_id FROM storage_visible_sessions ORDER BY session_id",
+    "SELECT session_id FROM storage_pending_deletions ORDER BY session_id",
+)
+
+
+# --------------------------------------------------------------------------- helpers
+
+
+def _r16t_shown(value):
+    if isinstance(value, dict) and "sessions" in value:
+        return {
+            "sessions": [(s.session_id, s.state.value, s.state_version) for s in value["sessions"]],
+            "next": value["next"],
+        }
+    if isinstance(value, list):
+        return [item.to_dict() for item in value]
+    return (value.session_id, value.state.value, value.state_version)
+
+
+def _r16t_outcome(call):
+    try:
+        value = call()
+    except Exception as error:  # differential oracle records the actual public error
+        return ("RAISE", type(error).__name__, error.args)
+    return ("RETURN", _r16t_shown(value))
+
+
+def _r16t_pair(folder):
+    """Two Libraries with hand state: "old" and "other" are CREATED/0, no chunks."""
+    plain, library = Library(folder / "plain"), Library(folder / "library")
+    for value in (plain, library):
+        value.create_session("old")
+        value.create_session("other")
+    return plain, library
+
+
+def _r16t_native(library):
+    return sqlite3.connect(library.db_path, isolation_level=None, timeout=5)
+
+
+def _r16t_tables(native):
+    return tuple(
+        tuple(tuple(row) for row in native.execute(sql).fetchall()) for sql in _R16T_TABLES
+    )
+
+
+def _r16t_atomic(native, statements):
+    native.execute("BEGIN IMMEDIATE").close()
+    try:
+        for sql, parameters in statements:
+            native.execute(sql, parameters).close()
+        native.execute("COMMIT").close()
+    except BaseException:
+        if native.in_transaction:
+            native.execute("ROLLBACK").close()
+        raise
+
+
+def _r16t_commit_deletion(native, sid, *, status="DELETE_PENDING", keep_visible=False):
+    """Actual committed deletion row (not a RAM fake).
+
+    Trigger ``storage_visible_delete`` (library.py:366-370) hides ``sid`` and records it
+    pending in the same transaction. ``keep_visible`` re-shows it: an explicit corruption
+    (a visible row next to its deleted row) that the trigger never produces.
+    """
+    statements = [
+        (
+            "INSERT INTO deleted_sessions(session_id,generation,status) VALUES(?,1,?)",
+            (sid, status),
+        )
+    ]
+    if keep_visible:
+        statements.append(("INSERT OR IGNORE INTO storage_visible_sessions VALUES(?)", (sid,)))
+    _r16t_atomic(native, statements)
+
+
+def _r16t_restore_deletion(native, sid, before):
+    """Undo the row AND both trigger effects, then prove all three tables are as before."""
+    _r16t_atomic(
+        native,
+        [
+            ("DELETE FROM deleted_sessions WHERE session_id=?", (sid,)),
+            ("DELETE FROM storage_pending_deletions WHERE session_id=?", (sid,)),
+            ("INSERT OR IGNORE INTO storage_visible_sessions VALUES(?)", (sid,)),
+        ],
+    )
+    assert _r16t_tables(native) == before
+
+
+def _r16t_reaudit(value):
+    # R09-a: a refused non-page proof (like _live) invalidates the same observation.
+    assert value.verify_deletion_history(fresh=True)["status"] == "READY"
+
+
+def _r16t_write(tmp_path, name, rows):
+    (tmp_path / ("L21-R16-" + name + ".json")).write_text(
+        json.dumps(rows, indent=2, default=str), encoding="utf8"
+    )
+
+
+# ------------------------------------------------------------------ path 1 (1916-1917)
+
+
+class _R16TAlias(str):
+    """A str subclass equal to a fenced key: not ``type(...) is str``."""
+
+
+def _r16_p1_invalid_ids(tmp_path, monkeypatch):
+    """Target: library.py:1916-1917 (proof type gate). Kills M-P1.
+
+    123 (R15 input) is kept for continuity, but alone it cannot discriminate: with the
+    gate removed, ``123 not in fences`` still returns None at 1920-1921. ``[]`` is
+    unhashable: without the gate, ``_TargetFences.__contains__`` (6205-6207) raises
+    TypeError before the original public validation (identifier, _safe.py:24-25).
+    """
+    folder = tmp_path / "r16-p1"
+    folder.mkdir()
+    rows = []
+    plain, library = _r16t_pair(folder)
+    try:
+        fences = library._sql_fenced
+        fences.add("old")
+        stamp = fences.version("old")
+        for name in ("get_session", "chunks"):
+            for label, bad in (("int", 123), ("list", [])):
+                actual = _r16t_outcome(lambda name=name, bad=bad: getattr(library, name)(bad))
+                reference = _r16t_outcome(lambda name=name, bad=bad: getattr(plain, name)(bad))
+                assert actual == reference == ("RAISE", "ValidationError", _R16T_UNSAFE), (
+                    name,
+                    label,
+                    actual,
+                    reference,
+                )
+                rows.append({"call": name, "input": label, "actual": actual})
+        # Optional second discriminator (pins the exact-str rule, see analysis.md):
+        # the fenced Library must refuse through the original path, not answer from the
+        # proof; the unfenced plain Library answers the committed hand value.
+        alias = _R16TAlias("old")
+        actual = _r16t_outcome(lambda: library.get_session(alias))
+        reference = _r16t_outcome(lambda: plain.get_session(alias))
+        assert actual == ("RAISE", "StateConflict", _R16T_BUSY)
+        assert reference == ("RETURN", ("old", *_R16T_HAND))
+        rows.append({"call": "get_session", "input": "str-subclass", "actual": actual})
+        assert fences.version("old") == stamp
+    finally:
+        plain.close()
+        library.close()
+    _r16t_write(tmp_path, "p1-invalid-ids", rows)
+
+
+# ------------------------------------------------------------------ path 5 (1931-1932)
+
+
+def _r16_p5_fence_cleared_between_cuts(tmp_path, monkeypatch):
+    """Target: library.py:1931-1932 (empty targets -> None). Kills M-P5.
+
+    A committed deletion of "old" exists. The fence disappears after the first cut, so
+    attempt 0 is ``changed``; attempt 1 has no target. Original: the proof yields and the
+    ordinary read (``_live`` -> ``_writer_intent``, 1559-1577, 1192-1246) refuses the
+    deletion. Mutant: an empty-target proof verifies no deletion (verify=()) and returns
+    CREATED/0 for a deleted session.
+    """
+    folder = tmp_path / "r16-p5"
+    folder.mkdir()
+    plain, library = _r16t_pair(folder)
+    native, plain_native = _r16t_native(library), _r16t_native(plain)
+    try:
+        fences = library._sql_fenced
+        fences.add("old")
+        before, plain_before = _r16t_tables(native), _r16t_tables(plain_native)
+        _r16t_commit_deletion(native, "old")
+        _r16t_commit_deletion(plain_native, "old")
+        real_cut = library._query_only_cut
+        removed, cuts = [], []
+
+        def clearing_cut(targets, *, page, real_cut=real_cut):
+            result = real_cut(targets, page=page)
+            cuts.append(targets)
+            if not removed:
+                removed.append(fences.discard_when("old", fences.version("old")))
+            return result
+
+        try:
+            with monkeypatch.context() as local:
+                local.setattr(library, "_query_only_cut", clearing_cut)
+                actual = _r16t_outcome(lambda: library.get_session("old"))
+            reference = _r16t_outcome(lambda: plain.get_session("old"))
+        finally:
+            _r16t_restore_deletion(native, "old", before)
+            _r16t_restore_deletion(plain_native, "old", plain_before)
+        assert removed == [True] and "old" not in fences
+        assert actual == reference == ("RAISE", "StateConflict", _R16T_INTENT)
+        # Secondary (structural): one changed attempt, then no further cut.
+        assert cuts == [("old",), ("old",)]
+        assert _r16t_outcome(lambda: library.get_session("old")) == ("RETURN", ("old", *_R16T_HAND))
+    finally:
+        native.close()
+        plain_native.close()
+        plain.close()
+        library.close()
+    _r16t_write(tmp_path, "p5-fence-cleared", {"actual": actual, "cuts": [list(c) for c in cuts]})
+
+
+# -------------------------------------------- path 6a (2299-2302 / 2923-2924, base 9bd44ac7)
+
+
+def _r16_p6a_fence_after_query(tmp_path, monkeypatch):
+    """Targets: get_session and chunks post-query proof. Kills M-P6S and M-P6C.
+
+    The original query reads the committed CREATED/0 with no fence; a deletion then
+    commits and its uncertain publication leaves a fence. The post-query proof reads the
+    committed deletion and refuses. With the post-proof removed, the stale original value
+    is returned. (R15 #6a returned the same CREATED/0 from both sources.)
+    """
+    folder = tmp_path / "r16-p6a"
+    folder.mkdir()
+    rows = []
+    plain, library = _r16t_pair(folder)
+    native, plain_native = _r16t_native(library), _r16t_native(plain)
+    try:
+        fences = library._sql_fenced
+        for name, query in (("get_session", "_get_session_query"), ("chunks", "_chunks_query")):
+            assert "old" not in fences
+            before, plain_before = _r16t_tables(native), _r16t_tables(plain_native)
+            real = getattr(library, query)
+            returned = []
+
+            def wrapped(sid, real=real, returned=returned):
+                value = real(sid)  # the original committed read: no fence, no deletion yet
+                _r16t_commit_deletion(native, sid)  # an actual deletion commits after it ...
+                fences.add(sid)  # ... and its uncertain publication leaves a fence
+                returned.append(_r16t_shown(value))
+                return value
+
+            try:
+                with monkeypatch.context() as local:
+                    local.setattr(library, query, wrapped)
+                    actual = _r16t_outcome(lambda name=name: getattr(library, name)("old"))
+            finally:
+                _r16t_restore_deletion(native, "old", before)
+            _r16t_commit_deletion(plain_native, "old")
+            try:
+                reference = _r16t_outcome(lambda name=name: getattr(plain, name)("old"))
+            finally:
+                _r16t_restore_deletion(plain_native, "old", plain_before)
+            stamp = fences.version("old")
+            assert len(returned) == 1 and stamp > 0
+            assert actual == reference == ("RAISE", "StateConflict", _R16T_INTENT)
+            rows.append({"call": name, "stale_original": returned[0], "actual": actual})
+            assert fences.discard_when("old", stamp)
+        assert _r16t_outcome(lambda: library.get_session("old")) == ("RETURN", ("old", *_R16T_HAND))
+    finally:
+        native.close()
+        plain_native.close()
+        plain.close()
+        library.close()
+    _r16t_write(tmp_path, "p6a-fence-after-query", rows)
+
+
+# ------------------------------------------------- path 7 (2491-2503, base 9bd44ac7)
+
+
+def _r16_p7_page_fence_after_query(tmp_path, monkeypatch):
+    """Target: sessions_page post-page proof. Kills M-P7.
+
+    The hook runs when the original "sessions_page" section exits, i.e. after the
+    original answer is final (it is assigned inside the section). It is independent of
+    the PERF P1 row filter and of internal ``_require_history`` call counts.
+    """
+    folder = tmp_path / "r16-p7"
+    folder.mkdir()
+    plain, library = _r16t_pair(folder)
+    native, plain_native = _r16t_native(library), _r16t_native(plain)
+    try:
+        fences = library._sql_fenced
+        assert not fences.snapshot()
+        baseline = library.sessions_page()
+        before, plain_before = _r16t_tables(native), _r16t_tables(plain_native)
+        real_section = library._sql_section
+        fired = []
+
+        @contextmanager
+        def section(*args, real_section=real_section, **kwargs):
+            with real_section(*args, **kwargs):
+                yield
+            if kwargs.get("purpose") == "sessions_page" and not fired:
+                _r16t_commit_deletion(native, "old")
+                fences.add("old")
+                fired.append(fences.version("old"))
+
+        try:
+            with monkeypatch.context() as local:
+                local.setattr(library, "_sql_section", section)
+                raw = library.sessions_page()
+        finally:
+            _r16t_restore_deletion(native, "old", before)
+        page = ("RETURN", _r16t_shown(raw))
+        _r16t_commit_deletion(plain_native, "old")
+        try:
+            reference = _r16t_outcome(plain.sessions_page)
+        finally:
+            _r16t_restore_deletion(plain_native, "old", plain_before)
+        expected = ("RETURN", {"sessions": [("other", *_R16T_HAND)], "next": None})
+        assert len(fired) == 1 and fences.version("old") == fired[0]
+        assert page == reference == expected
+        # Same catalog: deleted_sessions/visible triggers never touch storage_catalog_meta,
+        # and a native write does not bump _history_version.
+        assert raw["catalog_version"] == baseline["catalog_version"]
+        assert fences.discard_when("old", fired[0])
+        assert _r16t_outcome(library.sessions_page) == (
+            "RETURN",
+            {"sessions": [("old", *_R16T_HAND), ("other", *_R16T_HAND)], "next": None},
+        )
+    finally:
+        native.close()
+        plain_native.close()
+        plain.close()
+        library.close()
+    _r16t_write(tmp_path, "p7-page-fence-after-query", {"page": page, "fired": fired})
+
+
+# --------------------------------------------- path 8 (1967-1968, base 9bd44ac7)
+
+
+def _r16t_inside_proof():
+    frame = sys._getframe(1)
+    while frame is not None:
+        if (
+            frame.f_code.co_name == "_query_only_read"
+            and frame.f_globals.get("__name__") == library_module.__name__
+        ):
+            return True
+        frame = frame.f_back
+    return False
+
+
+def _r16_p8_version_after_r_open(tmp_path, monkeypatch):
+    """Target: the proof's own PRAGMA user_version check. Kills M-P8.
+
+    With the default ``validate_read_version=True`` (_library_db.py:743) a fresh R loan
+    validates user_version at open (_configure, _library_db.py:782-801), so a static
+    user_version=2 never reaches 1967-1968 (R15 #8, TA-02). Here the version is changed
+    after the proof's R loan is open and before its BEGIN (_library_db.py:647-661), so the
+    proof's own read (1966) sees 2. Expected literals come from the fence-free plain
+    Library in the same committed state (static user_version=2) plus hand literals.
+    """
+    folder = tmp_path / "r16-p8"
+    folder.mkdir()
+    rows = []
+    plain, library = _r16t_pair(folder)
+    native, plain_native = _r16t_native(library), _r16t_native(plain)
+    try:
+        fences = library._sql_fenced
+        fences.add("old")
+        stamp = fences.version("old")
+        owner = library._sql_owner
+        real_snapshot = owner.readonly_snapshot
+        calls = {
+            "get_session": (lambda v: v.get_session("old"), _R16T_UNAVAILABLE),
+            "chunks": (lambda v: v.chunks("old"), _R16T_UNAVAILABLE),
+            "sessions_page": (lambda v: v.sessions_page(), _R16T_SCHEMA),
+        }
+        for name, (call, literal) in calls.items():
+            bumped = []
+
+            @contextmanager
+            def snapshot(real_snapshot=real_snapshot, bumped=bumped):
+                with real_snapshot() as loan:  # R open validated user_version == 1 here
+                    if not bumped and _r16t_inside_proof():
+                        native.execute("PRAGMA user_version=2").close()
+                        bumped.append(True)
+                    yield loan
+
+            try:
+                with monkeypatch.context() as local:
+                    local.setattr(owner, "readonly_snapshot", snapshot)
+                    actual = _r16t_outcome(lambda call=call: call(library))
+            finally:
+                native.execute("PRAGMA user_version=1").close()
+            plain_native.execute("PRAGMA user_version=2").close()
+            try:
+                reference = _r16t_outcome(lambda call=call: call(plain))
+            finally:
+                plain_native.execute("PRAGMA user_version=1").close()
+            assert bumped == [True], name
+            assert actual == reference == ("RAISE", "ValidationError", literal), (
+                name,
+                actual,
+                reference,
+            )
+            assert fences.version("old") == stamp
+            rows.append({"call": name, "actual": actual, "plain": reference})
+            if name != "sessions_page":
+                _r16t_reaudit(library)
+                _r16t_reaudit(plain)
+    finally:
+        native.close()
+        plain_native.close()
+        plain.close()
+        library.close()
+    _r16t_write(tmp_path, "p8-version-after-r-open", rows)
+
+
+# ------------------------------------- path 10 (status checks 2035-2038 / 2070-2072)
+
+
+def _r16_p10_deletion_status_restored(tmp_path, monkeypatch):
+    """Full restoration of deleted/visible/pending rows (TA-03), observed publicly.
+
+    10a: trigger-hidden corrupt status row -> non-page proof and _live agree.
+    10b: explicit corruption keeps "old" visible -> R09-b page row validation is reached.
+    After each case the three tables equal the pre-injection snapshot, and finally the
+    public page lists both sessions and pending_deletions() is empty.
+    """
+    folder = tmp_path / "r16-p10"
+    folder.mkdir()
+    rows = {}
+    plain, library = _r16t_pair(folder)
+    native, plain_native = _r16t_native(library), _r16t_native(plain)
+    try:
+        fences = library._sql_fenced
+        fences.add("old")
+        stamp = fences.version("old")
+        for keep_visible, label in ((False, "10a"), (True, "10b")):
+            results = {}
+            sides = (("library", library, native), ("plain", plain, plain_native))
+            for key, value, connection in sides:
+                before = _r16t_tables(connection)
+                _r16t_commit_deletion(connection, "old", status="R16", keep_visible=keep_visible)
+                try:
+                    if keep_visible:
+                        results[key] = (_r16t_outcome(value.sessions_page),)
+                    else:
+                        results[key] = (
+                            _r16t_outcome(lambda value=value: value.get_session("old")),
+                            _r16t_outcome(lambda value=value: value.chunks("old")),
+                        )
+                finally:
+                    _r16t_restore_deletion(connection, "old", before)
+                if not keep_visible:
+                    _r16t_reaudit(value)
+            expected = (
+                (("RAISE", "ValidationError", _R16T_STATUS),)
+                if keep_visible
+                else (("RAISE", "ValidationError", _R16T_UNAVAILABLE),) * 2
+            )
+            assert results["library"] == results["plain"] == expected, (label, results)
+            rows[label] = results
+        assert fences.version("old") == stamp
+        assert fences.discard_when("old", stamp)
+        listed = _r16t_outcome(library.sessions_page)
+        assert listed == (
+            "RETURN",
+            {"sessions": [("old", *_R16T_HAND), ("other", *_R16T_HAND)], "next": None},
+        )
+        assert library.pending_deletions() == []
+    finally:
+        native.close()
+        plain_native.close()
+        plain.close()
+        library.close()
+    _r16t_write(tmp_path, "p10-deletion-status-restored", rows)
+
+
+# --------------------------------------------------------------------------- M05
+
+
+class _R16TDrained:
+    """A stopped controller: genuinely drained ACK tuple, not live (pB r7 probe shape)."""
+
+    def capture_control_state(self):
+        return ("run-r16-m05", True, True, True)
+
+    def is_live(self):
+        return False
+
+
+class _R16TPeer:
+    """Holds one real lock in another thread until released (barrier; no sleep oracle)."""
+
+    def __init__(self, lock, name):
+        self.lock = lock
+        self.held, self.release, self.done = threading.Event(), threading.Event(), threading.Event()
+        self.thread = threading.Thread(target=self._run, name=name, daemon=True)
+
+    def _run(self):
+        with self.lock:
+            self.held.set()
+            self.release.wait(5)  # cleanup bound only, never a positive oracle
+        self.done.set()
+
+    def start(self):
+        self.thread.start()
+        assert self.held.wait(5)
+
+    def stop(self):
+        self.release.set()
+        self.thread.join(5)
+        assert not self.thread.is_alive()
+
+
+def _r16t_controlled(path):
+    library = Library(path)
+    library.create_session("rec")
+    library.transition("rec", SessionState.RECORDING, 0)
+    controller = _R16TDrained()
+    registration = library.register_capture_controller("rec", controller)
+    context = library.capture_control("rec", controller, registration)
+    return library, controller, registration, context
+
+
+def _r16t_wait_hook(waits, peers):
+    def wait(delay):
+        waits.append((sys._getframe(1).f_code.co_name, delay))
+        for peer in peers:  # only a retry reaches here; it then sees no contention
+            peer.stop()
+
+    return wait
+
+
+def _r16t_session_lock(library, sid):
+    with library._mutex:
+        return library._session_locks.setdefault(sid, threading.RLock())
+
+
+def _r16_m05_recover_session(tmp_path, monkeypatch):
+    """M05-B: public recover_session(capture_control) through the real _sql_section.
+
+    Injection at _session_operation's own section (library.py:2613), after its fence
+    check (2603) and inside the capture scope: an explicit new fence plus a real root
+    holder. _sql_section (5927-5947) computes retry_contention=False for the capture
+    scope; the single attempt fails its try-root (1739) and refuses at once. Under M05 the
+    attempt retries through _entry_wait (1785), the root becomes free and recovery
+    succeeds. Independent of R07 (non-query-only section).
+    """
+    library, controller, registration, context = _r16t_controlled(tmp_path / "r16-m05-recover")
+    peers, waits, flags, fired = [], [], [], []
+    real_section = library._sql_section
+    real_target = library._reconcile_entry_target
+
+    @contextmanager
+    def section(*args, real_section=real_section, **kwargs):
+        if (
+            not fired
+            and kwargs.get("purpose") == "_session_operation"
+            and getattr(library._capture_scopes, "current", None) is context
+        ):
+            library._sql_fenced.add("rec")  # explicit negative-stamp injection
+            fired.append(library._sql_fenced.version("rec"))
+            peer = _R16TPeer(library._mutex, "r16-m05-root")
+            peers.append(peer)
+            peer.start()
+        with real_section(*args, **kwargs):
+            yield
+
+    def target(session_id, *, real_target=real_target, **kwargs):  # observation only
+        flags.append(kwargs.get("retry_contention"))
+        return real_target(session_id, **kwargs)
+
+    try:
+        with monkeypatch.context() as local:
+            local.setattr(library, "_sql_section", section)
+            local.setattr(library, "_reconcile_entry_target", target)
+            local.setattr(library_module, "_entry_wait", _r16t_wait_hook(waits, peers))
+            refused = _r16t_outcome(lambda: library.recover_session("rec", capture_control=context))
+        for peer in peers:
+            peer.stop()
+        assert refused == ("RAISE", "StateConflict", _R16T_BUSY)
+        assert waits == []  # one capture attempt, no contention retry
+        assert len(fired) == 1 and library._sql_fenced.version("rec") == fired[0]
+        session = library.get_session("rec")  # fence kept; committed value unchanged
+        assert (session.state.value, session.state_version) == ("RECORDING", 1)
+        # Positive control: the same call without contention keeps R11 behaviour.
+        result = library.recover_session("rec", capture_control=context)
+        assert result["previous_state"] == "RECORDING"
+        assert library._sql_fenced.version("rec") == 0
+    finally:
+        for peer in peers:
+            peer.release.set()
+            peer.thread.join(5)
+        library.close()
+    _r16t_write(
+        tmp_path,
+        "m05-recover-session",
+        {"refused": refused, "waits": waits, "retry_flags_observed": flags, "fence": fired},
+    )
+
+
+def _r16_m05_capture_scope_reads(tmp_path, monkeypatch):
+    """M05-A: capture-scoped get_session/chunks (R07 path) with real S contention.
+
+    Requires R07 (5930): the query-only section reconciles inside a capture scope with
+    retry_contention=False. A peer holds the session lock; the single attempt fails its
+    try-S (1840) and refuses. The positive control (no contention) must repair the fence
+    and answer like R11, which also kills a revert of R07 (M-R07).
+    """
+    library, controller, registration, context = _r16t_controlled(tmp_path / "r16-m05-scope")
+    rows, all_peers = [], []
+    try:
+        lock = _r16t_session_lock(library, "rec")
+        expected = {"get_session": ("RETURN", ("rec", "RECORDING", 1)), "chunks": ("RETURN", [])}
+        for name in ("get_session", "chunks"):
+            peers, waits = [], []
+            with library._capture_scope("rec", context):
+                library._sql_fenced.add("rec")
+                stamp = library._sql_fenced.version("rec")
+                peer = _R16TPeer(lock, "r16-m05-S-" + name)
+                peers.append(peer)
+                all_peers.append(peer)
+                peer.start()
+                with monkeypatch.context() as local:
+                    local.setattr(library_module, "_entry_wait", _r16t_wait_hook(waits, peers))
+                    refused = _r16t_outcome(lambda name=name: getattr(library, name)("rec"))
+                peer.stop()
+                assert refused == ("RAISE", "StateConflict", _R16T_BUSY), (name, refused, waits)
+                assert waits == [] and library._sql_fenced.version("rec") == stamp
+                repaired = _r16t_outcome(lambda name=name: getattr(library, name)("rec"))
+                assert repaired == expected[name]
+                assert library._sql_fenced.version("rec") == 0
+            rows.append({"call": name, "refused": refused, "waits": waits, "repaired": repaired})
+    finally:
+        for peer in all_peers:
+            peer.release.set()
+            peer.thread.join(5)
+        library.close()
+    _r16t_write(tmp_path, "m05-capture-scope-reads", rows)
+
+
+def _r16_m05_sql_capture_reads(tmp_path, monkeypatch):
+    """M05-C (optional): the sql_capture conjunct, via the private registration binding.
+
+    ``_capture_registration`` (6085) only sets ``_sql_capture.value``; the reconcile then
+    builds its context from the registered drained controller (1807-1826). Kills M05 and
+    M05b (sql_capture conjunct dropped); M05-A/B cannot see M05b.
+    """
+    library, controller, registration, context = _r16t_controlled(tmp_path / "r16-m05-sqlcap")
+    peers, waits = [], []
+    try:
+        lock = _r16t_session_lock(library, "rec")
+        with library._capture_registration(controller, registration, object()):
+            library._sql_fenced.add("rec")
+            stamp = library._sql_fenced.version("rec")
+            peer = _R16TPeer(lock, "r16-m05-S-sqlcap")
+            peers.append(peer)
+            peer.start()
+            with monkeypatch.context() as local:
+                local.setattr(library_module, "_entry_wait", _r16t_wait_hook(waits, peers))
+                refused = _r16t_outcome(lambda: library.get_session("rec"))
+            peer.stop()
+            assert refused == ("RAISE", "StateConflict", _R16T_BUSY)
+            assert waits == [] and library._sql_fenced.version("rec") == stamp
+            repaired = _r16t_outcome(lambda: library.get_session("rec"))
+            assert repaired == ("RETURN", ("rec", "RECORDING", 1))
+            assert library._sql_fenced.version("rec") == 0
+    finally:
+        for peer in peers:
+            peer.release.set()
+            peer.thread.join(5)
+        library.close()
+    _r16t_write(tmp_path, "m05-sql-capture-reads", {"refused": refused, "waits": waits})
