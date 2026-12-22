@@ -1,0 +1,9 @@
+{
+  "branch": "task/g04-f3-hold-u2",
+  "parent": "1622f9c9aff9f1c72c718742d5132939e61dba6d",
+  "message_file": "build/d08-backup/r5/u2-message.txt",
+  "files": {
+    "src/recoryn/storage/library.py": "build/g04-f3-hold-u2-implementation/fix-r16/candidate/src/recoryn/storage/library.py",
+    "tests/unit/test_library_db_lanes.py": "build/g04-f3-hold-u2-implementation/fix-r16/candidate/tests/unit/test_library_db_lanes.py"
+  }
+}
