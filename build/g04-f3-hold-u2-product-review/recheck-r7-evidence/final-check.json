@@ -1,0 +1,14 @@
+{
+  "inputs_changed": {},
+  "exact23_sources_changed": {},
+  "git_head": "cf1e561f8972f19c72f1417590fca8e69cdb6cde",
+  "git_status": [
+    "?? docs/reviews/g09a-readiness-cross-review.md",
+    "?? docs/reviews/g09a-readiness-review.md",
+    "?? docs/testing/g10-export-split-cases.md",
+    "?? docs/testing/g14-retention-diagnostics-cases.md"
+  ],
+  "git_status_as_expected": true,
+  "report_sha256": "92c082d414224952466ef70b7117606343cc35a19b87433a7ebdefa5095682f3",
+  "sealed_files": 435
+}

@@ -1,0 +1,248 @@
+..FF..FF                                                                 [100%]
+================================== FAILURES ===================================
+______ test_close_completion_never_touches_a_destroyed_window[QT-S3-03] _______
+
+application = <PySide6.QtWidgets.QApplication(0x1fdb535af20) at 0x000001FDB678ADC0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FDB702AF10>
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/priv-qtimer-s3/bt-red/test_close_completion_never_to2')
+case = 'QT-S3-03'
+
+    @pytest.mark.parametrize("case", sorted(QT_S3_CASES), ids=sorted(QT_S3_CASES))
+    def test_close_completion_never_touches_a_destroyed_window(
+        application, monkeypatch, tmp_path: Path, case: str
+    ) -> None:
+        import sys
+    
+        import shiboken6
+        from PySide6.QtCore import QEvent
+    
+        outcome, at_delivery, timer_state, closing, removals_expected = QT_S3_CASES[case]
+        reported: list[BaseException] = []
+        # PySide hands an exception raised in a queued Python slot to sys.excepthook.
+        monkeypatch.setattr(sys, "excepthook", lambda kind, error, trace: reported.append(error))
+        removed: list[object] = []
+        real_remove = QApplication.removeNativeEventFilter
+    
+        def remove(app: QApplication, native_filter: object) -> None:
+            removed.append(native_filter)
+            real_remove(app, native_filter)
+    
+        monkeypatch.setattr(QApplication, "removeNativeEventFilter", remove)
+        with Library(tmp_path / "library") as library:
+            window = MainWindow(library)
+            timer, power_filter = window.timer, window._power_filter
+            if timer_state == "stopped":
+                timer.stop()
+            if outcome == "failed":
+                real_close, failed_once = window.ledger.close, []
+    
+                def close_then_fail() -> None:
+                    real_close()  # every resource is closed; only the completion differs
+                    if not failed_once:
+                        failed_once.append(True)
+                        raise RuntimeError("fixture shutdown failure")
+    
+                monkeypatch.setattr(window.ledger, "close", close_then_fail)
+            window.close()
+            assert window._closing_requested and window.busy  # queued, not yet delivered
+            if at_delivery == "destroyed":
+                window.deleteLater()
+                # What a nested loop (a modal's exec) does first: the window's destructor runs
+                # before the queued completion; its control pool waits for the shutdown.
+                QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+                assert not shiboken6.isValid(window) and not shiboken6.isValid(timer)
+            settle(window, application)
+>           assert reported == [], [repr(error) for error in reported]
+E           AssertionError: ["RuntimeError('libshiboken: Internal C++ object (PySide6.QtCore.QTimer) already deleted.')"]
+E           assert [RuntimeError...dy deleted.')] == []
+E             
+E             Left contains one more item: RuntimeError('libshiboken: Internal C++ object (PySide6.QtCore.QTimer) already deleted.')
+E             Use -v to get more diff
+
+tests\ui\test_desktop_ui.py:196: AssertionError
+______ test_close_completion_never_touches_a_destroyed_window[QT-S3-04] _______
+
+application = <PySide6.QtWidgets.QApplication(0x1fdb535af20) at 0x000001FDB678ADC0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FDB702AAD0>
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/priv-qtimer-s3/bt-red/test_close_completion_never_to3')
+case = 'QT-S3-04'
+
+    @pytest.mark.parametrize("case", sorted(QT_S3_CASES), ids=sorted(QT_S3_CASES))
+    def test_close_completion_never_touches_a_destroyed_window(
+        application, monkeypatch, tmp_path: Path, case: str
+    ) -> None:
+        import sys
+    
+        import shiboken6
+        from PySide6.QtCore import QEvent
+    
+        outcome, at_delivery, timer_state, closing, removals_expected = QT_S3_CASES[case]
+        reported: list[BaseException] = []
+        # PySide hands an exception raised in a queued Python slot to sys.excepthook.
+        monkeypatch.setattr(sys, "excepthook", lambda kind, error, trace: reported.append(error))
+        removed: list[object] = []
+        real_remove = QApplication.removeNativeEventFilter
+    
+        def remove(app: QApplication, native_filter: object) -> None:
+            removed.append(native_filter)
+            real_remove(app, native_filter)
+    
+        monkeypatch.setattr(QApplication, "removeNativeEventFilter", remove)
+        with Library(tmp_path / "library") as library:
+            window = MainWindow(library)
+            timer, power_filter = window.timer, window._power_filter
+            if timer_state == "stopped":
+                timer.stop()
+            if outcome == "failed":
+                real_close, failed_once = window.ledger.close, []
+    
+                def close_then_fail() -> None:
+                    real_close()  # every resource is closed; only the completion differs
+                    if not failed_once:
+                        failed_once.append(True)
+                        raise RuntimeError("fixture shutdown failure")
+    
+                monkeypatch.setattr(window.ledger, "close", close_then_fail)
+            window.close()
+            assert window._closing_requested and window.busy  # queued, not yet delivered
+            if at_delivery == "destroyed":
+                window.deleteLater()
+                # What a nested loop (a modal's exec) does first: the window's destructor runs
+                # before the queued completion; its control pool waits for the shutdown.
+                QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+                assert not shiboken6.isValid(window) and not shiboken6.isValid(timer)
+            settle(window, application)
+>           assert reported == [], [repr(error) for error in reported]
+E           AssertionError: ["RuntimeError('libshiboken: Internal C++ object (PySide6.QtCore.QTimer) already deleted.')"]
+E           assert [RuntimeError...dy deleted.')] == []
+E             
+E             Left contains one more item: RuntimeError('libshiboken: Internal C++ object (PySide6.QtCore.QTimer) already deleted.')
+E             Use -v to get more diff
+
+tests\ui\test_desktop_ui.py:196: AssertionError
+______ test_close_completion_never_touches_a_destroyed_window[QT-S3-07] _______
+
+application = <PySide6.QtWidgets.QApplication(0x1fdb535af20) at 0x000001FDB678ADC0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FDB74C4C80>
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/priv-qtimer-s3/bt-red/test_close_completion_never_to6')
+case = 'QT-S3-07'
+
+    @pytest.mark.parametrize("case", sorted(QT_S3_CASES), ids=sorted(QT_S3_CASES))
+    def test_close_completion_never_touches_a_destroyed_window(
+        application, monkeypatch, tmp_path: Path, case: str
+    ) -> None:
+        import sys
+    
+        import shiboken6
+        from PySide6.QtCore import QEvent
+    
+        outcome, at_delivery, timer_state, closing, removals_expected = QT_S3_CASES[case]
+        reported: list[BaseException] = []
+        # PySide hands an exception raised in a queued Python slot to sys.excepthook.
+        monkeypatch.setattr(sys, "excepthook", lambda kind, error, trace: reported.append(error))
+        removed: list[object] = []
+        real_remove = QApplication.removeNativeEventFilter
+    
+        def remove(app: QApplication, native_filter: object) -> None:
+            removed.append(native_filter)
+            real_remove(app, native_filter)
+    
+        monkeypatch.setattr(QApplication, "removeNativeEventFilter", remove)
+        with Library(tmp_path / "library") as library:
+            window = MainWindow(library)
+            timer, power_filter = window.timer, window._power_filter
+            if timer_state == "stopped":
+                timer.stop()
+            if outcome == "failed":
+                real_close, failed_once = window.ledger.close, []
+    
+                def close_then_fail() -> None:
+                    real_close()  # every resource is closed; only the completion differs
+                    if not failed_once:
+                        failed_once.append(True)
+                        raise RuntimeError("fixture shutdown failure")
+    
+                monkeypatch.setattr(window.ledger, "close", close_then_fail)
+            window.close()
+            assert window._closing_requested and window.busy  # queued, not yet delivered
+            if at_delivery == "destroyed":
+                window.deleteLater()
+                # What a nested loop (a modal's exec) does first: the window's destructor runs
+                # before the queued completion; its control pool waits for the shutdown.
+                QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+                assert not shiboken6.isValid(window) and not shiboken6.isValid(timer)
+            settle(window, application)
+>           assert reported == [], [repr(error) for error in reported]
+E           AssertionError: ["RuntimeError('libshiboken: Internal C++ object (PySide6.QtWidgets.QLabel) already deleted.')"]
+E           assert [RuntimeError...dy deleted.')] == []
+E             
+E             Left contains one more item: RuntimeError('libshiboken: Internal C++ object (PySide6.QtWidgets.QLabel) already deleted.')
+E             Use -v to get more diff
+
+tests\ui\test_desktop_ui.py:196: AssertionError
+______ test_close_completion_never_touches_a_destroyed_window[QT-S3-08] _______
+
+application = <PySide6.QtWidgets.QApplication(0x1fdb535af20) at 0x000001FDB678ADC0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FDB74C6030>
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/priv-qtimer-s3/bt-red/test_close_completion_never_to7')
+case = 'QT-S3-08'
+
+    @pytest.mark.parametrize("case", sorted(QT_S3_CASES), ids=sorted(QT_S3_CASES))
+    def test_close_completion_never_touches_a_destroyed_window(
+        application, monkeypatch, tmp_path: Path, case: str
+    ) -> None:
+        import sys
+    
+        import shiboken6
+        from PySide6.QtCore import QEvent
+    
+        outcome, at_delivery, timer_state, closing, removals_expected = QT_S3_CASES[case]
+        reported: list[BaseException] = []
+        # PySide hands an exception raised in a queued Python slot to sys.excepthook.
+        monkeypatch.setattr(sys, "excepthook", lambda kind, error, trace: reported.append(error))
+        removed: list[object] = []
+        real_remove = QApplication.removeNativeEventFilter
+    
+        def remove(app: QApplication, native_filter: object) -> None:
+            removed.append(native_filter)
+            real_remove(app, native_filter)
+    
+        monkeypatch.setattr(QApplication, "removeNativeEventFilter", remove)
+        with Library(tmp_path / "library") as library:
+            window = MainWindow(library)
+            timer, power_filter = window.timer, window._power_filter
+            if timer_state == "stopped":
+                timer.stop()
+            if outcome == "failed":
+                real_close, failed_once = window.ledger.close, []
+    
+                def close_then_fail() -> None:
+                    real_close()  # every resource is closed; only the completion differs
+                    if not failed_once:
+                        failed_once.append(True)
+                        raise RuntimeError("fixture shutdown failure")
+    
+                monkeypatch.setattr(window.ledger, "close", close_then_fail)
+            window.close()
+            assert window._closing_requested and window.busy  # queued, not yet delivered
+            if at_delivery == "destroyed":
+                window.deleteLater()
+                # What a nested loop (a modal's exec) does first: the window's destructor runs
+                # before the queued completion; its control pool waits for the shutdown.
+                QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+                assert not shiboken6.isValid(window) and not shiboken6.isValid(timer)
+            settle(window, application)
+>           assert reported == [], [repr(error) for error in reported]
+E           AssertionError: ["RuntimeError('libshiboken: Internal C++ object (PySide6.QtWidgets.QLabel) already deleted.')"]
+E           assert [RuntimeError...dy deleted.')] == []
+E             
+E             Left contains one more item: RuntimeError('libshiboken: Internal C++ object (PySide6.QtWidgets.QLabel) already deleted.')
+E             Use -v to get more diff
+
+tests\ui\test_desktop_ui.py:196: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/ui/test_desktop_ui.py::test_close_completion_never_touches_a_destroyed_window[QT-S3-03]
+FAILED tests/ui/test_desktop_ui.py::test_close_completion_never_touches_a_destroyed_window[QT-S3-04]
+FAILED tests/ui/test_desktop_ui.py::test_close_completion_never_touches_a_destroyed_window[QT-S3-07]
+FAILED tests/ui/test_desktop_ui.py::test_close_completion_never_touches_a_destroyed_window[QT-S3-08]
+4 failed, 4 passed, 8 deselected in 4.63s

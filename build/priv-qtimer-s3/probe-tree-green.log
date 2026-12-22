@@ -1,0 +1,52 @@
+
+PROBE[top_level_processEvents] after-close busy=True | after-top-level-processEvents valid=True | shutdown-done busy=True closing=False | end valid=True busy=False closing=True
+.
+PROBE[nested_event_loop] after-close busy=True | after-top-level-processEvents valid=True | shutdown-done busy=True closing=False | window-destroyed | end valid=False busy=False closing=True
+F
+================================== FAILURES ===================================
+________________________ test_probe[nested_event_loop] ________________________
+
+follow_up = 'nested_event_loop'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/priv-qtimer-s3/probe-tree-green/test_probe_nested_event_loop_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000017A385ED6D0>
+
+    @pytest.mark.parametrize("follow_up", ["top_level_processEvents", "nested_event_loop"])
+    def test_probe(follow_up: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        app = QApplication.instance() or QApplication([])
+        trace: list[str] = []
+        monkeypatch.setattr(
+            sys, "excepthook", lambda kind, error, tb: trace.append("excepthook:" + str(error))
+        )
+        with Library(tmp_path / "library") as library:
+            window = MainWindow(library)
+            window.timer.stop()
+            window.destroyed.connect(lambda *args: trace.append("window-destroyed"))
+            window.close()
+            trace.append(f"after-close busy={window.busy}")
+            window.deleteLater()
+            app.processEvents()  # exactly what the a11y test does
+            trace.append(f"after-top-level-processEvents valid={shiboken6.isValid(window)}")
+            assert window.pool.waitForDone(5000)  # shutdown done; its finished is queued only
+            trace.append(f"shutdown-done busy={window.busy} closing={window._closing}")
+            if follow_up == "top_level_processEvents":
+                app.processEvents()
+            else:
+                loop = QEventLoop()
+                QTimer.singleShot(0, loop.quit)
+                loop.exec()
+                app.processEvents()
+            trace.append(
+                f"end valid={shiboken6.isValid(window)} busy={window.busy} closing={window._closing}"
+            )
+        print(f"\nPROBE[{follow_up}] " + " | ".join(trace))
+        if follow_up == "top_level_processEvents":
+            assert not any(item.startswith("excepthook") for item in trace)
+        else:
+>           assert any("QTimer) already deleted" in item for item in trace)
+E           assert False
+E            +  where False = any(<generator object test_probe.<locals>.<genexpr> at 0x0000017A36D198A0>)
+
+tests\ui\test_zz_mechanism_probe.py:54: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/ui/test_zz_mechanism_probe.py::test_probe[nested_event_loop] - a...
+1 failed, 1 passed in 1.78s

@@ -1,0 +1,107 @@
+{
+  "gs02-eight-1": {
+    "collected": 8,
+    "unique": 8,
+    "selection_equal": true,
+    "phases": {
+      "call:passed": 8,
+      "setup:passed": 8,
+      "teardown:passed": 8
+    },
+    "xml": {
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "exit": 0,
+    "files_unchanged": true,
+    "file_count": 476,
+    "origins_in_tree": true,
+    "wall": 123.70916229998693
+  },
+  "gs02-eight-2": {
+    "collected": 8,
+    "unique": 8,
+    "selection_equal": true,
+    "phases": {
+      "call:passed": 8,
+      "setup:passed": 8,
+      "teardown:passed": 8
+    },
+    "xml": {
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "exit": 0,
+    "files_unchanged": true,
+    "file_count": 476,
+    "origins_in_tree": true,
+    "wall": 97.14427889999934
+  },
+  "gs02-eight-3": {
+    "collected": 8,
+    "unique": 8,
+    "selection_equal": true,
+    "phases": {
+      "call:passed": 8,
+      "setup:passed": 8,
+      "teardown:passed": 8
+    },
+    "xml": {
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "exit": 0,
+    "files_unchanged": true,
+    "file_count": 476,
+    "origins_in_tree": true,
+    "wall": 104.12313800002448
+  },
+  "lf89": {
+    "collected": 89,
+    "unique": 89,
+    "selection_equal": true,
+    "phases": {
+      "call:passed": 89,
+      "setup:passed": 89,
+      "teardown:passed": 89
+    },
+    "xml": {
+      "tests": "89",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "exit": 0,
+    "files_unchanged": true,
+    "file_count": 475,
+    "origins_in_tree": true,
+    "wall": 189.26544349989854
+  },
+  "crlf89": {
+    "collected": 89,
+    "unique": 89,
+    "selection_equal": true,
+    "phases": {
+      "call:passed": 89,
+      "setup:passed": 89,
+      "teardown:passed": 89
+    },
+    "xml": {
+      "tests": "89",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "exit": 0,
+    "files_unchanged": true,
+    "file_count": 475,
+    "origins_in_tree": true,
+    "wall": 184.6803686999483
+  }
+}

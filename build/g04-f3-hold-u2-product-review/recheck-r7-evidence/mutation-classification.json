@@ -1,0 +1,33 @@
+{
+  "rule": "control L01 PASS in every mutant copy; one span per copy; patch.json holds offset/old/new/before/mutant sha and reverse_equal. Kill = assertion FAIL at a named line, not import/collection/timeout. Rows failing in the normal copy (D corrupt_row, D user_version2) and r1 S/Q rows with the reviewer-harness TypeError are excluded from kill counting.",
+  "excluded_normal_fail": ["test_review_r7.py D[corrupt_row]", "test_review_r7.py D[user_version2]"],
+  "excluded_invalid_harness_r1": ["test_review_r7.py S", "test_review_r7.py Q1[chunks|page|session]", "test_review_r7.py Q2"],
+  "mutants": {
+    "M01 query-only success clears fence (non-page)": {
+      "class": "KILLED",
+      "author_nodes": ["L14 test_library_db_lanes.py:1017", "L21 :4237", "P10 test_commit_publish_races.py:617", "P13 :470", "P14 :470", "D08 test_management_commit_isolation.py:394"],
+      "reviewer_nodes": ["D[normal] test_review_r7.py:130", "D[missing] :130", "C :158", "S test_review_r7b.py:108", "Q1[chunks] :139", "Q1[session] :139"]
+    },
+    "M02 query-only ignores stamp change": {
+      "class": "KILLED",
+      "author_nodes": ["L21 test_library_db_lanes.py:4305 (R cuts 1 != 2)", "P10 test_commit_publish_races.py:621 (R loans 1 != 2)"],
+      "reviewer_nodes": ["Q1[chunks|page|session] test_review_r7b.py:138 (r_cuts 1)", "Q2 :158 (value instead of refusal)"]
+    },
+    "M03 strict discard_when uses the current stamp (old snapshot clears newer fence)": {
+      "class": "KILLED",
+      "author_nodes": ["P10 DID NOT RAISE StateConflict (strict stamp subtrace)"],
+      "reviewer_nodes": ["S test_review_r7b.py:104 (public transition succeeded PAUSED/2 over the newer fence)"]
+    },
+    "M04 query-only non-page deletion refusal removed": {
+      "class": "KILLED",
+      "author_nodes": ["L21 DID NOT RAISE StateConflict"],
+      "reviewer_nodes": ["D[db_row_only] test_review_r7.py:133 (fenced get_session/chunks returned values)"]
+    },
+    "M05 capture scope also retries entry contention (_sql_section retry_contention=True)": {
+      "class": "SURVIVED_IN_SELECTED_SCOPE",
+      "selected": "L01 + L14,L21,P10,P13,P14,D08 + reviewer D/C/S/Q",
+      "reason": "P10 capture-default subtrace calls _reconcile_entry_target('old') directly (default retry_contention=False) and never passes the _sql_section capture-scope gate (test_commit_publish_races.py:1149-1151).",
+      "broader_suite": "NOT_RUN (root exact25 QA timing; module-level broad run deferred)"
+    }
+  }
+}

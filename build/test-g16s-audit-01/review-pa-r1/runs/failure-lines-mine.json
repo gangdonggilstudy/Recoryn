@@ -1,0 +1,3798 @@
+{
+ "L6-base-orig": {
+  "junit": "runs/L6-base-orig/junit.xml",
+  "testfile": "trees/base-orig/tests/ui/test_device_policy_ui.py",
+  "failures": 53,
+  "by_line": [
+   {
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "count": 36
+   },
+   {
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "count": 17
+   }
+  ],
+  "rows": [
+   {
+    "id": "G16-S-096",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-097",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-098",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-099",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-100",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-109",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-110",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-111",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-112",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-113",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-114",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-115",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-116",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-117",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-118",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-119",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-120",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-129",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-130",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-131",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-132",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-133",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-134",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-135",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-136",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-137",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-138",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-139",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-140",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-149",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-150",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-151",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-152",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-153",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-154",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-155",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-156",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-157",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-158",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-159",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-160",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-169",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-170",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-171",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-172",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-173",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-174",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-175",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-176",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-177",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-178",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-179",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-180",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   }
+  ]
+ },
+ "L6-u2-orig": {
+  "junit": "runs/L6-u2-orig/junit.xml",
+  "testfile": "trees/u2-orig/tests/ui/test_device_policy_ui.py",
+  "failures": 87,
+  "by_line": [
+   {
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "count": 59
+   },
+   {
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "count": 28
+   }
+  ],
+  "rows": [
+   {
+    "id": "G16-S-038",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-039",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-040",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-049",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-050",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-051",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-052",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-053",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-054",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-055",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-056",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-057",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-058",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-059",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-060",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-069",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-070",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-071",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-072",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-073",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-074",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-075",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-076",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-077",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-078",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-079",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-080",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-089",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-090",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-091",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-092",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-093",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-094",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-095",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-096",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-097",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-098",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-099",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-100",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-109",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-110",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-111",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-112",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-113",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-114",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-115",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-116",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-117",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-118",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-119",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-120",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-129",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-130",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-131",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-132",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-133",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-134",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-135",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-136",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-137",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-138",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-139",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-140",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-149",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-150",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-151",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-152",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-153",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-154",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-155",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-156",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-157",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-158",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-159",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-160",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-169",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-170",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-171",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-172",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-173",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-174",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-175",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-176",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-177",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-178",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-179",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-180",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   }
+  ]
+ },
+ "RT-base-orig": {
+  "junit": "runs/RT-base-orig/junit.xml",
+  "testfile": "trees/base-orig/tests/ui/test_device_policy_ui.py",
+  "failures": 48,
+  "by_line": [
+   {
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "count": 32
+   },
+   {
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "count": 16
+   }
+  ],
+  "rows": [
+   {
+    "id": "G16-S-109",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-110",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-111",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-112",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-113",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-114",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-115",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-116",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-117",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-118",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-119",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-120",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-129",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-130",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-131",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-132",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-133",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-134",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-135",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-136",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-137",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-138",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-139",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-140",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-149",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-150",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-151",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-152",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-153",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-154",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-155",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-156",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-157",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-158",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-159",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-160",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-169",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-170",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-171",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-172",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-173",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-174",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-175",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-176",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-177",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-178",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-179",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-180",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   }
+  ]
+ },
+ "RT-u2-orig": {
+  "junit": "runs/RT-u2-orig/junit.xml",
+  "testfile": "trees/u2-orig/tests/ui/test_device_policy_ui.py",
+  "failures": 66,
+  "by_line": [
+   {
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "count": 44
+   },
+   {
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "count": 22
+   }
+  ],
+  "rows": [
+   {
+    "id": "G16-S-075",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-076",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-077",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-078",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-079",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-080",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-089",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-090",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-091",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-092",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-093",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-094",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-095",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-096",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-097",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-098",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-099",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-100",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-109",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-110",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-111",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-112",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-113",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-114",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-115",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-116",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-117",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-118",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-119",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-120",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-129",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-130",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-131",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-132",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-133",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-134",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-135",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-136",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-137",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-138",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-139",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-140",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-149",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-150",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-151",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-152",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-153",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-154",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-155",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-156",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-157",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-158",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-159",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-160",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-169",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-170",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-171",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-172",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-173",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-174",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-175",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-176",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-177",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-178",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-179",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-180",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   }
+  ]
+ },
+ "MUT-audit-unavailable-L6": {
+  "junit": "runs/MUT-audit-unavailable-L6/junit.xml",
+  "testfile": "trees/base-fix/tests/ui/test_device_policy_ui.py",
+  "failures": 106,
+  "by_line": [
+   {
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "count": 105
+   },
+   {
+    "line": 415,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "count": 1
+   }
+  ],
+  "rows": [
+   {
+    "id": "G16-S-075",
+    "line": 415,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     415
+    ]
+   },
+   {
+    "id": "G16-S-076",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-077",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-078",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-079",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-080",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-081",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-082",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-083",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-084",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-085",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-086",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-087",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-088",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-089",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-090",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-091",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-092",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-093",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-094",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-095",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-096",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-097",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-098",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-099",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-100",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-101",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-102",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-103",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-104",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-105",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-106",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-107",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-108",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-109",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-110",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-111",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-112",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-113",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-114",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-115",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-116",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-117",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-118",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-119",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-120",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-121",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-122",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-123",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-124",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-125",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-126",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-127",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-128",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-129",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-130",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-131",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-132",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-133",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-134",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-135",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-136",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-137",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-138",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-139",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-140",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-141",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-142",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-143",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-144",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-145",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-146",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-147",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-148",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-149",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-150",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-151",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-152",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-153",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-154",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-155",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-156",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-157",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-158",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-159",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-160",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-161",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-162",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-163",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-164",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-165",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-166",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-167",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-168",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-169",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-170",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-171",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-172",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-173",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-174",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-175",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-176",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-177",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-178",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-179",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-180",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   }
+  ]
+ },
+ "MUT-never-due-L6": {
+  "junit": "runs/MUT-never-due-L6/junit.xml",
+  "testfile": "trees/base-fix/tests/ui/test_device_policy_ui.py",
+  "failures": 78,
+  "by_line": [
+   {
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "count": 78
+   }
+  ],
+  "rows": [
+   {
+    "id": "G16-S-103",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-104",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-105",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-106",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-107",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-108",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-109",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-110",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-111",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-112",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-113",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-114",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-115",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-116",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-117",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-118",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-119",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-120",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-121",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-122",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-123",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-124",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-125",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-126",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-127",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-128",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-129",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-130",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-131",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-132",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-133",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-134",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-135",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-136",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-137",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-138",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-139",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-140",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-141",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-142",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-143",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-144",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-145",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-146",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-147",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-148",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-149",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-150",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-151",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-152",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-153",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-154",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-155",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-156",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-157",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-158",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-159",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-160",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-161",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-162",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-163",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-164",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-165",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-166",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-167",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-168",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-169",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-170",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-171",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-172",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-173",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-174",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-175",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-176",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-177",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-178",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-179",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   },
+   {
+    "id": "G16-S-180",
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Job action",
+    "frames": [
+     388,
+     275
+    ]
+   }
+  ]
+ }
+}

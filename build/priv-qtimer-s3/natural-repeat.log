@@ -1,0 +1,10 @@
+tree run1 rc=0 already_deleted=1 3 passed in 1.87s
+tree run2 rc=0 already_deleted=1 3 passed in 2.27s
+tree run3 rc=0 already_deleted=1 3 passed in 2.44s
+tree run4 rc=0 already_deleted=1 3 passed in 3.26s
+tree run5 rc=0 already_deleted=1 3 passed in 2.89s
+tree-green run1 rc=0 already_deleted=0 3 passed in 3.02s
+tree-green run2 rc=0 already_deleted=0 3 passed in 2.83s
+tree-green run3 rc=0 already_deleted=0 3 passed in 2.99s
+tree-green run4 rc=0 already_deleted=0 3 passed in 2.21s
+tree-green run5 rc=0 already_deleted=0 3 passed in 3.27s

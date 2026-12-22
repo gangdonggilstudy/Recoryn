@@ -1,0 +1,39 @@
+--- a/src/recoryn/ui/main.py
++++ b/src/recoryn/ui/main.py
+@@ -466,12 +466,15 @@
+             self.busy = False
+             if done:
+                 done(result)
+-            self._update_controls()
+-            self._drain_power()
++            if a11y.alive(self):  # deleteLater/GC can destroy the window while its task runs
++                self._update_controls()
++                self._drain_power()
+ 
+         def failure(code: str) -> None:
+             self._tasks.discard(task)
+             self.busy = False
++            if not a11y.alive(self):
++                return  # destroyed while the task ran: no warning or control remains
+             if self._capture_request is not None:
+                 self._capture_request = None
+                 self._show_capture_status()
+@@ -1479,12 +1482,16 @@
+             central.setEnabled(False)
+ 
+         def closed(result: Any) -> None:
+-            self.timer.stop()
++            # The window, and the timer it owns, may be destroyed while its control pool
++            # waits for this shutdown; the application-level filter is removed either way.
++            if a11y.alive(self.timer):
++                self.timer.stop()
+             application = QApplication.instance()
+             if application is not None:
+                 application.removeNativeEventFilter(self._power_filter)
+             self._closing = True
+-            self.close()
++            if a11y.alive(self):
++                self.close()
+ 
+         def shutdown() -> None:
+             self.recorder.close()

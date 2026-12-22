@@ -1,0 +1,10 @@
+..Traceback (most recent call last):
+  File "D:\project\Recoryn\build\priv-qtimer-s3\tree\src\recoryn\ui\main.py", line 468, in success
+    done(result)
+    ~~~~^^^^^^^^
+  File "D:\project\Recoryn\build\priv-qtimer-s3\tree\src\recoryn\ui\main.py", line 1482, in closed
+    self.timer.stop()
+    ~~~~~~~~~~~~~~~^^
+RuntimeError: libshiboken: Internal C++ object (PySide6.QtCore.QTimer) already deleted.
+.
+3 passed in 2.27s

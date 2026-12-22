@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-22T14:18:03.313070+00:00",
+  "observed_at": "2026-12-22T14:47:23.657224+00:00",
   "pid": 36348,
   "root": {
     "pane_id": "w5:pC",
@@ -17,7 +17,7 @@
       "name": "rcy-claude-p8",
       "agent": "claude",
       "agent_status": "working",
-      "state_change_seq": 158,
+      "state_change_seq": 305,
       "completion_seq": null
     },
     "w5:p9": {
@@ -25,23 +25,23 @@
       "name": "rcy-claude-p9",
       "agent": "claude",
       "agent_status": "working",
-      "state_change_seq": 74,
+      "state_change_seq": 306,
       "completion_seq": null
     },
     "w5:pA": {
       "pane_id": "w5:pA",
       "name": "rcy-claude-pa",
       "agent": "claude",
-      "agent_status": "done",
-      "state_change_seq": 167,
-      "completion_seq": 167
+      "agent_status": "working",
+      "state_change_seq": 303,
+      "completion_seq": null
     },
     "w5:pB": {
       "pane_id": "w5:pB",
       "name": "rcy-claude-pb",
       "agent": "claude",
       "agent_status": "working",
-      "state_change_seq": 71,
+      "state_change_seq": 304,
       "completion_seq": null
     }
   },
@@ -89,7 +89,7 @@
     "errors": []
   },
   "action": "working_no_input",
-  "pending_followup": true,
+  "pending_followup": false,
   "poll_seconds": 60,
   "direct_git_product_assignment_writes": false,
   "approval_ui_input": false

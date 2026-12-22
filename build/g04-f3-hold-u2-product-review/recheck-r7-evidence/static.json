@@ -1,0 +1,48 @@
+{
+  "ruff": {
+    "exit": 0,
+    "wall": 1.052,
+    "argv": [
+      "ruff",
+      "check",
+      "src",
+      "tests",
+      "scripts",
+      "packaging"
+    ],
+    "tail": [
+      "All checks passed!"
+    ]
+  },
+  "format": {
+    "exit": 0,
+    "wall": 0.258,
+    "argv": [
+      "ruff",
+      "format",
+      "--check",
+      "src",
+      "tests",
+      "scripts",
+      "packaging"
+    ],
+    "tail": [
+      "243 files already formatted"
+    ]
+  },
+  "mypy": {
+    "exit": 0,
+    "wall": 14.537,
+    "argv": [
+      "mypy",
+      "--cache-dir",
+      "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\recheck-r7-evidence\\static-mypy-cache",
+      "src/recoryn",
+      "scripts",
+      "packaging"
+    ],
+    "tail": [
+      "Success: no issues found in 101 source files"
+    ]
+  }
+}

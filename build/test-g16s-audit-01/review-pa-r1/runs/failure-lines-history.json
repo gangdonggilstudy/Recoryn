@@ -1,0 +1,1734 @@
+{
+ "R14": {
+  "junit": "g04-f3-hold-u2-implementation/fix-r14/qa-exact23-r1/junit.xml",
+  "testfile": "test-g16s-audit-01/base/test_device_policy_ui.py",
+  "failures": 17,
+  "by_line": [
+   {
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "count": 12
+   },
+   {
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "count": 5
+   }
+  ],
+  "rows": [
+   {
+    "id": "G16-S-156",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-157",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-158",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-159",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-160",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-169",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-170",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-171",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-172",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-173",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-174",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-175",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-176",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-177",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-178",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-179",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-180",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   }
+  ]
+ },
+ "R15": {
+  "junit": "g04-f3-hold-u2-implementation/fix-r15/qa-exact23-r1/junit.xml",
+  "testfile": "test-g16s-audit-01/base/test_device_policy_ui.py",
+  "failures": 5,
+  "by_line": [
+   {
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "count": 4
+   },
+   {
+    "line": 447,
+    "code": "assert after.state.value == \"QUEUED\" and after.input_key == before.input_key",
+    "count": 1
+   }
+  ],
+  "rows": [
+   {
+    "id": "G16-S-176",
+    "line": 447,
+    "code": "assert after.state.value == \"QUEUED\" and after.input_key == before.input_key",
+    "frames": [
+     447
+    ]
+   },
+   {
+    "id": "G16-S-177",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-178",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-179",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-180",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   }
+  ]
+ },
+ "root-mech-base-old-6s": {
+  "junit": "test-g16s-audit-01/runs/mech-base-old-6s/junit.xml",
+  "testfile": "test-g16s-audit-01/runs/mech-base-old-6s/tree/tests/ui/test_device_policy_ui.py",
+  "failures": 26,
+  "by_line": [
+   {
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "count": 18
+   },
+   {
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "count": 8
+   }
+  ],
+  "rows": [
+   {
+    "id": "G16-S-139",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-140",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-149",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-150",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-151",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-152",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-153",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-154",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-155",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-156",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-157",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-158",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-159",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-160",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-169",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-170",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-171",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-172",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-173",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-174",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-175",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-176",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-177",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-178",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-179",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-180",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   }
+  ]
+ },
+ "root-mech-u2-old-8s": {
+  "junit": "test-g16s-audit-01/runs/mech-u2-old-8s/junit.xml",
+  "testfile": "test-g16s-audit-01/runs/mech-u2-old-8s/tree/tests/ui/test_device_policy_ui.py",
+  "failures": 78,
+  "by_line": [
+   {
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "count": 52
+   },
+   {
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "count": 25
+   },
+   {
+    "line": 447,
+    "code": "assert after.state.value == \"QUEUED\" and after.input_key == before.input_key",
+    "count": 1
+   }
+  ],
+  "rows": [
+   {
+    "id": "G16-S-055",
+    "line": 447,
+    "code": "assert after.state.value == \"QUEUED\" and after.input_key == before.input_key",
+    "frames": [
+     447
+    ]
+   },
+   {
+    "id": "G16-S-056",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-057",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-058",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-059",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-060",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-069",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-070",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-071",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-072",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-073",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-074",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-075",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-076",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-077",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-078",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-079",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-080",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-089",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-090",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-091",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-092",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-093",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-094",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-095",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-096",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-097",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-098",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-099",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-100",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-109",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-110",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-111",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-112",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-113",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-114",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-115",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-116",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-117",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-118",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-119",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-120",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-129",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-130",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-131",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-132",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-133",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-134",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-135",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-136",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-137",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-138",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-139",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-140",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-149",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-150",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-151",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-152",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-153",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-154",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-155",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-156",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-157",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-158",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-159",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-160",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-169",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-170",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-171",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-172",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-173",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-174",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-175",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-176",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-177",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-178",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-179",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-180",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   }
+  ]
+ },
+ "root-trace-u2-old-8s": {
+  "junit": "test-g16s-audit-01/runs/trace-u2-old-8s/junit.xml",
+  "testfile": "test-g16s-audit-01/runs/trace-u2-old-8s/tree/tests/ui/test_device_policy_ui.py",
+  "failures": 78,
+  "by_line": [
+   {
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "count": 52
+   },
+   {
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "count": 26
+   }
+  ],
+  "rows": [
+   {
+    "id": "G16-S-055",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-056",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-057",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-058",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-059",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-060",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-069",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-070",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-071",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-072",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-073",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-074",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-075",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-076",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-077",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-078",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-079",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-080",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-089",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-090",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-091",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-092",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-093",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-094",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-095",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-096",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-097",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-098",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-099",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-100",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-109",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-110",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-111",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-112",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-113",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-114",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-115",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-116",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-117",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-118",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-119",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-120",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-129",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-130",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-131",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-132",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-133",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-134",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-135",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-136",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-137",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-138",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-139",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-140",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-149",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-150",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-151",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-152",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-153",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-154",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-155",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-156",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-157",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-158",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-159",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-160",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-169",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-170",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-171",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-172",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-173",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-174",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-175",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-176",
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=record.state_version)",
+    "frames": [
+     401
+    ]
+   },
+   {
+    "id": "G16-S-177",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-178",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-179",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   },
+   {
+    "id": "G16-S-180",
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "frames": [
+     393
+    ]
+   }
+  ]
+ }
+}

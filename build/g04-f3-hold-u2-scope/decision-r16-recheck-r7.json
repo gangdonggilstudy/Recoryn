@@ -1,0 +1,19 @@
+{
+  "id": "R16-RECHECK-R7",
+  "at": "2026-12-22T14:44:49Z",
+  "by": "rcy-claude04 (root, PM verdict)",
+  "input": {
+    "recheck": "build/g04-f3-hold-u2-product-review/recheck-r7.md",
+    "recheck_sha256": "92c082d414224952466ef70b7117606343cc35a19b87433a7ebdefa5095682f3"
+  },
+  "verdicts": {
+    "U2P-R-07": "ACCEPT finding; fix in U2 before publish. _sql_section skips entry reconciliation only when query_only AND no capture scope AND no sql_capture. Inside capture scope the original single capture reconciliation (R11 behaviour) stays; ACK01 \"capture paths unchanged\" holds. Regression: the r7 capture probe shape (drained controller, capture scope, new fence) must succeed like R11 and a mutant reverting the condition must fail.",
+    "U2P-R-08": "ACCEPT; fix: when the second proof returns None, retry the ordinary read once within the same 1 s budget (bounded, no loop beyond budget); deterministic ordering test (fence issued before ordinary read, discarded before second proof) must succeed.",
+    "U2P-R-09": "ACCEPT normalization: proof public errors use the same literal as the fence-free ordinary path for the same committed state. R15 hand oracles #8/#10 expect the fence-free literal, established by differential comparison with a fence-free Library (the existing plain library), not by product constants.",
+    "U2P-R-10": "ACCEPT; add discriminating tests: kill M05 (capture-scope retry_contention=False branch through the real _sql_section path); make R15 subtraces 1/5/6a/7 discriminating (each must fail under a mutant removing its target branch) or remove the claim; reach 1934-1935 or drop path 8 claim; fully restore path 10 (visible/pending rows). TA-04 line counts are corrected by root in the R14/R15 records.",
+    "U2P-PERF-01": "ACCEPT as S2 to fix in U2 before publish with no weakening of DATABASE_REPLACED detection: P2 (audit row iteration via a single fetchall) and P1 (sessions_page per-row _db_intent replaced by one statement per page, rows fetched with fetchall). Regression by call-count assertions (identity checks and R connections per list_sessions/verify_deletion_history bounded by pages, not rows), not wall time; plus an N-scaled probe (e.g. 1,000 and 8,000 sessions) showing list_sessions succeeds after construction. P3/P4 (skip resolve, per-loan check) and P5 (R connection reuse) are deferred to a separate unit with an independent safety review.",
+    "scale_note": "S1 escalation threshold (supported session count) is not decided; fixing P1/P2 now removes the observed 8,000-session failure without needing that decision."
+  },
+  "author_of_fix": "rcy-claude-pa (w5:pA) for FIX-R16; non-author recheck r8 by rcy-claude-pb (w5:pB)",
+  "scope": "within the existing exact 23 files of G04-F3-HOLD-U2; no new file unless root approves"
+}

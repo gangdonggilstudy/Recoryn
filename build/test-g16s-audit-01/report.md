@@ -1,17 +1,17 @@
-**REVIEW_READY — TEST-G16S-AUDIT-01 / 작성자 게이트 통과(정확 code tree CRLF 전체 31239 PASS·0 FAIL, coverage 7종·정적 3종·wheel PASS). 비작성자 검토 대기(D06: 작성자가 아닌 Claude 세션)**
+**REVIEW_READY r2 — TEST-G16S-AUDIT-01 / pA 검토 R1(CHANGES_REQUESTED, S3 3건: 문서·보고 문구만) 정정 반영, 재확인 대기. 시험 code는 r1과 같다. 이전 첫 줄: 작성자 게이트 통과(정확 code tree CRLF 전체 31239 PASS·0 FAIL, coverage 7종·정적 3종·wheel PASS). 비작성자 검토 대기(D06: 작성자가 아닌 Claude 세션)**
 
 작성 rcy-claude04(root, D05 ①로 직접 작성) / 비작성자 검토 미정 / 자기 최종 승인 0. BASE cf1e561. 계기: G04-F3-HOLD-U2 FIX-R14/R15 정확 23 QA의 UI 실패 분류(`build/g04-f3-hold-u2-implementation/fix-r15/report.md` "UI 실패 분류" 절).
 
 ## 목적
 
-`tests/ui/test_device_policy_ui.py`의 모듈 범위 S fixture(`senv`)는 결정적 tick을 위해 `window.timer.stop()`을 한다. 그런데 그 타이머의 tick은 창의 `HistoryAuditCoordinator`에 5초 주기(REQUEST_INTERVAL_NS) 삭제 이력 감사를 요청하는 일도 한다. 그래서 fixture 안에서는 초기화 때 만든 영수증(LIFETIME_NS 30 s) 하나만 남는다. S 구간이 30초를 넘기면 Job 전이(block_pending, fail, claim, 명시 계속)가 실행 시간만으로 HISTORY_UNAVAILABLE로 거부된다. 이 결함은 BASE부터 있었고, 느린 실행(U2, 부하)에서 드러났다.
+`tests/ui/test_device_policy_ui.py`의 모듈 범위 S fixture(`senv`)는 결정적 tick을 위해 `window.timer.stop()`을 한다. 그런데 그 타이머의 tick은 창의 `HistoryAuditCoordinator`에 5초 주기(REQUEST_INTERVAL_NS) 삭제 이력 감사를 요청하는 일도 한다. 그래서 fixture 안에서는 초기화 때 만든 영수증(LIFETIME_NS 30 s) 하나만 남는다. S 구간이 영수증 시작 후 30초를 넘기면 Job 전이(claim, block_pending, 명시 계속)가 실행 시간만으로 HISTORY_UNAVAILABLE로 거부된다(fail은 acknowledgement 경로라 거부되지 않는다. AUD-R1-01 정정). 이 결함은 BASE부터 있었고, 느린 실행(U2, 부하)에서 드러났다.
 
 ## 변경(정확 code 1 + 문서 1, 공개 때 검토 문서와 assignments 행 추가 예정)
 
 |파일|LF bytes|LF SHA256|BASE 대비|
 |---|---:|---|---|
 |`tests/ui/test_device_policy_ui.py`|41108|`910a06e04819f2072e05431ae4d2bb0fc9ae11d326a318875e7240bcf0b5ed28`|+14/−0|
-|`docs/testing/g16-device-policy-cases.md`|46015|`22119b83f1b90213b4a7e2231104281a51f9822c6f14ac85cb559c04763a1c43`|+1(§10.4 fixture 해석 항목)|
+|`docs/testing/g16-device-policy-cases.md`|46217|`c80c0f733919aea5da5dd3ad69ebc7b73fb45f57a9d9b5ab93cddbaaed31ca39`|+1(§10.4 fixture 해석 항목, r2 정정판. r1은 46015/22119b83…)|
 
 BASE LF 원본(`base/`)은 시험 40265 bytes / b30016cf…, 문서 45224 bytes / c7600109…다. 시험 diff는 `delta.diff`(8e1da338…)에 있다. 편집 스크립트 `apply_audit.py`(a7b67679…)와 `apply_doc.py`(9b0e6315…)는 정확히 1회 치환을 assert한다.
 
@@ -28,7 +28,7 @@ BASE LF 원본(`base/`)은 시험 40265 bytes / b30016cf…, 문서 45224 bytes 
 |mech-base-old-6s|6 s|BASE|원본|**26 FAIL**/154 PASS|VALID 124, UNAVAILABLE 26|초기화 1|
 |mech-base-fix-6s|6 s|BASE|수정|180 PASS|VALID 164|초기화 1 + 창 1|
 |mech-u2-fix-6s|6 s|U2|수정|180 PASS|VALID 164|초기화 1 + 창 4|
-|mech-base-old-8s / trace-base-old-8s|8 s|BASE|원본|180 PASS(구간 8.8 s, 경계 밖)|VALID 164|초기화 1|
+|mech-base-old-8s / trace-base-old-8s|8 s|BASE|원본|180 PASS(junit S 합 7.71/8.14 s. 마지막 권한 행 시점의 영수증 나이가 8 s 미만이었다고 보지만 직접 측정은 없다. AUD-R1-03 정정)|VALID 164|초기화 1|
 |mech-u2-old-8s / trace-u2-old-8s|8 s|U2|원본|**78 FAIL**/102 PASS|VALID 46, UNAVAILABLE 78|초기화 1|
 |mech-base-fix-8s, mech-u2-fix-8s|8 s|BASE/U2|수정|180/180 PASS|—|—|
 |mod-base-fix-lf, mod-base-fix-crlf|정상|BASE|수정, 모듈 전체|263/263 PASS|—|—|

@@ -1,0 +1,80 @@
+{
+ "base_commit": "cf1e561f8972f19c72f1417590fca8e69cdb6cde",
+ "archive_sha256": "d5bb4cc3a75c4ddac54edcf3a69cad858e4ab80c96edbfaff765ec084d49d84e",
+ "archive_files": 469,
+ "archive_files_with_crlf": 406,
+ "candidate_test_lf_sha256": "910a06e04819f2072e05431ae4d2bb0fc9ae11d326a318875e7240bcf0b5ed28",
+ "trees": {
+  "base-orig": {
+   "files": 469,
+   "overlay_lf_sha256": {},
+   "test_file_lf_sha256": "b30016cf76c60222128e46a851e85aac31736850f10c635e420b9377bbac76cc"
+  },
+  "base-fix": {
+   "files": 469,
+   "overlay_lf_sha256": {
+    "tests/ui/test_device_policy_ui.py": "910a06e04819f2072e05431ae4d2bb0fc9ae11d326a318875e7240bcf0b5ed28"
+   },
+   "test_file_lf_sha256": "910a06e04819f2072e05431ae4d2bb0fc9ae11d326a318875e7240bcf0b5ed28"
+  },
+  "u2-orig": {
+   "files": 475,
+   "overlay_lf_sha256": {
+    "docs/collaboration/assignments.md": "3c22c9326f6a0c70349d8fc40304f96286092fa55e5c8820fe91505e4657ab8c",
+    "docs/implementation/g04-management-commit-boundary.md": "6091912a7ed79c8a6a5f8e965ccdd64dfd42da1cee047d58a886e3f49eeea0bf",
+    "docs/reviews/g04-f3-hold-review.md": "93ec81296c5e8de634cd8e491136ea66e06762bb2a73b55b9a2f50798f087977",
+    "docs/testing/g04-unfinished-session-cases.md": "3cfbe1c80bc1384a622c15ff3319fa84e59367b7f0f1f1542e830485e36a2dad",
+    "src/recoryn/app/recording.py": "d2895f8b3338d87994c7592121d258e4391a774b3ba1cac7f16dbb9400092b0d",
+    "src/recoryn/content/store.py": "2a862aeb69e9dbd51b6976d4038ed0f824872b61bac3ec8c528315aee50c8451",
+    "src/recoryn/jobs/__init__.py": "80fb17bdc05d7eea6b0b4abff689937a85e9a6c5141eb33ef3254b9a4fe66251",
+    "src/recoryn/storage/_coordination.py": "cf235ba8a6cdea0c0796acf294b33b6be0a6177d2a70180d6ec7ce114f6ec003",
+    "src/recoryn/storage/_library_db.py": "b5c9e8a6ac922612d9a61180c66410bb736386d9140fe75c98a4f3d28996dd67",
+    "src/recoryn/storage/chunks.py": "788472e725625952c17077657ca0f6bb6736419f9d05370647df7ffd9cd9c844",
+    "src/recoryn/storage/library.py": "c04e5ce0463a13200fee8bab0c941d5fcc970746bb71f173518892f3248624f0",
+    "tests/integration/test_append_fencing.py": "74c247cfb660de0a0844382de1167d17ff84bf0e02ff17371e050f2459bf5665",
+    "tests/integration/test_blocked_reason_flow.py": "6f316141d98a53abe167e992b4c0bf5c8d9bd5ed86c48340cb3f42d93f933fa3",
+    "tests/integration/test_commit_publish_races.py": "7ab6a6c4373b9379caae370b2315698ddef4b7def9b1341379379c6dedce713d",
+    "tests/integration/test_deletion_history_authority.py": "3feca6ed4bdc5a14a6a93aab6f2ae448776126e5bf2e1a677db273a33861cbad",
+    "tests/integration/test_management_commit_isolation.py": "0cde37abaf1b6d9dd604971e9727e0a2bb2fce13c16a12b0dbdaceb624effe76",
+    "tests/integration/test_pending_deletion_restart.py": "e3cececdb01d41441c46bf986d2e9bfd452836877392ac1b92311bef51f0f20c",
+    "tests/integration/test_track_health.py": "37420926e89e27dbcaf7c61541f375fa410739bbd624847bd6158496d6df05cc",
+    "tests/integration/test_unfinished_recovery.py": "6d8744c1b2f6f70f85db8b8643a2d5534cc5de8ce840201907e419b5d22f336b",
+    "tests/property/test_publication_case_space.py": "ce8f6a8943c65b742ed3bc58f3d958313e000c297c67158fc967ada0b43e3a39",
+    "tests/unit/test_deletion_history_index.py": "2d905a18bb2ff9b0c84e071e1d6264ffc9375bbd217c51bf4e84d025bcfe573b",
+    "tests/unit/test_library_db_lanes.py": "d844954836f8448875bdfb3f4c71ee74fd2acaf5ff8c57d2a8b176f995f4a2ac",
+    "tests/unit/test_storage.py": "8918ec57721427ef83a2a77035c775c1b4979cf0be2e63300b161d37655ca6ca"
+   },
+   "test_file_lf_sha256": "b30016cf76c60222128e46a851e85aac31736850f10c635e420b9377bbac76cc"
+  },
+  "u2-fix": {
+   "files": 475,
+   "overlay_lf_sha256": {
+    "docs/collaboration/assignments.md": "3c22c9326f6a0c70349d8fc40304f96286092fa55e5c8820fe91505e4657ab8c",
+    "docs/implementation/g04-management-commit-boundary.md": "6091912a7ed79c8a6a5f8e965ccdd64dfd42da1cee047d58a886e3f49eeea0bf",
+    "docs/reviews/g04-f3-hold-review.md": "93ec81296c5e8de634cd8e491136ea66e06762bb2a73b55b9a2f50798f087977",
+    "docs/testing/g04-unfinished-session-cases.md": "3cfbe1c80bc1384a622c15ff3319fa84e59367b7f0f1f1542e830485e36a2dad",
+    "src/recoryn/app/recording.py": "d2895f8b3338d87994c7592121d258e4391a774b3ba1cac7f16dbb9400092b0d",
+    "src/recoryn/content/store.py": "2a862aeb69e9dbd51b6976d4038ed0f824872b61bac3ec8c528315aee50c8451",
+    "src/recoryn/jobs/__init__.py": "80fb17bdc05d7eea6b0b4abff689937a85e9a6c5141eb33ef3254b9a4fe66251",
+    "src/recoryn/storage/_coordination.py": "cf235ba8a6cdea0c0796acf294b33b6be0a6177d2a70180d6ec7ce114f6ec003",
+    "src/recoryn/storage/_library_db.py": "b5c9e8a6ac922612d9a61180c66410bb736386d9140fe75c98a4f3d28996dd67",
+    "src/recoryn/storage/chunks.py": "788472e725625952c17077657ca0f6bb6736419f9d05370647df7ffd9cd9c844",
+    "src/recoryn/storage/library.py": "c04e5ce0463a13200fee8bab0c941d5fcc970746bb71f173518892f3248624f0",
+    "tests/integration/test_append_fencing.py": "74c247cfb660de0a0844382de1167d17ff84bf0e02ff17371e050f2459bf5665",
+    "tests/integration/test_blocked_reason_flow.py": "6f316141d98a53abe167e992b4c0bf5c8d9bd5ed86c48340cb3f42d93f933fa3",
+    "tests/integration/test_commit_publish_races.py": "7ab6a6c4373b9379caae370b2315698ddef4b7def9b1341379379c6dedce713d",
+    "tests/integration/test_deletion_history_authority.py": "3feca6ed4bdc5a14a6a93aab6f2ae448776126e5bf2e1a677db273a33861cbad",
+    "tests/integration/test_management_commit_isolation.py": "0cde37abaf1b6d9dd604971e9727e0a2bb2fce13c16a12b0dbdaceb624effe76",
+    "tests/integration/test_pending_deletion_restart.py": "e3cececdb01d41441c46bf986d2e9bfd452836877392ac1b92311bef51f0f20c",
+    "tests/integration/test_track_health.py": "37420926e89e27dbcaf7c61541f375fa410739bbd624847bd6158496d6df05cc",
+    "tests/integration/test_unfinished_recovery.py": "6d8744c1b2f6f70f85db8b8643a2d5534cc5de8ce840201907e419b5d22f336b",
+    "tests/property/test_publication_case_space.py": "ce8f6a8943c65b742ed3bc58f3d958313e000c297c67158fc967ada0b43e3a39",
+    "tests/ui/test_device_policy_ui.py": "910a06e04819f2072e05431ae4d2bb0fc9ae11d326a318875e7240bcf0b5ed28",
+    "tests/unit/test_deletion_history_index.py": "2d905a18bb2ff9b0c84e071e1d6264ffc9375bbd217c51bf4e84d025bcfe573b",
+    "tests/unit/test_library_db_lanes.py": "d844954836f8448875bdfb3f4c71ee74fd2acaf5ff8c57d2a8b176f995f4a2ac",
+    "tests/unit/test_storage.py": "8918ec57721427ef83a2a77035c775c1b4979cf0be2e63300b161d37655ca6ca"
+   },
+   "test_file_lf_sha256": "910a06e04819f2072e05431ae4d2bb0fc9ae11d326a318875e7240bcf0b5ed28"
+  }
+ }
+}

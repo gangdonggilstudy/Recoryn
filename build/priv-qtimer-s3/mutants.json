@@ -1,0 +1,80 @@
+{
+ "M1-closed-timer-unguarded": {
+  "returncode": 1,
+  "rows": {
+   "QT-S3-01": "PASS",
+   "QT-S3-02": "PASS",
+   "QT-S3-03": "FAILURE: AssertionError: [\"RuntimeError('libshiboken: Internal C++ object (PySide6.QtCore.QTimer) already deleted.')\"]",
+   "QT-S3-04": "FAILURE: AssertionError: [\"RuntimeError('libshiboken: Internal C++ object (PySide6.QtCore.QTimer) already deleted.')\"]",
+   "QT-S3-05": "PASS",
+   "QT-S3-06": "PASS",
+   "QT-S3-07": "PASS",
+   "QT-S3-08": "PASS"
+  }
+ },
+ "M2-success-tail-unguarded": {
+  "returncode": 1,
+  "rows": {
+   "QT-S3-01": "PASS",
+   "QT-S3-02": "PASS",
+   "QT-S3-03": "FAILURE: AssertionError: [\"RuntimeError('libshiboken: Internal C++ object (PySide6.QtWidgets.QPushButton) already deleted.')\"]",
+   "QT-S3-04": "FAILURE: AssertionError: [\"RuntimeError('libshiboken: Internal C++ object (PySide6.QtWidgets.QPushButton) already deleted.')\"]",
+   "QT-S3-05": "PASS",
+   "QT-S3-06": "PASS",
+   "QT-S3-07": "PASS",
+   "QT-S3-08": "PASS"
+  }
+ },
+ "M3-failure-unguarded": {
+  "returncode": 1,
+  "rows": {
+   "QT-S3-01": "PASS",
+   "QT-S3-02": "PASS",
+   "QT-S3-03": "PASS",
+   "QT-S3-04": "PASS",
+   "QT-S3-05": "PASS",
+   "QT-S3-06": "PASS",
+   "QT-S3-07": "FAILURE: AssertionError: [\"RuntimeError('libshiboken: Internal C++ object (PySide6.QtWidgets.QLabel) already deleted.')\"]",
+   "QT-S3-08": "FAILURE: AssertionError: [\"RuntimeError('libshiboken: Internal C++ object (PySide6.QtWidgets.QLabel) already deleted.')\"]"
+  }
+ },
+ "M4-closed-early-return-when-destroyed": {
+  "returncode": 1,
+  "rows": {
+   "QT-S3-01": "PASS",
+   "QT-S3-02": "PASS",
+   "QT-S3-03": "FAILURE: AssertionError: assert (not set() and False is True)",
+   "QT-S3-04": "FAILURE: AssertionError: assert (not set() and False is True)",
+   "QT-S3-05": "PASS",
+   "QT-S3-06": "PASS",
+   "QT-S3-07": "PASS",
+   "QT-S3-08": "PASS"
+  }
+ },
+ "M5-closed-never-stops-timer": {
+  "returncode": 1,
+  "rows": {
+   "QT-S3-01": "FAILURE: AssertionError: assert True is (('finished' == 'failed'",
+   "QT-S3-02": "PASS",
+   "QT-S3-03": "PASS",
+   "QT-S3-04": "PASS",
+   "QT-S3-05": "PASS",
+   "QT-S3-06": "PASS",
+   "QT-S3-07": "PASS",
+   "QT-S3-08": "PASS"
+  }
+ },
+ "M6-closed-close-unguarded": {
+  "returncode": 1,
+  "rows": {
+   "QT-S3-01": "PASS",
+   "QT-S3-02": "PASS",
+   "QT-S3-03": "FAILURE: AssertionError: [\"RuntimeError('libshiboken: Internal C++ object (MainWindow) already deleted.')\"]",
+   "QT-S3-04": "FAILURE: AssertionError: [\"RuntimeError('libshiboken: Internal C++ object (MainWindow) already deleted.')\"]",
+   "QT-S3-05": "PASS",
+   "QT-S3-06": "PASS",
+   "QT-S3-07": "PASS",
+   "QT-S3-08": "PASS"
+  }
+ }
+}

@@ -1,0 +1,8 @@
+{"label": "probes2-lf", "exit": 0, "wall": 8.382}
+{"label": "probes2-crlf", "exit": 0, "wall": 7.64}
+{"label": "M01b", "exit": 1, "wall": 9.053}
+{"label": "M02b", "exit": 1, "wall": 8.066}
+{"label": "M03b", "exit": 1, "wall": 33.635}
+{"label": "M04b", "exit": 0, "wall": 14.2}
+{"label": "M05b", "exit": 0, "wall": 10.213}
+{"pipeline_codes": [0, 0, 1, 1, 1, 0, 0]}

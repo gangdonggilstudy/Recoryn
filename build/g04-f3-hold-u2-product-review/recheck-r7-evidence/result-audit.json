@@ -1,0 +1,844 @@
+{
+  "gs02-eight-1": {
+    "collected": 8,
+    "selection_equal": true,
+    "phases": {
+      "call:passed": 8,
+      "setup:passed": 8,
+      "teardown:passed": 8
+    },
+    "xml": {
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "exit": 0,
+    "files_unchanged": true,
+    "origins_in_tree": true,
+    "wall": 123.709,
+    "non_pass": {}
+  },
+  "gs02-eight-2": {
+    "collected": 8,
+    "selection_equal": true,
+    "phases": {
+      "call:passed": 8,
+      "setup:passed": 8,
+      "teardown:passed": 8
+    },
+    "xml": {
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "exit": 0,
+    "files_unchanged": true,
+    "origins_in_tree": true,
+    "wall": 97.144,
+    "non_pass": {}
+  },
+  "gs02-eight-3": {
+    "collected": 8,
+    "selection_equal": true,
+    "phases": {
+      "call:passed": 8,
+      "setup:passed": 8,
+      "teardown:passed": 8
+    },
+    "xml": {
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "exit": 0,
+    "files_unchanged": true,
+    "origins_in_tree": true,
+    "wall": 104.123,
+    "non_pass": {}
+  },
+  "lf89": {
+    "collected": 89,
+    "selection_equal": true,
+    "phases": {
+      "call:passed": 89,
+      "setup:passed": 89,
+      "teardown:passed": 89
+    },
+    "xml": {
+      "tests": "89",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "exit": 0,
+    "files_unchanged": true,
+    "origins_in_tree": true,
+    "wall": 189.265,
+    "non_pass": {}
+  },
+  "crlf89": {
+    "collected": 89,
+    "selection_equal": true,
+    "phases": {
+      "call:passed": 89,
+      "setup:passed": 89,
+      "teardown:passed": 89
+    },
+    "xml": {
+      "tests": "89",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "exit": 0,
+    "files_unchanged": true,
+    "origins_in_tree": true,
+    "wall": 184.68,
+    "non_pass": {}
+  },
+  "probes-lf": {
+    "collected": 13,
+    "selection_equal": true,
+    "phases": {
+      "call:failed": 7,
+      "call:passed": 6,
+      "setup:passed": 13,
+      "teardown:passed": 13
+    },
+    "xml": {
+      "tests": "13",
+      "failures": "7",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "exit": 1,
+    "files_unchanged": true,
+    "origins_in_tree": true,
+    "wall": 8.377,
+    "non_pass": {
+      "test_review_r7.py::test_fenced_query_matches_unfenced_public_outcome[corrupt_row]": {
+        "phase": "call",
+        "location": "test_review_r7.py:133: AssertionError",
+        "invalid_harness": false
+      },
+      "test_review_r7.py::test_fenced_query_matches_unfenced_public_outcome[user_version2]": {
+        "phase": "call",
+        "location": "test_review_r7.py:133: AssertionError",
+        "invalid_harness": false
+      },
+      "test_review_r7.py::test_strict_public_write_never_clears_a_newer_fence": {
+        "phase": "call",
+        "location": "test_review_r7.py:199: AssertionError",
+        "invalid_harness": true
+      },
+      "test_review_r7.py::test_query_single_stamp_change_takes_new_stable_cut[chunks]": {
+        "phase": "call",
+        "location": "test_review_r7.py:237: AssertionError",
+        "invalid_harness": true
+      },
+      "test_review_r7.py::test_query_single_stamp_change_takes_new_stable_cut[page]": {
+        "phase": "call",
+        "location": "test_review_r7.py:237: AssertionError",
+        "invalid_harness": true
+      },
+      "test_review_r7.py::test_query_single_stamp_change_takes_new_stable_cut[session]": {
+        "phase": "call",
+        "location": "test_review_r7.py:237: AssertionError",
+        "invalid_harness": true
+      },
+      "test_review_r7.py::test_query_persistent_stamp_change_refuses_after_budget": {
+        "phase": "call",
+        "location": "test_review_r7.py:258: AssertionError",
+        "invalid_harness": true
+      }
+    }
+  },
+  "probes-crlf": {
+    "collected": 13,
+    "selection_equal": true,
+    "phases": {
+      "call:failed": 7,
+      "call:passed": 6,
+      "setup:passed": 13,
+      "teardown:passed": 13
+    },
+    "xml": {
+      "tests": "13",
+      "failures": "7",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "exit": 1,
+    "files_unchanged": true,
+    "origins_in_tree": true,
+    "wall": 8.74,
+    "non_pass": {
+      "test_review_r7.py::test_fenced_query_matches_unfenced_public_outcome[corrupt_row]": {
+        "phase": "call",
+        "location": "test_review_r7.py:133: AssertionError",
+        "invalid_harness": false
+      },
+      "test_review_r7.py::test_fenced_query_matches_unfenced_public_outcome[user_version2]": {
+        "phase": "call",
+        "location": "test_review_r7.py:133: AssertionError",
+        "invalid_harness": false
+      },
+      "test_review_r7.py::test_strict_public_write_never_clears_a_newer_fence": {
+        "phase": "call",
+        "location": "test_review_r7.py:199: AssertionError",
+        "invalid_harness": true
+      },
+      "test_review_r7.py::test_query_single_stamp_change_takes_new_stable_cut[chunks]": {
+        "phase": "call",
+        "location": "test_review_r7.py:237: AssertionError",
+        "invalid_harness": true
+      },
+      "test_review_r7.py::test_query_single_stamp_change_takes_new_stable_cut[page]": {
+        "phase": "call",
+        "location": "test_review_r7.py:237: AssertionError",
+        "invalid_harness": true
+      },
+      "test_review_r7.py::test_query_single_stamp_change_takes_new_stable_cut[session]": {
+        "phase": "call",
+        "location": "test_review_r7.py:237: AssertionError",
+        "invalid_harness": true
+      },
+      "test_review_r7.py::test_query_persistent_stamp_change_refuses_after_budget": {
+        "phase": "call",
+        "location": "test_review_r7.py:258: AssertionError",
+        "invalid_harness": true
+      }
+    }
+  },
+  "capture-r15": {
+    "collected": 3,
+    "selection_equal": true,
+    "phases": {
+      "call:failed": 3,
+      "setup:passed": 3,
+      "teardown:passed": 3
+    },
+    "xml": {
+      "tests": "3",
+      "failures": "3",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "exit": 1,
+    "files_unchanged": true,
+    "origins_in_tree": true,
+    "wall": 5.441,
+    "non_pass": {
+      "test_review_r7_capture.py::test_capture_scoped_top_level_read_after_new_fence[get_session]": {
+        "phase": "call",
+        "location": "test_review_r7_capture.py:77: AssertionError",
+        "invalid_harness": false
+      },
+      "test_review_r7_capture.py::test_capture_scoped_top_level_read_after_new_fence[chunks]": {
+        "phase": "call",
+        "location": "test_review_r7_capture.py:77: AssertionError",
+        "invalid_harness": false
+      },
+      "test_review_r7_capture.py::test_capture_controlled_recover_after_new_fence": {
+        "phase": "call",
+        "location": "test_review_r7_capture.py:100: AssertionError",
+        "invalid_harness": false
+      }
+    }
+  },
+  "capture-r11lib": {
+    "collected": 3,
+    "selection_equal": true,
+    "phases": {
+      "call:passed": 3,
+      "setup:passed": 3,
+      "teardown:passed": 3
+    },
+    "xml": {
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "exit": 0,
+    "files_unchanged": true,
+    "origins_in_tree": true,
+    "wall": 5.584,
+    "non_pass": {}
+  },
+  "race-r15": {
+    "collected": 2,
+    "selection_equal": true,
+    "phases": {
+      "call:failed": 2,
+      "setup:passed": 2,
+      "teardown:passed": 2
+    },
+    "xml": {
+      "tests": "2",
+      "failures": "2",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "exit": 1,
+    "files_unchanged": true,
+    "origins_in_tree": true,
+    "wall": 5.066,
+    "non_pass": {
+      "test_review_r7_race.py::test_fence_cleared_between_refusal_and_second_proof[get_session]": {
+        "phase": "call",
+        "location": "test_review_r7_race.py:70: AssertionError",
+        "invalid_harness": false
+      },
+      "test_review_r7_race.py::test_fence_cleared_between_refusal_and_second_proof[chunks]": {
+        "phase": "call",
+        "location": "test_review_r7_race.py:70: AssertionError",
+        "invalid_harness": false
+      }
+    }
+  },
+  "M01": {
+    "collected": 20,
+    "selection_equal": true,
+    "phases": {
+      "call:failed": 16,
+      "call:passed": 4,
+      "setup:passed": 20,
+      "teardown:passed": 20
+    },
+    "xml": {
+      "tests": "20",
+      "failures": "16",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "exit": 1,
+    "files_unchanged": true,
+    "origins_in_tree": true,
+    "wall": 36.903,
+    "non_pass": {
+      "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L14]": {
+        "phase": "call",
+        "location": "tests\\unit\\test_library_db_lanes.py:1017: AssertionError",
+        "invalid_harness": false
+      },
+      "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L21]": {
+        "phase": "call",
+        "location": "tests\\unit\\test_library_db_lanes.py:4237: AssertionError",
+        "invalid_harness": false
+      },
+      "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P10]": {
+        "phase": "call",
+        "location": "tests\\integration\\test_commit_publish_races.py:617: AssertionError",
+        "invalid_harness": false
+      },
+      "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P13]": {
+        "phase": "call",
+        "location": "tests\\integration\\test_commit_publish_races.py:470: AssertionError",
+        "invalid_harness": false
+      },
+      "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P14]": {
+        "phase": "call",
+        "location": "tests\\integration\\test_commit_publish_races.py:470: AssertionError",
+        "invalid_harness": false
+      },
+      "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D08]": {
+        "phase": "call",
+        "location": "tests\\integration\\test_management_commit_isolation.py:394: AssertionError",
+        "invalid_harness": false
+      },
+      "test_review_r7.py::test_fenced_query_matches_unfenced_public_outcome[normal]": {
+        "phase": "call",
+        "location": "test_review_r7.py:130: AssertionError",
+        "invalid_harness": false
+      },
+      "test_review_r7.py::test_fenced_query_matches_unfenced_public_outcome[missing]": {
+        "phase": "call",
+        "location": "test_review_r7.py:130: AssertionError",
+        "invalid_harness": false
+      },
+      "test_review_r7.py::test_fenced_query_matches_unfenced_public_outcome[corrupt_row]": {
+        "phase": "call",
+        "location": "test_review_r7.py:133: AssertionError",
+        "invalid_harness": false
+      },
+      "test_review_r7.py::test_fenced_query_matches_unfenced_public_outcome[user_version2]": {
+        "phase": "call",
+        "location": "test_review_r7.py:133: AssertionError",
+        "invalid_harness": false
+      },
+      "test_review_r7.py::test_uncommitted_external_writer_is_not_returned": {
+        "phase": "call",
+        "location": "test_review_r7.py:158: AssertionError",
+        "invalid_harness": false
+      },
+      "test_review_r7.py::test_strict_public_write_never_clears_a_newer_fence": {
+        "phase": "call",
+        "location": "test_review_r7.py:199: AssertionError",
+        "invalid_harness": true
+      },
+      "test_review_r7.py::test_query_single_stamp_change_takes_new_stable_cut[chunks]": {
+        "phase": "call",
+        "location": "test_review_r7.py:237: AssertionError",
+        "invalid_harness": true
+      },
+      "test_review_r7.py::test_query_single_stamp_change_takes_new_stable_cut[page]": {
+        "phase": "call",
+        "location": "test_review_r7.py:237: AssertionError",
+        "invalid_harness": true
+      },
+      "test_review_r7.py::test_query_single_stamp_change_takes_new_stable_cut[session]": {
+        "phase": "call",
+        "location": "test_review_r7.py:237: AssertionError",
+        "invalid_harness": true
+      },
+      "test_review_r7.py::test_query_persistent_stamp_change_refuses_after_budget": {
+        "phase": "call",
+        "location": "test_review_r7.py:258: AssertionError",
+        "invalid_harness": true
+      }
+    }
+  },
+  "M02": {
+    "collected": 20,
+    "selection_equal": true,
+    "phases": {
+      "call:failed": 9,
+      "call:passed": 11,
+      "setup:passed": 20,
+      "teardown:passed": 20
+    },
+    "xml": {
+      "tests": "20",
+      "failures": "9",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "exit": 1,
+    "files_unchanged": true,
+    "origins_in_tree": true,
+    "wall": 51.655,
+    "non_pass": {
+      "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L21]": {
+        "phase": "call",
+        "location": "tests\\unit\\test_library_db_lanes.py:4305: AssertionError",
+        "invalid_harness": false
+      },
+      "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P10]": {
+        "phase": "call",
+        "location": "tests\\integration\\test_commit_publish_races.py:621: AssertionError",
+        "invalid_harness": false
+      },
+      "test_review_r7.py::test_fenced_query_matches_unfenced_public_outcome[corrupt_row]": {
+        "phase": "call",
+        "location": "test_review_r7.py:133: AssertionError",
+        "invalid_harness": false
+      },
+      "test_review_r7.py::test_fenced_query_matches_unfenced_public_outcome[user_version2]": {
+        "phase": "call",
+        "location": "test_review_r7.py:133: AssertionError",
+        "invalid_harness": false
+      },
+      "test_review_r7.py::test_strict_public_write_never_clears_a_newer_fence": {
+        "phase": "call",
+        "location": "test_review_r7.py:199: AssertionError",
+        "invalid_harness": true
+      },
+      "test_review_r7.py::test_query_single_stamp_change_takes_new_stable_cut[chunks]": {
+        "phase": "call",
+        "location": "test_review_r7.py:237: AssertionError",
+        "invalid_harness": true
+      },
+      "test_review_r7.py::test_query_single_stamp_change_takes_new_stable_cut[page]": {
+        "phase": "call",
+        "location": "test_review_r7.py:237: AssertionError",
+        "invalid_harness": true
+      },
+      "test_review_r7.py::test_query_single_stamp_change_takes_new_stable_cut[session]": {
+        "phase": "call",
+        "location": "test_review_r7.py:237: AssertionError",
+        "invalid_harness": true
+      },
+      "test_review_r7.py::test_query_persistent_stamp_change_refuses_after_budget": {
+        "phase": "call",
+        "location": "test_review_r7.py:258: AssertionError",
+        "invalid_harness": true
+      }
+    }
+  },
+  "M03": {
+    "collected": 20,
+    "selection_equal": true,
+    "phases": {
+      "call:failed": 8,
+      "call:passed": 12,
+      "setup:passed": 20,
+      "teardown:passed": 20
+    },
+    "xml": {
+      "tests": "20",
+      "failures": "8",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "exit": 1,
+    "files_unchanged": true,
+    "origins_in_tree": true,
+    "wall": 58.125,
+    "non_pass": {
+      "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P10]": {
+        "phase": "call",
+        "location": null,
+        "invalid_harness": false
+      },
+      "test_review_r7.py::test_fenced_query_matches_unfenced_public_outcome[corrupt_row]": {
+        "phase": "call",
+        "location": "test_review_r7.py:133: AssertionError",
+        "invalid_harness": false
+      },
+      "test_review_r7.py::test_fenced_query_matches_unfenced_public_outcome[user_version2]": {
+        "phase": "call",
+        "location": "test_review_r7.py:133: AssertionError",
+        "invalid_harness": false
+      },
+      "test_review_r7.py::test_strict_public_write_never_clears_a_newer_fence": {
+        "phase": "call",
+        "location": "test_review_r7.py:199: AssertionError",
+        "invalid_harness": true
+      },
+      "test_review_r7.py::test_query_single_stamp_change_takes_new_stable_cut[chunks]": {
+        "phase": "call",
+        "location": "test_review_r7.py:237: AssertionError",
+        "invalid_harness": true
+      },
+      "test_review_r7.py::test_query_single_stamp_change_takes_new_stable_cut[page]": {
+        "phase": "call",
+        "location": "test_review_r7.py:237: AssertionError",
+        "invalid_harness": true
+      },
+      "test_review_r7.py::test_query_single_stamp_change_takes_new_stable_cut[session]": {
+        "phase": "call",
+        "location": "test_review_r7.py:237: AssertionError",
+        "invalid_harness": true
+      },
+      "test_review_r7.py::test_query_persistent_stamp_change_refuses_after_budget": {
+        "phase": "call",
+        "location": "test_review_r7.py:258: AssertionError",
+        "invalid_harness": true
+      }
+    }
+  },
+  "M04": {
+    "collected": 20,
+    "selection_equal": true,
+    "phases": {
+      "call:failed": 9,
+      "call:passed": 11,
+      "setup:passed": 20,
+      "teardown:passed": 20
+    },
+    "xml": {
+      "tests": "20",
+      "failures": "9",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "exit": 1,
+    "files_unchanged": true,
+    "origins_in_tree": true,
+    "wall": 56.692,
+    "non_pass": {
+      "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L21]": {
+        "phase": "call",
+        "location": null,
+        "invalid_harness": false
+      },
+      "test_review_r7.py::test_fenced_query_matches_unfenced_public_outcome[db_row_only]": {
+        "phase": "call",
+        "location": "test_review_r7.py:133: AssertionError",
+        "invalid_harness": false
+      },
+      "test_review_r7.py::test_fenced_query_matches_unfenced_public_outcome[corrupt_row]": {
+        "phase": "call",
+        "location": "test_review_r7.py:133: AssertionError",
+        "invalid_harness": false
+      },
+      "test_review_r7.py::test_fenced_query_matches_unfenced_public_outcome[user_version2]": {
+        "phase": "call",
+        "location": "test_review_r7.py:133: AssertionError",
+        "invalid_harness": false
+      },
+      "test_review_r7.py::test_strict_public_write_never_clears_a_newer_fence": {
+        "phase": "call",
+        "location": "test_review_r7.py:199: AssertionError",
+        "invalid_harness": true
+      },
+      "test_review_r7.py::test_query_single_stamp_change_takes_new_stable_cut[chunks]": {
+        "phase": "call",
+        "location": "test_review_r7.py:237: AssertionError",
+        "invalid_harness": true
+      },
+      "test_review_r7.py::test_query_single_stamp_change_takes_new_stable_cut[page]": {
+        "phase": "call",
+        "location": "test_review_r7.py:237: AssertionError",
+        "invalid_harness": true
+      },
+      "test_review_r7.py::test_query_single_stamp_change_takes_new_stable_cut[session]": {
+        "phase": "call",
+        "location": "test_review_r7.py:237: AssertionError",
+        "invalid_harness": true
+      },
+      "test_review_r7.py::test_query_persistent_stamp_change_refuses_after_budget": {
+        "phase": "call",
+        "location": "test_review_r7.py:258: AssertionError",
+        "invalid_harness": true
+      }
+    }
+  },
+  "M05": {
+    "collected": 20,
+    "selection_equal": true,
+    "phases": {
+      "call:failed": 7,
+      "call:passed": 13,
+      "setup:passed": 20,
+      "teardown:passed": 20
+    },
+    "xml": {
+      "tests": "20",
+      "failures": "7",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "exit": 1,
+    "files_unchanged": true,
+    "origins_in_tree": true,
+    "wall": 58.123,
+    "non_pass": {
+      "test_review_r7.py::test_fenced_query_matches_unfenced_public_outcome[corrupt_row]": {
+        "phase": "call",
+        "location": "test_review_r7.py:133: AssertionError",
+        "invalid_harness": false
+      },
+      "test_review_r7.py::test_fenced_query_matches_unfenced_public_outcome[user_version2]": {
+        "phase": "call",
+        "location": "test_review_r7.py:133: AssertionError",
+        "invalid_harness": false
+      },
+      "test_review_r7.py::test_strict_public_write_never_clears_a_newer_fence": {
+        "phase": "call",
+        "location": "test_review_r7.py:199: AssertionError",
+        "invalid_harness": true
+      },
+      "test_review_r7.py::test_query_single_stamp_change_takes_new_stable_cut[chunks]": {
+        "phase": "call",
+        "location": "test_review_r7.py:237: AssertionError",
+        "invalid_harness": true
+      },
+      "test_review_r7.py::test_query_single_stamp_change_takes_new_stable_cut[page]": {
+        "phase": "call",
+        "location": "test_review_r7.py:237: AssertionError",
+        "invalid_harness": true
+      },
+      "test_review_r7.py::test_query_single_stamp_change_takes_new_stable_cut[session]": {
+        "phase": "call",
+        "location": "test_review_r7.py:237: AssertionError",
+        "invalid_harness": true
+      },
+      "test_review_r7.py::test_query_persistent_stamp_change_refuses_after_budget": {
+        "phase": "call",
+        "location": "test_review_r7.py:258: AssertionError",
+        "invalid_harness": true
+      }
+    }
+  },
+  "probes2-lf": {
+    "collected": 5,
+    "selection_equal": true,
+    "phases": {
+      "call:passed": 5,
+      "setup:passed": 5,
+      "teardown:passed": 5
+    },
+    "xml": {
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "exit": 0,
+    "files_unchanged": true,
+    "origins_in_tree": true,
+    "wall": 8.381,
+    "non_pass": {}
+  },
+  "probes2-crlf": {
+    "collected": 5,
+    "selection_equal": true,
+    "phases": {
+      "call:passed": 5,
+      "setup:passed": 5,
+      "teardown:passed": 5
+    },
+    "xml": {
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "exit": 0,
+    "files_unchanged": true,
+    "origins_in_tree": true,
+    "wall": 7.64,
+    "non_pass": {}
+  },
+  "M01b": {
+    "collected": 6,
+    "selection_equal": true,
+    "phases": {
+      "call:failed": 3,
+      "call:passed": 3,
+      "setup:passed": 6,
+      "teardown:passed": 6
+    },
+    "xml": {
+      "tests": "6",
+      "failures": "3",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "exit": 1,
+    "files_unchanged": true,
+    "origins_in_tree": true,
+    "wall": 9.053,
+    "non_pass": {
+      "test_review_r7b.py::test_strict_public_write_never_clears_a_newer_fence": {
+        "phase": "call",
+        "location": "test_review_r7b.py:108: AssertionError",
+        "invalid_harness": false
+      },
+      "test_review_r7b.py::test_query_single_stamp_change_takes_new_stable_cut[chunks]": {
+        "phase": "call",
+        "location": "test_review_r7b.py:139: AssertionError",
+        "invalid_harness": false
+      },
+      "test_review_r7b.py::test_query_single_stamp_change_takes_new_stable_cut[session]": {
+        "phase": "call",
+        "location": "test_review_r7b.py:139: AssertionError",
+        "invalid_harness": false
+      }
+    }
+  },
+  "M02b": {
+    "collected": 6,
+    "selection_equal": true,
+    "phases": {
+      "call:failed": 4,
+      "call:passed": 2,
+      "setup:passed": 6,
+      "teardown:passed": 6
+    },
+    "xml": {
+      "tests": "6",
+      "failures": "4",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "exit": 1,
+    "files_unchanged": true,
+    "origins_in_tree": true,
+    "wall": 8.065,
+    "non_pass": {
+      "test_review_r7b.py::test_query_single_stamp_change_takes_new_stable_cut[chunks]": {
+        "phase": "call",
+        "location": "test_review_r7b.py:138: AssertionError",
+        "invalid_harness": false
+      },
+      "test_review_r7b.py::test_query_single_stamp_change_takes_new_stable_cut[page]": {
+        "phase": "call",
+        "location": "test_review_r7b.py:138: AssertionError",
+        "invalid_harness": false
+      },
+      "test_review_r7b.py::test_query_single_stamp_change_takes_new_stable_cut[session]": {
+        "phase": "call",
+        "location": "test_review_r7b.py:138: AssertionError",
+        "invalid_harness": false
+      },
+      "test_review_r7b.py::test_query_persistent_stamp_change_refuses_after_budget": {
+        "phase": "call",
+        "location": "test_review_r7b.py:158: AssertionError",
+        "invalid_harness": false
+      }
+    }
+  },
+  "M03b": {
+    "collected": 6,
+    "selection_equal": true,
+    "phases": {
+      "call:failed": 1,
+      "call:passed": 5,
+      "setup:passed": 6,
+      "teardown:passed": 6
+    },
+    "xml": {
+      "tests": "6",
+      "failures": "1",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "exit": 1,
+    "files_unchanged": true,
+    "origins_in_tree": true,
+    "wall": 33.634,
+    "non_pass": {
+      "test_review_r7b.py::test_strict_public_write_never_clears_a_newer_fence": {
+        "phase": "call",
+        "location": "test_review_r7b.py:104: AssertionError",
+        "invalid_harness": false
+      }
+    }
+  },
+  "M04b": {
+    "collected": 6,
+    "selection_equal": true,
+    "phases": {
+      "call:passed": 6,
+      "setup:passed": 6,
+      "teardown:passed": 6
+    },
+    "xml": {
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "exit": 0,
+    "files_unchanged": true,
+    "origins_in_tree": true,
+    "wall": 14.199,
+    "non_pass": {}
+  },
+  "M05b": {
+    "collected": 6,
+    "selection_equal": true,
+    "phases": {
+      "call:passed": 6,
+      "setup:passed": 6,
+      "teardown:passed": 6
+    },
+    "xml": {
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "exit": 0,
+    "files_unchanged": true,
+    "origins_in_tree": true,
+    "wall": 10.213,
+    "non_pass": {}
+  }
+}

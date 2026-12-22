@@ -60,7 +60,7 @@ L21 단독 coverage로 늘어난 storage branch는 r1 17개, r2 19개, r3 21개�
 
 결론: 시험 fixture에 BASE부터 있던 잠복 결함이다. U2 정확성 회귀가 아니다. U2가 이 경로를 약 2.5배 느리게 만들어 드러났다.
 
-1. **기제.** 모듈 범위 fixture `senv`는 `window.timer.stop()`으로 앱 타이머를 멈춘다. 이 타이머의 tick은 창의 `HistoryAuditCoordinator`에 5초 주기(REQUEST_INTERVAL_NS) 삭제 이력 감사를 요청하는 일도 한다. 그래서 fixture 안에서는 Library 초기화 때 만든 영수증(LIFETIME_NS 30 s) 하나만 남는다. 30초가 지나면 `job_authority`가 HISTORY_UNAVAILABLE을 돌려주고, block_pending, fail, claim, continue가 거부된다. prepare와 queued case는 authority를 보지 않아서 통과한다.
+1. **기제.** 모듈 범위 fixture `senv`는 `window.timer.stop()`으로 앱 타이머를 멈춘다. 이 타이머의 tick은 창의 `HistoryAuditCoordinator`에 5초 주기(REQUEST_INTERVAL_NS) 삭제 이력 감사를 요청하는 일도 한다. 그래서 fixture 안에서는 Library 초기화 때 만든 영수증(LIFETIME_NS 30 s) 하나만 남는다. 30초가 지나면 `job_authority`가 HISTORY_UNAVAILABLE을 돌려주고, claim, block_pending, 명시 계속(resume)이 거부된다(fail은 acknowledgement 경로라 진행한다. TEST-G16S-AUDIT-01 검토 AUD-R1-01에 따른 정정). prepare와 queued case는 authority를 보지 않아서 통과한다.
 2. **시점 일치.** junit의 S 구간 누적 시간에서 첫 실패는 R14가 29.93 s(S-156), R15가 29.92 s(S-176)였다.
 3. **수명 단축 기제 시험.** 시험 전용 plugin `build/test-g16s-audit-01/short_lifetime.py`는 영수증 기본 수명만 줄인다. 5초 요청 주기와 다른 명시적 수명 인자는 그대로 둔다. 감사 호출 지점은 `trace_audits.py`로 기록했다.
 

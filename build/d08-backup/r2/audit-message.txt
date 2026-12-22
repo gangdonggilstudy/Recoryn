@@ -1,0 +1,6 @@
+wip: correct the G16-S audit fixture note after review R1
+
+Task-branch backup under D08, not a main publish. Review R1 asked for
+wording fixes only: fail is an acknowledgement path and is not refused,
+expiry happens only when the S run outlives the 30 s receipt, and the
+FAIL count of the mechanism run depends on speed. Test code unchanged.

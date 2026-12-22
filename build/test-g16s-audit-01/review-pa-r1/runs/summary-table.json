@@ -1,0 +1,576 @@
+{
+ "collect-base-fix": {
+  "tree": "base-fix",
+  "env": {},
+  "returncode": 0,
+  "wall_s": 1.767,
+  "tail": "263 tests collected in 0.88s"
+ },
+ "collect-base-orig": {
+  "tree": "base-orig",
+  "env": {},
+  "returncode": 0,
+  "wall_s": 1.773,
+  "tail": "263 tests collected in 0.88s"
+ },
+ "collect-u2-fix": {
+  "tree": "u2-fix",
+  "env": {},
+  "returncode": 0,
+  "wall_s": 1.897,
+  "tail": "263 tests collected in 0.92s"
+ },
+ "L6-base-fix": {
+  "tree": "base-fix",
+  "env": {
+   "PA_LIFETIME_NS": "6000000000"
+  },
+  "returncode": 0,
+  "wall_s": 10.988,
+  "tail": "180 passed in 10.02s",
+  "junit_counts": {
+   "pass": 180
+  },
+  "s_time_sum": 9.359,
+  "first_fail": null,
+  "fail_lines": [],
+  "recoryn_origin": "D:\\project\\Recoryn\\build\\test-g16s-audit-01\\review-pa-r1\\trees\\base-fix\\src\\recoryn\\__init__.py",
+  "within_defaults_after": [
+   6000000000
+  ],
+  "audits": [
+   {
+    "caller": "coordinator",
+    "fresh": "False",
+    "status": "READY",
+    "count": 1
+   },
+   {
+    "caller": "other",
+    "fresh": "True",
+    "status": "READY",
+    "count": 1
+   }
+  ],
+  "job_authority": {
+   "VALID": 164
+  },
+  "s_rows_traced": 180,
+  "coordinator_audit_rows": 1,
+  "max_receipt_age_ms_end_of_passing_row": 5187.1,
+  "min_receipt_age_ms_start_of_failing_row": null,
+  "first_unavailable": null,
+  "failing_rows": 0,
+  "failing_rows_with_unavailable_event": 0,
+  "failing_rows_in_audit_helper": 0
+ },
+ "L6-base-orig": {
+  "tree": "base-orig",
+  "env": {
+   "PA_LIFETIME_NS": "6000000000"
+  },
+  "returncode": 1,
+  "wall_s": 15.05,
+  "tail": "53 failed, 127 passed in 13.60s",
+  "junit_counts": {
+   "pass": 127,
+   "fail": 53
+  },
+  "s_time_sum": 8.978,
+  "first_fail": {
+   "id": "G16-S-096",
+   "cum_after": 6.205
+  },
+  "fail_lines": [
+   {
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "count": 36
+   },
+   {
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=reco",
+    "count": 17
+   }
+  ],
+  "recoryn_origin": "D:\\project\\Recoryn\\build\\test-g16s-audit-01\\review-pa-r1\\trees\\base-orig\\src\\recoryn\\__init__.py",
+  "within_defaults_after": [
+   6000000000
+  ],
+  "audits": [
+   {
+    "caller": "other",
+    "fresh": "True",
+    "status": "READY",
+    "count": 1
+   }
+  ],
+  "job_authority": {
+   "VALID": 82,
+   "HISTORY_UNAVAILABLE": 53
+  },
+  "s_rows_traced": 180,
+  "coordinator_audit_rows": 0,
+  "max_receipt_age_ms_end_of_passing_row": 11368.1,
+  "min_receipt_age_ms_start_of_failing_row": 6016.2,
+  "first_unavailable": {
+   "node": "test_a_saved_choice_reaches_only_new_snapshots[G16-S-096]",
+   "receipt_age_ms": [
+    6039.7
+   ]
+  },
+  "failing_rows": 53,
+  "failing_rows_with_unavailable_event": 53,
+  "failing_rows_in_audit_helper": 0
+ },
+ "L6-u2-fix": {
+  "tree": "u2-fix",
+  "env": {
+   "PA_LIFETIME_NS": "6000000000"
+  },
+  "returncode": 0,
+  "wall_s": 25.744,
+  "tail": "180 passed in 24.84s",
+  "junit_counts": {
+   "pass": 180
+  },
+  "s_time_sum": 24.185,
+  "first_fail": null,
+  "fail_lines": [],
+  "recoryn_origin": "D:\\project\\Recoryn\\build\\test-g16s-audit-01\\review-pa-r1\\trees\\u2-fix\\src\\recoryn\\__init__.py",
+  "within_defaults_after": [
+   6000000000
+  ],
+  "audits": [
+   {
+    "caller": "coordinator",
+    "fresh": "False",
+    "status": "READY",
+    "count": 4
+   },
+   {
+    "caller": "other",
+    "fresh": "True",
+    "status": "READY",
+    "count": 1
+   }
+  ],
+  "job_authority": {
+   "VALID": 164
+  },
+  "s_rows_traced": 180,
+  "coordinator_audit_rows": 4,
+  "max_receipt_age_ms_end_of_passing_row": 5618.0,
+  "min_receipt_age_ms_start_of_failing_row": null,
+  "first_unavailable": null,
+  "failing_rows": 0,
+  "failing_rows_with_unavailable_event": 0,
+  "failing_rows_in_audit_helper": 0
+ },
+ "L6-u2-orig": {
+  "tree": "u2-orig",
+  "env": {
+   "PA_LIFETIME_NS": "6000000000"
+  },
+  "returncode": 1,
+  "wall_s": 21.845,
+  "tail": "87 failed, 93 passed in 20.68s",
+  "junit_counts": {
+   "pass": 93,
+   "fail": 87
+  },
+  "s_time_sum": 16.583,
+  "first_fail": {
+   "id": "G16-S-038",
+   "cum_after": 6.267
+  },
+  "fail_lines": [
+   {
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "count": 59
+   },
+   {
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=reco",
+    "count": 28
+   }
+  ],
+  "recoryn_origin": "D:\\project\\Recoryn\\build\\test-g16s-audit-01\\review-pa-r1\\trees\\u2-orig\\src\\recoryn\\__init__.py",
+  "within_defaults_after": [
+   6000000000
+  ],
+  "audits": [
+   {
+    "caller": "other",
+    "fresh": "True",
+    "status": "READY",
+    "count": 1
+   }
+  ],
+  "job_authority": {
+   "VALID": 34,
+   "HISTORY_UNAVAILABLE": 86
+  },
+  "s_rows_traced": 180,
+  "coordinator_audit_rows": 0,
+  "max_receipt_age_ms_end_of_passing_row": 18410.7,
+  "min_receipt_age_ms_start_of_failing_row": 5955.6,
+  "first_unavailable": {
+   "node": "test_a_saved_choice_reaches_only_new_snapshots[G16-S-039]",
+   "receipt_age_ms": [
+    6243.6
+   ]
+  },
+  "failing_rows": 87,
+  "failing_rows_with_unavailable_event": 86,
+  "failing_rows_in_audit_helper": 0
+ },
+ "MOD-base-fix": {
+  "tree": "base-fix",
+  "env": {},
+  "returncode": 0,
+  "wall_s": 34.706,
+  "tail": "263 passed in 33.30s",
+  "junit_counts": {
+   "pass": 263
+  },
+  "s_time_sum": 12.613,
+  "first_fail": null,
+  "fail_lines": []
+ },
+ "MOD-u2-fix": {
+  "tree": "u2-fix",
+  "env": {},
+  "returncode": 0,
+  "wall_s": 41.827,
+  "tail": "263 passed in 40.26s",
+  "junit_counts": {
+   "pass": 263
+  },
+  "s_time_sum": 29.276,
+  "first_fail": null,
+  "fail_lines": []
+ },
+ "MUT-audit-unavailable-L6": {
+  "tree": "base-fix",
+  "env": {
+   "PA_LIFETIME_NS": "6000000000",
+   "PA_MUTANT": "audit_unavailable"
+  },
+  "returncode": 1,
+  "wall_s": 14.106,
+  "tail": "106 failed, 74 passed in 12.16s",
+  "junit_counts": {
+   "pass": 74,
+   "fail": 106
+  },
+  "s_time_sum": 6.511,
+  "first_fail": {
+   "id": "G16-S-075",
+   "cum_after": 6.274
+  },
+  "fail_lines": [
+   {
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Jo",
+    "count": 105
+   },
+   {
+    "line": 415,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=reco",
+    "count": 1
+   }
+  ],
+  "recoryn_origin": "D:\\project\\Recoryn\\build\\test-g16s-audit-01\\review-pa-r1\\trees\\base-fix\\src\\recoryn\\__init__.py",
+  "within_defaults_after": [
+   6000000000
+  ],
+  "audits": [
+   {
+    "caller": "coordinator",
+    "fresh": "False",
+    "status": "MUTANT_UNAVAILABLE",
+    "count": 2
+   },
+   {
+    "caller": "other",
+    "fresh": "True",
+    "status": "READY",
+    "count": 1
+   }
+  ],
+  "job_authority": {
+   "VALID": 64,
+   "HISTORY_UNAVAILABLE": 1
+  },
+  "s_rows_traced": 180,
+  "coordinator_audit_rows": 0,
+  "max_receipt_age_ms_end_of_passing_row": 5993.9,
+  "min_receipt_age_ms_start_of_failing_row": 5996.1,
+  "first_unavailable": {
+   "node": "test_a_saved_choice_reaches_only_new_snapshots[G16-S-075]",
+   "receipt_age_ms": [
+    6029.3
+   ]
+  },
+  "failing_rows": 106,
+  "failing_rows_with_unavailable_event": 1,
+  "failing_rows_in_audit_helper": 0
+ },
+ "MUT-never-due-L6": {
+  "tree": "base-fix",
+  "env": {
+   "PA_LIFETIME_NS": "6000000000",
+   "PA_MUTANT": "coordinator_never_due"
+  },
+  "returncode": 1,
+  "wall_s": 10.773,
+  "tail": "78 failed, 102 passed in 9.33s",
+  "junit_counts": {
+   "pass": 102,
+   "fail": 78
+  },
+  "s_time_sum": 6.242,
+  "first_fail": {
+   "id": "G16-S-103",
+   "cum_after": 6.135
+  },
+  "fail_lines": [
+   {
+    "line": 388,
+    "code": "env.audit()  # the product timer's audit cadence; never a policy or Jo",
+    "count": 78
+   }
+  ],
+  "recoryn_origin": "D:\\project\\Recoryn\\build\\test-g16s-audit-01\\review-pa-r1\\trees\\base-fix\\src\\recoryn\\__init__.py",
+  "within_defaults_after": [
+   6000000000
+  ],
+  "audits": [
+   {
+    "caller": "other",
+    "fresh": "True",
+    "status": "READY",
+    "count": 1
+   }
+  ],
+  "job_authority": {
+   "VALID": 92
+  },
+  "s_rows_traced": 180,
+  "coordinator_audit_rows": 0,
+  "max_receipt_age_ms_end_of_passing_row": 6012.2,
+  "min_receipt_age_ms_start_of_failing_row": 6014.3,
+  "first_unavailable": null,
+  "failing_rows": 78,
+  "failing_rows_with_unavailable_event": 0,
+  "failing_rows_in_audit_helper": 0
+ },
+ "RT-base-fix": {
+  "tree": "base-fix",
+  "env": {
+   "PA_DELAY_S": "0.25"
+  },
+  "returncode": 0,
+  "wall_s": 53.577,
+  "tail": "180 passed in 52.72s",
+  "junit_counts": {
+   "pass": 180
+  },
+  "s_time_sum": 52.019,
+  "first_fail": null,
+  "fail_lines": [],
+  "recoryn_origin": "D:\\project\\Recoryn\\build\\test-g16s-audit-01\\review-pa-r1\\trees\\base-fix\\src\\recoryn\\__init__.py",
+  "within_defaults_after": [
+   30000000000
+  ],
+  "audits": [
+   {
+    "caller": "coordinator",
+    "fresh": "False",
+    "status": "READY",
+    "count": 10
+   },
+   {
+    "caller": "other",
+    "fresh": "True",
+    "status": "READY",
+    "count": 1
+   }
+  ],
+  "job_authority": {
+   "VALID": 164
+  },
+  "s_rows_traced": 180,
+  "coordinator_audit_rows": 10,
+  "max_receipt_age_ms_end_of_passing_row": 5012.8,
+  "min_receipt_age_ms_start_of_failing_row": null,
+  "first_unavailable": null,
+  "failing_rows": 0,
+  "failing_rows_with_unavailable_event": 0,
+  "failing_rows_in_audit_helper": 0
+ },
+ "RT-base-orig": {
+  "tree": "base-orig",
+  "env": {
+   "PA_DELAY_S": "0.25"
+  },
+  "returncode": 1,
+  "wall_s": 54.345,
+  "tail": "48 failed, 132 passed in 53.43s",
+  "junit_counts": {
+   "pass": 132,
+   "fail": 48
+  },
+  "s_time_sum": 50.947,
+  "first_fail": {
+   "id": "G16-S-109",
+   "cum_after": 31.697
+  },
+  "fail_lines": [
+   {
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "count": 32
+   },
+   {
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=reco",
+    "count": 16
+   }
+  ],
+  "recoryn_origin": "D:\\project\\Recoryn\\build\\test-g16s-audit-01\\review-pa-r1\\trees\\base-orig\\src\\recoryn\\__init__.py",
+  "within_defaults_after": [
+   30000000000
+  ],
+  "audits": [
+   {
+    "caller": "other",
+    "fresh": "True",
+    "status": "READY",
+    "count": 1
+   }
+  ],
+  "job_authority": {
+   "VALID": 92,
+   "HISTORY_UNAVAILABLE": 48
+  },
+  "s_rows_traced": 180,
+  "coordinator_audit_rows": 0,
+  "max_receipt_age_ms_end_of_passing_row": 48889.7,
+  "min_receipt_age_ms_start_of_failing_row": 31368.2,
+  "first_unavailable": {
+   "node": "test_a_saved_choice_reaches_only_new_snapshots[G16-S-109]",
+   "receipt_age_ms": [
+    31385.5
+   ]
+  },
+  "failing_rows": 48,
+  "failing_rows_with_unavailable_event": 48,
+  "failing_rows_in_audit_helper": 0
+ },
+ "RT-u2-fix": {
+  "tree": "u2-fix",
+  "env": {
+   "PA_DELAY_S": "0.25"
+  },
+  "returncode": 0,
+  "wall_s": 81.37,
+  "tail": "180 passed in 80.08s (0:01:20)",
+  "junit_counts": {
+   "pass": 180
+  },
+  "s_time_sum": 79.036,
+  "first_fail": null,
+  "fail_lines": [],
+  "recoryn_origin": "D:\\project\\Recoryn\\build\\test-g16s-audit-01\\review-pa-r1\\trees\\u2-fix\\src\\recoryn\\__init__.py",
+  "within_defaults_after": [
+   30000000000
+  ],
+  "audits": [
+   {
+    "caller": "coordinator",
+    "fresh": "False",
+    "status": "READY",
+    "count": 14
+   },
+   {
+    "caller": "other",
+    "fresh": "True",
+    "status": "READY",
+    "count": 1
+   }
+  ],
+  "job_authority": {
+   "VALID": 164
+  },
+  "s_rows_traced": 180,
+  "coordinator_audit_rows": 14,
+  "max_receipt_age_ms_end_of_passing_row": 5595.7,
+  "min_receipt_age_ms_start_of_failing_row": null,
+  "first_unavailable": null,
+  "failing_rows": 0,
+  "failing_rows_with_unavailable_event": 0,
+  "failing_rows_in_audit_helper": 0
+ },
+ "RT-u2-orig": {
+  "tree": "u2-orig",
+  "env": {
+   "PA_DELAY_S": "0.25"
+  },
+  "returncode": 1,
+  "wall_s": 67.834,
+  "tail": "66 failed, 114 passed in 66.79s (0:01:06)",
+  "junit_counts": {
+   "pass": 114,
+   "fail": 66
+  },
+  "s_time_sum": 63.601,
+  "first_fail": {
+   "id": "G16-S-075",
+   "cum_after": 30.344
+  },
+  "fail_lines": [
+   {
+    "line": 393,
+    "code": "attempt = service.jobs.claim(job_id, \"fixture\")",
+    "count": 44
+   },
+   {
+    "line": 401,
+    "code": "service.jobs.block_pending(job_id, reason, code, expected_version=reco",
+    "count": 22
+   }
+  ],
+  "recoryn_origin": "D:\\project\\Recoryn\\build\\test-g16s-audit-01\\review-pa-r1\\trees\\u2-orig\\src\\recoryn\\__init__.py",
+  "within_defaults_after": [
+   30000000000
+  ],
+  "audits": [
+   {
+    "caller": "other",
+    "fresh": "True",
+    "status": "READY",
+    "count": 1
+   }
+  ],
+  "job_authority": {
+   "VALID": 64,
+   "HISTORY_UNAVAILABLE": 66
+  },
+  "s_rows_traced": 180,
+  "coordinator_audit_rows": 0,
+  "max_receipt_age_ms_end_of_passing_row": 61647.1,
+  "min_receipt_age_ms_start_of_failing_row": 29944.6,
+  "first_unavailable": {
+   "node": "test_a_saved_choice_reaches_only_new_snapshots[G16-S-075]",
+   "receipt_age_ms": [
+    30000.8
+   ]
+  },
+  "failing_rows": 66,
+  "failing_rows_with_unavailable_event": 66,
+  "failing_rows_in_audit_helper": 0
+ }
+}

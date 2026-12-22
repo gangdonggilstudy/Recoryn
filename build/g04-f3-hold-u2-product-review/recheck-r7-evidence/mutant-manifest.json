@@ -1,0 +1,37 @@
+[
+  {
+    "label": "M01",
+    "function": "_query_only_read",
+    "offset": 93779,
+    "before_sha256": "c04e5ce0463a13200fee8bab0c941d5fcc970746bb71f173518892f3248624f0",
+    "mutant_sha256": "6772504fdd3276948a36e19490e6af95270aa4064b9c86099b9871e4011b869c"
+  },
+  {
+    "label": "M02",
+    "function": "_query_only_read",
+    "offset": 91903,
+    "before_sha256": "c04e5ce0463a13200fee8bab0c941d5fcc970746bb71f173518892f3248624f0",
+    "mutant_sha256": "80d5964dbaafa0b79d2702e9299d354b7dac434d3be84447e4c02cbc9b74eb2d"
+  },
+  {
+    "label": "M03",
+    "function": "_reconcile_sql_target",
+    "offset": 278645,
+    "before_sha256": "c04e5ce0463a13200fee8bab0c941d5fcc970746bb71f173518892f3248624f0",
+    "mutant_sha256": "1553ea84904f75b02545204c70777373cad8a86309d2e51970fd943e9d4b0091"
+  },
+  {
+    "label": "M04",
+    "function": "_query_only_read",
+    "offset": 92409,
+    "before_sha256": "c04e5ce0463a13200fee8bab0c941d5fcc970746bb71f173518892f3248624f0",
+    "mutant_sha256": "a0e3f839154eaa8e301ab9f38b294279d78071fded7bbf5b1e110f40e635f70a"
+  },
+  {
+    "label": "M05",
+    "function": "_sql_section",
+    "offset": 263831,
+    "before_sha256": "c04e5ce0463a13200fee8bab0c941d5fcc970746bb71f173518892f3248624f0",
+    "mutant_sha256": "299e8dd106a1cbf9726c0b8eb1470e04d7c3bdc1e66cee64bf42beeaa83ae9c6"
+  }
+]

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22T14:14:04Z",
+  "updated_at": "2026-12-22T14:18:49Z",
   "authority": {
     "orchestrator": "rcy-claude04",
     "pane": "w5:pC",
@@ -247,7 +247,8 @@
       "p8": "review p9 U2 docs r3 draft, then G1U scope review; filler GS-P01 re-audit",
       "waiting_units": "G-P16b (after AUDIT publish), U2P-PERF-01 follow-up (after U2 publish + r7 verdict), G-P08b (after U2 publish)",
       "user_decision_blocked": "G-P17b, G4 external gates, Git history deletion, UD-INSPECTOR-01 (P1 + U0 wording + S1 ValueError)"
-    }
+    },
+    "addendum_5": "speed max: assign on idle/done immediately, pipeline impl/review/QA, root checks via subagents, fill idle workers with independent work (tests, docs, next-unit design, review backlog)"
   },
   "record_corrections": [
     {
@@ -263,5 +264,19 @@
       "rule": "timestamps come from date -u or receipts, never estimated",
       "note": "last-error.json still holds the 2026-12-06 PermissionError; current errors are check_error events after the latest started event (none since 13:50:50Z)"
     }
-  ]
+  ],
+  "directive_D08": {
+    "source": "D:/project/Maestryn/directives/D08-2026-12-22-regular-commit-push.md",
+    "effect": "gated units -> integrate/commit/push to main immediately; in-progress work -> task branches committed at checkpoints and pushed at least at each worker-unit end and every few hours; staged secret scan, no trailers/attribution, no force push to main, ls-remote verify, CI check",
+    "method": "root only (workers never run git writes). build/orchestrator-tools/d08_branch_commit.py: temporary GIT_INDEX_FILE + hash-object --no-filters + commit-tree; shared worktree/index/HEAD untouched; staged secret scan; trailer/attribution check; fast-forward only; ls-remote verify",
+    "r1": {
+      "at": "2026-12-22T14:18:49Z",
+      "specs": "build/d08-backup/r1/",
+      "task/test-g16s-audit-01": "eb6d8caf2a8962062c49a64fd9ce1e9aa1da5be1 (cf1e561 + 2 files) pushed, ls-remote verified; CI run 51079901604 in_progress",
+      "task/g04-f3-hold-u2": "85a16d4cd395bb5b4c7c34829415ffdc1088a68c (eb6d8ca + U2 23, tree 9380c0fa = exact25 QA tree) pushed, verified; CI run 51079962623 in_progress",
+      "backup/orchestration-records": "fa4c3e0cb84403b0ae3a3579b9b953ee75166bd0 orphan, 331 files 8.0 MB, [skip ci] (no run), secret hits 0, emails 0"
+    },
+    "cadence": "refresh records branch and task branches at each worker-unit end and at least every 3 h; main publish immediately after each unit gate closes",
+    "note": "watchdog CI polling covers HEAD/origin main only; task-branch CI checked by root"
+  }
 }

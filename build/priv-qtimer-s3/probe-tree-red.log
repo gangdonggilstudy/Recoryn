@@ -1,0 +1,6 @@
+
+PROBE[top_level_processEvents] after-close busy=True | after-top-level-processEvents valid=True | shutdown-done busy=True closing=False | end valid=True busy=False closing=True
+.
+PROBE[nested_event_loop] after-close busy=True | after-top-level-processEvents valid=True | shutdown-done busy=True closing=False | window-destroyed | excepthook:libshiboken: Internal C++ object (PySide6.QtCore.QTimer) already deleted. | end valid=False busy=False closing=False
+.
+2 passed in 1.27s
