@@ -1,0 +1,74 @@
+from contextlib import contextmanager
+import json
+import sqlite3
+from pathlib import Path
+import pytest
+from recoryn.jobs import JobStore
+from recoryn.storage import Library
+
+def test_job_open_check_under_lock(tmp_path,monkeypatch):
+    with JobStore(tmp_path/'jobs.sqlite') as store:
+        original=store._ensure_open;observed=[]
+        def check():
+            observed.append(store._lock._is_owned())
+            assert store._lock._is_owned(), 'JOB_ENSURE_OPEN_REQUIRES_LOCK'
+            return original()
+        with monkeypatch.context() as patch:
+            patch.setattr(store,'_ensure_open',check)
+            job=store.create('STT','hand',job_id='job')
+            assert store.get('job').job_id==job.job_id=='job'
+        assert observed and all(observed)
+
+def test_native_memory_lifetime(tmp_path):
+    with JobStore(Path(':memory:')) as first,JobStore(Path(':memory:')) as second:
+        assert first._connection is not second._connection
+        assert first._sql_owner is second._sql_owner is None
+        job=first.create('STT','hand',job_id='only-first')
+        assert first.get(job.job_id).job_id=='only-first'
+        with pytest.raises(KeyError):second.get('only-first')
+
+def test_append_valid_index_opens_no_R(tmp_path,monkeypatch):
+    with Library(tmp_path/'library') as library:
+        library.create_session('s');borrow=library._sql_owner.borrow;reads=[]
+        @contextmanager
+        def observer(lane,*args,**kwargs):
+            with borrow(lane,*args,**kwargs) as loan:
+                if lane=='R':reads.append('R')
+                yield loan
+        with monkeypatch.context() as patch:
+            patch.setattr(library._sql_owner,'borrow',observer)
+            assert library._append_check('s') is False
+        assert reads==[], 'NORMAL_APPEND_ZERO_SQLITE_READ_CONNECTIONS'
+
+def test_capture_stale_does_not_revoke_receipt(tmp_path):
+    with Library(tmp_path/'library') as library:
+        library.create_session('s');receipt=library._authority.receipt;epoch=library._authority.epoch
+        assert library._authority.valid() and not library._capture_index_stale
+        library._db.execute("UPDATE sessions SET manifest_sync_pending=0 WHERE session_id='s'")
+        library._db.commit()
+        assert library._capture_index_stale
+        assert library._authority.receipt is receipt and library._authority.epoch==epoch and library._authority.valid(), 'CAPTURE_STALE_IS_NOT_MANAGEMENT_REVOCATION'
+
+def test_old_cut_keeps_new_ready(tmp_path):
+    with Library(tmp_path/'library') as library:
+        library.create_session('s')
+        with library._mutex:cut=library._history_observation_cut()
+        assert library.verify_deletion_history(fresh=True)=={'status':'READY','code':''}
+        receipt=library._authority.receipt;epoch=library._authority.epoch
+        assert receipt is not cut[3]
+        with library._mutex:library._invalidate_same_history_observation(cut)
+        assert library._authority.receipt is receipt and library._authority.epoch==epoch and library._authority.valid(), 'OLD_OBSERVATION_CANNOT_CANCEL_NEW_READY'
+
+def test_stage_publish_owns_real_D(tmp_path,monkeypatch):
+    with Library(tmp_path/'library') as library:
+        library.create_session('s');publish=library._publish_intent;seen=[]
+        def observed(*args,**kwargs):
+            state=library._sql_current.value
+            assert state is not None and state.purpose=='_stage_intent'
+            assert state.loan is not None and state.loan.request is not None, 'INTENT_PUBLISH_REQUIRES_REAL_D_RESERVATION'
+            seen.append(state.loan.request.kind)
+            return publish(*args,**kwargs)
+        with monkeypatch.context() as patch:
+            patch.setattr(library,'_publish_intent',observed)
+            library._stage_intent('s',1)
+        assert seen==['management']

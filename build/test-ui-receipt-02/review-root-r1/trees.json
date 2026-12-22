@@ -1,0 +1,69 @@
+{
+  "base": "fb6c500b7e314ba69c5c583af98741c73f3930ba",
+  "blob_count": 470,
+  "lf_archive_blob_match": "470/470",
+  "crlf_archive": {
+    "files": 470,
+    "with_crlf": 407,
+    "lf_normalized_equal": 470
+  },
+  "trees": {
+    "base-orig": {
+      "line_end": "lf",
+      "test": "orig",
+      "test_sha256": "e9d57ecfcc92ab8533b704952d6f68f4bd514ca9c943371a84951ae4171bc4ce",
+      "test_lf_sha256": "e9d57ecfcc92ab8533b704952d6f68f4bd514ca9c943371a84951ae4171bc4ce",
+      "library_lf_sha256": "9f1e625c073afb9ef619e0f2d36af3f0c7b8ad6c396ebf3086ea28c4b3f8c939",
+      "library_has_crlf": false,
+      "file_count": 470
+    },
+    "base-fix": {
+      "line_end": "lf",
+      "test": "fix",
+      "test_sha256": "89aca20bc841c22aa52da8f7c20905ae5bd1b6923dbd7f74ddd16d07958c1eca",
+      "test_lf_sha256": "89aca20bc841c22aa52da8f7c20905ae5bd1b6923dbd7f74ddd16d07958c1eca",
+      "library_lf_sha256": "9f1e625c073afb9ef619e0f2d36af3f0c7b8ad6c396ebf3086ea28c4b3f8c939",
+      "library_has_crlf": false,
+      "file_count": 470
+    },
+    "u2-orig": {
+      "line_end": "lf",
+      "test": "orig",
+      "overlay": 23,
+      "test_sha256": "e9d57ecfcc92ab8533b704952d6f68f4bd514ca9c943371a84951ae4171bc4ce",
+      "test_lf_sha256": "e9d57ecfcc92ab8533b704952d6f68f4bd514ca9c943371a84951ae4171bc4ce",
+      "library_lf_sha256": "c04e5ce0463a13200fee8bab0c941d5fcc970746bb71f173518892f3248624f0",
+      "library_has_crlf": false,
+      "file_count": 476
+    },
+    "u2-fix": {
+      "line_end": "lf",
+      "test": "fix",
+      "overlay": 23,
+      "test_sha256": "89aca20bc841c22aa52da8f7c20905ae5bd1b6923dbd7f74ddd16d07958c1eca",
+      "test_lf_sha256": "89aca20bc841c22aa52da8f7c20905ae5bd1b6923dbd7f74ddd16d07958c1eca",
+      "library_lf_sha256": "c04e5ce0463a13200fee8bab0c941d5fcc970746bb71f173518892f3248624f0",
+      "library_has_crlf": false,
+      "file_count": 476
+    },
+    "base-fix-crlf": {
+      "line_end": "crlf",
+      "test": "fix",
+      "test_sha256": "2e68ae0bd74777c674fd39d23f95ab3e5b415e8390ea0117d6452235706e7b0f",
+      "test_lf_sha256": "89aca20bc841c22aa52da8f7c20905ae5bd1b6923dbd7f74ddd16d07958c1eca",
+      "library_lf_sha256": "9f1e625c073afb9ef619e0f2d36af3f0c7b8ad6c396ebf3086ea28c4b3f8c939",
+      "library_has_crlf": true,
+      "file_count": 470
+    },
+    "u2-fix-crlf": {
+      "line_end": "crlf",
+      "test": "fix",
+      "overlay": 23,
+      "test_sha256": "2e68ae0bd74777c674fd39d23f95ab3e5b415e8390ea0117d6452235706e7b0f",
+      "test_lf_sha256": "89aca20bc841c22aa52da8f7c20905ae5bd1b6923dbd7f74ddd16d07958c1eca",
+      "library_lf_sha256": "c04e5ce0463a13200fee8bab0c941d5fcc970746bb71f173518892f3248624f0",
+      "library_has_crlf": true,
+      "file_count": 476
+    }
+  }
+}

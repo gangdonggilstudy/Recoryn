@@ -1,0 +1,99 @@
+import json
+import sqlite3
+import threading
+import pytest
+from recoryn.storage import Library
+from recoryn.jobs import JobStore
+from recoryn.content.store import ContentStore
+from recoryn.storage import _library_db as db
+
+@pytest.mark.parametrize('kind,mode',[(k,m) for k in ('library','job','content') for m in ('raise','noop')],ids=[k+'-'+m for k in ('library','job','content') for m in ('raise','noop')])
+def test_cleanup_precedes_business(kind,mode,tmp_path,monkeypatch):
+    original=sqlite3.connect;fault=OSError('independent-pre-native-rollback');flags={'armed':False,'native':None};events=[];library=store=None
+    class Native(sqlite3.Connection):
+        def rollback(self):
+            if flags['armed'] and self is flags['native']:
+                events.append('ROLLBACK_'+mode)
+                if mode=='raise':raise fault
+                return None
+            return super().rollback()
+        def execute(self,sql,parameters=(),/):
+            if flags['armed'] and self is flags['native']:events.append(['SQL',sql])
+            return super().execute(sql,parameters)
+    def factory(*args,**kwargs):kwargs['factory']=Native;return original(*args,**kwargs)
+    with monkeypatch.context() as patch:
+        patch.setattr(sqlite3,'connect',factory)
+        if kind=='job':store=JobStore(tmp_path/'jobs.sqlite');owner=store._sql_owner;lane='L'
+        else:
+            library=Library(tmp_path/'library');library.create_session('old')
+            if kind=='content':store=ContentStore(library);owner=store._sql_owner;lane='L'
+            else:owner=library._sql_owner;lane='M'
+    queue=owner.coordinator;slot=owner._slots[lane];native=slot.connection;flags['native']=native
+    try:
+        assert not native.in_transaction
+        native.execute('BEGIN IMMEDIATE');assert native.in_transaction
+        flags['armed']=True;entered=[];actual=None
+        token=queue.request('management');queue.acquire(token)
+        try:
+            try:
+                with owner.borrow(lane,token):entered.append('loan-body')
+            except BaseException as error:actual=error
+        finally:queue.finish(token)
+        observed={'kind':kind,'mode':mode,'entered':entered,'error_type':type(actual).__name__ if actual else None,'error_args':list(actual.args) if actual else None,'same_injected':actual is fault,'native_transaction':native.in_transaction,'native_debt':slot.native_debt,'events':events}
+        (tmp_path/'fresh-loan-observation.json').write_text(json.dumps(observed,indent=2))
+        assert entered==[], 'CLEANUP_BEFORE_LOAN_BODY'
+        assert actual is fault if mode=='raise' else (type(actual) is db._LaneError and actual.args==('TRANSACTION_CLEANUP_PENDING',))
+        assert native.in_transaction and slot.native_debt
+        assert events==['ROLLBACK_'+mode]
+        flags['armed']=False
+        token=queue.request('management');queue.acquire(token)
+        try:
+            with owner.borrow(lane,token) as loan,loan.transaction():
+                assert loan.execute('SELECT 1').fetchone()[0]==1
+                assert slot.native_debt is False
+        finally:queue.finish(token)
+        assert not native.in_transaction and not slot.native_debt
+        assert owner._active==0 and owner._local.current is None and queue.snapshot()==()
+    finally:
+        flags['armed']=False
+        if store is not None:store.close()
+        if library is not None:library.close()
+
+def test_frame_owner_is_thread_and_request(tmp_path):
+    with Library(tmp_path/'library') as library:
+        with library._transaction() as view:
+            loan=view.loan;original=loan.request;assert loan.tx_depth==1
+            with loan.transaction_frame() as outer:
+                assert outer is False and loan.tx_depth==2 and loan.tx_request is original
+            assert loan.tx_depth==1
+            errors=[]
+            def peer():
+                try:
+                    with loan.transaction_frame():pytest.fail('foreign thread entered frame')
+                except BaseException as error:errors.append(error)
+            thread=threading.Thread(target=peer);thread.start();thread.join(3)
+            assert not thread.is_alive() and len(errors)==1
+            assert type(errors[0]) is db._LaneError and errors[0].args==('SQL_LOAN_OWNER_INVALID',)
+            # A real pending different request is used only as an identity mismatch.
+            queue=loan.owner.coordinator;foreign=queue.request('management')
+            try:
+                loan.request=foreign
+                with pytest.raises(db._LaneError) as raised:
+                    with loan.transaction_frame():pytest.fail('foreign request entered frame')
+                assert raised.value.args==('TRANSACTION_OWNER_MISMATCH',)
+            finally:loan.request=original;queue.finish(foreign)
+            assert loan.tx_depth==1 and loan.tx_request is original
+        assert loan.tx_depth==0 and loan.tx_request is None
+
+def test_legacy_depth_connection_identity(tmp_path):
+    with Library(tmp_path/'library') as library:
+        a=sqlite3.connect(':memory:');b=sqlite3.connect(':memory:')
+        try:
+            with library._transaction_depth(a) as outer:
+                assert outer is True
+                with library._transaction_depth(a) as inner:assert inner is False
+                with pytest.raises(db._LaneError) as raised:
+                    with library._transaction_depth(b):pytest.fail('different legacy connection nested')
+                assert raised.value.args==('TRANSACTION_OWNER_MISMATCH',)
+            assert library._sql_current.legacy_transaction is None
+        finally:a.close();b.close()

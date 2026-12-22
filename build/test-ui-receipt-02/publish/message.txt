@@ -1,0 +1,17 @@
+test: keep the resource-policy fixture's deletion-history receipt fresh
+
+The resource-policy UI module also stops the window timer, so the
+window's periodic deletion-history audit never ran in its module-scoped
+environment. Once the rows outlived the 30 s receipt, claim and
+block_pending were refused with DELETION_HISTORY_UNAVAILABLE and the
+owned-resource rows timed out waiting for their state. Remote CI on a
+slower tree failed six of those rows.
+
+Each row now drives the window's own audit coordinator, waits for a
+started audit and asserts READY, as the device-policy module already
+does. Inputs, IDs, denominators and oracles are unchanged, and product
+code is unchanged. A shortened-lifetime harness shows the original
+fixture failing and the fixed one passing.
+
+Record the fixture interpretation in the G11 case document and the
+independent review in docs/reviews/test-ui-receipt-02-review.md.

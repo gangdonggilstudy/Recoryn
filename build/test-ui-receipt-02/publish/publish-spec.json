@@ -1,0 +1,10 @@
+{
+  "branch": "task/test-ui-receipt-02-publish",
+  "parent": "4d7b29756915d7a9b3be243be53d34a90f6e2546",
+  "message_file": "build/test-ui-receipt-02/publish/message.txt",
+  "files": {
+    "tests/ui/test_resource_policy_ui.py": "build/test-ui-receipt-02/candidate/tests/ui/test_resource_policy_ui.py",
+    "docs/testing/g11-resource-policy-cases.md": "build/test-ui-receipt-02/candidate/docs/testing/g11-resource-policy-cases.md",
+    "docs/reviews/test-ui-receipt-02-review.md": "build/test-ui-receipt-02/publish/candidate/docs/reviews/test-ui-receipt-02-review.md"
+  }
+}

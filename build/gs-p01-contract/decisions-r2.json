@@ -1,0 +1,18 @@
+{
+  "id": "GS-P01-DECISIONS-R2",
+  "at": "2026-12-22T18:50:02Z",
+  "by": "rcy-claude04 (root verdict)",
+  "inputs": {
+    "contract_r2": "build/gs-p01-contract/r2/ (report f26a4137)",
+    "review": "build/gs-p01-contract/r2-review-pa/report.md 5e045f20 (pA ACCEPTABLE S3 2)"
+  },
+  "decisions": {
+    "GD-23": "option A: on a scope or data-kind change, replace the request nonce so a reply for the previous context is ignored (consistent with invariant I7); this closes the G2B E2/E3 x E/Cx/R x T/D oracles",
+    "GD-22a": "MG10 (detects C-O6 / GD-10 result-area product change) and MG11 (detects C-O5 / GD-11 result paths) become mandatory",
+    "RV-01": "accept the mapping to GS-P01-OBS1-FIX: M1->X7, M2->X4/X5, M9->X1/X2, Q5/Q6->OB-01/OB-02/OB-05; track the GD-22 mandatory set as GS-P01 26 + MG10 + MG11 = 28 in GS-P01 and 3 mapped to OBS1-FIX",
+    "RV-02": "widen the receipt precondition to every row that lists sessions, manages deletion or transitions jobs; state each b/c module fixture scope (per-row window, or shared window with the published audit() driver)",
+    "GD-11a": "state in the contract that STARTED result written to both result area and warning is an explicit exception to I2 (alert first), grounded in _alert_text never being cleared (main.py:162, :1457)"
+  },
+  "next": "p9 contract r3 with these (when commit headroom allows new work); GS-P01a implementation by pA after r3",
+  "resource_note": "commit free 3.3 GB at decision time: new assignments paused (< 6 GB), resume at >= 8 GB"
+}

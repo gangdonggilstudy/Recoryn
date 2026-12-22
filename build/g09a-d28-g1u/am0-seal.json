@@ -1,0 +1,23 @@
+{
+  "id": "G09a-D28-AM0-SEAL",
+  "at": "2026-12-22T19:03:50Z",
+  "by": "rcy-claude04 (root, explicit adoption per G09a-D28-DECISIONS-R1 Q1/Q2)",
+  "author": "rcy-claude-p8 (w5:p8)",
+  "sealed_file": "build/g09a-d28-g1u/r3/am0.md",
+  "bytes": 7904,
+  "raw_sha256": "571511678825716bd51196ffebf5223d012f14d73a67ca42939c560ee67cadbb",
+  "format": "LF only, no BOM, single trailing LF (root recomputed)",
+  "independent_check": "root subagent non-author recheck SEAL_READY build/g09a-d28-g1u/root-eval/r3-am0-review.md sha256 4a31536ce90392575c16792ed3d38242e8abc5897932b448d71652076fe2ddec (R2-01..05, R2-10 CLOSED; R2-06..08 CLOSED in scope; R2-09 DEFERRED_OK plan stage; hand wires 690 B 33ae4fbb.. and 1047 B 3510b4e7.. recomputed from golden)",
+  "placement_rules_from_scope_r3_47_54": [
+    "append location: docs/testing/g09-migration-backup-cases.md git blob (LF) end, inside a new section \"## G09a D28: ...\" as its first subsection; after the D28 section title and introduction, one blank line, then the am0.md bytes verbatim without prefix or change",
+    "boundary 1: the am0.md bytes occur exactly once as a substring of the document LF blob",
+    "boundary 2: the two bytes immediately before are \n\n",
+    "boundary 3: immediately after is \n### (next subsection) or end of file",
+    "boundary 4: compare against the git blob (LF), not a CRLF working copy (core.autocrlf=true)"
+  ],
+  "meaning": "append-only normative amendment; no edit of existing normative text or golden files; confers no migration, owner or RolePath authority; old grant inheritance 0",
+  "open_notes": [
+    "N-1 scope.md:141 and :168 contain literal backslash-n joining list items (presentation defect in scope, not in am0 bytes) - fix at plan stage",
+    "R2-09 QUOTA read-order pin at plan stage"
+  ]
+}

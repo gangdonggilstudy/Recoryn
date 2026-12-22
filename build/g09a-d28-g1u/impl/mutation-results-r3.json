@@ -1,0 +1,282 @@
+{
+ "M01": [
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU001]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU002]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU003]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU004]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU005]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU006]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU007]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU008]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU009]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU010]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU011]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU012]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU013]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU015]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E           assert False"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU016]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E           assert False"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU017]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E           assert False"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU018]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E           assert False"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU019]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E           assert False"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU020]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E           assert False"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU021]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU022]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU023]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU024]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  },
+  {
+   "node": "test_private_legacy_g1u_literal_audit",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E       AssertionError: assert set() == {'security_grants'}"
+  }
+ ],
+ "M02": [
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU002]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: assert (None is None and <class 'recoryn.schema._SchemaInspectionFac"
+  },
+  {
+   "node": "test_private_legacy_g1u_literal_audit",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E       AssertionError: D28_EXACT_ALL26_POLICY"
+  }
+ ],
+ "M07": [
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU001]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU002]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU003]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU004]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU005]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU006]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU007]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU008]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU009]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU010]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU011]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU012]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU013]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU021]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU022]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU023]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  },
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU024]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  }
+ ],
+ "M09": [
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU013]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:version"
+  }
+ ],
+ "M10": [
+  {
+   "node": "test_private_legacy_g1u[PRIVATE-GU020]",
+   "phase": "call",
+   "kind": "assert",
+   "E": "E               AssertionError: D28_HAND_PHASE_PREFIX:inventory2"
+  }
+ ]
+}

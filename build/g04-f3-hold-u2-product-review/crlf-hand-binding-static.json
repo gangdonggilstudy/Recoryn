@@ -1,0 +1,9 @@
+{
+  "source": "tests/integration/test_management_commit_isolation.py:37",
+  "raw_bytes": 32249,
+  "raw_sha256": "d8a4b7e083ef0761bc6bf2842a5ce9503928fa0cd5cf55494ba3ff3c1bbf652f",
+  "canonical_LF_bytes": 31430,
+  "canonical_LF_sha256": "d810bd64a3b9d129df4c920ee6bd7745d2ee7536b925bec384c8d21cc7364432",
+  "expected_raw_LF": "d810bd64a3b9d129df4c920ee6bd7745d2ee7536b925bec384c8d21cc7364432",
+  "probe": "stdlib bytes/hash only; scheduled actual pytest collection preserved separately"
+}

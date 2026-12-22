@@ -1,0 +1,167 @@
+import json
+import os
+import sqlite3
+import threading
+import time
+from contextlib import contextmanager
+import pytest
+from recoryn.domain import AudioFormat,PCMBlock,StateConflict,ValidationError
+from recoryn.storage import Library,ChunkWriter
+from recoryn.storage import library as lm
+from recoryn.storage import _coordination as coord
+from recoryn.storage import _library_db as db
+
+def perturb(library):
+    directory=library.root/'deletion-journal';s=directory.stat();next_stamp=s.st_mtime_ns+1_000_000
+    os.utime(directory,ns=(next_stamp,next_stamp))
+    assert directory.stat().st_mtime_ns!=s.st_mtime_ns
+
+@pytest.mark.parametrize('mode',['clear','row','journal','tmp','corrupt','other'])
+def test_capture_target_cuts(mode,tmp_path,monkeypatch):
+    with Library(tmp_path/'library') as library:
+        library.create_session('s')
+        directory=library.root/'deletion-journal'
+        if mode in ('row','corrupt'):
+            peer=sqlite3.connect(library.db_path)
+            try:
+                peer.execute('PRAGMA ignore_check_constraints=ON')
+                peer.execute('INSERT INTO deleted_sessions VALUES(?,?,?)',('s',1 if mode=='row' else 0,'DELETE_PENDING'))
+                peer.commit()
+            finally:peer.close()
+        if mode=='journal':(directory/'s.json').write_text('{broken target')
+        if mode=='tmp':(directory/'.tmp-unknown').write_text('incomplete')
+        if mode=='other':(directory/'other.json').write_text('{unrelated malformed body')
+        library.invalidate_deletion_history();receipt=library._authority.receipt;epoch=library._authority.epoch
+        perturb(library);listing=library._list_journal;target=library._read_target_snapshot;counts={'names':0,'target':0};entered=[]
+        def names(stamp):
+            result=listing(stamp)
+            if not library._sql_root_owned():
+                counts['names']+=1
+                assert counts['names']<=3,'CAPTURE_NAMES_BOUND_MAX3'
+                perturb(library)
+            return result
+        def read(owner,sid):
+            assert not library._sql_root_owned();counts['target']+=1
+            return target(owner,sid)
+        actual=None
+        with monkeypatch.context() as patch:
+            patch.setattr(library,'_list_journal',names);patch.setattr(library,'_read_target_snapshot',read)
+            try:
+                with coord.write_fence(library.root,'s'):
+                    coord.check_write_allowed(library.root,'s');entered.append('authorized-target')
+            except BaseException as error:actual=error
+        (tmp_path/'capture-target.json').write_text(json.dumps({'mode':mode,'counts':counts,'entered':entered,'error_type':type(actual).__name__ if actual else None,'error_args':actual.args if actual else None},indent=2))
+        if mode in ('clear','other'):
+            assert actual is None and entered==['authorized-target']
+            assert counts['target']==1
+        else:
+            assert entered==[],'ACTUAL_TARGET_OR_CORRUPTION_MUST_REFUSE'
+            assert isinstance(actual,StateConflict if mode in ('row','journal') else ValidationError)
+        assert counts['names']<=3
+        assert library._authority.receipt is receipt and library._authority.epoch==epoch and not library._authority.valid()
+
+@pytest.mark.parametrize('mode',['churn','final','deadline'])
+def test_register_cut(mode,tmp_path,monkeypatch):
+    with Library(tmp_path/'library') as library:
+        library.create_session('s');first=PCMBlock('s','mic','e1',0,AudioFormat(48000,1),4,b'12'*4,0,0,0)
+        writer=ChunkWriter(library.root,first);writer.append(first);sealed=writer.seal_chunk()
+        clock=[time.monotonic()];armed=[mode!='final'];counts={'names':0,'target':0,'guard':0};sql=[]
+        listing=library._list_journal;read_target=library._read_target_snapshot;guard=library._registration_commit_guard
+        def names(stamp):
+            value=listing(stamp)
+            if armed[0]:
+                counts['names']+=1
+                assert counts['names']<=12,'REGISTER_NAMES_BOUND_MAX12'
+                perturb(library)
+                if mode=='deadline':clock[0]+=6
+            return value
+        def target(owner,sid):
+            parent=owner._local.current;active=owner._active;debt=parent.slot.native_debt if parent else None
+            result=read_target(owner,sid);counts['target']+=1
+            assert owner._local.current is parent and owner._active==active,'REGISTER_CHILD_PARENT_RESTORE'
+            assert parent is None or parent.slot.native_debt==debt
+            if mode=='final':assert parent is not None and parent.in_transaction and parent.tx_depth==1
+            return result
+        def final_guard(*args):
+            counts['guard']+=1
+            if mode=='final':armed[0]=True;perturb(library)
+            return guard(*args)
+        perturb(library);actual=None
+        try:
+            library._db.set_trace_callback(sql.append)
+            with monkeypatch.context() as patch:
+                patch.setattr(library,'_list_journal',names);patch.setattr(library,'_read_target_snapshot',target);patch.setattr(library,'_registration_commit_guard',final_guard)
+                if mode=='deadline':patch.setattr(lm,'_registration_clock',lambda:clock[0])
+                try:library.register_chunk(sealed)
+                except BaseException as error:actual=error
+            peer=sqlite3.connect(library.db_path)
+            try:row=peer.execute("SELECT count(*) FROM chunks WHERE session_id='s'").fetchone()
+            finally:peer.close()
+            data={'mode':mode,'counts':counts,'row':row,'error_type':type(actual).__name__ if actual else None,'error_args':actual.args if actual else None,'error_code':getattr(actual,'sqlite_errorcode',None),'notes':getattr(actual,'__notes__',[]),'INSERT':sum(s.lstrip().startswith('INSERT INTO chunks') for s in sql)}
+            (tmp_path/'register-cut.json').write_text(json.dumps(data,indent=2))
+            if mode=='deadline':
+                assert type(actual) is sqlite3.OperationalError,'REGISTER_PRIVATE_SIGNAL_MUST_NOT_ESCAPE'
+                assert actual.args==('database is locked',) and actual.sqlite_errorcode==5
+                assert any('origin=permit' in n for n in actual.__notes__) and row==(0,)
+            else:
+                assert actual is None and row==(1,)
+                assert data['INSERT']==1 and counts['guard']==1 and counts['target']>=1
+            assert counts['names']<=12 and library._sql_owner._active==0
+        finally:
+            library._db.set_trace_callback(None);sealed.release();writer.abort()
+
+@pytest.mark.parametrize('fail',[False,True],ids=['normal','native_error'])
+def test_child_restores_real_parent(fail,tmp_path):
+    with Library(tmp_path/'library') as library:
+        peer=sqlite3.connect(library.db_path)
+        try:peer.execute('CREATE TABLE witness(n INTEGER)');peer.execute('INSERT INTO witness VALUES(7)');peer.commit()
+        finally:peer.close()
+        owner=library._sql_owner;seen=[]
+        with library._sql_section(write=True,purpose='independent-child-parent'):
+            with library._transaction() as view:
+                view.execute('UPDATE witness SET n=8');parent=owner._local.current;token=parent.request;debt=parent.slot.native_debt
+                with library._without_root():
+                    try:
+                        with owner.readonly_snapshot() as child,child.transaction():
+                            assert child is not parent and child.parent is parent and child.request is None
+                            assert owner._active==2 and parent.in_transaction and parent.tx_depth==1
+                            assert tuple(child.execute('SELECT n FROM witness').fetchone())==(7,)
+                            if fail:
+                                try:child.execute('SELECT * FROM absent_review_table')
+                                except sqlite3.OperationalError as error:seen.append(error);raise
+                    except sqlite3.OperationalError as error:assert fail and seen==[error] and error is seen[0]
+                    try:
+                        assert owner._local.current is parent,'CHILD_MUST_RESTORE_EXACT_REAL_PARENT'
+                        assert owner._active==1 and parent.request is token and parent.tx_depth==1 and parent.in_transaction
+                        assert parent.slot.native_debt==debt
+                    finally:
+                        # Cleanup only AFTER preserving the mutant's FAIL. Never a permission or test success.
+                        if owner._local.current is not parent:owner._local.current=parent
+                assert tuple(view.execute('SELECT n FROM witness').fetchone())==(8,)
+        peer=sqlite3.connect(library.db_path)
+        try:assert peer.execute('SELECT n FROM witness').fetchone()==(8,)
+        finally:peer.close()
+        assert owner._active==0 and owner._local.current is None
+
+def test_library_close_waits_actual_child(tmp_path,monkeypatch):
+    library=Library(tmp_path/'library');owner=library._sql_owner;opened=threading.Event();release=threading.Event();closing=threading.Event();closed=threading.Event();errors=[]
+    original=owner.mark_closing
+    def marked():result=original();closing.set();return result
+    def child():
+        try:
+            with owner.readonly_snapshot() as loan,loan.transaction():
+                assert loan.execute('SELECT 1').fetchone()[0]==1
+                opened.set();assert release.wait(5)
+        except BaseException as error:errors.append(error)
+    def closer():
+        try:library.close();closed.set()
+        except BaseException as error:errors.append(error)
+    with monkeypatch.context() as patch:
+        patch.setattr(owner,'mark_closing',marked);reader=threading.Thread(target=child);reader.start();assert opened.wait(5)
+        close_thread=threading.Thread(target=closer);close_thread.start()
+        try:
+            assert closing.wait(5) and owner._active==1
+            assert not closed.wait(0.05),'LIBRARY_CLOSE_MUST_WAIT_CHILD_ACK'
+        finally:release.set();reader.join(5);close_thread.join(5)
+    assert not reader.is_alive() and not close_thread.is_alive() and errors==[]
+    assert closed.is_set() and owner._active==0 and owner.state=='CLOSED'

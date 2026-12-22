@@ -1,0 +1,282 @@
+{
+ "M01": [
+  [
+   "PRIVATE-GU001",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  ],
+  [
+   "PRIVATE-GU002",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  ],
+  [
+   "PRIVATE-GU003",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  ],
+  [
+   "PRIVATE-GU004",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  ],
+  [
+   "PRIVATE-GU005",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  ],
+  [
+   "PRIVATE-GU006",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  ],
+  [
+   "PRIVATE-GU007",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  ],
+  [
+   "PRIVATE-GU008",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  ],
+  [
+   "PRIVATE-GU009",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  ],
+  [
+   "PRIVATE-GU010",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  ],
+  [
+   "PRIVATE-GU011",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  ],
+  [
+   "PRIVATE-GU012",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  ],
+  [
+   "PRIVATE-GU013",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  ],
+  [
+   "PRIVATE-GU015",
+   "call",
+   "57048",
+   "E           assert False"
+  ],
+  [
+   "PRIVATE-GU016",
+   "call",
+   "57048",
+   "E           assert False"
+  ],
+  [
+   "PRIVATE-GU017",
+   "call",
+   "57048",
+   "E           assert False"
+  ],
+  [
+   "PRIVATE-GU018",
+   "call",
+   "57048",
+   "E           assert False"
+  ],
+  [
+   "PRIVATE-GU019",
+   "call",
+   "57048",
+   "E           assert False"
+  ],
+  [
+   "PRIVATE-GU020",
+   "call",
+   "57048",
+   "E           assert False"
+  ],
+  [
+   "PRIVATE-GU021",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  ],
+  [
+   "PRIVATE-GU022",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  ],
+  [
+   "PRIVATE-GU023",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  ],
+  [
+   "PRIVATE-GU024",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  ],
+  [
+   "audit",
+   "call",
+   "57221",
+   "E       AssertionError: assert set() == {'security_grants'}"
+  ]
+ ],
+ "M02": [
+  [
+   "PRIVATE-GU002",
+   "call",
+   "57010",
+   "E               AssertionError: assert (None is None and <class 'recoryn.schema._SchemaIns"
+  ],
+  [
+   "audit",
+   "call",
+   "57203",
+   "E       AssertionError: D28_EXACT_ALL26_POLICY"
+  ]
+ ],
+ "M07": [
+  [
+   "PRIVATE-GU001",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  ],
+  [
+   "PRIVATE-GU002",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  ],
+  [
+   "PRIVATE-GU003",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  ],
+  [
+   "PRIVATE-GU004",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  ],
+  [
+   "PRIVATE-GU005",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  ],
+  [
+   "PRIVATE-GU006",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  ],
+  [
+   "PRIVATE-GU007",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  ],
+  [
+   "PRIVATE-GU008",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  ],
+  [
+   "PRIVATE-GU009",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  ],
+  [
+   "PRIVATE-GU010",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  ],
+  [
+   "PRIVATE-GU011",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  ],
+  [
+   "PRIVATE-GU012",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  ],
+  [
+   "PRIVATE-GU013",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  ],
+  [
+   "PRIVATE-GU021",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  ],
+  [
+   "PRIVATE-GU022",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  ],
+  [
+   "PRIVATE-GU023",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  ],
+  [
+   "PRIVATE-GU024",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:shape"
+  ]
+ ],
+ "M09": [
+  [
+   "PRIVATE-GU013",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:version"
+  ]
+ ],
+ "M10": [
+  [
+   "PRIVATE-GU020",
+   "call",
+   "57002",
+   "E               AssertionError: D28_HAND_PHASE_PREFIX:inventory2"
+  ]
+ ]
+}

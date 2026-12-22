@@ -1,0 +1,38 @@
+{
+  "build/g04-f3-hold-design/design-r3.md": {
+    "raw_sha256": "7e29c700d7bf3a06d9d8778bc3427817548dcab85943cf3f4363de117af1cb1c",
+    "bytes": 44121
+  },
+  "build/g04-f3-hold-u1/root-verdict.json": {
+    "raw_sha256": "53a719f2cc143d8e4f48bfcd3a196feb3969cd14264425f1afbb459691693ae6",
+    "bytes": 1916
+  },
+  "build/g04-f3-hold-u2-implementation/root-verdict-plan-r1.json": {
+    "raw_sha256": "1f0780f591d33bfba6e001149ad5e6838cd1194494d19db18c4aa7f2304a6eae",
+    "bytes": 2258
+  },
+  "build/g04-f3-hold-u2-implementation/stage-2-report-r9.md": {
+    "raw_sha256": "bfc3ae7da08538e724da3d439d67a3ffe51cde81c65c48481486662685072263",
+    "bytes": 4349
+  },
+  "build/g04-f3-hold-u2-implementation/stage-3-report-r7.md": {
+    "raw_sha256": "b796cd2cf331ed22af5df707282d8b7f9e6cd552a391d77808d630db7609ac0b",
+    "bytes": 13075
+  },
+  "build/g04-f3-hold-u2-implementation/stage-4-r3-cont/plan.md": {
+    "raw_sha256": "4d7c2d074bbbbe86c44cde0175570b708976eeadeec8b494c7ec7d9adbc62ea6",
+    "bytes": 1967
+  },
+  "build/g04-f3-hold-u2-implementation/stage-4-r4/plan.md": {
+    "raw_sha256": "22e1b23e4ab9d57440386fc34bb59db2b88acd8931cc5259bfc319a7b2e8a1ee",
+    "bytes": 4093
+  },
+  "build/g04-f3-hold-u2-implementation/stage-4-r4/entry-boundary-final-audit.json": {
+    "raw_sha256": "cf05cbba3dfc253772f15ed8e3fc47d082662bb8017c46ba7c43583975f2f468",
+    "bytes": 6233
+  },
+  "build/g04-f3-hold-u2-implementation/stage-4-r4/entry-proof.json": {
+    "raw_sha256": "12f044696fe8a5723a1ab04c7d6b52e47e9b3dd7d2cc39a3a2b228e56fb1c6e6",
+    "bytes": 6964
+  }
+}

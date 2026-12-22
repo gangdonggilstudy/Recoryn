@@ -1,0 +1,15 @@
+{
+  "id": "OBS1-SEVERITY-R1",
+  "at": "2026-12-22T18:00:53Z",
+  "by": "rcy-claude04 (root verdict)",
+  "input": "build/gs-p01-obs1/report.md 0e8b8803 (p8 REPRODUCED, proposed S2, S1 review requested)",
+  "verdict": "S1. A single storage read failure in operation()->_update_controls() leaves busy True forever: the user cannot stop an ongoing recording (capture keeps writing to disk), cannot close the window, and power handling is blocked; the UI shows a misleading stopping state; it reproduces without injection from a real .tmp- residue (10/10 on BASE, fb6c500 and the PRIV-QTIMER-S3 candidate). Core function failure per quality-system S1.",
+  "unit": "GS-P01-OBS1-FIX, split out of GS-P01b and prioritised; author rcy-claude-p8; non-author review rcy-claude-pb (or pA); base = PRIV-QTIMER-S3 publish commit 4d7b297 (same operation()), re-based on main after QTIMER is published",
+  "fix_principles": [
+    "operation(): an exception before the task starts must not leave busy set (no busy leak on any path)",
+    "_update_controls(): safe read model - on read failure the state is unknown; stop/pause stay enabled (fail-open for stopping), start/device changes disabled (fail-closed); prefer recorder in-memory facts",
+    "no change to recording/storage paths; writer failure on a live .tmp- residue (U2 GS02/U2P-R-05 family) is out of scope and recorded separately",
+    "regression rows must fail on BASE and pass on the fix, deterministic, including the natural .tmp- residue rows"
+  ],
+  "gs_p01_effect": "GS-P01b no longer contains OBS-1; contract r2 should reference this unit instead"
+}

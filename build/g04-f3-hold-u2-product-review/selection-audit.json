@@ -1,0 +1,16 @@
+{
+  "new89": 89,
+  "regression2338": 2338,
+  "intersection": 56,
+  "unique_union": 2371,
+  "base_common2282": 2282,
+  "base_set_equals_regression_minus_new": true,
+  "all_new_families": {
+    "L": 24,
+    "A": 12,
+    "D": 12,
+    "I": 14,
+    "P": 24,
+    "audit": 3
+  }
+}

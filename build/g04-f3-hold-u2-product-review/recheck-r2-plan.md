@@ -1,0 +1,11 @@
+# U2 R2 independent recheck plan
+
+Only new names beneath this review folder; original R1 evidence/report/seal unchanged. BASE cf1e561f8972f19c72f1417590fca8e69cdb6cde. Pin report1482b398, seal51a2cb09, fix-r1 exact15 and static/hash/MASKED audits before product imports. R4->FIX1 must change only _library_db/_coordination, loader and L14/L18; preserve existing assertions except explicit additions and exact DDL literals.
+
+Independent runs once: static Ruff/format/mypy using a new cache; LF new89; CRLF new89. Reuse the sealed independent physical-interpreter runner with direct PPID, copy-only origins, unchanged files, offline guard and owned TEMP. Extract original BASE archive byte-exact first; only the explicitly separate CRLF condition transforms Python EOL. No regression2338/full/coverage/wheel.
+
+Replay the ORIGINAL two-node cleanup counterexample byte-for-byte on new source: both now PASS. Add native scalar control/double fault and close-only observations with literal same-object/note oracle, and bootstrap primary/finish-secondary + finish-only checks on actual native connection and actual coordinator. Original fetch SQL/UDF inputs, expected native error and original FAIL stay unchanged. Static-sample remaining cleanup sites; distinguish explicit injected cleanup errors from native fetch errors.
+
+Apply exact original RM05/RM07 forward spans to new source in separate copies, reverse-check. Control L01 then original target G05-LIVE0024/I06. Expected earlier production retire owner-count and bound outside root guards, not target KILLED; record actual stack/native-before-call boundary. New L18 normal Job lifetime and I06 normal PCM are covered by new89.
+
+At most four NEW sites: (1) primary replaced by secondary in _closing_cursor, original independent cleanup target first identity assertion FAIL; (2) notes omitted, L14 notes assertion FAIL; (3) loader raw hash restored, CRLF actual loader invocation should reject at call while normal loader control succeeds; (4) CR0 assertion removed, detect only by static contract AST audit because fixed SHA is an independent redundant rejection guard. No false dynamic kill for redundant CR0. Freeze literal spans/control/target and inverse hashes before execution. No source/expected repair, automatic retry or guard weakening. Preserve MASKED/INVALID/setup separately. Root retains final acceptance.

@@ -1,0 +1,483 @@
+{
+ "K1-base-orig": {
+  "tree": "base-orig",
+  "lifetime_ns": 6000000000,
+  "extra": [
+   "-k",
+   "test_ua_policy_display_and_gate or test_ub_owned_resource_display"
+  ],
+  "exit": 0,
+  "wall_s": 7.26,
+  "files_unchanged": true,
+  "origins_in_tree": true,
+  "mem_gb": 18.58,
+  "xml": {
+   "tests": 192,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0
+  },
+  "failed": [],
+  "valid_calls": 354,
+  "max_age_true_s": 3.93,
+  "min_age_false_with_receipt_s": null,
+  "job_authority": {
+   "VALID": 178
+  },
+  "verify_calls": 1,
+  "verify_nonfresh": 0
+ },
+ "K1b-base-orig": {
+  "tree": "base-orig",
+  "lifetime_ns": 6000000000,
+  "extra": [
+   "-k",
+   "test_ua_policy_display_and_gate or test_ub_owned_resource_display",
+   "--maxfail=5"
+  ],
+  "exit": 1,
+  "wall_s": 11.22,
+  "files_unchanged": true,
+  "origins_in_tree": true,
+  "mem_gb": 11.98,
+  "xml": {
+   "tests": 103,
+   "failures": 5,
+   "errors": 0,
+   "skipped": 0
+  },
+  "failed": [
+   [
+    "test_ua_policy_display_and_gate[G11-UA-095]",
+    "recoryn.domain.StateConflict: DELETION_HISTORY_UNAVAILABLE"
+   ],
+   [
+    "test_ua_policy_display_and_gate[G11-UA-096]",
+    "recoryn.domain.StateConflict: DELETION_HISTORY_UNAVAILABLE"
+   ],
+   [
+    "test_ua_policy_display_and_gate[G11-UA-099]",
+    "recoryn.domain.StateConflict: DELETION_HISTORY_UNAVAILABLE"
+   ],
+   [
+    "test_ua_policy_display_and_gate[G11-UA-100]",
+    "recoryn.domain.StateConflict: DELETION_HISTORY_UNAVAILABLE"
+   ],
+   [
+    "test_ua_policy_display_and_gate[G11-UA-103]",
+    "recoryn.domain.StateConflict: DELETION_HISTORY_UNAVAILABLE"
+   ]
+  ],
+  "valid_calls": 117,
+  "max_age_true_s": 5.93,
+  "min_age_false_with_receipt_s": 6.08,
+  "job_authority": {
+   "VALID": 50,
+   "HISTORY_UNAVAILABLE": 5
+  },
+  "verify_calls": 1,
+  "verify_nonfresh": 0
+ },
+ "K2-base-fix": {
+  "tree": "base-fix",
+  "lifetime_ns": 6000000000,
+  "extra": [
+   "-k",
+   "test_ua_policy_display_and_gate or test_ub_owned_resource_display"
+  ],
+  "exit": 0,
+  "wall_s": 6.64,
+  "files_unchanged": true,
+  "origins_in_tree": true,
+  "mem_gb": 18.53,
+  "xml": {
+   "tests": 192,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0
+  },
+  "failed": [],
+  "valid_calls": 546,
+  "max_age_true_s": 3.96,
+  "min_age_false_with_receipt_s": null,
+  "job_authority": {
+   "VALID": 178
+  },
+  "verify_calls": 1,
+  "verify_nonfresh": 0
+ },
+ "K2b-base-fix": {
+  "tree": "base-fix",
+  "lifetime_ns": 6000000000,
+  "extra": [
+   "-k",
+   "test_ua_policy_display_and_gate or test_ub_owned_resource_display"
+  ],
+  "exit": 0,
+  "wall_s": 16.59,
+  "files_unchanged": true,
+  "origins_in_tree": true,
+  "mem_gb": 12.07,
+  "xml": {
+   "tests": 192,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0
+  },
+  "failed": [],
+  "valid_calls": 548,
+  "max_age_true_s": 5.14,
+  "min_age_false_with_receipt_s": null,
+  "job_authority": {
+   "VALID": 178
+  },
+  "verify_calls": 3,
+  "verify_nonfresh": 2
+ },
+ "K3-u2-orig": {
+  "tree": "u2-orig",
+  "lifetime_ns": 6000000000,
+  "extra": [
+   "-k",
+   "test_ua_policy_display_and_gate or test_ub_owned_resource_display"
+  ],
+  "status": "NOT_FINISHED"
+ },
+ "K3b-u2-orig": {
+  "tree": "u2-orig",
+  "lifetime_ns": 6000000000,
+  "extra": [
+   "-k",
+   "test_ua_policy_display_and_gate or test_ub_owned_resource_display",
+   "--maxfail=5"
+  ],
+  "exit": 1,
+  "wall_s": 11.13,
+  "files_unchanged": true,
+  "origins_in_tree": true,
+  "mem_gb": 11.97,
+  "xml": {
+   "tests": 80,
+   "failures": 5,
+   "errors": 0,
+   "skipped": 0
+  },
+  "failed": [
+   [
+    "test_ua_policy_display_and_gate[G11-UA-072]",
+    "recoryn.domain.StateConflict: DELETION_HISTORY_UNAVAILABLE"
+   ],
+   [
+    "test_ua_policy_display_and_gate[G11-UA-075]",
+    "recoryn.domain.StateConflict: DELETION_HISTORY_UNAVAILABLE"
+   ],
+   [
+    "test_ua_policy_display_and_gate[G11-UA-076]",
+    "recoryn.domain.StateConflict: DELETION_HISTORY_UNAVAILABLE"
+   ],
+   [
+    "test_ua_policy_display_and_gate[G11-UA-079]",
+    "recoryn.domain.StateConflict: DELETION_HISTORY_UNAVAILABLE"
+   ],
+   [
+    "test_ua_policy_display_and_gate[G11-UA-080]",
+    "recoryn.domain.StateConflict: DELETION_HISTORY_UNAVAILABLE"
+   ]
+  ],
+  "valid_calls": 101,
+  "max_age_true_s": 5.97,
+  "min_age_false_with_receipt_s": 6.05,
+  "job_authority": {
+   "VALID": 39,
+   "HISTORY_UNAVAILABLE": 5
+  },
+  "verify_calls": 1,
+  "verify_nonfresh": 0
+ },
+ "K4-u2-fix": {
+  "tree": "u2-fix",
+  "lifetime_ns": 6000000000,
+  "extra": [
+   "-k",
+   "test_ua_policy_display_and_gate or test_ub_owned_resource_display"
+  ],
+  "exit": 0,
+  "wall_s": 24.74,
+  "files_unchanged": true,
+  "origins_in_tree": true,
+  "mem_gb": 12.07,
+  "xml": {
+   "tests": 192,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0
+  },
+  "failed": [],
+  "valid_calls": 556,
+  "max_age_true_s": 5.58,
+  "min_age_false_with_receipt_s": null,
+  "job_authority": {
+   "VALID": 178
+  },
+  "verify_calls": 5,
+  "verify_nonfresh": 4
+ },
+ "N1-base-fix": {
+  "tree": "base-fix",
+  "lifetime_ns": null,
+  "extra": [],
+  "exit": 0,
+  "wall_s": 7.91,
+  "files_unchanged": true,
+  "origins_in_tree": true,
+  "mem_gb": 17.79,
+  "xml": {
+   "tests": 200,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0
+  },
+  "failed": [],
+  "valid_calls": 680,
+  "max_age_true_s": 4.92,
+  "min_age_false_with_receipt_s": null,
+  "job_authority": {
+   "VALID": 212
+  },
+  "verify_calls": 7,
+  "verify_nonfresh": 0
+ },
+ "N2-base-fix-crlf": {
+  "tree": "base-fix-crlf",
+  "lifetime_ns": null,
+  "extra": [],
+  "exit": 0,
+  "wall_s": 9.25,
+  "files_unchanged": true,
+  "origins_in_tree": true,
+  "mem_gb": 17.91,
+  "xml": {
+   "tests": 200,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0
+  },
+  "failed": [],
+  "valid_calls": 681,
+  "max_age_true_s": 5.18,
+  "min_age_false_with_receipt_s": null,
+  "job_authority": {
+   "VALID": 212
+  },
+  "verify_calls": 8,
+  "verify_nonfresh": 1
+ },
+ "N3-u2-fix": {
+  "tree": "u2-fix",
+  "lifetime_ns": null,
+  "extra": [],
+  "exit": 0,
+  "wall_s": 34.34,
+  "files_unchanged": true,
+  "origins_in_tree": true,
+  "mem_gb": 10.62,
+  "xml": {
+   "tests": 200,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0
+  },
+  "failed": [],
+  "valid_calls": 729,
+  "max_age_true_s": 5.54,
+  "min_age_false_with_receipt_s": null,
+  "job_authority": {
+   "VALID": 212
+  },
+  "verify_calls": 11,
+  "verify_nonfresh": 4
+ },
+ "N4-u2-fix-crlf": {
+  "tree": "u2-fix-crlf",
+  "lifetime_ns": null,
+  "extra": [],
+  "exit": 0,
+  "wall_s": 36.92,
+  "files_unchanged": true,
+  "origins_in_tree": true,
+  "mem_gb": 12.7,
+  "xml": {
+   "tests": 200,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0
+  },
+  "failed": [],
+  "valid_calls": 730,
+  "max_age_true_s": 5.63,
+  "min_age_false_with_receipt_s": null,
+  "job_authority": {
+   "VALID": 212
+  },
+  "verify_calls": 12,
+  "verify_nonfresh": 5
+ },
+ "V1-base-mut-noUB": {
+  "tree": "base-mut-noUB",
+  "lifetime_ns": 6000000000,
+  "extra": [
+   "-k",
+   "test_ub_owned_resource_display"
+  ],
+  "exit": 0,
+  "wall_s": 4.47,
+  "files_unchanged": true,
+  "origins_in_tree": true,
+  "mem_gb": 18.16,
+  "xml": {
+   "tests": 48,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0
+  },
+  "failed": [],
+  "valid_calls": 210,
+  "max_age_true_s": 2.01,
+  "min_age_false_with_receipt_s": null,
+  "job_authority": {
+   "VALID": 106
+  },
+  "verify_calls": 1,
+  "verify_nonfresh": 0
+ },
+ "V1b-u2-mut-noUB": {
+  "tree": "u2-mut-noUB",
+  "lifetime_ns": 6000000000,
+  "extra": [
+   "-k",
+   "test_ua_policy_display_and_gate or test_ub_owned_resource_display",
+   "--maxfail=5"
+  ],
+  "exit": 1,
+  "wall_s": 231.43,
+  "files_unchanged": true,
+  "origins_in_tree": true,
+  "mem_gb": 10.91,
+  "xml": {
+   "tests": 180,
+   "failures": 5,
+   "errors": 0,
+   "skipped": 0
+  },
+  "failed": [
+   [
+    "test_ub_owned_resource_display[G11-UB-22]",
+    "assert False\n +  where False = <function test_ub_owned_resource_display.<locals>.<lambda> at 0x00000"
+   ],
+   [
+    "test_ub_owned_resource_display[G11-UB-23]",
+    "assert False\n +  where False = <function test_ub_owned_resource_display.<locals>.<lambda> at 0x00000"
+   ],
+   [
+    "test_ub_owned_resource_display[G11-UB-24]",
+    "assert False\n +  where False = <function test_ub_owned_resource_display.<locals>.<lambda> at 0x00000"
+   ],
+   [
+    "test_ub_owned_resource_display[G11-UB-35]",
+    "assert False\n +  where False = <function test_ub_owned_resource_display.<locals>.<lambda> at 0x00000"
+   ],
+   [
+    "test_ub_owned_resource_display[G11-UB-36]",
+    "assert False\n +  where False = <function test_ub_owned_resource_display.<locals>.<lambda> at 0x00000"
+   ]
+  ],
+  "valid_calls": 418,
+  "max_age_true_s": 5.91,
+  "min_age_false_with_receipt_s": 6.1,
+  "job_authority": {
+   "VALID": 128,
+   "HISTORY_UNAVAILABLE": 6
+  },
+  "verify_calls": 3,
+  "verify_nonfresh": 2
+ },
+ "V2-base-mut-noUA": {
+  "tree": "base-mut-noUA",
+  "lifetime_ns": 6000000000,
+  "extra": [
+   "-k",
+   "test_ua_policy_display_and_gate"
+  ],
+  "exit": 0,
+  "wall_s": 4.85,
+  "files_unchanged": true,
+  "origins_in_tree": true,
+  "mem_gb": 18.37,
+  "xml": {
+   "tests": 144,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0
+  },
+  "failed": [],
+  "valid_calls": 164,
+  "max_age_true_s": 2.54,
+  "min_age_false_with_receipt_s": null,
+  "job_authority": {
+   "VALID": 76
+  },
+  "verify_calls": 1,
+  "verify_nonfresh": 0
+ },
+ "V2b-u2-mut-noUA": {
+  "tree": "u2-mut-noUA",
+  "lifetime_ns": 6000000000,
+  "extra": [
+   "-k",
+   "test_ua_policy_display_and_gate or test_ub_owned_resource_display",
+   "--maxfail=5"
+  ],
+  "exit": 1,
+  "wall_s": 9.73,
+  "files_unchanged": true,
+  "origins_in_tree": true,
+  "mem_gb": 12.56,
+  "xml": {
+   "tests": 79,
+   "failures": 5,
+   "errors": 0,
+   "skipped": 0
+  },
+  "failed": [
+   [
+    "test_ua_policy_display_and_gate[G11-UA-071]",
+    "recoryn.domain.StateConflict: DELETION_HISTORY_UNAVAILABLE"
+   ],
+   [
+    "test_ua_policy_display_and_gate[G11-UA-072]",
+    "recoryn.domain.StateConflict: DELETION_HISTORY_UNAVAILABLE"
+   ],
+   [
+    "test_ua_policy_display_and_gate[G11-UA-075]",
+    "recoryn.domain.StateConflict: DELETION_HISTORY_UNAVAILABLE"
+   ],
+   [
+    "test_ua_policy_display_and_gate[G11-UA-076]",
+    "recoryn.domain.StateConflict: DELETION_HISTORY_UNAVAILABLE"
+   ],
+   [
+    "test_ua_policy_display_and_gate[G11-UA-079]",
+    "recoryn.domain.StateConflict: DELETION_HISTORY_UNAVAILABLE"
+   ]
+  ],
+  "valid_calls": 99,
+  "max_age_true_s": 5.95,
+  "min_age_false_with_receipt_s": 6.1,
+  "job_authority": {
+   "VALID": 38,
+   "HISTORY_UNAVAILABLE": 5
+  },
+  "verify_calls": 1,
+  "verify_nonfresh": 0
+ }
+}

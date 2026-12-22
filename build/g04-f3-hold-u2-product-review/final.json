@@ -1,0 +1,9 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "OPEN_S2": 2,
+  "report_sha256": "4a59a42eb890ad95bc8f64288bc1f4a483e73be3facd5f51a2e11c2bb0f2c90e",
+  "inputs_sha256": "548a01422f436145d063027bff4bde4e424f7e270b452c0ff7dc8fe50029312f",
+  "seal_sha256": "8d39a791c420b2c6d35de7db5c8f429db459e7b8be0a2ab382935a16f043972c",
+  "evidence_sha256": "f1c859c8ef30ff1efba494244689aee0d98f0346b83b489557f4d06161d091d3",
+  "artifact_count": 262
+}

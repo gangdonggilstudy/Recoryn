@@ -1,0 +1,21 @@
+{
+ "GR_typed": {
+  "component": "security.grants_legacy",
+  "version": 1,
+  "byte_length": 690,
+  "fingerprint": "recoryn-shape-v1:33ae4fbba32d45ccd075176e5444e9729cdf1a84d4d6fdcba6e8bba218664bc8",
+  "wire_utf8": "{\"component\":\"security.grants_legacy\",\"format\":\"recoryn-shape-v1\",\"objects\":[{\"autoincrement\":false,\"autoindexes\":[[\"pk\",[[\"provider\",\"ASC\",\"BINARY\"],[\"endpoint\",\"ASC\",\"BINARY\"],[\"data_type\",\"ASC\",\"BINARY\"]]]],\"checks\":[],\"columns\":[[\"provider\",\"TEXT\",false,null,1,0,\"BINARY\"],[\"endpoint\",\"TEXT\",false,null,2,0,\"BINARY\"],[\"data_type\",\"TEXT\",false,null,3,0,\"BINARY\"],[\"grant_id\",\"TEXT\",false,null,0,0,\"BINARY\"],[\"generation\",\"TEXT\",false,null,0,0,\"BINARY\"],[\"epoch\",\"INTEGER\",false,null,0,0,\"BINARY\"],[\"expires\",\"REAL\",false,null,0,0,\"BINARY\"],[\"allowed\",\"INTEGER\",false,null,0,0,\"BINARY\"]],\"foreign_keys\":[],\"kind\":\"table\",\"name\":\"security_grants\",\"rowid\":true,\"strict\":false}],\"version\":1}"
+ },
+ "T": {
+  "component": "security.consent.legacy",
+  "version": 1,
+  "byte_length": 1047,
+  "fingerprint": "recoryn-shape-v1:3510b4e79e42aca1c3c58cd517b3a0894bf0bb3eb2feff9cf6ad1dac114794f0",
+  "objects": [
+   "security_execution",
+   "security_local_endpoints",
+   "security_sessions"
+  ],
+  "wire_utf8": "{\"component\":\"security.consent.legacy\",\"format\":\"recoryn-shape-v1\",\"objects\":[{\"autoincrement\":false,\"autoindexes\":[],\"checks\":[],\"columns\":[[\"id\",\"INTEGER\",false,null,1,0,\"BINARY\"],[\"generation\",\"TEXT\",false,null,0,0,\"BINARY\"]],\"foreign_keys\":[],\"kind\":\"table\",\"name\":\"security_execution\",\"rowid\":true,\"strict\":false},{\"autoincrement\":false,\"autoindexes\":[[\"pk\",[[\"endpoint\",\"ASC\",\"BINARY\"]]]],\"checks\":[],\"columns\":[[\"endpoint\",\"TEXT\",false,null,1,0,\"BINARY\"],[\"generation\",\"TEXT\",false,null,0,0,\"BINARY\"],[\"model_digest\",\"TEXT\",false,null,0,0,\"BINARY\"],[\"expires\",\"REAL\",true,[[\"n\",\"0\"]],0,0,\"BINARY\"]],\"foreign_keys\":[],\"kind\":\"table\",\"name\":\"security_local_endpoints\",\"rowid\":true,\"strict\":false},{\"autoincrement\":false,\"autoindexes\":[[\"pk\",[[\"session_id\",\"ASC\",\"BINARY\"]]]],\"checks\":[],\"columns\":[[\"session_id\",\"TEXT\",false,null,1,0,\"BINARY\"],[\"generation\",\"INTEGER\",false,null,0,0,\"BINARY\"],[\"revoked\",\"INTEGER\",false,null,0,0,\"BINARY\"]],\"foreign_keys\":[],\"kind\":\"table\",\"name\":\"security_sessions\",\"rowid\":true,\"strict\":false}],\"version\":1}"
+ }
+}

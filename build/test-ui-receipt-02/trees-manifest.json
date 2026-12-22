@@ -1,0 +1,58 @@
+{
+  "base-orig": {
+    "count": 470,
+    "crlf_py": false,
+    "test_sha256": "e9d57ecfcc92ab8533b704952d6f68f4bd514ca9c943371a84951ae4171bc4ce",
+    "test_lf_sha256": "e9d57ecfcc92ab8533b704952d6f68f4bd514ca9c943371a84951ae4171bc4ce",
+    "library_sha256": "9f1e625c073afb9ef619e0f2d36af3f0c7b8ad6c396ebf3086ea28c4b3f8c939"
+  },
+  "base-fix": {
+    "count": 470,
+    "crlf_py": false,
+    "test_sha256": "89aca20bc841c22aa52da8f7c20905ae5bd1b6923dbd7f74ddd16d07958c1eca",
+    "test_lf_sha256": "89aca20bc841c22aa52da8f7c20905ae5bd1b6923dbd7f74ddd16d07958c1eca",
+    "library_sha256": "9f1e625c073afb9ef619e0f2d36af3f0c7b8ad6c396ebf3086ea28c4b3f8c939"
+  },
+  "base-fix-crlf": {
+    "count": 470,
+    "crlf_py": true,
+    "test_sha256": "2e68ae0bd74777c674fd39d23f95ab3e5b415e8390ea0117d6452235706e7b0f",
+    "test_lf_sha256": "89aca20bc841c22aa52da8f7c20905ae5bd1b6923dbd7f74ddd16d07958c1eca",
+    "library_sha256": "6036ca36156f2b07ec5ffbaa1a881f902f2f81d3f67b5b9957cd0ec41ed2661d"
+  },
+  "u2-orig": {
+    "count": 476,
+    "crlf_py": false,
+    "test_sha256": "e9d57ecfcc92ab8533b704952d6f68f4bd514ca9c943371a84951ae4171bc4ce",
+    "test_lf_sha256": "e9d57ecfcc92ab8533b704952d6f68f4bd514ca9c943371a84951ae4171bc4ce",
+    "library_sha256": "c04e5ce0463a13200fee8bab0c941d5fcc970746bb71f173518892f3248624f0"
+  },
+  "u2-fix": {
+    "count": 476,
+    "crlf_py": false,
+    "test_sha256": "89aca20bc841c22aa52da8f7c20905ae5bd1b6923dbd7f74ddd16d07958c1eca",
+    "test_lf_sha256": "89aca20bc841c22aa52da8f7c20905ae5bd1b6923dbd7f74ddd16d07958c1eca",
+    "library_sha256": "c04e5ce0463a13200fee8bab0c941d5fcc970746bb71f173518892f3248624f0"
+  },
+  "u2-fix-crlf": {
+    "count": 476,
+    "crlf_py": true,
+    "test_sha256": "2e68ae0bd74777c674fd39d23f95ab3e5b415e8390ea0117d6452235706e7b0f",
+    "test_lf_sha256": "89aca20bc841c22aa52da8f7c20905ae5bd1b6923dbd7f74ddd16d07958c1eca",
+    "library_sha256": "38e72030a22252e286bdd07a234c7e26392aa3e773b0f5bdb614cbe94e97456a"
+  },
+  "base-mut-noUB": {
+    "count": 470,
+    "crlf_py": false,
+    "test_sha256": "4267d6a968f01fba293d9afed52c98efab1a47b866b9c75fd1c8d45bf5e3ddfc",
+    "test_lf_sha256": "4267d6a968f01fba293d9afed52c98efab1a47b866b9c75fd1c8d45bf5e3ddfc",
+    "library_sha256": "9f1e625c073afb9ef619e0f2d36af3f0c7b8ad6c396ebf3086ea28c4b3f8c939"
+  },
+  "base-mut-noUA": {
+    "count": 470,
+    "crlf_py": false,
+    "test_sha256": "3ecb89769b297b2dc1bcb311d3be6d95fc304851513a1ba80fd491c481bde425",
+    "test_lf_sha256": "3ecb89769b297b2dc1bcb311d3be6d95fc304851513a1ba80fd491c481bde425",
+    "library_sha256": "9f1e625c073afb9ef619e0f2d36af3f0c7b8ad6c396ebf3086ea28c4b3f8c939"
+  }
+}

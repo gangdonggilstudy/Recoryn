@@ -1,0 +1,9 @@
+{
+  "classification": "METADATA_AUDITOR_ASSUMPTION_INVALID",
+  "original_script_sha256": "c0c67b5070775b45d66aa1337f62b7302dfaa864c8fe4db81f66f3747dc93633",
+  "line": 22,
+  "assertion": "Unique classname/name XML for every mutant",
+  "actual": "RM01/RM02 each have a target call failure plus teardown error; pytest emits an extra testcase element for that collected node. Collected IDs remain unique. Keep raw XML/phases and count extra phase cases explicitly. Normal runs still require unique XML cases.",
+  "metadata_preparation_error2": "An inline PowerShell quoting error prevented the r2 script from being created; the following r2 invocation reported missing file. No tests/products executed in that failed metadata command.",
+  "test_or_product_reruns": 0
+}

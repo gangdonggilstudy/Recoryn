@@ -1,0 +1,6 @@
+wip: G04-F3-HOLD U2 FIX-R16 work in progress
+
+Task-branch backup under D08, not a main publish. Snapshot of the R16
+candidate files that differ from R15: the storage library fixes for the
+product recheck r7 findings and the lane tests. The author gate, the
+mutation batch and the exact-tree QA are still pending.

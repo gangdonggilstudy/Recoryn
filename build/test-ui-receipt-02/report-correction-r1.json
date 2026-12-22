@@ -1,0 +1,15 @@
+{
+  "finding": "RCP2-R-01",
+  "review": "review-root-r1/report.md 58053b48",
+  "report_before_sha256": "2894f7d2341cc4a9c9172195a29883b261e06f4accace6c399449f334c9725aa",
+  "report_after_sha256": "7b0204498ae6c846a4bffe7f84208a94d924c5ce68950ceb9a653706174b1ae3",
+  "report_after_bytes": 11294,
+  "rows": {
+    "tests/ui/test_resource_policy_ui.py": "+15/-0 (833->848)",
+    "docs/testing/g11-resource-policy-cases.md": "+6/-0 (945->951)"
+  },
+  "candidate_unchanged": {
+    "tests/ui/test_resource_policy_ui.py": "89aca20bc841c22aa52da8f7c20905ae5bd1b6923dbd7f74ddd16d07958c1eca",
+    "docs/testing/g11-resource-policy-cases.md": "5b5c0eec475ca404b2fac102e133d12c0fef1fcaa2784d7941c866dc7843567a"
+  }
+}

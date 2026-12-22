@@ -114,4 +114,4 @@ REPRODUCED — OBS-1: `operation()`이 Task를 만들기 전에 부르는 `_upda
 - `tree-fb6c500/`, `tree-qtimer/`
 - `analysis/static-chain.md`(하위 에이전트)
 
-이어받은 파일은 수정하지 않았다. 실행 pytest 임시 폴더는 이 세션 scratchpad의 `obs1/bt-*`에 있으며 아래에서 정리한다. 공유 src/tests/docs, 후보 원본, 배정표, Git, 메모리는 수정하지 않았다. 동시 시험 프로세스는 1개, 하위 에이전트는 1개였다. 이 보고는 최종 승인이 아니다.
+이어받은 파일은 수정하지 않았다. `tree-fb6c500/`과 `tree-qtimer/`은 root 운영 공지(끝난 사본 tree 삭제)에 따라 나중에 **삭제했다.** 다시 만드는 방법: `git archive fb6c500`, 그리고 그 위에 `build/priv-qtimer-s3/candidate/src/recoryn/ui/main.py`(LF `47dc60f4…`)를 얹는다. 실행 log·junit·probe JSON은 남아 있다. 이어받은 `tree/`는 root 하위 에이전트가 만든 것이라 남겨 두었다. 실행 pytest 임시 폴더는 이 세션 scratchpad의 `obs1/bt-*`에 있으며 아래에서 정리한다. 공유 src/tests/docs, 후보 원본, 배정표, Git, 메모리는 수정하지 않았다. 동시 시험 프로세스는 1개, 하위 에이전트는 1개였다. 이 보고는 최종 승인이 아니다.

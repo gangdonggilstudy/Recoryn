@@ -1,0 +1,302 @@
+{
+  "new_files": {
+    "src/recoryn/storage/_library_db.py": {
+      "new_file": true,
+      "bytes": 37983,
+      "sha256": "4562d19df394e6f891a4ef3e030ad108d3019ea2007d2901397190ffec90e5c2"
+    },
+    "tests/integration/test_commit_publish_races.py": {
+      "new_file": true,
+      "bytes": 31430,
+      "sha256": "d810bd64a3b9d129df4c920ee6bd7745d2ee7536b925bec384c8d21cc7364432"
+    },
+    "tests/integration/test_management_commit_isolation.py": {
+      "new_file": true,
+      "bytes": 229261,
+      "sha256": "e975e6c94228f901a0d797dbf891b0a05cb5605433f0d66837c8bff7fafbb7ed"
+    },
+    "tests/unit/test_library_db_lanes.py": {
+      "new_file": true,
+      "bytes": 21788,
+      "sha256": "fcc2ef9ecb7cf29831f4b0c4ab3716332c73cd89f6f0814085e2eece9d493f8d"
+    }
+  },
+  "DDL": {
+    "src/recoryn/app/recording.py": {
+      "before_count": 0,
+      "after_count": 0,
+      "removed_literals": [],
+      "new_literals": [],
+      "all_ddl_bytes_equal": true
+    },
+    "src/recoryn/content/store.py": {
+      "before_count": 1,
+      "after_count": 1,
+      "removed_literals": [],
+      "new_literals": [],
+      "all_ddl_bytes_equal": true
+    },
+    "src/recoryn/jobs/__init__.py": {
+      "before_count": 2,
+      "after_count": 2,
+      "removed_literals": [],
+      "new_literals": [],
+      "all_ddl_bytes_equal": true
+    },
+    "src/recoryn/storage/_coordination.py": {
+      "before_count": 0,
+      "after_count": 0,
+      "removed_literals": [],
+      "new_literals": [],
+      "all_ddl_bytes_equal": true
+    },
+    "src/recoryn/storage/chunks.py": {
+      "before_count": 0,
+      "after_count": 0,
+      "removed_literals": [],
+      "new_literals": [],
+      "all_ddl_bytes_equal": true
+    },
+    "src/recoryn/storage/library.py": {
+      "before_count": 1,
+      "after_count": 1,
+      "removed_literals": [],
+      "new_literals": [],
+      "all_ddl_bytes_equal": true
+    }
+  },
+  "public_signatures": {
+    "src/recoryn/app/recording.py": {
+      "public_signature_changes": []
+    },
+    "src/recoryn/content/store.py": {
+      "public_signature_changes": []
+    },
+    "src/recoryn/jobs/__init__.py": {
+      "public_signature_changes": []
+    },
+    "src/recoryn/storage/_coordination.py": {
+      "public_signature_changes": []
+    },
+    "src/recoryn/storage/chunks.py": {
+      "public_signature_changes": []
+    },
+    "src/recoryn/storage/library.py": {
+      "public_signature_changes": [
+        "Library.register_chunk.attempt"
+      ]
+    }
+  },
+  "existing_tests": {
+    "tests/integration/test_append_fencing.py": {
+      "modified_existing_functions": [
+        {
+          "function": "test_registration_honors_its_original_busy_deadline",
+          "old_line": 777,
+          "new_line": 777,
+          "old_asserts": 9,
+          "new_asserts": 9,
+          "removed_assertions": [
+            "Assert(test=Compare(left=Subscript(value=Call(func=Attribute(value=Call(func=Attribute(value=Attribute(value=Name(id='library', ctx=Load()), attr='_db', ctx=Load()), attr='execute', ctx=Load()), args=[Constant(value='PRAGMA busy_timeout')]), attr='fetchone', ctx=Load())), slice=Constant(value=0), ctx=Load()), ops=[Eq()], comparators=[Constant(value=60)]))"
+          ],
+          "added_assertions": [
+            "Assert(test=Compare(left=Attribute(value=Attribute(value=Name(id='library', ctx=Load()), attr='_sql_owner', ctx=Load()), attr='original_timeout_ms', ctx=Load()), ops=[Eq()], comparators=[Constant(value=60)]))"
+          ],
+          "old_decorators": [],
+          "new_decorators": []
+        },
+        {
+          "function": "test_registration_does_not_retry_readonly_failures",
+          "old_line": 806,
+          "new_line": 806,
+          "old_asserts": 6,
+          "new_asserts": 6,
+          "removed_assertions": [
+            "Assert(test=Compare(left=Subscript(value=Call(func=Attribute(value=Call(func=Attribute(value=Attribute(value=Name(id='library', ctx=Load()), attr='_db', ctx=Load()), attr='execute', ctx=Load()), args=[Constant(value='PRAGMA busy_timeout')]), attr='fetchone', ctx=Load())), slice=Constant(value=0), ctx=Load()), ops=[Eq()], comparators=[Constant(value=5000)]))"
+          ],
+          "added_assertions": [
+            "Assert(test=Compare(left=Attribute(value=Attribute(value=Name(id='library', ctx=Load()), attr='_sql_owner', ctx=Load()), attr='original_timeout_ms', ctx=Load()), ops=[Eq()], comparators=[Constant(value=5000)]))"
+          ],
+          "old_decorators": [],
+          "new_decorators": []
+        },
+        {
+          "function": "test_busy_error_families_retry_without_any_shared_lock",
+          "old_line": 832,
+          "new_line": 834,
+          "old_asserts": 6,
+          "new_asserts": 6,
+          "removed_assertions": [
+            "Assert(test=Compare(left=Subscript(value=Call(func=Attribute(value=Call(func=Attribute(value=Attribute(value=Name(id='library', ctx=Load()), attr='_db', ctx=Load()), attr='execute', ctx=Load()), args=[Constant(value='PRAGMA busy_timeout')]), attr='fetchone', ctx=Load())), slice=Constant(value=0), ctx=Load()), ops=[Eq()], comparators=[Constant(value=5000)]))"
+          ],
+          "added_assertions": [
+            "Assert(test=Compare(left=Attribute(value=Attribute(value=Name(id='library', ctx=Load()), attr='_sql_owner', ctx=Load()), attr='original_timeout_ms', ctx=Load()), ops=[Eq()], comparators=[Constant(value=5000)]))"
+          ],
+          "old_decorators": [
+            "Call(func=Attribute(value=Attribute(value=Name(id='pytest', ctx=Load()), attr='mark', ctx=Load()), attr='parametrize', ctx=Load()), args=[Constant(value='code'), Tuple(elts=[Attribute(value=Name(id='sqlite3', ctx=Load()), attr='SQLITE_LOCKED', ctx=Load()), Attribute(value=Name(id='sqlite3', ctx=Load()), attr='SQLITE_BUSY_RECOVERY', ctx=Load()), Attribute(value=Name(id='sqlite3', ctx=Load()), attr='SQLITE_BUSY_SNAPSHOT', ctx=Load())], ctx=Load())], keywords=[keyword(arg='ids', value=List(elts=[Constant(value='G17-R-10'), Constant(value='G17-R-11'), Constant(value='G17-R-12')], ctx=Load()))])"
+          ],
+          "new_decorators": [
+            "Call(func=Attribute(value=Attribute(value=Name(id='pytest', ctx=Load()), attr='mark', ctx=Load()), attr='parametrize', ctx=Load()), args=[Constant(value='code'), Tuple(elts=[Attribute(value=Name(id='sqlite3', ctx=Load()), attr='SQLITE_LOCKED', ctx=Load()), Attribute(value=Name(id='sqlite3', ctx=Load()), attr='SQLITE_BUSY_RECOVERY', ctx=Load()), Attribute(value=Name(id='sqlite3', ctx=Load()), attr='SQLITE_BUSY_SNAPSHOT', ctx=Load())], ctx=Load())], keywords=[keyword(arg='ids', value=List(elts=[Constant(value='G17-R-10'), Constant(value='G17-R-11'), Constant(value='G17-R-12')], ctx=Load()))])"
+          ]
+        }
+      ],
+      "new_functions": []
+    },
+    "tests/integration/test_pending_deletion_restart.py": {
+      "modified_existing_functions": [
+        {
+          "function": "test_retry_completes_only_after_confirmed_removal",
+          "old_line": 173,
+          "new_line": 174,
+          "old_asserts": 20,
+          "new_asserts": 20,
+          "removed_assertions": [],
+          "added_assertions": [],
+          "old_decorators": [
+            "Call(func=Attribute(value=Attribute(value=Name(id='pytest', ctx=Load()), attr='mark', ctx=Load()), attr='parametrize', ctx=Load()), args=[Tuple(elts=[Constant(value='source'), Constant(value='outcome'), Constant(value='mode')], ctx=Load()), Name(id='RETRY_CASES', ctx=Load())])"
+          ],
+          "new_decorators": [
+            "Call(func=Attribute(value=Attribute(value=Name(id='pytest', ctx=Load()), attr='mark', ctx=Load()), attr='parametrize', ctx=Load()), args=[Tuple(elts=[Constant(value='source'), Constant(value='outcome'), Constant(value='mode')], ctx=Load()), Name(id='RETRY_CASES', ctx=Load())])"
+          ]
+        },
+        {
+          "function": "RootHoldMeter.__enter__",
+          "old_line": 1066,
+          "new_line": 1104,
+          "old_asserts": 0,
+          "new_asserts": 0,
+          "removed_assertions": [],
+          "added_assertions": [],
+          "old_decorators": [],
+          "new_decorators": []
+        },
+        {
+          "function": "test_pending_management_never_blocks_another_recording",
+          "old_line": 1109,
+          "new_line": 1143,
+          "old_asserts": 17,
+          "new_asserts": 17,
+          "removed_assertions": [],
+          "added_assertions": [],
+          "old_decorators": [
+            "Call(func=Attribute(value=Attribute(value=Name(id='pytest', ctx=Load()), attr='mark', ctx=Load()), attr='parametrize', ctx=Load()), args=[Constant(value='action'), Name(id='PERF_CASES', ctx=Load())])"
+          ],
+          "new_decorators": [
+            "Call(func=Attribute(value=Attribute(value=Name(id='pytest', ctx=Load()), attr='mark', ctx=Load()), attr='parametrize', ctx=Load()), args=[Constant(value='action'), Name(id='PERF_CASES', ctx=Load())])"
+          ]
+        }
+      ],
+      "new_functions": [
+        "RootHoldMeter._is_owned",
+        "RootHoldMeter.acquire",
+        "RootHoldMeter.release",
+        "test_retry_completes_only_after_confirmed_removal.checked"
+      ]
+    },
+    "tests/integration/test_unfinished_recovery.py": {
+      "modified_existing_functions": [
+        {
+          "function": "test_repeated_live_refusals_preserve_every_recording_block",
+          "old_line": 55,
+          "new_line": 56,
+          "old_asserts": 13,
+          "new_asserts": 13,
+          "removed_assertions": [],
+          "added_assertions": [],
+          "old_decorators": [
+            "Call(func=Attribute(value=Attribute(value=Name(id='pytest', ctx=Load()), attr='mark', ctx=Load()), attr='parametrize', ctx=Load()), args=[Constant(value='operation'), List(elts=[Constant(value='recover'), Constant(value='finalize')], ctx=Load())], keywords=[keyword(arg='ids', value=List(elts=[Constant(value='G04-F4-LIVE-recover'), Constant(value='G04-F4-LIVE-finalize')], ctx=Load()))])"
+          ],
+          "new_decorators": [
+            "Call(func=Attribute(value=Attribute(value=Name(id='pytest', ctx=Load()), attr='mark', ctx=Load()), attr='parametrize', ctx=Load()), args=[Constant(value='operation'), List(elts=[Constant(value='recover'), Constant(value='finalize')], ctx=Load())], keywords=[keyword(arg='ids', value=List(elts=[Constant(value='G04-F4-LIVE-recover'), Constant(value='G04-F4-LIVE-finalize')], ctx=Load()))])"
+          ]
+        },
+        {
+          "function": "RootHoldMeter.__enter__",
+          "old_line": 263,
+          "new_line": 304,
+          "old_asserts": 0,
+          "new_asserts": 0,
+          "removed_assertions": [],
+          "added_assertions": [],
+          "old_decorators": [],
+          "new_decorators": []
+        },
+        {
+          "function": "test_management_never_blocks_another_recording",
+          "old_line": 408,
+          "new_line": 442,
+          "old_asserts": 11,
+          "new_asserts": 11,
+          "removed_assertions": [],
+          "added_assertions": [],
+          "old_decorators": [
+            "Call(func=Attribute(value=Attribute(value=Name(id='pytest', ctx=Load()), attr='mark', ctx=Load()), attr='parametrize', ctx=Load()), args=[Constant(value='action'), List(elts=[Constant(value='inventory'), Constant(value='finalize'), Constant(value='recover')], ctx=Load())], keywords=[keyword(arg='ids', value=List(elts=[Constant(value='G04-F3-PERF-inventory-7200'), Constant(value='G04-F3-PERF-finalize-900'), Constant(value='G04-F3-PERF-recover-900')], ctx=Load()))])"
+          ],
+          "new_decorators": [
+            "Call(func=Attribute(value=Attribute(value=Name(id='pytest', ctx=Load()), attr='mark', ctx=Load()), attr='parametrize', ctx=Load()), args=[Constant(value='action'), List(elts=[Constant(value='inventory'), Constant(value='finalize'), Constant(value='recover')], ctx=Load())], keywords=[keyword(arg='ids', value=List(elts=[Constant(value='G04-F3-PERF-inventory-7200'), Constant(value='G04-F3-PERF-finalize-900'), Constant(value='G04-F3-PERF-recover-900')], ctx=Load()))])"
+          ]
+        }
+      ],
+      "new_functions": [
+        "RootHoldMeter._is_owned",
+        "RootHoldMeter.acquire",
+        "RootHoldMeter.release",
+        "test_management_never_blocks_another_recording.metered",
+        "test_repeated_live_refusals_preserve_every_recording_block.observed_control"
+      ]
+    },
+    "tests/unit/test_deletion_history_index.py": {
+      "modified_existing_functions": [
+        {
+          "function": "test_GS11_COV_030_a_runtime_future_schema_never_receives_a_new_permission",
+          "old_line": 701,
+          "new_line": 701,
+          "old_asserts": 3,
+          "new_asserts": 3,
+          "removed_assertions": [
+            "Assert(test=Compare(left=Subscript(value=Call(func=Attribute(value=Call(func=Attribute(value=Attribute(value=Name(id='library', ctx=Load()), attr='_db', ctx=Load()), attr='execute', ctx=Load()), args=[Constant(value='PRAGMA user_version')]), attr='fetchone', ctx=Load())), slice=Constant(value=0), ctx=Load()), ops=[Eq()], comparators=[Constant(value=2)]))"
+          ],
+          "added_assertions": [
+            "Assert(test=Compare(left=Subscript(value=Call(func=Attribute(value=Call(func=Attribute(value=Name(id='observed', ctx=Load()), attr='execute', ctx=Load()), args=[Constant(value='PRAGMA user_version')]), attr='fetchone', ctx=Load())), slice=Constant(value=0), ctx=Load()), ops=[Eq()], comparators=[Constant(value=2)]))"
+          ],
+          "old_decorators": [],
+          "new_decorators": []
+        }
+      ],
+      "new_functions": []
+    },
+    "tests/unit/test_storage.py": {
+      "modified_existing_functions": [
+        {
+          "function": "test_library_close_failure_still_releases_os_lock",
+          "old_line": 892,
+          "new_line": 892,
+          "old_asserts": 1,
+          "new_asserts": 1,
+          "removed_assertions": [
+            "Assert(test=Compare(left=Name(id='real', ctx=Load()), ops=[IsNot()], comparators=[Constant(value=None)]))"
+          ],
+          "added_assertions": [
+            "Assert(test=Call(func=Name(id='isinstance', ctx=Load()), args=[Attribute(value=Name(id='lib', ctx=Load()), attr='_connection', ctx=Load()), Name(id='BadClose', ctx=Load())]))"
+          ],
+          "old_decorators": [],
+          "new_decorators": []
+        },
+        {
+          "function": "test_library_close_failure_still_releases_os_lock.BadClose.close",
+          "old_line": 898,
+          "new_line": 901,
+          "old_asserts": 0,
+          "new_asserts": 0,
+          "removed_assertions": [],
+          "added_assertions": [],
+          "old_decorators": [],
+          "new_decorators": []
+        }
+      ],
+      "new_functions": [
+        "test_library_close_failure_still_releases_os_lock.connect"
+      ]
+    }
+  }
+}

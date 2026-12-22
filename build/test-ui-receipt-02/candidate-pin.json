@@ -1,0 +1,14 @@
+{
+  "tests/ui/test_resource_policy_ui.py": {
+    "base_sha256": "e9d57ecfcc92ab8533b704952d6f68f4bd514ca9c943371a84951ae4171bc4ce",
+    "base_bytes": 35241,
+    "lf_sha256": "89aca20bc841c22aa52da8f7c20905ae5bd1b6923dbd7f74ddd16d07958c1eca",
+    "bytes": 36167
+  },
+  "docs/testing/g11-resource-policy-cases.md": {
+    "base_sha256": "183e6c85b9bc0832aa8386dac4701bab2c1a88886a6d4836e1e9441954c4406f",
+    "base_bytes": 117736,
+    "lf_sha256": "1f56aa3c4876ac205f80d81d4cc77fa792574090564e5578dd48cddf2875279e",
+    "bytes": 119094
+  }
+}

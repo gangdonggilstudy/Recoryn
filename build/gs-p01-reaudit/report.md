@@ -94,6 +94,6 @@
 - 이 보고서(이 세션 작성)
 - `agent-draft.md`(하위 에이전트 초안)
 - `evidence/`: probe, 변이 plugin, `run.sh`, 실행 로그 4개, probe JSON 2개, `static-greps.txt`, commit 목록과 diff 2개
-- `work/tree`(cf1e561 archive 사본)
+- `work/tree`(cf1e561 archive 사본)는 root 운영 공지(끝난 사본 tree 삭제)에 따라 나중에 **삭제했다.** 다시 만드는 방법은 `git archive cf1e561`이다. 실행 log·probe·변이 plugin은 `evidence/`에 남아 있다
 
 공유 src/tests/docs, 배정표, Git, Claude 메모리는 수정하지 않았다. 동시 시험 프로세스는 1개였고 전체 suite는 0회다. 이 재감사는 최종 승인이 아니며 판정 채택은 root가 한다.

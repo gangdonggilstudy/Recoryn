@@ -1,0 +1,25 @@
+import json
+import time
+import pytest
+from tests.integration import test_index_failure as original
+from recoryn.app.recording import RecordingService
+
+env=original.env
+
+@pytest.mark.parametrize('tracks,repeat',[(t,r) for r in range(4) for t in (1,2)],ids=[f'GS02-owned-{r}-{t}' for r in range(4) for t in (1,2)])
+def test_review_gs02_repeat(env,monkeypatch,tmp_path,tracks,repeat):
+    events=[];services=[];init=RecordingService.__init__;fail=RecordingService._fail
+    def created(self,*args,**kwargs):
+        result=init(self,*args,**kwargs);services.append(self);return result
+    def failed(self,*args,**kwargs):
+        events.append({'event':'_fail','args':[(type(a).__name__,str(a)) for a in args],'t':time.monotonic()})
+        return fail(self,*args,**kwargs)
+    start=time.monotonic();error=None
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(RecordingService,'__init__',created);patch.setattr(RecordingService,'_fail',failed)
+            original.test_external_corruption_is_read_once_during_unsettled_recording(env,monkeypatch,tmp_path,tracks)
+    except BaseException as actual:error=actual;raise
+    finally:
+        snapshots=[{'writer_error':type(s._writer_error).__name__ if s._writer_error else None,'health':s.health_snapshot()} for s in services]
+        (tmp_path/'independent-gs02.json').write_text(json.dumps({'tracks':tracks,'repeat':repeat,'wall':time.monotonic()-start,'error':{'type':type(error).__name__,'args':list(error.args)} if error else None,'events':events,'snapshots':snapshots},indent=2,default=str))

@@ -1,0 +1,63 @@
+{
+ "base_lines": 3922,
+ "candidate_lines": 3989,
+ "lines_differing_le_3390": [
+  90
+ ],
+ "locations_for_future_rebinding_only": {
+  "read_rows": [
+   3261,
+   3309
+  ],
+  "stamp": [
+   3312,
+   3316
+  ],
+  "collector": [
+   3319,
+   3390
+  ],
+  "project": [
+   3110,
+   3223
+  ],
+  "inner_text_raise": 3305,
+  "slot_raise": 3296
+ },
+ "location_code_identical": true,
+ "rebinding_coordinates_unchanged": [
+  [
+   3296,
+   3296
+  ],
+  [
+   3305,
+   3305
+  ],
+  [
+   3270,
+   3270
+  ],
+  [
+   3305,
+   3305
+  ],
+  [
+   3295,
+   3295
+  ]
+ ],
+ "coordinate_lines_identical": true,
+ "fixture_leaves_changed": [
+  "/literals/source_binding/current_source_SHA256",
+  "/source_metadata/rebinding/current_source_sha256",
+  "/source_metadata/rebinding/prior_fixture_sha256",
+  "/source_metadata/rebinding/prior_source_sha256"
+ ],
+ "version_block_base_3771_3787_identical_in_candidate_at": [
+  3776,
+  3792
+ ],
+ "version_block_identical": true,
+ "native_nodes_in_impact55_r3": "4 test_private_inventory_native_* PASS"
+}

@@ -1,0 +1,15 @@
+{
+ "git_head": "fb6c500b7e314ba69c5c583af98741c73f3930ba",
+ "git_status": [
+  "?? docs/reviews/g09a-readiness-cross-review.md",
+  "?? docs/reviews/g09a-readiness-review.md",
+  "?? docs/testing/g10-export-split-cases.md",
+  "?? docs/testing/g14-retention-diagnostics-cases.md"
+ ],
+ "shared_files_unchanged_vs_base": {
+  "tests/ui/test_resource_policy_ui.py": "e9d57ecfcc92ab8533b704952d6f68f4bd514ca9c943371a84951ae4171bc4ce",
+  "docs/testing/g11-resource-policy-cases.md": "183e6c85b9bc0832aa8386dac4701bab2c1a88886a6d4836e1e9441954c4406f"
+ },
+ "sealed_files": 170,
+ "temp_cleaned": true
+}

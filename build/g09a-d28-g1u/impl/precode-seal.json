@@ -1,0 +1,22 @@
+{
+  "plan.md": {
+    "bytes": 6138,
+    "sha256": "a267b50636ce316ac1104502bf968ab98eb745f785f84e5e6cbb094d0436bb2d"
+  },
+  "hand-oracle.json": {
+    "bytes": 248715,
+    "sha256": "4ebe98deb69c70e056ca2b26981462f69136b6f65484992b278145a1f3f6ef53"
+  },
+  "prepare-hand.py": {
+    "bytes": 26180,
+    "sha256": "48557028440d6969a716ab82d704301e27fcbeadd48a67cfd6154cf78df9f148"
+  },
+  "base-fb6c500-blobs.tar": {
+    "bytes": 16578560,
+    "sha256": "e219149e0191fcd875bf2f40003253f0c0a76a45cb3f7b1fee85670f0c1e9ac1"
+  },
+  "crosscheck/quota-engine.json": {
+    "bytes": 530,
+    "sha256": "e5bd9b735bd3be9e12d18ff9c3cb07e52d54624373ebba69fe2cc80aa9d91b91"
+  }
+}

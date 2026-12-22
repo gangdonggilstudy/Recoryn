@@ -1,0 +1,1761 @@
+{
+  "runs": {
+    "lf-new89": {
+      "collected": 89,
+      "phase_counts": {
+        "setup/passed": 89,
+        "call/passed": 89,
+        "teardown/passed": 89
+      },
+      "XML_testcases": 89,
+      "XML_extra_phase_cases": 0,
+      "XML_failure": 0,
+      "XML_error": 0,
+      "XML_skip": 0,
+      "child_wall": 103.41755030001514,
+      "parent_wall": 103.74948310002219,
+      "exit": 0,
+      "complete_XML": true,
+      "unique_IDs": true,
+      "direct_child": true,
+      "copy_imports_only": true,
+      "files_unchanged": true,
+      "files_count": 473,
+      "failed": [],
+      "hashes": {
+        "audit.json": "6369b838bdebd8dd45d2d73fe8168e970fc8fdb1d22165ec664ae612760792ac",
+        "results.xml": "ef9c717d45ef45101fb4d1562a79ea03ea765e6e0391ba76c77b2f2b2513d4f0",
+        "stdout.log": "9d1996918b16fbd41d586e38c93c31bd22b962bc7e262b79f42f4df645e43e66",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "spec.json": "87e7180b4648d7cc700ea7cbfe170218a7ceb40dc0de23b3275c8856a909ac7c",
+        "launch.json": "bc3691dd6ee5800a1ab81734e934420e4ac8f973b9b9eda81c95cdb7a63557ee"
+      }
+    },
+    "lf-regression2338": {
+      "collected": 2338,
+      "phase_counts": {
+        "setup/passed": 2338,
+        "call/passed": 2302,
+        "teardown/passed": 2338,
+        "call/failed": 36
+      },
+      "XML_testcases": 2338,
+      "XML_extra_phase_cases": 0,
+      "XML_failure": 36,
+      "XML_error": 0,
+      "XML_skip": 0,
+      "child_wall": 508.1124893000233,
+      "parent_wall": 508.74596709999605,
+      "exit": 1,
+      "complete_XML": true,
+      "unique_IDs": true,
+      "direct_child": true,
+      "copy_imports_only": true,
+      "files_unchanged": true,
+      "files_count": 473,
+      "failed": [
+        {
+          "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-01]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:520: AssertionError",
+          "assertion": [
+            ">               assert error is None, \"CAW_HAND_NORMAL_MUST_RETURN\""
+          ],
+          "error_lines": [
+            "E               AssertionError: CAW_HAND_NORMAL_MUST_RETURN",
+            "E               assert AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat') is None"
+          ]
+        },
+        {
+          "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-09]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:448: AssertionError",
+          "assertion": [
+            ">       assert type(error) is s.SchemaWireError"
+          ],
+          "error_lines": [
+            "E       AssertionError: assert <class 'AssertionError'> is <class 'recoryn.schema.SchemaWireError'>",
+            "E        +  where <class 'AssertionError'> = type(AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat'))",
+            "E        +  and   <class 'recoryn.schema.SchemaWireError'> = s.SchemaWireError"
+          ]
+        },
+        {
+          "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-10]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:448: AssertionError",
+          "assertion": [
+            ">       assert type(error) is s.SchemaWireError"
+          ],
+          "error_lines": [
+            "E       AssertionError: assert <class 'AssertionError'> is <class 'recoryn.schema.SchemaWireError'>",
+            "E        +  where <class 'AssertionError'> = type(AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat'))",
+            "E        +  and   <class 'recoryn.schema.SchemaWireError'> = s.SchemaWireError"
+          ]
+        },
+        {
+          "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-11]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:448: AssertionError",
+          "assertion": [
+            ">       assert type(error) is s.SchemaWireError"
+          ],
+          "error_lines": [
+            "E       AssertionError: assert <class 'AssertionError'> is <class 'recoryn.schema.SchemaWireError'>",
+            "E        +  where <class 'AssertionError'> = type(AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat'))",
+            "E        +  and   <class 'recoryn.schema.SchemaWireError'> = s.SchemaWireError"
+          ]
+        },
+        {
+          "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-19]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:448: AssertionError",
+          "assertion": [
+            ">       assert type(error) is s.SchemaWireError"
+          ],
+          "error_lines": [
+            "E       AssertionError: assert <class 'AssertionError'> is <class 'recoryn.schema.SchemaWireError'>",
+            "E        +  where <class 'AssertionError'> = type(AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat'))",
+            "E        +  and   <class 'recoryn.schema.SchemaWireError'> = s.SchemaWireError"
+          ]
+        },
+        {
+          "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-20]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:448: AssertionError",
+          "assertion": [
+            ">       assert type(error) is s.SchemaWireError"
+          ],
+          "error_lines": [
+            "E       AssertionError: assert <class 'AssertionError'> is <class 'recoryn.schema.SchemaWireError'>",
+            "E        +  where <class 'AssertionError'> = type(AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat'))",
+            "E        +  and   <class 'recoryn.schema.SchemaWireError'> = s.SchemaWireError"
+          ]
+        },
+        {
+          "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-21]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:448: AssertionError",
+          "assertion": [
+            ">       assert type(error) is s.SchemaWireError"
+          ],
+          "error_lines": [
+            "E       AssertionError: assert <class 'AssertionError'> is <class 'recoryn.schema.SchemaWireError'>",
+            "E        +  where <class 'AssertionError'> = type(AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat'))",
+            "E        +  and   <class 'recoryn.schema.SchemaWireError'> = s.SchemaWireError"
+          ]
+        },
+        {
+          "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-22]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:448: AssertionError",
+          "assertion": [
+            ">       assert type(error) is s.SchemaWireError"
+          ],
+          "error_lines": [
+            "E       AssertionError: assert <class 'AssertionError'> is <class 'recoryn.schema.SchemaWireError'>",
+            "E        +  where <class 'AssertionError'> = type(AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat'))",
+            "E        +  and   <class 'recoryn.schema.SchemaWireError'> = s.SchemaWireError"
+          ]
+        },
+        {
+          "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-23]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:448: AssertionError",
+          "assertion": [
+            ">       assert type(error) is s.SchemaWireError"
+          ],
+          "error_lines": [
+            "E       AssertionError: assert <class 'AssertionError'> is <class 'recoryn.schema.SchemaWireError'>",
+            "E        +  where <class 'AssertionError'> = type(AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat'))",
+            "E        +  and   <class 'recoryn.schema.SchemaWireError'> = s.SchemaWireError"
+          ]
+        },
+        {
+          "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-24]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:448: AssertionError",
+          "assertion": [
+            ">       assert type(error) is s.SchemaWireError"
+          ],
+          "error_lines": [
+            "E       AssertionError: assert <class 'AssertionError'> is <class 'recoryn.schema.SchemaWireError'>",
+            "E        +  where <class 'AssertionError'> = type(AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat'))",
+            "E        +  and   <class 'recoryn.schema.SchemaWireError'> = s.SchemaWireError"
+          ]
+        },
+        {
+          "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-25]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:448: AssertionError",
+          "assertion": [
+            ">       assert type(error) is s.SchemaWireError"
+          ],
+          "error_lines": [
+            "E       AssertionError: assert <class 'AssertionError'> is <class 'recoryn.schema.SchemaWireError'>",
+            "E        +  where <class 'AssertionError'> = type(AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat'))",
+            "E        +  and   <class 'recoryn.schema.SchemaWireError'> = s.SchemaWireError"
+          ]
+        },
+        {
+          "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-26]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:448: AssertionError",
+          "assertion": [
+            ">       assert type(error) is s.SchemaWireError"
+          ],
+          "error_lines": [
+            "E       AssertionError: assert <class 'AssertionError'> is <class 'recoryn.schema.SchemaWireError'>",
+            "E        +  where <class 'AssertionError'> = type(AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat'))",
+            "E        +  and   <class 'recoryn.schema.SchemaWireError'> = s.SchemaWireError"
+          ]
+        },
+        {
+          "node": "tests/unit/test_schema_catalog.py::test_management_tagged_null[G09a-X-CAN-18]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:548: AssertionError",
+          "assertion": [
+            ">           assert error is None, \"CAN_COMPLETE_NORMAL_COUNTERPART_MUST_RETURN\""
+          ],
+          "error_lines": [
+            "E           AssertionError: CAN_COMPLETE_NORMAL_COUNTERPART_MUST_RETURN",
+            "E           assert AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat') is None"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P01-normal]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P02-A]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P03-B]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P04-C]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P05-D]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P06-E]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P07-F]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P08-G]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P09-H]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_regression_plan_direct_constructor_mutable_alias",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_regression_integer_integer_boundary[XBI01]",
+          "phase": "call",
+          "site": "tests/unit/test_management_wire_api.py:950: AssertionError",
+          "assertion": [
+            ">           assert error is None, \"BINDINGS_HAND_POSITIVE_REQUIRED\""
+          ],
+          "error_lines": [
+            "E           AssertionError: BINDINGS_HAND_POSITIVE_REQUIRED",
+            "E           assert AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat') is None"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_regression_integer_integer_boundary[XBI02]",
+          "phase": "call",
+          "site": "tests/unit/test_management_wire_api.py:950: AssertionError",
+          "assertion": [
+            ">           assert error is None, \"BINDINGS_HAND_POSITIVE_REQUIRED\""
+          ],
+          "error_lines": [
+            "E           AssertionError: BINDINGS_HAND_POSITIVE_REQUIRED",
+            "E           assert AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat') is None"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_public_wire_case[MATRIX-BINDINGS_BINDINGS]",
+          "phase": "call",
+          "site": "tests/unit/test_management_wire_api.py:1737: AssertionError",
+          "assertion": [
+            ">                   assert error is None, \"HAND_FORMAT_KIND_POSITIVE_REQUIRED\""
+          ],
+          "error_lines": [
+            "E                   AssertionError: HAND_FORMAT_KIND_POSITIVE_REQUIRED",
+            "E                   assert AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat') is None"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_public_wire_case[MATRIX-PLAN_PLAN]",
+          "phase": "call",
+          "site": "tests/unit/test_management_wire_api.py:1737: AssertionError",
+          "assertion": [
+            ">                   assert error is None, \"HAND_FORMAT_KIND_POSITIVE_REQUIRED\""
+          ],
+          "error_lines": [
+            "E                   AssertionError: HAND_FORMAT_KIND_POSITIVE_REQUIRED",
+            "E                   assert AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat') is None"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_public_wire_case[ROOT-BINDINGS]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_public_wire_case[ROOT-PLAN]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_public_wire_case[SUBCLASS-BINDINGS]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_public_wire_case[SUBCLASS-PLAN]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_public_wire_case[ENCODER-BINDINGS]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_public_wire_case[ENCODER-PLAN]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_independent_public_edge[PW-E20]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_independent_public_reflection[PW-R02]",
+          "phase": "call",
+          "site": "tests/unit/test_management_wire_api.py:2329: Failed",
+          "assertion": [
+            ">                       pytest.fail(\"PW-R02_NORMAL_COUNTERPART_REJECTED_BEFORE_CLASS_IDENTITY\")"
+          ],
+          "error_lines": [
+            "E                       Failed: PW-R02_NORMAL_COUNTERPART_REJECTED_BEFORE_CLASS_IDENTITY"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_independent_public_reflection[PW-R06]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        }
+      ],
+      "hashes": {
+        "audit.json": "8cf79947edd5c14e0b624c1761579b8be3c03995e386b396220902744a4a7605",
+        "results.xml": "abb7cc83bc73d279a5e861efc179336785c836c842153e3ccff35ea9106f0d18",
+        "stdout.log": "1fbff15bb8deee5a548f7958903edddc59e8e049e1971e99533f1ebc82e9089f",
+        "stderr.log": "233379a8a83c8f6c2cdc01b89dc44be9b6bbcfdfbc02fb911e8c775f0956c25e",
+        "spec.json": "719251d3bb69855035491a2a6df46a8257c5af23fa19c2c04b4e726e81e7bcd3",
+        "launch.json": "e019b713ad0b85c13072eb79bf49242667d83743df92f163f0f49a0e85a1c6ca"
+      }
+    },
+    "crlf-new89": {
+      "collected": 62,
+      "phase_counts": {},
+      "XML_testcases": 1,
+      "XML_extra_phase_cases": 0,
+      "XML_failure": 0,
+      "XML_error": 1,
+      "XML_skip": 0,
+      "child_wall": 3.7284916000207886,
+      "parent_wall": 4.031783899990842,
+      "exit": 2,
+      "complete_XML": true,
+      "unique_IDs": true,
+      "direct_child": true,
+      "copy_imports_only": true,
+      "files_unchanged": true,
+      "files_count": 473,
+      "failed": [],
+      "hashes": {
+        "audit.json": "74845b905d5fcab1279c48af42100d8f1e9636b4aa6b39a9a551dbb5dd4376a7",
+        "results.xml": "43f6162dc52f8fa85a56627e5880d0e58cab36352384abbb315c7ae3729a9403",
+        "stdout.log": "40b87d9f4ceea46fba2826da602702e67ba8cff2fc413f08d6582c09e3ceaeb4",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "spec.json": "940dd278fc17ded17f21ec5187875c994efd8d58b205cb933f0e43e2d30c7442",
+        "launch.json": "29b8bf4ebb5247497a5a53a35bd8f96b70c09a57dfe624b8415a4a8573cab95e"
+      }
+    },
+    "crlf-regression2338": {
+      "collected": 2311,
+      "phase_counts": {},
+      "XML_testcases": 1,
+      "XML_extra_phase_cases": 0,
+      "XML_failure": 0,
+      "XML_error": 1,
+      "XML_skip": 0,
+      "child_wall": 5.239830199978314,
+      "parent_wall": 5.628685099974973,
+      "exit": 2,
+      "complete_XML": true,
+      "unique_IDs": true,
+      "direct_child": true,
+      "copy_imports_only": true,
+      "files_unchanged": true,
+      "files_count": 473,
+      "failed": [],
+      "hashes": {
+        "audit.json": "2fd2d763cc865659696b055988bdceba35bfaf1ec92855cee614d5d870be10e8",
+        "results.xml": "331667a021ba5c4dd2c5d82e466fb7e769af828a451656b58d80b95cb09f8646",
+        "stdout.log": "277efb45e441a039f056e5119b5b380b6753c21682125444f0173a2dc0c98462",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "spec.json": "de8205e6fd59b3f2149bbc80fcbe4b98566bbbff6a183bff0c36cbf247fedd4f",
+        "launch.json": "de02a649cc6219294aec10525436c7dd16989d691691999aad8050544e783307"
+      }
+    },
+    "base-common2282": {
+      "collected": 2282,
+      "phase_counts": {
+        "setup/passed": 2282,
+        "call/passed": 2246,
+        "teardown/passed": 2282,
+        "call/failed": 36
+      },
+      "XML_testcases": 2282,
+      "XML_extra_phase_cases": 0,
+      "XML_failure": 36,
+      "XML_error": 0,
+      "XML_skip": 0,
+      "child_wall": 240.74795469999663,
+      "parent_wall": 241.34969689999707,
+      "exit": 1,
+      "complete_XML": true,
+      "unique_IDs": true,
+      "direct_child": true,
+      "copy_imports_only": true,
+      "files_unchanged": true,
+      "files_count": 469,
+      "failed": [
+        {
+          "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-01]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:520: AssertionError",
+          "assertion": [
+            ">               assert error is None, \"CAW_HAND_NORMAL_MUST_RETURN\""
+          ],
+          "error_lines": [
+            "E               AssertionError: CAW_HAND_NORMAL_MUST_RETURN",
+            "E               assert AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat') is None"
+          ]
+        },
+        {
+          "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-09]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:448: AssertionError",
+          "assertion": [
+            ">       assert type(error) is s.SchemaWireError"
+          ],
+          "error_lines": [
+            "E       AssertionError: assert <class 'AssertionError'> is <class 'recoryn.schema.SchemaWireError'>",
+            "E        +  where <class 'AssertionError'> = type(AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat'))",
+            "E        +  and   <class 'recoryn.schema.SchemaWireError'> = s.SchemaWireError"
+          ]
+        },
+        {
+          "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-10]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:448: AssertionError",
+          "assertion": [
+            ">       assert type(error) is s.SchemaWireError"
+          ],
+          "error_lines": [
+            "E       AssertionError: assert <class 'AssertionError'> is <class 'recoryn.schema.SchemaWireError'>",
+            "E        +  where <class 'AssertionError'> = type(AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat'))",
+            "E        +  and   <class 'recoryn.schema.SchemaWireError'> = s.SchemaWireError"
+          ]
+        },
+        {
+          "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-11]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:448: AssertionError",
+          "assertion": [
+            ">       assert type(error) is s.SchemaWireError"
+          ],
+          "error_lines": [
+            "E       AssertionError: assert <class 'AssertionError'> is <class 'recoryn.schema.SchemaWireError'>",
+            "E        +  where <class 'AssertionError'> = type(AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat'))",
+            "E        +  and   <class 'recoryn.schema.SchemaWireError'> = s.SchemaWireError"
+          ]
+        },
+        {
+          "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-19]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:448: AssertionError",
+          "assertion": [
+            ">       assert type(error) is s.SchemaWireError"
+          ],
+          "error_lines": [
+            "E       AssertionError: assert <class 'AssertionError'> is <class 'recoryn.schema.SchemaWireError'>",
+            "E        +  where <class 'AssertionError'> = type(AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat'))",
+            "E        +  and   <class 'recoryn.schema.SchemaWireError'> = s.SchemaWireError"
+          ]
+        },
+        {
+          "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-20]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:448: AssertionError",
+          "assertion": [
+            ">       assert type(error) is s.SchemaWireError"
+          ],
+          "error_lines": [
+            "E       AssertionError: assert <class 'AssertionError'> is <class 'recoryn.schema.SchemaWireError'>",
+            "E        +  where <class 'AssertionError'> = type(AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat'))",
+            "E        +  and   <class 'recoryn.schema.SchemaWireError'> = s.SchemaWireError"
+          ]
+        },
+        {
+          "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-21]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:448: AssertionError",
+          "assertion": [
+            ">       assert type(error) is s.SchemaWireError"
+          ],
+          "error_lines": [
+            "E       AssertionError: assert <class 'AssertionError'> is <class 'recoryn.schema.SchemaWireError'>",
+            "E        +  where <class 'AssertionError'> = type(AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat'))",
+            "E        +  and   <class 'recoryn.schema.SchemaWireError'> = s.SchemaWireError"
+          ]
+        },
+        {
+          "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-22]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:448: AssertionError",
+          "assertion": [
+            ">       assert type(error) is s.SchemaWireError"
+          ],
+          "error_lines": [
+            "E       AssertionError: assert <class 'AssertionError'> is <class 'recoryn.schema.SchemaWireError'>",
+            "E        +  where <class 'AssertionError'> = type(AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat'))",
+            "E        +  and   <class 'recoryn.schema.SchemaWireError'> = s.SchemaWireError"
+          ]
+        },
+        {
+          "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-23]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:448: AssertionError",
+          "assertion": [
+            ">       assert type(error) is s.SchemaWireError"
+          ],
+          "error_lines": [
+            "E       AssertionError: assert <class 'AssertionError'> is <class 'recoryn.schema.SchemaWireError'>",
+            "E        +  where <class 'AssertionError'> = type(AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat'))",
+            "E        +  and   <class 'recoryn.schema.SchemaWireError'> = s.SchemaWireError"
+          ]
+        },
+        {
+          "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-24]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:448: AssertionError",
+          "assertion": [
+            ">       assert type(error) is s.SchemaWireError"
+          ],
+          "error_lines": [
+            "E       AssertionError: assert <class 'AssertionError'> is <class 'recoryn.schema.SchemaWireError'>",
+            "E        +  where <class 'AssertionError'> = type(AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat'))",
+            "E        +  and   <class 'recoryn.schema.SchemaWireError'> = s.SchemaWireError"
+          ]
+        },
+        {
+          "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-25]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:448: AssertionError",
+          "assertion": [
+            ">       assert type(error) is s.SchemaWireError"
+          ],
+          "error_lines": [
+            "E       AssertionError: assert <class 'AssertionError'> is <class 'recoryn.schema.SchemaWireError'>",
+            "E        +  where <class 'AssertionError'> = type(AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat'))",
+            "E        +  and   <class 'recoryn.schema.SchemaWireError'> = s.SchemaWireError"
+          ]
+        },
+        {
+          "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-26]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:448: AssertionError",
+          "assertion": [
+            ">       assert type(error) is s.SchemaWireError"
+          ],
+          "error_lines": [
+            "E       AssertionError: assert <class 'AssertionError'> is <class 'recoryn.schema.SchemaWireError'>",
+            "E        +  where <class 'AssertionError'> = type(AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat'))",
+            "E        +  and   <class 'recoryn.schema.SchemaWireError'> = s.SchemaWireError"
+          ]
+        },
+        {
+          "node": "tests/unit/test_schema_catalog.py::test_management_tagged_null[G09a-X-CAN-18]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:548: AssertionError",
+          "assertion": [
+            ">           assert error is None, \"CAN_COMPLETE_NORMAL_COUNTERPART_MUST_RETURN\""
+          ],
+          "error_lines": [
+            "E           AssertionError: CAN_COMPLETE_NORMAL_COUNTERPART_MUST_RETURN",
+            "E           assert AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat') is None"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P01-normal]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P02-A]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P03-B]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P04-C]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P05-D]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P06-E]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P07-F]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P08-G]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P09-H]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_regression_plan_direct_constructor_mutable_alias",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_regression_integer_integer_boundary[XBI01]",
+          "phase": "call",
+          "site": "tests/unit/test_management_wire_api.py:950: AssertionError",
+          "assertion": [
+            ">           assert error is None, \"BINDINGS_HAND_POSITIVE_REQUIRED\""
+          ],
+          "error_lines": [
+            "E           AssertionError: BINDINGS_HAND_POSITIVE_REQUIRED",
+            "E           assert AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat') is None"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_regression_integer_integer_boundary[XBI02]",
+          "phase": "call",
+          "site": "tests/unit/test_management_wire_api.py:950: AssertionError",
+          "assertion": [
+            ">           assert error is None, \"BINDINGS_HAND_POSITIVE_REQUIRED\""
+          ],
+          "error_lines": [
+            "E           AssertionError: BINDINGS_HAND_POSITIVE_REQUIRED",
+            "E           assert AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat') is None"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_public_wire_case[MATRIX-BINDINGS_BINDINGS]",
+          "phase": "call",
+          "site": "tests/unit/test_management_wire_api.py:1737: AssertionError",
+          "assertion": [
+            ">                   assert error is None, \"HAND_FORMAT_KIND_POSITIVE_REQUIRED\""
+          ],
+          "error_lines": [
+            "E                   AssertionError: HAND_FORMAT_KIND_POSITIVE_REQUIRED",
+            "E                   assert AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat') is None"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_public_wire_case[MATRIX-PLAN_PLAN]",
+          "phase": "call",
+          "site": "tests/unit/test_management_wire_api.py:1737: AssertionError",
+          "assertion": [
+            ">                   assert error is None, \"HAND_FORMAT_KIND_POSITIVE_REQUIRED\""
+          ],
+          "error_lines": [
+            "E                   AssertionError: HAND_FORMAT_KIND_POSITIVE_REQUIRED",
+            "E                   assert AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat') is None"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_public_wire_case[ROOT-BINDINGS]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_public_wire_case[ROOT-PLAN]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_public_wire_case[SUBCLASS-BINDINGS]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_public_wire_case[SUBCLASS-PLAN]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_public_wire_case[ENCODER-BINDINGS]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_public_wire_case[ENCODER-PLAN]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_independent_public_edge[PW-E20]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_independent_public_reflection[PW-R02]",
+          "phase": "call",
+          "site": "tests/unit/test_management_wire_api.py:2329: Failed",
+          "assertion": [
+            ">                       pytest.fail(\"PW-R02_NORMAL_COUNTERPART_REJECTED_BEFORE_CLASS_IDENTITY\")"
+          ],
+          "error_lines": [
+            "E                       Failed: PW-R02_NORMAL_COUNTERPART_REJECTED_BEFORE_CLASS_IDENTITY"
+          ]
+        },
+        {
+          "node": "tests/unit/test_management_wire_api.py::test_independent_public_reflection[PW-R06]",
+          "phase": "call",
+          "site": "tests/unit/test_schema_catalog.py:299: AssertionError",
+          "assertion": [
+            ">       raise AssertionError(\"MANAGEMENT_IO_ATTEMPT:\" + name)"
+          ],
+          "error_lines": [
+            "E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat"
+          ]
+        }
+      ],
+      "hashes": {
+        "audit.json": "8d7357ab9a0bbb6fb201e22be60f611792ef7ba93a5511de65a408f0d4ee5fbe",
+        "results.xml": "f93aa269a7c53a86e3eb643d5fa35d1cd6f44d89b893e51ba27b7be2413ad8f3",
+        "stdout.log": "98e20034c1046e2bace0e01435105fd8eea1dd324b671eea073f85ddf38bfe83",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "spec.json": "fbaee608aa18ee210b47edf0b5aa9e87860cddb68c86929f41c6ccca67e82921",
+        "launch.json": "76e7071034490d7a0e826cc1d8d86665ceb5a95de5bc302eaa48d2f4282a84ae"
+      }
+    },
+    "cleanup-counterexample": {
+      "collected": 2,
+      "phase_counts": {
+        "setup/passed": 2,
+        "call/passed": 1,
+        "teardown/passed": 2,
+        "call/failed": 1
+      },
+      "XML_testcases": 2,
+      "XML_extra_phase_cases": 0,
+      "XML_failure": 1,
+      "XML_error": 0,
+      "XML_skip": 0,
+      "child_wall": 3.4906231999921147,
+      "parent_wall": 3.821120400010841,
+      "exit": 1,
+      "complete_XML": true,
+      "unique_IDs": true,
+      "direct_child": true,
+      "copy_imports_only": true,
+      "files_unchanged": true,
+      "files_count": 474,
+      "failed": [
+        {
+          "node": "test_review_cleanup.py::test_native_fetch_error_survives_close_fault",
+          "phase": "call",
+          "site": "test_review_cleanup.py:40: AssertionError",
+          "assertion": [
+            ">       assert escaped is primary[0], 'NATIVE_FETCH_PRIMARY_MUST_SURVIVE_SECONDARY_CLOSE'"
+          ],
+          "error_lines": [
+            "E       AssertionError: NATIVE_FETCH_PRIMARY_MUST_SURVIVE_SECONDARY_CLOSE",
+            "E       assert OSError('independent-secondary-cursor-close') is OperationalError('user-defined function raised exception')"
+          ]
+        }
+      ],
+      "hashes": {
+        "audit.json": "b421c4d2178da4b271b44f41f5ef574ec806e5f5e2ffa181f69a5837903dab96",
+        "results.xml": "826ee28fb32bc5030f87fa7745fe0bb71966558d64e0578888d2e2087bd094b7",
+        "stdout.log": "c7e2669a87274f6ed98a00b3b311011f24f36ae0e898b514ca7b63b355739a7f",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "spec.json": "4aa1518298b9d274883ca0c57f23da70eec038f42c4ab322782261ac7ae5517e",
+        "launch.json": "55f7ae9a0869bc5f44419b79c15d028830fe0e3e54b64b8f3899cd1e8505ed62"
+      }
+    }
+  },
+  "BASE_comparison": {
+    "LF_failed": 36,
+    "BASE_failed": 36,
+    "same_node_set": true,
+    "different_sites": [],
+    "same_final_assertions": true,
+    "rows": [
+      {
+        "node": "tests/unit/test_management_wire_api.py::test_independent_public_edge[PW-E20]",
+        "candidate": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "BASE": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "author": "tests/unit/test_schema_catalog.py:299: AssertionError"
+      },
+      {
+        "node": "tests/unit/test_management_wire_api.py::test_independent_public_reflection[PW-R02]",
+        "candidate": "tests/unit/test_management_wire_api.py:2329: Failed",
+        "BASE": "tests/unit/test_management_wire_api.py:2329: Failed",
+        "author": "tests/unit/test_management_wire_api.py:2329: Failed"
+      },
+      {
+        "node": "tests/unit/test_management_wire_api.py::test_independent_public_reflection[PW-R06]",
+        "candidate": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "BASE": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "author": "tests/unit/test_schema_catalog.py:299: AssertionError"
+      },
+      {
+        "node": "tests/unit/test_management_wire_api.py::test_public_wire_case[ENCODER-BINDINGS]",
+        "candidate": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "BASE": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "author": "tests/unit/test_schema_catalog.py:299: AssertionError"
+      },
+      {
+        "node": "tests/unit/test_management_wire_api.py::test_public_wire_case[ENCODER-PLAN]",
+        "candidate": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "BASE": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "author": "tests/unit/test_schema_catalog.py:299: AssertionError"
+      },
+      {
+        "node": "tests/unit/test_management_wire_api.py::test_public_wire_case[MATRIX-BINDINGS_BINDINGS]",
+        "candidate": "tests/unit/test_management_wire_api.py:1737: AssertionError",
+        "BASE": "tests/unit/test_management_wire_api.py:1737: AssertionError",
+        "author": "tests/unit/test_management_wire_api.py:1737: AssertionError"
+      },
+      {
+        "node": "tests/unit/test_management_wire_api.py::test_public_wire_case[MATRIX-PLAN_PLAN]",
+        "candidate": "tests/unit/test_management_wire_api.py:1737: AssertionError",
+        "BASE": "tests/unit/test_management_wire_api.py:1737: AssertionError",
+        "author": "tests/unit/test_management_wire_api.py:1737: AssertionError"
+      },
+      {
+        "node": "tests/unit/test_management_wire_api.py::test_public_wire_case[ROOT-BINDINGS]",
+        "candidate": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "BASE": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "author": "tests/unit/test_schema_catalog.py:299: AssertionError"
+      },
+      {
+        "node": "tests/unit/test_management_wire_api.py::test_public_wire_case[ROOT-PLAN]",
+        "candidate": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "BASE": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "author": "tests/unit/test_schema_catalog.py:299: AssertionError"
+      },
+      {
+        "node": "tests/unit/test_management_wire_api.py::test_public_wire_case[SUBCLASS-BINDINGS]",
+        "candidate": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "BASE": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "author": "tests/unit/test_schema_catalog.py:299: AssertionError"
+      },
+      {
+        "node": "tests/unit/test_management_wire_api.py::test_public_wire_case[SUBCLASS-PLAN]",
+        "candidate": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "BASE": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "author": "tests/unit/test_schema_catalog.py:299: AssertionError"
+      },
+      {
+        "node": "tests/unit/test_management_wire_api.py::test_regression_integer_integer_boundary[XBI01]",
+        "candidate": "tests/unit/test_management_wire_api.py:950: AssertionError",
+        "BASE": "tests/unit/test_management_wire_api.py:950: AssertionError",
+        "author": "tests/unit/test_management_wire_api.py:950: AssertionError"
+      },
+      {
+        "node": "tests/unit/test_management_wire_api.py::test_regression_integer_integer_boundary[XBI02]",
+        "candidate": "tests/unit/test_management_wire_api.py:950: AssertionError",
+        "BASE": "tests/unit/test_management_wire_api.py:950: AssertionError",
+        "author": "tests/unit/test_management_wire_api.py:950: AssertionError"
+      },
+      {
+        "node": "tests/unit/test_management_wire_api.py::test_regression_plan_direct_constructor_mutable_alias",
+        "candidate": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "BASE": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "author": "tests/unit/test_schema_catalog.py:299: AssertionError"
+      },
+      {
+        "node": "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P01-normal]",
+        "candidate": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "BASE": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "author": "tests/unit/test_schema_catalog.py:299: AssertionError"
+      },
+      {
+        "node": "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P02-A]",
+        "candidate": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "BASE": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "author": "tests/unit/test_schema_catalog.py:299: AssertionError"
+      },
+      {
+        "node": "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P03-B]",
+        "candidate": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "BASE": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "author": "tests/unit/test_schema_catalog.py:299: AssertionError"
+      },
+      {
+        "node": "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P04-C]",
+        "candidate": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "BASE": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "author": "tests/unit/test_schema_catalog.py:299: AssertionError"
+      },
+      {
+        "node": "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P05-D]",
+        "candidate": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "BASE": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "author": "tests/unit/test_schema_catalog.py:299: AssertionError"
+      },
+      {
+        "node": "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P06-E]",
+        "candidate": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "BASE": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "author": "tests/unit/test_schema_catalog.py:299: AssertionError"
+      },
+      {
+        "node": "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P07-F]",
+        "candidate": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "BASE": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "author": "tests/unit/test_schema_catalog.py:299: AssertionError"
+      },
+      {
+        "node": "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P08-G]",
+        "candidate": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "BASE": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "author": "tests/unit/test_schema_catalog.py:299: AssertionError"
+      },
+      {
+        "node": "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P09-H]",
+        "candidate": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "BASE": "tests/unit/test_schema_catalog.py:299: AssertionError",
+        "author": "tests/unit/test_schema_catalog.py:299: AssertionError"
+      },
+      {
+        "node": "tests/unit/test_schema_catalog.py::test_management_tagged_null[G09a-X-CAN-18]",
+        "candidate": "tests/unit/test_schema_catalog.py:548: AssertionError",
+        "BASE": "tests/unit/test_schema_catalog.py:548: AssertionError",
+        "author": "tests/unit/test_schema_catalog.py:548: AssertionError"
+      },
+      {
+        "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-01]",
+        "candidate": "tests/unit/test_schema_catalog.py:520: AssertionError",
+        "BASE": "tests/unit/test_schema_catalog.py:520: AssertionError",
+        "author": "tests/unit/test_schema_catalog.py:520: AssertionError"
+      },
+      {
+        "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-09]",
+        "candidate": "tests/unit/test_schema_catalog.py:448: AssertionError",
+        "BASE": "tests/unit/test_schema_catalog.py:448: AssertionError",
+        "author": "tests/unit/test_schema_catalog.py:448: AssertionError"
+      },
+      {
+        "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-10]",
+        "candidate": "tests/unit/test_schema_catalog.py:448: AssertionError",
+        "BASE": "tests/unit/test_schema_catalog.py:448: AssertionError",
+        "author": "tests/unit/test_schema_catalog.py:448: AssertionError"
+      },
+      {
+        "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-11]",
+        "candidate": "tests/unit/test_schema_catalog.py:448: AssertionError",
+        "BASE": "tests/unit/test_schema_catalog.py:448: AssertionError",
+        "author": "tests/unit/test_schema_catalog.py:448: AssertionError"
+      },
+      {
+        "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-19]",
+        "candidate": "tests/unit/test_schema_catalog.py:448: AssertionError",
+        "BASE": "tests/unit/test_schema_catalog.py:448: AssertionError",
+        "author": "tests/unit/test_schema_catalog.py:448: AssertionError"
+      },
+      {
+        "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-20]",
+        "candidate": "tests/unit/test_schema_catalog.py:448: AssertionError",
+        "BASE": "tests/unit/test_schema_catalog.py:448: AssertionError",
+        "author": "tests/unit/test_schema_catalog.py:448: AssertionError"
+      },
+      {
+        "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-21]",
+        "candidate": "tests/unit/test_schema_catalog.py:448: AssertionError",
+        "BASE": "tests/unit/test_schema_catalog.py:448: AssertionError",
+        "author": "tests/unit/test_schema_catalog.py:448: AssertionError"
+      },
+      {
+        "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-22]",
+        "candidate": "tests/unit/test_schema_catalog.py:448: AssertionError",
+        "BASE": "tests/unit/test_schema_catalog.py:448: AssertionError",
+        "author": "tests/unit/test_schema_catalog.py:448: AssertionError"
+      },
+      {
+        "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-23]",
+        "candidate": "tests/unit/test_schema_catalog.py:448: AssertionError",
+        "BASE": "tests/unit/test_schema_catalog.py:448: AssertionError",
+        "author": "tests/unit/test_schema_catalog.py:448: AssertionError"
+      },
+      {
+        "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-24]",
+        "candidate": "tests/unit/test_schema_catalog.py:448: AssertionError",
+        "BASE": "tests/unit/test_schema_catalog.py:448: AssertionError",
+        "author": "tests/unit/test_schema_catalog.py:448: AssertionError"
+      },
+      {
+        "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-25]",
+        "candidate": "tests/unit/test_schema_catalog.py:448: AssertionError",
+        "BASE": "tests/unit/test_schema_catalog.py:448: AssertionError",
+        "author": "tests/unit/test_schema_catalog.py:448: AssertionError"
+      },
+      {
+        "node": "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-26]",
+        "candidate": "tests/unit/test_schema_catalog.py:448: AssertionError",
+        "BASE": "tests/unit/test_schema_catalog.py:448: AssertionError",
+        "author": "tests/unit/test_schema_catalog.py:448: AssertionError"
+      }
+    ]
+  },
+  "mutants": {
+    "RM01": {
+      "collected": 2,
+      "phase_counts": {
+        "setup/passed": 2,
+        "call/passed": 1,
+        "teardown/passed": 1,
+        "call/failed": 1,
+        "teardown/failed": 1
+      },
+      "XML_testcases": 3,
+      "XML_extra_phase_cases": 1,
+      "XML_failure": 1,
+      "XML_error": 1,
+      "XML_skip": 0,
+      "child_wall": 3.2782464000047185,
+      "parent_wall": 3.605625099997269,
+      "exit": 1,
+      "complete_XML": true,
+      "unique_IDs": true,
+      "direct_child": true,
+      "copy_imports_only": true,
+      "files_unchanged": true,
+      "files_count": 473,
+      "failed": [
+        {
+          "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A01]",
+          "phase": "call",
+          "site": "tests/unit/test_library_db_lanes.py:433: AssertionError",
+          "assertion": [
+            ">           assert not queue.try_acquire(late)"
+          ],
+          "error_lines": [
+            "E           assert not True",
+            "E            +  where True = try_acquire(<recoryn.storage._library_db._Request object at 0x000001BFEBE189E0>)",
+            "E            +    where try_acquire = <recoryn.storage._library_db._WriteCoordinator object at 0x000001BFEBDA3D90>.try_acquire"
+          ]
+        },
+        {
+          "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A01]",
+          "phase": "teardown",
+          "site": "tests/unit/test_library_db_lanes.py:51: AssertionError",
+          "assertion": [
+            ">       assert not queue.snapshot(), \"a test left a pending/granted request\""
+          ],
+          "error_lines": [
+            "E       AssertionError: a test left a pending/granted request",
+            "E       assert not ((2, 'management', 'GRANTED'), (3, 'capture', 'PENDING'))",
+            "E        +  where ((2, 'management', 'GRANTED'), (3, 'capture', 'PENDING')) = snapshot()",
+            "E        +    where snapshot = <recoryn.storage._library_db._WriteCoordinator object at 0x000001BFEBDA3D90>.snapshot"
+          ]
+        }
+      ],
+      "hashes": {
+        "audit.json": "f5283494ecb4bb9b43e7bae0546069d96d8a54f6e445712ef5ac20de5eb7b3aa",
+        "results.xml": "1122ca5164cc61f79eaad0b944dc404ac3b3b7821c7c80dc98f2d90caef8551a",
+        "stdout.log": "adb6da8ce7877d58d2bef5a9c77c79a63d5712d09c0426f193176cc839e8bd02",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "spec.json": "675661960c4119ffd03aa4df436f23d721615dea51276c1e34e8cd35666e8043",
+        "launch.json": "efcfa893bdafb7af88b56ad391412c7a15c2b8b129cf744b0c5b268352081fc1"
+      }
+    },
+    "RM02": {
+      "collected": 2,
+      "phase_counts": {
+        "setup/passed": 2,
+        "call/passed": 1,
+        "teardown/passed": 1,
+        "call/failed": 1,
+        "teardown/failed": 1
+      },
+      "XML_testcases": 3,
+      "XML_extra_phase_cases": 1,
+      "XML_failure": 1,
+      "XML_error": 1,
+      "XML_skip": 0,
+      "child_wall": 3.5103163000021596,
+      "parent_wall": 3.8263237999926787,
+      "exit": 1,
+      "complete_XML": true,
+      "unique_IDs": true,
+      "direct_child": true,
+      "copy_imports_only": true,
+      "files_unchanged": true,
+      "files_count": 473,
+      "failed": [
+        {
+          "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A09]",
+          "phase": "call",
+          "site": "tests/unit/test_library_db_lanes.py:505: Failed",
+          "assertion": [
+            ">           with pytest.raises(db._PermitExpired, match=\"PERMIT_EXPIRED\"):"
+          ],
+          "error_lines": [
+            "E           Failed: DID NOT RAISE _PermitExpired"
+          ]
+        },
+        {
+          "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A09]",
+          "phase": "teardown",
+          "site": "tests/unit/test_library_db_lanes.py:51: AssertionError",
+          "assertion": [
+            ">       assert not queue.snapshot(), \"a test left a pending/granted request\""
+          ],
+          "error_lines": [
+            "E       AssertionError: a test left a pending/granted request",
+            "E       assert not ((2, 'management', 'PENDING'), (3, 'capture', 'GRANTED'))",
+            "E        +  where ((2, 'management', 'PENDING'), (3, 'capture', 'GRANTED')) = snapshot()",
+            "E        +    where snapshot = <recoryn.storage._library_db._WriteCoordinator object at 0x000002B43A033ED0>.snapshot"
+          ]
+        }
+      ],
+      "hashes": {
+        "audit.json": "feebf4e0e35af9780626e6ed43278a2bee90ed2017a51e87529201b3302e227e",
+        "results.xml": "3183acb2f6954c7dbe354355bf0cceaa6459aa20b414d3565d64ec34ac80314b",
+        "stdout.log": "c23cda6e84aed9beb668d383acd3222f895b5e198327d2503e4d5327efe20b12",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "spec.json": "45841dfc6e13d8f5e00ebeb7d6fc5cdc4acb220c5bb9e89276917652b12518b3",
+        "launch.json": "be69c09fad7b6d38ae5c86428beaa23449d6530e833ea3dc7dc5547f989043a8"
+      }
+    },
+    "RM03": {
+      "collected": 2,
+      "phase_counts": {
+        "setup/passed": 2,
+        "call/passed": 1,
+        "teardown/passed": 2,
+        "call/failed": 1
+      },
+      "XML_testcases": 2,
+      "XML_extra_phase_cases": 0,
+      "XML_failure": 1,
+      "XML_error": 0,
+      "XML_skip": 0,
+      "child_wall": 3.0517874999786727,
+      "parent_wall": 3.3391816999937873,
+      "exit": 1,
+      "complete_XML": true,
+      "unique_IDs": true,
+      "direct_child": true,
+      "copy_imports_only": true,
+      "files_unchanged": true,
+      "files_count": 473,
+      "failed": [
+        {
+          "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L16]",
+          "phase": "call",
+          "site": "tests/unit/test_library_db_lanes.py:95: AssertionError",
+          "assertion": [
+            ">       assert not errors, errors"
+          ],
+          "error_lines": [
+            "E       AssertionError: [DID NOT RAISE _LaneError]",
+            "E       assert not [DID NOT RAISE _LaneError]"
+          ]
+        }
+      ],
+      "hashes": {
+        "audit.json": "49c75b89e6647eca5ba2badb3b984ba8e1d520acec97c02a287c5e97330173b2",
+        "results.xml": "2f9c27bba4fdcc24d2d70ce4c15ba8eb6fa6514661bf06ab7d4b2be499ac789e",
+        "stdout.log": "75761c0c8eea989c7a35465e65cc1ffa1fe840a89faab8513cb4528fb1dc952a",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "spec.json": "67e66a503a9bd6e22d7ac42916a2a9546c425056cfa188ad35ba47e3101d685e",
+        "launch.json": "33c658dc9da89faf5685dc84b362b1600afbf230f6781febc5ba6b9b61901a7d"
+      }
+    },
+    "RM04": {
+      "collected": 2,
+      "phase_counts": {
+        "setup/passed": 2,
+        "call/passed": 1,
+        "teardown/passed": 2,
+        "call/failed": 1
+      },
+      "XML_testcases": 2,
+      "XML_extra_phase_cases": 0,
+      "XML_failure": 1,
+      "XML_error": 0,
+      "XML_skip": 0,
+      "child_wall": 20.040347500005737,
+      "parent_wall": 20.354920500016306,
+      "exit": 1,
+      "complete_XML": true,
+      "unique_IDs": true,
+      "direct_child": true,
+      "copy_imports_only": true,
+      "files_unchanged": true,
+      "files_count": 473,
+      "failed": [
+        {
+          "node": "tests/integration/test_unfinished_recovery.py::test_repeated_live_refusals_preserve_every_recording_block[G04-F4-LIVE-recover]",
+          "phase": "call",
+          "site": "tests/integration/test_unfinished_recovery.py:178: AssertionError",
+          "assertion": [
+            ">               assert sum(gap[\"frame_count\"] for gap in gaps) == rejected * 480"
+          ],
+          "error_lines": [
+            "E               assert 0 == (10 * 480)",
+            "E                +  where 0 = sum(<generator object test_repeated_live_refusals_preserve_every_recording_block.<locals>.<genexpr> at 0x000001A324F652F0>)"
+          ]
+        }
+      ],
+      "hashes": {
+        "audit.json": "72fcb6b8671288c391f8e2f985f60786ac74edc96312991f5dc929c5504e13d8",
+        "results.xml": "b6fd31d8a91fec56dd59e4f20ae3b212cd5cc13150394a88de74241b802ce53d",
+        "stdout.log": "0ca08f662c6be51cf4b33fb11c8faa84b0602dd1c34d4407aff2e366fd30d79b",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "spec.json": "3cf4d1f3f7732a19d0419c15a54cbfbdb012e8ab54b32972bf8b63d7a5a34b07",
+        "launch.json": "7389c3e1dc5a448e98b1729f5879c2c8f3da4decf63f2c0340e36de784c7d9f1"
+      }
+    },
+    "RM05": {
+      "collected": 2,
+      "phase_counts": {
+        "setup/passed": 2,
+        "call/passed": 1,
+        "teardown/passed": 2,
+        "call/failed": 1
+      },
+      "XML_testcases": 2,
+      "XML_extra_phase_cases": 0,
+      "XML_failure": 1,
+      "XML_error": 0,
+      "XML_skip": 0,
+      "child_wall": 3.6769488000136334,
+      "parent_wall": 3.9881736999959685,
+      "exit": 1,
+      "complete_XML": true,
+      "unique_IDs": true,
+      "direct_child": true,
+      "copy_imports_only": true,
+      "files_unchanged": true,
+      "files_count": 473,
+      "failed": [
+        {
+          "node": "tests/integration/test_pending_deletion_restart.py::test_live_owner_and_reader_keep_deletion_pending_until_end[G05-LIVE-0024]",
+          "phase": "call",
+          "site": "src/recoryn/jobs/__init__.py:205: StateConflict",
+          "assertion": [
+            ">       raise StateConflict(\"DELETION_HISTORY_UNAVAILABLE\") from error"
+          ],
+          "error_lines": [
+            "E                   recoryn.storage._library_db._LaneError: LOWER_LEASE_STILL_HELD",
+            "E           ValueError: Library is closed",
+            "E               recoryn.storage._library_db._LaneError: COORDINATOR_CLOSED",
+            "E       recoryn.domain.StateConflict: DELETION_HISTORY_UNAVAILABLE"
+          ]
+        }
+      ],
+      "hashes": {
+        "audit.json": "cfddf908f21c72228af5b0ebc4a31d747d451d14dbb33b4a0264926152ac7a46",
+        "results.xml": "e03df66b54015f9e2e94f428647ca168618e763e85dbc11b304e42b44c4d86f6",
+        "stdout.log": "b2b3acbb454d52cb01acc640903374803b040d71f7e19275376f972ef03b4ba6",
+        "stderr.log": "9d1bbcc7d56870afff500e01b11472aff7df9257cd835c99b8132e135e367267",
+        "spec.json": "5b12a518b85f68846f98b83f03e6474d78b990118fb072310cde0790abc19360",
+        "launch.json": "f5f9230b8c10ccbdbbcec883de87dbd858a18bfcdd952399d40e647172e80759"
+      }
+    },
+    "RM06": {
+      "collected": 2,
+      "phase_counts": {
+        "setup/passed": 2,
+        "call/passed": 1,
+        "teardown/passed": 2,
+        "call/failed": 1
+      },
+      "XML_testcases": 2,
+      "XML_extra_phase_cases": 0,
+      "XML_failure": 1,
+      "XML_error": 0,
+      "XML_skip": 0,
+      "child_wall": 3.502120300021488,
+      "parent_wall": 3.8233984999824315,
+      "exit": 1,
+      "complete_XML": true,
+      "unique_IDs": true,
+      "direct_child": true,
+      "copy_imports_only": true,
+      "files_unchanged": true,
+      "files_count": 473,
+      "failed": [
+        {
+          "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P11]",
+          "phase": "call",
+          "site": "tests/integration/test_commit_publish_races.py:361: AssertionError",
+          "assertion": [
+            ">           assert len(result) == 1 and type(result[0]) is ValueError"
+          ],
+          "error_lines": [
+            "E           AssertionError: assert (1 == 1 and <class 'recoryn.domain.ValidationError'> is ValueError)",
+            "E            +  where 1 = len([ValidationError('DELETION_HISTORY_UNAVAILABLE')])",
+            "E            +  and   <class 'recoryn.domain.ValidationError'> = type(ValidationError('DELETION_HISTORY_UNAVAILABLE'))"
+          ]
+        }
+      ],
+      "hashes": {
+        "audit.json": "dbf7b64d987cf0f7059b5cd0c6a261ac9d12d20292979a473fbf6e3a7ff6a1ae",
+        "results.xml": "12d5003815d8d295da1a19bf0ff45f437abca85840332637cc4b0f5e19958dd2",
+        "stdout.log": "4c8fa817e985a5f99e3bb36cf559e9948216739db1ab6a8250801d11f7ec45d8",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "spec.json": "44fab7171a29d25394b96729ea7f9bb2e9ac1249ddca0272786ec0749496d514",
+        "launch.json": "3bffb0151a18e766538ba7f3152970c584eb35e43a4030dcdd440ed284ee93fd"
+      }
+    },
+    "RM07": {
+      "collected": 2,
+      "phase_counts": {
+        "setup/passed": 2,
+        "call/passed": 1,
+        "teardown/passed": 2,
+        "call/failed": 1
+      },
+      "XML_testcases": 2,
+      "XML_extra_phase_cases": 0,
+      "XML_failure": 1,
+      "XML_error": 0,
+      "XML_skip": 0,
+      "child_wall": 3.3488098999951035,
+      "parent_wall": 3.669710499991197,
+      "exit": 1,
+      "complete_XML": true,
+      "unique_IDs": true,
+      "direct_child": true,
+      "copy_imports_only": true,
+      "files_unchanged": true,
+      "files_count": 473,
+      "failed": [
+        {
+          "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I06]",
+          "phase": "call",
+          "site": "src/recoryn/storage/library.py:4812: StateConflict",
+          "assertion": [
+            ">           raise StateConflict(\"ROOT_SQL_REENTRY\")"
+          ],
+          "error_lines": [
+            "E           recoryn.domain.StateConflict: ROOT_SQL_REENTRY"
+          ]
+        }
+      ],
+      "hashes": {
+        "audit.json": "3e9088b4ac4aa57d032c05f12b49cd1fe0db83268e73291049ff661ffce5e8d5",
+        "results.xml": "5d55c6a896ecf069353f6cdbe6da8eb8b2c96be451ba0b6a1c3df78e0a2da7bd",
+        "stdout.log": "fc42a04634932ee4bfb9d5b2f89dc5b1c5ced80f3f6d9669f3e77796351e4c00",
+        "stderr.log": "398cbd37c1b2d32de4bc9ef4347ce87740dbf6d58105618ce6ecfac3a58bd434",
+        "spec.json": "6dcce0b34f01015eddd6d86820175d9ee90506b6cc942b82ca7655cf7736c2e7",
+        "launch.json": "c9a04a43586fdfacb079c8b9eb027749e498fb065c970464e9c0e28e5e8bd958"
+      }
+    },
+    "RM08": {
+      "collected": 2,
+      "phase_counts": {
+        "setup/passed": 2,
+        "call/passed": 1,
+        "teardown/passed": 2,
+        "call/failed": 1
+      },
+      "XML_testcases": 2,
+      "XML_extra_phase_cases": 0,
+      "XML_failure": 1,
+      "XML_error": 0,
+      "XML_skip": 0,
+      "child_wall": 3.3166353999986313,
+      "parent_wall": 3.613288599997759,
+      "exit": 1,
+      "complete_XML": true,
+      "unique_IDs": true,
+      "direct_child": true,
+      "copy_imports_only": true,
+      "files_unchanged": true,
+      "files_count": 473,
+      "failed": [
+        {
+          "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P13]",
+          "phase": "call",
+          "site": "tests/integration/test_commit_publish_races.py:402: AssertionError",
+          "assertion": [
+            ">       assert \"old\" in library._sql_fenced"
+          ],
+          "error_lines": [
+            "E       AssertionError: assert 'old' in <recoryn.storage.library._TargetFences object at 0x000002473AD29550>",
+            "E        +  where <recoryn.storage.library._TargetFences object at 0x000002473AD29550> = <recoryn.storage.library.Library object at 0x000002473A96C6E0>._sql_fenced"
+          ]
+        }
+      ],
+      "hashes": {
+        "audit.json": "1498364e9d200820a6c247e8e85fe8129e117833069e75cc121ff72966935405",
+        "results.xml": "f947a9c92cf5bbd7cd1f4d545df70593c6866fc33b7acf765776ac38585c1ece",
+        "stdout.log": "29d0d6181da3c8dba341dfed99ae9c230c247035aa34716fa8e3aa697890938c",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "spec.json": "ca81e82e4597d19aa43b83ebb13a6e0989e65375da1bdda39edde16a0ee7affc",
+        "launch.json": "9fefacb823de88992fbc4bdd716071c86dbe27eded2f25d266abac9ad9f171db"
+      }
+    },
+    "RM09": {
+      "collected": 2,
+      "phase_counts": {
+        "setup/passed": 2,
+        "call/passed": 1,
+        "teardown/passed": 2,
+        "call/failed": 1
+      },
+      "XML_testcases": 2,
+      "XML_extra_phase_cases": 0,
+      "XML_failure": 1,
+      "XML_error": 0,
+      "XML_skip": 0,
+      "child_wall": 9.196335400018143,
+      "parent_wall": 9.501048200007062,
+      "exit": 1,
+      "complete_XML": true,
+      "unique_IDs": true,
+      "direct_child": true,
+      "copy_imports_only": true,
+      "files_unchanged": true,
+      "files_count": 473,
+      "failed": [
+        {
+          "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D10]",
+          "phase": "call",
+          "site": "tests/integration/test_management_commit_isolation.py:418: AssertionError",
+          "assertion": [
+            ">                   assert errors[0].sqlite_errorcode == 5"
+          ],
+          "error_lines": [
+            "E                   AssertionError: assert 6 == 5",
+            "E                    +  where 6 = OperationalError('database is locked').sqlite_errorcode"
+          ]
+        }
+      ],
+      "hashes": {
+        "audit.json": "a97e27c604ddbb91f7ae1deb6f2f5e93bdf102dbb54dc14c0b246d3478694f9a",
+        "results.xml": "8763ba5f85fddc3e2f88e2d07f1ddfafb9e8446ea815aef00589879e9bc1d773",
+        "stdout.log": "0c09b0fb6025b35d32c9b52b06090d3c0c2e75dd0e020c2a5a36bd6508462230",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "spec.json": "c015bc655ba112bd4c63c5da2dd60edadce3cb3a4340c65b9fede7ecaf086564",
+        "launch.json": "73d016dc981f2d93e50d6fce0363daca354def58b8691dd4a00e9edc594a3124"
+      }
+    },
+    "RM10": {
+      "collected": 2,
+      "phase_counts": {
+        "setup/passed": 2,
+        "call/passed": 1,
+        "teardown/passed": 2,
+        "call/failed": 1
+      },
+      "XML_testcases": 2,
+      "XML_extra_phase_cases": 0,
+      "XML_failure": 1,
+      "XML_error": 0,
+      "XML_skip": 0,
+      "child_wall": 3.2996087000065017,
+      "parent_wall": 3.6473049000196625,
+      "exit": 1,
+      "complete_XML": true,
+      "unique_IDs": true,
+      "direct_child": true,
+      "copy_imports_only": true,
+      "files_unchanged": true,
+      "files_count": 474,
+      "failed": [
+        {
+          "node": "test_review_ddl_policy.py::test_ddl_bytes_equal_base",
+          "phase": "call",
+          "site": "test_review_ddl_policy.py:7: AssertionError",
+          "assertion": [
+            ">       assert actual == [EXPECTED], 'DDL_LITERAL_BYTES_MUST_EQUAL_BASE'"
+          ],
+          "error_lines": [
+            "E       AssertionError: DDL_LITERAL_BYTES_MUST_EQUAL_BASE",
+            "E       assert ['\\n         ...            '] == ['\\n         ...            ']",
+            "E         ",
+            "E         At index 0 diff: \"\\n                BEGIN IMMEDIATE;\\n                CREATE  TABLE IF NOT EXISTS sessions (\\n                    session_id TEXT PRIMARY KEY, state TEXT NOT NULL, state_version INTEGER NOT NULL,\\n                    generation INTEGER NOT NULL DEFAULT 0,\\n                    manifest_sync_pending INTEGER NOT NULL DEFAULT 1,\\n                    finalized_chunks TEXT, capture_health TEXT NOT NULL DEFAULT '{}'\\n                );\\n                CREATE TABLE IF NOT EXISTS chunks (\\n                    chunk_id TEXT PRIMARY KEY, session_id TEXT NOT NULL,\\...",
+            "E         ",
+            "E         ...Full output truncated, use '-vv' to show"
+          ]
+        }
+      ],
+      "hashes": {
+        "audit.json": "64a5e364998c1b14c2a32d13da72e1d9f72c154d0280d300f7f5f786978720eb",
+        "results.xml": "bcd6df49a31b2c1981507e44db2f5825c4f4d0b62aba956120f7fa2a0d55ca21",
+        "stdout.log": "1fbc4704d760ac273c25bbb21400f0037cd3c5157d9427656b2195f4295b1ea4",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "spec.json": "0d799ec51fae60bf511dd04eac24a78a3c5cc64778e884f0c47b22200a4291f0",
+        "launch.json": "6241b87d57ded5739963397dbdefcad068a6006770db538f92ee5131e9985c0c"
+      }
+    }
+  }
+}

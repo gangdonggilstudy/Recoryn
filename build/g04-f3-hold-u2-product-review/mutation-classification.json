@@ -1,0 +1,316 @@
+{
+  "KILLED": 7,
+  "MASKED": 2,
+  "POLICY_AUDIT_ONLY": 1,
+  "SURVIVED": 0,
+  "INVALID": 0,
+  "CONTROL_BROKEN": 0,
+  "rows": [
+    {
+      "label": "RM01",
+      "classification": "KILLED",
+      "reason": "capture pending\uc778\ub370 \uad00\ub9ac grant\uac00 \uba3c\uc800 \uc131\uacf5; A01:433. \uc774\ud6c4 teardown ERROR \ubcc4\ub3c4.",
+      "control_all_phases_PASS": true,
+      "target_setup_PASS": true,
+      "target_call_FAIL": true,
+      "target": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A01]",
+      "first_call_failure": {
+        "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A01]",
+        "phase": "call",
+        "site": "tests/unit/test_library_db_lanes.py:433: AssertionError",
+        "assertion": [
+          ">           assert not queue.try_acquire(late)"
+        ],
+        "error_lines": [
+          "E           assert not True",
+          "E            +  where True = try_acquire(<recoryn.storage._library_db._Request object at 0x000001BFEBE189E0>)",
+          "E            +    where try_acquire = <recoryn.storage._library_db._WriteCoordinator object at 0x000001BFEBDA3D90>.try_acquire"
+        ]
+      },
+      "XML_extra_phase_cases": 1,
+      "teardown_failures": [
+        {
+          "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A01]",
+          "phase": "teardown",
+          "site": "tests/unit/test_library_db_lanes.py:51: AssertionError",
+          "assertion": [
+            ">       assert not queue.snapshot(), \"a test left a pending/granted request\""
+          ],
+          "error_lines": [
+            "E       AssertionError: a test left a pending/granted request",
+            "E       assert not ((2, 'management', 'GRANTED'), (3, 'capture', 'PENDING'))",
+            "E        +  where ((2, 'management', 'GRANTED'), (3, 'capture', 'PENDING')) = snapshot()",
+            "E        +    where snapshot = <recoryn.storage._library_db._WriteCoordinator object at 0x000001BFEBDA3D90>.snapshot"
+          ]
+        }
+      ],
+      "single_span_reverse_equal": true,
+      "original_sha256": "4562d19df394e6f891a4ef3e030ad108d3019ea2007d2901397190ffec90e5c2",
+      "mutant_sha256": "cc39d15e49aa30a4d206a0dcc1428b87a82ee7f1af825665da052120d04a517a",
+      "XML_sha256": "1122ca5164cc61f79eaad0b944dc404ac3b3b7821c7c80dc98f2d90caef8551a"
+    },
+    {
+      "label": "RM02",
+      "classification": "KILLED",
+      "reason": "deadline \ub3d9\uc77c \uc2dc\uac01 _PermitExpired \ubbf8\ubc1c\uc0dd; A09:505. \uc774\ud6c4 teardown ERROR \ubcc4\ub3c4.",
+      "control_all_phases_PASS": true,
+      "target_setup_PASS": true,
+      "target_call_FAIL": true,
+      "target": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A09]",
+      "first_call_failure": {
+        "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A09]",
+        "phase": "call",
+        "site": "tests/unit/test_library_db_lanes.py:505: Failed",
+        "assertion": [
+          ">           with pytest.raises(db._PermitExpired, match=\"PERMIT_EXPIRED\"):"
+        ],
+        "error_lines": [
+          "E           Failed: DID NOT RAISE _PermitExpired"
+        ]
+      },
+      "XML_extra_phase_cases": 1,
+      "teardown_failures": [
+        {
+          "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A09]",
+          "phase": "teardown",
+          "site": "tests/unit/test_library_db_lanes.py:51: AssertionError",
+          "assertion": [
+            ">       assert not queue.snapshot(), \"a test left a pending/granted request\""
+          ],
+          "error_lines": [
+            "E       AssertionError: a test left a pending/granted request",
+            "E       assert not ((2, 'management', 'PENDING'), (3, 'capture', 'GRANTED'))",
+            "E        +  where ((2, 'management', 'PENDING'), (3, 'capture', 'GRANTED')) = snapshot()",
+            "E        +    where snapshot = <recoryn.storage._library_db._WriteCoordinator object at 0x000002B43A033ED0>.snapshot"
+          ]
+        }
+      ],
+      "single_span_reverse_equal": true,
+      "original_sha256": "4562d19df394e6f891a4ef3e030ad108d3019ea2007d2901397190ffec90e5c2",
+      "mutant_sha256": "8d00bc16ee2e00859ebf3202dd460e0a539ab52d6bd9318eb8bba5af9e473a7a",
+      "XML_sha256": "3183acb2f6954c7dbe354355bf0cceaa6459aa20b414d3565d64ec34ac80314b"
+    },
+    {
+      "label": "RM03",
+      "classification": "KILLED",
+      "reason": "foreign thread rollback\uc5d0 \uc6d0 _LaneError\uac00 \ubc1c\uc0dd\ud558\uc9c0 \uc54a\uc74c; L16\uc758 actor \uc624\ub958 \ub2e8\uc5b8:95.",
+      "control_all_phases_PASS": true,
+      "target_setup_PASS": true,
+      "target_call_FAIL": true,
+      "target": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L16]",
+      "first_call_failure": {
+        "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L16]",
+        "phase": "call",
+        "site": "tests/unit/test_library_db_lanes.py:95: AssertionError",
+        "assertion": [
+          ">       assert not errors, errors"
+        ],
+        "error_lines": [
+          "E       AssertionError: [DID NOT RAISE _LaneError]",
+          "E       assert not [DID NOT RAISE _LaneError]"
+        ]
+      },
+      "XML_extra_phase_cases": 0,
+      "teardown_failures": [],
+      "single_span_reverse_equal": true,
+      "original_sha256": "4562d19df394e6f891a4ef3e030ad108d3019ea2007d2901397190ffec90e5c2",
+      "mutant_sha256": "9bf833702c2d85218141740dbc539839aa2e8c1e0705bcf44c5b57ffd4a338e5",
+      "XML_sha256": "2f9c27bba4fdcc24d2d70ce4c15ba8eb6fa6514661bf06ab7d4b2be499ac789e"
+    },
+    {
+      "label": "RM04",
+      "classification": "KILLED",
+      "reason": "\uc2e4\uc81c known QUEUE_DROP gap frame \ud569\uc774 0, \uae30\ub300 4800; \uae30\uc874 F4 recover:178. DEFERRED \uc120\ud589 \uac70\ubd80\uac00 \uc544\ub2cc \ubaa9\ud45c gap \ub2e8\uc5b8 \ub3c4\ub2ec.",
+      "control_all_phases_PASS": true,
+      "target_setup_PASS": true,
+      "target_call_FAIL": true,
+      "target": "tests/integration/test_unfinished_recovery.py::test_repeated_live_refusals_preserve_every_recording_block[G04-F4-LIVE-recover]",
+      "first_call_failure": {
+        "node": "tests/integration/test_unfinished_recovery.py::test_repeated_live_refusals_preserve_every_recording_block[G04-F4-LIVE-recover]",
+        "phase": "call",
+        "site": "tests/integration/test_unfinished_recovery.py:178: AssertionError",
+        "assertion": [
+          ">               assert sum(gap[\"frame_count\"] for gap in gaps) == rejected * 480"
+        ],
+        "error_lines": [
+          "E               assert 0 == (10 * 480)",
+          "E                +  where 0 = sum(<generator object test_repeated_live_refusals_preserve_every_recording_block.<locals>.<genexpr> at 0x000001A324F652F0>)"
+        ]
+      },
+      "XML_extra_phase_cases": 0,
+      "teardown_failures": [],
+      "single_span_reverse_equal": true,
+      "original_sha256": "773a1de7f00f8b742dcd7765ab7661fe23c78cd0bddce6ab061375491911e150",
+      "mutant_sha256": "56dcd109cc3194a8746ee33147a6ec62a0792e0e9bb24328e9571a7278bceaf4",
+      "XML_sha256": "b6fd31d8a91fec56dd59e4f20ae3b212cd5cc13150394a88de74241b802ce53d"
+    },
+    {
+      "label": "RM05",
+      "classification": "MASKED",
+      "reason": "Library close\uc758 LOWER_LEASE_STILL_HELD/ValueError\uac00 \uba3c\uc800 \ubc1c\uc0dd\ud558\uace0 Job cleanup\uc758 COORDINATOR_CLOSED\uac00 \ub36e\uc74c. close \ub4a4 Job \uc815\uc0c1 \uc0ac\uc6a9 \ubaa9\ud45c \ubbf8\ub3c4\ub2ec.",
+      "control_all_phases_PASS": true,
+      "target_setup_PASS": true,
+      "target_call_FAIL": true,
+      "target": "tests/integration/test_pending_deletion_restart.py::test_live_owner_and_reader_keep_deletion_pending_until_end[G05-LIVE-0024]",
+      "first_call_failure": {
+        "node": "tests/integration/test_pending_deletion_restart.py::test_live_owner_and_reader_keep_deletion_pending_until_end[G05-LIVE-0024]",
+        "phase": "call",
+        "site": "src/recoryn/jobs/__init__.py:205: StateConflict",
+        "assertion": [
+          ">       raise StateConflict(\"DELETION_HISTORY_UNAVAILABLE\") from error"
+        ],
+        "error_lines": [
+          "E                   recoryn.storage._library_db._LaneError: LOWER_LEASE_STILL_HELD",
+          "E           ValueError: Library is closed",
+          "E               recoryn.storage._library_db._LaneError: COORDINATOR_CLOSED",
+          "E       recoryn.domain.StateConflict: DELETION_HISTORY_UNAVAILABLE"
+        ]
+      },
+      "XML_extra_phase_cases": 0,
+      "teardown_failures": [],
+      "single_span_reverse_equal": true,
+      "original_sha256": "4562d19df394e6f891a4ef3e030ad108d3019ea2007d2901397190ffec90e5c2",
+      "mutant_sha256": "e4edc041abd05966c22509246e38efc05b10c4ec9ee692f5fbdb45afd55381a5",
+      "XML_sha256": "e03df66b54015f9e2e94f428647ca168618e763e85dbc11b304e42b44c4d86f6"
+    },
+    {
+      "label": "RM06",
+      "classification": "KILLED",
+      "reason": "\uc2e4\uc81c R \ubc18\ud658\u00b7close \ub4a4 closed \uc6b0\uc120 \ub300\uc2e0 ValidationError; P11:361 exact ValueError \ub2e8\uc5b8.",
+      "control_all_phases_PASS": true,
+      "target_setup_PASS": true,
+      "target_call_FAIL": true,
+      "target": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P11]",
+      "first_call_failure": {
+        "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P11]",
+        "phase": "call",
+        "site": "tests/integration/test_commit_publish_races.py:361: AssertionError",
+        "assertion": [
+          ">           assert len(result) == 1 and type(result[0]) is ValueError"
+        ],
+        "error_lines": [
+          "E           AssertionError: assert (1 == 1 and <class 'recoryn.domain.ValidationError'> is ValueError)",
+          "E            +  where 1 = len([ValidationError('DELETION_HISTORY_UNAVAILABLE')])",
+          "E            +  and   <class 'recoryn.domain.ValidationError'> = type(ValidationError('DELETION_HISTORY_UNAVAILABLE'))"
+        ]
+      },
+      "XML_extra_phase_cases": 0,
+      "teardown_failures": [],
+      "single_span_reverse_equal": true,
+      "original_sha256": "53fcffb6f0bc58a4589598f50f68f67bc14e50110a8e91565aa3c72057b07de9",
+      "mutant_sha256": "b885347fc1ee99424ae310939eeccf514bbe8e3d29423c7cc11963a10613ba4c",
+      "XML_sha256": "12d5003815d8d295da1a19bf0ff45f437abca85840332637cc4b0f5e19958dd2"
+    },
+    {
+      "label": "RM07",
+      "classification": "MASKED",
+      "reason": "\uc2e4\uc81c \uad00\ub9ac COMMIT hold/PCM cut \uc804 _sql_outside ROOT_SQL_REENTRY \uac70\ubd80. guard \uac80\ucd9c\ub9cc\uc774\uba70 I06 \ubaa9\ud45c \ubbf8\ub3c4\ub2ec.",
+      "control_all_phases_PASS": true,
+      "target_setup_PASS": true,
+      "target_call_FAIL": true,
+      "target": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I06]",
+      "first_call_failure": {
+        "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I06]",
+        "phase": "call",
+        "site": "src/recoryn/storage/library.py:4812: StateConflict",
+        "assertion": [
+          ">           raise StateConflict(\"ROOT_SQL_REENTRY\")"
+        ],
+        "error_lines": [
+          "E           recoryn.domain.StateConflict: ROOT_SQL_REENTRY"
+        ]
+      },
+      "XML_extra_phase_cases": 0,
+      "teardown_failures": [],
+      "single_span_reverse_equal": true,
+      "original_sha256": "4562d19df394e6f891a4ef3e030ad108d3019ea2007d2901397190ffec90e5c2",
+      "mutant_sha256": "c879821d8cd39f23adf5dcf8513e4aae595830140532e8dcbf622900dfff90aa",
+      "XML_sha256": "5d55c6a896ecf069353f6cdbe6da8eb8b2c96be451ba0b6a1c3df78e0a2da7bd"
+    },
+    {
+      "label": "RM08",
+      "classification": "KILLED",
+      "reason": "\uc2e4\uc81c RAM publication \uc2e4\ud328 \ub4a4 uncertainty fence \ub204\ub77d; P13:402.",
+      "control_all_phases_PASS": true,
+      "target_setup_PASS": true,
+      "target_call_FAIL": true,
+      "target": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P13]",
+      "first_call_failure": {
+        "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P13]",
+        "phase": "call",
+        "site": "tests/integration/test_commit_publish_races.py:402: AssertionError",
+        "assertion": [
+          ">       assert \"old\" in library._sql_fenced"
+        ],
+        "error_lines": [
+          "E       AssertionError: assert 'old' in <recoryn.storage.library._TargetFences object at 0x000002473AD29550>",
+          "E        +  where <recoryn.storage.library._TargetFences object at 0x000002473AD29550> = <recoryn.storage.library.Library object at 0x000002473A96C6E0>._sql_fenced"
+        ]
+      },
+      "XML_extra_phase_cases": 0,
+      "teardown_failures": [],
+      "single_span_reverse_equal": true,
+      "original_sha256": "53fcffb6f0bc58a4589598f50f68f67bc14e50110a8e91565aa3c72057b07de9",
+      "mutant_sha256": "8f4c33405a8106c54d73d62df0040a3487ecffd2993eca60e14cf3753db2d4c3",
+      "XML_sha256": "f947a9c92cf5bbd7cd1f4d545df70593c6866fc33b7acf765776ac38585c1ece"
+    },
+    {
+      "label": "RM09",
+      "classification": "KILLED",
+      "reason": "permit-only\ub97c code6\uc73c\ub85c \uc624\ubd84\ub958; D10:418 expected code5.",
+      "control_all_phases_PASS": true,
+      "target_setup_PASS": true,
+      "target_call_FAIL": true,
+      "target": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D10]",
+      "first_call_failure": {
+        "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D10]",
+        "phase": "call",
+        "site": "tests/integration/test_management_commit_isolation.py:418: AssertionError",
+        "assertion": [
+          ">                   assert errors[0].sqlite_errorcode == 5"
+        ],
+        "error_lines": [
+          "E                   AssertionError: assert 6 == 5",
+          "E                    +  where 6 = OperationalError('database is locked').sqlite_errorcode"
+        ]
+      },
+      "XML_extra_phase_cases": 0,
+      "teardown_failures": [],
+      "single_span_reverse_equal": true,
+      "original_sha256": "53fcffb6f0bc58a4589598f50f68f67bc14e50110a8e91565aa3c72057b07de9",
+      "mutant_sha256": "6a05b481ac17b943874a48034ebc21d067fa4a7ac9246bd6cc214b1ece5ba4dc",
+      "XML_sha256": "8763ba5f85fddc3e2f88e2d07f1ddfafb9e8446ea815aef00589879e9bc1d773"
+    },
+    {
+      "label": "RM10",
+      "classification": "POLICY_AUDIT_ONLY",
+      "reason": "\uc2e4\ud589 \uc758\ubbf8\uac00 \uac19\uc740 DDL \uacf5\ubc31 \ubcc0\uacbd\uc744 \ub3c5\ub9bd BASE literal \uac10\uc0ac:7\uc5d0\uc11c \uac80\ucd9c. \ub3d9\uc801 SQLite \uae30\ub2a5 kill \uc544\ub2d8.",
+      "control_all_phases_PASS": true,
+      "target_setup_PASS": true,
+      "target_call_FAIL": true,
+      "target": "test_review_ddl_policy.py::test_ddl_bytes_equal_base",
+      "first_call_failure": {
+        "node": "test_review_ddl_policy.py::test_ddl_bytes_equal_base",
+        "phase": "call",
+        "site": "test_review_ddl_policy.py:7: AssertionError",
+        "assertion": [
+          ">       assert actual == [EXPECTED], 'DDL_LITERAL_BYTES_MUST_EQUAL_BASE'"
+        ],
+        "error_lines": [
+          "E       AssertionError: DDL_LITERAL_BYTES_MUST_EQUAL_BASE",
+          "E       assert ['\\n         ...            '] == ['\\n         ...            ']",
+          "E         ",
+          "E         At index 0 diff: \"\\n                BEGIN IMMEDIATE;\\n                CREATE  TABLE IF NOT EXISTS sessions (\\n                    session_id TEXT PRIMARY KEY, state TEXT NOT NULL, state_version INTEGER NOT NULL,\\n                    generation INTEGER NOT NULL DEFAULT 0,\\n                    manifest_sync_pending INTEGER NOT NULL DEFAULT 1,\\n                    finalized_chunks TEXT, capture_health TEXT NOT NULL DEFAULT '{}'\\n                );\\n                CREATE TABLE IF NOT EXISTS chunks (\\n                    chunk_id TEXT PRIMARY KEY, session_id TEXT NOT NULL,\\...",
+          "E         ",
+          "E         ...Full output truncated, use '-vv' to show"
+        ]
+      },
+      "XML_extra_phase_cases": 0,
+      "teardown_failures": [],
+      "single_span_reverse_equal": true,
+      "original_sha256": "53fcffb6f0bc58a4589598f50f68f67bc14e50110a8e91565aa3c72057b07de9",
+      "mutant_sha256": "c7cd28b3171f974d6aed0605cfbf6645b4b4fb5e1433e2e9a44e58985b0b58be",
+      "XML_sha256": "bcd6df49a31b2c1981507e44db2f5825c4f4d0b62aba956120f7fa2a0d55ca21"
+    }
+  ]
+}
