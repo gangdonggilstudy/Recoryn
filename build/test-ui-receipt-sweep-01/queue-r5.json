@@ -1,0 +1,12 @@
+[
+ "D:\\project\\Recoryn\\build\\test-ui-receipt-sweep-01\\runs\\u2-normal-gpu_runtime-r5\\spec.json",
+ "D:\\project\\Recoryn\\build\\test-ui-receipt-sweep-01\\runs\\u2-normal-live-r5\\spec.json",
+ "D:\\project\\Recoryn\\build\\test-ui-receipt-sweep-01\\runs\\u2-normal-recovery-r5\\spec.json",
+ "D:\\project\\Recoryn\\build\\test-ui-receipt-sweep-01\\runs\\u2-normal-track_health-r5\\spec.json",
+ "D:\\project\\Recoryn\\build\\test-ui-receipt-sweep-01\\runs\\u2-normal-pending_deletion-r5\\spec.json",
+ "D:\\project\\Recoryn\\build\\test-ui-receipt-sweep-01\\runs\\u2-normal-capture_start-r5\\spec.json",
+ "D:\\project\\Recoryn\\build\\test-ui-receipt-sweep-01\\runs\\u2-normal-secret_lifetime-r5\\spec.json",
+ "D:\\project\\Recoryn\\build\\test-ui-receipt-sweep-01\\runs\\u2-normal-blocked_reason-r5\\spec.json",
+ "D:\\project\\Recoryn\\build\\test-ui-receipt-sweep-01\\runs\\u2-normal-manual_model-r5\\spec.json",
+ "D:\\project\\Recoryn\\build\\test-ui-receipt-sweep-01\\runs\\u2-normal-resource_policy-r5\\spec.json"
+]

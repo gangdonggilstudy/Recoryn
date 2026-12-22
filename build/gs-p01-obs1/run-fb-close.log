@@ -1,0 +1,66 @@
+free_gb=20.18 label=fb-close tree=/d/project/Recoryn/build/gs-p01-obs1/tree-fb6c500
+.F                                                                       [100%]
+================================== FAILURES ===================================
+____________________ test_q6_close_transient_read_failure _____________________
+
+application = <PySide6.QtWidgets.QApplication(0x1fc6b0cdf20) at 0x000001FC6D11C8C0>
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/claude/e47d15555ed7cfa9/b3f2e477-f602-4413-b005-00849a9b3b36/scratchpad/obs1/bt-fb-close/test_q6_close_transient_read_f0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001FC6D258170>
+hook_errors = []
+capfd = <_pytest.capture.CaptureFixture object at 0x000001FC6D096F90>
+
+    def test_q6_close_transient_read_failure(
+        application: QApplication,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        hook_errors: list[str],
+        capfd: pytest.CaptureFixture[str],
+    ) -> None:
+        source = Source()
+        window, library = open_recording(application, tmp_path / "library", source)
+        sid = window.recorder.session_id
+        inject = OneShotReadFailure(library, monkeypatch)
+        inject.window = window
+        read = inject.original
+        data: dict[str, Any] = {"session": sid, "before": snapshot(window, read, sid)}
+        capfd.readouterr()
+    
+        inject.armed = True
+        data["close"] = act(application, window.close)
+        data["fired"] = list(inject.fired)
+        data["hook_after_close"] = list(hook_errors)
+        data["stderr_tail"] = capfd.readouterr().err[-400:]
+        pump(application, 1.5)
+        data["after_fail_1_5s"] = snapshot(window, read, sid)
+    
+        data["stop_click"] = act(application, window.stop_button.click)
+        data["ctrl_dot"] = act(application, stop_action(window).trigger)
+        pump(application, 1.0)
+        data["after_stop_attempts"] = snapshot(window, read, sid)
+    
+        data["close_again"] = act(application, window.close)
+        pump(application, 1.0)
+        data["after_close_again"] = snapshot(window, read, sid)
+    
+        data["emit_accepted"] = [source.emit() for _ in range(3)]
+        data["tick"] = act(application, window._tick)
+        data["suspend"] = act(application, lambda: window._power_event("suspend"))
+        pump(application, 1.0)
+        data["after_emit_tick_suspend"] = snapshot(window, read, sid)
+        data["hook_total"] = list(hook_errors)
+    
+        data["rescue"] = rescue_and_close(application, window, library)
+        record("Q6-CLOSE", data)
+    
+        assert data["fired"], "injection did not fire at operation start"
+>       assert not data["after_fail_1_5s"]["busy"], data
+E       AssertionError: {'session': 'c9f6fbdb54c5484f9baffa3f40df90c0', 'before': {'busy': False, 'tasks': 0, 'pool_active': 0, 'stop_enabled'...vent > ui/main.py:460:operation > ui/main.py:489:_update_controls"}, 'fired': ['_update_controls<-operation:460'], ...}
+E       assert not True
+
+..\test_obs1_busy_stuck.py:429: AssertionError
+=================================== PASSES ====================================
+=========================== short test summary info ===========================
+PASSED ::test_00_source_under_test
+FAILED ::test_q6_close_transient_read_failure - AssertionError: {'session': '...
+1 failed, 1 passed in 5.68s
+exit=1 wall=7s cmd: pytest D:/project/Recoryn/build/gs-p01-obs1/test_obs1_busy_stuck.py::test_00_source_under_test D:/project/Recoryn/build/gs-p01-obs1/test_obs1_busy_stuck.py::test_q6_close_transient_read_failure

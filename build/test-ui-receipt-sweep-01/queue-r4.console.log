@@ -1,0 +1,8 @@
+{"label": "u2-short6-resource_policy-r4", "exit": 1, "wall": 17.58}
+{"label": "base-short6-resource_policy-r4", "exit": 1, "wall": 193.69}
+{"label": "u2-short6-manual_model-r4", "exit": 0, "wall": 24.59}
+{"label": "base-short6-manual_model-r4", "exit": 0, "wall": 22.73}
+{"label": "base-short6-device_policy-S-r4", "exit": 1, "wall": 10.31}
+{"label": "u2-short6-blocked_reason-F13-r4", "exit": 0, "wall": 7.11}
+{"label": "u2-normal-blocked_reason-F13-r4", "exit": 0, "wall": 6.36}
+{"queue_done": ["queue-r4.json"]}

@@ -1,0 +1,199 @@
+{
+  "source": {
+    "recoryn": "D:\\project\\Recoryn\\build\\gs-p01-obs1\\tree-fb6c500\\src\\recoryn\\__init__.py",
+    "main": "D:\\project\\Recoryn\\build\\gs-p01-obs1\\tree-fb6c500\\src\\recoryn\\ui\\main.py"
+  },
+  "Q6-STOP": {
+    "session": "d3b371665eb64e65a6ab9d10c62f21f6",
+    "before": {
+      "busy": false,
+      "tasks": 0,
+      "pool_active": 0,
+      "stop_enabled": true,
+      "record_enabled": false,
+      "central_enabled": true,
+      "closing_requested": false,
+      "closing": false,
+      "visible": true,
+      "warning": "AI 실패는 원본 저장을 중단시키지 않습니다.",
+      "indicator": "● REC · 녹음 중 · 로컬 저장",
+      "session_state": "RECORDING",
+      "control_mode": "ACTIVE",
+      "accepting": true,
+      "storage_failed": false,
+      "accepted_frames": 48
+    },
+    "stop_click": {
+      "returned": "None",
+      "raised": ""
+    },
+    "fired": [
+      "_update_controls<-operation:460"
+    ],
+    "armed_after": false,
+    "hook_after_stop": [
+      "ValidationError('DELETION_HISTORY_UNAVAILABLE') @ ui/main.py:598:stop_recording > ui/main.py:460:operation > ui/main.py:489:_update_controls"
+    ],
+    "stderr_traceback": false,
+    "after_fail_1_5s": {
+      "busy": true,
+      "tasks": 0,
+      "pool_active": 0,
+      "stop_enabled": true,
+      "record_enabled": false,
+      "central_enabled": true,
+      "closing_requested": false,
+      "closing": false,
+      "visible": true,
+      "warning": "AI 실패는 원본 저장을 중단시키지 않습니다.",
+      "indicator": "정지 중 · 종료 확인 대기",
+      "session_state": "RECORDING",
+      "control_mode": "ACTIVE",
+      "accepting": true,
+      "storage_failed": false,
+      "accepted_frames": 48
+    },
+    "stop_click_again": {
+      "returned": "None",
+      "raised": ""
+    },
+    "after_stop_again": {
+      "busy": true,
+      "tasks": 0,
+      "pool_active": 0,
+      "stop_enabled": true,
+      "record_enabled": false,
+      "central_enabled": true,
+      "closing_requested": false,
+      "closing": false,
+      "visible": true,
+      "warning": "AI 실패는 원본 저장을 중단시키지 않습니다.",
+      "indicator": "정지 중 · 종료 확인 대기",
+      "session_state": "RECORDING",
+      "control_mode": "ACTIVE",
+      "accepting": true,
+      "storage_failed": false,
+      "accepted_frames": 48
+    },
+    "ctrl_dot": {
+      "returned": "None",
+      "raised": ""
+    },
+    "after_ctrl_dot": {
+      "busy": true,
+      "tasks": 0,
+      "pool_active": 0,
+      "stop_enabled": true,
+      "record_enabled": false,
+      "central_enabled": true,
+      "closing_requested": false,
+      "closing": false,
+      "visible": true,
+      "warning": "AI 실패는 원본 저장을 중단시키지 않습니다.",
+      "indicator": "정지 중 · 종료 확인 대기",
+      "session_state": "RECORDING",
+      "control_mode": "ACTIVE",
+      "accepting": true,
+      "storage_failed": false,
+      "accepted_frames": 48
+    },
+    "emit_accepted": [
+      true,
+      true,
+      true
+    ],
+    "after_emit": {
+      "busy": true,
+      "tasks": 0,
+      "pool_active": 0,
+      "stop_enabled": true,
+      "record_enabled": false,
+      "central_enabled": true,
+      "closing_requested": false,
+      "closing": false,
+      "visible": true,
+      "warning": "AI 실패는 원본 저장을 중단시키지 않습니다.",
+      "indicator": "정지 중 · 종료 확인 대기",
+      "session_state": "RECORDING",
+      "control_mode": "ACTIVE",
+      "accepting": true,
+      "storage_failed": false,
+      "accepted_frames": 192
+    },
+    "close": {
+      "returned": "False",
+      "raised": ""
+    },
+    "after_close": {
+      "busy": true,
+      "tasks": 0,
+      "pool_active": 0,
+      "stop_enabled": true,
+      "record_enabled": false,
+      "central_enabled": true,
+      "closing_requested": false,
+      "closing": false,
+      "visible": true,
+      "warning": "현재 작업의 확인을 기다린 뒤 닫아주세요.",
+      "indicator": "정지 중 · 종료 확인 대기",
+      "session_state": "RECORDING",
+      "control_mode": "ACTIVE",
+      "accepting": true,
+      "storage_failed": false,
+      "accepted_frames": 192
+    },
+    "tick": {
+      "returned": "None",
+      "raised": ""
+    },
+    "after_tick": {
+      "busy": true,
+      "tasks": 0,
+      "pool_active": 0,
+      "stop_enabled": true,
+      "record_enabled": false,
+      "central_enabled": true,
+      "closing_requested": false,
+      "closing": false,
+      "visible": true,
+      "warning": "현재 작업의 확인을 기다린 뒤 닫아주세요.",
+      "indicator": "정지 중 · 종료 확인 대기",
+      "session_state": "RECORDING",
+      "control_mode": "ACTIVE",
+      "accepting": true,
+      "storage_failed": false,
+      "accepted_frames": 192
+    },
+    "suspend": {
+      "returned": "None",
+      "raised": ""
+    },
+    "after_suspend": {
+      "busy": true,
+      "tasks": 0,
+      "pool_active": 0,
+      "stop_enabled": true,
+      "record_enabled": false,
+      "central_enabled": true,
+      "closing_requested": false,
+      "closing": false,
+      "visible": true,
+      "warning": "절전 알림 · 캡처와 저장 종료 확인 중입니다.",
+      "indicator": "정지 중 · 종료 확인 대기",
+      "session_state": "RECORDING",
+      "control_mode": "ACTIVE",
+      "accepting": true,
+      "storage_failed": false,
+      "accepted_frames": 192
+    },
+    "hook_total": [
+      "ValidationError('DELETION_HISTORY_UNAVAILABLE') @ ui/main.py:598:stop_recording > ui/main.py:460:operation > ui/main.py:489:_update_controls"
+    ],
+    "rescue": {
+      "stop_settled": true,
+      "close_settled": true,
+      "final_state": "FINALIZED",
+      "persisted_frames": 192
+    }
+  }
+}

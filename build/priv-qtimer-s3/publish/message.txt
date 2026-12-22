@@ -1,0 +1,16 @@
+fix: keep shutdown completions off a destroyed main window
+
+A queued shutdown completion could arrive after deferred deletion had
+destroyed the main window. Stopping the timer then raised "Internal C++
+object already deleted" on stderr, and the exception skipped removing
+the native event filter. The completion now touches the timer, the
+controls and the window only while they are alive. A successful
+shutdown always removes the filter and records that it finished.
+Behaviour for a live window is unchanged.
+
+Eight hand-written cases cover finished and failed completions with a
+live or destroyed window and an active or stopped timer. Four of them
+fail before the change.
+
+Record the cases in docs/testing/priv-qtimer-s3-cases.md and the
+independent reviews in docs/reviews/priv-qtimer-s3-review.md.

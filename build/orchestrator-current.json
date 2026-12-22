@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22T14:18:49Z",
+  "updated_at": "2026-12-22T17:54:16Z",
   "authority": {
     "orchestrator": "rcy-claude04",
     "pane": "w5:pC",
@@ -100,7 +100,7 @@
     "T-P01: tests/ui/test_secret_lifetime_ui.py + docs/reviews/priv-flaky-01-review.md (pB report raw) on 1ca309f -> CI3 green",
     "D19 exact8 on T-P01: re-pin QA BASE/tree (p8 recheck) -> exact tree full/coverage/wheel once -> commit/push -> CI3"
   ],
-  "status": "RUNNING(D06 all-Claude + D07 all workers/subagents) - HEAD=origin=cf1e561, CI 46933008670 success3; workers p8/p9/pA/pB assigned (assignments_r1); root exact25 QA (FIX-R15 + TEST-G16S-AUDIT-01) running",
+  "status": "RUNNING(D06+D07+D08, reboot-2 recovered) - main fb6c500 (TEST-G16S-AUDIT-01 pushed); U2 R16 in progress; 4 workers assigned (r7)",
   "tooling_note": "QA now uses build/orchestrator-tools/qa_crlf_tree_v2.py (Codex sandbox cannot write shared .git objects nor local-clone; v2 = git init + alternates, zero shared writes). v1 kept unchanged. | q-ci-read head_sha filter returned empty for cf1e561; use run id via /actions/runs/<id> when that happens.",
   "d03_d04": {
     "d03": "PC reboot 2026-11-30 10:31 KST; panes unchanged (w5:pC/p8/p9/pA/pB), terminal IDs new (pC term_6617461dc9d34a, p8 term_6617461dc790b8, p9 term_6617461dc9cf79, pA term_6617461dcc26bb, pB term_6617461dcedf6c); Codex threads restored by commander; old watchdog PID36112 dead (heartbeat stopped 11-30T01:14Z)",
@@ -227,7 +227,31 @@
     },
     "assignments_r2": {
       "w5:p8": "sent 2026-12-22T14:13:55Z: D06-WATCHDOG-CHECK-R2 (-> build/d06-onboarding/watchdog-check-p8-r2.md), GS-P01-REAUDIT (-> build/gs-p01-reaudit/report.md), G09a-LEGACY-REMAINDER-SURVEY (-> build/g09a-legacy-remainder-survey/report.md); D06-WATCHDOG-CHECK-R1 CONFIRMED (watchdog-check-p8.md), D06WD-01/02 fixed by root"
-    }
+    },
+    "results_r1_r2": {
+      "TEST-G16S-AUDIT-01-REVIEW-R1": "pA CHANGES_REQUESTED S3x3 wording only (review-pa-r1/report.md f681a052); root fixed via apply_r2_wording.py; doc r2 LF 46217 c80c0f73; report r2 first line; pA REVIEW-R2 assigned",
+      "G04-F3-HOLD-U2-PRODUCT-RECHECK-R7": "pB CHANGES_REQUESTED S2 2 (U2P-R-07, U2P-PERF-01) / S3 3 (R-08, R-09, R-10); U2P-R-06 CLOSED (recheck-r7.md 92c082d4); root decision build/g04-f3-hold-u2-scope/decision-r16-recheck-r7.json 75a575c6 accepts all; FIX-R16 -> pA",
+      "D06-WATCHDOG-CHECK-R2": "CLOSED 2/2 (watchdog-check-p8-r2.md 37f6ab47)",
+      "GS-P01-REAUDIT": "CLOSED 0 / PARTIAL 3 / OPEN 3 (build/gs-p01-reaudit/report.md 414ae1d9) -> p9 contract draft",
+      "G09a-LEGACY-REMAINDER-SURVEY": "15 named legacy forms, 12 classified, 3 unclassified (CONS2 local3, cost2 meta8, G1U) (build/g09a-legacy-remainder-survey/report.md eeb75df8)",
+      "G04-F3-HOLD-U2-DOCS-R3-DRAFT": "DRAFT_READY with placeholders (build/g04-f3-hold-u2-docs/r3-d06/report.md ba75c55c) -> p8 review",
+      "PRIV-QTIMER-S3 diagnosis": "root subagent REPRODUCED; fix in ui/main.py; QT-S3-01..08 HEAD 4 FAIL -> 8 PASS; mutants 6/6 KILLED (build/priv-qtimer-s3/); candidate assembly by root subagent running"
+    },
+    "assignments_r3": {
+      "sent": "2026-12-22T14:45:35Z-14:45:36Z build/d06-onboarding/assign-r3-sent.jsonl",
+      "w5:pA": "TEST-G16S-AUDIT-01-REVIEW-R2 then G04-F3-HOLD-U2-FIX-R16",
+      "w5:pB": "TEST-UI-RECEIPT-SWEEP-01 (then PRIV-QTIMER-S3 review when ready, then recheck-r8)",
+      "w5:p8": "G04-F3-HOLD-U2-DOCS-R3-REVIEW-P8",
+      "w5:p9": "GS-P01-CONTRACT-DRAFT"
+    },
+    "qa_exact25": {
+      "status": "KILLED by Claude Code memory-pressure reaper (system low on memory) during pytest, ~2026-12-22T15:0xZ; static 3 PASS before; no partial pytest output",
+      "restart": "not restarted by root; needs user OK per harness note",
+      "free_memory": "~3.1 GB of 48 GB at 2026-12-22T15:01:39Z (vmmemWSL 17.6 GB, ~20 Claude sessions ~0.5 GB each)",
+      "superseded_note": "FIX-R16 changes product files, so the next U2 author-gate QA is the R16 exact tree; exact25 rerun is not needed for the R16 path",
+      "mitigation": "workers told: <=2 concurrent test processes, <=2 concurrent subagents, still no full suite (memory-note-sent.jsonl)"
+    },
+    "assignments_r7": "sent 2026-12-22T17:38:41Z-17:38:42Z build/d06-onboarding/assign-r7-sent.jsonl (pA R16 continue + heavy mutation slot, pB TEST-UI-RECEIPT-02, p8 OBS-1 completion, p9 r4 continue then contract r2)"
   },
   "directive_D07": {
     "source": "D:/project/Maestryn/directives/D07-2026-12-22-run-all-workers.md",
@@ -277,6 +301,78 @@
       "backup/orchestration-records": "fa4c3e0cb84403b0ae3a3579b9b953ee75166bd0 orphan, 331 files 8.0 MB, [skip ci] (no run), secret hits 0, emails 0"
     },
     "cadence": "refresh records branch and task branches at each worker-unit end and at least every 3 h; main publish immediately after each unit gate closes",
-    "note": "watchdog CI polling covers HEAD/origin main only; task-branch CI checked by root"
+    "note": "watchdog CI polling covers HEAD/origin main only; task-branch CI checked by root",
+    "r2": {
+      "at": "2026-12-22T14:49:50Z",
+      "task/test-g16s-audit-01": "04d2df145797108dbab3938642ec7671654820a9 (doc r2) pushed+verified",
+      "backup/orchestration-records": "7b692a79e627b40bfbd869f5799eb6edeafe3401 (426 files) pushed+verified",
+      "ci": "r1 runs eb6d8ca/85a16d4 and r2 04d2df1: optional-runtime success, core 3.11/3.13 in_progress at 2026-12-22T14:49:50Z"
+    }
+  },
+  "units": {
+    "TEST-G16S-AUDIT-01": {
+      "state": "PUSHED_MAIN",
+      "review": "pA R1 CHANGES_REQUESTED S3x3 (f681a052) -> root wording fix -> pA R2 ACCEPTABLE all CLOSED (review-pa-r2/report.md)",
+      "publish_commit": "fb6c500b7e314ba69c5c583af98741c73f3930ba parent cf1e561 tree ed86588e on task/test-g16s-audit-01-publish-r2 (review doc 26229 B c391a821); superseded candidate 0174143 kept on task/test-g16s-audit-01-publish",
+      "docs_review": "p8 TEST-G16S-AUDIT-01-PUBLISH-DOCS-R1 assigned",
+      "assignments_row": "goes into the U2 docs commit (p9 r4)",
+      "next": "p8 DOCS-R2 ACCEPTABLE + CI success3 on fb6c500 -> push fb6c500 to main (ff), ls-remote, main CI",
+      "docs_review_r1": "p8 CHANGES_REQUESTED S3 2 (TG-01/02 review-doc header wording; docs-review-p8-r1.md bb91a074)",
+      "publish": "main cf1e561..fb6c500 at 2026-12-22T17:38:59Z; ls-remote verified; pre-push: main CI 46933008670 success3, exact tree 3 files, message 16 lines, trailers 0, attribution 0; candidate CI run 51096229121 success3 (same commit on task/test-g16s-audit-01-publish-r2); docs review p8 R2 ACCEPTABLE (docs-review-p8-r2.md 3ab5a31a); local main and origin/main ff to fb6c500, untracked holds intact"
+    },
+    "G04-F3-HOLD-U2-DOCS": {
+      "r3_review": "p8 CHANGES_REQUESTED S2 2 / S3 11 (build/g04-f3-hold-u2-docs-review/r3-d06-review-p8.md b843c012); apply in p9 next docs revision after R16 + r8",
+      "r4": "p9 G04-F3-HOLD-U2-DOCS-R4 assigned 2026-12-22T15:41:04Z (apply p8 r3 findings + r7/R16 decision facts; placeholders only for R16 results, r8, QA, publish)"
+    },
+    "PRIV-QTIMER-S3": {
+      "state": "PUBLISH_CANDIDATE_CI",
+      "code_review": "pB R1 ACCEPTABLE S3 2 (PQS3-R-01 leak wording vs R3 policy, PQS3-R-02 OBS ID traceability) review-pb-r1/report.md b7c85feb",
+      "docs_review": "p8 R2 ACCEPTABLE S3 0 (docs-review-p8-r2.md 21847d6b); gaps PQ-01/green-run cmd/timer-only accepted as narrowed residuals",
+      "publish": "after U2 by default",
+      "docs_review_r1": "p8 CHANGES_REQUESTED S3 11 (docs-review-p8-r1.md 97aec456); root subagent revising case doc; p8 recheck after",
+      "docs_r2": "case doc r2 LF 23233 8e6c0d0c (r1 31e7e60d preserved in candidate-r1-docs/), response docs-r2-response.md 31f9ddbf; 6 fixed, 5 narrowed; open root decisions: PQ-01 alive-window close() not pinned by test (decide with pB code review), missing green-run command evidence, timer-only deletion not run",
+      "docs_recheck": "p8 PRIV-QTIMER-S3-CASES-DOCS-R2 queued 2026-12-22T15:39:52Z",
+      "next": "p8 PUBLISH-DOCS-R1 (queued r7b) + CI success3 -> main ff push",
+      "case_doc_r3": "LF 23761 f6735d83 (PQS3-R-01 policy wording, PQS3-R-02 OBS-01 ID; r2 preserved in candidate-r2-docs/)",
+      "publish_commit": "4d7b29756915d7a9b3be243be53d34a90f6e2546 parent fb6c500 tree 8fe22de2 (4 files; review doc 35864 bfaf2003) on task/priv-qtimer-s3-publish"
+    },
+    "G09a-D28-G1U": {
+      "decision": "build/g09a-g1u-order-decision.json 0b9817d4 (G1U before P1, serial on schema.py)",
+      "state": "SCOPE_DRAFT by p8 (author for scope)",
+      "reviewer": "non-p8 (p9 or pB) next",
+      "scope": "p8 DRAFT_READY (g09a-d28-g1u/report.md 68101134) with root decisions D28-Q1..Q6; root subagent eval next",
+      "eval": "root subagent eval AGREE 6 / DISAGREE 0 / factual 6 (root-eval/eval.md)",
+      "decisions": "build/g09a-d28-g1u/decisions-r1.json 84ab7bbf (adopt Q1-Q6 with AM0 append, T component pin, D18 coordinate constraint; fix FI-1..6; +2 rows -> 25)",
+      "next": "p8 G09a-D28-G1U-SCOPE-R2 queued (r7c) after OBS-1 + QTIMER publish docs; then pA implementation, pB review with 10 mutants; C05 stays unsupported (follow-up normative decision)"
+    },
+    "GS-P01": {
+      "contract": "p9 DRAFT_READY build/gs-p01-contract/ (contract 2cf88689, cases 9db1d73a, report d416c94c): 407 new rows, 24 mandatory mutants, root decisions GD-01..22",
+      "eval": "root subagent eval.md 71b7e3ac: AGREE 18 / DISAGREE 4 (GD-10,11,21,22) / factual 8",
+      "next": "p9 GS-P01-CONTRACT-R2 queued after U2 docs r4; OBS-1 BASE reproduction by root subagent (build/gs-p01-obs1/)",
+      "decisions": "build/gs-p01-contract/decisions-r1.json 512c4d51 (adopt 18, override GD-10 product result area, GD-11 S1, GD-21 three units a/b/c, GD-22 29 mutants)",
+      "obs1": "root subagent stopped by 5-hour limit after Q6-STOP reproduced; p8 completes report (build/gs-p01-obs1/)"
+    },
+    "G04-F3-HOLD-U2": {
+      "R16": "pA BLOCKED (fix-r16/report.md 6e7e133b): product+tests done; I10 time-dependent flake 3/5; heavy mutation batch + full suite pending; r7: pA fixes I10, rebases spec base to fb6c500, runs mutation batch as the single granted heavy job",
+      "task_ci_r15": "85a16d4 CI 51079962623 core3.13 failure: 6x test_resource_policy_ui G11-UB-43..48 (receipt defect) + 1x property G05-TRACE-depth-4 subprocess timeout; log build/ci-evidence/u2-85a16d4-core313.log"
+    },
+    "TEST-UI-RECEIPT-02": {
+      "state": "pB implementing (author) after sweep FOUND (test-ui-receipt-sweep-01/report.md aee66f9e)"
+    }
+  },
+  "resource_rule": {
+    "source": "commander fleet memory notice 2026-12-23 00:1x KST (RAM 47 GB, commit limit 72.6 GB, commit 68.9 GB)",
+    "rule": "heavy work (full suite, exact-tree QA, full coverage, >=1000-test module loops, mutation batches) one at a time per project, started only by root and only when Windows free memory >= 6 GB; workers/subagents do light work with <=2 test processes and <=2 subagents; small runs wait if free < 3 GB; memory kills logged as RESOURCE",
+    "free_gb_at_rule": "8.6",
+    "workers_notified": "build/d06-onboarding/resource-rule-sent.jsonl"
+  },
+  "reboot_2026_12_23": {
+    "source": "commander paste 2026-12-23 (user words: 재개 / sub agent 적극활용바람)",
+    "cause": "shared account 5-hour limit ~01:05 KST stopped the fleet; PC reboot 01:30 KST; limit reset 02:30",
+    "identity": "root w5:pC rcy-claude04 term_6633c5fd2c50ea; workers renamed rcy-claude-p8/-p9/-pa/-pb (p8 term_6633c5fd2c4df8, p9 term_6633c5fd2c4fd9, pA term_6633c5fd2c523b, pB term_6633c5fd2c534c); watchdog config unchanged (pane IDs + root_name, worker_kind claude)",
+    "watchdog": "old PID 36348 gone (no recoryn_watchdog process); dry-run 17:35:38Z OK; started launcher 36328 -> PID 37720 at 17:35:44Z, status heartbeat 17:35:44Z, stderr 0",
+    "git": "HEAD=origin main=cf1e561; remote task/backup branches intact (records 7b692a7, audit 04d2df1, audit-publish 0174143, audit-publish-r2 fb6c500, u2 85a16d4)",
+    "memory": "commit limit now 50.2 GB (pagefile 3 GB); at 17:35Z free 30.1 GB, commit used 28.6 GB",
+    "lost": "root subagent OBS-1 reproduction stopped by the 5-hour limit after reporting Q6-STOP reproduced (Q6-CLOSE pending)"
   }
 }

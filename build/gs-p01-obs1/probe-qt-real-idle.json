@@ -1,0 +1,81 @@
+{
+  "source": {
+    "recoryn": "D:\\project\\Recoryn\\build\\gs-p01-obs1\\tree-qtimer\\src\\recoryn\\__init__.py",
+    "main": "D:\\project\\Recoryn\\build\\gs-p01-obs1\\tree-qtimer\\src\\recoryn\\ui\\main.py"
+  },
+  "REAL-IDLE": {
+    "session": "1ce2930b9f854df69e6044705fe657ab",
+    "journal_exists": true,
+    "before": {
+      "busy": false,
+      "tasks": 0,
+      "pool_active": 0,
+      "stop_enabled": false,
+      "record_enabled": true,
+      "central_enabled": true,
+      "closing_requested": false,
+      "closing": false,
+      "visible": true,
+      "warning": "AI 실패는 원본 저장을 중단시키지 않습니다.",
+      "indicator": "■ 원본 저장 완료 · AI 처리는 별도",
+      "session_state": "FINALIZED",
+      "control_mode": "ENDED",
+      "accepting": false,
+      "storage_failed": false,
+      "accepted_frames": 48
+    },
+    "close": {
+      "returned": "None",
+      "raised": "ValidationError('Error calling Python override of QMainWindow::closeEvent(): DELETION_HISTORY_UNAVAILABLE') @ ui/main.py:1505:closeEvent > ui/main.py:460:operation > ui/main.py:492:_update_controls > storage/library.py:1286:get_session > storage/library.py:1137:_live"
+    },
+    "hook_after_close": [],
+    "stderr_tail": "",
+    "after_close": {
+      "busy": true,
+      "tasks": 0,
+      "pool_active": 0,
+      "stop_enabled": false,
+      "record_enabled": false,
+      "central_enabled": false,
+      "closing_requested": true,
+      "closing": false,
+      "visible": true,
+      "warning": "AI 실패는 원본 저장을 중단시키지 않습니다.",
+      "indicator": "■ 원본 저장 완료 · AI 처리는 별도",
+      "session_state": "ERR ValidationError('DELETION_HISTORY_UNAVAILABLE')",
+      "control_mode": "ENDED",
+      "accepting": false,
+      "storage_failed": false,
+      "accepted_frames": 48
+    },
+    "read_after_heal": "FINALIZED",
+    "close_after_heal": {
+      "returned": "False",
+      "raised": ""
+    },
+    "after_close_after_heal": {
+      "busy": true,
+      "tasks": 0,
+      "pool_active": 0,
+      "stop_enabled": false,
+      "record_enabled": false,
+      "central_enabled": false,
+      "closing_requested": true,
+      "closing": false,
+      "visible": true,
+      "warning": "현재 작업의 확인을 기다린 뒤 닫아주세요.",
+      "indicator": "■ 원본 저장 완료 · AI 처리는 별도",
+      "session_state": "FINALIZED",
+      "control_mode": "ENDED",
+      "accepting": false,
+      "storage_failed": false,
+      "accepted_frames": 48
+    },
+    "hook_total": [],
+    "rescue": {
+      "close_settled": true,
+      "final_state": "FINALIZED",
+      "persisted_frames": 48
+    }
+  }
+}

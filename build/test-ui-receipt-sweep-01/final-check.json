@@ -1,0 +1,15 @@
+{
+ "git_head": "cf1e561f8972f19c72f1417590fca8e69cdb6cde",
+ "git_status": [
+  "?? docs/reviews/g09a-readiness-cross-review.md",
+  "?? docs/reviews/g09a-readiness-review.md",
+  "?? docs/testing/g10-export-split-cases.md",
+  "?? docs/testing/g14-retention-diagnostics-cases.md"
+ ],
+ "sealed_files": 296,
+ "temp_root_cleaned": true,
+ "trees_kept": [
+  "trees/base",
+  "trees/u2"
+ ]
+}

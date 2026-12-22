@@ -1,0 +1,11 @@
+{
+  "branch": "task/priv-qtimer-s3-publish",
+  "parent": "fb6c500b7e314ba69c5c583af98741c73f3930ba",
+  "message_file": "build/priv-qtimer-s3/publish/message.txt",
+  "files": {
+    "src/recoryn/ui/main.py": "build/priv-qtimer-s3/candidate/src/recoryn/ui/main.py",
+    "tests/ui/test_desktop_ui.py": "build/priv-qtimer-s3/candidate/tests/ui/test_desktop_ui.py",
+    "docs/testing/priv-qtimer-s3-cases.md": "build/priv-qtimer-s3/candidate/docs/testing/priv-qtimer-s3-cases.md",
+    "docs/reviews/priv-qtimer-s3-review.md": "build/priv-qtimer-s3/publish/candidate/docs/reviews/priv-qtimer-s3-review.md"
+  }
+}

@@ -1,0 +1,162 @@
+{
+ "u2-normal-blocked_reason-r5": {
+  "tests": "229",
+  "failures": "0",
+  "errors": "0",
+  "exit": 0,
+  "valid_calls": 1047,
+  "max_age_true_s": 2.9,
+  "argmax": "_real_privacy_ledger_gateway_and_fresh_authority[G07-FIX1-CONTINUE-01]",
+  "margin_s": 27.1,
+  "min_age_false_s": null,
+  "auth": {
+   "VALID": 168
+  },
+  "events": {},
+  "verify": 41,
+  "mem_gb": 6.51,
+  "session_s": 94.5
+ },
+ "u2-normal-capture_start-r5": {
+  "tests": "493",
+  "failures": "0",
+  "errors": "0",
+  "exit": 0,
+  "valid_calls": 105,
+  "max_age_true_s": 1.97,
+  "argmax": "y::test_real_window_waits_for_an_accepted_frame_after_start_and_resume",
+  "margin_s": 28.03,
+  "min_age_false_s": null,
+  "auth": {},
+  "events": {
+   "_require_history_refused": 8
+  },
+  "verify": 5,
+  "mem_gb": 6.85,
+  "session_s": 10.7
+ },
+ "u2-normal-gpu_runtime-r5": {
+  "tests": "4",
+  "failures": "0",
+  "errors": "0",
+  "exit": 0,
+  "valid_calls": 173,
+  "max_age_true_s": 4.86,
+  "argmax": "me_ui.py::test_runtime_failure_is_tracked_per_install_in_this_run_only",
+  "margin_s": 25.14,
+  "min_age_false_s": null,
+  "auth": {
+   "VALID": 31
+  },
+  "events": {},
+  "verify": 4,
+  "mem_gb": 8.11,
+  "session_s": 12.9
+ },
+ "u2-normal-live-r5": {
+  "tests": "10",
+  "failures": "0",
+  "errors": "0",
+  "exit": 0,
+  "valid_calls": 367,
+  "max_age_true_s": 3.34,
+  "argmax": ":test_live_ui_reads_fresh_sealed_chunks_and_keeps_origin_across_epochs",
+  "margin_s": 26.66,
+  "min_age_false_s": null,
+  "auth": {
+   "VALID": 57
+  },
+  "events": {
+   "_require_history_refused": 1
+  },
+  "verify": 12,
+  "mem_gb": 7.91,
+  "session_s": 30.3
+ },
+ "u2-normal-manual_model-r5": {
+  "tests": "332",
+  "failures": "0",
+  "errors": "0",
+  "exit": 0,
+  "valid_calls": 28,
+  "max_age_true_s": 2.02,
+  "argmax": "est_explicit_continue_without_a_confirmation_creates_nothing[G13-X-05]",
+  "margin_s": 27.98,
+  "min_age_false_s": null,
+  "auth": {
+   "VALID": 5
+  },
+  "events": {},
+  "verify": 1,
+  "mem_gb": 7.97,
+  "session_s": 19.0
+ },
+ "u2-normal-pending_deletion-r5": {
+  "tests": "72",
+  "failures": "0",
+  "errors": "0",
+  "exit": 0,
+  "valid_calls": 1211,
+  "max_age_true_s": 2.29,
+  "argmax": "est_restored_pending_never_hides_the_frame_loss_warning[G05-FIX1-0006]",
+  "margin_s": 27.71,
+  "min_age_false_s": null,
+  "auth": {},
+  "events": {
+   "_require_history_refused": 40
+  },
+  "verify": 125,
+  "mem_gb": 6.96,
+  "session_s": 53.4
+ },
+ "u2-normal-recovery-r5": {
+  "tests": "31",
+  "failures": "0",
+  "errors": "0",
+  "exit": 0,
+  "valid_calls": 715,
+  "max_age_true_s": 2.56,
+  "argmax": "n_is_actionable_without_disabling_safe_session_finalize[G04-FIX2-UI-1]",
+  "margin_s": 27.44,
+  "min_age_false_s": null,
+  "auth": {},
+  "events": {},
+  "verify": 30,
+  "mem_gb": 7.42,
+  "session_s": 36.8
+ },
+ "u2-normal-secret_lifetime-r5": {
+  "tests": "131",
+  "failures": "0",
+  "errors": "0",
+  "exit": 0,
+  "valid_calls": 60,
+  "max_age_true_s": 1.5,
+  "argmax": "sts/ui/test_secret_lifetime_ui.py::test_control_during_read[GS05-T-14]",
+  "margin_s": 28.5,
+  "min_age_false_s": null,
+  "auth": {
+   "VALID": 6
+  },
+  "events": {},
+  "verify": 3,
+  "mem_gb": 6.75,
+  "session_s": 39.1
+ },
+ "u2-normal-track_health-r5": {
+  "tests": "43",
+  "failures": "0",
+  "errors": "0",
+  "exit": 0,
+  "valid_calls": 182,
+  "max_age_true_s": 2.37,
+  "argmax": "th_ui.py::test_reviewer_presentation_and_late_diagnostics[G08-FIX1-20]",
+  "margin_s": 27.63,
+  "min_age_false_s": null,
+  "auth": {},
+  "events": {},
+  "verify": 27,
+  "mem_gb": 7.46,
+  "session_s": 15.9
+ }
+}

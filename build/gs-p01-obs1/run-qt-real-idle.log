@@ -1,0 +1,60 @@
+free_gb=19.32 label=qt-real-idle tree=/d/project/Recoryn/build/gs-p01-obs1/tree-qtimer
+.F                                                                       [100%]
+================================== FAILURES ===================================
+____________ test_real_tmp_residue_after_a_recording_blocks_close _____________
+
+application = <PySide6.QtWidgets.QApplication(0x2ac54382c20) at 0x000002AC565A4140>
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/claude/e47d15555ed7cfa9/b3f2e477-f602-4413-b005-00849a9b3b36/scratchpad/obs1/bt-qt-real-idle/test_real_tmp_residue_after_a_0')
+hook_errors = []
+capfd = <_pytest.capture.CaptureFixture object at 0x000002AC56466F90>
+
+    def test_real_tmp_residue_after_a_recording_blocks_close(
+        application: QApplication,
+        tmp_path: Path,
+        hook_errors: list[str],
+        capfd: pytest.CaptureFixture[str],
+    ) -> None:
+        source = Source()
+        root = tmp_path / "library"
+        window, library = open_recording(application, root, source)
+        sid = window.recorder.session_id
+        window.stop_recording()
+        assert wait(application, lambda: not window.busy)
+        read = library.get_session
+        data: dict[str, Any] = {
+            "session": sid,
+            "journal_exists": (root / "deletion-journal").is_dir(),
+            "before": snapshot(window, read, sid),
+        }
+        residue = root / "deletion-journal" / ".tmp-obs1"
+        residue.write_bytes(b"{")
+        capfd.readouterr()
+    
+        data["close"] = act(application, window.close)
+        data["hook_after_close"] = list(hook_errors)
+        data["stderr_tail"] = capfd.readouterr().err[-400:]
+        pump(application, 1.5)
+        data["after_close"] = snapshot(window, read, sid)
+    
+        residue.unlink()  # 손상 해소: 이제 읽기는 성공해야 한다
+        data["read_after_heal"] = state_of(library, read, sid)
+        pump(application, 1.0)
+        data["close_after_heal"] = act(application, window.close)
+        pump(application, 1.0)
+        data["after_close_after_heal"] = snapshot(window, read, sid)
+        data["hook_total"] = list(hook_errors)
+    
+        data["rescue"] = rescue_and_close(application, window, library)
+        record("REAL-IDLE", data)
+    
+>       assert not data["after_close"]["busy"], data
+E       AssertionError: {'session': '1ce2930b9f854df69e6044705fe657ab', 'journal_exists': True, 'before': {'busy': False, 'tasks': 0, 'pool_ac...eration > ui/main.py:492:_update_controls > storage/library.py:1286:get_session > storage/library.py:1137:_live"}, ...}
+E       assert not True
+
+..\test_obs1_busy_stuck.py:475: AssertionError
+=================================== PASSES ====================================
+=========================== short test summary info ===========================
+PASSED ::test_00_source_under_test
+FAILED ::test_real_tmp_residue_after_a_recording_blocks_close - AssertionErro...
+1 failed, 1 passed in 4.80s
+exit=1 wall=6s cmd: pytest D:/project/Recoryn/build/gs-p01-obs1/test_obs1_busy_stuck.py::test_00_source_under_test D:/project/Recoryn/build/gs-p01-obs1/test_obs1_busy_stuck.py::test_real_tmp_residue_after_a_recording_blocks_close

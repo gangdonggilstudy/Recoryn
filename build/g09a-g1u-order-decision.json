@@ -1,0 +1,13 @@
+{
+  "id": "G1U-ORDER-01",
+  "at": "2026-12-22T15:30:09Z",
+  "by": "rcy-claude04 (root)",
+  "question": "original order public inspect_schema P1 -> G1U projection; P1 held by user decision UD-INSPECTOR-01",
+  "verdict": "G1U projection extension may proceed before P1. It is a private inventory projection (D16) and does not depend on public inspector behaviour. Both modify src/recoryn/schema.py, so they are serial: G1U first; P1 is re-based on G1U later. Publication of G1U waits for U2 only for docs/collaboration/assignments.md (row goes in a later docs commit); its code files do not overlap U2.",
+  "sources": [
+    "build/d06-onboarding/next-wave-survey.md section 3-1",
+    "build/g09a-legacy-remainder-survey/report.md",
+    "docs/implementation/v1-gap-plan.md D23/D27 sections",
+    "build/g09a-public-inspector-u0-review/root-verdict.json"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "G09a-D28-DECISIONS-R1",
+  "at": "2026-12-22T17:54:09Z",
+  "by": "rcy-claude04 (root verdict)",
+  "inputs": {
+    "scope": "build/g09a-d28-g1u/scope-draft.md",
+    "report": "build/g09a-d28-g1u/report.md 68101134",
+    "root_eval": "build/g09a-d28-g1u/root-eval/eval.md 2d97cf0824ef4f12"
+  },
+  "decisions": {
+    "Q1-Q6": "adopt the draft recommendations",
+    "conditions": [
+      "Q1/Q2: the normative change is an append-only amendment AM0, sealed and explicitly adopted by root; golden files are not edited; AM0 pins by hand the variant key, component names/versions/FP and the 4 profile_ids (precedent CONS2_LOCAL3)",
+      "Q3: fix the T component name, version and FP in the scope",
+      "Q5: D18 native-memory coordinates are a hard constraint: before line 3390 only line-count-preserving edits of _IDENTIFIERS; S4 keeps known unchanged"
+    ]
+  },
+  "fix_in_scope_r2": [
+    "FI-2 rename the draft form G (collides with normative C:802 G = g09.management)",
+    "FI-3 GU001 must replay the 30703fe SQL as literals; generating from 30703fe in CI is impossible (shallow checkout, build/ ignored)",
+    "LS017 physical 0 not 1",
+    "add the public S1 tokenizer impact",
+    "BASE is fb6c500",
+    "U2 test file count is 8, not 12"
+  ],
+  "case_space": "add 2 functional rows (SHAPE row catching a skipped legacy FP comparison in a mixed profile; R309 MATCH row preventing current file + G1U tables from classifying as CURRENT): 24 + audit 1 = 25, B = 1112; state the hand derivation of QUOTA and SQL trace",
+  "files": "D26/D27 pattern minus assignments.md (7 files); assignments rows later",
+  "roles": "pA implementation, pB product review with 10 mutants; three-module B runs are HEAVY and root-started",
+  "follow_up": "after D28 the completed 30703fe security file C05 stays unsupported (None) by the norm; supporting it needs a separate normative decision (record as G09a follow-up, not in D28); held P1 must re-base proposal-r2:51 (G1U -> UNSUPPORTED wording) after D28"
+}

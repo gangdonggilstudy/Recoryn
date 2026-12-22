@@ -1,0 +1,16 @@
+test: keep the G16-S fixture's deletion-history receipt fresh
+
+The device-policy UI module stops the window timer for deterministic
+ticks, which also stopped the window's periodic deletion-history audit.
+When the S rows outlived the 30 s receipt, claim, block_pending and the
+explicit continue were refused with DELETION_HISTORY_UNAVAILABLE by
+wall time alone. The failure existed on the base and appeared once
+slower runs pushed the rows past the receipt lifetime.
+
+Each S row now asks the window's own audit coordinator, waits for a
+started audit and asserts READY. Inputs, IDs, denominators and oracles
+are unchanged, and product code is unchanged. A shortened-lifetime
+harness shows the original fixture failing and the fixed one passing.
+
+Record the fixture interpretation in the G16 case document and the
+independent review in docs/reviews/test-g16s-audit-01-review.md.

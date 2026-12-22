@@ -1,0 +1,39 @@
+{
+  "id": "GS-P01-DECISIONS-R1",
+  "at": "2026-12-22T15:58:05Z",
+  "by": "rcy-claude04 (root verdict)",
+  "inputs": {
+    "contract": "build/gs-p01-contract/contract-draft.md 2cf88689",
+    "cases": "build/gs-p01-contract/cases-draft.md 9db1d73a",
+    "root_eval": "build/gs-p01-contract/root-eval/eval.md 71b7e3acd6d3edac"
+  },
+  "adopt_draft_recommendation": [
+    "GD-01",
+    "GD-02",
+    "GD-03",
+    "GD-04",
+    "GD-05",
+    "GD-06",
+    "GD-07",
+    "GD-08",
+    "GD-09",
+    "GD-12",
+    "GD-13",
+    "GD-14",
+    "GD-15",
+    "GD-16",
+    "GD-17",
+    "GD-18",
+    "GD-19",
+    "GD-20"
+  ],
+  "override": {
+    "GD-10": "product change: while a device alert is shown, the deletion result is also written to the result area (C00 decision 2: alert first, result shown separately); not test-only",
+    "GD-11": "S1: work-result paths (main.py success/refusal setText paths cited in eval, incl. export) also go to the result area; power notices and immediate keystroke feedback stay out of scope",
+    "GD-21": "three units: GS-P01a privacy (G02B, privacy.py), GS-P01b safe reads (R2-O2, OBS-1, G01BR-12, G01BR-16c), GS-P01c warning slot (R2-O1, G05R-07); order PRIV-QTIMER-S3 -> GS-P01b -> GS-P01c; GS-P01a independent",
+    "GD-22": "29 mandatory mutants (24 + M4, M5, M6, M7, M9 per eval)"
+  },
+  "fix_before_implementation": "eval factual issues F1-F8 (F1 G2B refresh-error expectation vs privacy.py:1682 blocks GS-P01a; F5 C-O4 general-code vs test_desktop_independent.py:691 ACK_PENDING + missing K1xF2 row; F4 C-R1 vs C-R3/GD-13(a); F7 Q4 missing order result C -> result B; F2 new app module is in the plan file list)",
+  "OBS-1": "reproduce Q6 on BASE now (root subagent); if reproduced, grade S2 and schedule a separate unit right after PRIV-QTIMER-S3",
+  "scope": "main.py units re-pin lines on the PRIV-QTIMER-S3 tree; publication after U2; OBS-3/4 belong to ai_bridge (G11b) observations, OBS-7 not attached to QTIMER"
+}

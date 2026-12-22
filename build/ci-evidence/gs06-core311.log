@@ -1,0 +1,321 @@
+﻿2026-11-25T20:34:26.1937683Z Current runner version: '2.338.2'
+2026-11-25T20:34:26.1963274Z ##[group]Runner Image Provisioner
+2026-11-25T20:34:26.1964134Z Hosted Compute Agent
+2026-11-25T20:34:26.1964902Z Version: 20261111.635
+2026-11-25T20:34:26.1965548Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-25T20:34:26.1966278Z Build Date: 2026-11-11T01:49:01Z
+2026-11-25T20:34:26.1966900Z Worker ID: {a9674e66-b8bc-436f-b742-99f8d01449c4}
+2026-11-25T20:34:26.1967716Z Region: eastus2
+2026-11-25T20:34:26.1968293Z Cloud: Azure
+2026-11-25T20:34:26.1968858Z ##[endgroup]
+2026-11-25T20:34:26.1970527Z ##[group]Operating System
+2026-11-25T20:34:26.1971161Z Microsoft Windows Server 2025
+2026-11-25T20:34:26.1971741Z 10.0.26100
+2026-11-25T20:34:26.1972222Z Datacenter
+2026-11-25T20:34:26.1972694Z ##[endgroup]
+2026-11-25T20:34:26.1973290Z ##[group]Runner Image
+2026-11-25T20:34:26.1973823Z Image: windows-2025-vs2026
+2026-11-25T20:34:26.1974361Z Version: 20261123.321.1
+2026-11-25T20:34:26.1975871Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261123.321/images/windows/Windows2025-VS2026-Readme.md
+2026-11-25T20:34:26.1977487Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261123.321
+2026-11-25T20:34:26.1978397Z ##[endgroup]
+2026-11-25T20:34:26.1980075Z ##[group]GITHUB_TOKEN Permissions
+2026-11-25T20:34:26.1982448Z Contents: read
+2026-11-25T20:34:26.1983088Z Metadata: read
+2026-11-25T20:34:26.1983660Z ##[endgroup]
+2026-11-25T20:34:26.1985628Z Secret source: Actions
+2026-11-25T20:34:26.1986593Z Cache mode: write
+2026-11-25T20:34:26.1987265Z Prepare workflow directory
+2026-11-25T20:34:26.2388625Z Prepare all required actions
+2026-11-25T20:34:26.2435594Z Getting action download info
+2026-11-25T20:34:26.4319354Z Download action repository 'actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803' (SHA:d23441a48e516b6c34aea4fa41551a30e30af803)
+2026-11-25T20:34:26.5718776Z Download action repository 'actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1' (SHA:ece7cb06caefa5fff74198d8649806c4678c61a1)
+2026-11-25T20:34:26.9115556Z Complete job name: core (3.11)
+2026-11-25T20:34:27.0556642Z ##[group]Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+2026-11-25T20:34:27.0557819Z with:
+2026-11-25T20:34:27.0558231Z   persist-credentials: false
+2026-11-25T20:34:27.0559039Z   repository: gangdonggilstudy/Recoryn
+2026-11-25T20:34:27.0563010Z   token: ***
+2026-11-25T20:34:27.0563410Z   ssh-strict: true
+2026-11-25T20:34:27.0563817Z   ssh-user: git
+2026-11-25T20:34:27.0564212Z   clean: true
+2026-11-25T20:34:27.0564617Z   sparse-checkout-cone-mode: true
+2026-11-25T20:34:27.0565104Z   fetch-depth: 1
+2026-11-25T20:34:27.0565502Z   fetch-tags: false
+2026-11-25T20:34:27.0565906Z   show-progress: true
+2026-11-25T20:34:27.0566319Z   lfs: false
+2026-11-25T20:34:27.0566695Z   submodules: false
+2026-11-25T20:34:27.0567102Z   set-safe-directory: true
+2026-11-25T20:34:27.0567566Z   allow-unsafe-pr-checkout: false
+2026-11-25T20:34:27.0568302Z ##[endgroup]
+2026-11-25T20:34:27.1955318Z Syncing repository: gangdonggilstudy/Recoryn
+2026-11-25T20:34:27.1957990Z ##[group]Getting Git version info
+2026-11-25T20:34:27.1959004Z Working directory is 'D:\a\Recoryn\Recoryn'
+2026-11-25T20:34:27.3036079Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-11-25T20:34:27.5845630Z git version 2.56.1.windows.1
+2026-11-25T20:34:27.5895760Z ##[endgroup]
+2026-11-25T20:34:27.5914807Z Temporarily overriding HOME='D:\a\_temp\2bbe6c59-5dcf-4357-8968-01f50e4d05ca' before making global git config changes
+2026-11-25T20:34:27.5916273Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-25T20:34:27.5925314Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\Recoryn\Recoryn
+2026-11-25T20:34:27.6633600Z Deleting the contents of 'D:\a\Recoryn\Recoryn'
+2026-11-25T20:34:27.6639331Z ##[group]Determining repository object format
+2026-11-25T20:34:27.6642000Z ##[endgroup]
+2026-11-25T20:34:27.6643150Z ##[group]Initializing the repository
+2026-11-25T20:34:27.6650250Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\Recoryn\Recoryn
+2026-11-25T20:34:27.7394435Z Initialized empty Git repository in D:/a/Recoryn/Recoryn/.git/
+2026-11-25T20:34:27.7501256Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/gangdonggilstudy/Recoryn
+2026-11-25T20:34:27.8208975Z ##[endgroup]
+2026-11-25T20:34:27.8210917Z ##[group]Disabling automatic garbage collection
+2026-11-25T20:34:27.8215942Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-11-25T20:34:27.8584993Z ##[endgroup]
+2026-11-25T20:34:27.8586428Z ##[group]Setting up auth
+2026-11-25T20:34:27.8587587Z Removing SSH command configuration
+2026-11-25T20:34:27.8598034Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-25T20:34:27.8966647Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-25T20:34:29.3777348Z Removing HTTP extra header
+2026-11-25T20:34:29.3787719Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-25T20:34:29.4303392Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-25T20:34:30.0176170Z Removing includeIf entries pointing to credentials config files
+2026-11-25T20:34:30.0186925Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-25T20:34:30.0562364Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-25T20:34:30.6864531Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-8bbd83a7-44df-4fd5-bd07-69bcf6e429f5.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-11-25T20:34:30.7286683Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/Recoryn/Recoryn/.git.path D:\a\_temp\git-credentials-8bbd83a7-44df-4fd5-bd07-69bcf6e429f5.config
+2026-11-25T20:34:30.7800788Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/Recoryn/Recoryn/.git/worktrees/*.path D:\a\_temp\git-credentials-8bbd83a7-44df-4fd5-bd07-69bcf6e429f5.config
+2026-11-25T20:34:30.8241293Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-8bbd83a7-44df-4fd5-bd07-69bcf6e429f5.config
+2026-11-25T20:34:30.8651769Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-8bbd83a7-44df-4fd5-bd07-69bcf6e429f5.config
+2026-11-25T20:34:30.9280211Z ##[endgroup]
+2026-11-25T20:34:30.9280908Z ##[group]Fetching the repository
+2026-11-25T20:34:30.9295962Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +5aa988eefacc5c249e0a3abbd534e6666894a672:refs/remotes/origin/main
+2026-11-25T20:34:33.9893476Z From https://github.com/gangdonggilstudy/Recoryn
+2026-11-25T20:34:33.9894691Z  * [new ref]         5aa988eefacc5c249e0a3abbd534e6666894a672 -> origin/main
+2026-11-25T20:34:33.9961171Z [command]"C:\Program Files\Git\bin\git.exe" branch --list --remote origin/main
+2026-11-25T20:34:34.0752576Z   origin/main
+2026-11-25T20:34:34.0797909Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse refs/remotes/origin/main
+2026-11-25T20:34:34.1173310Z 5aa988eefacc5c249e0a3abbd534e6666894a672
+2026-11-25T20:34:34.1206856Z ##[endgroup]
+2026-11-25T20:34:34.1207517Z ##[group]Determining the checkout info
+2026-11-25T20:34:34.1209735Z ##[endgroup]
+2026-11-25T20:34:34.1217767Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-11-25T20:34:34.1711309Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-11-25T20:34:34.2088348Z ##[group]Checking out the ref
+2026-11-25T20:34:34.2100222Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B main refs/remotes/origin/main
+2026-11-25T20:34:34.4068534Z Switched to a new branch 'main'
+2026-11-25T20:34:34.4129234Z branch 'main' set up to track 'origin/main'.
+2026-11-25T20:34:34.4178575Z ##[endgroup]
+2026-11-25T20:34:34.4686844Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-11-25T20:34:34.5032018Z 5aa988eefacc5c249e0a3abbd534e6666894a672
+2026-11-25T20:34:34.5074535Z ##[group]Removing auth
+2026-11-25T20:34:34.5074966Z Removing SSH command configuration
+2026-11-25T20:34:34.5082590Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-25T20:34:34.5470701Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-25T20:34:35.0943161Z Removing HTTP extra header
+2026-11-25T20:34:35.0953004Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-25T20:34:35.1354116Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-25T20:34:35.7026832Z Removing includeIf entries pointing to credentials config files
+2026-11-25T20:34:35.7039054Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-25T20:34:35.7384034Z includeif.gitdir:D:/a/Recoryn/Recoryn/.git.path
+2026-11-25T20:34:35.7386457Z includeif.gitdir:D:/a/Recoryn/Recoryn/.git/worktrees/*.path
+2026-11-25T20:34:35.7387314Z includeif.gitdir:/github/workspace/.git.path
+2026-11-25T20:34:35.7388142Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-25T20:34:35.7432178Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/Recoryn/Recoryn/.git.path
+2026-11-25T20:34:35.7763029Z D:\a\_temp\git-credentials-8bbd83a7-44df-4fd5-bd07-69bcf6e429f5.config
+2026-11-25T20:34:35.7806848Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/Recoryn/Recoryn/.git.path D:\a\_temp\git-credentials-8bbd83a7-44df-4fd5-bd07-69bcf6e429f5.config
+2026-11-25T20:34:35.8193463Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/Recoryn/Recoryn/.git/worktrees/*.path
+2026-11-25T20:34:35.8530694Z D:\a\_temp\git-credentials-8bbd83a7-44df-4fd5-bd07-69bcf6e429f5.config
+2026-11-25T20:34:35.8573813Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/Recoryn/Recoryn/.git/worktrees/*.path D:\a\_temp\git-credentials-8bbd83a7-44df-4fd5-bd07-69bcf6e429f5.config
+2026-11-25T20:34:35.8938291Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-25T20:34:35.9266667Z /github/runner_temp/git-credentials-8bbd83a7-44df-4fd5-bd07-69bcf6e429f5.config
+2026-11-25T20:34:35.9309420Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-8bbd83a7-44df-4fd5-bd07-69bcf6e429f5.config
+2026-11-25T20:34:35.9680266Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-25T20:34:36.0019526Z /github/runner_temp/git-credentials-8bbd83a7-44df-4fd5-bd07-69bcf6e429f5.config
+2026-11-25T20:34:36.0061686Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-8bbd83a7-44df-4fd5-bd07-69bcf6e429f5.config
+2026-11-25T20:34:36.0443072Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-25T20:34:36.6189243Z Removing credentials config 'D:\a\_temp\git-credentials-8bbd83a7-44df-4fd5-bd07-69bcf6e429f5.config'
+2026-11-25T20:34:36.6202672Z ##[endgroup]
+2026-11-25T20:34:36.6673438Z ##[group]Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+2026-11-25T20:34:36.6673887Z with:
+2026-11-25T20:34:36.6674074Z   python-version: 3.11
+2026-11-25T20:34:36.6674282Z   check-latest: false
+2026-11-25T20:34:36.6677366Z   token: ***
+2026-11-25T20:34:36.6677568Z   update-environment: true
+2026-11-25T20:34:36.6677798Z   allow-prereleases: false
+2026-11-25T20:34:36.6678005Z   freethreaded: false
+2026-11-25T20:34:36.6678197Z ##[endgroup]
+2026-11-25T20:34:36.8311096Z ##[group]Installed versions
+2026-11-25T20:34:36.8776561Z Successfully set up CPython (3.11.9)
+2026-11-25T20:34:36.8777481Z ##[endgroup]
+2026-11-25T20:34:36.9071126Z ##[group]Run python -m pip install -r requirements-dev.txt
+2026-11-25T20:34:36.9071667Z [36;1mpython -m pip install -r requirements-dev.txt[0m
+2026-11-25T20:34:37.0015007Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-25T20:34:37.0015506Z env:
+2026-11-25T20:34:37.0015917Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-25T20:34:37.0016638Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-25T20:34:37.0017280Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-25T20:34:37.0017851Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-25T20:34:37.0018425Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-25T20:34:37.0018864Z ##[endgroup]
+2026-11-25T20:34:50.0549605Z Obtaining file:///D:/a/Recoryn/Recoryn (from -r requirements-dev.txt (line 20))
+2026-11-25T20:34:50.0583949Z   Installing build dependencies: started
+2026-11-25T20:34:53.2840384Z   Installing build dependencies: finished with status 'done'
+2026-11-25T20:34:53.2857409Z   Checking if build backend supports build_editable: started
+2026-11-25T20:34:54.4491189Z   Checking if build backend supports build_editable: finished with status 'done'
+2026-11-25T20:34:54.4768177Z   Getting requirements to build editable: started
+2026-11-25T20:34:55.0403014Z   Getting requirements to build editable: finished with status 'done'
+2026-11-25T20:34:55.0433128Z   Preparing editable metadata (pyproject.toml): started
+2026-11-25T20:34:55.3659423Z   Preparing editable metadata (pyproject.toml): finished with status 'done'
+2026-11-25T20:34:55.6856848Z Collecting PySide6-Essentials==6.12.0 (from -r D:\a\Recoryn\Recoryn\requirements-desktop.txt (line 2))
+2026-11-25T20:34:55.9477643Z   Downloading pyside6_essentials-6.12.0-cp310-abi3-win_amd64.whl.metadata (3.9 kB)
+2026-11-25T20:34:56.0270469Z Collecting PySide6-Addons==6.12.0 (from -r D:\a\Recoryn\Recoryn\requirements-desktop.txt (line 3))
+2026-11-25T20:34:56.0457669Z   Downloading pyside6_addons-6.12.0-cp310-abi3-win_amd64.whl.metadata (4.4 kB)
+2026-11-25T20:34:56.1310786Z Collecting shiboken6==6.12.0 (from -r D:\a\Recoryn\Recoryn\requirements-desktop.txt (line 4))
+2026-11-25T20:34:56.1493116Z   Downloading shiboken6-6.12.0-cp310-abi3-win_amd64.whl.metadata (2.6 kB)
+2026-11-25T20:34:56.1975630Z Collecting colorama==0.4.6 (from -r requirements-dev.txt (line 3))
+2026-11-25T20:34:56.2142253Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-11-25T20:34:56.8049888Z Collecting coverage==7.17.3 (from -r requirements-dev.txt (line 4))
+2026-11-25T20:34:56.8298791Z   Downloading coverage-7.17.3-cp311-cp311-win_amd64.whl.metadata (8.5 kB)
+2026-11-25T20:34:57.2609595Z Collecting hypothesis==6.170.15 (from -r requirements-dev.txt (line 5))
+2026-11-25T20:34:57.2893935Z   Downloading hypothesis-6.170.15-cp311-cp311-win_amd64.whl.metadata (5.6 kB)
+2026-11-25T20:34:57.3497249Z Collecting iniconfig==2.3.1 (from -r requirements-dev.txt (line 6))
+2026-11-25T20:34:57.3676202Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-11-25T20:34:57.5502804Z Collecting librt==0.16.0 (from -r requirements-dev.txt (line 7))
+2026-11-25T20:34:57.5696114Z   Downloading librt-0.16.0-cp311-cp311-win_amd64.whl.metadata (1.3 kB)
+2026-11-25T20:34:57.7195443Z Collecting mypy==1.20.2 (from -r requirements-dev.txt (line 8))
+2026-11-25T20:34:57.7374229Z   Downloading mypy-1.20.2-cp311-cp311-win_amd64.whl.metadata (2.4 kB)
+2026-11-25T20:34:57.8032926Z Collecting mypy_extensions==1.2.0 (from -r requirements-dev.txt (line 9))
+2026-11-25T20:34:57.8200697Z   Downloading mypy_extensions-1.2.0-py3-none-any.whl.metadata (1.1 kB)
+2026-11-25T20:34:58.0967095Z Collecting numpy==2.3.5 (from -r requirements-dev.txt (line 10))
+2026-11-25T20:34:58.1158823Z   Downloading numpy-2.3.5-cp311-cp311-win_amd64.whl.metadata (60 kB)
+2026-11-25T20:34:58.2012516Z Collecting packaging==26.3 (from -r requirements-dev.txt (line 11))
+2026-11-25T20:34:58.2177024Z   Downloading packaging-26.3-py3-none-any.whl.metadata (3.5 kB)
+2026-11-25T20:34:58.2678757Z Collecting pathspec==1.1.1 (from -r requirements-dev.txt (line 12))
+2026-11-25T20:34:58.2844972Z   Downloading pathspec-1.1.1-py3-none-any.whl.metadata (14 kB)
+2026-11-25T20:34:58.3350711Z Collecting pluggy==1.7.0 (from -r requirements-dev.txt (line 13))
+2026-11-25T20:34:58.3515906Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-11-25T20:34:58.4053304Z Collecting Pygments==2.21.0 (from -r requirements-dev.txt (line 14))
+2026-11-25T20:34:58.4230857Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-11-25T20:34:58.4941882Z Collecting pytest==9.2.0 (from -r requirements-dev.txt (line 15))
+2026-11-25T20:34:58.5226630Z   Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+2026-11-25T20:34:58.5721295Z Collecting pytest-cov==7.1.0 (from -r requirements-dev.txt (line 16))
+2026-11-25T20:34:58.5886860Z   Downloading pytest_cov-7.1.0-py3-none-any.whl.metadata (32 kB)
+2026-11-25T20:34:59.0012724Z Collecting ruff==0.15.22 (from -r requirements-dev.txt (line 17))
+2026-11-25T20:34:59.0192296Z   Downloading ruff-0.15.22-py3-none-win_amd64.whl.metadata (27 kB)
+2026-11-25T20:34:59.0664856Z Collecting sortedcontainers==2.4.0 (from -r requirements-dev.txt (line 18))
+2026-11-25T20:34:59.1040314Z   Downloading sortedcontainers-2.4.0-py2.py3-none-any.whl.metadata (10 kB)
+2026-11-25T20:34:59.1646017Z Collecting typing_extensions==4.16.0 (from -r requirements-dev.txt (line 19))
+2026-11-25T20:34:59.1813765Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-11-25T20:34:59.2286301Z Downloading pyside6_essentials-6.12.0-cp310-abi3-win_amd64.whl (82.2 MB)
+2026-11-25T20:35:01.3919737Z    ---------------------------------------- 82.2/82.2 MB 38.5 MB/s  0:00:02
+2026-11-25T20:35:01.4136132Z Downloading pyside6_addons-6.12.0-cp310-abi3-win_amd64.whl (40.5 MB)
+2026-11-25T20:35:01.9247746Z    ---------------------------------------- 40.5/40.5 MB 80.5 MB/s  0:00:00
+2026-11-25T20:35:01.9465752Z Downloading shiboken6-6.12.0-cp310-abi3-win_amd64.whl (1.3 MB)
+2026-11-25T20:35:01.9730439Z    ---------------------------------------- 1.3/1.3 MB 31.4 MB/s  0:00:00
+2026-11-25T20:35:01.9894338Z Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-11-25T20:35:02.0190045Z Downloading coverage-7.17.3-cp311-cp311-win_amd64.whl (230 kB)
+2026-11-25T20:35:02.0565948Z Downloading hypothesis-6.170.15-cp311-cp311-win_amd64.whl (693 kB)
+2026-11-25T20:35:02.0767280Z    ---------------------------------------- 693.9/693.9 kB 28.8 MB/s  0:00:00
+2026-11-25T20:35:02.0927114Z Downloading sortedcontainers-2.4.0-py2.py3-none-any.whl (29 kB)
+2026-11-25T20:35:02.1248963Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-11-25T20:35:02.1566255Z Downloading librt-0.16.0-cp311-cp311-win_amd64.whl (125 kB)
+2026-11-25T20:35:02.1949949Z Downloading mypy-1.20.2-cp311-cp311-win_amd64.whl (10.8 MB)
+2026-11-25T20:35:02.3346388Z    ---------------------------------------- 10.8/10.8 MB 75.1 MB/s  0:00:00
+2026-11-25T20:35:02.3513755Z Downloading mypy_extensions-1.2.0-py3-none-any.whl (5.1 kB)
+2026-11-25T20:35:02.3861931Z Downloading numpy-2.3.5-cp311-cp311-win_amd64.whl (13.1 MB)
+2026-11-25T20:35:02.9937112Z    ---------------------------------------- 13.1/13.1 MB 21.0 MB/s  0:00:00
+2026-11-25T20:35:03.0265631Z Downloading packaging-26.3-py3-none-any.whl (129 kB)
+2026-11-25T20:35:03.0596901Z Downloading pathspec-1.1.1-py3-none-any.whl (57 kB)
+2026-11-25T20:35:03.0908706Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-11-25T20:35:03.1214464Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-11-25T20:35:03.1457283Z    ---------------------------------------- 1.3/1.3 MB 30.9 MB/s  0:00:00
+2026-11-25T20:35:03.1675606Z Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+2026-11-25T20:35:03.2014929Z Downloading pytest_cov-7.1.0-py3-none-any.whl (22 kB)
+2026-11-25T20:35:03.2319603Z Downloading ruff-0.15.22-py3-none-win_amd64.whl (11.9 MB)
+2026-11-25T20:35:03.3779632Z    ---------------------------------------- 11.9/11.9 MB 74.8 MB/s  0:00:00
+2026-11-25T20:35:03.3946924Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-11-25T20:35:03.6932869Z Building wheels for collected packages: recoryn
+2026-11-25T20:35:03.6970086Z   Building editable for recoryn (pyproject.toml): started
+2026-11-25T20:35:04.0917984Z   Building editable for recoryn (pyproject.toml): finished with status 'done'
+2026-11-25T20:35:04.0952453Z   Created wheel for recoryn: filename=recoryn-0.2.0.dev2-0.editable-py3-none-any.whl size=9260 sha256=26d2025468a181969af3159379ecce79123f310de0fdcc5ebf874c5964d55dc0
+2026-11-25T20:35:04.0954257Z   Stored in directory: C:\Users\runneradmin\AppData\Local\Temp\pip-ephem-wheel-cache-mfw1n5n8\wheels\44\d4\19\da24398f5e2d3aa9cdd555b37706b139c1ee5df0e61a7fef48
+2026-11-25T20:35:04.0983714Z Successfully built recoryn
+2026-11-25T20:35:04.1884890Z Installing collected packages: sortedcontainers, typing_extensions, shiboken6, ruff, recoryn, Pygments, pluggy, pathspec, packaging, numpy, mypy_extensions, librt, iniconfig, hypothesis, coverage, colorama, pytest, PySide6-Essentials, mypy, pytest-cov, PySide6-Addons
+2026-11-25T20:35:28.8918068Z 
+2026-11-25T20:35:28.8939613Z Successfully installed PySide6-Addons-6.12.0 PySide6-Essentials-6.12.0 Pygments-2.21.0 colorama-0.4.6 coverage-7.17.3 hypothesis-6.170.15 iniconfig-2.3.1 librt-0.16.0 mypy-1.20.2 mypy_extensions-1.2.0 numpy-2.3.5 packaging-26.3 pathspec-1.1.1 pluggy-1.7.0 pytest-9.2.0 pytest-cov-7.1.0 recoryn-0.2.0.dev2 ruff-0.15.22 shiboken6-6.12.0 sortedcontainers-2.4.0 typing_extensions-4.16.0
+2026-11-25T20:35:29.3681486Z ##[group]Run python -m ruff check src tests scripts packaging
+2026-11-25T20:35:29.3681985Z [36;1mpython -m ruff check src tests scripts packaging[0m
+2026-11-25T20:35:29.3757261Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-25T20:35:29.3757626Z env:
+2026-11-25T20:35:29.3757901Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-25T20:35:29.3758366Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-25T20:35:29.3758818Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-25T20:35:29.3759234Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-25T20:35:29.3759640Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-25T20:35:29.3759957Z ##[endgroup]
+2026-11-25T20:35:29.8767834Z All checks passed!
+2026-11-25T20:35:30.0290306Z ##[group]Run python -m ruff format --check src tests scripts packaging
+2026-11-25T20:35:30.0290996Z [36;1mpython -m ruff format --check src tests scripts packaging[0m
+2026-11-25T20:35:30.0360229Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-25T20:35:30.0360567Z env:
+2026-11-25T20:35:30.0360823Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-25T20:35:30.0361438Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-25T20:35:30.0361882Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-25T20:35:30.0362268Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-25T20:35:30.0362654Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-25T20:35:30.0362972Z ##[endgroup]
+2026-11-25T20:35:30.4945154Z 217 files already formatted
+2026-11-25T20:35:30.6240388Z ##[group]Run $env:MYPYPATH = 'src'
+2026-11-25T20:35:30.6240751Z [36;1m$env:MYPYPATH = 'src'[0m
+2026-11-25T20:35:30.6241054Z [36;1mpython -m mypy src/recoryn scripts packaging[0m
+2026-11-25T20:35:30.6332166Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-25T20:35:30.6332525Z env:
+2026-11-25T20:35:30.6332798Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-25T20:35:30.6333257Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-25T20:35:30.6333732Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-25T20:35:30.6334437Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-25T20:35:30.6334846Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-25T20:35:30.6335157Z ##[endgroup]
+2026-11-25T20:35:39.2336015Z Success: no issues found in 95 source files
+2026-11-25T20:35:39.3751979Z ##[group]Run python -m pytest -q -p no:cacheprovider -W error::ResourceWarning --cov=recoryn --cov-branch --cov-report=term-missing --cov-report=json:coverage.json --cov-fail-under=85
+2026-11-25T20:35:39.3753372Z [36;1mpython -m pytest -q -p no:cacheprovider -W error::ResourceWarning --cov=recoryn --cov-branch --cov-report=term-missing --cov-report=json:coverage.json --cov-fail-under=85[0m
+2026-11-25T20:35:39.3824809Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-25T20:35:39.3825144Z env:
+2026-11-25T20:35:39.3825422Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-25T20:35:39.3825892Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-25T20:35:39.3826353Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-25T20:35:39.3826753Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-25T20:35:39.3827189Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-25T20:35:39.3827529Z   QT_QPA_PLATFORM: offscreen
+2026-11-25T20:35:39.3827754Z   HF_HUB_OFFLINE: 1
+2026-11-25T20:35:39.3827949Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-25T20:35:39.3828167Z ##[endgroup]
+2026-11-25T20:36:14.3739510Z ........................................................................ [  0%]
+2026-11-25T20:36:41.1007266Z ........................................................................ [  0%]
+2026-11-25T20:37:19.8187701Z ........................................................................ [  0%]
+2026-11-25T20:37:58.9356135Z ........................................................................ [  1%]
+2026-11-25T20:38:08.3838857Z ........................................................................ [  1%]
+2026-11-25T20:38:25.8273782Z ........................................................................ [  1%]
+2026-11-25T22:34:40.6601694Z ##[error]The operation was canceled.
+2026-11-25T22:34:40.8484398Z Post job cleanup.
+2026-11-25T22:34:41.2897953Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-11-25T22:34:41.3330077Z git version 2.56.1.windows.1
+2026-11-25T22:34:41.3398783Z Temporarily overriding HOME='D:\a\_temp\fe423cca-0eb6-41e9-82ba-c71f66026a00' before making global git config changes
+2026-11-25T22:34:41.3400475Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-25T22:34:41.3409802Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\Recoryn\Recoryn
+2026-11-25T22:34:41.3795362Z Removing SSH command configuration
+2026-11-25T22:34:41.3808783Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-25T22:34:41.4186299Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-25T22:34:42.0150041Z Removing HTTP extra header
+2026-11-25T22:34:42.0160298Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-25T22:34:42.0533425Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-25T22:34:42.6031886Z Removing includeIf entries pointing to credentials config files
+2026-11-25T22:34:42.6044095Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-25T22:34:42.6376302Z includeif.gitdir:D:/a/Recoryn/Recoryn/.git.path
+2026-11-25T22:34:42.6377438Z includeif.gitdir:D:/a/Recoryn/Recoryn/.git/worktrees/*.path
+2026-11-25T22:34:42.6415111Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/Recoryn/Recoryn/.git.path
+2026-11-25T22:34:42.6737989Z D:\a\_temp\git-credentials-8bbd83a7-44df-4fd5-bd07-69bcf6e429f5.config
+2026-11-25T22:34:42.6778714Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/Recoryn/Recoryn/.git.path D:\a\_temp\git-credentials-8bbd83a7-44df-4fd5-bd07-69bcf6e429f5.config
+2026-11-25T22:34:42.7142024Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/Recoryn/Recoryn/.git/worktrees/*.path
+2026-11-25T22:34:42.7500146Z D:\a\_temp\git-credentials-8bbd83a7-44df-4fd5-bd07-69bcf6e429f5.config
+2026-11-25T22:34:42.7548114Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/Recoryn/Recoryn/.git/worktrees/*.path D:\a\_temp\git-credentials-8bbd83a7-44df-4fd5-bd07-69bcf6e429f5.config
+2026-11-25T22:34:42.7927169Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-25T22:34:43.3369041Z Removing credentials config 'D:\a\_temp\git-credentials-8bbd83a7-44df-4fd5-bd07-69bcf6e429f5.config'
+2026-11-25T22:34:43.3713886Z Cleaning up orphan processes

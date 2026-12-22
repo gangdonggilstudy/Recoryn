@@ -1,0 +1,547 @@
+﻿2026-11-22T22:28:26.6794054Z Current runner version: '2.338.2'
+2026-11-22T22:28:26.6810346Z ##[group]Runner Image Provisioner
+2026-11-22T22:28:26.6810796Z Hosted Compute Agent
+2026-11-22T22:28:26.6811127Z Version: 20261111.635
+2026-11-22T22:28:26.6811448Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-22T22:28:26.6811828Z Build Date: 2026-11-11T01:49:01Z
+2026-11-22T22:28:26.6812250Z Worker ID: {d6718d47-d303-410b-9a27-cead818ce475}
+2026-11-22T22:28:26.6812624Z Region: westus3
+2026-11-22T22:28:26.6812958Z Cloud: Azure
+2026-11-22T22:28:26.6813258Z ##[endgroup]
+2026-11-22T22:28:26.6813955Z ##[group]Operating System
+2026-11-22T22:28:26.6814280Z Microsoft Windows Server 2025
+2026-11-22T22:28:26.6814905Z 10.0.26100
+2026-11-22T22:28:26.6815180Z Datacenter
+2026-11-22T22:28:26.6815445Z ##[endgroup]
+2026-11-22T22:28:26.6815717Z ##[group]Runner Image
+2026-11-22T22:28:26.6816051Z Image: windows-2025-vs2026
+2026-11-22T22:28:26.6816354Z Version: 20261116.315.1
+2026-11-22T22:28:26.6817190Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261116.315/images/windows/Windows2025-VS2026-Readme.md
+2026-11-22T22:28:26.6818023Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261116.315
+2026-11-22T22:28:26.6818560Z ##[endgroup]
+2026-11-22T22:28:26.6819120Z ##[group]GITHUB_TOKEN Permissions
+2026-11-22T22:28:26.6820315Z Contents: read
+2026-11-22T22:28:26.6820608Z Metadata: read
+2026-11-22T22:28:26.6820895Z ##[endgroup]
+2026-11-22T22:28:26.6822088Z Secret source: Actions
+2026-11-22T22:28:26.6822552Z Cache mode: write
+2026-11-22T22:28:26.6822911Z Prepare workflow directory
+2026-11-22T22:28:26.7023478Z Prepare all required actions
+2026-11-22T22:28:26.7054313Z Getting action download info
+2026-11-22T22:28:27.0073655Z Download action repository 'actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803' (SHA:d23441a48e516b6c34aea4fa41551a30e30af803)
+2026-11-22T22:28:27.0883828Z Download action repository 'actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1' (SHA:ece7cb06caefa5fff74198d8649806c4678c61a1)
+2026-11-22T22:28:27.2599423Z Complete job name: core (3.13)
+2026-11-22T22:28:27.3656041Z ##[group]Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+2026-11-22T22:28:27.3656854Z with:
+2026-11-22T22:28:27.3657077Z   persist-credentials: false
+2026-11-22T22:28:27.3657354Z   repository: gangdonggilstudy/Recoryn
+2026-11-22T22:28:27.3659336Z   token: ***
+2026-11-22T22:28:27.3659552Z   ssh-strict: true
+2026-11-22T22:28:27.3659771Z   ssh-user: git
+2026-11-22T22:28:27.3659981Z   clean: true
+2026-11-22T22:28:27.3660202Z   sparse-checkout-cone-mode: true
+2026-11-22T22:28:27.3660466Z   fetch-depth: 1
+2026-11-22T22:28:27.3660680Z   fetch-tags: false
+2026-11-22T22:28:27.3660908Z   show-progress: true
+2026-11-22T22:28:27.3661135Z   lfs: false
+2026-11-22T22:28:27.3661343Z   submodules: false
+2026-11-22T22:28:27.3661568Z   set-safe-directory: true
+2026-11-22T22:28:27.3661824Z   allow-unsafe-pr-checkout: false
+2026-11-22T22:28:27.3662184Z ##[endgroup]
+2026-11-22T22:28:27.4586135Z Syncing repository: gangdonggilstudy/Recoryn
+2026-11-22T22:28:27.4587426Z ##[group]Getting Git version info
+2026-11-22T22:28:27.4587772Z Working directory is 'D:\a\Recoryn\Recoryn'
+2026-11-22T22:28:27.5065796Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-11-22T22:28:27.8126181Z git version 2.56.1.windows.1
+2026-11-22T22:28:27.8161220Z ##[endgroup]
+2026-11-22T22:28:27.8175200Z Temporarily overriding HOME='D:\a\_temp\e3adc182-cc95-419b-aed2-bc3c16ba52f1' before making global git config changes
+2026-11-22T22:28:27.8175960Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-22T22:28:27.8182488Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\Recoryn\Recoryn
+2026-11-22T22:28:27.8760655Z Deleting the contents of 'D:\a\Recoryn\Recoryn'
+2026-11-22T22:28:27.8764988Z ##[group]Determining repository object format
+2026-11-22T22:28:27.8766871Z ##[endgroup]
+2026-11-22T22:28:27.8767325Z ##[group]Initializing the repository
+2026-11-22T22:28:27.8773134Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\Recoryn\Recoryn
+2026-11-22T22:28:27.9538703Z Initialized empty Git repository in D:/a/Recoryn/Recoryn/.git/
+2026-11-22T22:28:27.9571271Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/gangdonggilstudy/Recoryn
+2026-11-22T22:28:28.0120488Z ##[endgroup]
+2026-11-22T22:28:28.0120983Z ##[group]Disabling automatic garbage collection
+2026-11-22T22:28:28.0126933Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-11-22T22:28:28.0378545Z ##[endgroup]
+2026-11-22T22:28:28.0378990Z ##[group]Setting up auth
+2026-11-22T22:28:28.0379816Z Removing SSH command configuration
+2026-11-22T22:28:28.0389735Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-22T22:28:28.0650934Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-22T22:28:29.3754390Z Removing HTTP extra header
+2026-11-22T22:28:29.3761222Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-22T22:28:29.4000201Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-22T22:28:29.7628270Z Removing includeIf entries pointing to credentials config files
+2026-11-22T22:28:29.7639151Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-22T22:28:29.7878311Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-22T22:28:30.1323777Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-9150b1b8-85c7-4a67-9c5a-7dc86d09a33d.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-11-22T22:28:30.1561186Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/Recoryn/Recoryn/.git.path D:\a\_temp\git-credentials-9150b1b8-85c7-4a67-9c5a-7dc86d09a33d.config
+2026-11-22T22:28:30.1784672Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/Recoryn/Recoryn/.git/worktrees/*.path D:\a\_temp\git-credentials-9150b1b8-85c7-4a67-9c5a-7dc86d09a33d.config
+2026-11-22T22:28:30.2058837Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-9150b1b8-85c7-4a67-9c5a-7dc86d09a33d.config
+2026-11-22T22:28:30.2283115Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-9150b1b8-85c7-4a67-9c5a-7dc86d09a33d.config
+2026-11-22T22:28:30.2519045Z ##[endgroup]
+2026-11-22T22:28:30.2519478Z ##[group]Fetching the repository
+2026-11-22T22:28:30.2528078Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +9f2cdf2978fa3a161fabdd3bdde5e850a1fcf930:refs/remotes/origin/main
+2026-11-22T22:28:31.7353255Z From https://github.com/gangdonggilstudy/Recoryn
+2026-11-22T22:28:31.7353779Z  * [new ref]         9f2cdf2978fa3a161fabdd3bdde5e850a1fcf930 -> origin/main
+2026-11-22T22:28:31.7389691Z [command]"C:\Program Files\Git\bin\git.exe" branch --list --remote origin/main
+2026-11-22T22:28:31.7666965Z   origin/main
+2026-11-22T22:28:31.7692736Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse refs/remotes/origin/main
+2026-11-22T22:28:31.7948734Z 9f2cdf2978fa3a161fabdd3bdde5e850a1fcf930
+2026-11-22T22:28:31.7968085Z ##[endgroup]
+2026-11-22T22:28:31.7968305Z ##[group]Determining the checkout info
+2026-11-22T22:28:31.7969547Z ##[endgroup]
+2026-11-22T22:28:31.7975620Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-11-22T22:28:31.8323267Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-11-22T22:28:31.8548187Z ##[group]Checking out the ref
+2026-11-22T22:28:31.8553933Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B main refs/remotes/origin/main
+2026-11-22T22:28:31.9563543Z Switched to a new branch 'main'
+2026-11-22T22:28:31.9578090Z branch 'main' set up to track 'origin/main'.
+2026-11-22T22:28:31.9607983Z ##[endgroup]
+2026-11-22T22:28:31.9934601Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-11-22T22:28:32.0165956Z 9f2cdf2978fa3a161fabdd3bdde5e850a1fcf930
+2026-11-22T22:28:32.0194488Z ##[group]Removing auth
+2026-11-22T22:28:32.0194724Z Removing SSH command configuration
+2026-11-22T22:28:32.0199957Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-22T22:28:32.0439664Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-22T22:28:32.4388799Z Removing HTTP extra header
+2026-11-22T22:28:32.4395305Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-22T22:28:32.4651938Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-22T22:28:32.8334107Z Removing includeIf entries pointing to credentials config files
+2026-11-22T22:28:32.8339901Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-22T22:28:32.8548597Z includeif.gitdir:D:/a/Recoryn/Recoryn/.git.path
+2026-11-22T22:28:32.8550028Z includeif.gitdir:D:/a/Recoryn/Recoryn/.git/worktrees/*.path
+2026-11-22T22:28:32.8550369Z includeif.gitdir:/github/workspace/.git.path
+2026-11-22T22:28:32.8550696Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-22T22:28:32.8580869Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/Recoryn/Recoryn/.git.path
+2026-11-22T22:28:32.8792453Z D:\a\_temp\git-credentials-9150b1b8-85c7-4a67-9c5a-7dc86d09a33d.config
+2026-11-22T22:28:32.8820313Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/Recoryn/Recoryn/.git.path D:\a\_temp\git-credentials-9150b1b8-85c7-4a67-9c5a-7dc86d09a33d.config
+2026-11-22T22:28:32.9064887Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/Recoryn/Recoryn/.git/worktrees/*.path
+2026-11-22T22:28:32.9274154Z D:\a\_temp\git-credentials-9150b1b8-85c7-4a67-9c5a-7dc86d09a33d.config
+2026-11-22T22:28:32.9303699Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/Recoryn/Recoryn/.git/worktrees/*.path D:\a\_temp\git-credentials-9150b1b8-85c7-4a67-9c5a-7dc86d09a33d.config
+2026-11-22T22:28:32.9537504Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-22T22:28:32.9742770Z /github/runner_temp/git-credentials-9150b1b8-85c7-4a67-9c5a-7dc86d09a33d.config
+2026-11-22T22:28:32.9767575Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-9150b1b8-85c7-4a67-9c5a-7dc86d09a33d.config
+2026-11-22T22:28:33.0011322Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-22T22:28:33.0226791Z /github/runner_temp/git-credentials-9150b1b8-85c7-4a67-9c5a-7dc86d09a33d.config
+2026-11-22T22:28:33.0251857Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-9150b1b8-85c7-4a67-9c5a-7dc86d09a33d.config
+2026-11-22T22:28:33.0489800Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-22T22:28:33.4444303Z Removing credentials config 'D:\a\_temp\git-credentials-9150b1b8-85c7-4a67-9c5a-7dc86d09a33d.config'
+2026-11-22T22:28:33.4455507Z ##[endgroup]
+2026-11-22T22:28:33.5063811Z ##[group]Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+2026-11-22T22:28:33.5064076Z with:
+2026-11-22T22:28:33.5137288Z   python-version: 3.13
+2026-11-22T22:28:33.5137423Z   check-latest: false
+2026-11-22T22:28:33.5138695Z   token: ***
+2026-11-22T22:28:33.5138808Z   update-environment: true
+2026-11-22T22:28:33.5138937Z   allow-prereleases: false
+2026-11-22T22:28:33.5139063Z   freethreaded: false
+2026-11-22T22:28:33.5139175Z ##[endgroup]
+2026-11-22T22:28:33.6165604Z ##[group]Installed versions
+2026-11-22T22:28:33.6318875Z Successfully set up CPython (3.13.17)
+2026-11-22T22:28:33.6319330Z ##[endgroup]
+2026-11-22T22:28:33.6535109Z ##[group]Run python -m pip install -r requirements-dev.txt
+2026-11-22T22:28:33.6535465Z [36;1mpython -m pip install -r requirements-dev.txt[0m
+2026-11-22T22:28:33.7211985Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-22T22:28:33.7212169Z env:
+2026-11-22T22:28:33.7212317Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-11-22T22:28:33.7212568Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.13.17\x64/lib/pkgconfig
+2026-11-22T22:28:33.7212801Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-11-22T22:28:33.7213017Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-11-22T22:28:33.7213227Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-11-22T22:28:33.7213395Z ##[endgroup]
+2026-11-22T22:28:37.7090556Z Obtaining file:///D:/a/Recoryn/Recoryn (from -r requirements-dev.txt (line 20))
+2026-11-22T22:28:37.7109166Z   Installing build dependencies: started
+2026-11-22T22:28:39.1833624Z   Installing build dependencies: finished with status 'done'
+2026-11-22T22:28:39.1845798Z   Checking if build backend supports build_editable: started
+2026-11-22T22:28:39.5118485Z   Checking if build backend supports build_editable: finished with status 'done'
+2026-11-22T22:28:39.5136870Z   Getting requirements to build editable: started
+2026-11-22T22:28:39.8367254Z   Getting requirements to build editable: finished with status 'done'
+2026-11-22T22:28:39.8390233Z   Preparing editable metadata (pyproject.toml): started
+2026-11-22T22:28:40.0335092Z   Preparing editable metadata (pyproject.toml): finished with status 'done'
+2026-11-22T22:28:40.1426193Z Collecting PySide6-Essentials==6.12.0 (from -r D:\a\Recoryn\Recoryn\requirements-desktop.txt (line 2))
+2026-11-22T22:28:40.1806723Z   Downloading pyside6_essentials-6.12.0-cp310-abi3-win_amd64.whl.metadata (3.9 kB)
+2026-11-22T22:28:40.2331413Z Collecting PySide6-Addons==6.12.0 (from -r D:\a\Recoryn\Recoryn\requirements-desktop.txt (line 3))
+2026-11-22T22:28:40.2370116Z   Downloading pyside6_addons-6.12.0-cp310-abi3-win_amd64.whl.metadata (4.4 kB)
+2026-11-22T22:28:40.2857612Z Collecting shiboken6==6.12.0 (from -r D:\a\Recoryn\Recoryn\requirements-desktop.txt (line 4))
+2026-11-22T22:28:40.2909397Z   Downloading shiboken6-6.12.0-cp310-abi3-win_amd64.whl.metadata (2.6 kB)
+2026-11-22T22:28:40.3314788Z Collecting colorama==0.4.6 (from -r requirements-dev.txt (line 3))
+2026-11-22T22:28:40.3353125Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-11-22T22:28:40.6890584Z Collecting coverage==7.17.3 (from -r requirements-dev.txt (line 4))
+2026-11-22T22:28:40.6960235Z   Downloading coverage-7.17.3-cp313-cp313-win_amd64.whl.metadata (8.5 kB)
+2026-11-22T22:28:40.9636340Z Collecting hypothesis==6.170.15 (from -r requirements-dev.txt (line 5))
+2026-11-22T22:28:40.9693689Z   Downloading hypothesis-6.170.15-cp313-cp313-win_amd64.whl.metadata (5.6 kB)
+2026-11-22T22:28:41.0108160Z Collecting iniconfig==2.3.1 (from -r requirements-dev.txt (line 6))
+2026-11-22T22:28:41.0146985Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-11-22T22:28:41.1331669Z Collecting librt==0.16.0 (from -r requirements-dev.txt (line 7))
+2026-11-22T22:28:41.1379799Z   Downloading librt-0.16.0-cp313-cp313-win_amd64.whl.metadata (1.3 kB)
+2026-11-22T22:28:41.2363174Z Collecting mypy==1.20.2 (from -r requirements-dev.txt (line 8))
+2026-11-22T22:28:41.2418431Z   Downloading mypy-1.20.2-cp313-cp313-win_amd64.whl.metadata (2.4 kB)
+2026-11-22T22:28:41.2827095Z Collecting mypy_extensions==1.2.0 (from -r requirements-dev.txt (line 9))
+2026-11-22T22:28:41.2865052Z   Downloading mypy_extensions-1.2.0-py3-none-any.whl.metadata (1.1 kB)
+2026-11-22T22:28:41.4327679Z Collecting numpy==2.3.5 (from -r requirements-dev.txt (line 10))
+2026-11-22T22:28:41.4378432Z   Downloading numpy-2.3.5-cp313-cp313-win_amd64.whl.metadata (60 kB)
+2026-11-22T22:28:41.5118140Z Collecting packaging==26.3 (from -r requirements-dev.txt (line 11))
+2026-11-22T22:28:41.5158988Z   Downloading packaging-26.3-py3-none-any.whl.metadata (3.5 kB)
+2026-11-22T22:28:41.5596605Z Collecting pathspec==1.1.1 (from -r requirements-dev.txt (line 12))
+2026-11-22T22:28:41.5635122Z   Downloading pathspec-1.1.1-py3-none-any.whl.metadata (14 kB)
+2026-11-22T22:28:41.6230039Z Collecting pluggy==1.7.0 (from -r requirements-dev.txt (line 13))
+2026-11-22T22:28:41.6294587Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-11-22T22:28:41.6723763Z Collecting Pygments==2.21.0 (from -r requirements-dev.txt (line 14))
+2026-11-22T22:28:41.6765056Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-11-22T22:28:41.7244944Z Collecting pytest==9.2.0 (from -r requirements-dev.txt (line 15))
+2026-11-22T22:28:41.7295569Z   Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+2026-11-22T22:28:41.7725163Z Collecting pytest-cov==7.1.0 (from -r requirements-dev.txt (line 16))
+2026-11-22T22:28:41.7762249Z   Downloading pytest_cov-7.1.0-py3-none-any.whl.metadata (32 kB)
+2026-11-22T22:28:42.0063360Z Collecting ruff==0.15.22 (from -r requirements-dev.txt (line 17))
+2026-11-22T22:28:42.0119765Z   Downloading ruff-0.15.22-py3-none-win_amd64.whl.metadata (27 kB)
+2026-11-22T22:28:42.0562663Z Collecting sortedcontainers==2.4.0 (from -r requirements-dev.txt (line 18))
+2026-11-22T22:28:42.0600222Z   Downloading sortedcontainers-2.4.0-py2.py3-none-any.whl.metadata (10 kB)
+2026-11-22T22:28:42.1017825Z Collecting typing_extensions==4.16.0 (from -r requirements-dev.txt (line 19))
+2026-11-22T22:28:42.1065600Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-11-22T22:28:42.1390770Z Downloading pyside6_essentials-6.12.0-cp310-abi3-win_amd64.whl (82.2 MB)
+2026-11-22T22:28:43.5403371Z    ---------------------------------------- 82.2/82.2 MB 58.6 MB/s  0:00:01
+2026-11-22T22:28:43.5511350Z Downloading pyside6_addons-6.12.0-cp310-abi3-win_amd64.whl (40.5 MB)
+2026-11-22T22:28:44.1889384Z    ---------------------------------------- 40.5/40.5 MB 63.3 MB/s  0:00:00
+2026-11-22T22:28:44.1955574Z Downloading shiboken6-6.12.0-cp310-abi3-win_amd64.whl (1.3 MB)
+2026-11-22T22:28:44.2510589Z    ---------------------------------------- 1.3/1.3 MB 18.8 MB/s  0:00:00
+2026-11-22T22:28:44.2566545Z Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-11-22T22:28:44.2756059Z Downloading coverage-7.17.3-cp313-cp313-win_amd64.whl (231 kB)
+2026-11-22T22:28:44.2957325Z Downloading hypothesis-6.170.15-cp313-cp313-win_amd64.whl (691 kB)
+2026-11-22T22:28:44.3203876Z    ---------------------------------------- 691.4/691.4 kB 20.8 MB/s  0:00:00
+2026-11-22T22:28:44.3238960Z Downloading sortedcontainers-2.4.0-py2.py3-none-any.whl (29 kB)
+2026-11-22T22:28:44.3414874Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-11-22T22:28:44.3603545Z Downloading librt-0.16.0-cp313-cp313-win_amd64.whl (126 kB)
+2026-11-22T22:28:44.3781715Z Downloading mypy-1.20.2-cp313-cp313-win_amd64.whl (10.9 MB)
+2026-11-22T22:28:44.5577848Z    ---------------------------------------- 10.9/10.9 MB 61.2 MB/s  0:00:00
+2026-11-22T22:28:44.5620099Z Downloading mypy_extensions-1.2.0-py3-none-any.whl (5.1 kB)
+2026-11-22T22:28:44.5813551Z Downloading numpy-2.3.5-cp313-cp313-win_amd64.whl (12.8 MB)
+2026-11-22T22:28:44.7747285Z    ---------------------------------------- 12.8/12.8 MB 65.9 MB/s  0:00:00
+2026-11-22T22:28:44.7788292Z Downloading packaging-26.3-py3-none-any.whl (129 kB)
+2026-11-22T22:28:44.7967618Z Downloading pathspec-1.1.1-py3-none-any.whl (57 kB)
+2026-11-22T22:28:44.8168115Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-11-22T22:28:44.8332757Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-11-22T22:28:44.8618592Z    ---------------------------------------- 1.3/1.3 MB 36.7 MB/s  0:00:00
+2026-11-22T22:28:44.8653674Z Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+2026-11-22T22:28:44.8876249Z Downloading pytest_cov-7.1.0-py3-none-any.whl (22 kB)
+2026-11-22T22:28:44.9093985Z Downloading ruff-0.15.22-py3-none-win_amd64.whl (11.9 MB)
+2026-11-22T22:28:45.1003053Z    ---------------------------------------- 11.9/11.9 MB 61.8 MB/s  0:00:00
+2026-11-22T22:28:45.1041337Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-11-22T22:28:45.3075042Z Building wheels for collected packages: recoryn
+2026-11-22T22:28:45.3100306Z   Building editable for recoryn (pyproject.toml): started
+2026-11-22T22:28:45.5308354Z   Building editable for recoryn (pyproject.toml): finished with status 'done'
+2026-11-22T22:28:45.5336624Z   Created wheel for recoryn: filename=recoryn-0.2.0.dev2-0.editable-py3-none-any.whl size=9260 sha256=8177d577f04c038249a2e20a7f94b29c585a3ca78c173640e122890808c34a4b
+2026-11-22T22:28:45.5337902Z   Stored in directory: C:\Users\runneradmin\AppData\Local\Temp\pip-ephem-wheel-cache-v0at0h95\wheels\b2\a0\0d\fc69c80b09cbbb72fb91ca27574de707f79b4bce2aadf593e6
+2026-11-22T22:28:45.5357284Z Successfully built recoryn
+2026-11-22T22:28:45.5856566Z Installing collected packages: sortedcontainers, typing_extensions, shiboken6, ruff, recoryn, Pygments, pluggy, pathspec, packaging, numpy, mypy_extensions, librt, iniconfig, hypothesis, coverage, colorama, pytest, PySide6-Essentials, mypy, pytest-cov, PySide6-Addons
+2026-11-22T22:28:59.1443823Z 
+2026-11-22T22:28:59.1461871Z Successfully installed PySide6-Addons-6.12.0 PySide6-Essentials-6.12.0 Pygments-2.21.0 colorama-0.4.6 coverage-7.17.3 hypothesis-6.170.15 iniconfig-2.3.1 librt-0.16.0 mypy-1.20.2 mypy_extensions-1.2.0 numpy-2.3.5 packaging-26.3 pathspec-1.1.1 pluggy-1.7.0 pytest-9.2.0 pytest-cov-7.1.0 recoryn-0.2.0.dev2 ruff-0.15.22 shiboken6-6.12.0 sortedcontainers-2.4.0 typing_extensions-4.16.0
+2026-11-22T22:28:59.3724474Z ##[group]Run python -m ruff check src tests scripts packaging
+2026-11-22T22:28:59.3724774Z [36;1mpython -m ruff check src tests scripts packaging[0m
+2026-11-22T22:28:59.3774744Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-22T22:28:59.3774951Z env:
+2026-11-22T22:28:59.3775108Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-11-22T22:28:59.3775358Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.13.17\x64/lib/pkgconfig
+2026-11-22T22:28:59.3775610Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-11-22T22:28:59.3775829Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-11-22T22:28:59.3776044Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-11-22T22:28:59.3776217Z ##[endgroup]
+2026-11-22T22:28:59.6633895Z All checks passed!
+2026-11-22T22:29:00.0103784Z ##[group]Run python -m ruff format --check src tests scripts packaging
+2026-11-22T22:29:00.0104098Z [36;1mpython -m ruff format --check src tests scripts packaging[0m
+2026-11-22T22:29:00.0150423Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-22T22:29:00.0150608Z env:
+2026-11-22T22:29:00.0150757Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-11-22T22:29:00.0151141Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.13.17\x64/lib/pkgconfig
+2026-11-22T22:29:00.0151376Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-11-22T22:29:00.0151585Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-11-22T22:29:00.0151794Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-11-22T22:29:00.0151964Z ##[endgroup]
+2026-11-22T22:29:00.2475650Z 148 files already formatted
+2026-11-22T22:29:00.3361152Z ##[group]Run $env:MYPYPATH = 'src'
+2026-11-22T22:29:00.3361390Z [36;1m$env:MYPYPATH = 'src'[0m
+2026-11-22T22:29:00.3361553Z [36;1mpython -m mypy src/recoryn scripts packaging[0m
+2026-11-22T22:29:00.3407352Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-22T22:29:00.3407544Z env:
+2026-11-22T22:29:00.3407691Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-11-22T22:29:00.3407933Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.13.17\x64/lib/pkgconfig
+2026-11-22T22:29:00.3408182Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-11-22T22:29:00.3408393Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-11-22T22:29:00.3408602Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-11-22T22:29:00.3408769Z ##[endgroup]
+2026-11-22T22:29:05.1952060Z Success: no issues found in 83 source files
+2026-11-22T22:29:05.2923978Z ##[group]Run python -m pytest -q -p no:cacheprovider -W error::ResourceWarning --cov=recoryn --cov-branch --cov-report=term-missing --cov-report=json:coverage.json --cov-fail-under=85
+2026-11-22T22:29:05.2924677Z [36;1mpython -m pytest -q -p no:cacheprovider -W error::ResourceWarning --cov=recoryn --cov-branch --cov-report=term-missing --cov-report=json:coverage.json --cov-fail-under=85[0m
+2026-11-22T22:29:05.2970197Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-22T22:29:05.2970390Z env:
+2026-11-22T22:29:05.2970536Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-11-22T22:29:05.2970779Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.13.17\x64/lib/pkgconfig
+2026-11-22T22:29:05.2971015Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-11-22T22:29:05.2971226Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-11-22T22:29:05.2971464Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-11-22T22:29:05.2971644Z   QT_QPA_PLATFORM: offscreen
+2026-11-22T22:29:05.2971759Z   HF_HUB_OFFLINE: 1
+2026-11-22T22:29:05.2971863Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-22T22:29:05.2971984Z ##[endgroup]
+2026-11-22T22:29:17.3396652Z ........................................................................ [  0%]
+2026-11-22T22:29:32.4630688Z ........................................................................ [  1%]
+2026-11-22T22:29:38.5784054Z ........................................................................ [  2%]
+2026-11-22T22:29:48.3781767Z ........................................................................ [  3%]
+2026-11-22T22:29:50.2216296Z ........................................................................ [  4%]
+2026-11-22T22:29:54.6197727Z ........................................................................ [  5%]
+2026-11-22T22:30:00.8079318Z ........................................................................ [  6%]
+2026-11-22T22:30:10.5366408Z ........................................................................ [  7%]
+2026-11-22T22:30:19.4830650Z ........................................................................ [  8%]
+2026-11-22T22:30:39.4933637Z ........................................................................ [  8%]
+2026-11-22T22:30:39.7850997Z ........................................................................ [  9%]
+2026-11-22T22:30:39.8567018Z ........................................................................ [ 10%]
+2026-11-22T22:30:39.9300741Z ........................................................................ [ 11%]
+2026-11-22T22:30:40.1265061Z ........................................................................ [ 12%]
+2026-11-22T22:30:40.1955711Z ........................................................................ [ 13%]
+2026-11-22T22:30:40.2672773Z ........................................................................ [ 14%]
+2026-11-22T22:30:40.4108660Z ........................................................................ [ 15%]
+2026-11-22T22:30:40.5444239Z ........................................................................ [ 16%]
+2026-11-22T22:30:40.6219618Z ........................................................................ [ 17%]
+2026-11-22T22:30:40.6991917Z ........................................................................ [ 17%]
+2026-11-22T22:30:40.9056756Z ........................................................................ [ 18%]
+2026-11-22T22:30:40.9732669Z ........................................................................ [ 19%]
+2026-11-22T22:30:41.0406121Z ........................................................................ [ 20%]
+2026-11-22T22:30:41.1519748Z ........................................................................ [ 21%]
+2026-11-22T22:30:41.2498842Z ........................................................................ [ 22%]
+2026-11-22T22:30:41.2997771Z ........................................................................ [ 23%]
+2026-11-22T22:30:41.3473671Z ........................................................................ [ 24%]
+2026-11-22T22:30:41.4959240Z ........................................................................ [ 25%]
+2026-11-22T22:30:41.5493688Z ........................................................................ [ 26%]
+2026-11-22T22:30:41.6071530Z ........................................................................ [ 26%]
+2026-11-22T22:30:41.6613143Z ........................................................................ [ 27%]
+2026-11-22T22:30:41.7149823Z ........................................................................ [ 28%]
+2026-11-22T22:30:41.7676701Z ........................................................................ [ 29%]
+2026-11-22T22:30:41.8197605Z ........................................................................ [ 30%]
+2026-11-22T22:30:41.8775741Z ........................................................................ [ 31%]
+2026-11-22T22:30:41.9330450Z ........................................................................ [ 32%]
+2026-11-22T22:30:41.9854005Z ........................................................................ [ 33%]
+2026-11-22T22:30:42.0402645Z ........................................................................ [ 34%]
+2026-11-22T22:30:42.0938010Z ........................................................................ [ 34%]
+2026-11-22T22:30:42.1486596Z ........................................................................ [ 35%]
+2026-11-22T22:30:42.2027455Z ........................................................................ [ 36%]
+2026-11-22T22:30:42.2562039Z ........................................................................ [ 37%]
+2026-11-22T22:30:42.3111293Z ........................................................................ [ 38%]
+2026-11-22T22:30:42.3638648Z ........................................................................ [ 39%]
+2026-11-22T22:30:42.4163886Z ........................................................................ [ 40%]
+2026-11-22T22:30:42.4693964Z ........................................................................ [ 41%]
+2026-11-22T22:30:42.5225560Z ........................................................................ [ 42%]
+2026-11-22T22:30:42.5813853Z ........................................................................ [ 43%]
+2026-11-22T22:30:42.6364614Z ........................................................................ [ 43%]
+2026-11-22T22:30:42.7041045Z ........................................................................ [ 44%]
+2026-11-22T22:30:42.7890571Z ........................................................................ [ 45%]
+2026-11-22T22:30:42.8351855Z ........................................................................ [ 46%]
+2026-11-22T22:30:42.8818973Z ........................................................................ [ 47%]
+2026-11-22T22:30:42.9298239Z ........................................................................ [ 48%]
+2026-11-22T22:30:42.9758618Z ........................................................................ [ 49%]
+2026-11-22T22:30:43.0275790Z ........................................................................ [ 50%]
+2026-11-22T22:30:43.0862239Z ........................................................................ [ 51%]
+2026-11-22T22:30:45.5852026Z ........................................................................ [ 52%]
+2026-11-22T22:30:45.7363711Z ........................................................................ [ 52%]
+2026-11-22T22:30:45.8674566Z ........................................................................ [ 53%]
+2026-11-22T22:30:45.9964095Z ........................................................................ [ 54%]
+2026-11-22T22:30:46.1136798Z ........................................................................ [ 55%]
+2026-11-22T22:30:46.2310076Z ........................................................................ [ 56%]
+2026-11-22T22:30:46.3583759Z ........................................................................ [ 57%]
+2026-11-22T22:30:46.4816465Z ........................................................................ [ 58%]
+2026-11-22T22:30:46.5983497Z ........................................................................ [ 59%]
+2026-11-22T22:30:46.7199620Z ........................................................................ [ 60%]
+2026-11-22T22:30:46.8390903Z ........................................................................ [ 61%]
+2026-11-22T22:30:46.9580387Z ........................................................................ [ 61%]
+2026-11-22T22:30:47.0799056Z ........................................................................ [ 62%]
+2026-11-22T22:30:47.2014704Z ........................................................................ [ 63%]
+2026-11-22T22:30:47.3234407Z ........................................................................ [ 64%]
+2026-11-22T22:30:47.4494157Z ........................................................................ [ 65%]
+2026-11-22T22:30:47.5842654Z ........................................................................ [ 66%]
+2026-11-22T22:30:47.7097198Z ........................................................................ [ 67%]
+2026-11-22T22:30:47.8464490Z ........................................................................ [ 68%]
+2026-11-22T22:30:47.9998531Z ........................................................................ [ 69%]
+2026-11-22T22:31:01.7439690Z ........................................................................ [ 69%]
+2026-11-22T22:31:20.4716164Z ........................................................................ [ 70%]
+2026-11-22T22:31:34.6597291Z ........................................................................ [ 71%]
+2026-11-22T22:31:54.8613498Z ........................................................................ [ 72%]
+2026-11-22T22:32:14.3097456Z ........................................................................ [ 73%]
+2026-11-22T22:33:07.0055875Z ........................................................................ [ 74%]
+2026-11-22T22:33:21.2587956Z ........................................................................ [ 75%]
+2026-11-22T22:33:35.3669046Z ........................................................................ [ 76%]
+2026-11-22T22:33:51.3276175Z ........................................................................ [ 77%]
+2026-11-22T22:34:01.6329298Z ........................................................................ [ 78%]
+2026-11-22T22:34:08.7201940Z ........................................................................ [ 78%]
+2026-11-22T22:34:15.1247952Z ........................................................................ [ 79%]
+2026-11-22T22:34:23.6063003Z ........................................................................ [ 80%]
+2026-11-22T22:34:26.5418486Z ........................................................................ [ 81%]
+2026-11-22T22:34:27.0077593Z ........................................................................ [ 82%]
+2026-11-22T22:34:28.6219460Z ........................................................................ [ 83%]
+2026-11-22T22:34:29.7794054Z ........................................................................ [ 84%]
+2026-11-22T22:34:39.5542609Z ........................................................................ [ 85%]
+2026-11-22T22:34:39.6980798Z ........................................................................ [ 86%]
+2026-11-22T22:34:42.9826165Z ........................................................................ [ 87%]
+2026-11-22T22:34:54.4070541Z ........................................................................ [ 87%]
+2026-11-22T22:34:55.0616635Z ........................................................................ [ 88%]
+2026-11-22T22:34:55.5269383Z ........................................................................ [ 89%]
+2026-11-22T22:34:59.5083408Z ........................................................................ [ 90%]
+2026-11-22T22:35:03.3767053Z ........................................................................ [ 91%]
+2026-11-22T22:35:07.0309782Z ........................................................................ [ 92%]
+2026-11-22T22:35:09.3161067Z ........................................................................ [ 93%]
+2026-11-22T22:35:09.5732584Z ........................................................................ [ 94%]
+2026-11-22T22:35:11.7303164Z ........................................................................ [ 95%]
+2026-11-22T22:35:14.5819350Z ........................................................................ [ 96%]
+2026-11-22T22:35:19.2900948Z ........................................................................ [ 96%]
+2026-11-22T22:35:21.4505961Z ........................................................................ [ 97%]
+2026-11-22T22:35:22.1541865Z ........................................................................ [ 98%]
+2026-11-22T22:35:22.5606485Z ........................................................................ [ 99%]
+2026-11-22T22:35:24.8920797Z .................................                                        [100%]
+2026-11-22T22:35:24.8921908Z =============================== tests coverage ================================
+2026-11-22T22:35:24.8922516Z ______________ coverage: platform win32, python 3.13.17-final-0 _______________
+2026-11-22T22:35:24.8922864Z 
+2026-11-22T22:35:24.8923052Z Name                                       Stmts   Miss Branch BrPart  Cover   Missing
+2026-11-22T22:35:24.8923576Z --------------------------------------------------------------------------------------
+2026-11-22T22:35:24.8923984Z src\recoryn\__init__.py                        1      0      0      0   100%
+2026-11-22T22:35:24.8924285Z src\recoryn\__main__.py                        3      0      2      1    80%   5->exit
+2026-11-22T22:35:24.8924714Z src\recoryn\app\__init__.py                    2      0      0      0   100%
+2026-11-22T22:35:24.8925345Z src\recoryn\app\ai.py                        274     31     96     16    87%   110-111, 134-137, 141->145, 152-153, 162, 164->168, 192, 199, 242, 254, 257, 260->258, 335, 337-338, 366, 397, 408-420, 450, 516-521, 579-581
+2026-11-22T22:35:24.8925845Z src\recoryn\app\desktop.py                   142      8     42      7    92%   73, 96, 99, 120, 138, 155, 163-164, 218->exit
+2026-11-22T22:35:24.8926248Z src\recoryn\app\inference.py                 129     16     48      7    85%   47, 62, 84-85, 124, 148-151, 166-167, 170, 175, 183->194, 186-187, 193
+2026-11-22T22:35:24.8926899Z src\recoryn\app\media.py                     159      7     58      7    94%   51, 91, 93, 115, 170, 216, 261
+2026-11-22T22:35:24.8927230Z src\recoryn\app\power.py                      20      0      4      0   100%
+2026-11-22T22:35:24.8927623Z src\recoryn\app\recording.py                 184     15     50      6    91%   163, 176, 203-205, 208-211, 216->218, 218->223, 223->226, 231-233, 257, 265-270, 280->exit
+2026-11-22T22:35:24.8928014Z src\recoryn\audio\__init__.py                  3      0      0      0   100%
+2026-11-22T22:35:24.8928312Z src\recoryn\audio\alignment.py               142      1     54      1    99%   127
+2026-11-22T22:35:24.8928606Z src\recoryn\audio\processing.py              143      0     66      0   100%
+2026-11-22T22:35:24.8928892Z src\recoryn\capture\__init__.py                3      0      0      0   100%
+2026-11-22T22:35:24.8929189Z src\recoryn\capture\devices.py               278      0     80      1    99%   314->316
+2026-11-22T22:35:24.8929515Z src\recoryn\capture\queue.py                  77      0     24      0   100%
+2026-11-22T22:35:24.8929800Z src\recoryn\capture\synthetic.py              42      0     14      0   100%
+2026-11-22T22:35:24.8930106Z src\recoryn\capture\wasapi.py                269      1     92      2    99%   226->222, 327
+2026-11-22T22:35:24.8930596Z src\recoryn\cli.py                           194     16     68      9    90%   98, 108, 122, 130, 132, 140, 142, 234, 262-268, 303-304
+2026-11-22T22:35:24.8930926Z src\recoryn\content\__init__.py                3      0      0      0   100%
+2026-11-22T22:35:24.8931209Z src\recoryn\content\models.py                 59      0     24      0   100%
+2026-11-22T22:35:24.8931500Z src\recoryn\content\store.py                 425      2    136      2    99%   219, 226
+2026-11-22T22:35:24.8931835Z src\recoryn\diagnostics\__init__.py           70      1     30      1    98%   83
+2026-11-22T22:35:24.8932130Z src\recoryn\diarization\__init__.py            4      0      0      0   100%
+2026-11-22T22:35:24.8932419Z src\recoryn\diarization\_job.py               60      1     18      1    97%   58
+2026-11-22T22:35:24.8932727Z src\recoryn\diarization\assignment.py         36      2     20      2    93%   20, 24
+2026-11-22T22:35:24.8933094Z src\recoryn\diarization\backend.py           100      9     46      8    88%   47, 54, 61, 67->66, 71, 77-78, 81, 91, 101, 178->185
+2026-11-22T22:35:24.8933477Z src\recoryn\diarization\contracts.py          95      9     34      9    86%   24, 38, 56, 59, 78, 98, 101, 131, 138
+2026-11-22T22:35:24.8933829Z src\recoryn\diarization\models.py             58      9     30      5    82%   22, 24-27, 59, 63, 66, 79
+2026-11-22T22:35:24.8934339Z src\recoryn\diarization\process.py           156     11     48      7    91%   52-55, 57->60, 77, 105, 146, 158, 204, 207-208, 228->230
+2026-11-22T22:35:24.8934754Z src\recoryn\domain\__init__.py               126      0     36      0   100%
+2026-11-22T22:35:24.8935038Z src\recoryn\jobs\__init__.py                 364      0     98      0   100%
+2026-11-22T22:35:24.8935347Z src\recoryn\jobs\runner.py                   177      6     60      4    96%   44, 136, 195->255, 213->217, 249-250, 266-267
+2026-11-22T22:35:24.8935660Z src\recoryn\models\__init__.py                 3      0      0      0   100%
+2026-11-22T22:35:24.8936258Z src\recoryn\models\_owned.py                 183     17     84     15    87%   129, 248, 254, 266, 270, 281, 296, 303, 306-308, 318, 346, 365, 367, 387, 396
+2026-11-22T22:35:24.8936896Z src\recoryn\models\gpu_runtime.py            386     47    128     17    87%   256, 281-283, 288-289, 320, 327, 383, 410-414, 434, 437, 448, 481-482, 496-497, 503, 514, 516->526, 524-525, 528-529, 589, 603->605, 607-611, 619-620, 627, 660, 665-670, 674-678, 714, 719-720
+2026-11-22T22:35:24.8937546Z src\recoryn\models\manager.py                225     17     98     13    90%   69, 75, 83, 94, 149, 152-154, 187, 203, 208, 222, 251, 257, 289, 337-338
+2026-11-22T22:35:24.8938054Z src\recoryn\models\ollama.py                 160      6     56      4    95%   40, 89, 124-125, 154, 197
+2026-11-22T22:35:24.8938412Z src\recoryn\models\resources.py               61     12     28      1    76%   40-49, 80-81
+2026-11-22T22:35:24.8938717Z src\recoryn\providers\__init__.py              2      0      0      0   100%
+2026-11-22T22:35:24.8939029Z src\recoryn\providers\_common.py             142      4     56      4    96%   72, 88, 91, 96
+2026-11-22T22:35:24.8939338Z src\recoryn\providers\contracts.py           261      0     70      0   100%
+2026-11-22T22:35:24.8939622Z src\recoryn\security\__init__.py               7      0      0      0   100%
+2026-11-22T22:35:24.8939960Z src\recoryn\security\_core.py                176      4     46      2    97%   193-195, 213-215
+2026-11-22T22:35:24.8940348Z src\recoryn\security\_secrets.py              16      0      6      0   100%
+2026-11-22T22:35:24.8940640Z src\recoryn\security\consent.py              188      2     44      2    98%   248, 254
+2026-11-22T22:35:24.8940969Z src\recoryn\security\gateway.py              143      2     42      2    98%   51, 54
+2026-11-22T22:35:24.8941271Z src\recoryn\security\ledger.py               185      0     52      0   100%
+2026-11-22T22:35:24.8941581Z src\recoryn\security\transport.py             72      1     22      3    96%   75, 80->87, 87->exit
+2026-11-22T22:35:24.8942566Z src\recoryn\security\vault.py                 91      0     20      0   100%
+2026-11-22T22:35:24.8942857Z src\recoryn\storage\__init__.py                3      0      0      0   100%
+2026-11-22T22:35:24.8943144Z src\recoryn\storage\_coordination.py          32      0     12      0   100%
+2026-11-22T22:35:24.8943455Z src\recoryn\storage\_safe.py                 162      6     60      4    95%   99->110, 131, 164, 166, 168-170
+2026-11-22T22:35:24.8943805Z src\recoryn\storage\chunks.py                268      2     88      2    99%   67, 431
+2026-11-22T22:35:24.8944163Z src\recoryn\storage\library.py               399     10    124      9    96%   119-121, 322, 424, 441, 499, 514->533, 649-659, 682-684
+2026-11-22T22:35:24.8944512Z src\recoryn\summarization\__init__.py          4      0      0      0   100%
+2026-11-22T22:35:24.8944969Z src\recoryn\summarization\adapters.py        170      6     74      6    95%   159, 167, 186, 266-267, 270->272, 273
+2026-11-22T22:35:24.8945316Z src\recoryn\summarization\planning.py         71      2     22      2    96%   78, 92
+2026-11-22T22:35:24.8945627Z src\recoryn\transcription\__init__.py          3      0      0      0   100%
+2026-11-22T22:35:24.8945947Z src\recoryn\transcription\adapters.py        201      4     62      2    98%   37, 105, 322, 335
+2026-11-22T22:35:24.8946286Z src\recoryn\transcription\audio_input.py      78      0     20      0   100%
+2026-11-22T22:35:24.8946577Z src\recoryn\ui\__init__.py                     3      2      0      0    33%   5-7
+2026-11-22T22:35:24.8947241Z src\recoryn\ui\ai_bridge.py                  455    144    132     26    64%   79, 87->exit, 93->exit, 117-124, 135, 153-157, 167-168, 171-241, 264-314, 333-334, 337-338, 342->exit, 352, 356-359, 373-375, 380, 385-391, 400, 447-450, 471, 476, 498->exit, 512-520, 540-541, 543, 548, 570-572, 587, 593, 607, 611, 632->635, 678, 686-690, 715, 725->729, 728, 730->exit, 738-747
+2026-11-22T22:35:24.8948050Z src\recoryn\ui\content.py                    254     24     70     13    87%   187->186, 221, 238-243, 264, 270->exit, 295, 296->exit, 298->296, 304, 323->325, 339, 342->exit, 343->342, 347->349, 353-372
+2026-11-22T22:35:24.8948750Z src\recoryn\ui\main.py                       442     73    108     19    80%   91->exit, 96-98, 228-230, 234, 239->244, 252->254, 262, 303-317, 321, 333-340, 352, 365, 407-418, 421-434, 441, 449->exit, 453-459, 477->479, 501, 510, 514, 524-526, 533, 551-552, 554, 584-585, 590->593, 596->598, 602-606, 612-619
+2026-11-22T22:35:24.8949322Z src\recoryn\ui\meter.py                       16      0      6      0   100%
+2026-11-22T22:35:24.8949940Z src\recoryn\ui\models.py                     344     84     76     15    71%   198-199, 217-219, 223, 238, 284-290, 295->exit, 320->322, 323, 326->328, 333->335, 343, 353-354, 360-367, 377, 390, 396-398, 418->exit, 422-427, 434-446, 455-458, 461, 464-471, 479-481, 484-494, 497-504, 507-522, 529
+2026-11-22T22:35:24.8950501Z src\recoryn\ui\pcm_playback.py               110      0     28      1    99%   130->exit
+2026-11-22T22:35:24.8950816Z src\recoryn\ui\power.py                       22      0     10      3    91%   34->42, 36->42, 39->42
+2026-11-22T22:35:24.8951143Z src\recoryn\ui\privacy.py                    236      9     72      7    95%   197, 204, 221-222, 263, 281, 286, 292, 427
+2026-11-22T22:35:24.8951481Z src\recoryn\ui\tasks.py                       29      1      6      1    94%   80->82, 86
+2026-11-22T22:35:24.8951770Z --------------------------------------------------------------------------------------
+2026-11-22T22:35:24.8952033Z TOTAL                                       9401    624   3000    269    92%
+2026-11-22T22:35:24.8952264Z Coverage JSON written to file coverage.json
+2026-11-22T22:35:25.1919703Z Required test coverage of 85% reached. Total coverage: 91.88%
+2026-11-22T22:35:25.1920019Z 8025 passed in 379.00s (0:06:19)
+2026-11-22T22:35:26.0123219Z ##[group]Run python scripts/check_coverage.py coverage.json
+2026-11-22T22:35:26.0123568Z [36;1mpython scripts/check_coverage.py coverage.json[0m
+2026-11-22T22:35:26.0176566Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-22T22:35:26.0176806Z env:
+2026-11-22T22:35:26.0177003Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-11-22T22:35:26.0177292Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.13.17\x64/lib/pkgconfig
+2026-11-22T22:35:26.0177579Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-11-22T22:35:26.0177840Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-11-22T22:35:26.0178097Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-11-22T22:35:26.0178964Z ##[endgroup]
+2026-11-22T22:35:26.2313985Z domain: line=100.00%/95% branch=100.00%/90% PASS
+2026-11-22T22:35:26.2314378Z capture: line=99.85%/95% branch=98.57%/90% PASS
+2026-11-22T22:35:26.2314739Z jobs: line=98.89%/95% branch=97.47%/90% PASS
+2026-11-22T22:35:26.2314951Z storage: line=97.92%/95% branch=94.72%/90% PASS
+2026-11-22T22:35:26.2315157Z security: line=98.97%/95% branch=96.12%/90% PASS
+2026-11-22T22:35:26.2315364Z content: line=99.59%/95% branch=98.75%/90% PASS
+2026-11-22T22:35:26.2315561Z all: line=93.36%/85% branch=87.23%/80% PASS
+2026-11-22T22:35:26.3306235Z ##[group]Run python -m pip wheel --no-deps --wheel-dir dist .
+2026-11-22T22:35:26.3306724Z [36;1mpython -m pip wheel --no-deps --wheel-dir dist .[0m
+2026-11-22T22:35:26.3354280Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-22T22:35:26.3354516Z env:
+2026-11-22T22:35:26.3354723Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-11-22T22:35:26.3355029Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.13.17\x64/lib/pkgconfig
+2026-11-22T22:35:26.3355312Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-11-22T22:35:26.3355576Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-11-22T22:35:26.3355833Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-11-22T22:35:26.3356072Z ##[endgroup]
+2026-11-22T22:35:27.2944371Z Processing .\.
+2026-11-22T22:35:27.2965652Z   Installing build dependencies: started
+2026-11-22T22:35:28.3872900Z   Installing build dependencies: finished with status 'done'
+2026-11-22T22:35:28.3886557Z   Getting requirements to build wheel: started
+2026-11-22T22:35:28.8797027Z   Getting requirements to build wheel: finished with status 'done'
+2026-11-22T22:35:28.8821674Z   Preparing metadata (pyproject.toml): started
+2026-11-22T22:35:29.1010890Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-11-22T22:35:29.1057384Z Building wheels for collected packages: recoryn
+2026-11-22T22:35:29.1073610Z   Building wheel for recoryn (pyproject.toml): started
+2026-11-22T22:35:29.4639951Z   Building wheel for recoryn (pyproject.toml): finished with status 'done'
+2026-11-22T22:35:29.4656978Z   Created wheel for recoryn: filename=recoryn-0.2.0.dev2-py3-none-any.whl size=201951 sha256=16b7b70d9e4afce3b8c610025b32d729212016a4b78fc885e930b277e85e12ee
+2026-11-22T22:35:29.4658175Z   Stored in directory: C:\Users\runneradmin\AppData\Local\Temp\pip-ephem-wheel-cache-k4mqabj9\wheels\b2\a0\0d\fc69c80b09cbbb72fb91ca27574de707f79b4bce2aadf593e6
+2026-11-22T22:35:29.4685450Z Successfully built recoryn
+2026-11-22T22:35:29.6336351Z Post job cleanup.
+2026-11-22T22:35:29.7555205Z Post job cleanup.
+2026-11-22T22:35:29.8585944Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-11-22T22:35:29.8823500Z git version 2.56.1.windows.1
+2026-11-22T22:35:29.8869389Z Temporarily overriding HOME='D:\a\_temp\58a9debd-b77b-4e25-b0fe-d63073fa4b69' before making global git config changes
+2026-11-22T22:35:29.8870066Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-22T22:35:29.8876133Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\Recoryn\Recoryn
+2026-11-22T22:35:29.9132490Z Removing SSH command configuration
+2026-11-22T22:35:29.9141600Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-22T22:35:29.9405940Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-22T22:35:30.3779437Z Removing HTTP extra header
+2026-11-22T22:35:30.3786601Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-22T22:35:30.4042147Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-22T22:35:30.8494431Z Removing includeIf entries pointing to credentials config files
+2026-11-22T22:35:30.8503980Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-22T22:35:30.8733950Z includeif.gitdir:D:/a/Recoryn/Recoryn/.git.path
+2026-11-22T22:35:30.8734269Z includeif.gitdir:D:/a/Recoryn/Recoryn/.git/worktrees/*.path
+2026-11-22T22:35:30.8765372Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/Recoryn/Recoryn/.git.path
+2026-11-22T22:35:30.8985670Z D:\a\_temp\git-credentials-9150b1b8-85c7-4a67-9c5a-7dc86d09a33d.config
+2026-11-22T22:35:30.9019409Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/Recoryn/Recoryn/.git.path D:\a\_temp\git-credentials-9150b1b8-85c7-4a67-9c5a-7dc86d09a33d.config
+2026-11-22T22:35:30.9272315Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/Recoryn/Recoryn/.git/worktrees/*.path
+2026-11-22T22:35:30.9491950Z D:\a\_temp\git-credentials-9150b1b8-85c7-4a67-9c5a-7dc86d09a33d.config
+2026-11-22T22:35:30.9525543Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/Recoryn/Recoryn/.git/worktrees/*.path D:\a\_temp\git-credentials-9150b1b8-85c7-4a67-9c5a-7dc86d09a33d.config
+2026-11-22T22:35:30.9783751Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-22T22:35:31.3706078Z Removing credentials config 'D:\a\_temp\git-credentials-9150b1b8-85c7-4a67-9c5a-7dc86d09a33d.config'
+2026-11-22T22:35:31.3864812Z Cleaning up orphan processes

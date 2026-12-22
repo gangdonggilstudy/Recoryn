@@ -1,0 +1,59 @@
+free_gb=21.37 label=fb-real-rec tree=/d/project/Recoryn/build/gs-p01-obs1/tree-fb6c500
+.F                                                                       [100%]
+================================== FAILURES ===================================
+______________ test_real_tmp_residue_while_recording_blocks_stop ______________
+
+application = <PySide6.QtWidgets.QApplication(0x1d80aa2bf10) at 0x000001D80BBCD600>
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/claude/e47d15555ed7cfa9/b3f2e477-f602-4413-b005-00849a9b3b36/scratchpad/obs1/bt-fb-real-rec/test_real_tmp_residue_while_re0')
+hook_errors = ["ValidationError('DELETION_HISTORY_UNAVAILABLE') @ ui/main.py:598:stop_recording > ui/main.py:460:operation > ui/main.py:489:_update_controls > storage/library.py:1286:get_session > storage/library.py:1137:_live"]
+capfd = <_pytest.capture.CaptureFixture object at 0x000001D80BB36F90>
+
+    def test_real_tmp_residue_while_recording_blocks_stop(
+        application: QApplication,
+        tmp_path: Path,
+        hook_errors: list[str],
+        capfd: pytest.CaptureFixture[str],
+    ) -> None:
+        source = Source()
+        root = tmp_path / "library"
+        window, library = open_recording(application, root, source)
+        sid = window.recorder.session_id
+        read = library.get_session
+        data: dict[str, Any] = {"session": sid, "before": snapshot(window, read, sid)}
+        residue = root / "deletion-journal" / ".tmp-obs1"
+        residue.write_bytes(b"{")
+        capfd.readouterr()
+    
+        data["stop_click"] = act(application, window.stop_button.click)
+        data["hook_after_stop"] = list(hook_errors)
+        data["stderr_tail"] = capfd.readouterr().err[-400:]
+        pump(application, 1.5)
+        data["after_stop"] = snapshot(window, read, sid)
+    
+        data["emit_accepted"] = [source.emit() for _ in range(3)]
+        pump(application, 1.5)
+        data["after_emit_with_residue"] = snapshot(window, read, sid)
+    
+        residue.unlink()
+        pump(application, 0.5)
+        data["after_heal"] = snapshot(window, read, sid)
+        data["stop_after_heal"] = act(application, window.stop_button.click)
+        data["close_after_heal"] = act(application, window.close)
+        pump(application, 1.0)
+        data["after_heal_attempts"] = snapshot(window, read, sid)
+        data["hook_total"] = list(hook_errors)
+    
+        data["rescue"] = rescue_and_close(application, window, library)
+        record("REAL-REC", data)
+    
+>       assert not data["after_stop"]["busy"], data
+E       AssertionError: {'session': '1c58bed4c2914407bdf6033e29a14767', 'before': {'busy': False, 'tasks': 0, 'pool_active': 0, 'stop_enabled'...eration > ui/main.py:489:_update_controls > storage/library.py:1286:get_session > storage/library.py:1137:_live"], ...}
+E       assert not True
+
+..\test_obs1_busy_stuck.py:522: AssertionError
+=================================== PASSES ====================================
+=========================== short test summary info ===========================
+PASSED ::test_00_source_under_test
+FAILED ::test_real_tmp_residue_while_recording_blocks_stop - AssertionError: ...
+1 failed, 1 passed in 5.73s
+exit=1 wall=6s cmd: pytest D:/project/Recoryn/build/gs-p01-obs1/test_obs1_busy_stuck.py::test_00_source_under_test D:/project/Recoryn/build/gs-p01-obs1/test_obs1_busy_stuck.py::test_real_tmp_residue_while_recording_blocks_stop

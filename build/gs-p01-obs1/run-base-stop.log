@@ -1,0 +1,76 @@
+free_gb=6.57 label=base-stop tree=/d/project/Recoryn/build/gs-p01-obs1/tree
+.F                                                                       [100%]
+================================== FAILURES ===================================
+_____________________ test_q6_stop_transient_read_failure _____________________
+
+application = <PySide6.QtWidgets.QApplication(0x12966ef5390) at 0x000001296B4D7200>
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/claude/e47d15555ed7cfa9/f22df8c0-e8c7-4912-85b0-0b1a919f47c1/scratchpad/obs1/bt-base-stop/test_q6_stop_transient_read_fa0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001296B5F4050>
+hook_errors = ["ValidationError('DELETION_HISTORY_UNAVAILABLE') @ ui/main.py:598:stop_recording > ui/main.py:460:operation > ui/main.py:489:_update_controls"]
+capfd = <_pytest.capture.CaptureFixture object at 0x000001296B47AF90>
+
+    def test_q6_stop_transient_read_failure(
+        application: QApplication,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        hook_errors: list[str],
+        capfd: pytest.CaptureFixture[str],
+    ) -> None:
+        source = Source()
+        window, library = open_recording(application, tmp_path / "library", source)
+        sid = window.recorder.session_id
+        inject = OneShotReadFailure(library, monkeypatch)
+        inject.window = window
+        read = inject.original
+        data: dict[str, Any] = {"session": sid, "before": snapshot(window, read, sid)}
+        capfd.readouterr()
+    
+        inject.armed = True
+        data["stop_click"] = act(application, window.stop_button.click)
+        data["fired"] = list(inject.fired)
+        data["armed_after"] = inject.armed
+        data["hook_after_stop"] = list(hook_errors)
+        data["stderr_traceback"] = "Traceback" in capfd.readouterr().err
+        pump(application, 1.5)
+        data["after_fail_1_5s"] = snapshot(window, read, sid)
+    
+        data["stop_click_again"] = act(application, window.stop_button.click)
+        pump(application, 1.0)
+        data["after_stop_again"] = snapshot(window, read, sid)
+    
+        data["ctrl_dot"] = act(application, stop_action(window).trigger)
+        pump(application, 1.0)
+        data["after_ctrl_dot"] = snapshot(window, read, sid)
+    
+        data["emit_accepted"] = [source.emit() for _ in range(3)]
+        pump(application, 0.5)
+        data["after_emit"] = snapshot(window, read, sid)
+    
+        data["close"] = act(application, window.close)
+        pump(application, 1.0)
+        data["after_close"] = snapshot(window, read, sid)
+    
+        data["tick"] = act(application, window._tick)
+        data["after_tick"] = snapshot(window, read, sid)
+    
+        data["suspend"] = act(application, lambda: window._power_event("suspend"))
+        pump(application, 1.0)
+        data["after_suspend"] = snapshot(window, read, sid)
+        data["hook_total"] = list(hook_errors)
+    
+        data["rescue"] = rescue_and_close(application, window, library)
+        record("Q6-STOP", data)
+    
+        after = data["after_fail_1_5s"]
+        assert data["fired"], "injection did not fire at operation start"
+>       assert not after["busy"], data
+E       AssertionError: {'session': '50799d357e654289a70ef45a91f6e70f', 'before': {'busy': False, 'tasks': 0, 'pool_active': 0, 'stop_enabled': True, ...}, 'stop_click': {'returned': 'None', 'raised': ''}, 'fired': ['_update_controls<-operation:460'], ...}
+E       assert not True
+
+..\test_obs1_busy_stuck.py:375: AssertionError
+=================================== PASSES ====================================
+=========================== short test summary info ===========================
+PASSED ::test_00_source_under_test
+FAILED ::test_q6_stop_transient_read_failure - AssertionError: {'session': '5...
+1 failed, 1 passed in 11.07s
+exit=1 wall=13s cmd: pytest D:/project/Recoryn/build/gs-p01-obs1/test_obs1_busy_stuck.py::test_00_source_under_test D:/project/Recoryn/build/gs-p01-obs1/test_obs1_busy_stuck.py::test_q6_stop_transient_read_failure

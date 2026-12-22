@@ -1,0 +1,2021 @@
+﻿2026-12-22T14:17:29.3790104Z Current runner version: '2.338.2'
+2026-12-22T14:17:29.3818637Z ##[group]Runner Image Provisioner
+2026-12-22T14:17:29.3819574Z Hosted Compute Agent
+2026-12-22T14:17:29.3820127Z Version: 20261207.648
+2026-12-22T14:17:29.3820762Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-22T14:17:29.3821581Z Build Date: 2026-12-07T12:11:09Z
+2026-12-22T14:17:29.3822259Z Worker ID: {41a73749-c3e3-45c1-8273-ab6fb03faa6b}
+2026-12-22T14:17:29.3823051Z Region: eastus
+2026-12-22T14:17:29.3823566Z Cloud: Azure
+2026-12-22T14:17:29.3824074Z ##[endgroup]
+2026-12-22T14:17:29.3825613Z ##[group]Operating System
+2026-12-22T14:17:29.3826364Z Microsoft Windows Server 2025
+2026-12-22T14:17:29.3827029Z 10.0.26100
+2026-12-22T14:17:29.3827534Z Datacenter
+2026-12-22T14:17:29.3828050Z ##[endgroup]
+2026-12-22T14:17:29.3828643Z ##[group]Runner Image
+2026-12-22T14:17:29.3829248Z Image: windows-2025-vs2026
+2026-12-22T14:17:29.3829883Z Version: 20261213.340.1
+2026-12-22T14:17:29.3831608Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261213.340/images/windows/Windows2025-VS2026-Readme.md
+2026-12-22T14:17:29.3833345Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261213.340
+2026-12-22T14:17:29.3834676Z ##[endgroup]
+2026-12-22T14:17:29.3836028Z ##[group]GITHUB_TOKEN Permissions
+2026-12-22T14:17:29.3838459Z Contents: read
+2026-12-22T14:17:29.3839162Z Metadata: read
+2026-12-22T14:17:29.3839761Z ##[endgroup]
+2026-12-22T14:17:29.3841969Z Secret source: Actions
+2026-12-22T14:17:29.3842864Z Cache mode: write
+2026-12-22T14:17:29.3843520Z Prepare workflow directory
+2026-12-22T14:17:29.4210006Z Prepare all required actions
+2026-12-22T14:17:29.4291873Z Getting action download info
+2026-12-22T14:17:29.6770220Z Download action repository 'actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803' (SHA:d23441a48e516b6c34aea4fa41551a30e30af803)
+2026-12-22T14:17:29.8199682Z Download action repository 'actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1' (SHA:ece7cb06caefa5fff74198d8649806c4678c61a1)
+2026-12-22T14:17:30.0953000Z Complete job name: core (3.13)
+2026-12-22T14:17:30.2504087Z ##[group]Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+2026-12-22T14:17:30.2505344Z with:
+2026-12-22T14:17:30.2505756Z   persist-credentials: false
+2026-12-22T14:17:30.2506277Z   repository: gangdonggilstudy/Recoryn
+2026-12-22T14:17:30.2511648Z   token: ***
+2026-12-22T14:17:30.2512073Z   ssh-strict: true
+2026-12-22T14:17:30.2512491Z   ssh-user: git
+2026-12-22T14:17:30.2512892Z   clean: true
+2026-12-22T14:17:30.2513315Z   sparse-checkout-cone-mode: true
+2026-12-22T14:17:30.2513836Z   fetch-depth: 1
+2026-12-22T14:17:30.2514247Z   fetch-tags: false
+2026-12-22T14:17:30.2514682Z   show-progress: true
+2026-12-22T14:17:30.2515117Z   lfs: false
+2026-12-22T14:17:30.2515513Z   submodules: false
+2026-12-22T14:17:30.2515967Z   set-safe-directory: true
+2026-12-22T14:17:30.2516462Z   allow-unsafe-pr-checkout: false
+2026-12-22T14:17:30.2517261Z ##[endgroup]
+2026-12-22T14:17:30.4101197Z Syncing repository: gangdonggilstudy/Recoryn
+2026-12-22T14:17:30.4104554Z ##[group]Getting Git version info
+2026-12-22T14:17:30.4106049Z Working directory is 'D:\a\Recoryn\Recoryn'
+2026-12-22T14:17:30.5262080Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-22T14:17:30.8622016Z git version 2.56.1.windows.2
+2026-12-22T14:17:30.8676084Z ##[endgroup]
+2026-12-22T14:17:30.8704258Z Temporarily overriding HOME='D:\a\_temp\70e06aa7-37bb-4847-8d40-5e16ba0f3284' before making global git config changes
+2026-12-22T14:17:30.8707566Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-22T14:17:30.8719485Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\Recoryn\Recoryn
+2026-12-22T14:17:30.9509133Z Deleting the contents of 'D:\a\Recoryn\Recoryn'
+2026-12-22T14:17:30.9516633Z ##[group]Determining repository object format
+2026-12-22T14:17:30.9519965Z ##[endgroup]
+2026-12-22T14:17:30.9521322Z ##[group]Initializing the repository
+2026-12-22T14:17:30.9529915Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\Recoryn\Recoryn
+2026-12-22T14:17:31.0387249Z Initialized empty Git repository in D:/a/Recoryn/Recoryn/.git/
+2026-12-22T14:17:31.0438911Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/gangdonggilstudy/Recoryn
+2026-12-22T14:17:31.1247124Z ##[endgroup]
+2026-12-22T14:17:31.1248314Z ##[group]Disabling automatic garbage collection
+2026-12-22T14:17:31.1256516Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-22T14:17:31.1659466Z ##[endgroup]
+2026-12-22T14:17:31.1661747Z ##[group]Setting up auth
+2026-12-22T14:17:31.1662890Z Removing SSH command configuration
+2026-12-22T14:17:31.1673646Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-22T14:17:31.2076048Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-22T14:17:32.6617791Z Removing HTTP extra header
+2026-12-22T14:17:32.6628593Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-22T14:17:32.7021556Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-22T14:17:33.2963733Z Removing includeIf entries pointing to credentials config files
+2026-12-22T14:17:33.2977846Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-22T14:17:33.3393640Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-22T14:17:33.9293367Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-3cf80c5f-ad40-4e65-8cd0-14d6f70f530e.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-22T14:17:33.9698091Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/Recoryn/Recoryn/.git.path D:\a\_temp\git-credentials-3cf80c5f-ad40-4e65-8cd0-14d6f70f530e.config
+2026-12-22T14:17:34.0103551Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/Recoryn/Recoryn/.git/worktrees/*.path D:\a\_temp\git-credentials-3cf80c5f-ad40-4e65-8cd0-14d6f70f530e.config
+2026-12-22T14:17:34.0555224Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-3cf80c5f-ad40-4e65-8cd0-14d6f70f530e.config
+2026-12-22T14:17:34.0967838Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-3cf80c5f-ad40-4e65-8cd0-14d6f70f530e.config
+2026-12-22T14:17:34.1414965Z ##[endgroup]
+2026-12-22T14:17:34.1415827Z ##[group]Fetching the repository
+2026-12-22T14:17:34.1432056Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +85a16d4cd395bb5b4c7c34829415ffdc1088a68c:refs/remotes/origin/task/g04-f3-hold-u2
+2026-12-22T14:17:35.5711672Z From https://github.com/gangdonggilstudy/Recoryn
+2026-12-22T14:17:35.5713142Z  * [new ref]         85a16d4cd395bb5b4c7c34829415ffdc1088a68c -> origin/task/g04-f3-hold-u2
+2026-12-22T14:17:35.5768213Z [command]"C:\Program Files\Git\bin\git.exe" branch --list --remote origin/task/g04-f3-hold-u2
+2026-12-22T14:17:35.6234480Z   origin/task/g04-f3-hold-u2
+2026-12-22T14:17:35.6288886Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse refs/remotes/origin/task/g04-f3-hold-u2
+2026-12-22T14:17:35.6730469Z 85a16d4cd395bb5b4c7c34829415ffdc1088a68c
+2026-12-22T14:17:35.6772096Z ##[endgroup]
+2026-12-22T14:17:35.6774252Z ##[group]Determining the checkout info
+2026-12-22T14:17:35.6775085Z ##[endgroup]
+2026-12-22T14:17:35.6785578Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-22T14:17:35.7321743Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-22T14:17:35.7722708Z ##[group]Checking out the ref
+2026-12-22T14:17:35.7734328Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B task/g04-f3-hold-u2 refs/remotes/origin/task/g04-f3-hold-u2
+2026-12-22T14:17:36.0579995Z Switched to a new branch 'task/g04-f3-hold-u2'
+2026-12-22T14:17:36.0648156Z branch 'task/g04-f3-hold-u2' set up to track 'origin/task/g04-f3-hold-u2'.
+2026-12-22T14:17:36.0699555Z ##[endgroup]
+2026-12-22T14:17:36.1227510Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-22T14:17:36.1592357Z 85a16d4cd395bb5b4c7c34829415ffdc1088a68c
+2026-12-22T14:17:36.1640276Z ##[group]Removing auth
+2026-12-22T14:17:36.1640603Z Removing SSH command configuration
+2026-12-22T14:17:36.1650216Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-22T14:17:36.2057580Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-22T14:17:36.8113383Z Removing HTTP extra header
+2026-12-22T14:17:36.8124415Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-22T14:17:36.8549010Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-22T14:17:37.4440999Z Removing includeIf entries pointing to credentials config files
+2026-12-22T14:17:37.4450733Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-22T14:17:37.4905456Z includeif.gitdir:D:/a/Recoryn/Recoryn/.git.path
+2026-12-22T14:17:37.4906379Z includeif.gitdir:D:/a/Recoryn/Recoryn/.git/worktrees/*.path
+2026-12-22T14:17:37.4907018Z includeif.gitdir:/github/workspace/.git.path
+2026-12-22T14:17:37.4907447Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-22T14:17:37.4966281Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/Recoryn/Recoryn/.git.path
+2026-12-22T14:17:37.5325829Z D:\a\_temp\git-credentials-3cf80c5f-ad40-4e65-8cd0-14d6f70f530e.config
+2026-12-22T14:17:37.5379972Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/Recoryn/Recoryn/.git.path D:\a\_temp\git-credentials-3cf80c5f-ad40-4e65-8cd0-14d6f70f530e.config
+2026-12-22T14:17:37.5783404Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/Recoryn/Recoryn/.git/worktrees/*.path
+2026-12-22T14:17:37.6149753Z D:\a\_temp\git-credentials-3cf80c5f-ad40-4e65-8cd0-14d6f70f530e.config
+2026-12-22T14:17:37.6204846Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/Recoryn/Recoryn/.git/worktrees/*.path D:\a\_temp\git-credentials-3cf80c5f-ad40-4e65-8cd0-14d6f70f530e.config
+2026-12-22T14:17:37.6623067Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-22T14:17:37.7003610Z /github/runner_temp/git-credentials-3cf80c5f-ad40-4e65-8cd0-14d6f70f530e.config
+2026-12-22T14:17:37.7051215Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-3cf80c5f-ad40-4e65-8cd0-14d6f70f530e.config
+2026-12-22T14:17:37.7462033Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-22T14:17:37.7811882Z /github/runner_temp/git-credentials-3cf80c5f-ad40-4e65-8cd0-14d6f70f530e.config
+2026-12-22T14:17:37.7872436Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-3cf80c5f-ad40-4e65-8cd0-14d6f70f530e.config
+2026-12-22T14:17:37.8294894Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-22T14:17:38.4127836Z Removing credentials config 'D:\a\_temp\git-credentials-3cf80c5f-ad40-4e65-8cd0-14d6f70f530e.config'
+2026-12-22T14:17:38.4142931Z ##[endgroup]
+2026-12-22T14:17:38.4682043Z ##[group]Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+2026-12-22T14:17:38.4682685Z with:
+2026-12-22T14:17:38.4682923Z   python-version: 3.13
+2026-12-22T14:17:38.4683173Z   check-latest: false
+2026-12-22T14:17:38.4686835Z   token: ***
+2026-12-22T14:17:38.4687063Z   update-environment: true
+2026-12-22T14:17:38.4687350Z   allow-prereleases: false
+2026-12-22T14:17:38.4687604Z   freethreaded: false
+2026-12-22T14:17:38.4687843Z ##[endgroup]
+2026-12-22T14:17:38.6484390Z ##[group]Installed versions
+2026-12-22T14:17:38.6596877Z Successfully set up CPython (3.13.17)
+2026-12-22T14:17:38.6597547Z ##[endgroup]
+2026-12-22T14:17:38.6917671Z ##[group]Run python -m pip install -r requirements-dev.txt
+2026-12-22T14:17:38.6918288Z [36;1mpython -m pip install -r requirements-dev.txt[0m
+2026-12-22T14:17:38.7577432Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-22T14:17:38.7577991Z env:
+2026-12-22T14:17:38.7578415Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-22T14:17:38.7579225Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.13.17\x64/lib/pkgconfig
+2026-12-22T14:17:38.7579953Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-22T14:17:38.7580598Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-22T14:17:38.7581260Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-22T14:17:38.7581760Z ##[endgroup]
+2026-12-22T14:17:43.3214324Z Obtaining file:///D:/a/Recoryn/Recoryn (from -r requirements-dev.txt (line 20))
+2026-12-22T14:17:43.3252684Z   Installing build dependencies: started
+2026-12-22T14:17:45.4658638Z   Installing build dependencies: finished with status 'done'
+2026-12-22T14:17:45.4676527Z   Checking if build backend supports build_editable: started
+2026-12-22T14:17:46.0527531Z   Checking if build backend supports build_editable: finished with status 'done'
+2026-12-22T14:17:46.0560229Z   Getting requirements to build editable: started
+2026-12-22T14:17:46.6852774Z   Getting requirements to build editable: finished with status 'done'
+2026-12-22T14:17:46.6886846Z   Preparing editable metadata (pyproject.toml): started
+2026-12-22T14:17:47.0854573Z   Preparing editable metadata (pyproject.toml): finished with status 'done'
+2026-12-22T14:17:47.1636820Z Collecting PySide6-Essentials==6.12.0 (from -r D:\a\Recoryn\Recoryn\requirements-desktop.txt (line 2))
+2026-12-22T14:17:47.2084176Z   Downloading pyside6_essentials-6.12.0-cp310-abi3-win_amd64.whl.metadata (3.9 kB)
+2026-12-22T14:17:47.2723577Z Collecting PySide6-Addons==6.12.0 (from -r D:\a\Recoryn\Recoryn\requirements-desktop.txt (line 3))
+2026-12-22T14:17:47.2803696Z   Downloading pyside6_addons-6.12.0-cp310-abi3-win_amd64.whl.metadata (4.4 kB)
+2026-12-22T14:17:47.3462013Z Collecting shiboken6==6.12.0 (from -r D:\a\Recoryn\Recoryn\requirements-desktop.txt (line 4))
+2026-12-22T14:17:47.3532718Z   Downloading shiboken6-6.12.0-cp310-abi3-win_amd64.whl.metadata (2.6 kB)
+2026-12-22T14:17:47.4058403Z Collecting colorama==0.4.6 (from -r requirements-dev.txt (line 3))
+2026-12-22T14:17:47.4113511Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-12-22T14:17:47.9642271Z Collecting coverage==7.17.3 (from -r requirements-dev.txt (line 4))
+2026-12-22T14:17:47.9738356Z   Downloading coverage-7.17.3-cp313-cp313-win_amd64.whl.metadata (8.5 kB)
+2026-12-22T14:17:48.6092378Z Collecting hypothesis==6.170.15 (from -r requirements-dev.txt (line 5))
+2026-12-22T14:17:48.6155322Z   Downloading hypothesis-6.170.15-cp313-cp313-win_amd64.whl.metadata (5.6 kB)
+2026-12-22T14:17:48.6717129Z Collecting iniconfig==2.3.1 (from -r requirements-dev.txt (line 6))
+2026-12-22T14:17:48.6770025Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-22T14:17:48.9156511Z Collecting librt==0.16.0 (from -r requirements-dev.txt (line 7))
+2026-12-22T14:17:48.9238268Z   Downloading librt-0.16.0-cp313-cp313-win_amd64.whl.metadata (1.3 kB)
+2026-12-22T14:17:49.0983370Z Collecting mypy==1.20.2 (from -r requirements-dev.txt (line 8))
+2026-12-22T14:17:49.1055448Z   Downloading mypy-1.20.2-cp313-cp313-win_amd64.whl.metadata (2.4 kB)
+2026-12-22T14:17:49.1649055Z Collecting mypy_extensions==1.2.0 (from -r requirements-dev.txt (line 9))
+2026-12-22T14:17:49.1701495Z   Downloading mypy_extensions-1.2.0-py3-none-any.whl.metadata (1.1 kB)
+2026-12-22T14:17:49.4730144Z Collecting numpy==2.3.5 (from -r requirements-dev.txt (line 10))
+2026-12-22T14:17:49.4795962Z   Downloading numpy-2.3.5-cp313-cp313-win_amd64.whl.metadata (60 kB)
+2026-12-22T14:17:49.5487271Z Collecting packaging==26.3 (from -r requirements-dev.txt (line 11))
+2026-12-22T14:17:49.5546544Z   Downloading packaging-26.3-py3-none-any.whl.metadata (3.5 kB)
+2026-12-22T14:17:49.6086609Z Collecting pathspec==1.1.1 (from -r requirements-dev.txt (line 12))
+2026-12-22T14:17:49.6142915Z   Downloading pathspec-1.1.1-py3-none-any.whl.metadata (14 kB)
+2026-12-22T14:17:49.6691270Z Collecting pluggy==1.7.0 (from -r requirements-dev.txt (line 13))
+2026-12-22T14:17:49.6747781Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-22T14:17:49.7347728Z Collecting Pygments==2.21.0 (from -r requirements-dev.txt (line 14))
+2026-12-22T14:17:49.7403156Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-22T14:17:49.8066056Z Collecting pytest==9.2.0 (from -r requirements-dev.txt (line 15))
+2026-12-22T14:17:49.8143853Z   Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+2026-12-22T14:17:49.8696784Z Collecting pytest-cov==7.1.0 (from -r requirements-dev.txt (line 16))
+2026-12-22T14:17:49.8747823Z   Downloading pytest_cov-7.1.0-py3-none-any.whl.metadata (32 kB)
+2026-12-22T14:17:50.3152612Z Collecting ruff==0.15.22 (from -r requirements-dev.txt (line 17))
+2026-12-22T14:17:50.3221132Z   Downloading ruff-0.15.22-py3-none-win_amd64.whl.metadata (27 kB)
+2026-12-22T14:17:50.3752612Z Collecting sortedcontainers==2.4.0 (from -r requirements-dev.txt (line 18))
+2026-12-22T14:17:50.3828206Z   Downloading sortedcontainers-2.4.0-py2.py3-none-any.whl.metadata (10 kB)
+2026-12-22T14:17:50.4763427Z Collecting typing_extensions==4.16.0 (from -r requirements-dev.txt (line 19))
+2026-12-22T14:17:50.4824307Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-22T14:17:50.5283179Z Downloading pyside6_essentials-6.12.0-cp310-abi3-win_amd64.whl (82.2 MB)
+2026-12-22T14:17:51.8985875Z    ---------------------------------------- 82.2/82.2 MB 60.1 MB/s  0:00:01
+2026-12-22T14:17:52.3641478Z Downloading pyside6_addons-6.12.0-cp310-abi3-win_amd64.whl (40.5 MB)
+2026-12-22T14:17:52.8943085Z    ---------------------------------------- 40.5/40.5 MB 76.5 MB/s  0:00:00
+2026-12-22T14:17:52.9036808Z Downloading shiboken6-6.12.0-cp310-abi3-win_amd64.whl (1.3 MB)
+2026-12-22T14:17:52.9389573Z    ---------------------------------------- 1.3/1.3 MB 32.3 MB/s  0:00:00
+2026-12-22T14:17:52.9437760Z Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-22T14:17:52.9681363Z Downloading coverage-7.17.3-cp313-cp313-win_amd64.whl (231 kB)
+2026-12-22T14:17:52.9982287Z Downloading hypothesis-6.170.15-cp313-cp313-win_amd64.whl (691 kB)
+2026-12-22T14:17:53.0254986Z    ---------------------------------------- 691.4/691.4 kB 18.0 MB/s  0:00:00
+2026-12-22T14:17:53.0313115Z Downloading sortedcontainers-2.4.0-py2.py3-none-any.whl (29 kB)
+2026-12-22T14:17:53.0587949Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-22T14:17:53.0892771Z Downloading librt-0.16.0-cp313-cp313-win_amd64.whl (126 kB)
+2026-12-22T14:17:53.1268719Z Downloading mypy-1.20.2-cp313-cp313-win_amd64.whl (10.9 MB)
+2026-12-22T14:17:53.3444558Z    ---------------------------------------- 10.9/10.9 MB 49.8 MB/s  0:00:00
+2026-12-22T14:17:53.3506020Z Downloading mypy_extensions-1.2.0-py3-none-any.whl (5.1 kB)
+2026-12-22T14:17:53.3785172Z Downloading numpy-2.3.5-cp313-cp313-win_amd64.whl (12.8 MB)
+2026-12-22T14:17:53.5041244Z    ---------------------------------------- 12.8/12.8 MB 102.6 MB/s  0:00:00
+2026-12-22T14:17:53.5097096Z Downloading packaging-26.3-py3-none-any.whl (129 kB)
+2026-12-22T14:17:53.5365685Z Downloading pathspec-1.1.1-py3-none-any.whl (57 kB)
+2026-12-22T14:17:53.5646167Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-22T14:17:53.5879820Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-22T14:17:53.6206370Z    ---------------------------------------- 1.3/1.3 MB 33.5 MB/s  0:00:00
+2026-12-22T14:17:53.6262356Z Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+2026-12-22T14:17:53.6543850Z Downloading pytest_cov-7.1.0-py3-none-any.whl (22 kB)
+2026-12-22T14:17:53.6912603Z Downloading ruff-0.15.22-py3-none-win_amd64.whl (11.9 MB)
+2026-12-22T14:17:53.7940449Z    ---------------------------------------- 11.9/11.9 MB 117.7 MB/s  0:00:00
+2026-12-22T14:17:53.7991729Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-22T14:17:54.1179258Z Building wheels for collected packages: recoryn
+2026-12-22T14:17:54.1216159Z   Building editable for recoryn (pyproject.toml): started
+2026-12-22T14:17:54.7308771Z   Building editable for recoryn (pyproject.toml): finished with status 'done'
+2026-12-22T14:17:54.7354502Z   Created wheel for recoryn: filename=recoryn-0.2.0.dev2-0.editable-py3-none-any.whl size=9260 sha256=36130230078c904bd6d2dde912dc570f2508100eaa6d4128e2b988a7967fd49f
+2026-12-22T14:17:54.7356994Z   Stored in directory: C:\Users\runneradmin\AppData\Local\Temp\pip-ephem-wheel-cache-h0uj5pqi\wheels\b2\a0\0d\fc69c80b09cbbb72fb91ca27574de707f79b4bce2aadf593e6
+2026-12-22T14:17:54.7390043Z Successfully built recoryn
+2026-12-22T14:17:54.8348991Z Installing collected packages: sortedcontainers, typing_extensions, shiboken6, ruff, recoryn, Pygments, pluggy, pathspec, packaging, numpy, mypy_extensions, librt, iniconfig, hypothesis, coverage, colorama, pytest, PySide6-Essentials, mypy, pytest-cov, PySide6-Addons
+2026-12-22T14:18:14.5764720Z 
+2026-12-22T14:18:14.5800081Z Successfully installed PySide6-Addons-6.12.0 PySide6-Essentials-6.12.0 Pygments-2.21.0 colorama-0.4.6 coverage-7.17.3 hypothesis-6.170.15 iniconfig-2.3.1 librt-0.16.0 mypy-1.20.2 mypy_extensions-1.2.0 numpy-2.3.5 packaging-26.3 pathspec-1.1.1 pluggy-1.7.0 pytest-9.2.0 pytest-cov-7.1.0 recoryn-0.2.0.dev2 ruff-0.15.22 shiboken6-6.12.0 sortedcontainers-2.4.0 typing_extensions-4.16.0
+2026-12-22T14:18:15.0310438Z ##[group]Run python -m ruff check src tests scripts packaging
+2026-12-22T14:18:15.0311072Z [36;1mpython -m ruff check src tests scripts packaging[0m
+2026-12-22T14:18:15.0392987Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-22T14:18:15.0393403Z env:
+2026-12-22T14:18:15.0393720Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-22T14:18:15.0394279Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.13.17\x64/lib/pkgconfig
+2026-12-22T14:18:15.0394839Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-22T14:18:15.0395326Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-22T14:18:15.0395803Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-22T14:18:15.0396163Z ##[endgroup]
+2026-12-22T14:18:15.6434603Z All checks passed!
+2026-12-22T14:18:15.8646974Z ##[group]Run python -m ruff format --check src tests scripts packaging
+2026-12-22T14:18:15.8647601Z [36;1mpython -m ruff format --check src tests scripts packaging[0m
+2026-12-22T14:18:15.8734462Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-22T14:18:15.8734860Z env:
+2026-12-22T14:18:15.8735164Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-22T14:18:15.8735683Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.13.17\x64/lib/pkgconfig
+2026-12-22T14:18:15.8736189Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-22T14:18:15.8736647Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-22T14:18:15.8737096Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-22T14:18:15.8737456Z ##[endgroup]
+2026-12-22T14:18:16.5402776Z 243 files already formatted
+2026-12-22T14:18:16.6836458Z ##[group]Run $env:MYPYPATH = 'src'
+2026-12-22T14:18:16.6837086Z [36;1m$env:MYPYPATH = 'src'[0m
+2026-12-22T14:18:16.6837587Z [36;1mpython -m mypy src/recoryn scripts packaging[0m
+2026-12-22T14:18:16.6918971Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-22T14:18:16.6919363Z env:
+2026-12-22T14:18:16.6919642Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-22T14:18:16.6920120Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.13.17\x64/lib/pkgconfig
+2026-12-22T14:18:16.6920618Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-22T14:18:16.6921044Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-22T14:18:16.6921465Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-22T14:18:16.6921811Z ##[endgroup]
+2026-12-22T14:18:27.0583075Z Success: no issues found in 101 source files
+2026-12-22T14:18:27.2130043Z ##[group]Run python -m pytest -q -p no:cacheprovider -W error::ResourceWarning --cov=recoryn --cov-branch --cov-report=term-missing --cov-report=json:coverage.json --cov-fail-under=85
+2026-12-22T14:18:27.2131891Z [36;1mpython -m pytest -q -p no:cacheprovider -W error::ResourceWarning --cov=recoryn --cov-branch --cov-report=term-missing --cov-report=json:coverage.json --cov-fail-under=85[0m
+2026-12-22T14:18:27.2210568Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-22T14:18:27.2210997Z env:
+2026-12-22T14:18:27.2211311Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-22T14:18:27.2211860Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.13.17\x64/lib/pkgconfig
+2026-12-22T14:18:27.2212415Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-22T14:18:27.2212896Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-22T14:18:27.2213441Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-22T14:18:27.2213819Z   QT_QPA_PLATFORM: offscreen
+2026-12-22T14:18:27.2214068Z   HF_HUB_OFFLINE: 1
+2026-12-22T14:18:27.2214283Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-22T14:18:27.2214526Z ##[endgroup]
+2026-12-22T14:19:16.3411950Z ........................................................................ [  0%]
+2026-12-22T14:20:01.8924898Z ........................................................................ [  0%]
+2026-12-22T14:21:11.4075996Z ........................................................................ [  0%]
+2026-12-22T14:22:10.0471271Z ........................................................................ [  0%]
+2026-12-22T14:22:25.4198243Z ........................................................................ [  1%]
+2026-12-22T14:22:55.6037708Z ........................................................................ [  1%]
+2026-12-22T14:24:23.5157039Z ........................................................................ [  1%]
+2026-12-22T14:24:46.4746027Z ........................................................................ [  1%]
+2026-12-22T14:25:21.1460019Z ........................................................................ [  2%]
+2026-12-22T14:26:12.9318572Z ........................................................................ [  2%]
+2026-12-22T14:26:42.0031574Z ........................................................................ [  2%]
+2026-12-22T14:27:16.0664021Z ........................................................................ [  2%]
+2026-12-22T14:27:25.9215569Z ........................................................................ [  2%]
+2026-12-22T14:27:26.2089122Z ........................................................................ [  3%]
+2026-12-22T14:27:26.4872913Z ........................................................................ [  3%]
+2026-12-22T14:27:26.7748516Z ........................................................................ [  3%]
+2026-12-22T14:27:49.9467090Z ........................................................................ [  3%]
+2026-12-22T14:28:16.5277630Z ........................................................................ [  4%]
+2026-12-22T14:28:28.1193002Z ........................................................................ [  4%]
+2026-12-22T14:28:39.6396054Z ........................................................................ [  4%]
+2026-12-22T14:28:51.0692129Z ........................................................................ [  4%]
+2026-12-22T14:29:02.5506465Z ........................................................................ [  5%]
+2026-12-22T14:29:13.9483778Z ........................................................................ [  5%]
+2026-12-22T14:29:25.7627493Z ........................................................................ [  5%]
+2026-12-22T14:29:39.5073585Z ........................................................................ [  5%]
+2026-12-22T14:29:54.1189059Z ........................................................................ [  5%]
+2026-12-22T14:30:10.5121171Z ........................................................................ [  6%]
+2026-12-22T14:30:10.7056294Z ........................................................................ [  6%]
+2026-12-22T14:30:10.9053347Z ........................................................................ [  6%]
+2026-12-22T14:30:11.1027872Z ........................................................................ [  6%]
+2026-12-22T14:30:11.2999009Z ........................................................................ [  7%]
+2026-12-22T14:30:11.5086894Z ........................................................................ [  7%]
+2026-12-22T14:30:27.8989102Z ........................................................................ [  7%]
+2026-12-22T14:30:44.0526912Z ........................................................................ [  7%]
+2026-12-22T14:31:00.5907560Z ........................................................................ [  8%]
+2026-12-22T14:31:14.9637543Z ........................................................................ [  8%]
+2026-12-22T14:31:26.3995484Z ........................................................................ [  8%]
+2026-12-22T14:31:45.1051828Z ........................................................................ [  8%]
+2026-12-22T14:32:07.6898725Z ........................................................................ [  8%]
+2026-12-22T14:32:27.3549330Z ........................................................................ [  9%]
+2026-12-22T14:32:46.8049915Z ........................................................................ [  9%]
+2026-12-22T14:33:07.3736995Z ........................................................................ [  9%]
+2026-12-22T14:33:28.1268313Z ........................................................................ [  9%]
+2026-12-22T14:34:00.4776108Z ........................................................................ [ 10%]
+2026-12-22T14:37:18.0646292Z ........................................................................ [ 10%]
+2026-12-22T14:37:31.8432177Z ........................................................................ [ 10%]
+2026-12-22T14:37:33.0045471Z ........................................................................ [ 10%]
+2026-12-22T14:37:35.3213861Z ........................................................................ [ 11%]
+2026-12-22T14:37:52.8725483Z ........................................................................ [ 11%]
+2026-12-22T14:38:03.2388267Z ........................................................................ [ 11%]
+2026-12-22T14:38:57.6804008Z ........................................................................ [ 11%]
+2026-12-22T14:39:59.0340268Z ........................................................................ [ 11%]
+2026-12-22T14:42:37.1380741Z ........................................................................ [ 12%]
+2026-12-22T14:42:43.4291899Z ........................................................................ [ 12%]
+2026-12-22T14:42:47.6139364Z ........................................................................ [ 12%]
+2026-12-22T14:42:49.3760881Z ........................................................................ [ 12%]
+2026-12-22T14:42:52.3513749Z ........................................................................ [ 13%]
+2026-12-22T14:42:54.7343173Z ........................................................................ [ 13%]
+2026-12-22T14:42:57.6908466Z ........................................................................ [ 13%]
+2026-12-22T14:43:09.0116447Z ........................................................................ [ 13%]
+2026-12-22T14:43:12.6540996Z ........................................................................ [ 14%]
+2026-12-22T14:43:39.7971707Z ........................................................................ [ 14%]
+2026-12-22T14:44:45.4348295Z ........................................................................ [ 14%]
+2026-12-22T14:45:09.5113177Z ........................................................................ [ 14%]
+2026-12-22T14:47:01.4523779Z ........................................................................ [ 14%]
+2026-12-22T14:47:15.8725590Z ........................................................................ [ 15%]
+2026-12-22T14:48:18.9162412Z ........................................................................ [ 15%]
+2026-12-22T14:48:32.4140034Z ........................................................................ [ 15%]
+2026-12-22T14:48:32.6233069Z ........................................................................ [ 15%]
+2026-12-22T14:48:32.9550529Z ........................................................................ [ 16%]
+2026-12-22T14:48:33.6213290Z ........................................................................ [ 16%]
+2026-12-22T14:48:35.1342476Z ........................................................................ [ 16%]
+2026-12-22T14:49:28.2667750Z ........................................................................ [ 16%]
+2026-12-22T14:55:55.7346977Z ........................................................................ [ 17%]
+2026-12-22T14:56:12.2713106Z ........................................................................ [ 17%]
+2026-12-22T14:56:29.4647230Z ........................................................................ [ 17%]
+2026-12-22T14:56:41.3856754Z ........................................................................ [ 17%]
+2026-12-22T14:57:02.1072732Z ........................................................................ [ 17%]
+2026-12-22T14:57:29.4433890Z ........................................................................ [ 18%]
+2026-12-22T14:57:53.4777238Z ........................................................................ [ 18%]
+2026-12-22T14:58:19.2181028Z ........................................................................ [ 18%]
+2026-12-22T14:59:35.1369291Z ........................................................................ [ 18%]
+2026-12-22T15:00:40.5076236Z ........................................................................ [ 19%]
+2026-12-22T15:01:05.5710644Z ........................................................................ [ 19%]
+2026-12-22T15:01:26.7386466Z ........................................................................ [ 19%]
+2026-12-22T15:01:55.0141929Z ........................................................................ [ 19%]
+2026-12-22T15:08:33.5195280Z ........................................................................ [ 19%]
+2026-12-22T15:09:39.3513542Z ........................................................................ [ 20%]
+2026-12-22T15:09:39.8933689Z ........................................................................ [ 20%]
+2026-12-22T15:09:40.3251553Z ........................................................................ [ 20%]
+2026-12-22T15:09:40.7449237Z ........................................................................ [ 20%]
+2026-12-22T15:09:41.2065972Z ........................................................................ [ 21%]
+2026-12-22T15:09:41.6505264Z ........................................................................ [ 21%]
+2026-12-22T15:09:42.2480296Z ........................................................................ [ 21%]
+2026-12-22T15:09:42.9436107Z ........................................................................ [ 21%]
+2026-12-22T15:09:43.5005115Z ........................................................................ [ 22%]
+2026-12-22T15:09:44.0928301Z ........................................................................ [ 22%]
+2026-12-22T15:09:44.7230670Z ........................................................................ [ 22%]
+2026-12-22T15:09:46.4685902Z ........................................................................ [ 22%]
+2026-12-22T15:09:50.8957485Z ........................................................................ [ 22%]
+2026-12-22T15:09:51.0764148Z ........................................................................ [ 23%]
+2026-12-22T15:09:51.2706315Z ........................................................................ [ 23%]
+2026-12-22T15:09:51.7014783Z ........................................................................ [ 23%]
+2026-12-22T15:09:51.8859658Z ........................................................................ [ 23%]
+2026-12-22T15:09:52.0635622Z ........................................................................ [ 24%]
+2026-12-22T15:09:52.3490084Z ........................................................................ [ 24%]
+2026-12-22T15:09:52.6642474Z ........................................................................ [ 24%]
+2026-12-22T15:09:52.8381104Z ........................................................................ [ 24%]
+2026-12-22T15:09:53.0257823Z ........................................................................ [ 25%]
+2026-12-22T15:09:53.4664750Z ........................................................................ [ 25%]
+2026-12-22T15:09:53.6361135Z ........................................................................ [ 25%]
+2026-12-22T15:09:53.8092989Z ........................................................................ [ 25%]
+2026-12-22T15:09:54.0587989Z ........................................................................ [ 25%]
+2026-12-22T15:09:54.3014731Z ........................................................................ [ 26%]
+2026-12-22T15:09:54.4332396Z ........................................................................ [ 26%]
+2026-12-22T15:09:54.5676931Z ........................................................................ [ 26%]
+2026-12-22T15:09:54.6964996Z ........................................................................ [ 26%]
+2026-12-22T15:09:54.8345075Z ........................................................................ [ 27%]
+2026-12-22T15:09:54.9760404Z ........................................................................ [ 27%]
+2026-12-22T15:09:55.1229589Z ........................................................................ [ 27%]
+2026-12-22T15:09:55.2645311Z ........................................................................ [ 27%]
+2026-12-22T15:09:55.4079371Z ........................................................................ [ 28%]
+2026-12-22T15:09:55.5500015Z ........................................................................ [ 28%]
+2026-12-22T15:09:55.7066603Z ........................................................................ [ 28%]
+2026-12-22T15:09:55.8492041Z ........................................................................ [ 28%]
+2026-12-22T15:09:55.9902999Z ........................................................................ [ 28%]
+2026-12-22T15:09:56.1316606Z ........................................................................ [ 29%]
+2026-12-22T15:09:56.2803296Z ........................................................................ [ 29%]
+2026-12-22T15:09:56.4224803Z ........................................................................ [ 29%]
+2026-12-22T15:09:56.5679869Z ........................................................................ [ 29%]
+2026-12-22T15:09:56.7110440Z ........................................................................ [ 30%]
+2026-12-22T15:09:56.8632939Z ........................................................................ [ 30%]
+2026-12-22T15:09:57.0072473Z ........................................................................ [ 30%]
+2026-12-22T15:09:57.1499469Z ........................................................................ [ 30%]
+2026-12-22T15:09:57.3057013Z ........................................................................ [ 31%]
+2026-12-22T15:09:57.4489213Z ........................................................................ [ 31%]
+2026-12-22T15:09:57.5954342Z ........................................................................ [ 31%]
+2026-12-22T15:09:57.7385247Z ........................................................................ [ 31%]
+2026-12-22T15:09:57.9017997Z ........................................................................ [ 31%]
+2026-12-22T15:09:58.1174003Z ........................................................................ [ 32%]
+2026-12-22T15:09:58.2520357Z ........................................................................ [ 32%]
+2026-12-22T15:09:58.3865642Z ........................................................................ [ 32%]
+2026-12-22T15:09:58.5168211Z ........................................................................ [ 32%]
+2026-12-22T15:09:58.6434918Z ........................................................................ [ 33%]
+2026-12-22T15:09:58.7800405Z ........................................................................ [ 33%]
+2026-12-22T15:09:58.9381020Z ........................................................................ [ 33%]
+2026-12-22T15:10:11.3644390Z ........................................................................ [ 33%]
+2026-12-22T15:10:11.7354326Z ........................................................................ [ 34%]
+2026-12-22T15:10:12.1103517Z ........................................................................ [ 34%]
+2026-12-22T15:10:12.4977416Z ........................................................................ [ 34%]
+2026-12-22T15:10:12.8803895Z ........................................................................ [ 34%]
+2026-12-22T15:10:13.2707469Z ........................................................................ [ 34%]
+2026-12-22T15:10:13.6507553Z ........................................................................ [ 35%]
+2026-12-22T15:10:14.0256367Z ........................................................................ [ 35%]
+2026-12-22T15:10:14.4090664Z ........................................................................ [ 35%]
+2026-12-22T15:10:14.7904436Z ........................................................................ [ 35%]
+2026-12-22T15:10:15.1795739Z ........................................................................ [ 36%]
+2026-12-22T15:10:15.5578431Z ........................................................................ [ 36%]
+2026-12-22T15:10:15.9200410Z ........................................................................ [ 36%]
+2026-12-22T15:10:16.2836169Z ........................................................................ [ 36%]
+2026-12-22T15:10:16.6460152Z ........................................................................ [ 37%]
+2026-12-22T15:10:17.0086259Z ........................................................................ [ 37%]
+2026-12-22T15:10:17.3751111Z ........................................................................ [ 37%]
+2026-12-22T15:10:17.7423170Z ........................................................................ [ 37%]
+2026-12-22T15:10:18.1073526Z ........................................................................ [ 37%]
+2026-12-22T15:10:18.4624426Z ........................................................................ [ 38%]
+2026-12-22T15:10:18.8245265Z ........................................................................ [ 38%]
+2026-12-22T15:10:19.1782421Z ........................................................................ [ 38%]
+2026-12-22T15:10:19.5378512Z ........................................................................ [ 38%]
+2026-12-22T15:10:19.9013289Z ........................................................................ [ 39%]
+2026-12-22T15:10:20.2536403Z ........................................................................ [ 39%]
+2026-12-22T15:10:20.6129660Z ........................................................................ [ 39%]
+2026-12-22T15:10:20.9794557Z ........................................................................ [ 39%]
+2026-12-22T15:10:21.3406780Z ........................................................................ [ 39%]
+2026-12-22T15:10:21.6998003Z ........................................................................ [ 40%]
+2026-12-22T15:10:22.0654709Z ........................................................................ [ 40%]
+2026-12-22T15:10:22.4205326Z ........................................................................ [ 40%]
+2026-12-22T15:10:22.7790407Z ........................................................................ [ 40%]
+2026-12-22T15:10:23.1418045Z ........................................................................ [ 41%]
+2026-12-22T15:10:23.4955768Z ........................................................................ [ 41%]
+2026-12-22T15:10:23.8541554Z ........................................................................ [ 41%]
+2026-12-22T15:10:24.2235786Z ........................................................................ [ 41%]
+2026-12-22T15:10:24.5876427Z ........................................................................ [ 42%]
+2026-12-22T15:10:24.9130033Z ........................................................................ [ 42%]
+2026-12-22T15:10:25.2127625Z ........................................................................ [ 42%]
+2026-12-22T15:10:25.5279063Z ........................................................................ [ 42%]
+2026-12-22T15:10:25.8296156Z ........................................................................ [ 42%]
+2026-12-22T15:10:26.1270634Z ........................................................................ [ 43%]
+2026-12-22T15:10:26.4274719Z ........................................................................ [ 43%]
+2026-12-22T15:10:26.7236983Z ........................................................................ [ 43%]
+2026-12-22T15:10:27.0344032Z ........................................................................ [ 43%]
+2026-12-22T15:10:27.3308412Z ........................................................................ [ 44%]
+2026-12-22T15:10:27.6416924Z ........................................................................ [ 44%]
+2026-12-22T15:10:27.9412651Z ........................................................................ [ 44%]
+2026-12-22T15:10:28.2538640Z ........................................................................ [ 44%]
+2026-12-22T15:10:28.5532321Z ........................................................................ [ 45%]
+2026-12-22T15:10:28.8489704Z ........................................................................ [ 45%]
+2026-12-22T15:10:29.1222945Z ........................................................................ [ 45%]
+2026-12-22T15:10:29.3904509Z ........................................................................ [ 45%]
+2026-12-22T15:10:29.6562588Z ........................................................................ [ 45%]
+2026-12-22T15:10:29.9180453Z ........................................................................ [ 46%]
+2026-12-22T15:11:30.0025660Z ........................................................................ [ 46%]
+2026-12-22T15:11:30.1666318Z ........................................................................ [ 46%]
+2026-12-22T15:11:30.3280582Z ........................................................................ [ 46%]
+2026-12-22T15:11:30.4928528Z ........................................................................ [ 47%]
+2026-12-22T15:11:30.6773743Z ........................................................................ [ 47%]
+2026-12-22T15:11:30.8510666Z ........................................................................ [ 47%]
+2026-12-22T15:11:31.0216530Z ........................................................................ [ 47%]
+2026-12-22T15:11:31.2032286Z ........................................................................ [ 48%]
+2026-12-22T15:11:31.3776261Z ........................................................................ [ 48%]
+2026-12-22T15:11:31.5519681Z ........................................................................ [ 48%]
+2026-12-22T15:11:31.7300314Z ........................................................................ [ 48%]
+2026-12-22T15:11:31.9000641Z ........................................................................ [ 48%]
+2026-12-22T15:11:32.0727298Z ........................................................................ [ 49%]
+2026-12-22T15:11:32.2516012Z ........................................................................ [ 49%]
+2026-12-22T15:11:34.3915310Z ........................................................................ [ 49%]
+2026-12-22T15:11:37.2868489Z ........................................................................ [ 49%]
+2026-12-22T15:11:39.6014689Z ........................................................................ [ 50%]
+2026-12-22T15:11:42.2089906Z ........................................................................ [ 50%]
+2026-12-22T15:11:44.6614866Z ........................................................................ [ 50%]
+2026-12-22T15:11:47.3640991Z ........................................................................ [ 50%]
+2026-12-22T15:11:49.9635099Z ........................................................................ [ 51%]
+2026-12-22T15:11:52.4269402Z ........................................................................ [ 51%]
+2026-12-22T15:11:54.7902533Z ........................................................................ [ 51%]
+2026-12-22T15:11:56.6093101Z ........................................................................ [ 51%]
+2026-12-22T15:11:59.0994827Z ........................................................................ [ 51%]
+2026-12-22T15:12:01.6114478Z ........................................................................ [ 52%]
+2026-12-22T15:12:04.0429397Z ........................................................................ [ 52%]
+2026-12-22T15:12:06.5219251Z ........................................................................ [ 52%]
+2026-12-22T15:12:08.9489935Z ........................................................................ [ 52%]
+2026-12-22T15:12:11.5088170Z ........................................................................ [ 53%]
+2026-12-22T15:12:14.1055140Z ........................................................................ [ 53%]
+2026-12-22T15:12:16.5357914Z ........................................................................ [ 53%]
+2026-12-22T15:12:19.0764212Z ........................................................................ [ 53%]
+2026-12-22T15:12:21.4343873Z ........................................................................ [ 54%]
+2026-12-22T15:12:24.2154809Z ........................................................................ [ 54%]
+2026-12-22T15:12:26.6147489Z ........................................................................ [ 54%]
+2026-12-22T15:12:29.3314965Z ........................................................................ [ 54%]
+2026-12-22T15:12:31.8420040Z ........................................................................ [ 54%]
+2026-12-22T15:12:34.7437695Z ........................................................................ [ 55%]
+2026-12-22T15:12:37.3912230Z ........................................................................ [ 55%]
+2026-12-22T15:12:39.9136974Z ........................................................................ [ 55%]
+2026-12-22T15:12:42.2948461Z ........................................................................ [ 55%]
+2026-12-22T15:12:44.8049428Z ........................................................................ [ 56%]
+2026-12-22T15:12:47.3016882Z ........................................................................ [ 56%]
+2026-12-22T15:12:49.7778027Z ........................................................................ [ 56%]
+2026-12-22T15:12:52.1737431Z ........................................................................ [ 56%]
+2026-12-22T15:12:54.5733032Z ........................................................................ [ 56%]
+2026-12-22T15:12:57.1088547Z ........................................................................ [ 57%]
+2026-12-22T15:12:59.6957433Z ........................................................................ [ 57%]
+2026-12-22T15:13:02.2123162Z ........................................................................ [ 57%]
+2026-12-22T15:13:04.5511932Z ........................................................................ [ 57%]
+2026-12-22T15:13:07.0483620Z ........................................................................ [ 58%]
+2026-12-22T15:13:09.4258667Z ........................................................................ [ 58%]
+2026-12-22T15:13:11.3269530Z ........................................................................ [ 58%]
+2026-12-22T15:13:11.6641164Z ........................................................................ [ 58%]
+2026-12-22T15:13:11.9963209Z ........................................................................ [ 59%]
+2026-12-22T15:13:12.3202930Z ........................................................................ [ 59%]
+2026-12-22T15:13:12.6276242Z ........................................................................ [ 59%]
+2026-12-22T15:13:12.9650447Z ........................................................................ [ 59%]
+2026-12-22T15:13:13.3097086Z ........................................................................ [ 59%]
+2026-12-22T15:13:13.6452375Z ........................................................................ [ 60%]
+2026-12-22T15:13:13.9711598Z ........................................................................ [ 60%]
+2026-12-22T15:13:14.3141431Z ........................................................................ [ 60%]
+2026-12-22T15:13:14.6514197Z ........................................................................ [ 60%]
+2026-12-22T15:13:14.9735251Z ........................................................................ [ 61%]
+2026-12-22T15:13:15.3031389Z ........................................................................ [ 61%]
+2026-12-22T15:13:15.6423808Z ........................................................................ [ 61%]
+2026-12-22T15:13:15.9616696Z ........................................................................ [ 61%]
+2026-12-22T15:13:16.2973269Z ........................................................................ [ 62%]
+2026-12-22T15:13:16.6455810Z ........................................................................ [ 62%]
+2026-12-22T15:13:16.9861517Z ........................................................................ [ 62%]
+2026-12-22T15:13:17.3867025Z ........................................................................ [ 62%]
+2026-12-22T15:13:17.8211620Z ........................................................................ [ 62%]
+2026-12-22T15:25:25.5513298Z Timeout (0:10:00)!
+2026-12-22T15:25:25.5641822Z Thread 0x000004a0 (most recent call first):
+2026-12-22T15:25:25.5669368Z   File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\subprocess.py", line 1607 in _wait
+2026-12-22T15:25:25.5671283Z   File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\subprocess.py", line 1281 in wait
+2026-12-22T15:25:25.5673113Z   File "D:\a\Recoryn\Recoryn\tests\property\test_pending_deletion_case_space.py", line 292 in test_bounded_command_sequences_follow_the_model
+2026-12-22T15:25:25.5675098Z   File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\_pytest\python.py", line 187 in pytest_pyfunc_call
+2026-12-22T15:25:25.5678073Z   File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+2026-12-22T15:25:25.5679905Z   File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+2026-12-22T15:25:25.5682773Z   File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+2026-12-22T15:25:25.5684535Z   File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\_pytest\python.py", line 1798 in runtest
+2026-12-22T15:25:25.5688901Z   File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\_pytest\runner.py", line 184 in pytest_runtest_call
+2026-12-22T15:25:25.5690648Z   File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+2026-12-22T15:25:25.5692221Z   File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+2026-12-22T15:25:25.5693753Z   File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+2026-12-22T15:25:25.5695716Z   File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\_pytest\runner.py", line 250 in <lambda>
+2026-12-22T15:25:25.5697230Z   File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\_pytest\runner.py", line 361 in from_call
+2026-12-22T15:25:25.5698808Z   File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\_pytest\runner.py", line 249 in call_and_report
+2026-12-22T15:25:25.5700532Z   File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\_pytest\runner.py", line 139 in runtestprotocol
+2026-12-22T15:25:25.5702666Z   File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\_pytest\runner.py", line 118 in pytest_runtest_protocol
+2026-12-22T15:25:25.5704372Z   File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+2026-12-22T15:25:25.5705965Z   File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+2026-12-22T15:25:25.5708081Z   File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+2026-12-22T15:25:25.5709841Z   File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\_pytest\main.py", line 411 in pytest_runtestloop
+2026-12-22T15:25:25.5711514Z   File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+2026-12-22T15:25:25.5713095Z   File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+2026-12-22T15:25:25.5714697Z   File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+2026-12-22T15:25:25.5716221Z   File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\_pytest\main.py", line 387 in _main
+2026-12-22T15:25:25.5717807Z   File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\_pytest\main.py", line 333 in wrap_session
+2026-12-22T15:25:25.5721247Z   File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\_pytest\main.py", line 380 in pytest_cmdline_main
+2026-12-22T15:25:25.5722955Z   File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+2026-12-22T15:25:25.5735208Z   File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+2026-12-22T15:25:25.5739817Z   File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+2026-12-22T15:25:25.5741900Z   File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\_pytest\config\__init__.py", line 262 in _main
+2026-12-22T15:25:25.5744526Z   File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\_pytest\config\__init__.py", line 286 in _console_main
+2026-12-22T15:25:25.5746492Z   File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\pytest\__main__.py", line 9 in <module>
+2026-12-22T15:25:25.5747603Z   File "<frozen runpy>", line 88 in _run_code
+2026-12-22T15:25:25.5748330Z   File "<frozen runpy>", line 203 in _run_module_as_main
+2026-12-22T15:25:58.8581270Z ..............................F......................................... [ 63%]
+2026-12-22T15:26:58.8766397Z ........................................................................ [ 63%]
+2026-12-22T15:27:56.4256930Z ........................................................................ [ 63%]
+2026-12-22T15:28:53.7865710Z ........................................................................ [ 63%]
+2026-12-22T15:29:51.0621657Z ........................................................................ [ 64%]
+2026-12-22T15:30:48.4894854Z ........................................................................ [ 64%]
+2026-12-22T15:31:46.2016551Z ........................................................................ [ 64%]
+2026-12-22T15:32:45.5607309Z ........................................................................ [ 64%]
+2026-12-22T15:33:44.6143755Z ........................................................................ [ 65%]
+2026-12-22T15:34:11.3100912Z ........................................................................ [ 65%]
+2026-12-22T15:34:21.3732828Z ........................................................................ [ 65%]
+2026-12-22T15:34:34.4039244Z ........................................................................ [ 65%]
+2026-12-22T15:34:48.2877272Z ........................................................................ [ 65%]
+2026-12-22T15:34:57.1540521Z ........................................................................ [ 66%]
+2026-12-22T15:34:57.3209566Z ........................................................................ [ 66%]
+2026-12-22T15:34:57.7074522Z ........................................................................ [ 66%]
+2026-12-22T15:35:04.0600096Z ........................................................................ [ 66%]
+2026-12-22T15:35:08.7992146Z ........................................................................ [ 67%]
+2026-12-22T15:35:11.4360881Z ........................................................................ [ 67%]
+2026-12-22T15:35:14.8247863Z ........................................................................ [ 67%]
+2026-12-22T15:35:18.2155074Z ........................................................................ [ 67%]
+2026-12-22T15:35:21.3950876Z ........................................................................ [ 68%]
+2026-12-22T15:35:24.7888399Z ........................................................................ [ 68%]
+2026-12-22T15:35:28.3581071Z ........................................................................ [ 68%]
+2026-12-22T15:35:31.8332837Z ........................................................................ [ 68%]
+2026-12-22T15:35:34.7577283Z ........................................................................ [ 68%]
+2026-12-22T15:35:41.6208320Z ........................................................................ [ 69%]
+2026-12-22T15:35:55.8843718Z ........................................................................ [ 69%]
+2026-12-22T15:36:02.4774294Z ........................................................................ [ 69%]
+2026-12-22T15:36:09.8914268Z ........................................................................ [ 69%]
+2026-12-22T15:36:11.2385654Z ........................................................................ [ 70%]
+2026-12-22T15:36:16.3014497Z ........................................................................ [ 70%]
+2026-12-22T15:36:25.4123079Z ........................................................................ [ 70%]
+2026-12-22T15:36:49.5234510Z ........................................................................ [ 70%]
+2026-12-22T15:37:21.6982844Z ........................................................................ [ 71%]
+2026-12-22T15:38:12.1031045Z ........................................................................ [ 71%]
+2026-12-22T15:38:54.2930098Z ........................................................................ [ 71%]
+2026-12-22T15:39:11.0203012Z ........................................................................ [ 71%]
+2026-12-22T15:40:13.9190388Z ........................................................................ [ 71%]
+2026-12-22T15:40:14.5820776Z ........................................................................ [ 72%]
+2026-12-22T15:40:17.1741176Z ........................................................................ [ 72%]
+2026-12-22T15:40:17.4409697Z ........................................................................ [ 72%]
+2026-12-22T15:40:17.5780402Z ........................................................................ [ 72%]
+2026-12-22T15:40:17.7202269Z ........................................................................ [ 73%]
+2026-12-22T15:40:17.8547484Z ........................................................................ [ 73%]
+2026-12-22T15:40:18.0438025Z ........................................................................ [ 73%]
+2026-12-22T15:40:18.2378346Z ........................................................................ [ 73%]
+2026-12-22T15:40:22.8188537Z ........................................................................ [ 74%]
+2026-12-22T15:40:46.3848332Z ........................................................................ [ 74%]
+2026-12-22T15:41:11.3740821Z ........................................................................ [ 74%]
+2026-12-22T15:41:33.9521079Z ........................................................................ [ 74%]
+2026-12-22T15:41:59.6052115Z ........................................................................ [ 74%]
+2026-12-22T15:42:21.8601349Z ........................................................................ [ 75%]
+2026-12-22T15:42:35.9316216Z ........................................................................ [ 75%]
+2026-12-22T15:42:49.2623453Z ........................................................................ [ 75%]
+2026-12-22T15:42:58.1154689Z ........................................................................ [ 75%]
+2026-12-22T15:43:40.6923328Z ........................................................................ [ 76%]
+2026-12-22T15:43:43.0901305Z ........................................................................ [ 76%]
+2026-12-22T15:43:45.4767419Z ........................................................................ [ 76%]
+2026-12-22T15:43:47.1033851Z ........................................................................ [ 76%]
+2026-12-22T15:43:50.2017535Z ........................................................................ [ 76%]
+2026-12-22T15:43:53.4421751Z ........................................................................ [ 77%]
+2026-12-22T15:43:58.0402745Z ........................................................................ [ 77%]
+2026-12-22T15:44:40.1199202Z ........................................................................ [ 77%]
+2026-12-22T15:45:16.8035995Z ........................................................................ [ 77%]
+2026-12-22T15:45:23.7842793Z ........................................................................ [ 78%]
+2026-12-22T15:45:29.0879010Z ........................................................................ [ 78%]
+2026-12-22T15:50:55.3086983Z ................................................FFFFFF.................. [ 78%]
+2026-12-22T15:51:13.5407952Z ........................................................................ [ 78%]
+2026-12-22T15:51:35.1694889Z ........................................................................ [ 79%]
+2026-12-22T15:51:39.7325157Z ........................................................................ [ 79%]
+2026-12-22T15:51:40.0591050Z ........................................................................ [ 79%]
+2026-12-22T15:51:40.3636790Z ........................................................................ [ 79%]
+2026-12-22T15:51:40.6444068Z ........................................................................ [ 79%]
+2026-12-22T15:51:54.5678651Z ........................................................................ [ 80%]
+2026-12-22T15:51:55.7191797Z ........................................................................ [ 80%]
+2026-12-22T15:51:59.5466615Z ........................................................................ [ 80%]
+2026-12-22T15:52:04.6917199Z ........................................................................ [ 80%]
+2026-12-22T15:52:15.3931924Z ........................................................................ [ 81%]
+2026-12-22T15:52:28.5750277Z ........................................................................ [ 81%]
+2026-12-22T15:52:38.9684079Z ........................................................................ [ 81%]
+2026-12-22T15:52:41.0654228Z ........................................................................ [ 81%]
+2026-12-22T15:52:44.0863972Z ........................................................................ [ 82%]
+2026-12-22T15:52:44.2466276Z ........................................................................ [ 82%]
+2026-12-22T15:52:44.5499614Z ........................................................................ [ 82%]
+2026-12-22T15:52:54.7047981Z ........................................................................ [ 82%]
+2026-12-22T15:53:06.8694638Z ........................................................................ [ 82%]
+2026-12-22T15:53:10.7530586Z ........................................................................ [ 83%]
+2026-12-22T15:53:22.1260823Z ........................................................................ [ 83%]
+2026-12-22T15:53:22.2688523Z ........................................................................ [ 83%]
+2026-12-22T15:53:27.9770217Z ........................................................................ [ 83%]
+2026-12-22T15:53:32.6689922Z ........................................................................ [ 84%]
+2026-12-22T15:53:43.2778085Z ........................................................................ [ 84%]
+2026-12-22T15:53:54.5829604Z ........................................................................ [ 84%]
+2026-12-22T15:54:05.7859997Z ........................................................................ [ 84%]
+2026-12-22T15:54:17.5048217Z ........................................................................ [ 85%]
+2026-12-22T15:54:57.1180559Z ........................................................................ [ 85%]
+2026-12-22T15:54:57.9409302Z ........................................................................ [ 85%]
+2026-12-22T15:54:58.2712672Z ........................................................................ [ 85%]
+2026-12-22T15:54:58.5854418Z ........................................................................ [ 85%]
+2026-12-22T15:54:59.4237278Z ........................................................................ [ 86%]
+2026-12-22T15:55:02.6542100Z ........................................................................ [ 86%]
+2026-12-22T15:55:03.5807485Z ........................................................................ [ 86%]
+2026-12-22T15:55:05.2403830Z ........................................................................ [ 86%]
+2026-12-22T15:55:06.7724279Z ........................................................................ [ 87%]
+2026-12-22T15:55:06.9455598Z ........................................................................ [ 87%]
+2026-12-22T15:55:07.1329492Z ........................................................................ [ 87%]
+2026-12-22T15:55:07.3068740Z ........................................................................ [ 87%]
+2026-12-22T15:55:07.4874960Z ........................................................................ [ 88%]
+2026-12-22T15:55:07.6656012Z ........................................................................ [ 88%]
+2026-12-22T15:55:07.8363033Z ........................................................................ [ 88%]
+2026-12-22T15:55:08.4984360Z ........................................................................ [ 88%]
+2026-12-22T15:55:18.1968155Z ........................................................................ [ 88%]
+2026-12-22T15:55:19.0940137Z ........................................................................ [ 89%]
+2026-12-22T15:55:19.3842598Z ........................................................................ [ 89%]
+2026-12-22T15:55:27.6068280Z ........................................................................ [ 89%]
+2026-12-22T15:55:44.7102512Z ........................................................................ [ 89%]
+2026-12-22T15:55:55.9981817Z ........................................................................ [ 90%]
+2026-12-22T15:55:56.2776314Z ........................................................................ [ 90%]
+2026-12-22T15:55:56.5020849Z ........................................................................ [ 90%]
+2026-12-22T15:55:57.0147600Z ........................................................................ [ 90%]
+2026-12-22T15:55:57.9176064Z ........................................................................ [ 91%]
+2026-12-22T15:56:03.8192798Z ........................................................................ [ 91%]
+2026-12-22T15:56:08.1739636Z ........................................................................ [ 91%]
+2026-12-22T15:56:08.4874606Z ........................................................................ [ 91%]
+2026-12-22T15:56:08.7242635Z ........................................................................ [ 91%]
+2026-12-22T15:56:17.3530454Z ........................................................................ [ 92%]
+2026-12-22T15:56:18.3961014Z ........................................................................ [ 92%]
+2026-12-22T15:56:19.3147832Z ........................................................................ [ 92%]
+2026-12-22T15:56:19.5529787Z ........................................................................ [ 92%]
+2026-12-22T15:56:21.5809916Z ........................................................................ [ 93%]
+2026-12-22T15:56:25.5349922Z ........................................................................ [ 93%]
+2026-12-22T15:56:28.9025064Z ........................................................................ [ 93%]
+2026-12-22T15:56:31.0630816Z ........................................................................ [ 93%]
+2026-12-22T15:56:35.9965633Z ........................................................................ [ 93%]
+2026-12-22T15:56:37.8963860Z ........................................................................ [ 94%]
+2026-12-22T15:56:53.5934169Z ........................................................................ [ 94%]
+2026-12-22T15:57:11.6274638Z ........................................................................ [ 94%]
+2026-12-22T15:57:18.8687288Z ........................................................................ [ 94%]
+2026-12-22T15:57:20.7512148Z ........................................................................ [ 95%]
+2026-12-22T15:57:22.5898883Z ........................................................................ [ 95%]
+2026-12-22T15:57:24.5128820Z ........................................................................ [ 95%]
+2026-12-22T15:57:28.0049477Z ........................................................................ [ 95%]
+2026-12-22T15:57:31.2447664Z ........................................................................ [ 96%]
+2026-12-22T15:57:48.3599158Z ........................................................................ [ 96%]
+2026-12-22T15:57:54.9458360Z ........................................................................ [ 96%]
+2026-12-22T15:57:56.0810869Z ........................................................................ [ 96%]
+2026-12-22T15:57:56.7419830Z ........................................................................ [ 96%]
+2026-12-22T15:57:57.5876743Z ........................................................................ [ 97%]
+2026-12-22T15:57:57.7214272Z ........................................................................ [ 97%]
+2026-12-22T15:57:57.8590853Z ........................................................................ [ 97%]
+2026-12-22T15:57:57.9947901Z ........................................................................ [ 97%]
+2026-12-22T15:57:58.1270557Z ........................................................................ [ 98%]
+2026-12-22T15:57:58.2617311Z ........................................................................ [ 98%]
+2026-12-22T15:58:05.2875020Z ........................................................................ [ 98%]
+2026-12-22T15:58:31.6608966Z ........................................................................ [ 98%]
+2026-12-22T15:59:16.7266336Z ........................................................................ [ 99%]
+2026-12-22T16:00:37.5641518Z ........................................................................ [ 99%]
+2026-12-22T16:01:56.9982005Z ........................................................................ [ 99%]
+2026-12-22T16:02:35.3903059Z ........................................................................ [ 99%]
+2026-12-22T16:02:36.2808296Z ........................................................................ [ 99%]
+2026-12-22T16:02:48.6358523Z ........                                                                 [100%]
+2026-12-22T16:02:48.6359416Z ================================== FAILURES ===================================
+2026-12-22T16:02:48.6360598Z _____ test_bounded_command_sequences_follow_the_model[G05-TRACE-depth-4] ______
+2026-12-22T16:02:48.6361225Z 
+2026-12-22T16:02:48.6361912Z template = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/pytest-0/g05-trace-template0/library')
+2026-12-22T16:02:48.6363538Z tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/pytest-0/test_bounded_command_sequences4')
+2026-12-22T16:02:48.6364549Z depth = 4
+2026-12-22T16:02:48.6364814Z 
+2026-12-22T16:02:48.6365055Z     @pytest.mark.parametrize("depth", DEPTH_CASES)
+2026-12-22T16:02:48.6365729Z     def test_bounded_command_sequences_follow_the_model(
+2026-12-22T16:02:48.6366352Z         template: Path, tmp_path: Path, depth: int
+2026-12-22T16:02:48.6367283Z     ) -> None:
+2026-12-22T16:02:48.6367833Z         """Traces are independent, so they are spread over child processes (no shared prefix)."""
+2026-12-22T16:02:48.6370153Z         assert len(originals(template)) == 6
+2026-12-22T16:02:48.6371039Z         indexes = [index for index, seq in enumerate(TRACES) if len(seq) == depth]
+2026-12-22T16:02:48.6372065Z         workers = max(1, min(16, os.cpu_count() or 4, len(indexes) // 20))
+2026-12-22T16:02:48.6374443Z         processes = []
+2026-12-22T16:02:48.6374852Z         for worker in range(workers):
+2026-12-22T16:02:48.6375413Z             assigned = tmp_path / f"assigned-{worker}.json"
+2026-12-22T16:02:48.6376421Z             assigned.write_text(json.dumps(indexes[worker::workers]), encoding="utf-8")
+2026-12-22T16:02:48.6377154Z             output = tmp_path / f"results-{worker}.json"
+2026-12-22T16:02:48.6377687Z             log = tmp_path / f"worker-{worker}.log"
+2026-12-22T16:02:48.6378186Z             with log.open("wb") as stream:
+2026-12-22T16:02:48.6378668Z                 process = subprocess.Popen(
+2026-12-22T16:02:48.6379285Z                     [sys.executable, "-W", "error::ResourceWarning", "-c", WORKER]
+2026-12-22T16:02:48.6380104Z                     + [str(template), str(tmp_path / f"w{worker}"), str(assigned), str(output)],
+2026-12-22T16:02:48.6380807Z                     cwd=ROOT,
+2026-12-22T16:02:48.6381225Z                     stdout=stream,
+2026-12-22T16:02:48.6381699Z                     stderr=subprocess.STDOUT,
+2026-12-22T16:02:48.6382178Z                     env=child_environment(),
+2026-12-22T16:02:48.6382772Z                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+2026-12-22T16:02:48.6383338Z                 )
+2026-12-22T16:02:48.6383730Z             processes.append((process, output, log))
+2026-12-22T16:02:48.6384251Z         results: dict[str, str | None] = {}
+2026-12-22T16:02:48.6384692Z         try:
+2026-12-22T16:02:48.6385066Z             for process, output, log in processes:
+2026-12-22T16:02:48.6385989Z >               assert process.wait(600) == 0, log.read_text(errors="replace")
+2026-12-22T16:02:48.6386615Z                        ^^^^^^^^^^^^^^^^^
+2026-12-22T16:02:48.6386886Z 
+2026-12-22T16:02:48.6387161Z tests\property\test_pending_deletion_case_space.py:292: 
+2026-12-22T16:02:48.6388121Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-22T16:02:48.6388863Z C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\subprocess.py:1281: in wait
+2026-12-22T16:02:48.6389563Z     return self._wait(timeout=timeout)
+2026-12-22T16:02:48.6390057Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-22T16:02:48.6390589Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-22T16:02:48.6391012Z 
+2026-12-22T16:02:48.6391402Z self = <Popen: returncode: 1 args: ['C:\\hostedtoolcache\\windows\\Python\\3.13.17\...>
+2026-12-22T16:02:48.6392078Z timeout = 600
+2026-12-22T16:02:48.6392259Z 
+2026-12-22T16:02:48.6392441Z     def _wait(self, timeout):
+2026-12-22T16:02:48.6392942Z         """Internal implementation of wait() on Windows."""
+2026-12-22T16:02:48.6393460Z         if timeout is None:
+2026-12-22T16:02:48.6393884Z             timeout_millis = _winapi.INFINITE
+2026-12-22T16:02:48.6394346Z         elif timeout <= 0:
+2026-12-22T16:02:48.6394733Z             timeout_millis = 0
+2026-12-22T16:02:48.6395124Z         else:
+2026-12-22T16:02:48.6395628Z             timeout_millis = int(timeout * 1000)
+2026-12-22T16:02:48.6396136Z         if self.returncode is None:
+2026-12-22T16:02:48.6396662Z             # API note: Returns immediately if timeout_millis == 0.
+2026-12-22T16:02:48.6397294Z             result = _winapi.WaitForSingleObject(self._handle,
+2026-12-22T16:02:48.6397877Z                                                  timeout_millis)
+2026-12-22T16:02:48.6398424Z             if result == _winapi.WAIT_TIMEOUT:
+2026-12-22T16:02:48.6398957Z >               raise TimeoutExpired(self.args, timeout)
+2026-12-22T16:02:48.6403585Z E               subprocess.TimeoutExpired: Command '['C:\\hostedtoolcache\\windows\\Python\\3.13.17\\x64\\python.exe', '-W', 'error::ResourceWarning', '-c', 'import sys\nfrom tests.property.test_pending_deletion_case_space import worker_main\nworker_main(sys.argv[1:])\n', 'C:\\Users\\runneradmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-0\\g05-trace-template0\\library', 'C:\\Users\\runneradmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-0\\test_bounded_command_sequences4\\w0', 'C:\\Users\\runneradmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-0\\test_bounded_command_sequences4\\assigned-0.json', 'C:\\Users\\runneradmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-0\\test_bounded_command_sequences4\\results-0.json']' timed out after 600 seconds
+2026-12-22T16:02:48.6408586Z 
+2026-12-22T16:02:48.6408974Z C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\subprocess.py:1610: TimeoutExpired
+2026-12-22T16:02:48.6409886Z __________________ test_ub_owned_resource_display[G11-UB-43] __________________
+2026-12-22T16:02:48.6410390Z 
+2026-12-22T16:02:48.6410744Z env = <tests.ui.test_resource_policy_ui.Window object at 0x000002C6262F1400>
+2026-12-22T16:02:48.6411608Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002C614C1F5B0>
+2026-12-22T16:02:48.6412465Z row = ('GPU_WITH_CPU_FALLBACK_ALLOWED', 'sherpa_diarization', 'blocked', 'known')
+2026-12-22T16:02:48.6412950Z 
+2026-12-22T16:02:48.6413197Z     @pytest.mark.parametrize("row", UB, ids=UB_IDS)
+2026-12-22T16:02:48.6413833Z     def test_ub_owned_resource_display(
+2026-12-22T16:02:48.6414586Z         env: Window, monkeypatch: pytest.MonkeyPatch, row: tuple[str, str, str, str]
+2026-12-22T16:02:48.6415247Z     ) -> None:
+2026-12-22T16:02:48.6415612Z         policy, path, stage, estimate = row
+2026-12-22T16:02:48.6416087Z         case = UB_IDS[UB.index(row)]
+2026-12-22T16:02:48.6416655Z         window, bridge, service = env.window, env.bridge, env.service
+2026-12-22T16:02:48.6417727Z         kind, backend = ("stt", "LOCAL_CT2") if path == "ct2_stt" else ("diarization", "LOCAL_SHERPA")
+2026-12-22T16:02:48.6418476Z         request = ResourceRequest(
+2026-12-22T16:02:48.6419135Z             kind, backend, policy, model_identity="model-UB", runtime_identity="runtime-UB"
+2026-12-22T16:02:48.6419836Z         )
+2026-12-22T16:02:48.6420342Z         scheduler, observer = _ub_scheduler(path, estimate == "known")
+2026-12-22T16:02:48.6421342Z         monkeypatch.setattr(service, "scheduler", scheduler)
+2026-12-22T16:02:48.6422046Z         monkeypatch.setattr(service.runner, "held", scheduler.held)
+2026-12-22T16:02:48.6422710Z         window.device_policy.setCurrentText(policy)
+2026-12-22T16:02:48.6423251Z         shown, pieces = ub_expected(row)
+2026-12-22T16:02:48.6423723Z         if shown == "refused":
+2026-12-22T16:02:48.6424204Z             job_id = inject_late(env, kind, request, case)
+2026-12-22T16:02:48.6424715Z             bridge.tick()
+2026-12-22T16:02:48.6425158Z             text = env.text()
+2026-12-22T16:02:48.6425689Z             assert all(piece in text for piece in pieces), text
+2026-12-22T16:02:48.6426423Z             assert "\uba54\ubaa8\ub9ac \uc694\uad6c\ub7c9" not in text
+2026-12-22T16:02:48.6426974Z             return
+2026-12-22T16:02:48.6427425Z         gate = threading.Event()
+2026-12-22T16:02:48.6427849Z         facts = (
+2026-12-22T16:02:48.6428445Z             {
+2026-12-22T16:02:48.6428964Z                 "device": "cuda" if path == "ct2_stt" and policy != "CPU_ONLY" else "cpu",
+2026-12-22T16:02:48.6429635Z                 "device_index": 9,
+2026-12-22T16:02:48.6430132Z                 "compute_type": "wrong",
+2026-12-22T16:02:48.6430618Z             }
+2026-12-22T16:02:48.6430963Z             if stage == "blocked"
+2026-12-22T16:02:48.6431422Z             else None
+2026-12-22T16:02:48.6431785Z         )
+2026-12-22T16:02:48.6432119Z         factory = Factory(
+2026-12-22T16:02:48.6432609Z             "faster_whisper" if kind == "stt" else "sherpa_onnx",
+2026-12-22T16:02:48.6433165Z             source=NATIVE,
+2026-12-22T16:02:48.6458559Z             gate=gate if stage in ("active", "ack_wait") else None,
+2026-12-22T16:02:48.6459166Z             facts=facts,
+2026-12-22T16:02:48.6459594Z             close_ok=stage != "ack_wait",
+2026-12-22T16:02:48.6460056Z         )
+2026-12-22T16:02:48.6460401Z         if stage != "queued":
+2026-12-22T16:02:48.6460958Z             monkeypatch.setattr(service.runner, "submit", env.real_submit)
+2026-12-22T16:02:48.6461991Z         try:
+2026-12-22T16:02:48.6462347Z             if kind == "stt":
+2026-12-22T16:02:48.6462774Z                 job_id = service.transcribe(
+2026-12-22T16:02:48.6463391Z                     env.session, factory, config_key=case, resource_request=request
+2026-12-22T16:02:48.6464033Z                 )
+2026-12-22T16:02:48.6464368Z             else:
+2026-12-22T16:02:48.6464832Z                 admitted = service.admit_diarization(request, factory)
+2026-12-22T16:02:48.6465457Z                 job = service.jobs.create("diarization", case)
+2026-12-22T16:02:48.6466086Z                 service.jobs.bind_session(job.job_id, env.session)
+2026-12-22T16:02:48.6466720Z                 service.capture_diarization(job.job_id, admitted)
+2026-12-22T16:02:48.6467268Z                 job_id = job.job_id
+2026-12-22T16:02:48.6467689Z     
+2026-12-22T16:02:48.6468127Z                 def task(attempt: Any, cancel: threading.Event) -> str:
+2026-12-22T16:02:48.6469270Z                     with service.owned_worker(admitted, factory, attempt, cancel, env.session) as use:
+2026-12-22T16:02:48.6470075Z                         use().transcribe(_Clip())
+2026-12-22T16:02:48.6470676Z                     return "diarized"
+2026-12-22T16:02:48.6471077Z     
+2026-12-22T16:02:48.6471362Z                 assert service.runner.submit(job_id, task)
+2026-12-22T16:02:48.6471755Z             if stage in ("active", "ack_wait"):
+2026-12-22T16:02:48.6472256Z                 spin(env.app, lambda: bool(factory.opened) and factory.opened[0].entered.is_set())
+2026-12-22T16:02:48.6472967Z             if stage == "ack_wait":
+2026-12-22T16:02:48.6473291Z                 gate.set()
+2026-12-22T16:02:48.6473704Z                 # The worker did not exit: the lease stays held whatever the Job's logical
+2026-12-22T16:02:48.6474309Z                 # outcome (STT published its result under its fence before the exit ACK).
+2026-12-22T16:02:48.6474754Z                 spin(
+2026-12-22T16:02:48.6475025Z                     env.app,
+2026-12-22T16:02:48.6475317Z                     lambda: (
+2026-12-22T16:02:48.6475627Z                         scheduler.held() == (job_id,)
+2026-12-22T16:02:48.6476035Z                         and service.jobs.get(job_id).state.value != "RUNNING"
+2026-12-22T16:02:48.6476429Z                     ),
+2026-12-22T16:02:48.6476683Z                 )
+2026-12-22T16:02:48.6476921Z             elif stage == "blocked":
+2026-12-22T16:02:48.6477383Z >               spin(env.app, lambda: service.jobs.get(job_id).state.value == "BLOCKED")
+2026-12-22T16:02:48.6477722Z 
+2026-12-22T16:02:48.6477888Z tests\ui\test_resource_policy_ui.py:626: 
+2026-12-22T16:02:48.6478292Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-22T16:02:48.6478544Z 
+2026-12-22T16:02:48.6478807Z app = <PySide6.QtWidgets.QApplication(0x2c67cfb20b0) at 0x000002C61B007640>
+2026-12-22T16:02:48.6614160Z condition = <function test_ub_owned_resource_display.<locals>.<lambda> at 0x000002C665842AC0>
+2026-12-22T16:02:48.6615248Z timeout = 30
+2026-12-22T16:02:48.6615476Z 
+2026-12-22T16:02:48.6615983Z     def spin(app: QApplication, condition: Callable[[], bool], timeout: float = 30) -> None:
+2026-12-22T16:02:48.6616621Z         deadline = time.monotonic() + timeout
+2026-12-22T16:02:48.6617105Z         while not condition() and time.monotonic() < deadline:
+2026-12-22T16:02:48.6617573Z             app.processEvents()
+2026-12-22T16:02:48.6617934Z             time.sleep(0.001)
+2026-12-22T16:02:48.6618322Z         app.processEvents()
+2026-12-22T16:02:48.6618668Z >       assert condition()
+2026-12-22T16:02:48.6619011Z E       assert False
+2026-12-22T16:02:48.6619580Z E        +  where False = <function test_ub_owned_resource_display.<locals>.<lambda> at 0x000002C665842AC0>()
+2026-12-22T16:02:48.6620084Z 
+2026-12-22T16:02:48.6620301Z tests\ui\test_resource_policy_ui.py:61: AssertionError
+2026-12-22T16:02:48.6620624Z 
+2026-12-22T16:02:48.6620861Z During handling of the above exception, another exception occurred:
+2026-12-22T16:02:48.6621668Z 
+2026-12-22T16:02:48.6621923Z env = <tests.ui.test_resource_policy_ui.Window object at 0x000002C6262F1400>
+2026-12-22T16:02:48.6622531Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002C614C1F5B0>
+2026-12-22T16:02:48.6623157Z row = ('GPU_WITH_CPU_FALLBACK_ALLOWED', 'sherpa_diarization', 'blocked', 'known')
+2026-12-22T16:02:48.6623718Z 
+2026-12-22T16:02:48.6624009Z     @pytest.mark.parametrize("row", UB, ids=UB_IDS)
+2026-12-22T16:02:48.6624676Z     def test_ub_owned_resource_display(
+2026-12-22T16:02:48.6625444Z         env: Window, monkeypatch: pytest.MonkeyPatch, row: tuple[str, str, str, str]
+2026-12-22T16:02:48.6626215Z     ) -> None:
+2026-12-22T16:02:48.6626634Z         policy, path, stage, estimate = row
+2026-12-22T16:02:48.6627133Z         case = UB_IDS[UB.index(row)]
+2026-12-22T16:02:48.6627760Z         window, bridge, service = env.window, env.bridge, env.service
+2026-12-22T16:02:48.6629018Z         kind, backend = ("stt", "LOCAL_CT2") if path == "ct2_stt" else ("diarization", "LOCAL_SHERPA")
+2026-12-22T16:02:48.6629579Z         request = ResourceRequest(
+2026-12-22T16:02:48.6630065Z             kind, backend, policy, model_identity="model-UB", runtime_identity="runtime-UB"
+2026-12-22T16:02:48.6630560Z         )
+2026-12-22T16:02:48.6630906Z         scheduler, observer = _ub_scheduler(path, estimate == "known")
+2026-12-22T16:02:48.6631406Z         monkeypatch.setattr(service, "scheduler", scheduler)
+2026-12-22T16:02:48.6631916Z         monkeypatch.setattr(service.runner, "held", scheduler.held)
+2026-12-22T16:02:48.6633536Z         window.device_policy.setCurrentText(policy)
+2026-12-22T16:02:48.6633978Z         shown, pieces = ub_expected(row)
+2026-12-22T16:02:48.6634348Z         if shown == "refused":
+2026-12-22T16:02:48.6634689Z             job_id = inject_late(env, kind, request, case)
+2026-12-22T16:02:48.6635068Z             bridge.tick()
+2026-12-22T16:02:48.6635357Z             text = env.text()
+2026-12-22T16:02:48.6635712Z             assert all(piece in text for piece in pieces), text
+2026-12-22T16:02:48.6636157Z             assert "\uba54\ubaa8\ub9ac \uc694\uad6c\ub7c9" not in text
+2026-12-22T16:02:48.6636560Z             return
+2026-12-22T16:02:48.6636824Z         gate = threading.Event()
+2026-12-22T16:02:48.6637090Z         facts = (
+2026-12-22T16:02:48.6637327Z             {
+2026-12-22T16:02:48.6637693Z                 "device": "cuda" if path == "ct2_stt" and policy != "CPU_ONLY" else "cpu",
+2026-12-22T16:02:48.6638139Z                 "device_index": 9,
+2026-12-22T16:02:48.6638455Z                 "compute_type": "wrong",
+2026-12-22T16:02:48.6638748Z             }
+2026-12-22T16:02:48.6638993Z             if stage == "blocked"
+2026-12-22T16:02:48.6639280Z             else None
+2026-12-22T16:02:48.6639534Z         )
+2026-12-22T16:02:48.6639797Z         factory = Factory(
+2026-12-22T16:02:48.6640131Z             "faster_whisper" if kind == "stt" else "sherpa_onnx",
+2026-12-22T16:02:48.6640538Z             source=NATIVE,
+2026-12-22T16:02:48.6640880Z             gate=gate if stage in ("active", "ack_wait") else None,
+2026-12-22T16:02:48.6641272Z             facts=facts,
+2026-12-22T16:02:48.6641600Z             close_ok=stage != "ack_wait",
+2026-12-22T16:02:48.6641914Z         )
+2026-12-22T16:02:48.6642153Z         if stage != "queued":
+2026-12-22T16:02:48.6642542Z             monkeypatch.setattr(service.runner, "submit", env.real_submit)
+2026-12-22T16:02:48.6642955Z         try:
+2026-12-22T16:02:48.6643200Z             if kind == "stt":
+2026-12-22T16:02:48.6643508Z                 job_id = service.transcribe(
+2026-12-22T16:02:48.6643933Z                     env.session, factory, config_key=case, resource_request=request
+2026-12-22T16:02:48.6644341Z                 )
+2026-12-22T16:02:48.6644590Z             else:
+2026-12-22T16:02:48.6644936Z                 admitted = service.admit_diarization(request, factory)
+2026-12-22T16:02:48.6645362Z                 job = service.jobs.create("diarization", case)
+2026-12-22T16:02:48.6645945Z                 service.jobs.bind_session(job.job_id, env.session)
+2026-12-22T16:02:48.6646362Z                 service.capture_diarization(job.job_id, admitted)
+2026-12-22T16:02:48.6646727Z                 job_id = job.job_id
+2026-12-22T16:02:48.6647019Z     
+2026-12-22T16:02:48.6647329Z                 def task(attempt: Any, cancel: threading.Event) -> str:
+2026-12-22T16:02:48.6647877Z                     with service.owned_worker(admitted, factory, attempt, cancel, env.session) as use:
+2026-12-22T16:02:48.6648394Z                         use().transcribe(_Clip())
+2026-12-22T16:02:48.6649285Z                     return "diarized"
+2026-12-22T16:02:48.6649585Z     
+2026-12-22T16:02:48.6649859Z                 assert service.runner.submit(job_id, task)
+2026-12-22T16:02:48.6650233Z             if stage in ("active", "ack_wait"):
+2026-12-22T16:02:48.6650722Z                 spin(env.app, lambda: bool(factory.opened) and factory.opened[0].entered.is_set())
+2026-12-22T16:02:48.6651200Z             if stage == "ack_wait":
+2026-12-22T16:02:48.6651487Z                 gate.set()
+2026-12-22T16:02:48.6651922Z                 # The worker did not exit: the lease stays held whatever the Job's logical
+2026-12-22T16:02:48.6652502Z                 # outcome (STT published its result under its fence before the exit ACK).
+2026-12-22T16:02:48.6652925Z                 spin(
+2026-12-22T16:02:48.6653176Z                     env.app,
+2026-12-22T16:02:48.6653466Z                     lambda: (
+2026-12-22T16:02:48.6653764Z                         scheduler.held() == (job_id,)
+2026-12-22T16:02:48.6654322Z                         and service.jobs.get(job_id).state.value != "RUNNING"
+2026-12-22T16:02:48.6654719Z                     ),
+2026-12-22T16:02:48.6654968Z                 )
+2026-12-22T16:02:48.6655218Z             elif stage == "blocked":
+2026-12-22T16:02:48.6655662Z                 spin(env.app, lambda: service.jobs.get(job_id).state.value == "BLOCKED")
+2026-12-22T16:02:48.6656089Z             bridge.tick()
+2026-12-22T16:02:48.6656355Z             text = env.text()
+2026-12-22T16:02:48.6656643Z             for piece in pieces:
+2026-12-22T16:02:48.6656959Z                 assert piece in text, (piece, text)
+2026-12-22T16:02:48.6657294Z             if stage == "ack_wait":
+2026-12-22T16:02:48.6657590Z                 done = service.jobs.get(job_id)
+2026-12-22T16:02:48.6657933Z                 if kind == "stt":
+2026-12-22T16:02:48.6658372Z                     assert done.state.value == "SUCCEEDED"  # logical result, physical exit pending
+2026-12-22T16:02:48.6658835Z                 else:
+2026-12-22T16:02:48.6659275Z                     assert (done.state.value, done.error_code) == ("BLOCKED", "INFERENCE_ACK_PENDING")
+2026-12-22T16:02:48.6659903Z                 assert service.jobs.local_reader_active(job_id) is True  # deletion still waits
+2026-12-22T16:02:48.6660454Z                 assert not bridge.panel.blocked_continue.isEnabled()
+2026-12-22T16:02:48.6660915Z             # Displaying never changes a setting or the captured intent.
+2026-12-22T16:02:48.6661359Z             assert window.device_policy.currentText() == policy
+2026-12-22T16:02:48.6661774Z             assert service.resource_request(job_id) == request
+2026-12-22T16:02:48.6662137Z             if estimate == "unknown":
+2026-12-22T16:02:48.6662454Z                 assert observer.ram_reads == 0
+2026-12-22T16:02:48.6662797Z         finally:
+2026-12-22T16:02:48.6663034Z             gate.set()
+2026-12-22T16:02:48.6663330Z             if stage == "ack_wait" and factory.opened:
+2026-12-22T16:02:48.6663692Z                 factory.opened[0].close_ok = True
+2026-12-22T16:02:48.6664134Z                 spin(env.app, lambda: service.jobs.get(job_id).state.value != "RUNNING")
+2026-12-22T16:02:48.6664573Z                 scheduler.reap_held()
+2026-12-22T16:02:48.6665015Z                 assert service.jobs.local_reader_active(job_id) is False  # finished on the ACK
+2026-12-22T16:02:48.6665636Z             if stage in ("active", "blocked"):
+2026-12-22T16:02:48.6666127Z >               spin(env.app, lambda: service.jobs.get(job_id).state.value in {"SUCCEEDED", "BLOCKED"})
+2026-12-22T16:02:48.6666526Z 
+2026-12-22T16:02:48.6666677Z tests\ui\test_resource_policy_ui.py:652: 
+2026-12-22T16:02:48.6667050Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-22T16:02:48.6667301Z 
+2026-12-22T16:02:48.6667554Z app = <PySide6.QtWidgets.QApplication(0x2c67cfb20b0) at 0x000002C61B007640>
+2026-12-22T16:02:48.6668154Z condition = <function test_ub_owned_resource_display.<locals>.<lambda> at 0x000002C665843060>
+2026-12-22T16:02:48.6668632Z timeout = 30
+2026-12-22T16:02:48.6669175Z 
+2026-12-22T16:02:48.6669532Z     def spin(app: QApplication, condition: Callable[[], bool], timeout: float = 30) -> None:
+2026-12-22T16:02:48.6670045Z         deadline = time.monotonic() + timeout
+2026-12-22T16:02:48.6670468Z         while not condition() and time.monotonic() < deadline:
+2026-12-22T16:02:48.6670868Z             app.processEvents()
+2026-12-22T16:02:48.6671171Z             time.sleep(0.001)
+2026-12-22T16:02:48.6671458Z         app.processEvents()
+2026-12-22T16:02:48.6671741Z >       assert condition()
+2026-12-22T16:02:48.6672008Z E       assert False
+2026-12-22T16:02:48.6672464Z E        +  where False = <function test_ub_owned_resource_display.<locals>.<lambda> at 0x000002C665843060>()
+2026-12-22T16:02:48.6672892Z 
+2026-12-22T16:02:48.6673038Z tests\ui\test_resource_policy_ui.py:61: AssertionError
+2026-12-22T16:02:48.6673632Z __________________ test_ub_owned_resource_display[G11-UB-44] __________________
+2026-12-22T16:02:48.6673970Z 
+2026-12-22T16:02:48.6674201Z env = <tests.ui.test_resource_policy_ui.Window object at 0x000002C6262F1400>
+2026-12-22T16:02:48.6674737Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002C6199C3930>
+2026-12-22T16:02:48.6675289Z row = ('GPU_WITH_CPU_FALLBACK_ALLOWED', 'sherpa_diarization', 'blocked', 'unknown')
+2026-12-22T16:02:48.6675640Z 
+2026-12-22T16:02:48.6675776Z     @pytest.mark.parametrize("row", UB, ids=UB_IDS)
+2026-12-22T16:02:48.6676137Z     def test_ub_owned_resource_display(
+2026-12-22T16:02:48.6676568Z         env: Window, monkeypatch: pytest.MonkeyPatch, row: tuple[str, str, str, str]
+2026-12-22T16:02:48.6677007Z     ) -> None:
+2026-12-22T16:02:48.6677262Z         policy, path, stage, estimate = row
+2026-12-22T16:02:48.6677621Z         case = UB_IDS[UB.index(row)]
+2026-12-22T16:02:48.6678001Z         window, bridge, service = env.window, env.bridge, env.service
+2026-12-22T16:02:48.6678552Z         kind, backend = ("stt", "LOCAL_CT2") if path == "ct2_stt" else ("diarization", "LOCAL_SHERPA")
+2026-12-22T16:02:48.6679092Z         request = ResourceRequest(
+2026-12-22T16:02:48.6679531Z             kind, backend, policy, model_identity="model-UB", runtime_identity="runtime-UB"
+2026-12-22T16:02:48.6679976Z         )
+2026-12-22T16:02:48.6680289Z         scheduler, observer = _ub_scheduler(path, estimate == "known")
+2026-12-22T16:02:48.6680747Z         monkeypatch.setattr(service, "scheduler", scheduler)
+2026-12-22T16:02:48.6681227Z         monkeypatch.setattr(service.runner, "held", scheduler.held)
+2026-12-22T16:02:48.6681644Z         window.device_policy.setCurrentText(policy)
+2026-12-22T16:02:48.6682000Z         shown, pieces = ub_expected(row)
+2026-12-22T16:02:48.6682318Z         if shown == "refused":
+2026-12-22T16:02:48.6682639Z             job_id = inject_late(env, kind, request, case)
+2026-12-22T16:02:48.6682986Z             bridge.tick()
+2026-12-22T16:02:48.6683256Z             text = env.text()
+2026-12-22T16:02:48.6683598Z             assert all(piece in text for piece in pieces), text
+2026-12-22T16:02:48.6684161Z             assert "\uba54\ubaa8\ub9ac \uc694\uad6c\ub7c9" not in text
+2026-12-22T16:02:48.6684528Z             return
+2026-12-22T16:02:48.6684785Z         gate = threading.Event()
+2026-12-22T16:02:48.6685063Z         facts = (
+2026-12-22T16:02:48.6685298Z             {
+2026-12-22T16:02:48.6686057Z                 "device": "cuda" if path == "ct2_stt" and policy != "CPU_ONLY" else "cpu",
+2026-12-22T16:02:48.6686999Z                 "device_index": 9,
+2026-12-22T16:02:48.6687339Z                 "compute_type": "wrong",
+2026-12-22T16:02:48.6687641Z             }
+2026-12-22T16:02:48.6687899Z             if stage == "blocked"
+2026-12-22T16:02:48.6688189Z             else None
+2026-12-22T16:02:48.6688457Z         )
+2026-12-22T16:02:48.6688690Z         factory = Factory(
+2026-12-22T16:02:48.6689007Z             "faster_whisper" if kind == "stt" else "sherpa_onnx",
+2026-12-22T16:02:48.6689382Z             source=NATIVE,
+2026-12-22T16:02:48.6689708Z             gate=gate if stage in ("active", "ack_wait") else None,
+2026-12-22T16:02:48.6690110Z             facts=facts,
+2026-12-22T16:02:48.6690386Z             close_ok=stage != "ack_wait",
+2026-12-22T16:02:48.6690682Z         )
+2026-12-22T16:02:48.6690913Z         if stage != "queued":
+2026-12-22T16:02:48.6691287Z             monkeypatch.setattr(service.runner, "submit", env.real_submit)
+2026-12-22T16:02:48.6691694Z         try:
+2026-12-22T16:02:48.6691934Z             if kind == "stt":
+2026-12-22T16:02:48.6692227Z                 job_id = service.transcribe(
+2026-12-22T16:02:48.6692645Z                     env.session, factory, config_key=case, resource_request=request
+2026-12-22T16:02:48.6693043Z                 )
+2026-12-22T16:02:48.6693312Z             else:
+2026-12-22T16:02:48.6693631Z                 admitted = service.admit_diarization(request, factory)
+2026-12-22T16:02:48.6694240Z                 job = service.jobs.create("diarization", case)
+2026-12-22T16:02:48.6694662Z                 service.jobs.bind_session(job.job_id, env.session)
+2026-12-22T16:02:48.6695084Z                 service.capture_diarization(job.job_id, admitted)
+2026-12-22T16:02:48.6695438Z                 job_id = job.job_id
+2026-12-22T16:02:48.6695709Z     
+2026-12-22T16:02:48.6695991Z                 def task(attempt: Any, cancel: threading.Event) -> str:
+2026-12-22T16:02:48.6696534Z                     with service.owned_worker(admitted, factory, attempt, cancel, env.session) as use:
+2026-12-22T16:02:48.6697066Z                         use().transcribe(_Clip())
+2026-12-22T16:02:48.6697400Z                     return "diarized"
+2026-12-22T16:02:48.6697688Z     
+2026-12-22T16:02:48.6697957Z                 assert service.runner.submit(job_id, task)
+2026-12-22T16:02:48.6698320Z             if stage in ("active", "ack_wait"):
+2026-12-22T16:02:48.6698794Z                 spin(env.app, lambda: bool(factory.opened) and factory.opened[0].entered.is_set())
+2026-12-22T16:02:48.6699279Z             if stage == "ack_wait":
+2026-12-22T16:02:48.6699570Z                 gate.set()
+2026-12-22T16:02:48.6699975Z                 # The worker did not exit: the lease stays held whatever the Job's logical
+2026-12-22T16:02:48.6700561Z                 # outcome (STT published its result under its fence before the exit ACK).
+2026-12-22T16:02:48.6700998Z                 spin(
+2026-12-22T16:02:48.6701250Z                     env.app,
+2026-12-22T16:02:48.6701528Z                     lambda: (
+2026-12-22T16:02:48.6701828Z                         scheduler.held() == (job_id,)
+2026-12-22T16:02:48.6702229Z                         and service.jobs.get(job_id).state.value != "RUNNING"
+2026-12-22T16:02:48.6702625Z                     ),
+2026-12-22T16:02:48.6702878Z                 )
+2026-12-22T16:02:48.6703130Z             elif stage == "blocked":
+2026-12-22T16:02:48.6703551Z >               spin(env.app, lambda: service.jobs.get(job_id).state.value == "BLOCKED")
+2026-12-22T16:02:48.6703908Z 
+2026-12-22T16:02:48.6704059Z tests\ui\test_resource_policy_ui.py:626: 
+2026-12-22T16:02:48.6704439Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-22T16:02:48.6704692Z 
+2026-12-22T16:02:48.6704940Z app = <PySide6.QtWidgets.QApplication(0x2c67cfb20b0) at 0x000002C61B007640>
+2026-12-22T16:02:48.6705545Z condition = <function test_ub_owned_resource_display.<locals>.<lambda> at 0x000002C665841DA0>
+2026-12-22T16:02:48.6706148Z timeout = 30
+2026-12-22T16:02:48.6706303Z 
+2026-12-22T16:02:48.6706557Z     def spin(app: QApplication, condition: Callable[[], bool], timeout: float = 30) -> None:
+2026-12-22T16:02:48.6707443Z         deadline = time.monotonic() + timeout
+2026-12-22T16:02:48.6707872Z         while not condition() and time.monotonic() < deadline:
+2026-12-22T16:02:48.6708259Z             app.processEvents()
+2026-12-22T16:02:48.6708552Z             time.sleep(0.001)
+2026-12-22T16:02:48.6708843Z         app.processEvents()
+2026-12-22T16:02:48.6709131Z >       assert condition()
+2026-12-22T16:02:48.6709381Z E       assert False
+2026-12-22T16:02:48.6709836Z E        +  where False = <function test_ub_owned_resource_display.<locals>.<lambda> at 0x000002C665841DA0>()
+2026-12-22T16:02:48.6710262Z 
+2026-12-22T16:02:48.6710442Z tests\ui\test_resource_policy_ui.py:61: AssertionError
+2026-12-22T16:02:48.6710677Z 
+2026-12-22T16:02:48.6710903Z During handling of the above exception, another exception occurred:
+2026-12-22T16:02:48.6711185Z 
+2026-12-22T16:02:48.6711423Z env = <tests.ui.test_resource_policy_ui.Window object at 0x000002C6262F1400>
+2026-12-22T16:02:48.6711956Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002C6199C3930>
+2026-12-22T16:02:48.6712511Z row = ('GPU_WITH_CPU_FALLBACK_ALLOWED', 'sherpa_diarization', 'blocked', 'unknown')
+2026-12-22T16:02:48.6712860Z 
+2026-12-22T16:02:48.6713000Z     @pytest.mark.parametrize("row", UB, ids=UB_IDS)
+2026-12-22T16:02:48.6713358Z     def test_ub_owned_resource_display(
+2026-12-22T16:02:48.6713919Z         env: Window, monkeypatch: pytest.MonkeyPatch, row: tuple[str, str, str, str]
+2026-12-22T16:02:48.6714397Z     ) -> None:
+2026-12-22T16:02:48.6714663Z         policy, path, stage, estimate = row
+2026-12-22T16:02:48.6714973Z         case = UB_IDS[UB.index(row)]
+2026-12-22T16:02:48.6715338Z         window, bridge, service = env.window, env.bridge, env.service
+2026-12-22T16:02:48.6715884Z         kind, backend = ("stt", "LOCAL_CT2") if path == "ct2_stt" else ("diarization", "LOCAL_SHERPA")
+2026-12-22T16:02:48.6716374Z         request = ResourceRequest(
+2026-12-22T16:02:48.6716810Z             kind, backend, policy, model_identity="model-UB", runtime_identity="runtime-UB"
+2026-12-22T16:02:48.6717253Z         )
+2026-12-22T16:02:48.6717563Z         scheduler, observer = _ub_scheduler(path, estimate == "known")
+2026-12-22T16:02:48.6718042Z         monkeypatch.setattr(service, "scheduler", scheduler)
+2026-12-22T16:02:48.6718476Z         monkeypatch.setattr(service.runner, "held", scheduler.held)
+2026-12-22T16:02:48.6718905Z         window.device_policy.setCurrentText(policy)
+2026-12-22T16:02:48.6719259Z         shown, pieces = ub_expected(row)
+2026-12-22T16:02:48.6719571Z         if shown == "refused":
+2026-12-22T16:02:48.6719890Z             job_id = inject_late(env, kind, request, case)
+2026-12-22T16:02:48.6720223Z             bridge.tick()
+2026-12-22T16:02:48.6720500Z             text = env.text()
+2026-12-22T16:02:48.6720839Z             assert all(piece in text for piece in pieces), text
+2026-12-22T16:02:48.6721302Z             assert "\uba54\ubaa8\ub9ac \uc694\uad6c\ub7c9" not in text
+2026-12-22T16:02:48.6721669Z             return
+2026-12-22T16:02:48.6721924Z         gate = threading.Event()
+2026-12-22T16:02:48.6722208Z         facts = (
+2026-12-22T16:02:48.6722440Z             {
+2026-12-22T16:02:48.6722788Z                 "device": "cuda" if path == "ct2_stt" and policy != "CPU_ONLY" else "cpu",
+2026-12-22T16:02:48.6723226Z                 "device_index": 9,
+2026-12-22T16:02:48.6723527Z                 "compute_type": "wrong",
+2026-12-22T16:02:48.6723819Z             }
+2026-12-22T16:02:48.6724059Z             if stage == "blocked"
+2026-12-22T16:02:48.6724374Z             else None
+2026-12-22T16:02:48.6724617Z         )
+2026-12-22T16:02:48.6724848Z         factory = Factory(
+2026-12-22T16:02:48.6725175Z             "faster_whisper" if kind == "stt" else "sherpa_onnx",
+2026-12-22T16:02:48.6725602Z             source=NATIVE,
+2026-12-22T16:02:48.6725865Z             gate=gate if stage in ("active", "ack_wait") else None,
+2026-12-22T16:02:48.6726165Z             facts=facts,
+2026-12-22T16:02:48.6726373Z             close_ok=stage != "ack_wait",
+2026-12-22T16:02:48.6726605Z         )
+2026-12-22T16:02:48.6726768Z         if stage != "queued":
+2026-12-22T16:02:48.6727445Z             monkeypatch.setattr(service.runner, "submit", env.real_submit)
+2026-12-22T16:02:48.6727789Z         try:
+2026-12-22T16:02:48.6727963Z             if kind == "stt":
+2026-12-22T16:02:48.6728208Z                 job_id = service.transcribe(
+2026-12-22T16:02:48.6728554Z                     env.session, factory, config_key=case, resource_request=request
+2026-12-22T16:02:48.6728894Z                 )
+2026-12-22T16:02:48.6729063Z             else:
+2026-12-22T16:02:48.6729302Z                 admitted = service.admit_diarization(request, factory)
+2026-12-22T16:02:48.6729663Z                 job = service.jobs.create("diarization", case)
+2026-12-22T16:02:48.6730006Z                 service.jobs.bind_session(job.job_id, env.session)
+2026-12-22T16:02:48.6730355Z                 service.capture_diarization(job.job_id, admitted)
+2026-12-22T16:02:48.6730647Z                 job_id = job.job_id
+2026-12-22T16:02:48.6730862Z     
+2026-12-22T16:02:48.6731086Z                 def task(attempt: Any, cancel: threading.Event) -> str:
+2026-12-22T16:02:48.6731557Z                     with service.owned_worker(admitted, factory, attempt, cancel, env.session) as use:
+2026-12-22T16:02:48.6732116Z                         use().transcribe(_Clip())
+2026-12-22T16:02:48.6732384Z                     return "diarized"
+2026-12-22T16:02:48.6732598Z     
+2026-12-22T16:02:48.6732793Z                 assert service.runner.submit(job_id, task)
+2026-12-22T16:02:48.6733083Z             if stage in ("active", "ack_wait"):
+2026-12-22T16:02:48.6733486Z                 spin(env.app, lambda: bool(factory.opened) and factory.opened[0].entered.is_set())
+2026-12-22T16:02:48.6733898Z             if stage == "ack_wait":
+2026-12-22T16:02:48.6734117Z                 gate.set()
+2026-12-22T16:02:48.6734429Z                 # The worker did not exit: the lease stays held whatever the Job's logical
+2026-12-22T16:02:48.6734911Z                 # outcome (STT published its result under its fence before the exit ACK).
+2026-12-22T16:02:48.6735269Z                 spin(
+2026-12-22T16:02:48.6735452Z                     env.app,
+2026-12-22T16:02:48.6735649Z                     lambda: (
+2026-12-22T16:02:48.6735875Z                         scheduler.held() == (job_id,)
+2026-12-22T16:02:48.6736203Z                         and service.jobs.get(job_id).state.value != "RUNNING"
+2026-12-22T16:02:48.6736515Z                     ),
+2026-12-22T16:02:48.6736687Z                 )
+2026-12-22T16:02:48.6736863Z             elif stage == "blocked":
+2026-12-22T16:02:48.6737203Z                 spin(env.app, lambda: service.jobs.get(job_id).state.value == "BLOCKED")
+2026-12-22T16:02:48.6737575Z             bridge.tick()
+2026-12-22T16:02:48.6737771Z             text = env.text()
+2026-12-22T16:02:48.6738031Z             for piece in pieces:
+2026-12-22T16:02:48.6738274Z                 assert piece in text, (piece, text)
+2026-12-22T16:02:48.6738540Z             if stage == "ack_wait":
+2026-12-22T16:02:48.6738782Z                 done = service.jobs.get(job_id)
+2026-12-22T16:02:48.6739041Z                 if kind == "stt":
+2026-12-22T16:02:48.6739405Z                     assert done.state.value == "SUCCEEDED"  # logical result, physical exit pending
+2026-12-22T16:02:48.6739789Z                 else:
+2026-12-22T16:02:48.6740125Z                     assert (done.state.value, done.error_code) == ("BLOCKED", "INFERENCE_ACK_PENDING")
+2026-12-22T16:02:48.6740674Z                 assert service.jobs.local_reader_active(job_id) is True  # deletion still waits
+2026-12-22T16:02:48.6741130Z                 assert not bridge.panel.blocked_continue.isEnabled()
+2026-12-22T16:02:48.6741615Z             # Displaying never changes a setting or the captured intent.
+2026-12-22T16:02:48.6741999Z             assert window.device_policy.currentText() == policy
+2026-12-22T16:02:48.6742343Z             assert service.resource_request(job_id) == request
+2026-12-22T16:02:48.6742632Z             if estimate == "unknown":
+2026-12-22T16:02:48.6742873Z                 assert observer.ram_reads == 0
+2026-12-22T16:02:48.6743121Z         finally:
+2026-12-22T16:02:48.6743288Z             gate.set()
+2026-12-22T16:02:48.6743506Z             if stage == "ack_wait" and factory.opened:
+2026-12-22T16:02:48.6743795Z                 factory.opened[0].close_ok = True
+2026-12-22T16:02:48.6849023Z                 spin(env.app, lambda: service.jobs.get(job_id).state.value != "RUNNING")
+2026-12-22T16:02:48.6850060Z                 scheduler.reap_held()
+2026-12-22T16:02:48.6851038Z                 assert service.jobs.local_reader_active(job_id) is False  # finished on the ACK
+2026-12-22T16:02:48.6852046Z             if stage in ("active", "blocked"):
+2026-12-22T16:02:48.6852923Z >               spin(env.app, lambda: service.jobs.get(job_id).state.value in {"SUCCEEDED", "BLOCKED"})
+2026-12-22T16:02:48.6853585Z 
+2026-12-22T16:02:48.6853767Z tests\ui\test_resource_policy_ui.py:652: 
+2026-12-22T16:02:48.6854257Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-22T16:02:48.6854609Z 
+2026-12-22T16:02:48.6854916Z app = <PySide6.QtWidgets.QApplication(0x2c67cfb20b0) at 0x000002C61B007640>
+2026-12-22T16:02:48.6856238Z condition = <function test_ub_owned_resource_display.<locals>.<lambda> at 0x000002C665841800>
+2026-12-22T16:02:48.6856885Z timeout = 30
+2026-12-22T16:02:48.6857039Z 
+2026-12-22T16:02:48.6857405Z     def spin(app: QApplication, condition: Callable[[], bool], timeout: float = 30) -> None:
+2026-12-22T16:02:48.6858094Z         deadline = time.monotonic() + timeout
+2026-12-22T16:02:48.6858571Z         while not condition() and time.monotonic() < deadline:
+2026-12-22T16:02:48.6859066Z             app.processEvents()
+2026-12-22T16:02:48.6859408Z             time.sleep(0.001)
+2026-12-22T16:02:48.6859731Z         app.processEvents()
+2026-12-22T16:02:48.6860055Z >       assert condition()
+2026-12-22T16:02:48.6860357Z E       assert False
+2026-12-22T16:02:48.6860942Z E        +  where False = <function test_ub_owned_resource_display.<locals>.<lambda> at 0x000002C665841800>()
+2026-12-22T16:02:48.6861546Z 
+2026-12-22T16:02:48.6861747Z tests\ui\test_resource_policy_ui.py:61: AssertionError
+2026-12-22T16:02:48.6862366Z __________________ test_ub_owned_resource_display[G11-UB-45] __________________
+2026-12-22T16:02:48.6862788Z 
+2026-12-22T16:02:48.6863071Z env = <tests.ui.test_resource_policy_ui.Window object at 0x000002C6262F1400>
+2026-12-22T16:02:48.6863811Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002C613F85550>
+2026-12-22T16:02:48.6864619Z row = ('GPU_WITH_CPU_FALLBACK_ALLOWED', 'sherpa_diarization', 'active', 'known')
+2026-12-22T16:02:48.6865313Z 
+2026-12-22T16:02:48.6865492Z     @pytest.mark.parametrize("row", UB, ids=UB_IDS)
+2026-12-22T16:02:48.6865924Z     def test_ub_owned_resource_display(
+2026-12-22T16:02:48.6866499Z         env: Window, monkeypatch: pytest.MonkeyPatch, row: tuple[str, str, str, str]
+2026-12-22T16:02:48.6867049Z     ) -> None:
+2026-12-22T16:02:48.6867327Z         policy, path, stage, estimate = row
+2026-12-22T16:02:48.6867709Z         case = UB_IDS[UB.index(row)]
+2026-12-22T16:02:48.6868187Z         window, bridge, service = env.window, env.bridge, env.service
+2026-12-22T16:02:48.6868907Z         kind, backend = ("stt", "LOCAL_CT2") if path == "ct2_stt" else ("diarization", "LOCAL_SHERPA")
+2026-12-22T16:02:48.6869519Z         request = ResourceRequest(
+2026-12-22T16:02:48.6870069Z             kind, backend, policy, model_identity="model-UB", runtime_identity="runtime-UB"
+2026-12-22T16:02:48.6870635Z         )
+2026-12-22T16:02:48.6870987Z         scheduler, observer = _ub_scheduler(path, estimate == "known")
+2026-12-22T16:02:48.6871799Z         monkeypatch.setattr(service, "scheduler", scheduler)
+2026-12-22T16:02:48.6872380Z         monkeypatch.setattr(service.runner, "held", scheduler.held)
+2026-12-22T16:02:48.6872939Z         window.device_policy.setCurrentText(policy)
+2026-12-22T16:02:48.6873374Z         shown, pieces = ub_expected(row)
+2026-12-22T16:02:48.6873733Z         if shown == "refused":
+2026-12-22T16:02:48.6874104Z             job_id = inject_late(env, kind, request, case)
+2026-12-22T16:02:48.6874517Z             bridge.tick()
+2026-12-22T16:02:48.6874811Z             text = env.text()
+2026-12-22T16:02:48.6875194Z             assert all(piece in text for piece in pieces), text
+2026-12-22T16:02:48.6875718Z             assert "\uba54\ubaa8\ub9ac \uc694\uad6c\ub7c9" not in text
+2026-12-22T16:02:48.6876157Z             return
+2026-12-22T16:02:48.6876421Z         gate = threading.Event()
+2026-12-22T16:02:48.6876741Z         facts = (
+2026-12-22T16:02:48.6877007Z             {
+2026-12-22T16:02:48.6877411Z                 "device": "cuda" if path == "ct2_stt" and policy != "CPU_ONLY" else "cpu",
+2026-12-22T16:02:48.6877944Z                 "device_index": 9,
+2026-12-22T16:02:48.6878277Z                 "compute_type": "wrong",
+2026-12-22T16:02:48.6878605Z             }
+2026-12-22T16:02:48.6878847Z             if stage == "blocked"
+2026-12-22T16:02:48.6879160Z             else None
+2026-12-22T16:02:48.6879415Z         )
+2026-12-22T16:02:48.6879650Z         factory = Factory(
+2026-12-22T16:02:48.6880247Z             "faster_whisper" if kind == "stt" else "sherpa_onnx",
+2026-12-22T16:02:48.6880701Z             source=NATIVE,
+2026-12-22T16:02:48.6881088Z             gate=gate if stage in ("active", "ack_wait") else None,
+2026-12-22T16:02:48.6881542Z             facts=facts,
+2026-12-22T16:02:48.6881852Z             close_ok=stage != "ack_wait",
+2026-12-22T16:02:48.6882204Z         )
+2026-12-22T16:02:48.6882438Z         if stage != "queued":
+2026-12-22T16:02:48.6882941Z             monkeypatch.setattr(service.runner, "submit", env.real_submit)
+2026-12-22T16:02:48.6883452Z         try:
+2026-12-22T16:02:48.6883699Z             if kind == "stt":
+2026-12-22T16:02:48.6884040Z                 job_id = service.transcribe(
+2026-12-22T16:02:48.6884619Z                     env.session, factory, config_key=case, resource_request=request
+2026-12-22T16:02:48.6885385Z                 )
+2026-12-22T16:02:48.6885647Z             else:
+2026-12-22T16:02:48.6886012Z                 admitted = service.admit_diarization(request, factory)
+2026-12-22T16:02:48.6886569Z                 job = service.jobs.create("diarization", case)
+2026-12-22T16:02:48.6887093Z                 service.jobs.bind_session(job.job_id, env.session)
+2026-12-22T16:02:48.6887630Z                 service.capture_diarization(job.job_id, admitted)
+2026-12-22T16:02:48.6888084Z                 job_id = job.job_id
+2026-12-22T16:02:48.6888406Z     
+2026-12-22T16:02:48.6888755Z                 def task(attempt: Any, cancel: threading.Event) -> str:
+2026-12-22T16:02:48.6889492Z                     with service.owned_worker(admitted, factory, attempt, cancel, env.session) as use:
+2026-12-22T16:02:48.6890157Z                         use().transcribe(_Clip())
+2026-12-22T16:02:48.6890554Z                     return "diarized"
+2026-12-22T16:02:48.6890883Z     
+2026-12-22T16:02:48.6891176Z                 assert service.runner.submit(job_id, task)
+2026-12-22T16:02:48.6891621Z             if stage in ("active", "ack_wait"):
+2026-12-22T16:02:48.6892250Z >               spin(env.app, lambda: bool(factory.opened) and factory.opened[0].entered.is_set())
+2026-12-22T16:02:48.6892767Z 
+2026-12-22T16:02:48.6892939Z tests\ui\test_resource_policy_ui.py:613: 
+2026-12-22T16:02:48.6893437Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-22T16:02:48.6893790Z 
+2026-12-22T16:02:48.6894093Z app = <PySide6.QtWidgets.QApplication(0x2c67cfb20b0) at 0x000002C61B007640>
+2026-12-22T16:02:48.6895144Z condition = <function test_ub_owned_resource_display.<locals>.<lambda> at 0x000002C66591C180>
+2026-12-22T16:02:48.6895774Z timeout = 30
+2026-12-22T16:02:48.6895929Z 
+2026-12-22T16:02:48.6896286Z     def spin(app: QApplication, condition: Callable[[], bool], timeout: float = 30) -> None:
+2026-12-22T16:02:48.6896938Z         deadline = time.monotonic() + timeout
+2026-12-22T16:02:48.6897418Z         while not condition() and time.monotonic() < deadline:
+2026-12-22T16:02:48.6897883Z             app.processEvents()
+2026-12-22T16:02:48.6898213Z             time.sleep(0.001)
+2026-12-22T16:02:48.6898546Z         app.processEvents()
+2026-12-22T16:02:48.6898869Z >       assert condition()
+2026-12-22T16:02:48.6899167Z E       assert False
+2026-12-22T16:02:48.6899753Z E        +  where False = <function test_ub_owned_resource_display.<locals>.<lambda> at 0x000002C66591C180>()
+2026-12-22T16:02:48.6900340Z 
+2026-12-22T16:02:48.6900530Z tests\ui\test_resource_policy_ui.py:61: AssertionError
+2026-12-22T16:02:48.6901015Z 
+2026-12-22T16:02:48.6901306Z During handling of the above exception, another exception occurred:
+2026-12-22T16:02:48.6901826Z 
+2026-12-22T16:02:48.6902196Z env = <tests.ui.test_resource_policy_ui.Window object at 0x000002C6262F1400>
+2026-12-22T16:02:48.6903035Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002C613F85550>
+2026-12-22T16:02:48.6903890Z row = ('GPU_WITH_CPU_FALLBACK_ALLOWED', 'sherpa_diarization', 'active', 'known')
+2026-12-22T16:02:48.6904368Z 
+2026-12-22T16:02:48.6904626Z     @pytest.mark.parametrize("row", UB, ids=UB_IDS)
+2026-12-22T16:02:48.6905617Z     def test_ub_owned_resource_display(
+2026-12-22T16:02:48.6906311Z         env: Window, monkeypatch: pytest.MonkeyPatch, row: tuple[str, str, str, str]
+2026-12-22T16:02:48.6906975Z     ) -> None:
+2026-12-22T16:02:48.6907375Z         policy, path, stage, estimate = row
+2026-12-22T16:02:48.6907940Z         case = UB_IDS[UB.index(row)]
+2026-12-22T16:02:48.6908508Z         window, bridge, service = env.window, env.bridge, env.service
+2026-12-22T16:02:48.6909349Z         kind, backend = ("stt", "LOCAL_CT2") if path == "ct2_stt" else ("diarization", "LOCAL_SHERPA")
+2026-12-22T16:02:48.6910075Z         request = ResourceRequest(
+2026-12-22T16:02:48.6910732Z             kind, backend, policy, model_identity="model-UB", runtime_identity="runtime-UB"
+2026-12-22T16:02:48.6911404Z         )
+2026-12-22T16:02:48.6911857Z         scheduler, observer = _ub_scheduler(path, estimate == "known")
+2026-12-22T16:02:48.6912545Z         monkeypatch.setattr(service, "scheduler", scheduler)
+2026-12-22T16:02:48.6913270Z         monkeypatch.setattr(service.runner, "held", scheduler.held)
+2026-12-22T16:02:48.6913960Z         window.device_policy.setCurrentText(policy)
+2026-12-22T16:02:48.6914493Z         shown, pieces = ub_expected(row)
+2026-12-22T16:02:48.6914955Z         if shown == "refused":
+2026-12-22T16:02:48.6915419Z             job_id = inject_late(env, kind, request, case)
+2026-12-22T16:02:48.6915935Z             bridge.tick()
+2026-12-22T16:02:48.6916321Z             text = env.text()
+2026-12-22T16:02:48.6916802Z             assert all(piece in text for piece in pieces), text
+2026-12-22T16:02:48.6917429Z             assert "\uba54\ubaa8\ub9ac \uc694\uad6c\ub7c9" not in text
+2026-12-22T16:02:48.6917961Z             return
+2026-12-22T16:02:48.6918354Z         gate = threading.Event()
+2026-12-22T16:02:48.6918750Z         facts = (
+2026-12-22T16:02:48.6919085Z             {
+2026-12-22T16:02:48.6919606Z                 "device": "cuda" if path == "ct2_stt" and policy != "CPU_ONLY" else "cpu",
+2026-12-22T16:02:48.6920236Z                 "device_index": 9,
+2026-12-22T16:02:48.6920660Z                 "compute_type": "wrong",
+2026-12-22T16:02:48.6921078Z             }
+2026-12-22T16:02:48.6921403Z             if stage == "blocked"
+2026-12-22T16:02:48.6921798Z             else None
+2026-12-22T16:02:48.6922135Z         )
+2026-12-22T16:02:48.6922492Z         factory = Factory(
+2026-12-22T16:02:48.6923153Z             "faster_whisper" if kind == "stt" else "sherpa_onnx",
+2026-12-22T16:02:48.6923671Z             source=NATIVE,
+2026-12-22T16:02:48.6924193Z             gate=gate if stage in ("active", "ack_wait") else None,
+2026-12-22T16:02:48.6924744Z             facts=facts,
+2026-12-22T16:02:48.6925191Z             close_ok=stage != "ack_wait",
+2026-12-22T16:02:48.6926691Z         )
+2026-12-22T16:02:48.6927050Z         if stage != "queued":
+2026-12-22T16:02:48.6927575Z             monkeypatch.setattr(service.runner, "submit", env.real_submit)
+2026-12-22T16:02:48.6928113Z         try:
+2026-12-22T16:02:48.6928491Z             if kind == "stt":
+2026-12-22T16:02:48.6928888Z                 job_id = service.transcribe(
+2026-12-22T16:02:48.6929448Z                     env.session, factory, config_key=case, resource_request=request
+2026-12-22T16:02:48.6929982Z                 )
+2026-12-22T16:02:48.6930270Z             else:
+2026-12-22T16:02:48.6930674Z                 admitted = service.admit_diarization(request, factory)
+2026-12-22T16:02:48.6931234Z                 job = service.jobs.create("diarization", case)
+2026-12-22T16:02:48.6931807Z                 service.jobs.bind_session(job.job_id, env.session)
+2026-12-22T16:02:48.6932456Z                 service.capture_diarization(job.job_id, admitted)
+2026-12-22T16:02:48.6932984Z                 job_id = job.job_id
+2026-12-22T16:02:48.6933362Z     
+2026-12-22T16:02:48.6933758Z                 def task(attempt: Any, cancel: threading.Event) -> str:
+2026-12-22T16:02:48.6934796Z                     with service.owned_worker(admitted, factory, attempt, cancel, env.session) as use:
+2026-12-22T16:02:48.6935521Z                         use().transcribe(_Clip())
+2026-12-22T16:02:48.7087932Z                     return "diarized"
+2026-12-22T16:02:48.7088723Z     
+2026-12-22T16:02:48.7089308Z                 assert service.runner.submit(job_id, task)
+2026-12-22T16:02:48.7090184Z             if stage in ("active", "ack_wait"):
+2026-12-22T16:02:48.7091340Z                 spin(env.app, lambda: bool(factory.opened) and factory.opened[0].entered.is_set())
+2026-12-22T16:02:48.7092481Z             if stage == "ack_wait":
+2026-12-22T16:02:48.7093093Z                 gate.set()
+2026-12-22T16:02:48.7093768Z                 # The worker did not exit: the lease stays held whatever the Job's logical
+2026-12-22T16:02:48.7094834Z                 # outcome (STT published its result under its fence before the exit ACK).
+2026-12-22T16:02:48.7095619Z                 spin(
+2026-12-22T16:02:48.7096021Z                     env.app,
+2026-12-22T16:02:48.7096463Z                     lambda: (
+2026-12-22T16:02:48.7096928Z                         scheduler.held() == (job_id,)
+2026-12-22T16:02:48.7097552Z                         and service.jobs.get(job_id).state.value != "RUNNING"
+2026-12-22T16:02:48.7098154Z                     ),
+2026-12-22T16:02:48.7098535Z                 )
+2026-12-22T16:02:48.7098928Z             elif stage == "blocked":
+2026-12-22T16:02:48.7099585Z                 spin(env.app, lambda: service.jobs.get(job_id).state.value == "BLOCKED")
+2026-12-22T16:02:48.7100336Z             bridge.tick()
+2026-12-22T16:02:48.7100735Z             text = env.text()
+2026-12-22T16:02:48.7101177Z             for piece in pieces:
+2026-12-22T16:02:48.7101662Z                 assert piece in text, (piece, text)
+2026-12-22T16:02:48.7102185Z             if stage == "ack_wait":
+2026-12-22T16:02:48.7102691Z                 done = service.jobs.get(job_id)
+2026-12-22T16:02:48.7103185Z                 if kind == "stt":
+2026-12-22T16:02:48.7103943Z                     assert done.state.value == "SUCCEEDED"  # logical result, physical exit pending
+2026-12-22T16:02:48.7104881Z                 else:
+2026-12-22T16:02:48.7105553Z                     assert (done.state.value, done.error_code) == ("BLOCKED", "INFERENCE_ACK_PENDING")
+2026-12-22T16:02:48.7106502Z                 assert service.jobs.local_reader_active(job_id) is True  # deletion still waits
+2026-12-22T16:02:48.7108831Z                 assert not bridge.panel.blocked_continue.isEnabled()
+2026-12-22T16:02:48.7109528Z             # Displaying never changes a setting or the captured intent.
+2026-12-22T16:02:48.7110200Z             assert window.device_policy.currentText() == policy
+2026-12-22T16:02:48.7110817Z             assert service.resource_request(job_id) == request
+2026-12-22T16:02:48.7111359Z             if estimate == "unknown":
+2026-12-22T16:02:48.7111835Z                 assert observer.ram_reads == 0
+2026-12-22T16:02:48.7112318Z         finally:
+2026-12-22T16:02:48.7112675Z             gate.set()
+2026-12-22T16:02:48.7113108Z             if stage == "ack_wait" and factory.opened:
+2026-12-22T16:02:48.7113639Z                 factory.opened[0].close_ok = True
+2026-12-22T16:02:48.7114291Z                 spin(env.app, lambda: service.jobs.get(job_id).state.value != "RUNNING")
+2026-12-22T16:02:48.7114952Z                 scheduler.reap_held()
+2026-12-22T16:02:48.7115641Z                 assert service.jobs.local_reader_active(job_id) is False  # finished on the ACK
+2026-12-22T16:02:48.7116322Z             if stage in ("active", "blocked"):
+2026-12-22T16:02:48.7117063Z >               spin(env.app, lambda: service.jobs.get(job_id).state.value in {"SUCCEEDED", "BLOCKED"})
+2026-12-22T16:02:48.7117678Z 
+2026-12-22T16:02:48.7117897Z tests\ui\test_resource_policy_ui.py:652: 
+2026-12-22T16:02:48.7118451Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-22T16:02:48.7118835Z 
+2026-12-22T16:02:48.7119400Z app = <PySide6.QtWidgets.QApplication(0x2c67cfb20b0) at 0x000002C61B007640>
+2026-12-22T16:02:48.7120342Z condition = <function test_ub_owned_resource_display.<locals>.<lambda> at 0x000002C66591C220>
+2026-12-22T16:02:48.7121084Z timeout = 30
+2026-12-22T16:02:48.7121300Z 
+2026-12-22T16:02:48.7121692Z     def spin(app: QApplication, condition: Callable[[], bool], timeout: float = 30) -> None:
+2026-12-22T16:02:48.7122445Z         deadline = time.monotonic() + timeout
+2026-12-22T16:02:48.7123056Z         while not condition() and time.monotonic() < deadline:
+2026-12-22T16:02:48.7123608Z             app.processEvents()
+2026-12-22T16:02:48.7124069Z             time.sleep(0.001)
+2026-12-22T16:02:48.7124775Z         app.processEvents()
+2026-12-22T16:02:48.7125169Z >       assert condition()
+2026-12-22T16:02:48.7125569Z E       assert False
+2026-12-22T16:02:48.7126250Z E        +  where False = <function test_ub_owned_resource_display.<locals>.<lambda> at 0x000002C66591C220>()
+2026-12-22T16:02:48.7126864Z 
+2026-12-22T16:02:48.7127076Z tests\ui\test_resource_policy_ui.py:61: AssertionError
+2026-12-22T16:02:48.7127766Z __________________ test_ub_owned_resource_display[G11-UB-46] __________________
+2026-12-22T16:02:48.7128229Z 
+2026-12-22T16:02:48.7128574Z env = <tests.ui.test_resource_policy_ui.Window object at 0x000002C6262F1400>
+2026-12-22T16:02:48.7129378Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002C6199FC3D0>
+2026-12-22T16:02:48.7130276Z row = ('GPU_WITH_CPU_FALLBACK_ALLOWED', 'sherpa_diarization', 'active', 'unknown')
+2026-12-22T16:02:48.7130789Z 
+2026-12-22T16:02:48.7131016Z     @pytest.mark.parametrize("row", UB, ids=UB_IDS)
+2026-12-22T16:02:48.7131537Z     def test_ub_owned_resource_display(
+2026-12-22T16:02:48.7132148Z         env: Window, monkeypatch: pytest.MonkeyPatch, row: tuple[str, str, str, str]
+2026-12-22T16:02:48.7132814Z     ) -> None:
+2026-12-22T16:02:48.7133192Z         policy, path, stage, estimate = row
+2026-12-22T16:02:48.7133706Z         case = UB_IDS[UB.index(row)]
+2026-12-22T16:02:48.7134234Z         window, bridge, service = env.window, env.bridge, env.service
+2026-12-22T16:02:48.7135050Z         kind, backend = ("stt", "LOCAL_CT2") if path == "ct2_stt" else ("diarization", "LOCAL_SHERPA")
+2026-12-22T16:02:48.7135763Z         request = ResourceRequest(
+2026-12-22T16:02:48.7136339Z             kind, backend, policy, model_identity="model-UB", runtime_identity="runtime-UB"
+2026-12-22T16:02:48.7137132Z         )
+2026-12-22T16:02:48.7137507Z         scheduler, observer = _ub_scheduler(path, estimate == "known")
+2026-12-22T16:02:48.7138109Z         monkeypatch.setattr(service, "scheduler", scheduler)
+2026-12-22T16:02:48.7138722Z         monkeypatch.setattr(service.runner, "held", scheduler.held)
+2026-12-22T16:02:48.7139304Z         window.device_policy.setCurrentText(policy)
+2026-12-22T16:02:48.7139751Z         shown, pieces = ub_expected(row)
+2026-12-22T16:02:48.7140127Z         if shown == "refused":
+2026-12-22T16:02:48.7140518Z             job_id = inject_late(env, kind, request, case)
+2026-12-22T16:02:48.7140956Z             bridge.tick()
+2026-12-22T16:02:48.7141262Z             text = env.text()
+2026-12-22T16:02:48.7141669Z             assert all(piece in text for piece in pieces), text
+2026-12-22T16:02:48.7142233Z             assert "\uba54\ubaa8\ub9ac \uc694\uad6c\ub7c9" not in text
+2026-12-22T16:02:48.7142689Z             return
+2026-12-22T16:02:48.7142981Z         gate = threading.Event()
+2026-12-22T16:02:48.7143315Z         facts = (
+2026-12-22T16:02:48.7143571Z             {
+2026-12-22T16:02:48.7144061Z                 "device": "cuda" if path == "ct2_stt" and policy != "CPU_ONLY" else "cpu",
+2026-12-22T16:02:48.7144941Z                 "device_index": 9,
+2026-12-22T16:02:48.7145260Z                 "compute_type": "wrong",
+2026-12-22T16:02:48.7145493Z             }
+2026-12-22T16:02:48.7145667Z             if stage == "blocked"
+2026-12-22T16:02:48.7145884Z             else None
+2026-12-22T16:02:48.7146062Z         )
+2026-12-22T16:02:48.7146230Z         factory = Factory(
+2026-12-22T16:02:48.7146672Z             "faster_whisper" if kind == "stt" else "sherpa_onnx",
+2026-12-22T16:02:48.7146995Z             source=NATIVE,
+2026-12-22T16:02:48.7147269Z             gate=gate if stage in ("active", "ack_wait") else None,
+2026-12-22T16:02:48.7147585Z             facts=facts,
+2026-12-22T16:02:48.7147798Z             close_ok=stage != "ack_wait",
+2026-12-22T16:02:48.7148054Z         )
+2026-12-22T16:02:48.7148227Z         if stage != "queued":
+2026-12-22T16:02:48.7148535Z             monkeypatch.setattr(service.runner, "submit", env.real_submit)
+2026-12-22T16:02:48.7148865Z         try:
+2026-12-22T16:02:48.7149041Z             if kind == "stt":
+2026-12-22T16:02:48.7149265Z                 job_id = service.transcribe(
+2026-12-22T16:02:48.7149609Z                     env.session, factory, config_key=case, resource_request=request
+2026-12-22T16:02:48.7149939Z                 )
+2026-12-22T16:02:48.7150104Z             else:
+2026-12-22T16:02:48.7150349Z                 admitted = service.admit_diarization(request, factory)
+2026-12-22T16:02:48.7150707Z                 job = service.jobs.create("diarization", case)
+2026-12-22T16:02:48.7151047Z                 service.jobs.bind_session(job.job_id, env.session)
+2026-12-22T16:02:48.7151430Z                 service.capture_diarization(job.job_id, admitted)
+2026-12-22T16:02:48.7151819Z                 job_id = job.job_id
+2026-12-22T16:02:48.7152142Z     
+2026-12-22T16:02:48.7152426Z                 def task(attempt: Any, cancel: threading.Event) -> str:
+2026-12-22T16:02:48.7164800Z                     with service.owned_worker(admitted, factory, attempt, cancel, env.session) as use:
+2026-12-22T16:02:48.7165375Z                         use().transcribe(_Clip())
+2026-12-22T16:02:48.7165664Z                     return "diarized"
+2026-12-22T16:02:48.7165888Z     
+2026-12-22T16:02:48.7166099Z                 assert service.runner.submit(job_id, task)
+2026-12-22T16:02:48.7166417Z             if stage in ("active", "ack_wait"):
+2026-12-22T16:02:48.7166846Z >               spin(env.app, lambda: bool(factory.opened) and factory.opened[0].entered.is_set())
+2026-12-22T16:02:48.7167197Z 
+2026-12-22T16:02:48.7167301Z tests\ui\test_resource_policy_ui.py:613: 
+2026-12-22T16:02:48.7167632Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-22T16:02:48.7167861Z 
+2026-12-22T16:02:48.7168067Z app = <PySide6.QtWidgets.QApplication(0x2c67cfb20b0) at 0x000002C61B007640>
+2026-12-22T16:02:48.7168879Z condition = <function test_ub_owned_resource_display.<locals>.<lambda> at 0x000002C66591CC20>
+2026-12-22T16:02:48.7169287Z timeout = 30
+2026-12-22T16:02:48.7169393Z 
+2026-12-22T16:02:48.7169632Z     def spin(app: QApplication, condition: Callable[[], bool], timeout: float = 30) -> None:
+2026-12-22T16:02:48.7170064Z         deadline = time.monotonic() + timeout
+2026-12-22T16:02:48.7170383Z         while not condition() and time.monotonic() < deadline:
+2026-12-22T16:02:48.7170701Z             app.processEvents()
+2026-12-22T16:02:48.7170938Z             time.sleep(0.001)
+2026-12-22T16:02:48.7171153Z         app.processEvents()
+2026-12-22T16:02:48.7171363Z >       assert condition()
+2026-12-22T16:02:48.7171565Z E       assert False
+2026-12-22T16:02:48.7171954Z E        +  where False = <function test_ub_owned_resource_display.<locals>.<lambda> at 0x000002C66591CC20>()
+2026-12-22T16:02:48.7172331Z 
+2026-12-22T16:02:48.7172471Z tests\ui\test_resource_policy_ui.py:61: AssertionError
+2026-12-22T16:02:48.7172691Z 
+2026-12-22T16:02:48.7172856Z During handling of the above exception, another exception occurred:
+2026-12-22T16:02:48.7173119Z 
+2026-12-22T16:02:48.7173299Z env = <tests.ui.test_resource_policy_ui.Window object at 0x000002C6262F1400>
+2026-12-22T16:02:48.7173782Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002C6199FC3D0>
+2026-12-22T16:02:48.7174267Z row = ('GPU_WITH_CPU_FALLBACK_ALLOWED', 'sherpa_diarization', 'active', 'unknown')
+2026-12-22T16:02:48.7174558Z 
+2026-12-22T16:02:48.7174804Z     @pytest.mark.parametrize("row", UB, ids=UB_IDS)
+2026-12-22T16:02:48.7175103Z     def test_ub_owned_resource_display(
+2026-12-22T16:02:48.7175471Z         env: Window, monkeypatch: pytest.MonkeyPatch, row: tuple[str, str, str, str]
+2026-12-22T16:02:48.7175834Z     ) -> None:
+2026-12-22T16:02:48.7176026Z         policy, path, stage, estimate = row
+2026-12-22T16:02:48.7176286Z         case = UB_IDS[UB.index(row)]
+2026-12-22T16:02:48.7176602Z         window, bridge, service = env.window, env.bridge, env.service
+2026-12-22T16:02:48.7177083Z         kind, backend = ("stt", "LOCAL_CT2") if path == "ct2_stt" else ("diarization", "LOCAL_SHERPA")
+2026-12-22T16:02:48.7177496Z         request = ResourceRequest(
+2026-12-22T16:02:48.7177864Z             kind, backend, policy, model_identity="model-UB", runtime_identity="runtime-UB"
+2026-12-22T16:02:48.7178238Z         )
+2026-12-22T16:02:48.7317785Z         scheduler, observer = _ub_scheduler(path, estimate == "known")
+2026-12-22T16:02:48.7318659Z         monkeypatch.setattr(service, "scheduler", scheduler)
+2026-12-22T16:02:48.7319267Z         monkeypatch.setattr(service.runner, "held", scheduler.held)
+2026-12-22T16:02:48.7319774Z         window.device_policy.setCurrentText(policy)
+2026-12-22T16:02:48.7320275Z         shown, pieces = ub_expected(row)
+2026-12-22T16:02:48.7320742Z         if shown == "refused":
+2026-12-22T16:02:48.7321129Z             job_id = inject_late(env, kind, request, case)
+2026-12-22T16:02:48.7321495Z             bridge.tick()
+2026-12-22T16:02:48.7321807Z             text = env.text()
+2026-12-22T16:02:48.7322305Z             assert all(piece in text for piece in pieces), text
+2026-12-22T16:02:48.7323404Z             assert "\uba54\ubaa8\ub9ac \uc694\uad6c\ub7c9" not in text
+2026-12-22T16:02:48.7324231Z             return
+2026-12-22T16:02:48.7324606Z         gate = threading.Event()
+2026-12-22T16:02:48.7325053Z         facts = (
+2026-12-22T16:02:48.7325323Z             {
+2026-12-22T16:02:48.7325683Z                 "device": "cuda" if path == "ct2_stt" and policy != "CPU_ONLY" else "cpu",
+2026-12-22T16:02:48.7326149Z                 "device_index": 9,
+2026-12-22T16:02:48.7326433Z                 "compute_type": "wrong",
+2026-12-22T16:02:48.7326715Z             }
+2026-12-22T16:02:48.7326925Z             if stage == "blocked"
+2026-12-22T16:02:48.7327195Z             else None
+2026-12-22T16:02:48.7327412Z         )
+2026-12-22T16:02:48.7328020Z         factory = Factory(
+2026-12-22T16:02:48.7328369Z             "faster_whisper" if kind == "stt" else "sherpa_onnx",
+2026-12-22T16:02:48.7328740Z             source=NATIVE,
+2026-12-22T16:02:48.7329059Z             gate=gate if stage in ("active", "ack_wait") else None,
+2026-12-22T16:02:48.7329426Z             facts=facts,
+2026-12-22T16:02:48.7329678Z             close_ok=stage != "ack_wait",
+2026-12-22T16:02:48.7329956Z         )
+2026-12-22T16:02:48.7330150Z         if stage != "queued":
+2026-12-22T16:02:48.7330533Z             monkeypatch.setattr(service.runner, "submit", env.real_submit)
+2026-12-22T16:02:48.7330939Z         try:
+2026-12-22T16:02:48.7331139Z             if kind == "stt":
+2026-12-22T16:02:48.7331410Z                 job_id = service.transcribe(
+2026-12-22T16:02:48.7331832Z                     env.session, factory, config_key=case, resource_request=request
+2026-12-22T16:02:48.7332240Z                 )
+2026-12-22T16:02:48.7332439Z             else:
+2026-12-22T16:02:48.7332738Z                 admitted = service.admit_diarization(request, factory)
+2026-12-22T16:02:48.7333172Z                 job = service.jobs.create("diarization", case)
+2026-12-22T16:02:48.7333564Z                 service.jobs.bind_session(job.job_id, env.session)
+2026-12-22T16:02:48.7333923Z                 service.capture_diarization(job.job_id, admitted)
+2026-12-22T16:02:48.7334233Z                 job_id = job.job_id
+2026-12-22T16:02:48.7334449Z     
+2026-12-22T16:02:48.7334686Z                 def task(attempt: Any, cancel: threading.Event) -> str:
+2026-12-22T16:02:48.7335329Z                     with service.owned_worker(admitted, factory, attempt, cancel, env.session) as use:
+2026-12-22T16:02:48.7335786Z                         use().transcribe(_Clip())
+2026-12-22T16:02:48.7336059Z                     return "diarized"
+2026-12-22T16:02:48.7336284Z     
+2026-12-22T16:02:48.7336485Z                 assert service.runner.submit(job_id, task)
+2026-12-22T16:02:48.7336789Z             if stage in ("active", "ack_wait"):
+2026-12-22T16:02:48.7337195Z                 spin(env.app, lambda: bool(factory.opened) and factory.opened[0].entered.is_set())
+2026-12-22T16:02:48.7337602Z             if stage == "ack_wait":
+2026-12-22T16:02:48.7337837Z                 gate.set()
+2026-12-22T16:02:48.7338160Z                 # The worker did not exit: the lease stays held whatever the Job's logical
+2026-12-22T16:02:48.7338649Z                 # outcome (STT published its result under its fence before the exit ACK).
+2026-12-22T16:02:48.7339019Z                 spin(
+2026-12-22T16:02:48.7339213Z                     env.app,
+2026-12-22T16:02:48.7339424Z                     lambda: (
+2026-12-22T16:02:48.7339659Z                         scheduler.held() == (job_id,)
+2026-12-22T16:02:48.7339994Z                         and service.jobs.get(job_id).state.value != "RUNNING"
+2026-12-22T16:02:48.7340306Z                     ),
+2026-12-22T16:02:48.7340484Z                 )
+2026-12-22T16:02:48.7340676Z             elif stage == "blocked":
+2026-12-22T16:02:48.7341027Z                 spin(env.app, lambda: service.jobs.get(job_id).state.value == "BLOCKED")
+2026-12-22T16:02:48.7341396Z             bridge.tick()
+2026-12-22T16:02:48.7341605Z             text = env.text()
+2026-12-22T16:02:48.7341824Z             for piece in pieces:
+2026-12-22T16:02:48.7342072Z                 assert piece in text, (piece, text)
+2026-12-22T16:02:48.7342340Z             if stage == "ack_wait":
+2026-12-22T16:02:48.7342967Z                 done = service.jobs.get(job_id)
+2026-12-22T16:02:48.7343244Z                 if kind == "stt":
+2026-12-22T16:02:48.7343616Z                     assert done.state.value == "SUCCEEDED"  # logical result, physical exit pending
+2026-12-22T16:02:48.7344011Z                 else:
+2026-12-22T16:02:48.7344356Z                     assert (done.state.value, done.error_code) == ("BLOCKED", "INFERENCE_ACK_PENDING")
+2026-12-22T16:02:48.7344910Z                 assert service.jobs.local_reader_active(job_id) is True  # deletion still waits
+2026-12-22T16:02:48.7345526Z                 assert not bridge.panel.blocked_continue.isEnabled()
+2026-12-22T16:02:48.7345922Z             # Displaying never changes a setting or the captured intent.
+2026-12-22T16:02:48.7346304Z             assert window.device_policy.currentText() == policy
+2026-12-22T16:02:48.7346654Z             assert service.resource_request(job_id) == request
+2026-12-22T16:02:48.7346974Z             if estimate == "unknown":
+2026-12-22T16:02:48.7347236Z                 assert observer.ram_reads == 0
+2026-12-22T16:02:48.7347485Z         finally:
+2026-12-22T16:02:48.7347660Z             gate.set()
+2026-12-22T16:02:48.7347882Z             if stage == "ack_wait" and factory.opened:
+2026-12-22T16:02:48.7348177Z                 factory.opened[0].close_ok = True
+2026-12-22T16:02:48.7348547Z                 spin(env.app, lambda: service.jobs.get(job_id).state.value != "RUNNING")
+2026-12-22T16:02:48.7348925Z                 scheduler.reap_held()
+2026-12-22T16:02:48.7349307Z                 assert service.jobs.local_reader_active(job_id) is False  # finished on the ACK
+2026-12-22T16:02:48.7349730Z             if stage in ("active", "blocked"):
+2026-12-22T16:02:48.7350148Z >               spin(env.app, lambda: service.jobs.get(job_id).state.value in {"SUCCEEDED", "BLOCKED"})
+2026-12-22T16:02:48.7350494Z 
+2026-12-22T16:02:48.7350596Z tests\ui\test_resource_policy_ui.py:652: 
+2026-12-22T16:02:48.7350898Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-22T16:02:48.7351133Z 
+2026-12-22T16:02:48.7351432Z app = <PySide6.QtWidgets.QApplication(0x2c67cfb20b0) at 0x000002C61B007640>
+2026-12-22T16:02:48.7351969Z condition = <function test_ub_owned_resource_display.<locals>.<lambda> at 0x000002C66591CCC0>
+2026-12-22T16:02:48.7352379Z timeout = 30
+2026-12-22T16:02:48.7352486Z 
+2026-12-22T16:02:48.7352726Z     def spin(app: QApplication, condition: Callable[[], bool], timeout: float = 30) -> None:
+2026-12-22T16:02:48.7353157Z         deadline = time.monotonic() + timeout
+2026-12-22T16:02:48.7353489Z         while not condition() and time.monotonic() < deadline:
+2026-12-22T16:02:48.7353806Z             app.processEvents()
+2026-12-22T16:02:48.7354037Z             time.sleep(0.001)
+2026-12-22T16:02:48.7354259Z         app.processEvents()
+2026-12-22T16:02:48.7354470Z >       assert condition()
+2026-12-22T16:02:48.7354667Z E       assert False
+2026-12-22T16:02:48.7355052Z E        +  where False = <function test_ub_owned_resource_display.<locals>.<lambda> at 0x000002C66591CCC0>()
+2026-12-22T16:02:48.7355429Z 
+2026-12-22T16:02:48.7355561Z tests\ui\test_resource_policy_ui.py:61: AssertionError
+2026-12-22T16:02:48.7355944Z __________________ test_ub_owned_resource_display[G11-UB-47] __________________
+2026-12-22T16:02:48.7356209Z 
+2026-12-22T16:02:48.7356396Z env = <tests.ui.test_resource_policy_ui.Window object at 0x000002C6262F1400>
+2026-12-22T16:02:48.7356865Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002C6199FE5F0>
+2026-12-22T16:02:48.7357354Z row = ('GPU_WITH_CPU_FALLBACK_ALLOWED', 'sherpa_diarization', 'ack_wait', 'known')
+2026-12-22T16:02:48.7357649Z 
+2026-12-22T16:02:48.7357763Z     @pytest.mark.parametrize("row", UB, ids=UB_IDS)
+2026-12-22T16:02:48.7358050Z     def test_ub_owned_resource_display(
+2026-12-22T16:02:48.7358417Z         env: Window, monkeypatch: pytest.MonkeyPatch, row: tuple[str, str, str, str]
+2026-12-22T16:02:48.7358789Z     ) -> None:
+2026-12-22T16:02:48.7358987Z         policy, path, stage, estimate = row
+2026-12-22T16:02:48.7359245Z         case = UB_IDS[UB.index(row)]
+2026-12-22T16:02:48.7359549Z         window, bridge, service = env.window, env.bridge, env.service
+2026-12-22T16:02:48.7360022Z         kind, backend = ("stt", "LOCAL_CT2") if path == "ct2_stt" else ("diarization", "LOCAL_SHERPA")
+2026-12-22T16:02:48.7360435Z         request = ResourceRequest(
+2026-12-22T16:02:48.7360798Z             kind, backend, policy, model_identity="model-UB", runtime_identity="runtime-UB"
+2026-12-22T16:02:48.7361276Z         )
+2026-12-22T16:02:48.7361520Z         scheduler, observer = _ub_scheduler(path, estimate == "known")
+2026-12-22T16:02:48.7361916Z         monkeypatch.setattr(service, "scheduler", scheduler)
+2026-12-22T16:02:48.7362295Z         monkeypatch.setattr(service.runner, "held", scheduler.held)
+2026-12-22T16:02:48.7362655Z         window.device_policy.setCurrentText(policy)
+2026-12-22T16:02:48.7363305Z         shown, pieces = ub_expected(row)
+2026-12-22T16:02:48.7363555Z         if shown == "refused":
+2026-12-22T16:02:48.7363812Z             job_id = inject_late(env, kind, request, case)
+2026-12-22T16:02:48.7364091Z             bridge.tick()
+2026-12-22T16:02:48.7364291Z             text = env.text()
+2026-12-22T16:02:48.7364562Z             assert all(piece in text for piece in pieces), text
+2026-12-22T16:02:48.7364924Z             assert "\uba54\ubaa8\ub9ac \uc694\uad6c\ub7c9" not in text
+2026-12-22T16:02:48.7365218Z             return
+2026-12-22T16:02:48.7365406Z         gate = threading.Event()
+2026-12-22T16:02:48.7365625Z         facts = (
+2026-12-22T16:02:48.7365791Z             {
+2026-12-22T16:02:48.7366068Z                 "device": "cuda" if path == "ct2_stt" and policy != "CPU_ONLY" else "cpu",
+2026-12-22T16:02:48.7366425Z                 "device_index": 9,
+2026-12-22T16:02:48.7366651Z                 "compute_type": "wrong",
+2026-12-22T16:02:48.7366876Z             }
+2026-12-22T16:02:48.7367048Z             if stage == "blocked"
+2026-12-22T16:02:48.7367267Z             else None
+2026-12-22T16:02:48.7367445Z         )
+2026-12-22T16:02:48.7367723Z         factory = Factory(
+2026-12-22T16:02:48.7367989Z             "faster_whisper" if kind == "stt" else "sherpa_onnx",
+2026-12-22T16:02:48.7368278Z             source=NATIVE,
+2026-12-22T16:02:48.7368533Z             gate=gate if stage in ("active", "ack_wait") else None,
+2026-12-22T16:02:48.7368830Z             facts=facts,
+2026-12-22T16:02:48.7369032Z             close_ok=stage != "ack_wait",
+2026-12-22T16:02:48.7369263Z         )
+2026-12-22T16:02:48.7369419Z         if stage != "queued":
+2026-12-22T16:02:48.7369724Z             monkeypatch.setattr(service.runner, "submit", env.real_submit)
+2026-12-22T16:02:48.7370053Z         try:
+2026-12-22T16:02:48.7370217Z             if kind == "stt":
+2026-12-22T16:02:48.7370436Z                 job_id = service.transcribe(
+2026-12-22T16:02:48.7370777Z                     env.session, factory, config_key=case, resource_request=request
+2026-12-22T16:02:48.7371105Z                 )
+2026-12-22T16:02:48.7371270Z             else:
+2026-12-22T16:02:48.7371511Z                 admitted = service.admit_diarization(request, factory)
+2026-12-22T16:02:48.7371862Z                 job = service.jobs.create("diarization", case)
+2026-12-22T16:02:48.7372200Z                 service.jobs.bind_session(job.job_id, env.session)
+2026-12-22T16:02:48.7372556Z                 service.capture_diarization(job.job_id, admitted)
+2026-12-22T16:02:48.7372861Z                 job_id = job.job_id
+2026-12-22T16:02:48.7373071Z     
+2026-12-22T16:02:48.7373296Z                 def task(attempt: Any, cancel: threading.Event) -> str:
+2026-12-22T16:02:48.7373765Z                     with service.owned_worker(admitted, factory, attempt, cancel, env.session) as use:
+2026-12-22T16:02:48.7374192Z                         use().transcribe(_Clip())
+2026-12-22T16:02:48.7722140Z                     return "diarized"
+2026-12-22T16:02:48.7722697Z     
+2026-12-22T16:02:48.7723272Z                 assert service.runner.submit(job_id, task)
+2026-12-22T16:02:48.7723853Z             if stage in ("active", "ack_wait"):
+2026-12-22T16:02:48.7724616Z >               spin(env.app, lambda: bool(factory.opened) and factory.opened[0].entered.is_set())
+2026-12-22T16:02:48.7725244Z 
+2026-12-22T16:02:48.7725421Z tests\ui\test_resource_policy_ui.py:613: 
+2026-12-22T16:02:48.7725995Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-22T16:02:48.7726889Z 
+2026-12-22T16:02:48.7727536Z app = <PySide6.QtWidgets.QApplication(0x2c67cfb20b0) at 0x000002C61B007640>
+2026-12-22T16:02:48.7729313Z condition = <function test_ub_owned_resource_display.<locals>.<lambda> at 0x000002C66591D580>
+2026-12-22T16:02:48.7730692Z timeout = 30
+2026-12-22T16:02:48.7731086Z 
+2026-12-22T16:02:48.7731671Z     def spin(app: QApplication, condition: Callable[[], bool], timeout: float = 30) -> None:
+2026-12-22T16:02:48.7732735Z         deadline = time.monotonic() + timeout
+2026-12-22T16:02:48.7733509Z         while not condition() and time.monotonic() < deadline:
+2026-12-22T16:02:48.7734175Z             app.processEvents()
+2026-12-22T16:02:48.7734614Z             time.sleep(0.001)
+2026-12-22T16:02:48.7735029Z         app.processEvents()
+2026-12-22T16:02:48.7735441Z >       assert condition()
+2026-12-22T16:02:48.7735826Z E       assert False
+2026-12-22T16:02:48.7736591Z E        +  where False = <function test_ub_owned_resource_display.<locals>.<lambda> at 0x000002C66591D580>()
+2026-12-22T16:02:48.7737354Z 
+2026-12-22T16:02:48.7737595Z tests\ui\test_resource_policy_ui.py:61: AssertionError
+2026-12-22T16:02:48.7738123Z __________________ test_ub_owned_resource_display[G11-UB-48] __________________
+2026-12-22T16:02:48.7738496Z 
+2026-12-22T16:02:48.7738748Z env = <tests.ui.test_resource_policy_ui.Window object at 0x000002C6262F1400>
+2026-12-22T16:02:48.7739384Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002C6199FEA50>
+2026-12-22T16:02:48.7740039Z row = ('GPU_WITH_CPU_FALLBACK_ALLOWED', 'sherpa_diarization', 'ack_wait', 'unknown')
+2026-12-22T16:02:48.7741818Z 
+2026-12-22T16:02:48.7742022Z     @pytest.mark.parametrize("row", UB, ids=UB_IDS)
+2026-12-22T16:02:48.7742437Z     def test_ub_owned_resource_display(
+2026-12-22T16:02:48.7742957Z         env: Window, monkeypatch: pytest.MonkeyPatch, row: tuple[str, str, str, str]
+2026-12-22T16:02:48.7743464Z     ) -> None:
+2026-12-22T16:02:48.7743728Z         policy, path, stage, estimate = row
+2026-12-22T16:02:48.7744073Z         case = UB_IDS[UB.index(row)]
+2026-12-22T16:02:48.7744398Z         window, bridge, service = env.window, env.bridge, env.service
+2026-12-22T16:02:48.7744880Z         kind, backend = ("stt", "LOCAL_CT2") if path == "ct2_stt" else ("diarization", "LOCAL_SHERPA")
+2026-12-22T16:02:48.7745311Z         request = ResourceRequest(
+2026-12-22T16:02:48.7745690Z             kind, backend, policy, model_identity="model-UB", runtime_identity="runtime-UB"
+2026-12-22T16:02:48.7746073Z         )
+2026-12-22T16:02:48.7746322Z         scheduler, observer = _ub_scheduler(path, estimate == "known")
+2026-12-22T16:02:48.7746708Z         monkeypatch.setattr(service, "scheduler", scheduler)
+2026-12-22T16:02:48.7747087Z         monkeypatch.setattr(service.runner, "held", scheduler.held)
+2026-12-22T16:02:48.7747458Z         window.device_policy.setCurrentText(policy)
+2026-12-22T16:02:48.7747749Z         shown, pieces = ub_expected(row)
+2026-12-22T16:02:48.7748001Z         if shown == "refused":
+2026-12-22T16:02:48.7748263Z             job_id = inject_late(env, kind, request, case)
+2026-12-22T16:02:48.7748557Z             bridge.tick()
+2026-12-22T16:02:48.7748764Z             text = env.text()
+2026-12-22T16:02:48.7749039Z             assert all(piece in text for piece in pieces), text
+2026-12-22T16:02:48.7749405Z             assert "\uba54\ubaa8\ub9ac \uc694\uad6c\ub7c9" not in text
+2026-12-22T16:02:48.7749706Z             return
+2026-12-22T16:02:48.7749897Z         gate = threading.Event()
+2026-12-22T16:02:48.7750120Z         facts = (
+2026-12-22T16:02:48.7750291Z             {
+2026-12-22T16:02:48.7750575Z                 "device": "cuda" if path == "ct2_stt" and policy != "CPU_ONLY" else "cpu",
+2026-12-22T16:02:48.7750945Z                 "device_index": 9,
+2026-12-22T16:02:48.7751176Z                 "compute_type": "wrong",
+2026-12-22T16:02:48.7751399Z             }
+2026-12-22T16:02:48.7751565Z             if stage == "blocked"
+2026-12-22T16:02:48.7751773Z             else None
+2026-12-22T16:02:48.7752106Z         )
+2026-12-22T16:02:48.7752265Z         factory = Factory(
+2026-12-22T16:02:48.7752515Z             "faster_whisper" if kind == "stt" else "sherpa_onnx",
+2026-12-22T16:02:48.7752806Z             source=NATIVE,
+2026-12-22T16:02:48.7753061Z             gate=gate if stage in ("active", "ack_wait") else None,
+2026-12-22T16:02:48.7753352Z             facts=facts,
+2026-12-22T16:02:48.7753563Z             close_ok=stage != "ack_wait",
+2026-12-22T16:02:48.7753789Z         )
+2026-12-22T16:02:48.7753947Z         if stage != "queued":
+2026-12-22T16:02:48.7754250Z             monkeypatch.setattr(service.runner, "submit", env.real_submit)
+2026-12-22T16:02:48.7754581Z         try:
+2026-12-22T16:02:48.7754743Z             if kind == "stt":
+2026-12-22T16:02:48.7754964Z                 job_id = service.transcribe(
+2026-12-22T16:02:48.7755306Z                     env.session, factory, config_key=case, resource_request=request
+2026-12-22T16:02:48.7755635Z                 )
+2026-12-22T16:02:48.7755800Z             else:
+2026-12-22T16:02:48.7756044Z                 admitted = service.admit_diarization(request, factory)
+2026-12-22T16:02:48.7756392Z                 job = service.jobs.create("diarization", case)
+2026-12-22T16:02:48.7756524Z                 service.jobs.bind_session(job.job_id, env.session)
+2026-12-22T16:02:48.7756654Z                 service.capture_diarization(job.job_id, admitted)
+2026-12-22T16:02:48.7756729Z                 job_id = job.job_id
+2026-12-22T16:02:48.7756796Z     
+2026-12-22T16:02:48.7757358Z                 def task(attempt: Any, cancel: threading.Event) -> str:
+2026-12-22T16:02:48.7757636Z                     with service.owned_worker(admitted, factory, attempt, cancel, env.session) as use:
+2026-12-22T16:02:48.7757739Z                         use().transcribe(_Clip())
+2026-12-22T16:02:48.7757820Z                     return "diarized"
+2026-12-22T16:02:48.7757885Z     
+2026-12-22T16:02:48.7758000Z                 assert service.runner.submit(job_id, task)
+2026-12-22T16:02:48.7758102Z             if stage in ("active", "ack_wait"):
+2026-12-22T16:02:48.7758338Z >               spin(env.app, lambda: bool(factory.opened) and factory.opened[0].entered.is_set())
+2026-12-22T16:02:48.7758344Z 
+2026-12-22T16:02:48.7758440Z tests\ui\test_resource_policy_ui.py:613: 
+2026-12-22T16:02:48.7758574Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-22T16:02:48.7758579Z 
+2026-12-22T16:02:48.7758776Z app = <PySide6.QtWidgets.QApplication(0x2c67cfb20b0) at 0x000002C61B007640>
+2026-12-22T16:02:48.7759029Z condition = <function test_ub_owned_resource_display.<locals>.<lambda> at 0x000002C66591DC60>
+2026-12-22T16:02:48.7759103Z timeout = 30
+2026-12-22T16:02:48.7759108Z 
+2026-12-22T16:02:48.7759342Z     def spin(app: QApplication, condition: Callable[[], bool], timeout: float = 30) -> None:
+2026-12-22T16:02:48.7759445Z         deadline = time.monotonic() + timeout
+2026-12-22T16:02:48.7759579Z         while not condition() and time.monotonic() < deadline:
+2026-12-22T16:02:48.7759675Z             app.processEvents()
+2026-12-22T16:02:48.7759754Z             time.sleep(0.001)
+2026-12-22T16:02:48.7759838Z         app.processEvents()
+2026-12-22T16:02:48.7759917Z >       assert condition()
+2026-12-22T16:02:48.7759984Z E       assert False
+2026-12-22T16:02:48.7760269Z E        +  where False = <function test_ub_owned_resource_display.<locals>.<lambda> at 0x000002C66591DC60>()
+2026-12-22T16:02:48.7760274Z 
+2026-12-22T16:02:48.7760400Z tests\ui\test_resource_policy_ui.py:61: AssertionError
+2026-12-22T16:02:48.7760534Z =============================== tests coverage ================================
+2026-12-22T16:02:48.7760709Z ______________ coverage: platform win32, python 3.13.17-final-0 _______________
+2026-12-22T16:02:48.7760714Z 
+2026-12-22T16:02:48.7760866Z Name                                       Stmts   Miss Branch BrPart  Cover   Missing
+2026-12-22T16:02:48.7761448Z --------------------------------------------------------------------------------------
+2026-12-22T16:02:48.7761781Z src\recoryn\__init__.py                        1      0      0      0   100%
+2026-12-22T16:02:48.7761952Z src\recoryn\__main__.py                        3      0      2      1    80%   5->exit
+2026-12-22T16:02:48.7762113Z src\recoryn\app\__init__.py                    2      0      0      0   100%
+2026-12-22T16:02:48.7762583Z src\recoryn\app\ai.py                        352     30    114     16    90%   167, 261, 284-287, 291->295, 302-303, 312, 314->318, 403, 415, 418, 421->419, 440, 496, 498-499, 527, 558, 569-581, 615, 683-688, 753-755
+2026-12-22T16:02:48.7762865Z src\recoryn\app\desktop.py                   249      8     70     10    94%   115, 149, 171, 190->194, 192, 222, 232, 255, 264->exit, 368
+2026-12-22T16:02:48.7763205Z src\recoryn\app\device_policy.py             442     16    118      7    96%   156-158, 168, 225-227, 231, 233-235, 301, 355, 373->375, 411-412, 427, 580-581
+2026-12-22T16:02:48.7763378Z src\recoryn\app\history.py                    60      0     14      0   100%
+2026-12-22T16:02:48.7763754Z src\recoryn\app\inference.py                 176     28     60      8    82%   59, 91, 119-121, 124-125, 181, 217-221, 228, 233, 237-239, 245-248, 264-265, 268, 278, 288-289
+2026-12-22T16:02:48.7763966Z src\recoryn\app\media.py                     170      7     58      7    94%   51, 132, 134, 156, 213, 259, 309
+2026-12-22T16:02:48.7764179Z src\recoryn\app\power.py                      20      0      4      0   100%
+2026-12-22T16:02:48.7765435Z src\recoryn\app\recording.py                 635     55    216     20    90%   169-186, 263-264, 310, 375->382, 501->exit, 503->exit, 504->503, 525, 543->551, 573, 595-598, 604, 659, 718-719, 781-783, 804-805, 814, 824-825, 846, 852, 903-904, 910-911, 967-969, 977, 979->981, 987, 997-999, 1007, 1010->1017, 1015-1016, 1023-1024, 1028-1030, 1043-1044
+2026-12-22T16:02:48.7765737Z src\recoryn\app\recovery.py                  164      7     66      8    93%   101, 104, 223, 235, 238, 281, 319, 330->329
+2026-12-22T16:02:48.7765930Z src\recoryn\app\status.py                    128      3     76      3    97%   110, 207, 260
+2026-12-22T16:02:48.7766096Z src\recoryn\audio\__init__.py                  3      0      0      0   100%
+2026-12-22T16:02:48.7766282Z src\recoryn\audio\alignment.py               142      1     54      1    99%   127
+2026-12-22T16:02:48.7766446Z src\recoryn\audio\processing.py              143      0     66      0   100%
+2026-12-22T16:02:48.7766612Z src\recoryn\capture\__init__.py                3      0      0      0   100%
+2026-12-22T16:02:48.7766794Z src\recoryn\capture\devices.py               278      0     80      1    99%   314->316
+2026-12-22T16:02:48.7766957Z src\recoryn\capture\queue.py                 108      0     36      0   100%
+2026-12-22T16:02:48.7767127Z src\recoryn\capture\synthetic.py              42      0     14      0   100%
+2026-12-22T16:02:48.7767321Z src\recoryn\capture\wasapi.py                297      2    104      3    99%   87, 312->308, 413
+2026-12-22T16:02:48.7767633Z src\recoryn\cli.py                           284     20    114     12    91%   80, 135-137, 194, 204, 226, 228, 236, 238, 265->253, 366, 394-400, 451, 462-463
+2026-12-22T16:02:48.7767789Z src\recoryn\content\__init__.py                3      0      0      0   100%
+2026-12-22T16:02:48.7767955Z src\recoryn\content\models.py                 63      0     26      0   100%
+2026-12-22T16:02:48.7768331Z src\recoryn\content\store.py                 588     20    198      8    96%   157-158, 338-339, 343, 352, 355-359, 368-369, 375->377, 380, 397, 426, 433, 1043-1044, 1169
+2026-12-22T16:02:48.7768514Z src\recoryn\diagnostics\__init__.py           70      1     30      1    98%   83
+2026-12-22T16:02:48.7768685Z src\recoryn\diarization\__init__.py            4      0      0      0   100%
+2026-12-22T16:02:48.7768858Z src\recoryn\diarization\_job.py               60      1     18      1    97%   58
+2026-12-22T16:02:48.7769060Z src\recoryn\diarization\assignment.py         36      2     20      2    93%   20, 24
+2026-12-22T16:02:48.7769422Z src\recoryn\diarization\backend.py           109      9     48      7    90%   46, 53, 60, 66->65, 70, 76-77, 80, 107, 121
+2026-12-22T16:02:48.7769666Z src\recoryn\diarization\contracts.py          95      9     34      9    86%   24, 38, 56, 59, 78, 98, 101, 131, 138
+2026-12-22T16:02:48.7769892Z src\recoryn\diarization\models.py             65      7     30      6    86%   22, 26, 32, 67, 71, 74, 87
+2026-12-22T16:02:48.7770209Z src\recoryn\diarization\process.py           186     17     54      7    90%   53-56, 58->61, 78, 114, 129-133, 137, 171, 183, 239, 242-243, 290->292
+2026-12-22T16:02:48.7770382Z src\recoryn\domain\__init__.py               127      0     36      0   100%
+2026-12-22T16:02:48.7770623Z src\recoryn\domain\capture_health.py         239      3    154      4    98%   140, 242, 323, 401->400
+2026-12-22T16:02:48.7770885Z src\recoryn\jobs\__init__.py                 560     15    168      6    96%   186-187, 207-211, 223, 293, 477, 744, 848, 1046-1048
+2026-12-22T16:02:48.7771057Z src\recoryn\jobs\failures.py                  43      0     12      0   100%
+2026-12-22T16:02:48.7771376Z src\recoryn\jobs\runner.py                   277      5     94      9    96%   51, 99, 100->exit, 213, 286->288, 305->403, 312->314, 334->338, 397->403, 414-415
+2026-12-22T16:02:48.7771541Z src\recoryn\models\__init__.py                 3      0      0      0   100%
+2026-12-22T16:02:48.7772657Z src\recoryn\models\_artifact_io.py           564     62    180     25    88%   100, 147, 175, 198, 206-209, 245-250, 263, 281-282, 284, 306-307, 327, 336-337, 357, 429, 459, 468-469, 531, 551, 565-566, 577-580, 593, 622-623, 632-633, 667, 672-673, 705-707, 724->726, 765, 807-808, 816->818, 820->823, 830-833, 872, 910, 918, 920-923, 937
+2026-12-22T16:02:48.7772983Z src\recoryn\models\_owned.py                 183     17     84     15    87%   129, 248, 254, 266, 270, 281, 296, 303, 306-308, 318, 346, 365, 367, 387, 396
+2026-12-22T16:02:48.7773292Z src\recoryn\models\artifacts.py              219     14     64     13    90%   106, 108, 113, 121, 154, 157, 160, 209, 215, 224, 226, 233, 243, 347
+2026-12-22T16:02:48.7773588Z src\recoryn\models\gpu_inventory.py          167     53     48      2    69%   62-94, 137-154, 165-166, 179-203, 245-246, 285, 297->300
+2026-12-22T16:02:48.7774197Z src\recoryn\models\gpu_runtime.py            386     47    128     17    87%   256, 281-283, 288-289, 320, 327, 383, 410-414, 434, 437, 448, 481-482, 496-497, 503, 514, 516->526, 524-525, 528-529, 589, 603->605, 607-611, 619-620, 627, 660, 665-670, 674-678, 714, 719-720
+2026-12-22T16:02:48.7774503Z src\recoryn\models\manager.py                232     17     98     13    90%   69, 75, 83, 94, 149, 152-154, 187, 203, 208, 222, 251, 257, 297, 358-359
+2026-12-22T16:02:48.7774710Z src\recoryn\models\ollama.py                 160      6     56      4    95%   40, 89, 124-125, 154, 197
+2026-12-22T16:02:48.7774891Z src\recoryn\models\resource_catalog.py        55      0      2      0   100%
+2026-12-22T16:02:48.7775460Z src\recoryn\models\resources.py              590     44    202     23    90%   76-85, 233, 256, 290, 314, 408, 456, 458, 468, 612, 615-616, 638, 722, 731, 744-749, 758, 762, 851, 859, 895-896, 914, 984, 1027-1028, 1100, 1101->1103, 1119-1120, 1124->1126, 1142
+2026-12-22T16:02:48.7775622Z src\recoryn\providers\__init__.py              3      0      0      0   100%
+2026-12-22T16:02:48.7775840Z src\recoryn\providers\_common.py             161      6     66      6    95%   75, 91, 94, 99, 230, 287
+2026-12-22T16:02:48.7776009Z src\recoryn\providers\contracts.py           264      0     72      0   100%
+2026-12-22T16:02:48.7776174Z src\recoryn\providers\facts.py               167      0     52      0   100%
+2026-12-22T16:02:48.7778763Z src\recoryn\schema.py                       2075    187    928    167    88%   109, 117, 121->123, 137, 160, 173, 178, 193, 210, 212, 215, 234, 237, 247, 253, 256, 258, 260, 265, 294, 299, 322, 329, 332, 348, 363, 388, 404, 408, 415-416, 423, 432, 436, 458, 492, 511, 520, 534, 549, 563, 574, 582, 594, 615, 624, 635, 655, 872, 879, 883, 948, 964, 974-975, 982, 984-985, 990, 999, 1014, 1026, 1032, 1036-1037, 1051, 1061, 1073-1075, 1085, 1109, 1116, 1144, 1180, 1182, 1206, 1208, 1210, 1219, 1227, 1229, 1231, 1287, 1315, 1317, 1319, 1323, 1332, 1336, 1459, 1466, 1472, 1478, 1485, 1493-1494, 1499, 1503, 1517, 1524, 1533, 1546, 1574, 1577, 1580, 1585, 1594-1596, 1634-1638, 1649, 1667, 1669, 1671, 1689, 1691, 1698, 1706-1707, 1709, 1780, 1787, 1791, 1796, 1805, 1894, 1905, 1922, 1930, 1933, 1938, 1966, 1968, 1970, 1975, 1977, 1984, 1989, 2059, 2067, 2071, 2077, 2090, 2109, 2113, 2126, 2134, 2189, 2194, 2198, 2207, 2219, 2221, 2223, 2251, 2253, 2255, 2269, 2273, 2279, 2283, 2345, 2841, 2845-2846, 2850, 2853, 2861, 3013, 3018, 3024, 3029, 3032-3035, 3044, 3077, 3080, 3082, 3165, 3205, 3207, 3209, 3425->3420
+2026-12-22T16:02:48.7779025Z src\recoryn\security\__init__.py               8      0      0      0   100%
+2026-12-22T16:02:48.7779222Z src\recoryn\security\_core.py                176      4     46      2    97%   193-195, 213-215
+2026-12-22T16:02:48.7779392Z src\recoryn\security\_secrets.py              16      0      6      0   100%
+2026-12-22T16:02:48.7779706Z src\recoryn\security\consent.py              395     13    122     12    95%   77, 122, 176->179, 239, 261, 536, 542, 555, 563, 617, 628-629, 678, 791
+2026-12-22T16:02:48.7779878Z src\recoryn\security\cost.py                 350      1    162      1    99%   582
+2026-12-22T16:02:48.7780048Z src\recoryn\security\cost_catalog.py          11      0      4      0   100%
+2026-12-22T16:02:48.7780840Z src\recoryn\security\credentials.py          348     21     68     14    92%   115, 121, 125, 213, 223, 266, 268, 315, 332-333, 339-340, 342, 363->exit, 366, 370->exit, 380, 404, 407, 464-465, 482-483
+2026-12-22T16:02:48.7781094Z src\recoryn\security\gateway.py              274      8     92      7    96%   58, 61, 86, 99, 179, 182, 211, 431
+2026-12-22T16:02:48.7781962Z src\recoryn\security\ledger.py               698     17    252     17    96%   215->217, 322, 353, 445->447, 554, 595, 659-661, 703, 846, 897, 965, 1035, 1130, 1133, 1143, 1172, 1258
+2026-12-22T16:02:48.7782194Z src\recoryn\security\transport.py             83      1     28      3    96%   75, 81->88, 88->91
+2026-12-22T16:02:48.7782369Z src\recoryn\security\vault.py                 91      0     20      0   100%
+2026-12-22T16:02:48.7782534Z src\recoryn\storage\__init__.py                3      0      0      0   100%
+2026-12-22T16:02:48.7782779Z src\recoryn\storage\_coordination.py         246      5     64      5    97%   154->158, 180, 198, 272, 340, 351
+2026-12-22T16:02:48.7783113Z src\recoryn\storage\_library_db.py           836     10    246     10    98%   278, 585, 589, 637, 670->675, 703, 826-828, 887, 909, 1053->exit, 1129->exit
+2026-12-22T16:02:48.7783326Z src\recoryn\storage\_safe.py                 162      6     60      4    95%   99->110, 131, 164, 166, 168-170
+2026-12-22T16:02:48.7783540Z src\recoryn\storage\chunks.py                418      3    124      3    99%   76, 419->exit, 519, 668
+2026-12-22T16:02:48.7783750Z src\recoryn\storage\deletion_history.py      250      2     68      0    99%   285-286
+2026-12-22T16:02:48.7786884Z src\recoryn\storage\library.py              3396    200   1392    147    92%   216-217, 416-417, 427-428, 449, 513, 542, 558, 584->586, 645, 652, 681, 720, 785-786, 821->830, 851, 896, 914-916, 945-955, 976->993, 987->993, 989-990, 1009-1010, 1019-1020, 1072, 1136, 1144, 1157-1160, 1205-1208, 1247, 1267->1284, 1399->1411, 1405-1410, 1455, 1458, 1476, 1491, 1512, 1524, 1538, 1574, 1582, 1637, 1703-1705, 1710->1712, 1733->exit, 1769, 1772, 1775, 1782->1780, 1802, 1811->1813, 1851, 1862, 1915, 1935, 2005-2006, 2069, 2461, 2467, 2469, 2500, 2504, 2695, 2708, 2710, 2714, 2721->2726, 2724-2725, 2727, 2729, 2732, 2778-2781, 3039, 3047, 3244, 3486, 3550, 3561->3567, 3597, 3601, 3615, 3620, 3642, 4048-4049, 4083, 4124, 4133, 4196, 4212, 4274, 4309, 4312, 4320, 4399, 4493->exit, 4547-4550, 4597, 4599, 4614, 4648, 4674->4676, 4741, 4748-4749, 4792, 4794, 4837, 4850, 4950, 4960, 4963, 4986, 4996-4999, 5013-5014, 5019, 5084, 5094->5097, 5119, 5123, 5199-5205, 5208, 5254, 5303->5309, 5305, 5308, 5312, 5325-5328, 5339, 5343, 5409-5419, 5430, 5446->5448, 5460->5473, 5467-5469, 5507, 5517, 5556, 5625, 5637, 5684, 5686, 5756-5757, 5775, 5778-5782, 5789->exit, 5836-5838, 5920, 5928, 5931, 5952, 5956, 5998, 6001, 6016, 6039, 6050, 6072, 6080, 6087, 6094, 6118, 6119->6136, 6138, 6150, 6152, 6278, 6298
+2026-12-22T16:02:48.7787224Z src\recoryn\summarization\__init__.py          4      0      0      0   100%
+2026-12-22T16:02:48.7787492Z src\recoryn\summarization\adapters.py        170      6     74      6    95%   159, 169, 188, 268-269, 272->274, 275
+2026-12-22T16:02:48.7787705Z src\recoryn\summarization\planning.py         71      2     22      2    96%   78, 92
+2026-12-22T16:02:48.7787881Z src\recoryn\transcription\__init__.py          3      0      0      0   100%
+2026-12-22T16:02:48.7788138Z src\recoryn\transcription\adapters.py        266      7     82      7    96%   101, 107, 142, 160, 195, 205, 437
+2026-12-22T16:02:48.7788314Z src\recoryn\transcription\audio_input.py      78      0     20      0   100%
+2026-12-22T16:02:48.7788478Z src\recoryn\ui\__init__.py                     3      2      0      0    33%   5-7
+2026-12-22T16:02:48.7788673Z src\recoryn\ui\a11y.py                       133      4     42      5    95%   50, 101, 197, 209, 256->258
+2026-12-22T16:02:48.7790582Z src\recoryn\ui\ai_bridge.py                  869    145    290     56    80%   245, 270, 309-310, 382, 387-402, 411->422, 412->416, 423->exit, 429->exit, 472->474, 514->527, 525-526, 530->532, 543-549, 566-568, 579, 581, 591, 598, 614, 644-646, 653->655, 679, 680->682, 683->exit, 689, 755, 770, 777-782, 797, 807, 815, 826-870, 922-923, 952, 958, 975, 1020-1021, 1029->exit, 1039, 1043-1046, 1056, 1078-1091, 1100, 1147-1150, 1174, 1179, 1201->exit, 1225-1226, 1244-1247, 1249, 1269-1270, 1272, 1277, 1299-1301, 1316, 1322, 1336, 1340, 1459, 1485-1486, 1517, 1525-1529, 1554, 1564->1571, 1566->1568, 1570, 1572, 1577-1592
+2026-12-22T16:02:48.7791139Z src\recoryn\ui\content.py                    591     31    178     18    93%   347, 423, 427-428, 434, 528->532, 547, 554, 607->exit, 628->627, 662, 679-684, 711->exit, 736, 737->exit, 739->737, 762, 764, 914, 924->exit, 929->932, 942-961
+2026-12-22T16:02:48.7792390Z src\recoryn\ui\main.py                      1036    124    278     34    86%   109, 110->exit, 218->exit, 223-225, 415-417, 421, 422->431, 435->440, 458, 518-532, 536, 548-555, 570, 584, 603, 634->646, 754, 799-804, 813, 821-822, 833-851, 856-857, 862, 869-878, 922-928, 933, 941-952, 960-961, 985, 988, 992-994, 1003, 1011->exit, 1016-1023, 1045-1046, 1053->1055, 1064-1070, 1074, 1240, 1246-1247, 1259->1262, 1265-1268, 1312-1313, 1343->exit, 1349->exit, 1355, 1367-1369, 1376, 1466-1467, 1478->1481, 1484->1486, 1490-1496
+2026-12-22T16:02:48.7792539Z src\recoryn\ui\meter.py                       16      0      6      0   100%
+2026-12-22T16:02:48.7793199Z src\recoryn\ui\models.py                     491     77    102     18    81%   326-327, 345-347, 351, 366, 412-418, 423->exit, 448->450, 451, 454->456, 461->463, 471, 481-482, 488-495, 505, 518, 524-526, 546->exit, 587-590, 593, 600-601, 619-624, 629-637, 640-658, 687-702, 730, 761-768, 784
+2026-12-22T16:02:48.7793397Z src\recoryn\ui\pcm_playback.py               110      0     28      1    99%   130->exit
+2026-12-22T16:02:48.7793575Z src\recoryn\ui\power.py                       22      0     10      2    94%   36->42, 39->42
+2026-12-22T16:02:48.7794363Z src\recoryn\ui\privacy.py                    970     47    264     27    94%   272-273, 294-295, 386, 402, 410, 452-453, 525, 537, 540, 560->562, 570-571, 575-576, 607, 643, 1009, 1020->exit, 1043->1045, 1154, 1170, 1221, 1235, 1238, 1241-1243, 1304-1305, 1483-1484, 1515, 1534, 1561, 1570, 1584-1585, 1677, 1711->1706, 1714-1715, 1731, 1739-1752
+2026-12-22T16:02:48.7794530Z src\recoryn\ui\tasks.py                       29      0      6      1    97%   80->82
+2026-12-22T16:02:48.7794783Z --------------------------------------------------------------------------------------
+2026-12-22T16:02:48.7794910Z TOTAL                                      24079   1455   8324    844    92%
+2026-12-22T16:02:48.7795015Z Coverage JSON written to file coverage.json
+2026-12-22T16:02:50.4329711Z Required test coverage of 85% reached. Total coverage: 92.34%
+2026-12-22T16:02:50.4330331Z =========================== short test summary info ===========================
+2026-12-22T16:02:50.4335689Z FAILED tests/property/test_pending_deletion_case_space.py::test_bounded_command_sequences_follow_the_model[G05-TRACE-depth-4] - subprocess.TimeoutExpired: Command '['C:\\hostedtoolcache\\windows\\Python\\3.13.17\\x64\\python.exe', '-W', 'error::ResourceWarning', '-c', 'import sys\nfrom tests.property.test_pending_deletion_case_space import worker_main\nworker_main(sys.argv[1:])\n', 'C:\\Users\\runneradmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-0\\g05-trace-template0\\library', 'C:\\Users\\runneradmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-0\\test_bounded_command_sequences4\\w0', 'C:\\Users\\runneradmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-0\\test_bounded_command_sequences4\\assigned-0.json', 'C:\\Users\\runneradmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-0\\test_bounded_command_sequences4\\results-0.json']' timed out after 600 seconds
+2026-12-22T16:02:50.4341096Z FAILED tests/ui/test_resource_policy_ui.py::test_ub_owned_resource_display[G11-UB-43] - assert False
+2026-12-22T16:02:50.4343026Z  +  where False = <function test_ub_owned_resource_display.<locals>.<lambda> at 0x000002C665843060>()
+2026-12-22T16:02:50.4344009Z FAILED tests/ui/test_resource_policy_ui.py::test_ub_owned_resource_display[G11-UB-44] - assert False
+2026-12-22T16:02:50.4344942Z  +  where False = <function test_ub_owned_resource_display.<locals>.<lambda> at 0x000002C665841800>()
+2026-12-22T16:02:50.4345826Z FAILED tests/ui/test_resource_policy_ui.py::test_ub_owned_resource_display[G11-UB-45] - assert False
+2026-12-22T16:02:50.4346477Z  +  where False = <function test_ub_owned_resource_display.<locals>.<lambda> at 0x000002C66591C220>()
+2026-12-22T16:02:50.4347105Z FAILED tests/ui/test_resource_policy_ui.py::test_ub_owned_resource_display[G11-UB-46] - assert False
+2026-12-22T16:02:50.4347716Z  +  where False = <function test_ub_owned_resource_display.<locals>.<lambda> at 0x000002C66591CCC0>()
+2026-12-22T16:02:50.4348795Z FAILED tests/ui/test_resource_policy_ui.py::test_ub_owned_resource_display[G11-UB-47] - assert False
+2026-12-22T16:02:50.4349412Z  +  where False = <function test_ub_owned_resource_display.<locals>.<lambda> at 0x000002C66591D580>()
+2026-12-22T16:02:50.4350013Z FAILED tests/ui/test_resource_policy_ui.py::test_ub_owned_resource_display[G11-UB-48] - assert False
+2026-12-22T16:02:50.4350605Z  +  where False = <function test_ub_owned_resource_display.<locals>.<lambda> at 0x000002C66591DC60>()
+2026-12-22T16:02:50.4351050Z 7 failed, 31321 passed in 6260.55s (1:44:20)
+2026-12-22T16:03:07.8702302Z ##[error]Process completed with exit code 1.
+2026-12-22T16:03:07.9037585Z Post job cleanup.
+2026-12-22T16:03:08.1246213Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-22T16:03:08.1726267Z git version 2.56.1.windows.2
+2026-12-22T16:03:08.1808379Z Temporarily overriding HOME='D:\a\_temp\0798f7de-ce16-44af-9bc0-9fa7e1c852e2' before making global git config changes
+2026-12-22T16:03:08.1809656Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-22T16:03:08.1821216Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\Recoryn\Recoryn
+2026-12-22T16:03:08.2247278Z Removing SSH command configuration
+2026-12-22T16:03:08.2261140Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-22T16:03:08.2690674Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-22T16:03:08.9133891Z Removing HTTP extra header
+2026-12-22T16:03:08.9144651Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-22T16:03:08.9548974Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-22T16:03:09.5389726Z Removing includeIf entries pointing to credentials config files
+2026-12-22T16:03:09.5403209Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-22T16:03:09.5753558Z includeif.gitdir:D:/a/Recoryn/Recoryn/.git.path
+2026-12-22T16:03:09.5754277Z includeif.gitdir:D:/a/Recoryn/Recoryn/.git/worktrees/*.path
+2026-12-22T16:03:09.5801140Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/Recoryn/Recoryn/.git.path
+2026-12-22T16:03:09.6149937Z D:\a\_temp\git-credentials-3cf80c5f-ad40-4e65-8cd0-14d6f70f530e.config
+2026-12-22T16:03:09.6201554Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/Recoryn/Recoryn/.git.path D:\a\_temp\git-credentials-3cf80c5f-ad40-4e65-8cd0-14d6f70f530e.config
+2026-12-22T16:03:09.6604286Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/Recoryn/Recoryn/.git/worktrees/*.path
+2026-12-22T16:03:09.6950811Z D:\a\_temp\git-credentials-3cf80c5f-ad40-4e65-8cd0-14d6f70f530e.config
+2026-12-22T16:03:09.6998450Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/Recoryn/Recoryn/.git/worktrees/*.path D:\a\_temp\git-credentials-3cf80c5f-ad40-4e65-8cd0-14d6f70f530e.config
+2026-12-22T16:03:09.7397365Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-22T16:03:10.3103407Z Removing credentials config 'D:\a\_temp\git-credentials-3cf80c5f-ad40-4e65-8cd0-14d6f70f530e.config'
+2026-12-22T16:03:10.3343667Z Cleaning up orphan processes

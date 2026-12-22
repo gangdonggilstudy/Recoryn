@@ -1,0 +1,139 @@
+{
+  "source": {
+    "recoryn": "D:\\project\\Recoryn\\build\\gs-p01-obs1\\tree-qtimer\\src\\recoryn\\__init__.py",
+    "main": "D:\\project\\Recoryn\\build\\gs-p01-obs1\\tree-qtimer\\src\\recoryn\\ui\\main.py"
+  },
+  "Q6-CLOSE": {
+    "session": "cf2c76b51f184055965f0949b36d7319",
+    "before": {
+      "busy": false,
+      "tasks": 0,
+      "pool_active": 0,
+      "stop_enabled": true,
+      "record_enabled": false,
+      "central_enabled": true,
+      "closing_requested": false,
+      "closing": false,
+      "visible": true,
+      "warning": "AI 실패는 원본 저장을 중단시키지 않습니다.",
+      "indicator": "● REC · 녹음 중 · 로컬 저장",
+      "session_state": "RECORDING",
+      "control_mode": "ACTIVE",
+      "accepting": true,
+      "storage_failed": false,
+      "accepted_frames": 48
+    },
+    "close": {
+      "returned": "None",
+      "raised": "ValidationError('Error calling Python override of QMainWindow::closeEvent(): DELETION_HISTORY_UNAVAILABLE') @ ui/main.py:1505:closeEvent > ui/main.py:460:operation > ui/main.py:492:_update_controls"
+    },
+    "fired": [
+      "_update_controls<-operation:460"
+    ],
+    "hook_after_close": [],
+    "stderr_tail": "",
+    "after_fail_1_5s": {
+      "busy": true,
+      "tasks": 0,
+      "pool_active": 0,
+      "stop_enabled": false,
+      "record_enabled": false,
+      "central_enabled": false,
+      "closing_requested": true,
+      "closing": false,
+      "visible": true,
+      "warning": "AI 실패는 원본 저장을 중단시키지 않습니다.",
+      "indicator": "● REC · 녹음 중 · 로컬 저장",
+      "session_state": "RECORDING",
+      "control_mode": "ACTIVE",
+      "accepting": true,
+      "storage_failed": false,
+      "accepted_frames": 48
+    },
+    "stop_click": {
+      "returned": "None",
+      "raised": ""
+    },
+    "ctrl_dot": {
+      "returned": "None",
+      "raised": ""
+    },
+    "after_stop_attempts": {
+      "busy": true,
+      "tasks": 0,
+      "pool_active": 0,
+      "stop_enabled": false,
+      "record_enabled": false,
+      "central_enabled": false,
+      "closing_requested": true,
+      "closing": false,
+      "visible": true,
+      "warning": "AI 실패는 원본 저장을 중단시키지 않습니다.",
+      "indicator": "● REC · 녹음 중 · 로컬 저장",
+      "session_state": "RECORDING",
+      "control_mode": "ACTIVE",
+      "accepting": true,
+      "storage_failed": false,
+      "accepted_frames": 48
+    },
+    "close_again": {
+      "returned": "False",
+      "raised": ""
+    },
+    "after_close_again": {
+      "busy": true,
+      "tasks": 0,
+      "pool_active": 0,
+      "stop_enabled": false,
+      "record_enabled": false,
+      "central_enabled": false,
+      "closing_requested": true,
+      "closing": false,
+      "visible": true,
+      "warning": "현재 작업의 확인을 기다린 뒤 닫아주세요.",
+      "indicator": "● REC · 녹음 중 · 로컬 저장",
+      "session_state": "RECORDING",
+      "control_mode": "ACTIVE",
+      "accepting": true,
+      "storage_failed": false,
+      "accepted_frames": 48
+    },
+    "emit_accepted": [
+      true,
+      true,
+      true
+    ],
+    "tick": {
+      "returned": "None",
+      "raised": ""
+    },
+    "suspend": {
+      "returned": "None",
+      "raised": ""
+    },
+    "after_emit_tick_suspend": {
+      "busy": true,
+      "tasks": 0,
+      "pool_active": 0,
+      "stop_enabled": false,
+      "record_enabled": false,
+      "central_enabled": false,
+      "closing_requested": true,
+      "closing": false,
+      "visible": true,
+      "warning": "현재 작업의 확인을 기다린 뒤 닫아주세요.",
+      "indicator": "● REC · 녹음 중 · 로컬 저장",
+      "session_state": "RECORDING",
+      "control_mode": "ACTIVE",
+      "accepting": true,
+      "storage_failed": false,
+      "accepted_frames": 192
+    },
+    "hook_total": [],
+    "rescue": {
+      "close_settled": true,
+      "final_state": "FINALIZED",
+      "persisted_frames": 192
+    }
+  }
+}
