@@ -889,17 +889,34 @@ def test_future_staging_and_finalized_candidate_preserved(tmp_path: Path) -> Non
         assert "FINALIZED_STAGING" in lib.recover_session("s")["warnings"]
 
 
-def test_library_close_failure_still_releases_os_lock(tmp_path: Path) -> None:
-    lib = Library(tmp_path)
-    real = lib._connection
-    assert real is not None
+def test_library_close_failure_still_releases_os_lock(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    native_connect = sqlite3.connect
+    first = True
 
-    class BadClose:
+    class BadClose(sqlite3.Connection):
+        failed = False
+
         def close(self) -> None:
-            real.close()
-            raise OSError("injected sqlite close failure")
+            super().close()
+            if not self.failed:
+                self.failed = True
+                raise OSError("injected sqlite close failure")
 
-    lib._connection = BadClose()  # type: ignore[assignment]
+    def connect(*args: Any, **kwargs: Any) -> sqlite3.Connection:
+        nonlocal first
+        if first:
+            first = False
+            kwargs["factory"] = BadClose
+        return native_connect(*args, **kwargs)
+
+    # The real initial native connection remains in the real owner's L slot.
+    # No slot/Library field is replaced; close fails after actual native close.
+    with monkeypatch.context() as patch:
+        patch.setattr(sqlite3, "connect", connect)
+        lib = Library(tmp_path)
+    assert isinstance(lib._connection, BadClose)
     with pytest.raises(OSError):
         lib.close()
     lib.close()
