@@ -261,6 +261,19 @@ class SEnv:
         assert self.window.policy.state == "SAVED" and self.window.policy.current == policy
         assert self.settings.read_bytes() == v1(policy)
 
+    def audit(self) -> None:
+        """Drive the stopped timer's deletion-history duty explicitly, at its own cadence.
+
+        ``window.timer.stop()`` keeps ticks deterministic, but every tick also asks the
+        window's audit coordinator for the periodic (5 s) history audit. Without it the
+        initial 30 s receipt expires mid-module and each Job transition is refused
+        HISTORY_UNAVAILABLE by wall time alone. The window's own coordinator decides
+        whether an audit is due; a started audit is awaited until its answer is delivered.
+        """
+        self.window._request_history()
+        spin(self.app, lambda: not self.window._history_tasks)
+        assert self.library.deletion_history_status() == {"status": "READY", "code": ""}
+
     def choose_only(self, policy: str) -> None:
         """A saved choice that requests nothing: no AI request, preparation or config."""
         self.prepared.clear()
@@ -372,6 +385,7 @@ def test_a_saved_choice_reaches_only_new_snapshots(
     case = request.node.callspec.id
     kind, provider, _ = BACKENDS[backend]
     env, service = senv, senv.service
+    env.audit()  # the product timer's audit cadence; never a policy or Job action
     env.provider(kind, provider)
     env.choose(old)
     if stage == "prepare":
