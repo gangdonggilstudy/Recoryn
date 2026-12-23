@@ -27,6 +27,7 @@ from recoryn.app.recording import SEAL_CAPACITY, RecordingService
 from recoryn.domain import AudioFormat, PCMBlock, SessionState, StateConflict, ValidationError
 from recoryn.storage import ChunkWriter, Library, chunks
 from recoryn.storage import _coordination as coordination
+from recoryn.storage import _library_db as lanes
 from recoryn.storage import library as library_module
 from recoryn.storage.chunks import has_active_writer
 
@@ -247,7 +248,14 @@ class RootHoldMeter:
     SQLiteCallMeter) and the thread's CPU time (CI-TIMING-01). The attributable hold is
     the wall clock minus that SQLite time, as tests/integration/test_unfinished_recovery.py
     judges management holds (db2edae). Without a SQLiteCallMeter the SQLite time is unknown
-    (printed as null). The wait before each outermost acquire is recorded too."""
+    (printed as null). The wait before each outermost acquire is recorded too.
+
+    FIX-R25 (U2P-R-26): U2 takes the root mutex with acquire()/release() as well as with
+    ``with`` (registration bounds, _without_root, write_fence), so a hold is any outermost
+    ownership: the RLock depth going 0 -> 1 -> 0, whichever way it was taken. _is_owned
+    answers for the real lock, so the measured library behaves as it does without the
+    meter. SQLite calls outside every hold are recorded per thread (U2 runs native SQL
+    outside the root mutex)."""
 
     def __init__(self, lock: Any) -> None:
         self.lock = lock
@@ -255,26 +263,33 @@ class RootHoldMeter:
         self.holds: list[tuple[str, float]] = []
         self.details: list[dict[str, Any]] = []
         self.waits: list[tuple[str, float]] = []
+        self.outside: list[tuple[str, float]] = []  # FIX-R25: SQLite calls outside root
         self.sql_metered = False  # set by the first SQLiteCallMeter forwarding to this meter
         self.guard = threading.Lock()
 
     def __enter__(self) -> RootHoldMeter:
-        outermost = getattr(self.local, "depth", 0) == 0
+        self.acquire()
+        return self
+
+    def __exit__(self, *exc: Any) -> None:
+        self.release()
+
+    def acquire(self, blocking: bool = True, timeout: float = -1) -> bool:
         asked = time.perf_counter()
-        self.lock.acquire()
+        if not self.lock.acquire(blocking, timeout):
+            return False
         depth = getattr(self.local, "depth", 0)
         if depth == 0:
             self.local.started = time.perf_counter()
-            if outermost:
-                with self.guard:
-                    self.waits.append((threading.current_thread().name, self.local.started - asked))
+            with self.guard:
+                self.waits.append((threading.current_thread().name, self.local.started - asked))
             self.local.cpu_started = time.thread_time()
             self.local.sqlite_seconds = 0.0
             self.local.sql_depth = 0
         self.local.depth = depth + 1
-        return self
+        return True
 
-    def __exit__(self, *exc: Any) -> None:
+    def release(self) -> None:
         self.local.depth -= 1
         try:
             if self.local.depth == 0:
@@ -299,10 +314,20 @@ class RootHoldMeter:
         finally:
             self.lock.release()  # never keep the root mutex because recording failed
 
+    def _is_owned(self) -> bool:
+        return bool(self.lock._is_owned())
+
     def sqlite_call(self, call: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:
-        """Run one SQLite call; inside a hold, add its outermost interval to the hold."""
+        """Run one SQLite call; inside a hold, add its outermost interval to the hold.
+        Outside every hold, record it for the thread (FIX-R25)."""
         if not self.holding():
-            return call(*args, **kwargs)
+            started = time.perf_counter()
+            try:
+                return call(*args, **kwargs)
+            finally:
+                spent = time.perf_counter() - started
+                with self.guard:
+                    self.outside.append((threading.current_thread().name, spent))
         depth = self.local.sql_depth
         self.local.sql_depth = depth + 1
         started = time.perf_counter() if depth == 0 else 0.0
@@ -312,12 +337,6 @@ class RootHoldMeter:
             self.local.sql_depth = depth
             if depth == 0:
                 self.local.sqlite_seconds += time.perf_counter() - started
-
-    def acquire(self, *args: Any, **kwargs: Any) -> bool:
-        return bool(self.lock.acquire(*args, **kwargs))
-
-    def release(self) -> None:
-        self.lock.release()
 
     def longest(self, prefix: str) -> float:
         with self.guard:
@@ -340,6 +359,15 @@ class RootHoldMeter:
     def longest_wait(self, prefix: str) -> float:
         with self.guard:
             return max((s for name, s in self.waits if name.startswith(prefix)), default=0.0)
+
+    def outside_calls(self, prefix: str) -> int:
+        """FIX-R25: SQLite calls of these threads outside every root hold."""
+        with self.guard:
+            return sum(1 for name, _ in self.outside if name.startswith(prefix))
+
+    def longest_outside(self, prefix: str) -> float:
+        with self.guard:
+            return max((s for name, s in self.outside if name.startswith(prefix)), default=0.0)
 
     def wait_p99(self, prefix: str) -> float:
         with self.guard:
@@ -460,6 +488,13 @@ class SQLiteCallMeter:
 #   kept outside the mutex by G-P17a's structural tests (test_append_fencing.py); waits
 #   inside SQLite on the management and GUI tick paths are not judged by time, and the
 #   IDX-SCALE wall clock covers a deterministic delay in a single call.
+# - FIX-R25 (U2P-R-26, decision-r29): U2 runs native SQL outside the root mutex
+#   (_sql_call releases it and takes it back), so a judged hold carries no SQLite time
+#   and its attributable hold equals its wall clock. The meter therefore records every
+#   root ownership (acquire/release too) and meters the lane connections; the wiring
+#   checks ask that the judged holds and their SQLite calls were both seen, and that no
+#   SQLite ran inside a judged hold. LATQ injects the slow commit on the sealer's lane:
+#   it must run outside every root hold while the sealer's hold stays short.
 HOLD_LIMIT_SECONDS = 0.5
 DIAGNOSTIC_SECONDS = 0.05
 STRUCTURE = ("seal", "register", "verify", "decode", "locked_journal_read")
@@ -563,9 +598,26 @@ def meter(monkeypatch: pytest.MonkeyPatch, library: Library) -> RootHoldMeter:
     return measured
 
 
-def sql_meter(monkeypatch: pytest.MonkeyPatch, library: Library, measured: RootHoldMeter) -> None:
-    """Time the library's SQLite calls inside root holds, as LAT does (no delay)."""
-    monkeypatch.setattr(library, "_connection", SQLiteCallMeter(library._connection, measured))
+def sql_meter(
+    monkeypatch: pytest.MonkeyPatch,
+    library: Library,
+    measured: RootHoldMeter,
+    delay: Callable[[str], None] | None = None,
+) -> None:
+    """Time the library's SQLite calls inside and outside root holds (LAT adds a delay).
+
+    FIX-R25 (U2P-R-26): U2 runs its SQL on lane connections (_ConnectionLoan._check), not
+    on library._connection, so those are metered too. ``delay`` runs inside the timed call."""
+    monkeypatch.setattr(
+        library, "_connection", SQLiteCallMeter(library._connection, measured, delay)
+    )
+    owner, original = library._sql_owner, lanes._ConnectionLoan._check
+
+    def check(loan: Any) -> Any:
+        native = original(loan)
+        return SQLiteCallMeter(native, measured, delay) if loan.owner is owner else native
+
+    monkeypatch.setattr(lanes._ConnectionLoan, "_check", check)
 
 
 def assert_attributable_bounds(
@@ -573,12 +625,19 @@ def assert_attributable_bounds(
 ) -> None:
     """CI-TIMING-02: the LAT sealer judgement for every thread family in prefixes, the
     attributable hold (wall clock minus the actual SQLite calls) and the CPU time under
-    HOLD_LIMIT_SECONDS. Wiring: some hold of the judged family must show SQLite time, since
-    without the meter the attributable hold silently equals the wall clock."""
+    HOLD_LIMIT_SECONDS. Wiring (FIX-R25, U2): the judged family's holds and its SQLite
+    calls were both seen, and no SQLite ran inside a hold of these families, since U2
+    runs native SQL outside the root mutex."""
     assert measured.sql_metered
     with measured.guard:
         details = list(measured.details)
-    assert any(d["sqlite_seconds"] > 0 for d in details if d["thread"].startswith(judged))
+    assert any(d["thread"].startswith(judged) for d in details)
+    assert measured.outside_calls(judged) > 0
+    assert all(
+        d["sqlite_seconds"] == 0
+        for d in details
+        if any(d["thread"].startswith(prefix) for prefix in prefixes)
+    )
     assert all(0 <= d["sqlite_seconds"] <= d["seconds"] for d in details)
     for prefix in prefixes:
         assert measured.longest_attributable(prefix) < HOLD_LIMIT_SECONDS, prefix
@@ -933,6 +992,7 @@ def test_injected_latency_keeps_the_root_mutex_short(
     root = tmp_path / "library"
     with Library(root) as library:
         measured = meter(monkeypatch, library)
+        delayed: list[bool] = []  # FIX-R25: did the sealer own root during each delay?
 
         def slow_commit(name: str) -> None:
             if (
@@ -940,11 +1000,10 @@ def test_injected_latency_keeps_the_root_mutex_short(
                 and name == "commit"
                 and threading.current_thread().name.startswith("recoryn-sealer-")
             ):
-                time.sleep(commit_delay)  # a slow WAL commit while the sealer holds the mutex
+                delayed.append(measured.holding())
+                time.sleep(commit_delay)  # a slow WAL commit of the sealer's registration
 
-        monkeypatch.setattr(
-            library, "_connection", SQLiteCallMeter(library._connection, measured, slow_commit)
-        )
+        sql_meter(monkeypatch, library, measured, slow_commit)
         original_prepare = ChunkWriter._prepare
         original_sync = chunks.sync
 
@@ -1007,6 +1066,9 @@ def test_injected_latency_keeps_the_root_mutex_short(
                 if key != "thread"
             },
             "commit_delay_s": commit_delay,
+            "commit_delays": len(delayed),
+            "commit_delays_while_holding": sum(delayed),
+            "sealer_outside_sql_max_s": round(measured.longest_outside("recoryn-sealer-"), 4),
             "rejected_blocks": sum(rejected.values()),
             "fifo_max": fifo_max,
             "stored_frames": result["frame_count"],
@@ -1027,12 +1089,16 @@ def test_injected_latency_keeps_the_root_mutex_short(
         assert all(0 <= d["sqlite_seconds"] <= d["seconds"] for d in measured.details)
         assert measured.longest_attributable("recoryn-sealer-") < HOLD_LIMIT_SECONDS
         assert measured.longest_cpu("recoryn-sealer-") < HOLD_LIMIT_SECONDS
+        # FIX-R25 wiring: the meter recorded the sealer's root holds (acquire/release).
+        assert measured.longest_detail("recoryn-sealer-") is not None
         if commit_delay:
-            # The injected delay ran inside a sealer hold and was counted as SQLite time
-            # (a 50 ms margin below the injected value for timer granularity).
-            longest = measured.longest_detail("recoryn-sealer-")
-            assert longest is not None and longest["sqlite_seconds"] >= commit_delay - 0.05
-            assert longest["seconds"] >= commit_delay - 0.05
+            # FIX-R25 (U2P-R-26): U2 runs native SQL outside root (_sql_call releases it).
+            # Every injected delay ran on the sealer's lane outside any root hold and was
+            # observed there (a 50 ms margin for timer granularity); the sealer's root
+            # hold stays under the bound in wall clock too.
+            assert delayed and not any(delayed)
+            assert measured.longest_outside("recoryn-sealer-") >= commit_delay - 0.05
+            assert measured.longest("recoryn-sealer-") < HOLD_LIMIT_SECONDS
         assert fifo_max <= SEAL_CAPACITY
         assert_conserved(
             library, "rec", dict.fromkeys(tracks, 600), rejected, result["frame_count"]

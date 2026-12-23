@@ -710,7 +710,11 @@ def test_unverified_history_opens_an_honest_window_and_keeps_local_recording_ava
                 service.join_writer()
             if window is not None:
                 window.close()
-                history_application.processEvents()
+                until = time.monotonic() + 10
+                while not (window._closing and not window.busy) and time.monotonic() < until:
+                    history_application.processEvents()
+                    time.sleep(0.001)
+                assert window._closing and not window.busy
 
 
 def test_GS11_X_POWER_window_revokes_before_suspend_and_rechecks_after_resume(

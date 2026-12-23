@@ -8,6 +8,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from itertools import product
@@ -26,8 +27,11 @@ pytestmark = pytest.mark.integration
 # A shared checkpoint image avoids paying for three identical child starts; each
 # persistence row below runs recovery on its own faulted copy, independently.
 CHILD = r"""
-import json,os,sys,threading,time
+import faulthandler,json,os,sys,threading,time
 from pathlib import Path
+# FIX-R23 (B): a stalled actor leaves its stacks in actor.log before the parent's guard.
+faulthandler.enable(file=sys.stderr)
+faulthandler.dump_traceback_later(55,exit=False,file=sys.stderr)
 root=Path(sys.argv[1]);stage=int(sys.argv[2]);tracks=("mic","system")[:int(sys.argv[3])]
 tree=Path(sys.argv[4]);sys.path[:0]=[str(tree/'src'),str(tree)]
 import recoryn
@@ -37,6 +41,7 @@ from recoryn.capture.queue import BoundedCaptureQueue
 from recoryn.storage import Library,ChunkWriter,chunks
 from tests.unit.test_append_durability import FORMAT,block,IOTrace
 import pytest,queue
+(root.parent/'started.json').write_text(json.dumps({'pid':os.getpid()}),encoding='utf-8')
 patch=pytest.MonkeyPatch();freeze=threading.RLock();offered=threading.Event()
 armed=False;marked=False;infos={};accepted=[]
 library=Library(root);io=IOTrace(library.root,patch,library=library)
@@ -60,6 +65,7 @@ def checkpoint():
   except PermissionError:
    if time.monotonic()>=deadline:raise
    time.sleep(.005)
+ faulthandler.cancel_dump_traceback_later()
  threading.Event().wait()
 
 original_init=ChunkWriter.__init__
@@ -182,8 +188,26 @@ def checkpoint_image(checkpoints, tracks, stage):
     key = (tracks, stage)
     if key in cache:
         return cache[key]
-    artifact = directory / f"tracks{tracks}-C{stage:02}"
-    artifact.mkdir()
+    # FIX-R23 (B): every attempt owns a fresh directory and removes it when it fails, so
+    # a later row of the same key judges its own attempt (never a FileExistsError).
+    artifact = Path(tempfile.mkdtemp(dir=directory, prefix=f"tracks{tracks}-C{stage:02}-"))
+    try:
+        cache[key] = _checkpoint_attempt(artifact, tracks, stage)
+    except BaseException:
+        shutil.rmtree(artifact, ignore_errors=True)
+        raise
+    return cache[key]
+
+
+# Liveness guards, not oracles (decision-r23 B): local stage-13 actors are ready in
+# 0.5-0.7 s (max 2.4 s over 25 runs); CI 3.11 ran about 2x slower with coverage tracing
+# of subprocesses. Start (interpreter + imports) and work (open, record, checkpoint) are
+# bounded separately; work exceeds the actor's own service.stop(timeout=30) so its
+# diagnostics come first, and both stay inside faulthandler_timeout=600.
+START_GUARD, WORK_GUARD = 120.0, 60.0
+
+
+def _checkpoint_attempt(artifact, tracks, stage):
     root, script = artifact / "library", artifact / "actor.py"
     script.write_text(CHILD, encoding="utf-8")
     tree = Path(__file__).resolve().parents[2]
@@ -203,22 +227,33 @@ def checkpoint_image(checkpoints, tracks, stage):
                 **os.environ,
                 "PYTHONPATH": os.pathsep.join((str(tree / "src"), str(site))),
                 "PYTHONDONTWRITEBYTECODE": "1",
+                "PYTHONUNBUFFERED": "1",
                 "QT_QPA_PLATFORM": "offscreen",
             },
             stdout=log,
             stderr=subprocess.STDOUT,
         )
         try:
-            deadline = time.monotonic() + 30
+            started = time.monotonic()
+            phase, deadline = "start", started + START_GUARD
             ready = artifact / "ready.json"
             while True:
                 try:
                     value = json.loads(ready.read_bytes())
                     break
                 except (FileNotFoundError, PermissionError):
+                    if phase == "start" and (artifact / "started.json").exists():
+                        phase, deadline = "work", time.monotonic() + WORK_GUARD
                     if time.monotonic() >= deadline or process.poll() is not None:
+                        text = (artifact / "actor.log").read_text(errors="replace")
                         raise AssertionError(
-                            (command, (artifact / "actor.log").read_text())
+                            (
+                                command,
+                                phase,
+                                round(time.monotonic() - started, 1),
+                                process.poll(),
+                                text[-4000:],
+                            )
                         ) from None
                     time.sleep(0.005)
             assert value["pid"] == process.pid
@@ -230,20 +265,17 @@ def checkpoint_image(checkpoints, tracks, stage):
             if process.poll() is None:
                 process.kill()  # only the child handle this fixture owns
             process.wait(timeout=15)
-    cache[key] = root, value
     return root, value
 
 
 C = list(product((1, 2), range(1, 14), ("kill", "sync-prefix", "tear")))
 
 
-@pytest.mark.parametrize("tracks,stage,persistence", C, ids=[f"G17-C-{i:03}" for i in range(1, 79)])
-def test_strict_crash_prefix_recovery_and_no_original_overwrite(
-    tmp_path, checkpoints, tracks, stage, persistence
-):
-    source, observed = checkpoint_image(checkpoints, tracks, stage)
-    root = tmp_path / "copy"
-    shutil.copytree(source, root)
+T1_REFUSAL = "T1: a writer with journaled records lost audio.pcm or blocks.jsonl"
+
+
+def crash_expectations(root, observed, tracks, persistence):
+    """Per-writer oracle on one faulted copy: (expected sequences per track, optional)."""
     expected = {t: [] for t in ("mic", "system")[:tracks]}
     optional = set()
     for info in observed["writers"]:
@@ -255,6 +287,12 @@ def test_strict_crash_prefix_recovery_and_no_original_overwrite(
             path / "blocks.jsonl",
             path / "descriptor.json",
         )
+        if not (pcm.exists() and journal.exists()):
+            # The kill can land between this writer's audio.pcm and blocks.jsonl creation:
+            # its _open runs without the checkpoint's freeze, after the snapshot. Nothing
+            # of it was journaled at the snapshot, so it keeps no sequence (FIX-R21).
+            assert info["records"] == [], T1_REFUSAL
+            continue
         pcm_limit, journal_limit = pcm.stat().st_size, journal.stat().st_size
         if persistence != "kill":
             for file, limit in ((pcm, info["pcm_sync"]), (journal, info["journal_sync"])):
@@ -272,6 +310,17 @@ def test_strict_crash_prefix_recovery_and_no_original_overwrite(
         for sequence, journal_end, pcm_end in info["records"]:
             if journal_end <= journal_limit and pcm_end <= pcm_limit:
                 expected[info["track"]].append(sequence)
+    return expected, optional
+
+
+@pytest.mark.parametrize("tracks,stage,persistence", C, ids=[f"G17-C-{i:03}" for i in range(1, 79)])
+def test_strict_crash_prefix_recovery_and_no_original_overwrite(
+    tmp_path, checkpoints, tracks, stage, persistence
+):
+    source, observed = checkpoint_image(checkpoints, tracks, stage)
+    root = tmp_path / "copy"
+    shutil.copytree(source, root)
+    expected, optional = crash_expectations(root, observed, tracks, persistence)
     for values in expected.values():
         values.sort()
         assert values in ([0], [0, 1])
@@ -299,6 +348,25 @@ def test_strict_crash_prefix_recovery_and_no_original_overwrite(
         assert all((root / p).read_bytes() == data for p, data in originals.items())
         health = library.capture_health("s")
         assert health["health_schema_version"] == 2 and health["has_unknown"] is True
+
+
+@pytest.mark.parametrize("lost", ["blocks.jsonl", "audio.pcm"], ids=["journal", "pcm"])
+def test_t1_refuses_a_recorded_writer_without_its_files(tmp_path, checkpoints, lost):
+    """G17-T1-NEG (U2P-R-21, FIX-R22): the T1 tolerance covers only a writer that had
+    journaled nothing at the snapshot; a recorded writer missing a file is a real loss."""
+    source, observed = checkpoint_image(checkpoints, 2, 10)
+    root = tmp_path / "copy"
+    shutil.copytree(source, root)
+    recorded = next(
+        info
+        for info in observed["writers"]
+        if info["records"]
+        and (root / info["location"] / "audio.pcm").exists()
+        and (root / info["location"] / "blocks.jsonl").exists()
+    )
+    (root / recorded["location"] / lost).unlink()
+    with pytest.raises(AssertionError, match=T1_REFUSAL):
+        crash_expectations(root, observed, 2, "kill")
 
 
 WRITE_FAULTS = list(
