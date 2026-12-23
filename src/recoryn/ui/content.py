@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import html
 from collections.abc import Callable
-from pathlib import Path
 from typing import Any
 
 from PySide6.QtCore import Qt, Signal
@@ -30,6 +29,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from recoryn.app import export_target
 from recoryn.app.status import AIStatus
 from recoryn.content import ContentStore, SummarySelectionExpectation
 from recoryn.content.store import summary_is_current
@@ -59,6 +59,55 @@ _MISSING_CODES = frozenset({"CONTENT_SESSION_MISSING"})
 _NO_SESSION_TEXT = (
     "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었을 수 있습니다. 새로고침하세요."
 )
+
+
+# GS-P03a (G01BR-15): the transcript export's closed results, each with one fixed text on
+# the content status (never an exception's text, a path or the AI block's job status).
+_EXPORT_TEXT = {
+    "DONE": "전사 내보내기를 완료했습니다.",
+    "EXPORT_TARGET_EXISTS": "같은 이름의 파일이나 폴더가 있어 내보내지 않았습니다 · 다른 이름을 고르세요.",
+    "EXPORT_TARGET_UNSAFE": "이 위치에는 내보낼 수 없습니다 · 네트워크·링크·장치 이름이 아닌 "
+    "로컬 폴더에서 새 이름을 고르세요.",
+    "EXPORT_TARGET_INSIDE_LIBRARY": "라이브러리 폴더 안에는 내보낼 수 없습니다 · "
+    "라이브러리 밖 폴더를 고르세요.",
+    "EXPORT_TARGET_UNSUPPORTED_FORMAT": "지원하지 않는 형식입니다 · SRT·VTT·TXT·JSON 중 하나로 "
+    "저장하세요.",
+    "EXPORT_SESSION_DELETED": "이 세션은 삭제됐거나 삭제가 진행 중이라 내보내지 않았습니다.",
+    "EXPORT_HISTORY_UNAVAILABLE": "삭제 이력을 확인할 수 없어 내보내지 않았습니다.",
+    # A vanished revision may be a finished deletion: no claim that anything is preserved.
+    "EXPORT_FAILED": "전사를 내보내지 못했습니다.",
+    "BUSY": "다른 AI 작업이 진행 중이라 내보내지 않았습니다 · 끝난 뒤 다시 내보내세요.",
+}
+
+
+def _export_refusal(error: BaseException | None) -> str:
+    """A store refusal by exception type and exact args (no message parsing)."""
+    args: tuple[object, ...] = error.args if error is not None else ()
+    if isinstance(error, StateConflict) and len(args) == 1 and args[0] in _DELETED_CODES:
+        return "EXPORT_SESSION_DELETED"
+    if isinstance(error, (ValidationError, StateConflict)) and args == (
+        "DELETION_HISTORY_UNAVAILABLE",
+    ):
+        return "EXPORT_HISTORY_UNAVAILABLE"
+    return "EXPORT_FAILED"  # a KeyError (a vanished revision) included: no deletion notice
+
+
+def _export_text(result: export_target.ExportResult) -> str:
+    kind = result.kind
+    if kind == export_target.DONE:
+        return _EXPORT_TEXT["DONE"]
+    if kind == export_target.TARGET_REFUSED and result.code in _EXPORT_TEXT:
+        code = result.code
+    elif kind == export_target.PUBLISH_EXISTS:
+        code = "EXPORT_TARGET_EXISTS"
+    elif kind in (export_target.READ_REFUSED, export_target.RECHECK_REFUSED):
+        code = _export_refusal(result.error)
+    else:
+        code = "EXPORT_FAILED"
+    text = _EXPORT_TEXT[code]
+    if result.leftover:  # any result: the user learns of a copy left in the folder
+        text += " · 남은 임시 파일: " + result.leftover
+    return text
 
 
 def _unreadable_reason(error: BaseException) -> str:
@@ -1057,23 +1106,49 @@ class ContentPanel(QWidget):
                 break
 
     def export(self) -> None:
-        if self.revision is None:
+        """Export the clicked revision to a new local file (GS-P03a, G01BR-15).
+
+        The revision, session and screen are fixed before the dialog (a poll may change the
+        panel while it is open). The worker judges the target, writes a temporary file and
+        publishes it without replacing anything; its closed result becomes one fixed text,
+        shown only while the same session's screen is still up.
+        """
+        if self.revision is None or self.session_id is None:
             return
+        session_id, revision_id = self.session_id, self.revision["revision_id"]
+        generation, store = self.view_generation, self.store
         filename, chosen = QFileDialog.getSaveFileName(
             self,
             "고정 전사 버전 내보내기",
-            "transcript.srt",
-            "SRT (*.srt);;VTT (*.vtt);;Text (*.txt);;JSON (*.json)",
+            export_target.default_name(session_id, revision_id),
+            export_target.DIALOG_FILTER,
+            "",
+            QFileDialog.Option.DontConfirmOverwrite,  # an existing name is refused, not asked
         )
         if not filename:
             return
-        path = Path(filename)
-        format = path.suffix.lower().lstrip(".")
-        revision_id = self.revision["revision_id"]
+        library_root = store.library.root
 
-        def write() -> None:
-            data = self.store.export_transcript(revision_id, format)
-            with path.open("x", encoding="utf-8", newline="\n") as stream:
-                stream.write(data)
+        def recheck() -> None:
+            store.transcript(revision_id)  # the read's own authority, right before publishing
 
-        self.operation(write, lambda value: self.status.setText("전사 내보내기를 완료했습니다."))
+        def work() -> export_target.ExportResult:
+            return export_target.export_file(
+                filename,
+                chosen,
+                library_root,
+                read=lambda format: store.export_transcript(revision_id, format),
+                recheck=recheck,
+            )
+
+        def show(text: str) -> None:
+            if self.session_id == session_id and self.view_generation == generation:
+                self.status.setText(text)
+
+        accepted = self.operation(
+            work,
+            lambda result: show(_export_text(result)),
+            failed=lambda code: show(_EXPORT_TEXT["EXPORT_FAILED"]),
+        )
+        if accepted is False:
+            self.status.setText(_EXPORT_TEXT["BUSY"])
