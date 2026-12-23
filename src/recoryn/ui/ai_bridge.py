@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import sqlite3
 import threading
 import wave
 from collections.abc import Callable
@@ -18,7 +19,7 @@ from recoryn.app.ai import AIService
 from recoryn.app.inference import LocalSTTProcess
 from recoryn.app.status import EXECUTION_POLICY_ACTION, AIStatus, admission_status, ai_status
 from recoryn.content import ContentStore, Segment
-from recoryn.domain import AudioFormat, StateConflict
+from recoryn.domain import AudioFormat, StateConflict, ValidationError
 from recoryn.jobs import JobStore
 from recoryn.jobs.failures import NormalizedFailure, normalize_failure
 from recoryn.models.gpu_inventory import PROBE_OWNERS, Inventory
@@ -319,6 +320,14 @@ def confirmation_status(snapshot: Any) -> ModelConfirmationStatus:
     )
 
 
+# G11b (X-1 secondary defense): what the recording-time live path may be refused by.
+_LIVE_READ_ERRORS = (ValueError, KeyError, OSError, sqlite3.Error)
+_LIVE_HOLD_TEXT = {
+    "DELETION_HISTORY_UNAVAILABLE": "삭제 이력 확인 불가 · 임시 전사 보류",
+    "LIVE_READ_REFUSED": "세션 상태 확인 불가 · 임시 전사 보류",
+}
+
+
 class DesktopAI:
     def __init__(self, window: Any) -> None:
         self.window = window
@@ -345,6 +354,7 @@ class DesktopAI:
         self._live_snapshots: dict[str, frozenset[str]] = {}
         self._live_blocked: set[str] = set()
         self._live_nonces: dict[str, str] = {}
+        self._live_hold: tuple[str, str] | None = None  # (session, code) shown once
         self.panel = ContentPanel(self.store, self.operation)
         window.tabs.addTab(self.panel, "전사 · 요약 · 근거")
         self._announce_counter = 0
@@ -1352,6 +1362,14 @@ class DesktopAI:
         self.panel.status.setText("재생할 수 없습니다: " + code + " · 원본은 보존됩니다.")
 
     def tick(self) -> None:
+        # G11b: the live path runs even when a selected-session section fails; that
+        # failure still propagates (MainWindow isolates the whole AI tick, X1).
+        try:
+            self._selected_tick()
+        finally:
+            self._live_tick()
+
+    def _selected_tick(self) -> None:
         self._name_policy_control()
         self.window.model_panel.request_attestation_check()
         refresh = getattr(self.window.model_panel, "refresh_cleanup", None)
@@ -1442,7 +1460,6 @@ class DesktopAI:
                             else ""
                         )
                     )
-        self._live_tick()
 
     def _with_resources(self, job: Any, status: AIStatus, selected: str) -> AIStatus:
         """Add the captured policy; a job whose captured request the fixed table refuses
@@ -1508,6 +1525,24 @@ class DesktopAI:
             or session in self._live_blocked
         ):
             return
+        try:
+            self._live_step(session)
+        except _LIVE_READ_ERRORS as error:
+            # G11b: hold this tick's provisional transcription and retry next tick;
+            # a refused read never leaves the tick (it would hide recording status).
+            code = (
+                "DELETION_HISTORY_UNAVAILABLE"
+                if isinstance(error, (ValidationError, StateConflict))
+                and error.args == ("DELETION_HISTORY_UNAVAILABLE",)
+                else "LIVE_READ_REFUSED"
+            )
+            if self._live_hold != (session, code):
+                self._live_hold = (session, code)
+                self.panel.job_status.setText(_LIVE_HOLD_TEXT[code])
+            return
+        self._live_hold = None
+
+    def _live_step(self, session: str) -> None:
         from recoryn.domain import SessionState
 
         if self.window.library.get_session(session).state not in {

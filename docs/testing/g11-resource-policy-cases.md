@@ -949,3 +949,131 @@ mutation 9: D01 identity 늘 먼저, D02 장치 부재 늘 먼저, D03 close가 
 - `tests/ui/test_resource_policy_ui.py`의 모듈 범위 `env`(Ua 144·Ub 48행이 함께 쓰는 창)는 결정적 tick을 위해 창 타이머를 멈춘다(`window.timer.stop()`). 그래서 그 tick이 하던 삭제 이력 주기 감사(창 `HistoryAuditCoordinator`, 5초 요청 간격)를 Ua·Ub 행마다 시작에서 창의 `_request_history()`로 명시 구동한다. 감사가 due인지는 창 coordinator가 정하고, 감사가 시작됐으면 응답 전달까지 기다린 뒤 행마다 `deletion_history_status()`가 READY임을 단언한다. 정책 선택·준비·접수·Job 동작이 아니고, G11 oracle이 읽는 작업 표시(`job_status`)를 바꾸지 않는다(감사 완료는 창의 삭제 이력 표시만 바꾼다). 그래서 입력·ID·분모(Ua 144, Ub 48, 모듈 200 node)와 oracle은 그대로다. 행마다 새 창을 만드는 `lone` 시험(T29·T30·T31·보조 3)은 바꾸지 않는다.
 - 이 구동이 없으면 `env` 구간이 초기화 때 영수증의 시작 후 30초를 넘는 실행에서 영수증이 만료된다. 그 뒤 Ua의 active·blocked 행은 시험이 직접 부른 claim·block_pending이 `DELETION_HISTORY_UNAVAILABLE`로 바로 실패한다. Ub의 blocked·active·ack_wait 행은 runner worker의 claim이 거부돼 Job이 QUEUED에 남으므로, 작업자 진입·BLOCKED 대기(`spin`, 30초)가 시간 초과된다. 영수증 수명 6초 기제 시험에서 원 fixture는 FAIL이었다(U2 overlay, 그리고 행마다 40 ms 지연을 넣어 느린 실행을 모사한 BASE. 개수는 실행 속도에 따라 다르다). 수정본은 같은 조건에서 192행 PASS였고, 그 실행들에서 창 coordinator 감사가 각각 4회·2회 READY로 실행됐다(TEST-UI-RECEIPT-02).
 - 잔여 위험: 감사가 일시적 I/O 오류로 실패하거나 전원 suspend로 무효화되면 행마다의 READY 단언이 정직하게 실패한다. G16 §10.4와 같은 설계다. 원래 영수증과 무관하던 Ua prepare·queued, Ub queued·refused 행도 이제 이 단언을 거친다.
+
+## §G11b-LIVE-TICK-DEFENSE(X-1 보조 방어, ddbb909 기준, r2)
+
+r2는 root 비작성자 검토 R1(`build/g11b-live-tick-defense/review-root-r1/report.md`)과 판정 `decisions-r1.json`을 반영했다. 제품 `ai_bridge.py`는 r1과 같다. 바뀐 것은 시험 2행 추가, RS 기대, 이 절이다. r2b는 재확인 R2(`review-root-r2/report.md`)의 G11B-R2-01·02에 따라 문구만 고쳤다(시험 동작과 제품은 그대로).
+
+- **근거.** X-1(S1)의 보조 방어 단위다.
+  - X-1: 녹음 중 deletion-journal `.tmp-` 잔여와 "녹음 중 임시 전사"가 겹치면 `DesktopAI._live_tick`의 `get_session`이 tick마다 `ValidationError("DELETION_HISTORY_UNAVAILABLE")`를 내고, 그 예외가 저장 오류 표시를 가린다.
+  - 재현은 `build/x1-live-tick/report.md`, 판정은 `severity-decision.json`이다.
+  - 주 수정 X1-TICK-FIX는 `MainWindow._tick`을 격리한다(GD-26, GS-P01 C-R4). 이 단위는 `ai_bridge.py` 쪽 방어다. `_live_tick` 읽기(R6b)는 GS-P01 GD-18·C-R8에서 G11b 소유로 남겼다.
+  - 이 단위만으로는 R-S-off(`main.py`의 `library.chunks` 읽기)가 남으므로 X1을 대체하지 않는다.
+- **파일.** `src/recoryn/ui/ai_bridge.py`, 신규 `tests/ui/test_g11b_live_tick_defense_ui.py`, 이 절.
+  - X1 후보 파일(`ui/main.py`, `tests/ui/test_x1_tick_isolation_ui.py`, `docs/testing/gs-p01-x1-tick-cases.md`)과 겹침은 0이다.
+  - 바꾸지 않은 것: 녹음·저장 경로, `_transcribe` 본문, provider·worker, `main.py`, `a11y.py`
+- **경우의 수는 코드보다 먼저 썼다**(`build/g11b-live-tick-defense/case-space.md`, 봉인 2026-12-23T03:09:29Z).
+
+### 계약
+
+| ID | 요구 | 기대 |
+| --- | --- | --- |
+| C-L1 | `_live_tick`의 읽기·준비 구간에서 안전 집합 {`ValueError`(ValidationError·StateConflict 포함), `KeyError`, `OSError`, `sqlite3.Error`}이 나면 이번 tick의 임시 전사를 보류한다. 대상 구간은 다음 네 곳이다. ① `library.get_session` ② 첫 live tick의 `_history.list_for_session` ③ 이전 live job 기록의 `service.jobs.get` ④ `_transcribe` 진입부 동기 읽기 | `_live_tick` 밖으로 나가는 예외 0. 새 live 작업 제출 0. `_live_blocked`에 넣지 않는다(다음 tick에 다시 시도) |
+| C-L2 | 안전 집합 밖(예: `TypeError`)은 숨기지 않는다 | 그대로 나간다. 안내 0 |
+| C-L3 | 보류 안내는 AI 패널 `job_status`에 같은 상태(녹음 세션, 보류 code)에서 한 번만 쓴다 | 삭제 이력 거부(`args == ("DELETION_HISTORY_UNAVAILABLE",)`인 ValidationError·StateConflict)는 "삭제 이력 확인 불가 · 임시 전사 보류"다. 그 밖은 "세션 상태 확인 불가 · 임시 전사 보류"다. 예외 문자열 노출 0 |
+| C-L4 | 상태 초기화 | 읽기가 거부 없이 끝난 tick은 상태를 지운다. code가 바뀌면 새 상태다. live를 끄는 이른 return은 상태를 지우지 않는다 |
+| C-L5 | `DesktopAI.tick`의 다른 구간과 독립 | 선택 세션 구간이 예외로 끝나도 같은 tick의 `_live_tick`이 실행된다. 그 예외는 그대로 나간다(격리는 X1 소유) |
+| C-L6 | 녹음·저장·STT 불변 | writer 거부, `storage_failed`, 세션 상태, provider 호출이 BASE와 같다 |
+
+**구현.**
+- 모듈 상수 `_LIVE_READ_ERRORS`·`_LIVE_HOLD_TEXT`를 둔다.
+- `tick`은 `try: _selected_tick() finally: _live_tick()`이다. 기존 본문은 `_selected_tick`으로 이름만 바꿨다.
+- `_live_tick`은 기존 이른 return 조건 뒤 `_live_step`(기존 본문 그대로)을 안전 집합으로 감싼다.
+- 상태는 `_live_hold`(세션, code)이다.
+- BASE 대비 +37/−2줄이다(`build/g11b-live-tick-defense/work/ai_bridge.diff`).
+
+### 경우의 수(25행)
+
+| 가족 | 분할 | 구동 | Ω=F / E |
+| --- | --- | --- | --- |
+| LA `_live_tick` 단독 | 구간 ①~④ × 예외(아래 표) 10 | rig 위에서 `_live_tick()` 직접 | 10 / 10 |
+| LN 안내 상태 | 사건열 5 | `_live_tick()` 반복(LN-05는 녹음 정지·새 녹음 포함) | 5 / 5 |
+| LI tick 구간 독립 | 4 | `tick()` | 4 / 4 |
+| RS 재현 행(X1 유무와 무관한 불변식) | R-S, R-D, R-S-off, C-S, C-D, 회복 | `MainWindow._tick()`과 `timer.timeout` | 6 / 6 |
+| 합계 | | | **25 / 25** |
+
+**LA 행.** H는 삭제 이력 문구, G는 그 밖 문구다.
+
+| ID | 구간 | 예외 | 안내 |
+| --- | --- | --- | --- |
+| LA-01 | ① 실제 잔여 | DHU ValidationError | H |
+| LA-02 | ① | `StateConflict(DHU)` | H |
+| LA-03 | ① | `StateConflict("CONTENT_SESSION_MISSING")` | G |
+| LA-04 | ① | `KeyError` | G |
+| LA-05 | ① | `OSError` | G |
+| LA-06 | ① | `sqlite3.OperationalError` | G |
+| LA-07 | ② | `sqlite3.OperationalError` | G |
+| LA-08 | ③ | `KeyError` | G |
+| LA-09 | ④ `library.chunks` | DHU ValidationError | H |
+| LA-10 | ① | `TypeError` | 없음, 예외가 그대로 나감 |
+
+- **LN 행.** 기대 안내 횟수는 다음과 같다.
+  - H·H·H는 1회다.
+  - H·H·G·H는 3회다.
+  - H·회복·H는 2회다.
+  - H·live 끔·live 켬·H는 1회다.
+  - LN-05(r2, R1-03): 세션 A에서 H → 녹음 정지 → 새 녹음 B에서 같은 H는 2회다. 상태는 (녹음 세션, code)다. 정지 중에는 live tick을 부르지 않으므로 보류 상태가 지워지지 않는다. 그래서 두 번째 안내는 세션 성분에만 달려 있다.
+- **LI 행.**
+  - 앞 구간 `ValueError`·`TypeError`: 그 예외가 나가고 live는 `_transcribe`에 도달한다.
+  - 앞 구간 정상 + 보류: 예외 0, 앞 구간 실행, 안내 H다.
+  - LI-04(r2, R1-02): 정상 경로에서 호출 순서가 "선택 구간(`request_attestation_check`) → live(`_transcribe`)"다. BASE와 같은 순서이고, live를 먼저 부르는 변이 R1-M1을 잡는다.
+- **RS 행.** 재현 시험(`build/x1-live-tick/test_x1_live_tick.py`)의 rig를 tests/ui 격리 아래로 옮겼다.
+  - **X1과 무관한 불변식(r2, R1-01 (a)).** RS 행은 X1(`MainWindow._tick` 격리)이 있든 없든 같은 단언이 성립한다.
+    - 모든 tick에서 ai_bridge frame은 0이다.
+    - 잔여 행의 tick 예외는 None이거나(X1이 있음), `ValidationError(DHU)`이면서 frame이 `main.py _tick` → `library.py chunks` 순서다(X1 없음, R-S-off 모양).
+    - timer 1회의 excepthook 보고는 0개 또는 1개이고, ai_bridge frame은 0이다.
+    - RS-03(live 끔)에서 X1 유무와 무관하게 무조건 성립을 요구하는 단언은 ai_bridge frame 0, 안내 0, 저장 오류 표시다(X1이 있으면 이 중 판별은 안내 0이 맡는다). 그 밖에 잔여 행 공통의 예외 불변식과 C-L6 녹음 경로 단언(writer 거부 1건, 세션 RECORDING)도 함께 본다. R-S-off의 BASE 동작(`chunks` 예외) 자체는 단언하지 않는다.
+    - **X1이 있을 때의 판별력(R2-02).** X1이 있으면 안전 집합 예외를 X1이 삼키므로 frame 단언은 판별하지 못한다. 그때 RS-01·02·06은 안내·provider 단언이 판별하고, "`_live_tick` 밖 예외 0"은 LA·LN·LI가 맡는다.
+  - 저장 오류·장치 indicator와 alert는 X1 유무와 무관하게 보인다.
+  - provider 호출은 0이고, 안내 H는 1회다.
+  - 대조 행에서는 예외가 0이다.
+- **주입.** 주입은 바로 위 호출자 함수 이름이 live 경로(`_live_tick`·`_live_step`, ④는 `_transcribe`)일 때만 건다. 그래서 녹음 worker, 선택 세션 load, `MainWindow._tick`의 같은 읽기는 원본 그대로다.
+- **LA-08의 전제.** 녹음 직후에는 봉인된 chunk가 없어 실제 live job이 생기지 않는다. 그래서 서비스를 만든 뒤 `_live_jobs`에 이전 job id를 기록해 그 기록 읽기를 거부한다. 코드 전 경우의 수의 "이전 live job 있음"을 이렇게 구현했다.
+- **oracle.**
+  - 문구는 손 literal이다. 제품 상수는 import하지 않는다.
+  - 안내 횟수는 `job_status.setText` spy로 센다.
+  - canary(`G11B_CANARY …`)가 나오면 안 된다.
+  - 행마다 새 rig를 쓰고 READY를 단언한다.
+
+### 작성자 게이트 결과
+
+실행 tree는 `git archive`를 blob id로 대조한 사본이다. ddbb909는 **473파일**, 9b7ad0a는 477파일이다(r1 절의 "472파일"은 틀렸다, R1-06). 실행기는 `build/g11b-live-tick-defense/r2/work/run_tests.py`(r1 실행기 + `G11B_BASE`·`G11B_X1_MAIN` 덮어쓰기)다. 각 실행은 1회이고 자동 retry는 0이다. 기록은 `build/g11b-live-tick-defense/r2/runs/<label>/`다.
+
+| 게이트(r2, 신규 25행) | tree | 결과 |
+| --- | --- | --- |
+| 후보 LF | ddbb909, X1 없음 | 25/25(38.9초, `g-ddbb-lf`) |
+| 후보 CRLF | ddbb909, X1 없음 | 25/25(39.0초, `g-ddbb-crlf`) |
+| 후보 LF | 9b7ad0a, X1 없음(main.py `91d9ee8f…`) | 25/25(37.9초, `g-9b-lf`) |
+| 후보 LF | 9b7ad0a + X1 후보 main.py `03105b52…` | 25/25(38.5초, `g-9b-x1-lf`) |
+| 후보 CRLF | 9b7ad0a + X1 후보 main.py | 25/25(38.5초, `g-9b-x1-crlf`) |
+| BASE(ai_bridge `23fc136f…`) LF | ddbb909 | 20 FAIL / 5 PASS(`g-base-ddbb-lf`) |
+| 검토 변이 R1-M1(live 먼저) | ddbb909 | KILLED 1(LI-04, `m-R1-M1`) |
+| 검토 변이 R1-M2(code만 key) | ddbb909 | KILLED 1(LN-05, `m-R1-M2`) |
+
+- **BASE FAIL 20:** LA-01~09, LN-01~05, LI-01~03, RS-01·02·06이다. LN-05는 BASE에서 예외가 `_live_tick` 밖으로 나가 FAIL한다.
+- **BASE PASS 5:**
+  - LA-10(안전 집합 밖은 BASE에서도 그대로 나감)
+  - LI-04(정상 경로의 순서는 BASE와 같음, 회귀 방지)
+  - RS-03·04·05(대조)
+- **r1 게이트(23행, `build/g11b-live-tick-defense/runs/`)는 그대로다.**
+  - 신규 LF 3회·CRLF 23/23
+  - BASE 19 FAIL
+  - 관련 22모듈 LF·CRLF 4541/4541
+  - 정적 3종 PASS
+- **9b7ad0a 재확인(r1 뒤, `build/g11b-live-tick-defense/runs/m9-*`, 부록 `recheck-9b7ad0a.md`):**
+  - 신규 LF·CRLF 23/23
+  - BASE 같은 19 FAIL
+  - 관련 23모듈 LF·CRLF 4564/4564
+- **r2에서 관련 모듈을 다시 돌리지 않은 이유:** 제품 `ai_bridge.py`는 r1과 bytes가 같고, 바뀐 것은 신규 시험 모듈뿐이다.
+- **HEAVY(r2 후보로 재요청, `build/g11b-live-tick-defense/r2/heavy-request.md`):**
+  - 변이 12개(ML-01~10 + 검토 R1-M1·M2를 ML-11·12로)
+  - `test_basis_a11y_ui` 1254 LF·CRLF(`-s`)
+  - 실행 전이므로 ML 변이 검출은 아직 미검증이다.
+
+### 남은 위험
+
+- **R-S-off.** `main.py`의 `library.chunks` 읽기는 X1이 닫는다. 이 단위만으로는 잔여가 있는 동안 수락 오디오와 미터가 갱신되지 않는다.
+- **안내 방식.** `job_status` 문구만 쓰고 announcer는 쓰지 않는다. 기존 `_live_tick` 보류 문구와 같은 방식이다.
+- **안내가 가려짐(알려진 S3 잔여, R1-04, root 수용).** 같은 tick에서 `_selected_tick`이 `_live_tick`보다 먼저 `job_status`를 덮어쓸 수 있다(`panel.load` → `show_ai_status`(`content.py:282-283`), 후보 `ai_bridge.py:1437` `show_ai_status`·`:1447` `job_status.setText`. 검토 R1은 1429행으로 적었으나 실제 행은 이 둘이다). 보류 상태가 그대로면 보류 문구를 다시 쓰지 않는다. 그래서 녹음 중 다른 세션을 누르거나 job 상태가 바뀌면, 보류가 계속되는 동안에도 다른 문구가 남을 수 있다. 기존 `_live_tick` 안내("미완료 임시 전사 이력 …", "임시 전사 중단 …")와 같은 한 번 쓰기 방식이다. 제품은 바꾸지 않는다.
+- **안전 집합의 범위(알려진 S3 잔여, R1-05, root 수용).** 안전 집합 {`ValueError`, `KeyError`, `OSError`, `sqlite3.Error`}이 `_live_step` 전체를 덮는다(C-L1 ④, GD-26). 그래서 읽기가 아닌 거부(예: `ResourceRequest`·`plan_static`의 `ValidationError("INVALID_RESOURCE_REQUEST")`, `models/resources.py:178`·`:368`)와 프로그래밍 수준의 ValueError·KeyError도 "세션 상태 확인 불가 · 임시 전사 보류"로 보이고 traceback을 남기지 않는다. TypeError·AttributeError·NameError는 그대로 나간다(LA-10). P10에서 다시 본다.
+- **미실행.** 실제 WASAPI, 창 모드·frozen 배포, Python 3.11, 원격 CI는 돌리지 않았다.
