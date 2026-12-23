@@ -930,7 +930,7 @@ def _mb_name(value: Any) -> str:
         or value.endswith((".", " "))
         or any(ord(c) < 32 or c in '<>:"/\\|?*' for c in value)
         or (base in reserved)
-        or (len(value.encode("utf-16-le")) > 510)
+        or (2 * (len(value) + sum(ord(c) > 0xFFFF for c in value)) > 510)
     ):
         raise _mb_bad()
     return _mc_cast(str, value)
