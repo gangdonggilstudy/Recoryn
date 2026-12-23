@@ -706,8 +706,14 @@ def test_GS11_COV_030_a_runtime_future_schema_never_receives_a_new_permission(tm
             library._db.execute("PRAGMA user_version=2")
         assert library.verify_deletion_history(fresh=True)["status"] == "UNAVAILABLE"
         assert library.deletion_history_status()["status"] == "UNAVAILABLE"
-        with library._mutex:
-            assert library._db.execute("PRAGMA user_version").fetchone()[0] == 2
+        # Independent fixture observation: the product R lane must still reject v2.
+        import sqlite3
+
+        observed = sqlite3.connect(library.db_path.as_uri() + "?mode=ro", uri=True)
+        try:
+            assert observed.execute("PRAGMA user_version").fetchone()[0] == 2
+        finally:
+            observed.close()
 
 
 def test_GS11_COV_031_job_stamp_io_failure_denies_only_that_call(tmp_path, monkeypatch):
