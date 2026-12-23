@@ -50,13 +50,14 @@ from recoryn.app.device_policy import (
 from recoryn.app.device_policy import label as policy_label
 from recoryn.app.history import HistoryAuditCoordinator, HistoryAuditRequest
 from recoryn.app.power import PowerCoordinator
+from recoryn.app.recording import RecordingError
 from recoryn.app.recovery import (
     directory_only_lines,
     finalize_lines,
     recovery_view,
     unfinished_notice,
 )
-from recoryn.domain import SessionState, StateConflict
+from recoryn.domain import SessionState, StateConflict, ValidationError
 from recoryn.storage import Library
 from recoryn.ui import a11y
 from recoryn.ui.tasks import Task
@@ -66,6 +67,27 @@ from recoryn.ui.tasks import Task
 _SAFE_READ_ERRORS: tuple[type[BaseException], ...] = (KeyError, ValueError, OSError, sqlite3.Error)
 _SELECTION_SAFE = "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요."
 _SELECTION_PENDING = "세션 상태 확인 중 · 원본과 상태를 변경하지 않습니다"
+# GD-09a alpha-M: the two closed deletion-history codes, matched by exact type and args.
+_DELETION_CODES: tuple[tuple[type[Exception], str], ...] = (
+    (ValidationError, "DELETION_HISTORY_UNAVAILABLE"),
+    (StateConflict, "DELETE_HISTORY_CONFLICT"),
+)
+
+
+def _deletion_failure_code(error: Exception) -> str:
+    """A refused deletion's closed code: the two exact matches, else Task.run's rule."""
+    for kind, closed in _DELETION_CODES:
+        if type(error) is kind and error.args == (closed,):
+            return closed
+    code = getattr(error, "code", None)
+    if isinstance(error, (StateConflict, ValidationError, RecordingError)) and len(error.args) == 1:
+        candidate = error.args[0]
+        if isinstance(candidate, str) and candidate in Task.SAFE_CODES:
+            code = candidate
+    if not isinstance(code, str) or code not in Task.SAFE_CODES:
+        code = "OPERATION_FAILED_MEDIA_PRESERVED"
+    return code
+
 
 _REFUSALS = {
     "INSPECTION_UNSAFE": "검사할 수 없음: 해당 세션 폴더의 링크·하드 링크를 제거한 뒤 새로고침하세요. 외부 경로는 열지 않았으며 복구·확정을 보류했습니다.",
@@ -304,6 +326,11 @@ class MainWindow(QMainWindow):
         self.warning.setWordWrap(True)
         self.warning.setAccessibleName("경고 및 처리 결과")
         layout.addWidget(self.warning)
+        # GS-P01c C-O1: the last completed operation's result; it never yields to alerts.
+        self.operation_status = QLabel("")
+        self.operation_status.setWordWrap(True)
+        self.operation_status.setAccessibleName("작업 결과")
+        layout.addWidget(self.operation_status)
         self.deletion_status = QLabel("")
         self.deletion_status.setWordWrap(True)
         self.deletion_status.setAccessibleName("삭제 진행·보류 이유와 원본 보존 상태")
@@ -482,6 +509,8 @@ class MainWindow(QMainWindow):
         def success(result: Any) -> None:
             self._tasks.discard(task)
             self.busy = False
+            if a11y.alive(self):  # C-O7 LT-B: a completed operation starts from no result
+                self.operation_status.setText("")
             if done:
                 done(result)
             if a11y.alive(self):  # deleteLater/GC can destroy the window while its task runs
@@ -496,7 +525,8 @@ class MainWindow(QMainWindow):
             if self._capture_request is not None:
                 self._capture_request = None
                 self._show_capture_status()
-            self.warning.setText("작업 실패: " + code + " · 보존된 원본과 복구 정보를 확인하세요.")
+            # C-O1/C-O2: the result area, and the warning unless an alert shows.
+            self._announce("작업 실패: " + code + " · 보존된 원본과 복구 정보를 확인하세요.")
             self._update_controls()
             self._drain_power()
 
@@ -571,7 +601,7 @@ class MainWindow(QMainWindow):
             for item in items:
                 combo = self.microphone if item.flow == "capture" else self.system
                 combo.addItem(item.name + (" (기본)" if item.default else ""), item.device_id)
-            self.warning.setText("장치 목록을 갱신했습니다. 녹음할 트랙을 직접 선택하세요.")
+            self._announce("장치 목록을 갱신했습니다. 녹음할 트랙을 직접 선택하세요.")
 
         self.operation(enumerate_devices, show)
 
@@ -602,6 +632,8 @@ class MainWindow(QMainWindow):
             self._capture_request = None
             self._started_at = time.monotonic()
             self._show_capture_status()
+            # GD-11a (b), the I2 exception: a started recording ends the old alert source.
+            self.operation_status.setText("AI 실패는 원본 저장을 중단시키지 않습니다.")
             self.warning.setText("AI 실패는 원본 저장을 중단시키지 않습니다.")
             self.refresh_sessions()
 
@@ -938,7 +970,7 @@ class MainWindow(QMainWindow):
         return {"refused": code} if code in _REFUSALS else None
 
     def _show_refusal(self, code: str) -> None:
-        self.warning.setText(_REFUSALS[code])
+        self._announce(_REFUSALS[code])
         self.refresh_sessions()
 
     def show_track_health_details(self, *, next_page: bool = False) -> None:
@@ -1024,7 +1056,7 @@ class MainWindow(QMainWindow):
             # inventory result must not overwrite it with generic details.
             self.refresh_sessions()
             self._pin_review(session_id, "\n".join(recovery_view(result, chunks, health).lines()))
-            self.warning.setText(
+            self._announce(
                 "복구 결과를 확인하세요. 누락되거나 불확실한 구간은 원본으로 복원되지 않습니다."
             )
 
@@ -1090,7 +1122,7 @@ class MainWindow(QMainWindow):
             result, chunks, health = value
             self.refresh_sessions()
             self._pin_review(session_id, "\n".join(finalize_lines(result, chunks, health)))
-            self.warning.setText(
+            self._announce(
                 "이미 확정됨 · 건강 판정 보류 · 기존 확정 상태를 유지합니다."
                 if result.get("already_finalized") and result.get("finalized") is False
                 else "건강 판정 보류 · 확정하지 않았습니다. 원본을 보존합니다."
@@ -1116,7 +1148,7 @@ class MainWindow(QMainWindow):
             return _export(self.library, session_id, destination)
 
         self.operation(
-            export, lambda value: self.warning.setText("오디오 내보내기 완료: " + str(destination))
+            export, lambda value: self._announce("오디오 내보내기 완료: " + str(destination))
         )
 
     def delete_selected(self) -> None:
@@ -1135,18 +1167,34 @@ class MainWindow(QMainWindow):
             start = self._pending_generation
 
             def delete() -> Any:
-                self.ai_bridge.before_delete(session_id)
-                if self.recorder.session_id == session_id:
-                    # Release acknowledged capture/writer ownership before
-                    # deleting the session metadata used by later UI polling.
-                    self.recorder.close()
-                    self.recorder.recording = None
-                result = self.library.delete_session(session_id)
+                try:
+                    self.ai_bridge.before_delete(session_id)
+                    if self.recorder.session_id == session_id:
+                        # Release acknowledged capture/writer ownership before
+                        # deleting the session metadata used by later UI polling.
+                        self.recorder.close()
+                        self.recorder.recording = None
+                    result = self.library.delete_session(session_id)
+                except Exception as error:  # noqa: BLE001 - GD-09a alpha-M: a result, re-queried
+                    return {"failed": _deletion_failure_code(error)}, self._observe_pending()
                 return result, self._observe_pending()
 
             self.operation(delete, lambda value: self._delete_result(value[0], value[1], start))
 
     def _delete_result(self, result: dict[str, Any], snapshot: tuple[str, Any], start: int) -> None:
+        if "failed" in result:
+            # C-O4b: the failure text in the result area (and the warning unless an alert
+            # shows), then C-O3: re-query what the refused delete may have left behind.
+            self._announce(
+                "작업 실패: " + result["failed"] + " · 보존된 원본과 복구 정보를 확인하세요."
+            )
+            if self.recorder.recording is None:
+                self._started_at = None
+            if not self._closing_requested:
+                self._adopt_pending(start, snapshot)
+                self.refresh_sessions()
+            self._update_controls()
+            return
         session_id = result["session_id"]
         deleted = result.get("deleted") is True and result.get("state") == "DELETED_LOCAL"
         self._completion_note = (
@@ -1307,7 +1355,8 @@ class MainWindow(QMainWindow):
         self._update_controls()
 
     def _announce(self, text: str) -> None:
-        """A deletion result for the shared warning slot; recording/device alerts win."""
+        """An operation result: always in the result area; the warning yields to alerts."""
+        self.operation_status.setText(text)  # C-O6: written before the alert guard
         if self._alert_text is not None and self.warning.text() == self._alert_text:
             return  # G05R-01: never hide frame-loss/device warnings behind deletion news
         self.warning.setText(text)
