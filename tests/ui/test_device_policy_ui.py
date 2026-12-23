@@ -697,7 +697,8 @@ def establish(env: UEnv, state: str, root: Path) -> tuple[Gated, Path]:
         spin(env.app, lambda: store.calls == ["load", "save"])
     elif state in ("SAVED", "SAVE_FAILED", "CONFLICT"):
         if state == "CONFLICT":  # another app writes after this window read the file
-            assert DevicePolicyStore(path).save(FALLBACK, observed_revision=None).state == "SAVED"
+            other = DevicePolicyStore(path)  # G-P16b: it read the file before saving
+            assert other.save(FALLBACK, observed_revision=other.load().revision).state == "SAVED"
         select(env.app, env.window, CPU)
     return store, path
 

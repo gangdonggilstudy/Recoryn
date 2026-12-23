@@ -1,9 +1,10 @@
 """G16 unit rows: L (file inputs x library x restart = 96) and P (paths x op x permission = 32).
+G-P16b-1 unit rows: RB (bounded read retry = 16) and TX (status sentences = 10).
 
 Expected outcomes are hand-written bytes and strings from
-docs/testing/g16-device-policy-cases.md section 5; the product parser, enum list or
-serializer is never used to build an expected value. Real TEMP files only; the user's
-real settings location is never read or written.
+docs/testing/g16-device-policy-cases.md sections 5 and 11; the product parser, enum list,
+label, status text or serializer is never used to build an expected value. Real TEMP
+files only; the user's real settings location is never read or written.
 """
 
 from __future__ import annotations
@@ -16,7 +17,8 @@ from typing import Any
 
 import pytest
 
-from recoryn.app.device_policy import DevicePolicyStore, PolicyIo
+from recoryn.app.device_policy import DevicePolicyStore, PolicyIo, status_text
+from recoryn.domain import ValidationError
 from recoryn.storage import Library
 
 pytestmark = pytest.mark.unit
@@ -311,3 +313,221 @@ def test_declared_unit_denominators_are_complete_and_unique() -> None:
     assert [c.id for c in L_CASES] == [f"G16-L-{i:03d}" for i in range(1, 97)]
     assert [c.id for c in P_CASES] == [f"G16-P-{i:02d}" for i in range(1, 33)]
     assert len(padded(4095)) == 4095 and len(padded(4097)) == 4097
+
+
+# --- G-P16b-1 RB: read fault 4 x lock 3 = 12, then 4 named rows (C-R1) -----------------
+
+
+class Tick:
+    """now = n x 0.01, n = sleeps so far (multiplied, never accumulated); 0.01 s sleeps only."""
+
+    def __init__(self) -> None:
+        self.n = 0
+
+    def monotonic(self) -> float:
+        return self.n * 0.01
+
+    def sleep(self, seconds: float) -> None:
+        assert seconds == 0.01
+        self.n += 1
+
+
+class Held:
+    """A fake cooperating lock that is free to take (no OS lock involved)."""
+
+    def release(self) -> None:
+        pass
+
+
+class ScriptIo(PolicyIo):
+    """Real TEMP files; a scripted read refusal and lock contention; every step counted."""
+
+    def __init__(
+        self, *, read_fail: int | str = 0, lock_busy: int | str = 0, error: type = PermissionError
+    ) -> None:
+        self.read_fail, self.lock_busy, self.error = read_fail, lock_busy, error
+        self.counts = dict.fromkeys(
+            ("read", "try_lock", "open_new", "replace", "remove", "makedirs"), 0
+        )
+
+    def read(self, path: Path, limit: int) -> Any:
+        self.counts["read"] += 1
+        if self.read_fail == "perm" or self.counts["read"] <= int(self.read_fail):
+            raise self.error("G16B scripted read refusal")
+        return super().read(path, limit)
+
+    def try_lock(self, path: Path, *, create: bool) -> Any:
+        self.counts["try_lock"] += 1
+        if self.lock_busy == "perm" or self.counts["try_lock"] <= int(self.lock_busy):
+            return None
+        return Held()
+
+    def open_new(self, path: Path) -> Any:
+        self.counts["open_new"] += 1
+        return super().open_new(path)
+
+    def replace(self, source: Path, target: Path) -> None:
+        self.counts["replace"] += 1
+        super().replace(source, target)
+
+    def remove(self, path: Path) -> None:
+        self.counts["remove"] += 1
+        super().remove(path)
+
+    def makedirs(self, path: Path) -> None:
+        self.counts["makedirs"] += 1
+        super().makedirs(path)
+
+    def writes(self) -> int:
+        return sum(self.counts[k] for k in ("open_new", "replace", "remove", "makedirs"))
+
+
+READ_FAULTS = {"none": 0, "once": 1, "199": 199, "perm": "perm"}
+LOCKS = {"free": 0, "busy199": 199, "perm": "perm"}
+RB_PRODUCT = list(itertools.product(tuple(READ_FAULTS), tuple(LOCKS)))
+RB_NAMED = ("save_refused", "reset_refused", "read_validation", "absent")
+RB_CASES = [pytest.param(*row, id=f"G16B-RB-{i:02d}") for i, row in enumerate(RB_PRODUCT, 1)]
+RB_NAMED_CASES = [pytest.param(name, id=f"G16B-RB-{i:02d}") for i, name in enumerate(RB_NAMED, 13)]
+GPU_REV = hashlib.sha256(v1(GPU)).hexdigest() + ":" + str(len(v1(GPU)))
+# (read fault, lock) -> (state, reason, policy, revision, read, try_lock, sleep), by hand
+# (section 11.5.1: two separate 2.0 s deadlines on the n x 0.01 clock).
+RB_EXPECT = {
+    ("none", "free"): ("RESTORED", "", GPU, GPU_REV, 1, 1, 0),
+    ("none", "busy199"): ("RESTORED", "", GPU, GPU_REV, 1, 200, 199),
+    ("none", "perm"): ("UNAVAILABLE", "LOCK_TIMEOUT", CPU, None, 0, 201, 200),
+    ("once", "free"): ("RESTORED", "", GPU, GPU_REV, 2, 1, 1),
+    ("once", "busy199"): ("RESTORED", "", GPU, GPU_REV, 2, 200, 200),
+    ("once", "perm"): ("UNAVAILABLE", "LOCK_TIMEOUT", CPU, None, 0, 201, 200),
+    ("199", "free"): ("RESTORED", "", GPU, GPU_REV, 200, 1, 199),
+    ("199", "busy199"): ("RESTORED", "", GPU, GPU_REV, 200, 200, 398),
+    ("199", "perm"): ("UNAVAILABLE", "LOCK_TIMEOUT", CPU, None, 0, 201, 200),
+    ("perm", "free"): ("UNAVAILABLE", "READ_BUSY", CPU, None, 201, 1, 200),
+    ("perm", "busy199"): ("UNAVAILABLE", "READ_BUSY", CPU, None, 201, 200, 399),
+    ("perm", "perm"): ("UNAVAILABLE", "LOCK_TIMEOUT", CPU, None, 0, 201, 200),
+}
+
+
+def rb_store(tmp_path: Path, io: ScriptIo, tick: Tick, *, content: bytes | None) -> Any:
+    path = tmp_path / "LocalAppData" / "Recoryn" / "preferences" / "device-policy.json"
+    if content is not None:
+        path.parent.mkdir(parents=True)
+        path.write_bytes(content)
+    return DevicePolicyStore(path, io=io, monotonic=tick.monotonic, sleep=tick.sleep)
+
+
+@pytest.mark.parametrize(("fault", "lock"), RB_CASES)
+def test_a_transient_read_denial_is_retried_within_its_own_bound(
+    tmp_path: Path, fault: str, lock: str
+) -> None:
+    tick, io = Tick(), ScriptIo(read_fail=READ_FAULTS[fault], lock_busy=LOCKS[lock])
+    result = rb_store(tmp_path, io, tick, content=v1(GPU)).load()
+    state, reason, policy, revision, reads, tries, sleeps = RB_EXPECT[(fault, lock)]
+    assert (result.state, result.reason, result.policy) == (state, reason, policy)
+    assert result.revision == revision
+    assert (io.counts["read"], io.counts["try_lock"], tick.n) == (reads, tries, sleeps)
+    assert io.writes() == 0
+
+
+@pytest.mark.parametrize("name", RB_NAMED_CASES)
+def test_only_the_load_retries_and_never_a_missing_or_unsafe_read(
+    tmp_path: Path, name: str
+) -> None:
+    tick = Tick()
+    if name in ("save_refused", "reset_refused"):
+        io = ScriptIo(read_fail="perm")
+        store = rb_store(tmp_path, io, tick, content=v1(GPU))
+        if name == "save_refused":
+            result: Any = store.save(GPU, observed_revision=GPU_REV)
+        else:
+            result = store.reset_invalid(CPU, observed_revision=GPU_REV, confirmed=True)
+        assert (result.state, result.reason) == ("FAILED", "IO_ERROR")
+    elif name == "read_validation":
+        io = ScriptIo(read_fail="perm", error=ValidationError)
+        result = rb_store(tmp_path, io, tick, content=v1(GPU)).load()
+        assert (result.state, result.reason) == ("UNAVAILABLE", "PATH_UNSAFE")
+    else:
+        io = ScriptIo()
+        result = rb_store(tmp_path, io, tick, content=None).load()
+        assert (result.state, result.policy, result.revision) == ("DEFAULT", CPU, "ABSENT")
+    assert (io.counts["read"], tick.n, io.writes()) == (1, 0, 0)
+
+
+# --- G-P16b-1 TX: status_text sentences by hand (C-R8) ------------------------------
+
+AUTO_RUN = "현재 실행: AUTO — GPU 우선, CPU 사용 허용"
+NOTE = ". 로컬 Ollama 요약은 이 정책에서 차단됩니다(필요하면 AUTO를 직접 선택)"
+KEYS = ("reason", "retrying", "source", "read_state")
+TX_ROWS: list[tuple[tuple[str, str, str | None], tuple[Any, ...], str]] = [
+    (
+        (FALLBACK, "BROWSING", None),
+        (None, False, "user", None),
+        AUTO_RUN + " · 선택 중 · 저장 안 됨, Enter를 누르거나 다른 곳으로 이동하면 저장합니다",
+    ),
+    (
+        (CPU, "BROWSING", None),
+        (None, False, "user", None),
+        "현재 실행: CPU_ONLY · 선택 중 · 저장 안 됨, Enter를 누르거나 다른 곳으로 이동하면 저장합니다"
+        + NOTE,
+    ),
+    (
+        (GPU, "BROWSING", None),
+        (None, False, "user", None),
+        "현재 실행: GPU_ONLY · 선택 중 · 저장 안 됨, Enter를 누르거나 다른 곳으로 이동하면 저장합니다"
+        + NOTE,
+    ),
+    (
+        (CPU, "CONFLICT", GPU),
+        ("UNOBSERVED", False, "user", None),
+        "현재 실행: CPU_ONLY · 저장 안 됨 · 저장된 설정을 먼저 확인했습니다(파일: GPU_ONLY)"
+        ". 다시 선택하면 저장합니다" + NOTE,
+    ),
+    (
+        (CPU, "CONFLICT", None),
+        ("UNOBSERVED", False, "user", None),
+        "현재 실행: CPU_ONLY · 저장 안 됨 · 저장된 설정을 먼저 확인했습니다. 다시 선택하면 저장합니다"
+        + NOTE,
+    ),
+    (
+        (CPU, "UNAVAILABLE", None),
+        (None, True, "user", None),
+        "현재 실행: CPU_ONLY · 설정 위치 확인 필요 · 저장된 설정을 읽지 못함 · 잠시 뒤 다시 확인합니다"
+        + NOTE,
+    ),
+    (
+        (CPU, "UNAVAILABLE", None),
+        (None, False, "user", None),
+        "현재 실행: CPU_ONLY · 설정 위치 확인 필요 · 저장된 설정을 읽지 못함" + NOTE,
+    ),
+    (
+        (GPU, "BROWSING", None),
+        (None, False, "program", None),
+        "현재 실행: GPU_ONLY · 선택 중 · 저장 안 됨, Enter를 누르면 저장합니다" + NOTE,
+    ),
+    (
+        (GPU, "BROWSING", None),
+        (None, False, "user", "INVALID"),
+        "현재 실행: GPU_ONLY · 선택 중 · 저장 안 됨 · 설정 파일 손상" + NOTE,
+    ),
+    (
+        (FALLBACK, "BROWSING", None),
+        (None, False, "program", "FUTURE_VERSION"),
+        AUTO_RUN + " · 선택 중 · 저장 안 됨 · 다른(새) 버전의 설정을 보존",
+    ),
+]
+TX_CASES = [pytest.param(*row, id=f"G16B-TX-{i:02d}") for i, row in enumerate(TX_ROWS, 1)]
+
+
+@pytest.mark.parametrize(("args", "keywords", "expected"), TX_CASES)
+def test_status_sentences_say_whether_the_choice_is_saved(
+    args: tuple[str, str, str | None], keywords: tuple[Any, ...], expected: str
+) -> None:
+    assert status_text(*args, **dict(zip(KEYS, keywords, strict=True))) == expected
+
+
+def test_declared_g16b_unit_denominators_are_complete_and_unique() -> None:
+    """Census (section 11.3.1): the collected parameters follow the declared axes in order."""
+    assert RB_PRODUCT == [(f, k) for f in ("none", "once", "199", "perm") for k in LOCKS]
+    assert len(RB_CASES) + len(RB_NAMED_CASES) == 12 + 4 == 16 == len(RB_EXPECT) + 4
+    assert [c.id for c in RB_CASES + RB_NAMED_CASES] == [f"G16B-RB-{i:02d}" for i in range(1, 17)]
+    assert [c.id for c in TX_CASES] == [f"G16B-TX-{i:02d}" for i in range(1, 11)]
+    assert len({str(row) for row in TX_ROWS}) == 10
