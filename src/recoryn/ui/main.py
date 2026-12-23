@@ -62,6 +62,9 @@ from recoryn.ui import a11y
 from recoryn.ui.tasks import Task
 
 # Refusals shown as their own message; the session and its media stay unchanged.
+# The one safe read-failure set: StateConflict and ValidationError are ValueErrors.
+_SAFE_READ_ERRORS: tuple[type[BaseException], ...] = (KeyError, ValueError, OSError, sqlite3.Error)
+
 _REFUSALS = {
     "INSPECTION_UNSAFE": "검사할 수 없음: 해당 세션 폴더의 링크·하드 링크를 제거한 뒤 새로고침하세요. 외부 경로는 열지 않았으며 복구·확정을 보류했습니다.",
     "INSPECTION_UNAVAILABLE": "검사할 수 없음: 해당 세션 폴더의 접근 권한과 저장 장치 연결을 확인한 뒤 새로고침하세요. 복구·확정을 보류했습니다.",
@@ -1444,7 +1447,8 @@ class MainWindow(QMainWindow):
         if self._started_at is not None:
             seconds = int(time.monotonic() - self._started_at)
             self.elapsed.setText(f"{seconds // 3600:02}:{seconds // 60 % 60:02}:{seconds % 60:02}")
-        self.ai_bridge.tick()
+        # GD-26: every recording, health, storage and device section runs before the AI
+        # tick, so an AI or storage read failure can never hide them (X-1, C-R4).
         blocks, health = self.recorder.observations()
         if health:
             self._alert("장치 상태: " + str(health[-1].get("code", "CAPTURE_WARNING")))
@@ -1462,18 +1466,24 @@ class MainWindow(QMainWindow):
                 self._alert(
                     "오디오 저장 큐 포화로 유실된 프레임이 있습니다. 건강 정보에 누계를 보존합니다."
                 )
-            chunks = [] if self.busy else self.library.chunks(recording.session_id)
-            times = []
-            epochs = recording.epochs
-            for track, fmt in recording.formats.items():
-                previous = sum(
-                    chunk.frame_count / chunk.format.sample_rate
-                    for chunk in chunks
-                    if chunk.track_id == track and chunk.epoch_id != epochs[track]
-                )
-                frames = capture_health["tracks"].get(track, {}).get("accepted_frames", 0)
-                times.append(f"{track} {previous + frames / fmt.sample_rate:.2f}초")
-            self.captured.setText("수락된 오디오 (저장 확정과 별개): " + " · ".join(times))
+            try:
+                chunks = [] if self.busy else self.library.chunks(recording.session_id)
+            except _SAFE_READ_ERRORS:
+                chunks = None  # isolated: the sealed total is unknown this tick
+            if chunks is None:
+                self.captured.setText("수락된 오디오 (저장 확정과 별개): 확인 불가")
+            else:
+                times = []
+                epochs = recording.epochs
+                for track, fmt in recording.formats.items():
+                    previous = sum(
+                        chunk.frame_count / chunk.format.sample_rate
+                        for chunk in chunks
+                        if chunk.track_id == track and chunk.epoch_id != epochs[track]
+                    )
+                    frames = capture_health["tracks"].get(track, {}).get("accepted_frames", 0)
+                    times.append(f"{track} {previous + frames / fmt.sample_rate:.2f}초")
+                self.captured.setText("수락된 오디오 (저장 확정과 별개): " + " · ".join(times))
         for track, meter in self.meters.items():
             from recoryn.ui.meter import peak_percent
 
@@ -1481,6 +1491,10 @@ class MainWindow(QMainWindow):
         if self._pending_deletions:
             # Refresh only the dedicated area; recording/device alerts keep the warning slot.
             self._show_pending_deletions()
+        try:
+            self.ai_bridge.tick()
+        except _SAFE_READ_ERRORS:
+            pass  # isolated: the AI status keeps its last text; recording facts are shown
 
     def _alert(self, text: str) -> None:
         self._alert_text = text
