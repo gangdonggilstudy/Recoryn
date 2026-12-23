@@ -145,3 +145,69 @@
 
   복원 hash는 후보 `03105b52…`와 같다.
 - **회귀:** 제품이 바뀌지 않아 관련 모듈 회귀는 r1 값을 그대로 쓴다. 바뀐 시험 모듈은 위 후보 실행으로 확인했다.
+
+## §OBS-AIB-01 — AI bridge의 삭제 이력 거부(OBS-3·OBS-4, S3)
+
+- **배정:** root r102·r104·r109·r116. 작성 rcy-claude-p8. 판정은 `build/obs-3-4-memo/decisions-r1.json`~`decisions-r4.json`이다. 비작성자 검토는 p9 R1(`build/obs-aib-01/review-p9-r1/report.md`)과 pB 재확인(`build/obs-aib-01/review-pb-r3/report.md`)이다.
+- **경우의 수:** `build/obs-aib-01/case-space.md`(r1), `r2/case-space-r2.md`(r2), `r3/case-space-r3.md`(r3), `r4/case-space-r4.md`(r4). 모두 코드보다 먼저 봉인했다.
+- **기준:** main `ad4a7b1`
+
+### 바뀐 동작
+
+- **OBS-4:** AI operation이 `DELETION_HISTORY_UNAVAILABLE`로 거부되면, 저장 계층이 `StateConflict`로 냈든 `ValidationError`로 냈든 같은 준비 차단 안내를 보인다.
+  - 안내는 "실행 준비 차단·작업 미접수 · 삭제 이력 확인 불가 · …"이고, 실패 콜백 code는 `DELETION_HISTORY_UNAVAILABLE`이다.
+  - 전에는 `ValidationError` 형이 "AI 작업 중단: OPERATION_FAILED_MEDIA_PRESERVED"로 보였다.
+  - G11b live 경로와 같은 규칙이다(`ai_bridge.guarded`). 두 형 밖의 예외는 같은 args를 가져도 매핑하지 않는다.
+- **OBS-3:** 선택 세션의 content load가 일시적 이력 거부로 막힌 뒤, 감사로 이력이 READY가 되면 다음 tick이 content를 한 번 다시 load하고 거부 안내를 지운다.
+  - **작업 상태 key는 바꾸지 않는다.** 이력 영수증 상태는 content 재load에만 쓴다. bridge는 load할 때마다 load **뒤**에 본 영수증 상태를 기억한다. 상태 key가 같아도 지금 영수증 상태가 기억값과 다르면 content만 다시 load하고, 작업 상태는 다시 그리지 않는다.
+  - 그래서 작업 자신의 읽기가 영수증을 무효화해도 준비 차단 안내가 다음 tick에 이전 작업 상태로 덮이지 않는다(p9 P9-01).
+  - bridge나 window가 바쁜 동안에는 다시 load하지 않는다. 미룬 load는 바쁨이 풀린 첫 tick에서 한 번 한다. 영수증이 계속 UNAVAILABLE이면 기억값도 UNAVAILABLE이 되어 반복하지 않는다(pB PB3-01).
+  - content는 load가 거부 안내를 쓰면 사유와 관계없이 표지(`_load_refused`, `__init__`에서 False)를 세운다. 다음 성공 load는 같은 세션·같은 revision이어도 다시 그려 안내를 지우고 표지를 내린다. 다른 세션의 성공 load도 표지를 내린다.
+  - 표지가 없으면 G-P12c의 기존 조건 그대로다.
+  - 삭제 의도처럼 영구적인 거부는 매 tick 다시 읽지 않는다.
+- **다루지 않음:**
+  - OBS-3의 "폴더만 있는 상태" 부분. G-P12c 뒤 load가 안전하므로 결함이 아니다(판정 r1).
+  - tick load 밖 slot(`_version_changed`·`select_version`·`saved`)의 이력 안내(p9 O-4, 기록만)
+
+### 행(`tests/ui/test_obs_aib_01_ui.py`, 실제 MainWindow, 손 literal)
+
+| ID | 내용 | BASE(ad4a7b1) |
+|---|---|---|
+| OBS-AIB-01-01 | `StateConflict(DHU)` operation → 준비 차단 안내, 콜백 DHU | PASS(회귀 고정) |
+| OBS-AIB-01-02 | `ValidationError(DHU)` operation → 01과 같은 안내·콜백 | FAIL |
+| OBS-AIB-01-03 | `_live`의 실제 이력 거부(영수증 UNAVAILABLE) → 감사 READY → tick 1회에 다시 load·안내 해제(다시 그리기 1회). 이어진 같은 세션·revision의 성공 load는 다시 그리지 않음 | FAIL |
+| OBS-AIB-01-04 | 삭제 의도 거부(영수증 READY) → tick이 반복돼도 load 1회 | PASS(회귀 고정) |
+| OBS-AIB-01-05 | 작업 자신의 읽기에서 journal 읽기 실패 → 영수증 무효화·`ValidationError(DHU)` → 준비 차단 안내 → 다음 tick 뒤에도 안내 유지 → 감사 READY 뒤 tick에서 content load 1회·content 안내 해제, 작업 안내 유지 | FAIL |
+| OBS-AIB-01-06 | 이력 외 거부(`ValidationError`, "unreadable") 뒤 같은 revision 성공 load → 다시 그리기 1회, 안내 해제 | FAIL |
+| OBS-AIB-01-07 | A 거부 → B 성공 load 두 번 → 둘째 B load 다시 그리기 0 | PASS(회귀 고정) |
+| OBS-AIB-01-08 | `RuntimeError(DHU)` operation → "AI 작업 중단: OPERATION_FAILED_MEDIA_PRESERVED", 콜백도 그 code | PASS(회귀 고정) |
+| OBS-AIB-01-09-bridge | 패널 자신의 읽기로 영수증 무효화 → `bridge.busy` 중 tick load 0·`job_status` 불변 → 바쁨 해제 tick load 1 → UNAVAILABLE 유지 tick load 1(반복 없음) → 감사 READY 뒤 tick load 2. 모든 단계에서 `job_status` 불변(시험이 센 누적 load 수) | FAIL |
+| OBS-AIB-01-09-window | 09-bridge와 같고, 바쁨이 `window.busy`다 | FAIL |
+
+### 결과(작성자, 이 PC)
+
+| 실행 | 결과 |
+|---|---|
+| 새 10행, BASE / 후보 | 02·03·05·06·09-bridge·09-window FAIL / 10 passed(3회) |
+| 관련 14모듈 LF / CRLF(G-P12c content 행 47 포함) | 1,692 / 1,692 |
+| 정적 | ruff check·format PASS. `mypy src/recoryn scripts packaging` 101파일 0 issue(r3 제품과 bytes 같음, r3에서 실행) |
+
+**변이(새 모듈)**
+
+| 변이 | 실패 행 |
+|---|---|
+| guarded를 `StateConflict`만으로 되돌림 | 02, 05 |
+| content 재load 갈래 제거 | 03, 05, 09 |
+| 상태 key가 매 tick 바뀜 | 04, 05, 09 |
+| load 전 영수증 상태를 기억 | 03 |
+| 상태 key에 이력 상태를 다시 넣음 | 05 |
+| 표지를 세우지 않음 | 03, 05, 06 |
+| 표지를 내리지 않음 | 03, 07 |
+| 조건 없이 다시 그림 | 03, 07 |
+| 표지를 이력 사유에서만 세움 | 06 |
+| 같은 세션 load에서만 표지를 내림 | 07 |
+| guarded가 모든 예외 형의 DHU args를 매핑 | 08 |
+| 새 갈래의 바쁨 조건 제거 | 09(바쁜 tick에서 load 1) |
+| 새 갈래가 load 뒤 기억값을 갱신하지 않음 | 05, 09(UNAVAILABLE 유지 tick에서 load 반복) |
+
+- **미검증:** a11y 전체(1,254, HEAVY), 원격 CI, 실제 GUI
