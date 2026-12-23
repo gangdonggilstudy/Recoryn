@@ -309,7 +309,11 @@ def test_case_space_has_exact_unique_ids_and_all_invalid_outcomes_are_retained()
 @pytest.mark.parametrize("complete", (False, True), ids=("partial", "full"))
 @pytest.mark.parametrize("first", ("publish", "cancel"))
 def test_three_connections_observe_atomic_first_commit(
-    first: str, complete: bool, tmp_path: Path, executed_ids: list[str]
+    first: str,
+    complete: bool,
+    tmp_path: Path,
+    executed_ids: list[str],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     with (
         fixture(tmp_path) as f,
@@ -318,6 +322,22 @@ def test_three_connections_observe_atomic_first_commit(
     ):
         gate, release, edit_called, other_called, rival_sql = (threading.Event() for _ in range(5))
         expired = []
+        pending = threading.Event()
+        rival_thread = [None]
+        pending_tokens = []
+        queue = f.library._sql_owner.coordinator
+        assert f.jobs._sql_owner.coordinator is queue and canceller._sql_owner.coordinator is queue
+        original_request = queue.request
+
+        def requested(*args, **kwargs):
+            token = original_request(*args, **kwargs)
+            if threading.get_ident() == rival_thread[0]:
+                assert token.kind == "job" and token.state == "PENDING"
+                pending_tokens.append(token)
+                pending.set()
+            return token
+
+        monkeypatch.setattr(queue, "request", requested)
         connection = f.jobs._db if first == "publish" else canceller._db
         needle = "INSERT INTO content_events" if first == "publish" else "INSERT INTO events"
 
@@ -337,6 +357,7 @@ def test_three_connections_observe_atomic_first_commit(
 
         def pub() -> str | None:
             if first == "cancel":
+                rival_thread[0] = threading.get_ident()
                 other_called.set()
             try:
                 return publish(f, complete, f.ids["base"])
@@ -345,6 +366,7 @@ def test_three_connections_observe_atomic_first_commit(
 
         def cancel() -> None:
             if first == "publish":
+                rival_thread[0] = threading.get_ident()
                 other_called.set()
             canceller.cancel(f.attempt.job_id)
 
@@ -379,13 +401,16 @@ def test_three_connections_observe_atomic_first_commit(
                         (f.attempt.attempt_id,),
                     ).fetchone() == ("RUNNING", None, f.attempt.fence)
                 trailing = pool.submit(cancel if first == "publish" else pub)
-                assert other_called.wait(5) and rival_sql.wait(5)
+                assert other_called.wait(5) and pending.wait(5)
+                assert pending_tokens and all(token.state == "PENDING" for token in pending_tokens)
+                assert not rival_sql.is_set(), "no native BEGIN before actual D grant"
                 editing = pool.submit(edit)
                 assert edit_called.wait(5) and not editing.done() and not trailing.done()
             finally:
                 release.set()
             first_result = leading.result(timeout=5)
             other_result = trailing.result(timeout=5)
+            assert rival_sql.wait(5), "actual rival BEGIN follows D grant"
             f.ids["edit"] = editing.result(timeout=5)
         connection.set_trace_callback(None)
         rival.set_trace_callback(None)
