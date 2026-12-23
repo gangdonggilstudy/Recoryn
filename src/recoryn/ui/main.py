@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import os
 import sqlite3
 import sys
@@ -11,8 +12,8 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QSignalBlocker, Qt, QThreadPool, QTimer
-from PySide6.QtGui import QAction, QCloseEvent, QKeySequence
+from PySide6.QtCore import QSignalBlocker, Qt, QThreadPool, QTimer, Signal
+from PySide6.QtGui import QAction, QCloseEvent, QFocusEvent, QKeyEvent, QKeySequence, QWheelEvent
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
@@ -123,12 +124,55 @@ class PolicyComboBox(QComboBox):
 
     ``currentText()``/``setCurrentText()`` keep working with the three policy enums so
     existing callers read and set the same values; the displayed text is the alias.
+
+    G-P16b-2 (C-W2) input classification: closed-combo navigation keys, typeahead and the
+    wheel only browse; ``user_input`` is true exactly while such an event is processed (Qt
+    emits their ``activated``/``currentIndexChanged`` inside it). Enter commits, Escape
+    reverts, and a focus move by Tab, Backtab, mouse or shortcut confirms a user's browse
+    (the window ignores a move to the enabled reset button: its press decides).
     """
+
+    confirmed = Signal(bool)  # implicit: a focus move rather than Enter or a list choice
+    reverted = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
+        self.user_input = False
         for policy, text in LABELS.items():
             self.addItem(text, policy)
+
+    def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802 - Qt API
+        key = event.key()
+        if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and not self.view().isVisible():
+            event.accept()
+            self.confirmed.emit(False)  # a closed combo's Enter never emits activated
+            return
+        if key == Qt.Key.Key_Escape and not self.view().isVisible():
+            event.accept()
+            self.reverted.emit()
+            return
+        self.user_input = True
+        try:
+            super().keyPressEvent(event)
+        finally:
+            self.user_input = False
+
+    def wheelEvent(self, event: QWheelEvent) -> None:  # noqa: N802 - Qt API
+        self.user_input = True
+        try:
+            super().wheelEvent(event)
+        finally:
+            self.user_input = False
+
+    def focusOutEvent(self, event: QFocusEvent) -> None:  # noqa: N802 - Qt API
+        super().focusOutEvent(event)
+        if event.reason() in (
+            Qt.FocusReason.TabFocusReason,
+            Qt.FocusReason.BacktabFocusReason,
+            Qt.FocusReason.MouseFocusReason,
+            Qt.FocusReason.ShortcutFocusReason,
+        ):
+            self.confirmed.emit(True)  # popup, window switch and other reasons never do
 
     def currentText(self) -> str:  # noqa: N802 - Qt API
         data = self.currentData()
@@ -222,6 +266,12 @@ class MainWindow(QMainWindow):
         self._policy_applying = False
         self._policy_announce = a11y.qt_announce
         self.policy = PolicyController(policy_store, self._policy_submit, self._show_policy)
+        # G-P16b-2 (C-W1): a transiently unreadable setting is re-queried on this one
+        # single-shot timer, re-armed after every notification; never from _tick.
+        self.policy.enable_retry_poll()
+        self._policy_retry = QTimer(self)
+        self._policy_retry.setSingleShot(True)
+        self._policy_retry.timeout.connect(self._policy_poll)
         self.setWindowTitle("Recoryn — 로컬 AI 음성 기록")
         self.resize(1180, 780)
         self._build()
@@ -409,6 +459,8 @@ class MainWindow(QMainWindow):
         self.device_policy = PolicyComboBox()
         self.device_policy.currentIndexChanged.connect(self._policy_changed)
         self.device_policy.activated.connect(self._policy_activated)
+        self.device_policy.confirmed.connect(self._policy_confirmed)
+        self.device_policy.reverted.connect(self._policy_reverted)
         form.addRow("AI 실행 정책", self.device_policy)
         self.policy_status = QLabel("")
         self.policy_status.setWordWrap(True)
@@ -1520,20 +1572,51 @@ class MainWindow(QMainWindow):
             self._policy_announce(
                 self.policy_status, view.text, a11y.ASSERTIVE if urgent else a11y.POLITE
             )
+        self._arm_policy_retry()
+
+    def _arm_policy_retry(self) -> None:
+        """C-W1: (re)arm the re-query timer for the controller's next due time, or stop."""
+        due = self.policy.next_retry_at()
+        if due is None:
+            self._policy_retry.stop()
+            return
+        # The controller's own monotonic clock (injected in tests), never the wall clock.
+        # Rounded up so the timer is never armed for earlier than the due time.
+        delay = max(0.0, due - self.policy._clock())
+        self._policy_retry.start(math.ceil(delay * 1000))
+
+    def _policy_poll(self) -> None:
+        # A coarse timer can expire a little before the due time; the controller then does
+        # nothing (False) and the same rule re-arms the timer for the time still left.
+        if not self._closing_requested and not self.policy.poll_retry():
+            self._arm_policy_retry()
 
     def _policy_changed(self, index: int) -> None:
-        """Any index change (program or user) applies to new requests now, unsaved."""
+        """Any index change applies to new requests now and is browsed, never saved."""
         if self._policy_applying or not hasattr(self, "policy"):
             return
         policy = self.device_policy.itemData(index)
         if isinstance(policy, str):
-            self.policy.select(policy, user=False)
+            source = "user" if self.device_policy.user_input else "program"
+            self.policy.browse(policy, source=source)
 
     def _policy_activated(self, index: int) -> None:
-        """Only an activation by the user is saved (restore, poll and tabs never are)."""
-        policy = self.device_policy.itemData(index)
-        if isinstance(policy, str):
-            self.policy.select(policy, user=True)
+        """A choice from the open list commits; a closed key or wheel only browsed."""
+        if self.device_policy.user_input:
+            return
+        if isinstance(self.device_policy.itemData(index), str):
+            self.policy.commit()
+
+    def _policy_confirmed(self, implicit: bool) -> None:
+        button = self.policy_reset_button
+        if implicit and button.isEnabled() and QApplication.focusWidget() is button:
+            # Qt names the new focus widget before the combo's FocusOut: moving to the
+            # reset button is the way to reset, so the button press decides, not the move.
+            return
+        self.policy.commit(implicit=implicit)
+
+    def _policy_reverted(self) -> None:
+        self.policy.revert()
 
     def reset_policy(self) -> None:
         """Replace a damaged setting only after an explicit Yes (default and Esc: No)."""
@@ -1690,6 +1773,10 @@ class MainWindow(QMainWindow):
             self.warning.setText("현재 작업의 확인을 기다린 뒤 닫아주세요.")
             return
 
+        # G-P16b-2 (C-W3): a user's unconfirmed browse is confirmed by closing; the
+        # re-query timer stops for good; the started write completes during shutdown.
+        self.policy.commit(implicit=True)
+        self._policy_retry.stop()
         self._closing_requested = True
         self.history.close()
         self.policy.close()  # a late load/save answer is ignored from now on

@@ -1198,3 +1198,269 @@ AUTO 문구는 NOTE가 없다.
 - r1이 보고한 `ui/models.py` 노트는 r2에서 고쳤다.
 - a11y 전체(1,254)는 HEAVY라 돌리지 않았다. POLICY_DESCRIPTION은 바뀌지 않았고, a11y 시험에는 이 code의 단언이 없다.
 - 원격 CI, 실제 GUI 표시 폭
+
+## 13. G-P16b-2 — 정책 블록 배선(main.py, 구현, 단위 2)
+
+- **배정:**
+  - r1: root r82(구현), r83(16b-1 r3 먼저), r111(HEAVY 승인, BASE `ad4a7b1`). 작성 rcy-claude-pa, 계약 작성 rcy-claude-pb.
+  - r2: root r134(판정 decisions-r7·r8). r2 변경분 작성 rcy-claude-p8.
+- **근거:** 계약 r3 §4 C-W1~C-W4, cases r3 §2.2·§3·§4, decisions-r1~r8, 단위 1 API(§11), 검토 R1(`build/g-p16b-2/review-root-r1/report.md`, RV-01~06)
+- **경우의 수:**
+  - 봉인본 `build/g-p16b-2/case-space.md` `60d67307…`(r1)
+  - r2 추록 `build/g-p16b-2/r2/case-space-r2.md` `2d1525eb…`. r2 코드보다 먼저 봉인했다.
+  - 봉인본은 문서 절을 §12로 적었으나, §12는 DEF-G16-GUIDE가 먼저 쓰므로 이 절은 §13이다.
+- **BASE(r2):** UI-S3-AB r3 후보(main `44fa342` 위)
+  - r1 BASE는 main `ad4a7b1`이었다.
+  - 두 BASE에서 정책 관련 bytes(`device_policy.py`, G16 시험 3파일, 이 문서의 §12까지)는 같다. `main.py`의 차이는 UI-S3-AB 변경뿐이고, 정책 블록 밖이다.
+- **바꾼 파일(BASE 대비):** `src/recoryn/ui/main.py`(+95/−8), `tests/ui/test_device_policy_ui.py`(+649/−13), 이 문서(§13). `device_policy.py`는 바꾸지 않는다.
+
+### 13.1 배선 명세
+
+**C-W2 입력 분류(`PolicyComboBox`)**
+
+| 입력 | 처리 |
+|---|---|
+| 닫힌 콤보의 Enter·Return | 신호 `confirmed(False)`(명시 commit). 이벤트를 받는다 |
+| 닫힌 콤보의 Escape | 신호 `reverted`. 이벤트를 받는다 |
+| 그 밖의 keyPress(↓·↑·PageUp·PageDown·Home·End·타입어헤드), wheel | 처리하는 **동안만** 입력 표지 `user_input` = 참(R3-I3). 처리 뒤 거짓. Space·F4·Alt+↓는 목록을 연다(Qt 그대로) |
+| focusOut, 이유 Tab·Backtab·Mouse·Shortcut | `confirmed(True)`(암묵 commit). 목적지가 활성 재설정 버튼이면 창이 무시한다(r2 RV-02, 아래) |
+| focusOut, 그 밖의 이유(Popup·ActiveWindow·Other) | 무시 |
+
+**MainWindow 정책 슬롯**
+
+| 슬롯 | 동작 |
+|---|---|
+| `_policy_changed(index)` | 복원 guard면 무시. 아니면 `policy.browse(policy, source="user" if 표지 else "program")` |
+| `_policy_activated(index)` | 표지가 참이면 무시(닫힌 키·휠은 이미 browse). 아니면 `policy.commit()`(목록 선택. 표지 없는 합성 emit도 같음) |
+| `confirmed(implicit)` | **r2 RV-02 (a):** implicit이고, 재설정 버튼이 활성이고, `QApplication.focusWidget()`이 그 버튼이면 아무것도 하지 않는다. 버튼 press가 재설정 질문으로 이어진다. 그 밖에는 `policy.commit(implicit=implicit)` |
+| `reverted` | `policy.revert()` |
+
+- **RV-02 적용 범위:**
+  - focusOut의 암묵 확정에만 적용된다. 닫기의 암묵 commit은 closeEvent가 controller를 직접 부르므로 그대로다.
+  - 버튼에서 다시 다른 곳으로 가면 콤보에 초점이 없으므로 확정이 없다.
+  - 재설정 질문에 예이면 훑은 값으로 손상 파일을 교체한다. 아니요이면 쓰기 0이고 BROWSING이다.
+
+**C-W1 재조회 타이머**
+
+- `policy.start()` 전에 `enable_retry_poll()`을 부른다. single-shot `QTimer` `_policy_retry`를 둔다.
+- 매 `_show_policy` 뒤 `next_retry_at()`이 None이면 정지한다. 아니면 `math.ceil(max(0, 예약 − policy._clock()) × 1000)` ms로 다시 건다. r2에서 반올림을 올림으로 바꿨다(RV-01).
+- 만료하면, 닫는 중이 아닐 때 `poll_retry()`를 부른다.
+- **C-W1 추록(r2, RV-01):** `poll_retry()`가 False이고 예약이 남아 있으면 같은 규칙으로 다시 건다.
+  - False인데 예약이 남는 경우는 "시계 < 예약" 하나뿐이다. `_ticket ≠ 0`·닫힘·poll 없음이면 `next_retry_at()`이 None이다(`device_policy.py` :712·:717·:722·:756·:823-824).
+  - 그래서 재무장 간격은 1 ms 이상이다. 0 ms 반복은 없다.
+- `_tick`에는 넣지 않는다. PreciseTimer는 쓰지 않는다(판정상 선택. 이른 만료는 재무장이 바로잡는다).
+
+**C-W3 닫기:** closeEvent는 `busy` 확인 → `policy.commit(implicit=True)` → `_policy_retry.stop()` → 기존 닫기 순서다. 대기 저장은 합치지 않는다. shutdown의 `_policy_pool.waitForDone()`이 시작된 쓰기와 대기 쓰기를 끝낸다(지연은 §13.8).
+
+**C-W4:** 기존 `_show_policy`가 표시와 알림을 한다. BROWSING은 controller가 announce=False로 notify하므로 알림 0이다.
+
+**작성자 해석(구현 검토자 확인 대상)**
+
+| ID | 해석 | 이유 |
+|---|---|---|
+| I-U2-1 | 표지 없는 `activated`는 목록 선택으로 보고 명시 commit한다 | RG 실측: 닫힌 키·휠의 `activated`는 그 이벤트 처리 중 동기로 난다. 기존 `select()` 장치(`setCurrentIndex` 뒤 `activated.emit`)가 "사용자 확정 = 저장"으로 계속 판정된다 |
+| I-U2-2 | 타이머 간격에 `policy._clock`(controller 단조 시계)을 쓴다 | 계약 C-W1 "policy 시계의 현재". 단위 1에 공개 시계가 없고 단위 2는 `device_policy.py`를 바꾸지 않는다. 검토 R1은 다음 단위 1 변경 때 공개 접근자를 권했다 |
+| I-U2-3 | 단축키 초점 이동은 `widget.setFocus(Qt.ShortcutFocusReason)`로 만든다 | 창에 mnemonic이 없다. buddy 단축키가 Qt 안에서 주는 이유 값과 같다(RG-07) |
+
+### 13.2 Qt 실측(봉인 전, BASE 창, offscreen)
+
+**r1 RG**
+
+| 행 | 입력 | 실측 |
+|---|---|---|
+| RG-01 | 닫힌 ↓ | `activated` 1, `currentIndexChanged` 1, index 0 → 1 |
+| RG-02 | 휠 아래 1칸 | `activated` 1, changed 1, index 0 → 1 |
+| RG-03 | Alt+↓ → ↓ → Enter | 목록 열림, `activated` 1 |
+| RG-04 | 목록 열고 항목 2 클릭 | `activated` 1, index → 2 |
+| RG-05 | 닫힌 Enter | `activated` 0, changed 0 |
+| RG-06 | Space, F4 | 목록 열림, `activated` 0 |
+| RG-07 | Tab·Backtab·마우스·단축키 | FocusOut 이유 Tab·Backtab·Mouse·Shortcut 각 1 |
+| RG-08 | 목록 열기 / 다른 창 활성화 | [Popup, Other] / [ActiveWindow] |
+
+계약 C-W2의 가정과 모두 일치했다. RG 행은 후보 창에서 같은 사실을 다시 확인하는 사실 기록 행이다.
+
+**r2 F(INVALID 파일, 재설정 버튼 활성, 콤보 초점)**
+
+| ID | 조작 | 콤보 FocusOut 때 `QApplication.focusWidget()` |
+|---|---|---|
+| F-1 | Tab | 재설정 버튼(이유 Tab) |
+| F-2 | 재설정 버튼 마우스 클릭 | 재설정 버튼(이유 Mouse). press가 버튼에 닿는다 |
+| F-3 | Backtab | "모델 폴더 선택" 버튼 |
+| F-4 | `local_model` 마우스 클릭 | `local_model` |
+| F-5 | (RESTORED, 버튼 비활성) 버튼에 단축키 초점·Tab·마우스 | 버튼은 초점을 받지 않는다(콤보, 다음 체크박스, 콤보) |
+
+Qt는 FocusOut을 보내기 전에 새 초점 위젯을 정한다. 그래서 RV-02의 목적지 판정이 focusOut 처리 안에서 가능하다.
+
+### 13.3 가족과 분모(단위 2)
+
+**KB(50행, 행마다 새 Library·새 창):**
+- 초기 상태는 설정 파일 v1(CPU_ONLY), RESTORED, 알림 비움이다. KB-48~50만 `b"{"`(INVALID)에서 시작한다.
+- "저장"은 호출 기록 store의 `save` 호출 수다(R3-05 2).
+- **r2 RV-03:** 키·휠로 훑는 모든 행은 훑기 입력 직후 `(save, 상태) == (0, BROWSING)`를 단언한다(helper `kb_browse`). 대상은 KB-01~38·40~42·48~50이다.
+- KB-01~36 = 입력 {↓→GPU_ONLY, End→AUTO, 휠→GPU_ONLY, 타입어헤드 "A"→AUTO}(바깥) × 끝 {없음, Enter, 목록, Tab, Backtab, 마우스, 단축키, Escape, 닫기}(안쪽)
+
+| 끝 | 손 기대 |
+|---|---|
+| 없음 | save 0, BROWSING, current = 착지 값, 알림 [], 문구 = BROWSING user 문장, 파일 v1(CPU) |
+| Enter, 목록, Tab, Backtab, 마우스, 단축키 | save 1, SAVED, 파일 v1(착지 값), 알림 [(SAVED 문장, polite)] |
+| 닫기 | 창이 닫힌 뒤 save 1, 파일 v1(착지 값) |
+| Escape | save 0, current CPU, RESTORED, 알림 [], 파일 v1(CPU) |
+
+| 이름 행 | 진행 | 기대 |
+|---|---|---|
+| KB-37 | ↓ ↓ → Enter | save 1, 파일 v1(FALLBACK), SAVED |
+| KB-38 | ↓ → ↑ → Tab | save 1(멱등), 파일 v1(CPU), (ino, mtime_ns) 불변, SAVED POLITE 1 |
+| KB-39 | Enter만 | save 1(멱등), SAVED |
+| KB-40 | ↓ → busy → `close()` | 닫기 거부, save 0, BROWSING. busy 해제 → `close()` → save 1, 파일 v1(GPU) |
+| KB-41 | ↓ → Alt+↓ → `hidePopup()` | save 0, BROWSING |
+| KB-42 | ↓ → 다른 창 활성화 | save 0, BROWSING |
+| KB-43~46 | 훑기 없이 {Backtab, 마우스, 단축키, 닫기} | save 0, 파일 v1(CPU). 닫기 외 RESTORED |
+| KB-47 | `setCurrentText("GPU_ONLY")`(program browse) | 문구 "현재 실행: GPU_ONLY · 선택 중 · 저장 안 됨, Enter를 누르면 저장합니다" + NOTE. 이어 `close()` → save 0 |
+| KB-48(r2) | INVALID → ↓ → 재설정 버튼 마우스 클릭(답 예) | 질문 1(그때 초점 버튼), SAVED, current GPU, 파일 v1(GPU), `save` 0(재설정은 `reset_invalid`), 알림 [(SAVED 문장(GPU), polite)] |
+| KB-49(r2) | INVALID → ↓ → Tab → Space(답 아니요) | Tab 뒤 초점 버튼, save 0, BROWSING, 버튼 활성. Space 뒤 질문 1, 파일 `b"{"` 불변, BROWSING, store 호출 ["load"] |
+| KB-50(r2) | INVALID → ↓ → `local_model` 마우스 클릭 | 암묵 commit save 1, REFUSED/RESET_REQUIRED → INVALID, 파일 `b"{"` 불변, 알림 우선순위 ["assertive"], 질문 0 |
+
+**RG(8행):** §13.2 r1 RG를 단언으로 둔다.
+
+**RW(9행):**
+- 조합(RW-01~08): 재조회 결과 {RESTORED, 3회 실패} × 창 {열림, 닫기 직전} × 선택 {없음, 훑기}
+- **r2 RV-04:** 훑기 입력은 **End(→ AUTO)**다. 파일의 GPU_ONLY와 다른 값이라, 덮어쓰기가 있었다면 bytes가 달라진다.
+  - r1의 ↓(GPU)는 store의 멱등 저장(`device_policy.py` :432-434) 때문에 같은 값 덮어쓰기를 bytes로도 identity로도 볼 수 없었다.
+- 장치: controller 시계는 `partial(PolicyController, monotonic=fake)`로 주입한다(t0 = 100.0). 시작 load는 UNAVAILABLE/LOCK_TIMEOUT이다. 시험은 fake 시계를 옮긴 뒤 `timeout.emit()`으로 발화한다.
+- 공통 기대: 시작 뒤 타이머 활성, 간격 5000 ms
+
+| 경우 | 기대 |
+|---|---|
+| RESTORED × 열림 × 없음 | 발화 → current GPU, RESTORED, 알림 [(RESTORED 문장, polite)], 타이머 비활성, AI 호출 0 |
+| RESTORED × 열림 × 훑기 | BROWSING 유지, current AUTO 유지, 알림 0, file_policy GPU, 타이머 비활성 |
+| 3회 실패 × 열림 × {없음, 훑기} | 간격 5000 → 15000 → 45000 → 비활성. UNAVAILABLE 또는 BROWSING 유지 |
+| 둘 × 닫기 직전 × 없음 | `close()` → 타이머 비활성, store load 1, save 0, 파일 v1(GPU)·identity 불변 |
+| 둘 × 닫기 직전 × 훑기 | 타이머 비활성, load 1. 암묵 commit save 1이다. 관측 없음이라 save(None)이고, 파일 v1(GPU)이 있으면 CONFLICT/UNOBSERVED다. 파일 v1(GPU)·identity 불변 |
+
+**RW-09(r2, RV-01 이른 만료):**
+- fake 시계를 예약(105.0) 직전으로 옮기고 `timer.stop()` → `timeout.emit()`으로 single-shot 만료를 모사한다.
+- 시각은 이진수로 정확한 값을 쓴다. 판정의 "−0.001 s"는 `105 − 0.001`의 부동소수 오차로 `1.0000000000047748` ms가 되고, 올림하면 2가 된다.
+
+| 단계 | fake 시계 | 기대 |
+|---|---|---|
+| 1 | 100.0 | UNAVAILABLE, 활성, 5000 |
+| 2 | 105 − 2⁻¹⁰ | load 1, 활성, 간격 1, `next_retry_at()` 105.0, 문구 불변, 알림 [] |
+| 3 | 105 − 2⁻¹² | load 1, 활성, 간격 1(반올림이면 0) |
+| 4 | 105.0 | load 2, RESTORED, current GPU, 비활성, 알림 [(RESTORED 문장, polite)], save 0 |
+
+**분모:**
+
+| 가족 | r1 | r2 |
+|---|---:|---:|
+| KB | 47 | 50 |
+| RG | 8 | 8 |
+| RW | 8 | 9 |
+| 단위 2 합 | 63 | **67** |
+
+- G16 합계는 636 + 132(단위 1 r3, §11.14) + 67 = **835**다.
+- **분모 밖 보강 행:**
+  - X-B2: 재조회 제출 뒤 `close()`. 늦은 응답은 무시되고, 재조회 work의 store I/O는 0이다.
+  - 가족 census 1행(`test_declared_g16b_ui_denominators_are_complete_and_unique`): KB 50, RW 9
+- UI 시험 파일은 BASE 263행에서 후보 332행이 된다(+69).
+
+### 13.4 다시 기대를 쓰는 기존 행(새 분모 아님)
+
+- **U 45행(Arrow 18 ∪ poll new 36):**
+  - 실제 ↓ → 저장 0, BROWSING, 알림 0. 이어 Enter → 저장 1.
+  - 끝 알림(R3-05 3): SAVED는 POLITE 1, 거부·실패는 ASSERTIVE 1.
+  - 행마다 `audit_window(window)`(SEnv.audit에서 옮긴 module 함수, 기대 불변)
+- **X-01:** ↓ 뒤 Enter로 저장한다.
+
+### 13.5 변이와 결과(r2, UI 파일 332행)
+
+판정 기준은 사본에서 하나씩 적용해 failed > 0, error 0, 지정 행 포함이다. CONTROL은 332 passed다.
+
+| ID | 주입 | 지정 검출 행 | r2 결과(실패 행 수) |
+|---|---|---|---|
+| PM-14 | 닫힌 키·휠 훑기를 확정으로(BASE 동작) | KB-01~36 | KILLED 94 |
+| PM-15 | FocusOut 확정 누락 | KB Tab·Backtab·마우스·단축키 16, KB-50 | KILLED 18: 16행 + KB-38·50 |
+| PM-16 | 닫기 확정 누락 | KB 닫기 4, KB-40, RW-04·08 | KILLED 7: 지정 7행 |
+| PM-17 | 훑기에도 알림 | KB 없음 4 | KILLED 89 |
+| PM-18 | 휠을 훑기에서 뺌 | KB 휠 9 | KILLED 9: KB-19~27 |
+| PM-19 | 닫기 때 타이머 정지 누락 | RW-03·07 | KILLED 3: RW-03·07, X-B2 |
+| PM-26 | Popup에서 확정 | KB-41, KB 목록 4 | KILLED 5: 지정 5행 |
+| PM-30 | Escape가 저장 | KB Escape 4 | KILLED 4: 지정 4행 |
+| PM-31 | 닫힌 Enter를 `activated`에 기댐 | KB Enter 4, KB-39 | KILLED 52 |
+| PM-39 | FocusOut·닫기가 명시 commit | KB-43~46 | KILLED 25: KB-43~49, RW-03·07 포함 |
+| PM-43 | 표지 없는 changed를 user browse로 | KB-47 | KILLED 1: KB-47 |
+| PM-44(r2) | False 뒤 재무장 없음(r1 동작) | RW-09 | KILLED 1: RW-09 |
+| PM-45(r2) | 간격 반올림(r1 식) | RW-09 | KILLED 1: RW-09 |
+| PM-46(r2) | 재설정 버튼 목적지 건너뜀 없음(r1 동작) | KB-48·49 | KILLED 2: KB-48·49 |
+| PM-47(r2) | 목적지 판정 없이 "버튼 활성이면" 건너뜀 | KB-50 | KILLED 1: KB-50 |
+| PM-48(r2, 동등) | 활성 판정 없이 "목적지가 버튼이면" 건너뜀 | 없음 | 기대대로 생존(332 passed). 비활성 버튼은 초점을 받지 않는다(F-5) |
+
+- 기존 G16 변이 M01~M19·GM1~GM10은 root가 정확 tree QA 때 정한다(r71).
+- **SV-04(민감도, 필수 변이 아님):** store의 UNOBSERVED 거부를 끈 `device_policy.py` 사본에서 RW-04·08만 돌렸다. r1 시험(↓ = 파일과 같은 GPU)은 2 passed로 덮어쓰기를 보지 못했다. r2 시험(End = AUTO)은 2 failed다. 파일이 v1(FALLBACK)으로 덮어써진 것을 bytes 단언이 잡았다(`runs/sv04-r1`, `runs/sv04-r2`).
+
+### 13.6 BASE FAIL 실측(BASE `main.py` + r2 시험)
+
+- **101 FAIL / 231 PASS(수집 332), 봉인 추록의 손 예상과 같다:**
+  - U 45
+  - KB 45: 01~42, 48~50
+  - RW 9
+  - X-01
+  - X-B2
+- KB의 훑기 44행은 모두 훑기 직후 단언에서 실패한다(`(1, 'SAVING') == (0, 'BROWSING')`). BASE는 닫힌 ↓에서 바로 저장하기 때문이다. KB-39는 Enter만으로는 저장되지 않아 실패한다.
+- KB-43~47과 RG 8은 PASS다.
+- r1에서는 KB 확정 끝 행이 BASE에서도 PASS했다("저장 1, SAVED"와 우연히 같아졌다). RV-03의 훑기 직후 단언으로 이 행들도 BASE를 판별한다.
+
+### 13.7 구현 결과(r2 작성자, 이 PC, BASE + 후보 코드 2파일)
+
+| 게이트 | 결과 |
+|---|---|
+| BASE FAIL | 101 / 231(§13.6) |
+| UI 파일 후보 | 332 passed |
+| G16 3파일 LF ×3 / CRLF | 855 / 855 / 855 / 855 passed |
+| 변이 | CONTROL 332 passed, 필수 15/15 KILLED, error 0, PM-48 동등 생존(§13.5) |
+| SV-04 | r1 시험 2 passed(검출 못 함) / r2 시험 2 failed(검출) |
+| 통합 회귀(`test_resource_policy.py`, `test_deletion_history_authority.py`) | 692 passed |
+| 정적 | ruff check 0, format 260 파일 통과, mypy 101 파일 0 issue |
+| `tests/ui` 전체 LF / CRLF | 실행하지 않음. HEAVY 요청(UI-S3-AB r3와 묶음, root 승인 뒤) |
+
+- r1 결과(`ad4a7b1` 위)는 `build/g-p16b-2/report.md`에 이력으로 남긴다. G16 851 ×4, 변이 11/11, `tests/ui` 전체 4,261 ×2, 통합 692였다.
+
+### 13.8 닫기 지연 실측(r2 RV-05, probe)
+
+- **장치:** 실제 창과 실제 store, 이 PC의 TEMP(C:)다. 파일 v1(CPU), RESTORED에서 시작한다.
+  - GUI 스레드에서 이어서 `browse(v, source="user")` + `commit()`을 1+n번 부른다. v는 GPU → AUTO → CPU로 돌아 모든 저장이 실제로 쓴다.
+  - 곧바로 `close()`를 부르고 `_closing`이 참이 될 때까지를 `perf_counter`로 쟀다. 기준선(n = −1)은 저장이 없다.
+  - 각 5회다(`build/g-p16b-2/r2/probes/rv05.jsonl`).
+
+| 대기 n(저장 1+n) | 실행된 save | 중앙값 | 최대 |
+|---:|---:|---:|---:|
+| 기준선(저장 없음) | 0 | 9.8 ms | 10.6 ms |
+| 0 | 1 | 14.0 ms | 17.8 ms |
+| 1 | 2 | 19.9 ms | 22.0 ms |
+| 4 | 5 | 39.7 ms | 42.1 ms |
+| 16 | 17 | 105.4 ms | 129.9 ms |
+| 64 | 65 | 320.3 ms | 363.3 ms |
+
+- **결과:**
+  - 모든 경우 실행된 save 수는 1+n이고, 끝 파일은 마지막으로 확정한 값이다.
+  - 닫기 지연은 저장 1개당 약 4.8 ms씩 선형으로 는다((320.3 − 9.8) / 65).
+- **해석과 한계:**
+  - 저장은 확정할 때마다 하나씩 쌓이고 합치지 않는다(C-W3). 그래서 실제 n은 앞 저장이 끝나기 전에 사용자가 다시 확정한 횟수다.
+  - 측정은 이 PC의 SSD와 offscreen에서만 했다. 느린 디스크, 백신 검사, 다른 드라이브의 설정 경로에서는 더 길 수 있고, 이 표는 그 보장이 아니다.
+
+### 13.9 봉인본·판정과 다른 점
+
+- **PM-18 검출 행:** r1에서는 4행(KB-19·20·21·26)이었다. r2는 RV-03의 훑기 직후 단언으로 봉인본 예상대로 휠 9행이 됐다.
+- **절 번호:** 봉인본 §7의 "g16 문서 §12"는 §13이다(DEF-G16-GUIDE가 §12를 먼저 씀).
+- **RW-09 시각(r2):** 판정의 "예약 −0.001 s" 대신 이진수로 정확한 −2⁻¹⁰ s와 −2⁻¹² s를 쓴다(§13.3).
+- **KB-50(r2, 작성자 추가):** 판정 r7의 KB 두 행(48·49) 밖이다. 목적지 판정을 뺀 변이 PM-47을 죽이려고 더했다.
+- **SV-04(r2):** 판정 r7 RV-04에 대한 민감도 확인이다. 필수 변이가 아니다.
+
+### 13.10 남는 것
+
+- 비작성자 재확인(root 하위 에이전트)
+- `tests/ui` 전체 LF·CRLF HEAVY(UI-S3-AB r3와 묶음, root 승인 뒤, `build/g-p16b-2/r2/heavy-request.md`)
+- root 정확 tree gate(원격 CI)
+- **관찰(이 단위 밖):**
+  - BROWSING user 문장의 "다른 곳으로 이동하면 저장합니다"에서 재설정 버튼 이동만 예외다(RV-02 (a)).
+  - 탭 전환·앱의 `setFocus()`(OtherFocusReason)는 확정하지 않는다. 판정 r7은 이를 나중 계약 노트로 남겼다.
+- Windows 실장비의 실제 키보드·마우스·스크린 리더 확인은 하지 않았다(offscreen만).
