@@ -453,3 +453,41 @@ ruff check·format check(217파일)·`mypy src/recoryn scripts packaging`(95sour
 - 실제 큰 WASAPI packet 발생률·장치·실음성·HDD/백신·장기세션·상한 포맷 메모리 압박은 NOT_RUN이며 외부 게이트다. 12초 모사 결과로 그 전체를 보장하지 않는다. 실제 모델·네트워크·다운로드·설치·vault 쓰기는 실행하지 않았다.
 - G-P10 인계: media의 미상 시각 연속 fragment·사건/위치/시각 품질 경계와 source frame mapping 보존을 유지해야 한다. G-P17b 인계: 원자 packet 수락과 소비자 last-fragment checkpoint·packet 끝 회전 규칙, 기존 G17R-05 후속은 별도다.
 - GS-P11a는 C00의 다음 시작 신호 전까지 계약 재대조만 한다. 이번 단위에서 library.py의 삭제 권위·cache 정책은 바꾸지 않았다.
+
+## GS-P06b. 단일 PCMBlock 입구의 packet 완결 검증
+
+- **원 발견:** GS-P06 독립 검토 GS06R-01(S3)이다(`docs/reviews/gs06-capture-packet-split-review.md:182-201`).
+- **계약·판정:** `build/gs-p06b-contract/r1/` 계약 r1, decisions-r1(규칙 R 수용), decisions-r2(main `ad4a7b1`에서 구현). 경우의 수 봉인본은 `build/gs-p06b/case-space.md`다(코드보다 먼저 봉인).
+
+### 규칙 R
+
+- `RecordingService.submit`, `DesktopRecorder._submit`, `BoundedCaptureQueue.offer`에 단일 `PCMBlock`이 오면 그 블록은 **완전한 K=1 packet**이어야 한다: `fragment_index == 0`, `fragment_count == 1`, `len(payload) ≤ MAX_PCM_BLOCK_BYTES`.
+- 어기면 `ValidationError("Invalid packet fragment identity, order or size")`다. 검사는 `capture/queue.py`의 helper 하나(`_whole_single_block`, 본문은 tuple 경로와 같은 `validate_fragments((block,))`)이고, `packet_blocks`의 단일 갈래와 `offer`가 부른다.
+- 거부는 service gate·`_accepting`·DEVICE_LOST 판정, queue 닫힘 판정, 모든 accepted·dropped 누계, health 관측, meter, desktop accepted 계수보다 **앞**이다. 회계는 0이다(손실이 아니라 호출자 오류).
+
+### §3.3 약속의 범위
+
+- §3.3의 "기존 단일 block 호출은 바뀌지 않는다"는 **완결 packet인 단일 block**으로 좁혀진다. K ≥ 2 packet은 tuple로만 넘긴다. fragment를 하나씩 넘기는 전달은 지원하지 않는다(fragment마다 여유를 따로 보는 `_offer`가 용량 경계에서 부분 수락을 만들어 I2를 깨기 때문이다).
+- 이 방식을 쓰던 시험 둘을 tuple 전달로 바꿨다(기대 불변): `tests/e2e/test_recording_control.py`의 `test_rotation_does_not_split_a_fragmented_packet`, `tests/integration/test_app_service.py`의 `test_rotation_waits_for_the_complete_fragment_group`.
+
+### 거부된 frame의 드러남
+
+- 거부된 블록의 frame은 accepted·dropped 어디에도 들어가지 않는다.
+- 드러남은 호출자 예외(WASAPI는 그 장치의 `CAPTURE_FAILED`와 health `error`)와, 위치를 싣는 producer의 다음 packet `DEVICE_DISCONTINUITY`(위치 점프)다. 위치 없는 producer가 예외를 삼키고 계속하면 그 frame은 어떤 계수에도 나타나지 않는다. 제품 producer(WASAPI K=1 단일·K ≥ 2 tuple, synthetic 비분할 단일)는 여기에 닿지 않는다.
+
+### 범위 밖
+
+- sequence 역행·중복 같은 상태가 필요한 호출자 오류는 여전히 writer에서 거부되어 모든 트랙이 멈춘다. 입구에서 잡으려면 트랙별 상태가 필요해 이 단위에 넣지 않았다(계약 §2.5, D-5).
+
+### 행(새 25)
+
+| ID | 내용 |
+| --- | --- |
+| GS06B-E-01~12 | 입구(service·desktop·queue) × 위반(첫·끝·가운데 fragment, 16 MiB + 1 frame) → `ValidationError`, 회계·파일 불변 |
+| GS06B-V-01~04 | 정확 16 MiB 완결(queue, service 저장 16,777,216 bytes), 작은 K=1(service, desktop) 수락 |
+| GS06B-S-01~05 | start 전·stop 뒤 service, DEVICE_LOST 트랙, 닫힌 queue, recorder 없는·generation 불일치 desktop → `ValidationError`(지금의 `False`가 아님) |
+| GS06B-X-01·02 | 한 트랙의 잘못된 단일 블록, 다른 트랙의 유효 packet(barrier) → 다른 트랙 계속, `storage_failed` False, FINALIZED |
+| GS06B-P-01 | 거부된 packet의 frame 480이 다음 packet의 `DEVICE_DISCONTINUITY`(`device_lost_frames` 480, `loss_ranges` [[480, 960]])로 드러남, QUEUE_DROP 0 |
+| GS06B-U-01 | `packet_blocks` 직접: 0/2 단일 거부, K=1 단일·유효 tuple 그대로 |
+
+- 결과·변이는 `build/gs-p06b/report.md`에 적는다.
