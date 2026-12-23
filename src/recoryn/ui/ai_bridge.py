@@ -51,7 +51,8 @@ _GUIDANCE = {
     "RESOURCE_POLICY_UNVERIFIED": (
         "로컬 Ollama는 CPU·GPU 사용을 보장할 수 없어 {policy}에서 요약을 시작하지 않습니다. "
         "AI 실행 정책에서 GPU_WITH_CPU_FALLBACK_ALLOWED를 직접 선택한 뒤 새로 요청하세요"
-        " · 정책은 자동으로 바뀌지 않으며, 앱을 다시 시작하면 기본값 CPU_ONLY로 돌아갑니다"
+        " · 정책은 자동으로 바뀌지 않으며, 직접 고른 정책은 이 PC 사용자 설정에 저장됩니다"
+        "(설정이 없거나 손상·새 버전·읽기 실패이면 CPU_ONLY로 시작)"
     ),
     "RESOURCE_GPU_UNSUPPORTED": (
         "화자 구분은 CPU로만 실행하므로 {policy}에서 시작하지 않습니다. "

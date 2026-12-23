@@ -846,3 +846,58 @@ def _approved_manifest(window: Any, folder: Path) -> None:
         snapshot, shown=registry.key(snapshot), accepted=True, acknowledged=True
     )
     assert evidence is not None
+
+
+# DEF-G16-GUIDE (G16 follow-up, case document section 12): the local Ollama policy refusal
+# names the stored preference instead of a reset on restart. device_policy restores a chosen
+# policy; CPU_ONLY is only the safe value when the settings file is missing, damaged, newer or
+# unreadable. Hand literals, compared exactly (the GPU row pins the unchanged wording).
+GUIDE_ROWS = {
+    "DEF-G16-GUIDE-01": (
+        (PV, "CPU_ONLY"),
+        "실행 준비 차단·작업 미접수 · RESOURCE_POLICY_UNVERIFIED · 로컬 Ollama는 CPU·GPU 사용을 "
+        "보장할 수 없어 CPU_ONLY에서 요약을 시작하지 않습니다. AI 실행 정책에서 "
+        "GPU_WITH_CPU_FALLBACK_ALLOWED를 직접 선택한 뒤 새로 요청하세요 · 정책은 자동으로 "
+        "바뀌지 않으며, 직접 고른 정책은 이 PC 사용자 설정에 저장됩니다(설정이 없거나 "
+        "손상·새 버전·읽기 실패이면 CPU_ONLY로 시작)",
+    ),
+    "DEF-G16-GUIDE-02": (
+        (PV, "GPU_ONLY", "AI: BLOCKED"),
+        "AI: BLOCKED · RESOURCE_POLICY_UNVERIFIED · 로컬 Ollama는 CPU·GPU 사용을 보장할 수 없어 "
+        "GPU_ONLY에서 요약을 시작하지 않습니다. AI 실행 정책에서 GPU_WITH_CPU_FALLBACK_ALLOWED를 "
+        "직접 선택한 뒤 새로 요청하세요 · 정책은 자동으로 바뀌지 않으며, 직접 고른 정책은 이 PC "
+        "사용자 설정에 저장됩니다(설정이 없거나 손상·새 버전·읽기 실패이면 CPU_ONLY로 시작)",
+    ),
+    "DEF-G16-GUIDE-03": (
+        (GU, "GPU_ONLY"),
+        "실행 준비 차단·작업 미접수 · RESOURCE_GPU_UNSUPPORTED · 화자 구분은 CPU로만 실행하므로 "
+        "GPU_ONLY에서 시작하지 않습니다. CPU를 허용하는 AI 실행 정책을 직접 선택한 뒤 새로 "
+        "요청하세요 · 자동 변경 없음",
+    ),
+}
+
+
+@pytest.mark.parametrize("row", list(GUIDE_ROWS), ids=list(GUIDE_ROWS))
+def test_def_g16_guide_policy_refusal_wording(row: str) -> None:
+    arguments, expected_text = GUIDE_ROWS[row]
+    status = bridge_module.policy_block_status(*arguments)
+    assert status.text == expected_text
+    assert (status.reason, status.action_id) == ("CAPABILITY", POLICY_ACTION)
+
+
+# DEF-G16-GUIDE r2 (decisions-r1): the model panel's local Ollama note states the stored
+# preference too (ui/models.py OLLAMA_POLICY_NOTE), read from the real label; hand literal.
+NOTE_ROW = "DEF-G16-GUIDE-04"
+NOTE_TEXT = (
+    "로컬 Ollama 요약은 AI 실행 정책이 GPU_WITH_CPU_FALLBACK_ALLOWED일 때만 실행합니다. "
+    "Recoryn은 Ollama 서버가 CPU와 GPU 중 무엇을 쓰는지와 서버 메모리를 통제하거나 보장하지 "
+    "못하므로, CPU_ONLY·GPU_ONLY에서는 요약을 시작하지 않습니다. 정책은 자동으로 바꾸지 "
+    "않으며, 직접 고른 정책은 이 PC 사용자 설정에 저장됩니다(설정이 없거나 손상·새 버전·"
+    "읽기 실패이면 CPU_ONLY로 시작). 원격 제공업체는 이 PC의 장치 정책 대상이 아니며 "
+    "동의·비용 확인은 그대로 적용됩니다."
+)
+
+
+@pytest.mark.parametrize("row", [NOTE_ROW], ids=[NOTE_ROW])
+def test_def_g16_guide_ollama_note_wording(env: Window, row: str) -> None:
+    assert env.window.model_panel.ollama_policy_note.text() == NOTE_TEXT

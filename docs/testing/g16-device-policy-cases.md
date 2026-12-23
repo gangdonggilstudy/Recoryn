@@ -1137,3 +1137,64 @@ AUTO 문구는 NOTE가 없다.
   - integration 파일 LF·CRLF 367 passed
   - G16 3파일 LF 786 passed
   - 정적 3종 통과
+
+## 12. DEF-G16-GUIDE — Ollama 정책 거부 안내의 저장 서술(S3 후속, 기준 `580d6ee`)
+
+- **배정:** root r92. 작성 rcy-claude-p8.
+- **근거:** `build/g-p16b-contract/decisions-r1.json` OBS-1(stale guidance, S3), 조사 `build/d06-onboarding/next-wave-survey-02.md:105`(§C)
+- **경우의 수:** `build/def-g16-guide/case-space.md`(r1, 2026-12-23T12:42:42Z)와 `build/def-g16-guide/r2/case-space-r2.md`(r2, 2026-12-23T13:07:45Z). 둘 다 코드보다 먼저 봉인했다.
+- **r2(판정 `build/def-g16-guide/decisions-r1.json`):** 같은 낡은 문장이 있던 `src/recoryn/ui/models.py`의 `OLLAMA_POLICY_NOTE`까지 범위를 넓혔다.
+- **바꾼 것:**
+  - `src/recoryn/ui/ai_bridge.py`의 `_GUIDANCE["RESOURCE_POLICY_UNVERIFIED"]` 꼬리 한 문장
+  - `src/recoryn/ui/models.py`의 `OLLAMA_POLICY_NOTE` 한 문장과 그 표시 코드의 낡은 주석 두 줄
+  - `tests/ui/test_resource_policy_ui.py`의 새 4행
+  - 제품 동작은 바뀌지 않는다.
+
+### 12.1 사실과 문구
+
+- 정책 저장(§10, §11): 직접 고른 정책은 `%LOCALAPPDATA%/Recoryn/preferences/device-policy.json`에 저장되고, 다음 시작에 복원된다(RESTORED). CPU_ONLY는 설정이 없거나(DEFAULT), 손상(INVALID)·새 버전(FUTURE_VERSION)·읽기 실패(UNAVAILABLE)일 때의 안전값이다. `1366de2`와 `bf33c6d`의 `device_policy.py` 모두 같다.
+- 옛 꼬리 " · 정책은 자동으로 바뀌지 않으며, 앱을 다시 시작하면 기본값 CPU_ONLY로 돌아갑니다"는 G16 이후 사실이 아니었다.
+- 새 꼬리는 " · 정책은 자동으로 바뀌지 않으며, 직접 고른 정책은 이 PC 사용자 설정에 저장됩니다(설정이 없거나 손상·새 버전·읽기 실패이면 CPU_ONLY로 시작)"다. 저장 문장은 같은 파일 POLICY_DESCRIPTION(`ai_bridge.py:164-169`)과 같은 말이다.
+- 저장 실패·충돌·저장하지 않는 창·아직 확정하지 않은 선택에서는 저장되지 않는다. 이 경우는 정책 상태 줄이 알린다.
+- **모델 패널 노트(r2):** `OLLAMA_POLICY_NOTE`(`ui/models.py:39-45`)의 "정책은 자동으로 바꾸지 않으며, 앱을 다시 시작하면 기본값 CPU_ONLY로 돌아갑니다."를 "정책은 자동으로 바꾸지 않으며, 직접 고른 정책은 이 PC 사용자 설정에 저장됩니다(설정이 없거나 손상·새 버전·읽기 실패이면 CPU_ONLY로 시작)."로 고쳤다. 나머지 문장은 그대로다. 표시 코드의 주석("until the policy is remembered (G-P16) the default CPU_ONLY refuses local Ollama on every start")도 G-P16 이후 사실로 고쳤다.
+
+### 12.2 시험
+
+- 기존 단언 중 이 꼬리나 모델 패널 노트를 보는 것은 0이었다(`git grep` 전수). 그래서 바뀐 기존 기대는 0이다. 앞부분을 부분 단언하는 행(`test_resource_policy_ui.py:294`·`:467`, `test_device_policy_ui.py:457`)은 그대로 참이다.
+- 새 행은 `policy_block_status`를 직접 부르고, 손으로 쓴 문구 전체와 정확히 비교한다.
+
+| ID | 입력 | 기대 |
+|---|---|---|
+| DEF-G16-GUIDE-01 | `RESOURCE_POLICY_UNVERIFIED`, `CPU_ONLY` | 접두 + 앞부분(CPU_ONLY) + 새 꼬리, CAPABILITY, `execution_policy` |
+| DEF-G16-GUIDE-02 | 같은 code, `GPU_ONLY`, 접두 `AI: BLOCKED` | 접두 + 앞부분(GPU_ONLY) + 새 꼬리 |
+| DEF-G16-GUIDE-03 | `RESOURCE_GPU_UNSUPPORTED`, `GPU_ONLY` | 바뀌지 않은 GU 문구(회귀 고정) |
+| DEF-G16-GUIDE-04(r2) | 실제 MainWindow의 `model_panel.ollama_policy_note.text()` | 새 노트 문구 전체(정확 일치) |
+
+### 12.3 실행 결과(작성자, 이 PC)
+
+| 실행 | 결과 |
+|---|---|
+| BASE(`580d6ee` + r2 시험만) | 01·02·04 FAIL(옛 문구), 03 PASS |
+| 관련 5모듈 `580d6ee` + r2 후보 LF / CRLF | 1,211 / 1,211 |
+| 같은 5모듈 main `6d10bfd` + r2 후보 LF | 1,211 |
+| r1(참고) | `580d6ee` LF·CRLF, `1366de2` LF 각 1,210 |
+| 정적 | ruff check·format PASS, `mypy src/recoryn scripts packaging` 100파일 0 issue |
+
+- 관련 5모듈은 `tests/ui/test_resource_policy_ui.py`, `tests/ui/test_device_policy_ui.py`, `tests/unit/test_resource_policy.py`, `tests/unit/test_resource_followup.py`, `tests/integration/test_resource_policy.py`다.
+
+**변이(두 UI 모듈 467 node, r2)**
+
+| 변이 | 결과 |
+|---|---|
+| MG1 꼬리를 옛 문장으로 | 01·02만 FAIL. 새 행 전에는 이 회귀를 잡는 시험이 없었다 |
+| MG2 안전값 괄호 삭제 | 01·02만 FAIL |
+| MG3 PV 앞부분의 `{policy}`를 CPU_ONLY로 고정 | 02와 기존 `test_aux_blocked_policy_job_without_a_capture_is_shown_honestly` FAIL |
+| MG4 GU의 "자동 변경 없음" 삭제 | 03과 기존 G11-UA-085~088 FAIL |
+| MG5 노트 문장을 옛 문장으로 | 04만 FAIL |
+| MG6 노트의 원격 제공업체 문장 삭제 | 04만 FAIL |
+
+### 12.4 남는 것
+
+- r1이 보고한 `ui/models.py` 노트는 r2에서 고쳤다.
+- a11y 전체(1,254)는 HEAVY라 돌리지 않았다. POLICY_DESCRIPTION은 바뀌지 않았고, a11y 시험에는 이 code의 단언이 없다.
+- 원격 CI, 실제 GUI 표시 폭
