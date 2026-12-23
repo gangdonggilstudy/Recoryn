@@ -1367,9 +1367,9 @@ def test_declared_unit_denominators() -> None:
 
 
 # --- G-P13b-a: idle sealed copies and the recording volume (contract G-P13b r2 unit a) -------
-# Rows G13B-A-01..19 (A-20/21 drive the tick in tests/ui/test_manual_model_ui.py). The
-# expected boundaries are hand arithmetic: reserve = max(1 GiB, 10 % of the volume) and an
-# idle copy is released below reserve - 256 MiB (case document section G-P13b-a).
+# Rows G13B-A-01..19; A-20..23 drive the tick in tests/ui/test_manual_model_ui.py (A-23 from
+# unit G-P13b-b). Expected boundaries are hand arithmetic: reserve = max(1 GiB, 10 % of the
+# volume) and an idle copy is released below reserve - 256 MiB (case document G-P13b-a).
 
 GIB, MIB = 1024**3, 1024**2
 SMALL, LARGE = 4 * GIB, 100 * GIB  # by hand: reserve 1 GiB (the floor) and 10 GiB (10 %)
@@ -1614,7 +1614,8 @@ def test_g13b_an_idle_diarization_copy_with_a_foreign_name_is_copied_anew(
     again = acquire(evidence, data=files, parent=tmp_path, io=space)
     try:
         assert again is not held and again.sealed and space.copies == 5  # 3 files + 2 licenses
-        assert set(diarization_files(again.description())) == {
+        paths, _ = diarization_files(again.description())  # G-P13b-b: (paths, digest)
+        assert set(paths) == {
             "embedding.onnx",
             "manifest.json",
             "segmentation.onnx",

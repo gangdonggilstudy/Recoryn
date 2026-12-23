@@ -325,6 +325,7 @@ def _spawn_probe(
         audio_sha256=audio_hash,
         model_manifest_sha256=config.manifest_sha256,
         warnings=("ANONYMOUS_ESTIMATE",),
+        model_artifact_digest=bundle["artifact_digest"],  # G-P13b-b: the bundle it got
     )
     reply.send_bytes(json.dumps(asdict(value)).encode())
     reply.close()
@@ -509,6 +510,8 @@ def test_result_during_child_cleanup_respects_cancellation_and_deadline(
                     audio_sha256=audio_hash,
                     model_manifest_sha256=config.manifest_sha256,
                     warnings=("ANONYMOUS_ESTIMATE",),
+                    # G-P13b-b: the child's 7th argument is the sealed bundle description.
+                    model_artifact_digest=kwargs["args"][6]["artifact_digest"],
                 )
             )
         ).encode()
