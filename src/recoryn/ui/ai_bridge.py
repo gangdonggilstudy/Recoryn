@@ -37,9 +37,9 @@ from recoryn.models.resources import (
     resolve_profile,
 )
 from recoryn.providers import ExecutionContext, ProviderCapabilities, ProviderError
-from recoryn.storage._coordination import root_mutex
-from recoryn.storage._safe import mkdir, open_file, safe_path
+from recoryn.storage._safe import open_file, safe_path
 from recoryn.storage.chunks import verify_bundle
+from recoryn.storage.derived import begin as begin_artifact
 from recoryn.ui import a11y
 from recoryn.ui.content import ContentPanel
 from recoryn.ui.pcm_playback import PlaybackPcm, SinkPlayback, prepare_playback
@@ -1113,7 +1113,9 @@ class DesktopAI:
                     if cancel.is_set():
                         raise ProviderError("CANCELLED")
                     path = self._checked_playback_path(revision["session_id"], source)
-                    derived = self._diarization_audio(revision["session_id"], path, cancel)
+                    derived = self._diarization_audio(
+                        revision["session_id"], path, cancel, lease=attempt
+                    )
                     digest = hashlib.sha256(derived.read_bytes()).hexdigest()
                     request = DiarizationRequest(derived, source["offset_ms"], source["track_id"])
                     provider = use()
@@ -1173,7 +1175,18 @@ class DesktopAI:
             ),
         )
 
-    def _diarization_audio(self, session_id: str, path: Path, cancel: threading.Event) -> Path:
+    def _diarization_audio(
+        self,
+        session_id: str,
+        path: Path,
+        cancel: threading.Event,
+        *,
+        lease: object | None = None,
+    ) -> Path:
+        """Publish the 16 kHz mono input as one speaker Artifact (GS-P07); return its audio.wav.
+
+        Pass lease only while holding the session Job lease (it allows the sweep).
+        """
         from recoryn.audio import decode_pcm, downmix_mono, encode_pcm, resample_linear
 
         with open_file(path, "rb") as stream, wave.open(stream, "rb") as audio:
@@ -1187,26 +1200,34 @@ class DesktopAI:
             ):
                 raise ProviderError("DIARIZATION_INPUT_TOO_LARGE")
             payload = audio.readframes(frames)
+        source = hashlib.sha256()
+        with open_file(path, "rb") as stream:  # bounded by the frame checks above
+            while part := stream.read(256 * 1024):
+                source.update(part)
         mono = downmix_mono(decode_pcm(payload, fmt))
         samples = resample_linear(mono, fmt.sample_rate, 16000)
         if cancel.is_set():
             raise ProviderError("CANCELLED")
-        library = self.window.library
-        output = safe_path(
-            library.root, "sessions", session_id, "derived", "speaker-" + uuid4().hex
+        production = begin_artifact(
+            self.window.library,
+            session_id,
+            "speaker",
+            producer={"source_sha256": source.hexdigest(), "sample_rate": 16000, "channels": 1},
+            lease=lease,
         )
-        with root_mutex(library.root):
-            library.get_session(session_id)
-            mkdir(output)
-        destination = safe_path(output, "audio.wav")
-        with open_file(destination, "xb") as stream, wave.open(stream, "wb") as audio:
-            audio.setnchannels(1)
-            audio.setsampwidth(2)
-            audio.setframerate(16000)
-            audio.writeframes(
-                encode_pcm(tuple((sample,) for sample in samples), AudioFormat(16000, 1))
-            )
-        return destination
+        try:
+            destination = safe_path(production.path, "audio.wav")
+            with open_file(destination, "xb") as stream, wave.open(stream, "wb") as audio:
+                audio.setnchannels(1)
+                audio.setsampwidth(2)
+                audio.setframerate(16000)
+                audio.writeframes(
+                    encode_pcm(tuple((sample,) for sample in samples), AudioFormat(16000, 1))
+                )
+        except BaseException:
+            production.abort()
+            raise
+        return production.publish().path / "audio.wav"
 
     def cancel(self) -> None:
         self._preparation_cancel.set()

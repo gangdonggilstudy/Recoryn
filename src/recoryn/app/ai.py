@@ -432,6 +432,7 @@ class AIService:
                     chunk_ids=frozenset(fresh),
                     origin_ns=effective_origin,
                     speech_only=provisional,
+                    lease=attempt,  # held: the sweep runs only under this Job lease
                 )
                 if fresh
                 else (snapshot, ())

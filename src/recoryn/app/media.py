@@ -6,10 +6,9 @@ import hashlib
 import json
 import math
 import struct
-import uuid
 import wave
 from collections import defaultdict
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -17,8 +16,9 @@ from recoryn.audio import FrameRegion, energy_vad
 from recoryn.domain import AudioFormat, PCMBlock, ValidationError
 from recoryn.storage import Library
 from recoryn.storage._coordination import root_mutex
-from recoryn.storage._safe import atomic_json, mkdir, open_file, safe_path
+from recoryn.storage._safe import open_file, safe_path
 from recoryn.storage.chunks import ChunkDescriptor, scan_prefix, verify_bundle
+from recoryn.storage.derived import begin
 
 
 @dataclass(frozen=True)
@@ -121,12 +121,16 @@ def prepare_clips(
     chunk_ids: frozenset[str] | None = None,
     origin_ns: int | None = None,
     speech_only: bool = False,
+    lease: object | None = None,
 ) -> tuple[str, tuple[AudioClip, ...]]:
     """Derive from a fixed sealed-chunk snapshot; never inspect a growing WAV.
 
     All existing gaps split clips. Unknown source timestamps stay unknown; the
     caller must not publish their relative offsets as precise session times.
-    Outputs live below the session so deletion also removes derived audio.
+    Outputs live below the session so deletion also removes derived audio. They are
+    written under a temp name and published by one rename (GS-P07); the returned clip
+    paths are the published ones. Pass lease only while holding the session Job lease:
+    it allows the sweep of this session's abandoned temp folders before production.
     """
     if type(max_seconds) is not int or not 1 <= max_seconds <= 60:
         raise ValidationError("DERIVED_AUDIO_DURATION")
@@ -142,11 +146,56 @@ def prepare_clips(
             [item.to_dict() for item in chunks], sort_keys=True, separators=(",", ":")
         ).encode()
     ).hexdigest()
-    output = safe_path(library.root, "sessions", session_id, "derived", "audio-" + uuid.uuid4().hex)
-    with root_mutex(library.root):
-        # Public get_session() checks deletion intent; never recreate a deleted tree.
-        library.get_session(session_id)
-        mkdir(output)
+    # begin() re-checks deletion intent and never recreates a removed session tree.
+    production = begin(
+        library,
+        session_id,
+        "audio",
+        producer={
+            "max_seconds": max_seconds,
+            "speech_only": speech_only,
+            "snapshot_sha256": snapshot,
+        },
+        lease=lease,
+    )
+    try:
+        clips, origin = _write_clips(
+            library,
+            session_id,
+            production.path,
+            chunks,
+            origin_ns=origin_ns,
+            max_seconds=max_seconds,
+            speech_only=speech_only,
+        )
+    except BaseException:
+        production.abort()
+        raise
+    published = production.publish(
+        extras={
+            "clips.json": {
+                "schema_version": 1,
+                "snapshot_sha256": snapshot,
+                "clock_origin_ns": origin,
+                "clips": [{**asdict(clip), "path": clip.path.name} for clip in clips],
+            }
+        },
+        expected={clip.path.name: clip.sha256 for clip in clips},
+    )
+    return snapshot, tuple(replace(clip, path=published.path / clip.path.name) for clip in clips)
+
+
+def _write_clips(
+    library: Library,
+    session_id: str,
+    output: Path,
+    chunks: list[ChunkDescriptor],
+    *,
+    origin_ns: int | None,
+    max_seconds: int,
+    speech_only: bool,
+) -> tuple[list[AudioClip], int | None]:
+    """Write the clip WAVs into the producer's temp folder; return them and the origin."""
     grouped: dict[tuple[str, str], list[ChunkDescriptor]] = defaultdict(list)
     origin: int | None = origin_ns
     for chunk in chunks:
@@ -348,13 +397,4 @@ def prepare_clips(
                     ):
                         flush(current_format, track, epoch)
         flush(current_format, track, epoch)
-    atomic_json(
-        safe_path(output, "clips.json"),
-        {
-            "schema_version": 1,
-            "snapshot_sha256": snapshot,
-            "clock_origin_ns": origin,
-            "clips": [{**asdict(clip), "path": clip.path.name} for clip in clips],
-        },
-    )
-    return snapshot, tuple(clips)
+    return clips, origin
