@@ -971,3 +971,105 @@ G-P13b 후보는 모두 S3이고 제품 결함이 아닌 시험 범위다. 같�
   - 실제 NTFS cluster 할당 여유는 실측하지 않았다(상한 추정).
   - TEMP와 녹음 라이브러리가 다른 볼륨이면 해제해도 녹음 공간은 늘지 않는다.
   - 실제 모델·STT·네트워크는 쓰지 않았다.
+
+## §G-P13b-b (화자 응답 digest 결속 + GPA-RC-01, 기준 `1366de2`)
+
+상태: **구현(기능·오류 수정), r2: p8 비작성자 검토 R1 ACCEPTABLE(S3 1, G13BB-R1-01) 반영, 작성자 게이트 통과**. 작성 rcy-claude-p9(root 배정 r80·r89). 근거는 계약 G-P13b r2 단위 b(`build/g-p13b-contract/r2/` §3.2)와 판정 `decisions-r1.json`(R1-01 option 2)·`decisions-r2.json`(D16 A)·`decisions-r5.json`(GPA-RC-01을 이 단위의 첫 행으로)·`decisions-r6.json`(A-08 한 줄 적응 승인)·`decisions-r7.json`(G-08)이다. 기준은 `1366de2`다(r1 당시 공개 대기 사슬 맨 위, 지금 main). 위의 모든 절은 bytes 그대로 두고 이 절만 추가했다. 경우의 수는 코드보다 먼저 봉인했다(`build/g-p13b-b/case-space.md`, r2 증분 `build/g-p13b-b/r2/case-space-r2.md`).
+
+### 1. 바뀐 동작
+
+| 항목 | 전(HEAD) | 후 |
+| --- | --- | --- |
+| G13R-09 (g) 응답 결속 | 화자 응답은 config 값(`audio_sha256`·`model_manifest_sha256`)만 되돌린다. child가 연 bundle의 digest는 버린다 | child는 봉인 사본의 entries로 **다시 계산한** digest를 `DiarizationResult.model_artifact_digest`로 싣는다(`diarization_files`가 `(paths, digest)`를 돌려주고 `bundle_models`·`compute`가 전달). 부모 `diarize()`는 `_decode`가 돌려준 **뒤**, 그 try **밖**에서 complete 응답의 digest를 이번 실행의 **확인 evidence** `artifact_digest`와 대조한다. 다르면 결과를 버리고 `DIARIZATION_MODEL_CHECKSUM`이다. child 정리와 사본 release는 기존 `finally`가 한다 |
+| 응답 키 | 7키 | 8키(`model_artifact_digest`). 누락·초과는 `DIARIZATION_RESULT_INVALID`, 형식 불량 digest는 생성자에서 `DIARIZATION_MANIFEST_INVALID`다 |
+| 미완료 응답(D16 A) | — | 대조하지 않는다. child 오류 code를 그대로 보존한다 |
+| GPA-RC-01(시험만) | 정리 대기가 있을 때 tick 해제를 고정하는 행이 없다(재확인 변이 RC-SKIP 생존) | A-23이 고정한다. 제품은 그대로다 |
+
+- **비교 대상.** child에 넘긴 description이나 config가 아니라 확인 evidence다. 그래서 부모 → child 채널 혼동(다른 확인 사본의 description 전달)이 거부된다(G-03).
+- **빈 digest(r2).** complete 응답의 digest가 `""`이면 "검사할 값 없음"으로 건너뛰지 않는다. evidence digest와 다르므로 거부한다(G-08). `""`는 형식 검사를 건너뛰는 기본값이라 따로 행을 두었다.
+- **한계(계약 C-b5).** child가 hash를 건너뛰는 결함은 막지 못한다. `_description_entries`가 entries로 digest를 다시 계산해 description 값과 같아야 통과시키므로, 정상 경로에서 "description 값을 그대로 보냄"은 등가다(MGb-4 제외).
+- **`ui/ai_bridge.py`는 바꾸지 않았다**(D8 A).
+
+### 2. 행(새 행 9 = A-23 1 + G 8)
+
+| ID | 층 | 시나리오 | 기대(손 oracle) |
+| --- | --- | --- | --- |
+| G13B-A-23 | ui `tests/ui/test_manual_model_ui.py` | 정리 대기 1개(`pending_bundle`) + 낮은 볼륨의 대기 사본(`idle_copy_on`, `low_at`), `world.bridge.tick()` 1회 | 대기 사본 `CLOSED`·폴더 없음, 정리 대기 사본은 그대로 `CLEANUP_PENDING`, 문구 "임시 모델 사본 정리 대기 1개 — 다음 정리 때 다시 시도합니다". 대기를 풀면 `release_idle() == 0`, 다음 tick 문구 `""` |
+| G13B-G-01 | unit `tests/unit/test_g13b_diarization_digest.py` | `backend.compute`를 실제 봉인 사본의 description과 fake sherpa·onnx로 직접 부른다 | `complete`, `model_artifact_digest` = evidence digest = 손 canonical digest(`by_hand`, entries 3개) |
+| G13B-G-02 | unit | 부모 `diarize()`, fake child가 `"f"*64` | `complete` False, turns `()`, `DIARIZATION_MODEL_CHECKSUM`, child 정리, 사본 release(이어 `release_idle()` 뒤 `CLOSED`) |
+| G13B-G-03 | unit | 부모 `diarize()`, `_seal`이 다른 bytes(`variant=b"-other"`)의 확인 사본을 돌려주고 fake child는 받은 description digest를 그대로 보냄 | 두 손 digest가 다름을 먼저 단언, `DIARIZATION_MODEL_CHECKSUM` |
+| G13B-G-04 | unit | `_decode`에 옛 7키 응답 | `DIARIZATION_RESULT_INVALID` |
+| G13B-G-05 | unit | `_decode`에 8키 + 알 수 없는 키 | `DIARIZATION_RESULT_INVALID`(회귀) |
+| G13B-G-06 | unit | `DiarizationResult(..., model_artifact_digest="xyz")` | `DIARIZATION_MANIFEST_INVALID` |
+| G13B-G-07 | unit | 부모 `diarize()`, fake child가 미완료 응답(`SYNTHETIC_CHILD_FAILED`, digest `""`) | code 보존 |
+| G13B-G-08(r2) | unit | 부모 `diarize()`, fake child가 **complete** 응답에 digest `""`를 보냄 | evidence 손 digest ≠ `""`를 먼저 단언, `complete` False, turns `()`, `DIARIZATION_MODEL_CHECKSUM`, child 정리, 사본 release(이어 `release_idle()` 뒤 `CLOSED`) |
+
+- **A 가족.** a의 A 22행에 이 절의 A-23을 더해 23행이다(판정 r5 "b의 첫 행"). A-23은 a의 A-T 하위 가족(tick 결선)에 속한다.
+- **fake child.** spawn이 import할 수 있게 모듈 최상위 함수로 두었다. 응답은 제품 dataclass가 아니라 **손으로 쓴 dict**(8키)다. 그래서 BASE에서도 child가 정상 종료하고 차이가 decode 단계에서 관측된다.
+- **기존 시험 적응(기대 변경 0, 판정 R1-01).**
+
+  | 위치 | 적응 |
+  | --- | --- |
+  | `tests/unit/test_diarization.py` `_success_child` | `model_artifact_digest=bundle["artifact_digest"]` |
+  | `tests/integration/test_diarization_independent.py` `_spawn_probe` | 같은 적응 |
+  | 같은 파일 `make_child` | `kwargs["args"][6]["artifact_digest"]`(child 7번째 인자가 description) |
+  | `tests/unit/test_manual_models.py` A-08(`:1617`) | `paths, _ = diarization_files(...)` 뒤 `set(paths)`. a r3가 더한 이 행은 dict 반환에 기댔다. 계약 r2(기준 `e76cf56`)는 이 호출을 몰랐다. 기대 집합은 그대로다 |
+  | 같은 파일 `:1370` 주석 | A-20..23 tick 행을 적었다(판정 r5) |
+
+### 3. 작성자 게이트
+
+- **실행 tree.** `git archive 1366de2`의 508파일을 blob id로 대조하고 후보 10파일을 덮었다. 실행기는 `build/g-p13b-b/work/run_tests.py`이고 기록은 `build/g-p13b-b/runs/<label>/`다. 각 실행은 1회이고 자동 retry는 0이다.
+
+| 게이트 | LF | CRLF |
+| --- | --- | --- |
+| BASE FAIL(BASE 제품 + 후보 시험) | 새 행 6 FAIL(G-01·02·03·04·06·07), 2 PASS(G-05 회귀, A-23 시험 공백). 적응한 기존 행 6 FAIL(owned success 1, spawn probe 1, cleanup 경계 3, A-08 1). 봉인본 예상과 같다(`base-lf`) | — |
+| 영향(새 제품 + BASE 시험, 6모듈) | 6 FAIL = 적응한 6행과 같은 집합(`prod-old-lf`) | — |
+| 관련 11모듈(신규, `test_diarization`, `test_diarization_independent`, contract `test_diarization_contract`, 두 manual model 모듈, `test_model_bundle`, `test_inference`, bridge fake 3모듈) | 2062/2062(121.5초, `cand-rel-lf`) | 2062/2062(85.5초, `cand-rel-crlf`) |
+| 정적(tree 안): ruff check·format(변경 9파일), mypy(설정 87파일) | PASS | PASS |
+| 정적(CI 범위): ruff(`src tests scripts packaging`, 253파일), `mypy src/recoryn scripts packaging`(100파일) | PASS | PASS |
+
+**변이(9개, 각 약 15초, G 변이는 신규·화자 3모듈 100 node, RC-SKIP은 두 manual model 모듈 1173 node).**
+
+| ID | 결함 | 결과(실패 행) |
+| --- | --- | --- |
+| MGb-1 | 부모 대조 제거 | KILLED(G-02, G-03) |
+| MGb-2 | description digest와 대조 | KILLED(G-03만. 판정 r2대로 제품 경로에서는 등가이고 seam 행만 가른다) |
+| MGb-5 | decode가 새 키 누락 허용 | KILLED(G-04) |
+| MGb-7 | 미완료 응답도 대조 | KILLED(G-07) |
+| MGb-8 | 불일치를 decode try 안 의미(`DIARIZATION_RESULT_INVALID`)로 | KILLED(G-02, G-03) |
+| MGb-9 | `compute`가 digest를 싣지 않음 | KILLED(G-01) |
+| MGb-6(선택) | 새 필드 형식 검사 제거 | KILLED(G-06) |
+| RC-SKIP(판정 r5) | 정리 대기가 있으면 tick이 해제를 건너뜀(재확인 정의 그대로, BASE `ui/models.py`) | KILLED(**A-23만**) |
+| MP9-B1(작성자) | turns가 있을 때만 대조 | KILLED(G-02, G-03) |
+
+- 실행 전 L34를 확인했다. 최저값은 RAM 10.3 GB, commit 7.2 GB였다. TEMP 잔여는 0이다.
+- **남은 위험·미검증.**
+  - 실제 sherpa·onnx·모델 가중치·실음성은 쓰지 않았다(fake 모듈과 합성 bytes).
+  - child가 hash를 건너뛰는 결함은 응답 결속으로 막지 못한다(C-b5).
+  - A-23은 실제 TEMP 볼륨 공간을 쓰지 않는다(`Space` fake).
+
+### 4. r2 보강(G13BB-R1-01, decisions-r7)
+
+- **근거.** p8 비작성자 검토 R1(`build/g-p13b-b/review-p8-r1/report.md`, ACCEPTABLE S3 1)이 G13BB-R1-01을 냈다. complete 응답의 digest가 `""`이면 부모가 대조를 건너뛰는 변이 MP8-EMPTY가 r1 시험 100 node를 모두 통과했다. 제품은 맞고 행이 없었다.
+- **판정.** decisions-r7: G13B-G-08을 더하고, 분할 R1에 "complete × `""`"를 넣고, MP8-EMPTY가 G-08에서만 죽어야 한다.
+- **제품 변경.** 0이다(제품 4파일은 r1 후보와 같은 bytes).
+- **경우의 수.** r2 증분을 시험·문서 변경 전에 봉인했다(`build/g-p13b-b/r2/case-space-r2.md`). 분할 R1의 complete 쪽에 `""`를 더했다. 새 행은 8 → 9(G 가족 7 → 8)다.
+- **실측(main `1366de2` + r2 후보 10파일, 기록 `build/g-p13b-b/r2/runs/<label>/`).**
+
+  | 게이트 | 결과 |
+  | --- | --- |
+  | BASE FAIL(BASE 제품 + r2 시험, 5모듈) | r1 집합 12행 + G-08 = 13 FAIL(`base-lf`). G-08은 BASE decode가 8키 응답을 거부해서 실패한다 |
+  | 관련 11모듈 LF / CRLF | 2063/2063 / 2063/2063(`cand-rel-lf`·`cand-rel-crlf`) |
+  | 정적(tree 안 ruff 9파일·mypy 87, CI 범위 ruff 253·mypy 100) | PASS(`static-lf`) |
+
+- **변이(각 1회, G 변이는 신규·화자 3모듈 101 node, RC-SKIP은 두 manual model 모듈 1173 node).**
+
+  | 변이 | 결과(실패 행) |
+  | --- | --- |
+  | MP8-EMPTY(검토자 정의 그대로) | **KILLED(G-08만)** |
+  | MGb-1, MGb-8, MP9-B1 | KILLED(G-02, G-03, G-08) |
+  | MGb-2 | KILLED(G-03만. description digest도 `""`와 달라 G-08에서는 죽지 않는다) |
+  | MGb-5 / MGb-7 / MGb-9 / MGb-6 | KILLED(G-04 / G-07 / G-01 / G-06) |
+  | RC-SKIP | KILLED(A-23만) |
+
+- 실행 전 L34를 확인했다. 최저값은 RAM 12.8 GB, commit 8.6 GB였다. TEMP 잔여는 0이다.

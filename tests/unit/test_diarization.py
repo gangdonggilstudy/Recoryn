@@ -274,6 +274,7 @@ def _success_child(
             audio_sha256=audio_hash,
             model_manifest_sha256=config.manifest_sha256,
             warnings=("ANONYMOUS_ESTIMATE",),
+            model_artifact_digest=bundle["artifact_digest"],  # G-P13b-b: the bundle it got
         )
         reply.send_bytes(json.dumps(asdict(result)).encode())
     finally:

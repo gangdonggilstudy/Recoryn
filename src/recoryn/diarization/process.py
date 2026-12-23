@@ -74,6 +74,7 @@ def _decode(
             "audio_sha256",
             "model_manifest_sha256",
             "warnings",
+            "model_artifact_digest",
         } or not isinstance(value["turns"], list):
             raise ValueError
         value["turns"] = tuple(SpeakerTurn(**turn) for turn in value["turns"])
@@ -229,6 +230,12 @@ class LocalDiarizationProcess:
                         audio_hash,
                         self.config.manifest_sha256,
                     )
+                    # Outside the decode try so the code survives: a complete reply must
+                    # name the bytes this run confirmed, not those it was handed (G-P13b-b).
+                    if result.complete and (
+                        result.model_artifact_digest != self.model_evidence.snapshot.artifact_digest
+                    ):
+                        raise ProviderError("DIARIZATION_MODEL_CHECKSUM")
                     self._check(execution, deadline)
                     # A reply is provisional until our child and handles are
                     # acknowledged. Cancellation/timeout also cover this wait.

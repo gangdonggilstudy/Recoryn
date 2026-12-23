@@ -80,18 +80,19 @@ def _module(name: str, version: str | None = None) -> Any:
     return module
 
 
-def bundle_models(bundle: object) -> dict[str, tuple[Path, bytes]]:
-    """The sealed bundle's two models (path and bytes), each compared with its digest."""
+def bundle_models(bundle: object) -> tuple[dict[str, tuple[Path, bytes]], str]:
+    """The sealed bundle's two models (path and bytes), each compared with its digest, and
+    the bundle digest recomputed from its entries (the reply carries it, G-P13b-b)."""
     from recoryn.models._artifact_io import diarization_files
 
-    paths = diarization_files(bundle)
+    paths, digest = diarization_files(bundle)
     models: dict[str, tuple[Path, bytes]] = {}
     for role in ("segmentation", "embedding"):
         path = paths[role + ".onnx"]
         with open_file(path, "rb") as stream:
             data = stream.read(128 * 1024 * 1024 + 1)
         models[role] = (path, data)
-    return models
+    return models, digest
 
 
 def compute(
@@ -112,7 +113,7 @@ def compute(
     pcm, duration, audio_hash = audio_snapshot(request, config.max_audio_ms)
     if audio_hash != expected_audio_sha256:
         raise ProviderError("DIARIZATION_AUDIO_CHANGED")
-    models = bundle_models(bundle)
+    models, digest = bundle_models(bundle)
     onnx = _module("onnx", "1.23.2")
     for _, data in models.values():
         audit_onnx(data, onnx)
@@ -204,4 +205,5 @@ def compute(
         audio_sha256=audio_hash,
         model_manifest_sha256=config.manifest_sha256,
         warnings=tuple(warnings),
+        model_artifact_digest=digest,
     )

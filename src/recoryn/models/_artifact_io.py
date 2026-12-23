@@ -979,10 +979,13 @@ def whisper_files(
         raise
 
 
-def diarization_files(description: object, io: ArtifactIo | None = None) -> dict[str, Path]:
-    """Child side: the sealed bundle's model paths, each compared with its digest first."""
+def diarization_files(
+    description: object, io: ArtifactIo | None = None
+) -> tuple[dict[str, Path], str]:
+    """Child side: the sealed bundle's model paths, each compared with its digest first,
+    and the digest recomputed from the bundle's entries (the reply carries it, G-P13b-b)."""
     io = io or ArtifactIo()
-    directory, entries, _ = _description_entries(description, DIARIZATION)
+    directory, entries, digest = _description_entries(description, DIARIZATION)
     directory = local_path(directory, io)
     licenses = description.get("licenses", []) if isinstance(description, dict) else []
     _exact_listing(directory, {entry.name for entry in entries} | {str(n) for n in licenses}, io)
@@ -992,7 +995,7 @@ def diarization_files(description: object, io: ArtifactIo | None = None) -> dict
         if (size, sha) != (entry.size, entry.sha256):
             raise ArtifactError("DIARIZATION_MODEL_CHECKSUM", "BUNDLE_CHANGED")
         paths[entry.name] = directory / entry.name
-    return paths
+    return paths, digest
 
 
 __all__ = [

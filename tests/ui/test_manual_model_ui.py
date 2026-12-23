@@ -773,5 +773,26 @@ def test_the_same_tick_counts_the_cleanup_its_release_left(
     assert world.window.model_panel.cleanup_status.text() == ""
 
 
+@pytest.mark.parametrize("case_id", ["G13B-A-23"], ids=["G13B-A-23"])
+def test_a_pending_cleanup_does_not_hold_back_the_low_space_release(
+    world: Window, case_id: str, tmp_path: Path
+) -> None:
+    """GPA-RC-01 (decisions-r5, unit G-P13b-b): an older copy whose cleanup is still pending
+    does not stop the same tick from closing an idle copy on a short volume."""
+    from recoryn.models._artifact_io import release_idle
+
+    stuck, pending = pending_bundle(tmp_path)
+    space, idle = idle_copy_on(tmp_path)
+    space.low_at = {idle.directory}  # 1 GiB - 256 MiB - 1 byte on a 4 GiB volume
+    world.bridge.tick()
+    assert idle.state == "CLOSED" and not idle.directory.exists()
+    assert pending.state == "CLEANUP_PENDING" and pending.directory.exists()
+    assert world.window.model_panel.cleanup_status.text() == PENDING_TEXT  # the older one
+    stuck.fail = False
+    assert release_idle() == 0 and not pending.directory.exists()
+    world.bridge.tick()
+    assert world.window.model_panel.cleanup_status.text() == ""
+
+
 def test_declared_ui_denominators() -> None:
     assert len(C_CASES) == 2 * 4 * 3 * 3 * 2 == 144 and len(U_CASES) == 5 * 2 * 6 * 3 == 180

@@ -110,6 +110,8 @@ class DiarizationResult:
     audio_sha256: str = ""
     model_manifest_sha256: str = ""
     warnings: tuple[str, ...] = ()
+    # The child's own recomputed digest of the sealed bundle it read (G-P13b-b).
+    model_artifact_digest: str = ""
 
     def __post_init__(self) -> None:
         if (
@@ -129,7 +131,7 @@ class DiarizationResult:
             or re.fullmatch(r"[A-Z][A-Z0-9_]{0,63}", self.error_code) is None
         ):
             raise ProviderError("DIARIZATION_RESULT_INVALID")
-        for digest in (self.audio_sha256, self.model_manifest_sha256):
+        for digest in (self.audio_sha256, self.model_manifest_sha256, self.model_artifact_digest):
             if digest:
                 sha256(digest)
         if type(self.warnings) is not tuple or any(
