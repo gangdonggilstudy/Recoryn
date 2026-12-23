@@ -1,0 +1,16 @@
+{
+ "label": "r17a",
+ "mode": "plain",
+ "coverage": false,
+ "traces": 61,
+ "failures": 0,
+ "worker_main_wall": 14.495,
+ "per_trace": {
+  "mean": 0.23756,
+  "median": 0.21082,
+  "min": 0.06726,
+  "p90": 0.42795,
+  "max": 0.5705,
+  "sum": 14.4912
+ }
+}

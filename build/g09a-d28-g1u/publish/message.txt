@@ -1,0 +1,17 @@
+feat: classify the old consent G1U security layout
+
+Teach the private inventory projection the old consent G1U layout so
+real legacy security files no longer drop out before classification.
+Register security_grants as an S1 identifier on the existing line,
+append two legacy components with hand-pinned fingerprints and four
+profiles with physical versions 0 and 1. Old grants are never
+inherited, and these schema facts confer no migration or ownership
+authority.
+
+Keep the native-memory coordinates and rebind the fixture source hash.
+Replay the 30703fe schema SQL as literals and add 24 functional cases
+and an audit, bringing the three-module selection to 1112.
+
+Append the sealed normative amendment AM0 to the case document, record
+the D28 plan, and record the independent review in
+docs/reviews/g09a-legacy-g1u-d28-review.md.

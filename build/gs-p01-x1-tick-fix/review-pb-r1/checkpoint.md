@@ -1,0 +1,21 @@
+# 체크포인트: GS-P01-X1-TICK-FIX 비작성자 검토 r1(rcy-claude-pb, root 배정 r31, S1)
+
+- 대상: `build/gs-p01-x1-tick-fix/`(report `85a9a25d…` REVIEW_READY, 작성자 p8)
+- 기준: `x1-live-tick/severity-decision.json` `6047f5c2…`, 재현 report `fed6267e…`, 재현 시험 `08fb1151…`
+- BASE: root가 지정한 2b8275a와 작성자가 쓴 6a69f8c는 docs 2파일만 다르다. `ui/main.py`는 둘 다 `91d9ee8f…`다.
+- 진행:
+  - [ ] diff·case-space·시험 읽기
+  - [ ] (1) 순서 (2) 격리 범위 (3) 재현 행 BASE FAIL→후보 PASS·excepthook·sentinel (4) 변이 (5) G-P12c K6
+  - [ ] report.md
+- [x] diff·case-space·재현·계약 C-R4/C-R6·G-P12c K6 읽기
+- [x] run1: 원 재현 BASE 8/8 PASS, 후보 5 FAIL(뒤집힘 확인). pb probe의 K6 행은 하네스 오류(봉인 chunk 없음) → history/run1
+- [x] run2: K6 행 oracle 오류(무결함 행에서 warning 표지 기대) → history/run2. 작성자 16 + pb 10은 후보 PASS
+- [ ] run3: pb BASE/후보 LF·CRLF, 작성자+pb 후보, 변이 MR1~MR5(작성자 16 + pb 12)
+- [x] run3 완료
+  - pb: BASE 11 FAIL / 1 PASS, 후보 LF·CRLF 12/12
+  - 작성자+pb: 28/28
+  - 변이: MR1·2·3·5 KILLED, MR4는 작성자 기준 생존(pb 검출)
+- [x] 정적 검사: ruff·format·mypy PASS. 사본·TEMP는 정리했다.
+- [x] report.md `48d05b1d7b971544f8b4612a04b112ec5c8d762d9fcf23611a01007a506415b7`
+  - 첫 줄: ACCEPTABLE, OPEN S3 2(X1R-PB-01·02)
+- 다음: root 대기 입력 GS-P01a-PUBLISH-DOCS-R1

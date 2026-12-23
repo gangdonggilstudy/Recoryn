@@ -1,0 +1,19 @@
+.F                                                                       [100%]
+================================== FAILURES ===================================
+__________________________ test_ddl_bytes_equal_base __________________________
+
+    def test_ddl_bytes_equal_base():
+        t=ast.parse(Path('src/recoryn/storage/library.py').read_bytes())
+        actual=[x.value for x in ast.walk(t) if isinstance(x,ast.Constant) and isinstance(x.value,str) and 'CREATE' in x.value and 'sessions (' in x.value]
+>       assert actual == [EXPECTED], 'DDL_LITERAL_BYTES_MUST_EQUAL_BASE'
+E       AssertionError: DDL_LITERAL_BYTES_MUST_EQUAL_BASE
+E       assert ['\n         ...            '] == ['\n         ...            ']
+E         
+E         At index 0 diff: "\n                BEGIN IMMEDIATE;\n                CREATE  TABLE IF NOT EXISTS sessions (\n                    session_id TEXT PRIMARY KEY, state TEXT NOT NULL, state_version INTEGER NOT NULL,\n                    generation INTEGER NOT NULL DEFAULT 0,\n                    manifest_sync_pending INTEGER NOT NULL DEFAULT 1,\n                    finalized_chunks TEXT, capture_health TEXT NOT NULL DEFAULT '{}'\n                );\n                CREATE TABLE IF NOT EXISTS chunks (\n                    chunk_id TEXT PRIMARY KEY, session_id TEXT NOT NULL,\...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+test_review_ddl_policy.py:7: AssertionError
+=========================== short test summary info ===========================
+FAILED test_review_ddl_policy.py::test_ddl_bytes_equal_base - AssertionError:...
+1 failed, 1 passed in 0.57s

@@ -1,0 +1,13 @@
+{
+ "id": "PM-50",
+ "title": "a non-browse explicit commit saves while LOADING",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "        elif browse is None and self.state == LOADING:\n            return  # nothing observed yet and nothing browsed: Enter does not save",
+   "        elif False:  # PM-50\n            return"
+  ]
+ ],
+ "expect": "KC-18",
+ "optional": false
+}

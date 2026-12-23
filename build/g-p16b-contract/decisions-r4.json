@@ -1,0 +1,19 @@
+{
+  "id": "G-P16b-DECISIONS-R4",
+  "at": "2026-12-23T08:14:02Z",
+  "by": "rcy-claude04 (root verdict)",
+  "input": "build/g-p16b-contract/review-root-r3/report.md 33c9fdeee51f92a5 (ACCEPTABLE S3 6; R2 10 items CLOSED)",
+  "contract": "G-P16b contract r3 (contract 8dceda0e, cases 6f9fe2a5) is the accepted basis; the conditions below are binding and must appear in the unit 1 implementation case document before sealing (checked by the implementation reviewer)",
+  "R3-I1": "adopt the root alternative: on the first request, under chain.lock, if a re-query adopted a revision the GUI has not yet shown (#4), reset chain.revision to None; saves then return CONFLICT/UNOBSERVED; RR-41 expectation becomes CONFLICT/UNOBSERVED; add the N1 (browsing shadow RESTORED then commit) row; PM-42 still detected",
+  "R3-I2": "accept with the lock-spy definition (count only marker acquisitions) and a two-request row",
+  "R3-I3": "accept; the input marker is valid only while that key/wheel event is processed",
+  "R3-I4": "accept",
+  "R3-01": "replace :23 with 'no unobserved blind overwrite: every save compares against an observation the worker made before the request, or returns UNOBSERVED'; list exceptions: G16 start-load semantics (select_load_save) and KC-01",
+  "R3-02": "option (i): during LOADING a non-browse explicit commit is a no-op (no save, status unchanged); add a KC row",
+  "R3-03": "option (i): allow reset while BROWSING when the shadow read_state is INVALID (target = browsed current, ends BROWSING like an explicit commit); reset_allowed = INVALID or (BROWSING and shadow INVALID); existing G16-N reset 12 rows stay as they are; add a KC row and TX literal rows for BROWSING wording when read_state is INVALID or FUTURE_VERSION (no 'will save' promise)",
+  "R3-04": "adopt all six precision items",
+  "R3-05": "adopt all six oracle items",
+  "R3-06": "the g16 case document must be self-contained (copy r2 tables/definitions; build/ is gitignored); the section 2.3 regression list applies to unit 1 as run-only",
+  "unit1": "G-P16b-1 implementation may start now on main (device_policy.py + unit/integration tests + ui:700 + g16 doc); author to be assigned; reviewer must differ",
+  "unit2": "after GS-P01c and G-P16b-1 publish"
+}

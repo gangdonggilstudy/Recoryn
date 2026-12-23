@@ -1,0 +1,13 @@
+{
+ "id": "PM-23",
+ "title": "a REFUSED current is not adopted",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "            if result.state == REFUSED:\n                self._chain.adopt(observed.revision)  # no write follows from it",
+   "            if False:  # PM-23\n                self._chain.adopt(observed.revision)"
+  ]
+ ],
+ "expect": "UO-15",
+ "optional": false
+}

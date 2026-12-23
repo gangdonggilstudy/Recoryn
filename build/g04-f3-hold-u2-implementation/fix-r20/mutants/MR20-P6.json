@@ -1,0 +1,6 @@
+{
+ "file": "src/recoryn/storage/library.py",
+ "old": "                            self._verified_health_index() is verified\n                            and verified.journal is not None\n",
+ "new": "                            verified.journal is not None\n",
+ "expect": "P7"
+}

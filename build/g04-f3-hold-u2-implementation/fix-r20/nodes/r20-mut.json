@@ -1,0 +1,4 @@
+[
+ "tests/unit/test_library_db_lanes.py::test_management_preflight_reuse",
+ "tests/property/test_pending_deletion_case_space.py::test_depth4_shards_partition_the_depth"
+]

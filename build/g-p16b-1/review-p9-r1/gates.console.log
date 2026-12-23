@@ -1,0 +1,9 @@
+{"label": "c-lf", "returncode": 0, "wall_s": 38.6, "tail": ["................................................................         [100%]"]}
+{"label": "c-crlf", "returncode": 0, "wall_s": 34.1, "tail": ["................................................................         [100%]"]}
+{"label": "prod-old", "returncode": 1, "wall_s": 24.1, "tail": ["FAILED tests/ui/test_device_policy_ui.py::test_keys_and_polls_show_one_honest_status[G16-U-72]"]}
+{"label": "base-fail", "returncode": 1, "wall_s": 30.7, "tail": ["FAILED tests/integration/test_device_policy.py::test_a_choice_made_while_the_setting_was_unreadable_shows_the_other_writer_first"]}
+{"label": "m-MP9-1", "returncode": 1, "wall_s": 36.1, "tail": ["FAILED tests/integration/test_device_policy.py::test_requery_orders_with_requests_and_closing[G16B-RR-44]"]}
+{"label": "m-MP9-2", "returncode": 1, "wall_s": 34.8, "tail": ["FAILED tests/integration/test_device_policy.py::test_a_browsed_choice_is_saved_only_when_committed[G16B-KC-18]"]}
+{"label": "m-MP9-3", "returncode": 1, "wall_s": 153.0, "tail": ["FAILED tests/integration/test_device_policy.py::test_a_browsed_choice_is_saved_only_when_committed[G16B-KC-19]"]}
+{"label": "m-MP9-4", "returncode": 1, "wall_s": 35.5, "tail": ["FAILED tests/integration/test_device_policy.py::test_a_browsed_choice_is_saved_only_when_committed[G16B-KC-02]"]}
+{"label": "m-MP9-5", "returncode": 1, "wall_s": 34.0, "tail": ["FAILED tests/integration/test_device_policy.py::test_requery_orders_with_requests_and_closing[G16B-RR-44]"]}

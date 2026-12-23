@@ -1,0 +1,14 @@
+--- ../candidate/src/recoryn/ui/main.py	2026-12-23 10:50:39.763986500 +0900
++++ mut-MR3/tree/src/recoryn/ui/main.py	2026-12-23 12:06:16.298244700 +0900
+@@ -1466,10 +1466,7 @@
+                 self._alert(
+                     "오디오 저장 큐 포화로 유실된 프레임이 있습니다. 건강 정보에 누계를 보존합니다."
+                 )
+-            try:
+-                chunks = [] if self.busy else self.library.chunks(recording.session_id)
+-            except _SAFE_READ_ERRORS:
+-                chunks = None  # isolated: the sealed total is unknown this tick
++            chunks = [] if self.busy else self.library.chunks(recording.session_id)
+             if chunks is None:
+                 self.captured.setText("수락된 오디오 (저장 확정과 별개): 확인 불가")
+             else:

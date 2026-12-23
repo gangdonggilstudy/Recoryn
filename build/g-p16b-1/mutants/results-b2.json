@@ -1,0 +1,201 @@
+{
+ "PM-12": {
+  "exit": 1,
+  "tail": "6 failed, 514 passed, 1 deselected in 11.21s",
+  "failed_ids": [
+   "G16B-RT-01",
+   "G16B-RT-02",
+   "G16B-RT-03",
+   "G16B-RT-04",
+   "G16B-RT-05",
+   "G16B-RT-06"
+  ],
+  "failed_nodes": 6,
+  "errors": 0,
+  "seconds": 11.91,
+  "expected_missing": [],
+  "verdict": "KILLED"
+ },
+ "PM-13": {
+  "exit": 1,
+  "tail": "1 failed, 519 passed, 1 deselected in 13.33s",
+  "failed_ids": [
+   "G16B-RT-08"
+  ],
+  "failed_nodes": 1,
+  "errors": 0,
+  "seconds": 14.08,
+  "expected_missing": [],
+  "verdict": "KILLED"
+ },
+ "PM-20": {
+  "exit": 1,
+  "tail": "1 failed, 519 passed, 1 deselected in 13.62s",
+  "failed_ids": [
+   "G16B-RR-35"
+  ],
+  "failed_nodes": 1,
+  "errors": 0,
+  "seconds": 14.28,
+  "expected_missing": [],
+  "verdict": "KILLED"
+ },
+ "PM-22": {
+  "exit": 1,
+  "tail": "22 failed, 498 passed, 1 deselected in 22.59s",
+  "failed_ids": [
+   "G16B-KC-01",
+   "G16B-KC-02",
+   "G16B-KC-03",
+   "G16B-KC-04",
+   "G16B-KC-05",
+   "G16B-KC-06",
+   "G16B-KC-07",
+   "G16B-KC-08",
+   "G16B-RR-02",
+   "G16B-RR-04",
+   "G16B-RR-06",
+   "G16B-RR-08",
+   "G16B-RR-10",
+   "G16B-RR-12",
+   "G16B-RR-14",
+   "G16B-RR-16",
+   "G16B-RR-18",
+   "G16B-RR-20",
+   "G16B-RR-22",
+   "G16B-RR-24",
+   "G16B-RR-44"
+  ],
+  "failed_nodes": 22,
+  "errors": 0,
+  "seconds": 23.65,
+  "expected_missing": [],
+  "verdict": "KILLED"
+ },
+ "PM-23": {
+  "exit": 1,
+  "tail": "1 failed, 519 passed, 1 deselected in 21.55s",
+  "failed_ids": [
+   "G16B-UO-15"
+  ],
+  "failed_nodes": 1,
+  "errors": 0,
+  "seconds": 22.88,
+  "expected_missing": [],
+  "verdict": "KILLED"
+ },
+ "PM-24": {
+  "exit": 1,
+  "tail": "6 failed, 514 passed, 1 deselected in 18.50s",
+  "failed_ids": [
+   "G16B-PF-01",
+   "G16B-PF-02",
+   "G16B-PF-03",
+   "G16B-PF-13",
+   "G16B-PF-14",
+   "G16B-PF-15"
+  ],
+  "failed_nodes": 6,
+  "errors": 0,
+  "seconds": 19.52,
+  "expected_missing": [],
+  "verdict": "KILLED"
+ },
+ "PM-25": {
+  "exit": 1,
+  "tail": "2 failed, 518 passed, 1 deselected in 19.02s",
+  "failed_ids": [
+   "G16B-RB-08",
+   "G16B-RB-11"
+  ],
+  "failed_nodes": 2,
+  "errors": 0,
+  "seconds": 20.36,
+  "expected_missing": [],
+  "verdict": "KILLED"
+ },
+ "PM-27": {
+  "exit": 1,
+  "tail": "8 failed, 512 passed, 1 deselected in 14.54s",
+  "failed_ids": [
+   "G16B-RR-36",
+   "G16B-RR-41",
+   "G16B-RR-44",
+   "G16B-RR-45",
+   "G16B-TX-04",
+   "G16B-TX-05",
+   "G16B-UO-13",
+   "G16B-UO-14"
+  ],
+  "failed_nodes": 8,
+  "errors": 0,
+  "seconds": 15.23,
+  "expected_missing": [],
+  "verdict": "KILLED"
+ },
+ "PM-28": {
+  "exit": 1,
+  "tail": "1 failed, 519 passed, 1 deselected in 13.53s",
+  "failed_ids": [
+   "G16B-RR-39"
+  ],
+  "failed_nodes": 1,
+  "errors": 0,
+  "seconds": 14.19,
+  "expected_missing": [],
+  "verdict": "KILLED"
+ },
+ "PM-29": {
+  "exit": 1,
+  "tail": "2 failed, 518 passed, 1 deselected in 13.55s",
+  "failed_ids": [
+   "G16B-KC-06",
+   "G16B-KC-08"
+  ],
+  "failed_nodes": 2,
+  "errors": 0,
+  "seconds": 14.24,
+  "expected_missing": [],
+  "verdict": "KILLED"
+ },
+ "PM-37": {
+  "exit": 1,
+  "tail": "4 failed, 516 passed, 1 deselected in 15.06s",
+  "failed_ids": [
+   "G16B-KC-09",
+   "G16B-KC-11",
+   "G16B-KC-12",
+   "G16B-KC-13"
+  ],
+  "failed_nodes": 4,
+  "errors": 0,
+  "seconds": 15.76,
+  "expected_missing": [],
+  "verdict": "KILLED"
+ },
+ "PM-38": {
+  "exit": 1,
+  "tail": "1 failed, 519 passed, 1 deselected in 14.22s",
+  "failed_ids": [
+   "G16B-KC-05"
+  ],
+  "failed_nodes": 1,
+  "errors": 0,
+  "seconds": 14.89,
+  "expected_missing": [],
+  "verdict": "KILLED"
+ },
+ "PM-40": {
+  "exit": 1,
+  "tail": "2 failed, 518 passed, 1 deselected in 14.50s",
+  "failed_ids": [
+   "G16B-KC-15",
+   "G16B-KC-16"
+  ],
+  "failed_nodes": 2,
+  "errors": 0,
+  "seconds": 15.18,
+  "expected_missing": [],
+  "verdict": "KILLED"
+ }
+}

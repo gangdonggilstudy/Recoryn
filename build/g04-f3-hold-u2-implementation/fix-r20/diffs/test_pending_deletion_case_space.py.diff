@@ -1,0 +1,71 @@
+--- -	2026-12-23 15:32:42.727645100 +0900
++++ candidate/tests/property/test_pending_deletion_case_space.py	2026-12-23 14:42:08.047521700 +0900
+@@ -258,16 +258,30 @@
+     )
+ 
+ 
+-DEPTH_CASES = [pytest.param(depth, id=f"G05-TRACE-depth-{depth}") for depth in DEPTHS]
++# FIX-R20 (decision-r20 3_split): depth 4 runs as four nodes over the same 2,401 traces,
++# disjoint and covering (indexes[k::4]); each node keeps every model check, every hand
++# expectation and the 600 s wait per worker. Only the work per node changes.
++DEPTH4_SHARDS = 4
++DEPTH_CASES = [
++    pytest.param(depth, None, id=f"G05-TRACE-depth-{depth}") for depth in DEPTHS if depth != 4
++] + [
++    pytest.param(4, shard, id=f"G05-TRACE-depth-4-shard-{shard + 1}of{DEPTH4_SHARDS}")
++    for shard in range(DEPTH4_SHARDS)
++]
+ 
+ 
+-@pytest.mark.parametrize("depth", DEPTH_CASES)
++def trace_indexes(depth: int, shard: int | None) -> list[int]:
++    indexes = [index for index, seq in enumerate(TRACES) if len(seq) == depth]
++    return indexes if shard is None else indexes[shard::DEPTH4_SHARDS]
++
++
++@pytest.mark.parametrize(("depth", "shard"), DEPTH_CASES)
+ def test_bounded_command_sequences_follow_the_model(
+-    template: Path, tmp_path: Path, depth: int
++    template: Path, tmp_path: Path, depth: int, shard: int | None
+ ) -> None:
+     """Traces are independent, so they are spread over child processes (no shared prefix)."""
+     assert len(originals(template)) == 6
+-    indexes = [index for index, seq in enumerate(TRACES) if len(seq) == depth]
++    indexes = trace_indexes(depth, shard)
+     workers = max(1, min(16, os.cpu_count() or 4, len(indexes) // 20))
+     processes = []
+     for worker in range(workers):
+@@ -305,10 +319,31 @@
+     executed = sorted(results)
+     (tmp_path / "trace-ids.json").write_text(json.dumps(executed), encoding="utf-8")
+     failures = [failure for failure in results.values() if failure is not None]
+-    print(json.dumps({"depth": depth, "executed": len(executed), "workers": workers}))
++    print(
++        json.dumps({"depth": depth, "shard": shard, "executed": len(executed), "workers": workers})
++    )
+     assert failures == [], "\n".join(sorted(failures)[:5])
+     assert executed == sorted(TRACE_IDS[index] for index in indexes)
+-    assert len(executed) == len(COMMANDS) ** depth
++    assert len(executed) == (len(COMMANDS) ** depth if shard is None else len(indexes))
++
++
++def test_depth4_shards_partition_the_depth() -> None:
++    """FIX-R20: the four depth-4 nodes together run every depth-4 trace exactly once."""
++    depth4 = [index for index, seq in enumerate(TRACES) if len(seq) == 4]
++    shards = [trace_indexes(4, shard) for shard in range(DEPTH4_SHARDS)]
++    assert [len(shard) for shard in shards] == [601, 600, 600, 600]  # hand: 2401 = 4*600 + 1
++    union = [index for shard in shards for index in shard]
++    assert len(union) == len(set(union)) == 2401 and sorted(union) == depth4
++    assert [case.id for case in DEPTH_CASES] == [
++        "G05-TRACE-depth-0",
++        "G05-TRACE-depth-1",
++        "G05-TRACE-depth-2",
++        "G05-TRACE-depth-3",
++        "G05-TRACE-depth-4-shard-1of4",
++        "G05-TRACE-depth-4-shard-2of4",
++        "G05-TRACE-depth-4-shard-3of4",
++        "G05-TRACE-depth-4-shard-4of4",
++    ]
+ 
+ 
+ def test_declared_trace_denominator_is_complete_and_unique() -> None:

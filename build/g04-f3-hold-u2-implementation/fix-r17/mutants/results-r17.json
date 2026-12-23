@@ -1,0 +1,335 @@
+{
+ "batch": "FIX-R17 HEAVY (root approved, slot after p9)",
+ "base": "4d7b297 + fix-r17/candidate (spec 0d73e5f1)",
+ "nodes": [
+  "test_library_db_reader_reuse (RP 28)",
+  "test_library_db_lane[G04-HU2-L21]"
+ ],
+ "counts": {
+  "CONTROL-PASS": 1,
+  "KILLED": 23,
+  "SURVIVED": 1
+ },
+ "results": {
+  "CONTROL": {
+   "verdict": "CONTROL-PASS",
+   "failed": [],
+   "expect": null,
+   "exit": 0,
+   "seconds": 47.6
+  },
+  "M-R11a": {
+   "verdict": "KILLED",
+   "failed": [
+    "test_library_db_lane[G04-HU2-L21]"
+   ],
+   "expect": [
+    "L21 R17-R11 rows"
+   ],
+   "exit": 1,
+   "seconds": 60.1
+  },
+  "M-R11b": {
+   "verdict": "KILLED",
+   "failed": [
+    "test_library_db_lane[G04-HU2-L21]"
+   ],
+   "expect": [
+    "L21 R17-R11 rows"
+   ],
+   "exit": 1,
+   "seconds": 44.2
+  },
+  "MP1": {
+   "verdict": "KILLED",
+   "failed": [
+    "test_library_db_lane[G04-HU2-L21]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-B01]"
+   ],
+   "expect": [
+    "RP-B01"
+   ],
+   "exit": 1,
+   "seconds": 52.9
+  },
+  "MP10": {
+   "verdict": "KILLED",
+   "failed": [
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-D01]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-E03]"
+   ],
+   "expect": [
+    "RP-D01",
+    "RP-E03"
+   ],
+   "exit": 1,
+   "seconds": 41.0
+  },
+  "MP11": {
+   "verdict": "KILLED",
+   "failed": [
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-C04]"
+   ],
+   "expect": [
+    "RP-C04"
+   ],
+   "exit": 1,
+   "seconds": 48.2
+  },
+  "MP12": {
+   "verdict": "KILLED",
+   "failed": [
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-A01]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-A02]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-A03]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-A04]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-B03]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-B06]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-C01]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-C02]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-C03]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-C04]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-D02]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-D03]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-E01]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-E02]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-E03]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-E04]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-G01]"
+   ],
+   "expect": [
+    "RP-A01",
+    "RP-N01"
+   ],
+   "exit": 1,
+   "seconds": 46.2
+  },
+  "MP13": {
+   "verdict": "KILLED",
+   "failed": [
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-A01]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-G02]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-G03]"
+   ],
+   "expect": [
+    "RP-G02",
+    "RP-G03"
+   ],
+   "exit": 1,
+   "seconds": 46.7
+  },
+  "MP15": {
+   "verdict": "KILLED",
+   "failed": [
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-H01]"
+   ],
+   "expect": [
+    "RP-H01"
+   ],
+   "exit": 1,
+   "seconds": 40.8
+  },
+  "MP16": {
+   "verdict": "KILLED",
+   "failed": [
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-G01]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-G02]"
+   ],
+   "expect": [
+    "RP-G01",
+    "RP-G02"
+   ],
+   "exit": 1,
+   "seconds": 46.8
+  },
+  "MP2": {
+   "verdict": "KILLED",
+   "failed": [
+    "test_library_db_lane[G04-HU2-L21]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-A01]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-C01]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-D01]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-E03]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-G01]"
+   ],
+   "expect": [
+    "RP-C01",
+    "RP-D01"
+   ],
+   "exit": 1,
+   "seconds": 23.4
+  },
+  "MP3": {
+   "verdict": "KILLED",
+   "failed": [
+    "test_library_db_lane[G04-HU2-L21]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-A01]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-D02]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-D03]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-G01]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-G02]"
+   ],
+   "expect": [
+    "RP-D02",
+    "RP-A01"
+   ],
+   "exit": 1,
+   "seconds": 31.3
+  },
+  "MP4": {
+   "verdict": "KILLED",
+   "failed": [
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-C03]"
+   ],
+   "expect": [
+    "RP-C03"
+   ],
+   "exit": 1,
+   "seconds": 48.4
+  },
+  "MP5": {
+   "verdict": "KILLED",
+   "failed": [
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-A01]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-E01]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-E02]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-E04]"
+   ],
+   "expect": [
+    "RP-E01"
+   ],
+   "exit": 1,
+   "seconds": 44.5
+  },
+  "MP6": {
+   "verdict": "KILLED",
+   "failed": [
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-B04]"
+   ],
+   "expect": [
+    "RP-B04"
+   ],
+   "exit": 1,
+   "seconds": 46.2
+  },
+  "MP7": {
+   "verdict": "KILLED",
+   "failed": [
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-A03]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-N01]"
+   ],
+   "expect": [
+    "RP-A03"
+   ],
+   "exit": 1,
+   "seconds": 39.5
+  },
+  "MP8": {
+   "verdict": "SURVIVED",
+   "failed": [],
+   "expect": [
+    "(동치)"
+   ],
+   "exit": 0,
+   "seconds": 39.2
+  },
+  "MP9": {
+   "verdict": "KILLED",
+   "failed": [
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-C02]"
+   ],
+   "expect": [
+    "RP-C02"
+   ],
+   "exit": 1,
+   "seconds": 39.4
+  },
+  "MS1": {
+   "verdict": "KILLED",
+   "failed": [
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-B05]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-B06]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-C01]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-C05]"
+   ],
+   "expect": [
+    "RP-B05",
+    "RP-B06",
+    "RP-C01",
+    "RP-C05"
+   ],
+   "exit": 1,
+   "seconds": 46.0
+  },
+  "MS2": {
+   "verdict": "KILLED",
+   "failed": [
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-B05]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-B06]"
+   ],
+   "expect": [
+    "RP-B05",
+    "RP-B06"
+   ],
+   "exit": 1,
+   "seconds": 45.2
+  },
+  "MS3": {
+   "verdict": "KILLED",
+   "failed": [
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-C01]",
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-C05]"
+   ],
+   "expect": [
+    "RP-C01",
+    "RP-C05"
+   ],
+   "exit": 1,
+   "seconds": 48.2
+  },
+  "MS4": {
+   "verdict": "KILLED",
+   "failed": [
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-E04]"
+   ],
+   "expect": [
+    "RP-E04"
+   ],
+   "exit": 1,
+   "seconds": 44.8
+  },
+  "MS5a": {
+   "verdict": "KILLED",
+   "failed": [
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-B06]"
+   ],
+   "expect": [
+    "RP-B06"
+   ],
+   "exit": 1,
+   "seconds": 44.1
+  },
+  "MS5b": {
+   "verdict": "KILLED",
+   "failed": [
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-B06]"
+   ],
+   "expect": [
+    "RP-B06"
+   ],
+   "exit": 1,
+   "seconds": 49.1
+  },
+  "MX14": {
+   "verdict": "KILLED",
+   "failed": [
+    "test_library_db_reader_reuse[G04-HU2-R17-RP-G03]"
+   ],
+   "expect": [
+    "RP-G03"
+   ],
+   "exit": 1,
+   "seconds": 45.0
+  }
+ }
+}

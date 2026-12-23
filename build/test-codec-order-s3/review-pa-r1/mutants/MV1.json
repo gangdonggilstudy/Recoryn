@@ -1,0 +1,7 @@
+{
+ "id": "MV1",
+ "desc": "933 codec call restored (author MX-1)",
+ "file": "src/recoryn/schema.py",
+ "old": "        or (2 * (len(value) + sum(ord(c) > 0xFFFF for c in value)) > 510)\n",
+ "new": "        or (len(value.encode(\"utf-16-le\")) > 510)\n"
+}

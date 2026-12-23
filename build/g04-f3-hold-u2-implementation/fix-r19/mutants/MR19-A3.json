@@ -1,0 +1,6 @@
+{
+ "file": "src/recoryn/storage/_library_db.py",
+ "old": "        if (info.st_dev, info.st_ino) != (self.device, self.inode):\n",
+ "new": "        if False:\n",
+ "expect": "RP-H01 file/directory replaced; replacement rows"
+}

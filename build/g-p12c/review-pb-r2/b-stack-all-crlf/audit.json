@@ -1,0 +1,4483 @@
+{
+  "exit": 0,
+  "child_wall": 71.05415350000112,
+  "config": {
+    "rootpath": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree",
+    "inipath": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\pyproject.toml",
+    "invocation": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree"
+  },
+  "origins": {
+    "recoryn": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\__init__.py",
+    "recoryn.domain": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\domain\\__init__.py",
+    "recoryn.capture.queue": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\capture\\queue.py",
+    "recoryn.capture.synthetic": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\capture\\synthetic.py",
+    "recoryn.capture": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\capture\\__init__.py",
+    "recoryn.domain.capture_health": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\domain\\capture_health.py",
+    "recoryn.storage._safe": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\storage\\_safe.py",
+    "recoryn.storage._coordination": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\storage\\_coordination.py",
+    "recoryn.storage.chunks": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\storage\\chunks.py",
+    "recoryn.storage.deletion_history": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\storage\\deletion_history.py",
+    "recoryn.storage.library": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\storage\\library.py",
+    "recoryn.storage": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\storage\\__init__.py",
+    "recoryn.app.recording": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\app\\recording.py",
+    "recoryn.app": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\app\\__init__.py",
+    "recoryn.models.manager": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\models\\manager.py",
+    "recoryn.models.resource_catalog": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\models\\resource_catalog.py",
+    "recoryn.models.resources": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\models\\resources.py",
+    "recoryn.models": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\models\\__init__.py",
+    "recoryn.app.device_policy": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\app\\device_policy.py",
+    "recoryn.jobs.failures": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\jobs\\failures.py",
+    "recoryn.jobs": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\jobs\\__init__.py",
+    "recoryn.app.status": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\app\\status.py",
+    "recoryn.app.desktop": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\app\\desktop.py",
+    "recoryn.content.models": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\content\\models.py",
+    "recoryn.content.store": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\content\\store.py",
+    "recoryn.content": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\content\\__init__.py",
+    "recoryn.ui": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\ui\\__init__.py",
+    "recoryn.ui.a11y": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\ui\\a11y.py",
+    "recoryn.audio.alignment": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\audio\\alignment.py",
+    "recoryn.audio.processing": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\audio\\processing.py",
+    "recoryn.audio": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\audio\\__init__.py",
+    "recoryn.app.media": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\app\\media.py",
+    "recoryn.security._core": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\security\\_core.py",
+    "recoryn.security.consent": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\security\\consent.py",
+    "recoryn.security.cost": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\security\\cost.py",
+    "recoryn.security._secrets": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\security\\_secrets.py",
+    "recoryn.security.vault": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\security\\vault.py",
+    "recoryn.security.credentials": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\security\\credentials.py",
+    "recoryn.security.cost_catalog": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\security\\cost_catalog.py",
+    "recoryn.security.ledger": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\security\\ledger.py",
+    "recoryn.security.transport": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\security\\transport.py",
+    "recoryn.security.gateway": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\security\\gateway.py",
+    "recoryn.security": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\security\\__init__.py",
+    "recoryn.providers.contracts": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\providers\\contracts.py",
+    "recoryn.providers.facts": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\providers\\facts.py",
+    "recoryn.providers": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\providers\\__init__.py",
+    "recoryn.app.ai": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\app\\ai.py",
+    "recoryn.app.inference": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\app\\inference.py",
+    "recoryn.models.gpu_inventory": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\models\\gpu_inventory.py",
+    "recoryn.ui.content": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\ui\\content.py",
+    "recoryn.ui.pcm_playback": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\ui\\pcm_playback.py",
+    "recoryn.ui.tasks": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\ui\\tasks.py",
+    "recoryn.ui.ai_bridge": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\ui\\ai_bridge.py",
+    "recoryn.app.history": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\app\\history.py",
+    "recoryn.app.power": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\app\\power.py",
+    "recoryn.app.recovery": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\app\\recovery.py",
+    "recoryn.ui.main": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\ui\\main.py",
+    "recoryn.ui.privacy": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\ui\\privacy.py",
+    "recoryn.models.artifacts": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\models\\artifacts.py",
+    "recoryn.models._artifact_io": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\models\\_artifact_io.py",
+    "recoryn.models.gpu_runtime": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\models\\gpu_runtime.py",
+    "recoryn.ui.models": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\ui\\models.py",
+    "recoryn.ui.power": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\ui\\power.py",
+    "recoryn.ui.meter": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\ui\\meter.py",
+    "recoryn.cli": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-stack-all-crlf\\tree\\src\\recoryn\\cli.py"
+  },
+  "files_unchanged": true,
+  "file_count": 487,
+  "nodes": [
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_census",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-INTENT]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-HISTORY]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-INTENT]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-HISTORY]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-INTENT]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-HISTORY]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-INTENT]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-HISTORY]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-INTENT]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-HISTORY]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-NONE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-NONE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-NONE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-NONE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-NONE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-NONE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-GONE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-GONE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-GONE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-GONE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT-REAL]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY-REAL]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT-U-MOVED]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY-U-MOVED]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-OUTSIDE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-OUTSIDE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D2-INTENT]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('Session has a deletion intent')]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_SESSION_DELETED')]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('DELETION_HISTORY_UNAVAILABLE')]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[ValidationError('DELETION_HISTORY_UNAVAILABLE')]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[KeyError('vanished')]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_SESSION_MISSING')]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[ValidationError('CONTENT_REVISION_INTEGRITY')]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_STORE_CLOSED')]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C3-MISSING-T]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C1-INTENT-T]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C1-HISTORY-T]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_combined_row[G12C-C2-INTENT-AP1-T]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_combined_row[G12C-C2-INTENT-T-AP1]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-GUARD-T]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-DELETE-T]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-EMPTY-T]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_panel[G12C-N-PANEL]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-D]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-S]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D-off]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S-off]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_unisolated_ai_failure_still_follows_the_recording_facts",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[KeyError]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[OSError]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[StateConflict]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[sqlite3]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[KeyError]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[OSError]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[StateConflict]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[sqlite3]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_real_timer_shows_the_storage_failure",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X1-N]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X1-A]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X1-E]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X2-N]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X2-A]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X2-E]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X3-N]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X3-A]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X3-E]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X6-N]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X6-A]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X6-E]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X7-N]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X7-A]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X7-E]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R3-X1-N]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R3-X2-N]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R3-X3-N]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R3-X4-N]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R3-X6-N]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R3-X7-N]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R5-X1-N]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R5-X2-N]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R5-X3-N]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R5-X4-N]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R5-X6-N]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R5-X7-N]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_panel_load_failure_resets_the_panel[GSP01B-T1-R4-X1-N]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_panel_load_failure_resets_the_panel[GSP01B-T1-R4-X2-N]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_panel_load_failure_resets_the_panel[GSP01B-T1-R4-X5-N]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_panel_load_failure_resets_the_panel[GSP01B-T1-R4-X7-N]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_list_failure_is_reported[GSP01B-T1-R8-X1-N]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_list_failure_is_reported[GSP01B-T1-R8-X6-N]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_list_failure_is_reported[GSP01B-T1-R8-X7-N]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_pause_resume_read_failure_uses_memory[GSP01B-T1-R9-X1-A]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_pause_resume_read_failure_uses_memory[GSP01B-T1-R9-X1-P]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_pause_resume_read_failure_uses_memory[GSP01B-T1-R9-X2-A]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_pause_resume_read_failure_uses_memory[GSP01B-T1-R9-X2-P]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_pause_resume_read_failure_uses_memory[GSP01B-T1-R9-X6-A]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_pause_resume_read_failure_uses_memory[GSP01B-T1-R9-X6-P]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_pause_resume_read_failure_uses_memory[GSP01B-T1-R9-X7-A]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_pause_resume_read_failure_uses_memory[GSP01B-T1-R9-X7-P]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_review_pin_failure_still_shows_the_result[GSP01B-T1-R10-X1-recover]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_review_pin_failure_still_shows_the_result[GSP01B-T1-R10-X1-finalize]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_review_pin_failure_still_shows_the_result[GSP01B-T1-R10-X2-recover]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_review_pin_failure_still_shows_the_result[GSP01B-T1-R10-X2-finalize]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_review_pin_failure_still_shows_the_result[GSP01B-T1-R10-X3-recover]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_review_pin_failure_still_shows_the_result[GSP01B-T1-R10-X3-finalize]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_residue_selection[GSP01B-Q1-N]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_residue_selection[GSP01B-Q1-A]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_residue_selection[GSP01B-Q1-E]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_residue_selection[GSP01B-Q2-N]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_residue_selection[GSP01B-Q2-A]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_residue_selection[GSP01B-Q2-E]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_residue_selection[GSP01B-Q3-N]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_residue_selection[GSP01B-Q3-E]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q4-resB-resC-late-ok]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q4-resB-resC-late-fail]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q4S-directory-only-late-ok]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q4S-directory-only-late-fail]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q8-track-health-detail]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q8-review-details-recover]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q8-review-details-finalize]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-QG-closing-requested]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-QG-destroyed]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q9-stop-while-selection-read-pending]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q10-superseded-same-selection-failure]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_coalescing_continues_under_residue[GSP01B-Q7-inventory]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_coalescing_continues_under_residue[GSP01B-Q7-pending]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_same_selection_failure_keeps_the_panel[GSP01B-Q1S-same-selection-failure]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L01]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L02]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L03]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L04]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L05]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L06]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L07]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L08]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L09]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L10]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L11]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L12]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L13]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16p_paused_notice_priority[GSP01B-C16P-sf0-ack0-fail0]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16p_paused_notice_priority[GSP01B-C16P-sf0-ack0-fail1]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16p_paused_notice_priority[GSP01B-C16P-sf0-ack1-fail0]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16p_paused_notice_priority[GSP01B-C16P-sf0-ack1-fail1]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16p_paused_notice_priority[GSP01B-C16P-sf1-ack0-fail0]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16p_paused_notice_priority[GSP01B-C16P-sf1-ack0-fail1]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16p_paused_notice_priority[GSP01B-C16P-sf1-ack1-fail0]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16p_paused_notice_priority[GSP01B-C16P-sf1-ack1-fail1]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16w_paused_notice_in_the_window[GSP01B-C16W-after-pause]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16w_paused_notice_in_the_window[GSP01B-C16W-next-tick]",
+    "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16w_paused_notice_in_the_window[GSP01B-C16W-after-resume]",
+    "tests/ui/test_track_health_ui.py::test_reviewer_presentation_and_late_diagnostics[G08-FIX1-20]",
+    "tests/ui/test_track_health_ui.py::test_reviewer_presentation_and_late_diagnostics[G08-FIX1-21]",
+    "tests/ui/test_track_health_ui.py::test_reviewer_presentation_and_late_diagnostics[G08-FIX1-22]",
+    "tests/ui/test_track_health_ui.py::test_reviewer_presentation_and_late_diagnostics[G08-FIX1-28]",
+    "tests/ui/test_track_health_ui.py::test_reviewer_presentation_and_late_diagnostics[G08-FIX1-29]",
+    "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-01]",
+    "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-02]",
+    "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-04]",
+    "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-05]",
+    "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-07]",
+    "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-08]",
+    "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-10]",
+    "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-11]",
+    "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-13]",
+    "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-14]",
+    "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-16]",
+    "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-17]",
+    "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-19]",
+    "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-20]",
+    "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-22]",
+    "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-23]",
+    "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-25]",
+    "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-26]",
+    "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-28]",
+    "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-29]",
+    "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-01]",
+    "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-02]",
+    "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-03]",
+    "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-04]",
+    "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-05]",
+    "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-06]",
+    "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-07]",
+    "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-08]",
+    "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-09]",
+    "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-10]",
+    "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-11]",
+    "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-12]",
+    "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-13]",
+    "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-14]",
+    "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-15]",
+    "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-16]",
+    "tests/ui/test_track_health_ui.py::test_g08_x_actual_live_window_keeps_the_other_track",
+    "tests/ui/test_track_health_ui.py::test_g08_x_detail_query_is_worker_owned_and_stale_result_is_ignored"
+  ],
+  "errors": [],
+  "phases": [
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_census",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0032393000001320615,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_census",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.00024090000079013407,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_census",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00015839999832678586,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.04192909999983385,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.08140780000394443,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.004528199999185745,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.02987530000245897,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.04989999999816064,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0030005000007804483,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-INTENT]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.03345339999941643,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-INTENT]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.05194290000508772,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-INTENT]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.004063099993800279,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-HISTORY]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.029085200003464706,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-HISTORY]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.040469500003382564,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-HISTORY]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0038652000002912246,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-INTENT]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.030268200003774837,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-INTENT]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.05094470000040019,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-INTENT]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.004047499998705462,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-HISTORY]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.029335399995034095,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-HISTORY]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.053503799994359724,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-HISTORY]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.004685299994889647,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-INTENT]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.03556650000246009,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-INTENT]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.06619820000196341,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-INTENT]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00513929999578977,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-HISTORY]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.02822100000048522,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-HISTORY]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.04483619999518851,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-HISTORY]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.004059400002006441,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-INTENT]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.03310790000250563,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-INTENT]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.05055580000043847,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-INTENT]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.004187200000160374,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-HISTORY]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.03051479999703588,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-HISTORY]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.040985399995406624,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-HISTORY]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.004203899996355176,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-INTENT]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.028186499999719672,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-INTENT]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.049114899993583094,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-INTENT]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.004411599999002647,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-HISTORY]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.032134999994013924,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-HISTORY]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.04578339999716263,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-HISTORY]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.003413200000068173,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-NONE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.029879599998821504,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-NONE]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.05011969999759458,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-NONE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.003981699999712873,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-NONE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.03349500000331318,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-NONE]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.039603000004717615,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-NONE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.003583899997465778,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-NONE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.028710699996736366,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-NONE]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.048386000002210494,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-NONE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.004959799996868242,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-NONE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.04743270000471966,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-NONE]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.06418619999749353,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-NONE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0032560000036028214,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-NONE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.03204060000280151,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-NONE]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.04003989999910118,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-NONE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0027916999970329925,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-NONE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.029353999998420477,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-NONE]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.053609999995387625,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-NONE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0032891000009840354,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-GONE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.034224900002300274,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-GONE]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0680348999958369,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-GONE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0028265000000828877,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-GONE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.04596930000116117,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-GONE]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.05526370000006864,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-GONE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0032653000016580336,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-GONE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.03208009999798378,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-GONE]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.06219859999691835,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-GONE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.002711400004045572,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-GONE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.09911480000300799,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-GONE]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.08922159999929136,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-GONE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.003485299996100366,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT-REAL]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.029686399997444823,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT-REAL]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0699322000000393,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT-REAL]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.005521399994904641,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY-REAL]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.03393559999676654,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY-REAL]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.08593259999906877,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY-REAL]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0042318999985582195,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT-U-MOVED]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.03245299999980489,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT-U-MOVED]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.07544090000010328,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT-U-MOVED]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.007295400006114505,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY-U-MOVED]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.032487700002093334,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY-U-MOVED]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.058339200004411396,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY-U-MOVED]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0041734000042197295,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-OUTSIDE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0394665999992867,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-OUTSIDE]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.05798979999963194,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-OUTSIDE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0031466000000364147,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-OUTSIDE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.04442389999894658,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-OUTSIDE]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.06319899999652989,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-OUTSIDE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0033269999985350296,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D2-INTENT]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.04255379999813158,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D2-INTENT]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.06571750000148313,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D2-INTENT]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00524779999977909,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('Session has a deletion intent')]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.00040469999657943845,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('Session has a deletion intent')]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0031245999998645857,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('Session has a deletion intent')]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00019460000476101413,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_SESSION_DELETED')]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0003588999970816076,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_SESSION_DELETED')]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.004050899995490909,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_SESSION_DELETED')]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00029770000401185825,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('DELETION_HISTORY_UNAVAILABLE')]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0003653999956441112,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('DELETION_HISTORY_UNAVAILABLE')]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0027106999987154268,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('DELETION_HISTORY_UNAVAILABLE')]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00015110000094864517,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[ValidationError('DELETION_HISTORY_UNAVAILABLE')]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.00031830000079935417,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[ValidationError('DELETION_HISTORY_UNAVAILABLE')]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0026805000015883707,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[ValidationError('DELETION_HISTORY_UNAVAILABLE')]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00015720000374130905,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[KeyError('vanished')]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.00031260000105248764,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[KeyError('vanished')]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.003081000002566725,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[KeyError('vanished')]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00016879999748198316,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_SESSION_MISSING')]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0004475999958231114,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_SESSION_MISSING')]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.004493400003411807,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_SESSION_MISSING')]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00021939999714959413,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[ValidationError('CONTENT_REVISION_INTEGRITY')]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.00034380000579403713,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[ValidationError('CONTENT_REVISION_INTEGRITY')]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0034188999998150393,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[ValidationError('CONTENT_REVISION_INTEGRITY')]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00014930000179447234,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_STORE_CLOSED')]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0003332999986014329,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_STORE_CLOSED')]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0031549000050290488,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_STORE_CLOSED')]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0001536999989184551,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C3-MISSING-T]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0017778999972506426,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C3-MISSING-T]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.25992150000092806,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C3-MISSING-T]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.014219099997717422,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C1-INTENT-T]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.00163310000061756,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C1-INTENT-T]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.1420434999963618,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C1-INTENT-T]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.016238199998042546,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C1-HISTORY-T]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0017590999996173196,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C1-HISTORY-T]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.1423145000007935,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C1-HISTORY-T]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.014698999999382067,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_combined_row[G12C-C2-INTENT-AP1-T]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0015894999960437417,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_combined_row[G12C-C2-INTENT-AP1-T]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.1599467000050936,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_combined_row[G12C-C2-INTENT-AP1-T]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.015479499998036772,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_combined_row[G12C-C2-INTENT-T-AP1]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0016402999972342514,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_combined_row[G12C-C2-INTENT-T-AP1]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.1606642999977339,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_combined_row[G12C-C2-INTENT-T-AP1]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.01535169999988284,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-GUARD-T]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.001839500000642147,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-GUARD-T]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.15937539999868022,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-GUARD-T]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.014067899996007327,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-DELETE-T]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0015686999977333471,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-DELETE-T]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.147999400003755,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-DELETE-T]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.014699100000143517,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-EMPTY-T]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0014967999959480949,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-EMPTY-T]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.13337609999871347,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-EMPTY-T]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.013934700000390876,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_panel[G12C-N-PANEL]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.02932380000129342,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_panel[G12C-N-PANEL]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.022829200002888683,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_panel[G12C-N-PANEL]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0035216000032960437,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-D]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.13161209999816492,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-D]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.05644869999377988,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-D]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.13123180000548018,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-S]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.1282671000008122,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-S]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.06561869999859482,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-S]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.015178100002231076,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.13505100000475068,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.05315120000159368,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.10751820000587031,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D-off]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.13938149999739835,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D-off]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.04490339999756543,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D-off]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.11889730000257259,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.13805430000502383,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.06241320000117412,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 10.022077499997977,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S-off]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.13193459999456536,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S-off]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0461899000001722,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S-off]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 10.017454900000303,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_unisolated_ai_failure_still_follows_the_recording_facts",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.1364568000062718,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_unisolated_ai_failure_still_follows_the_recording_facts",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.04919930000323802,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_unisolated_ai_failure_still_follows_the_recording_facts",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.016458699996292125,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[KeyError]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.1404633999991347,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[KeyError]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.05616609999560751,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[KeyError]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.019507500001054723,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[OSError]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.14921119999780785,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[OSError]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.05182849999982864,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[OSError]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.016654200000630226,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[StateConflict]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.21059999999852153,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[StateConflict]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.05478489999950398,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[StateConflict]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.01888590000453405,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[sqlite3]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.13415389999863692,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[sqlite3]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.05206610000459477,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[sqlite3]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.017685999999230262,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[KeyError]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.1481982000041171,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[KeyError]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.04454940000141505,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[KeyError]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.01721959999849787,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[OSError]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.1334156000011717,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[OSError]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.05223100000148406,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[OSError]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.018854100002499763,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[StateConflict]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.13643750000483124,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[StateConflict]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.052426000002014916,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[StateConflict]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.01809060000232421,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[sqlite3]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.1377308000010089,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[sqlite3]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.04009589999623131,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[sqlite3]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.017482999995991122,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_real_timer_shows_the_storage_failure",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.14028870000038296,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_real_timer_shows_the_storage_failure",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 1.234813999995822,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_real_timer_shows_the_storage_failure",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 10.017788700002711,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X1-N]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0031416000056196935,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X1-N]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.14695849999407073,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X1-N]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.013306599998031743,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X1-A]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0014745000007678755,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X1-A]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.170618199997989,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X1-A]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0535706999944523,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X1-E]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0015020999999251217,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X1-E]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.24794010000186972,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X1-E]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.015633600000001024,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X2-N]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0017178999987663701,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X2-N]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.15006139999604784,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X2-N]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.014290400002209935,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X2-A]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.001727700000628829,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X2-A]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.1796271000057459,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X2-A]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.06201670000154991,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X2-E]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0015684000027249567,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X2-E]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.23919480000040494,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X2-E]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.016233300004387274,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X3-N]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0019245000003138557,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X3-N]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.15303860000130953,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X3-N]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.014929900004062802,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X3-A]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0017432000022381544,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X3-A]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.2115944000033778,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X3-A]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.06022500000108266,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X3-E]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0017080999969039112,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X3-E]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.2662930000005872,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X3-E]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.01600480000342941,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X6-N]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0021598000021185726,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X6-N]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.1591480999995838,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X6-N]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.01456490000418853,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X6-A]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0015818000028957613,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X6-A]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.17834690000017872,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X6-A]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.057826500000373926,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X6-E]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0022948999976506457,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X6-E]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.24394130000291625,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X6-E]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.016127499999129213,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X7-N]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.001817699994717259,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X7-N]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.14224079999985406,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X7-N]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.013439000002108514,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X7-A]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0016695000012987293,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X7-A]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.18026100000133738,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X7-A]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.059297799998603296,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X7-E]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0021975000054226257,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X7-E]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.28608710000116844,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R2-X7-E]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.03338470000016969,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R3-X1-N]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0018676999970921315,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R3-X1-N]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.203422499995213,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R3-X1-N]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.013252500000817236,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R3-X2-N]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0015005000022938475,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R3-X2-N]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.148262299997441,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R3-X2-N]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.013553900003898889,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R3-X3-N]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0017181000002892688,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R3-X3-N]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.18611480000254232,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R3-X3-N]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.013387699997110758,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R3-X4-N]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0015851999996812083,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R3-X4-N]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.14254690000234405,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R3-X4-N]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.014987800001108553,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R3-X6-N]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0014731999981449917,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R3-X6-N]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.15983569999661995,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R3-X6-N]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.015899999998509884,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R3-X7-N]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0017347000029985793,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R3-X7-N]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.154115900004399,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R3-X7-N]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.015275899997504894,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R5-X1-N]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.001702199995634146,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R5-X1-N]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.16191539999999804,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R5-X1-N]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.013858800004527438,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R5-X2-N]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.001715999998850748,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R5-X2-N]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.27106279999861727,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R5-X2-N]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.012991099996725097,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R5-X3-N]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0016441000043414533,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R5-X3-N]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.1689431999984663,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R5-X3-N]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.013118700000632089,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R5-X4-N]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.001903099997434765,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R5-X4-N]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.15878320000047097,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R5-X4-N]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.016737400001147762,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R5-X6-N]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0017550999982631765,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R5-X6-N]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.17554699999891454,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R5-X6-N]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.01355669999611564,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R5-X7-N]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0018334999986109324,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R5-X7-N]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.16696149999916088,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_selection_read_failure_shows_the_safe_state[GSP01B-T1-R5-X7-N]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.01490380000177538,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_panel_load_failure_resets_the_panel[GSP01B-T1-R4-X1-N]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0017361999998684041,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_panel_load_failure_resets_the_panel[GSP01B-T1-R4-X1-N]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.14251659999717958,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_panel_load_failure_resets_the_panel[GSP01B-T1-R4-X1-N]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.017781500006094575,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_panel_load_failure_resets_the_panel[GSP01B-T1-R4-X2-N]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0018094000042765401,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_panel_load_failure_resets_the_panel[GSP01B-T1-R4-X2-N]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.1466316000005463,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_panel_load_failure_resets_the_panel[GSP01B-T1-R4-X2-N]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.013834900004439987,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_panel_load_failure_resets_the_panel[GSP01B-T1-R4-X5-N]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0013528999988920987,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_panel_load_failure_resets_the_panel[GSP01B-T1-R4-X5-N]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.14284010000119451,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_panel_load_failure_resets_the_panel[GSP01B-T1-R4-X5-N]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.01191829999879701,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_panel_load_failure_resets_the_panel[GSP01B-T1-R4-X7-N]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0015987000006134622,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_panel_load_failure_resets_the_panel[GSP01B-T1-R4-X7-N]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.13299779999942984,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_panel_load_failure_resets_the_panel[GSP01B-T1-R4-X7-N]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.013992699998198077,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_list_failure_is_reported[GSP01B-T1-R8-X1-N]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0016697999963071197,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_list_failure_is_reported[GSP01B-T1-R8-X1-N]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.10777989999769488,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_list_failure_is_reported[GSP01B-T1-R8-X1-N]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.013374599999224301,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_list_failure_is_reported[GSP01B-T1-R8-X6-N]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0013691999993170612,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_list_failure_is_reported[GSP01B-T1-R8-X6-N]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.17825739999534562,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_list_failure_is_reported[GSP01B-T1-R8-X6-N]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.013715000000956934,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_list_failure_is_reported[GSP01B-T1-R8-X7-N]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0018387000018265098,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_list_failure_is_reported[GSP01B-T1-R8-X7-N]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.11332530000072438,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_list_failure_is_reported[GSP01B-T1-R8-X7-N]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.015086600003996864,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_pause_resume_read_failure_uses_memory[GSP01B-T1-R9-X1-A]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0015806999945198186,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_pause_resume_read_failure_uses_memory[GSP01B-T1-R9-X1-A]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.13858539999637287,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_pause_resume_read_failure_uses_memory[GSP01B-T1-R9-X1-A]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.060217300000658724,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_pause_resume_read_failure_uses_memory[GSP01B-T1-R9-X1-P]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0022669000027235597,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_pause_resume_read_failure_uses_memory[GSP01B-T1-R9-X1-P]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.15594659999624128,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_pause_resume_read_failure_uses_memory[GSP01B-T1-R9-X1-P]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.06393940000270959,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_pause_resume_read_failure_uses_memory[GSP01B-T1-R9-X2-A]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0019076999960816465,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_pause_resume_read_failure_uses_memory[GSP01B-T1-R9-X2-A]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.13367559999460354,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_pause_resume_read_failure_uses_memory[GSP01B-T1-R9-X2-A]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0651129999969271,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_pause_resume_read_failure_uses_memory[GSP01B-T1-R9-X2-P]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0020567000028677285,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_pause_resume_read_failure_uses_memory[GSP01B-T1-R9-X2-P]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.16680579999956535,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_pause_resume_read_failure_uses_memory[GSP01B-T1-R9-X2-P]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0763137000030838,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_pause_resume_read_failure_uses_memory[GSP01B-T1-R9-X6-A]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0023456999988411553,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_pause_resume_read_failure_uses_memory[GSP01B-T1-R9-X6-A]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.13872730000002775,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_pause_resume_read_failure_uses_memory[GSP01B-T1-R9-X6-A]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.07766629999969155,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_pause_resume_read_failure_uses_memory[GSP01B-T1-R9-X6-P]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.001785200001904741,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_pause_resume_read_failure_uses_memory[GSP01B-T1-R9-X6-P]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.17668479999701958,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_pause_resume_read_failure_uses_memory[GSP01B-T1-R9-X6-P]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.06715930000063963,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_pause_resume_read_failure_uses_memory[GSP01B-T1-R9-X7-A]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0019325999965076335,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_pause_resume_read_failure_uses_memory[GSP01B-T1-R9-X7-A]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.1423754999996163,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_pause_resume_read_failure_uses_memory[GSP01B-T1-R9-X7-A]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0623358000011649,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_pause_resume_read_failure_uses_memory[GSP01B-T1-R9-X7-P]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.001706000002741348,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_pause_resume_read_failure_uses_memory[GSP01B-T1-R9-X7-P]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.16342119999899296,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_pause_resume_read_failure_uses_memory[GSP01B-T1-R9-X7-P]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.06593129999964731,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_review_pin_failure_still_shows_the_result[GSP01B-T1-R10-X1-recover]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0025653000047896057,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_review_pin_failure_still_shows_the_result[GSP01B-T1-R10-X1-recover]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.2907718999995268,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_review_pin_failure_still_shows_the_result[GSP01B-T1-R10-X1-recover]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.014204200000676792,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_review_pin_failure_still_shows_the_result[GSP01B-T1-R10-X1-finalize]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0017832000012276694,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_review_pin_failure_still_shows_the_result[GSP01B-T1-R10-X1-finalize]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.3716818999964744,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_review_pin_failure_still_shows_the_result[GSP01B-T1-R10-X1-finalize]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.011122599993541371,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_review_pin_failure_still_shows_the_result[GSP01B-T1-R10-X2-recover]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0015395000009448268,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_review_pin_failure_still_shows_the_result[GSP01B-T1-R10-X2-recover]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.2541267999986303,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_review_pin_failure_still_shows_the_result[GSP01B-T1-R10-X2-recover]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.01419529999839142,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_review_pin_failure_still_shows_the_result[GSP01B-T1-R10-X2-finalize]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0014694999990751967,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_review_pin_failure_still_shows_the_result[GSP01B-T1-R10-X2-finalize]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.3081949000043096,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_review_pin_failure_still_shows_the_result[GSP01B-T1-R10-X2-finalize]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.013489400000253227,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_review_pin_failure_still_shows_the_result[GSP01B-T1-R10-X3-recover]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.001444099994841963,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_review_pin_failure_still_shows_the_result[GSP01B-T1-R10-X3-recover]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.265469199999643,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_review_pin_failure_still_shows_the_result[GSP01B-T1-R10-X3-recover]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.013599300000350922,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_review_pin_failure_still_shows_the_result[GSP01B-T1-R10-X3-finalize]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0018094000042765401,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_review_pin_failure_still_shows_the_result[GSP01B-T1-R10-X3-finalize]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.3126466000030632,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t1_review_pin_failure_still_shows_the_result[GSP01B-T1-R10-X3-finalize]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.01488719999906607,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_residue_selection[GSP01B-Q1-N]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0015897999983280897,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_residue_selection[GSP01B-Q1-N]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.15463159999490017,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_residue_selection[GSP01B-Q1-N]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.014862100004393142,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_residue_selection[GSP01B-Q1-A]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0014771999994991347,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_residue_selection[GSP01B-Q1-A]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.20460589999856893,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_residue_selection[GSP01B-Q1-A]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.11659879999933764,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_residue_selection[GSP01B-Q1-E]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.002373000002990011,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_residue_selection[GSP01B-Q1-E]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.3208480999965104,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_residue_selection[GSP01B-Q1-E]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.019345000000612345,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_residue_selection[GSP01B-Q2-N]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.001545400002214592,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_residue_selection[GSP01B-Q2-N]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.26098800000181654,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_residue_selection[GSP01B-Q2-N]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.01636780000262661,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_residue_selection[GSP01B-Q2-A]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0017960999975912273,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_residue_selection[GSP01B-Q2-A]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.3038537000029464,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_residue_selection[GSP01B-Q2-A]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.1446326000004774,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_residue_selection[GSP01B-Q2-E]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0016746999972383492,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_residue_selection[GSP01B-Q2-E]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.4257062999968184,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_residue_selection[GSP01B-Q2-E]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.02408580000337679,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_residue_selection[GSP01B-Q3-N]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0019317000042065047,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_residue_selection[GSP01B-Q3-N]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.2357579000017722,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_residue_selection[GSP01B-Q3-N]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.019323500004247762,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_residue_selection[GSP01B-Q3-E]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0029084000052534975,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_residue_selection[GSP01B-Q3-E]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.4191246999980649,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_residue_selection[GSP01B-Q3-E]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.01761649999389192,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q4-resB-resC-late-ok]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.002572599994891789,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q4-resB-resC-late-ok]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.18168660000083037,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q4-resB-resC-late-ok]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.015443199998117052,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q4-resB-resC-late-fail]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0028652999972109683,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q4-resB-resC-late-fail]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.16770109999924898,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q4-resB-resC-late-fail]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.014578599999367725,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q4S-directory-only-late-ok]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0023509999955422245,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q4S-directory-only-late-ok]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.2067825999984052,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q4S-directory-only-late-ok]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0175020000024233,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q4S-directory-only-late-fail]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0037408999996841885,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q4S-directory-only-late-fail]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.20532770000136225,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q4S-directory-only-late-fail]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.01718570000230102,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q8-track-health-detail]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.003673999999591615,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q8-track-health-detail]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.206755900006101,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q8-track-health-detail]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.015563599998131394,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q8-review-details-recover]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.003700799999933224,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q8-review-details-recover]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.3328892999998061,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q8-review-details-recover]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.03491770000255201,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q8-review-details-finalize]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0031466000000364147,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q8-review-details-finalize]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.44138000000384636,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q8-review-details-finalize]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.015536300001258496,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-QG-closing-requested]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0040603999950690195,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-QG-closing-requested]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.31879270000354154,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-QG-closing-requested]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.005180600004678126,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-QG-destroyed]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.003983800001151394,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-QG-destroyed]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.5377595000027213,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-QG-destroyed]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.003753500001039356,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q9-stop-while-selection-read-pending]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.002403700003924314,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q9-stop-while-selection-read-pending]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.3246982999989996,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q9-stop-while-selection-read-pending]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.022740199994586874,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q10-superseded-same-selection-failure]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0036798999935854226,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q10-superseded-same-selection-failure]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.21842999999353196,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_selection_read_ordering[GSP01B-Q10-superseded-same-selection-failure]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.024017199997615535,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_coalescing_continues_under_residue[GSP01B-Q7-inventory]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0025554999956511892,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_coalescing_continues_under_residue[GSP01B-Q7-inventory]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.13917660000151955,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_coalescing_continues_under_residue[GSP01B-Q7-inventory]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.01447090000147,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_coalescing_continues_under_residue[GSP01B-Q7-pending]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0023909000010462478,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_coalescing_continues_under_residue[GSP01B-Q7-pending]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.1403379000039422,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_coalescing_continues_under_residue[GSP01B-Q7-pending]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.015691299995523877,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_same_selection_failure_keeps_the_panel[GSP01B-Q1S-same-selection-failure]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0017703999983496033,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_same_selection_failure_keeps_the_panel[GSP01B-Q1S-same-selection-failure]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.3442824000012479,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_t2_same_selection_failure_keeps_the_panel[GSP01B-Q1S-same-selection-failure]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.018551300003309734,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L01]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.001806899999792222,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L01]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.09284340000158409,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L01]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.013546900001529139,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L02]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0018266999977640808,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L02]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.1107337999928859,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L02]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0722514000008232,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L03]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.002528899996832479,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L03]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.12012759999925038,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L03]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.13388980000308948,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L04]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.002091800000926014,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L04]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.12855059999856167,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L04]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.18322909999551484,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L05]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0019069999980274588,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L05]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.2352108000050066,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L05]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.1327476000005845,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L06]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0020730999967781827,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L06]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.2208286000022781,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L06]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.12970640000276035,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L07]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0018924999967566691,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L07]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.35274590000335593,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L07]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.02064819999941392,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L08]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.00253800000064075,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L08]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.1410390999953961,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L08]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.018077400003676303,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L09]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.001872299995739013,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L09]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.12398360000224784,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L09]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.021679400000721216,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L10]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0021553999977186322,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L10]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.11581250000017462,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L10]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.11321730000054231,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L11]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0018718999999691732,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L11]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.23419770000327844,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L11]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.13494820000050822,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L12]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.001597900001797825,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L12]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.5807872000004863,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L12]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.018096499996318016,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L13]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0020091000042157248,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L13]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.49714490000042133,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_l_accepted_time_label[GSP01B-L13]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.11779350000142585,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16p_paused_notice_priority[GSP01B-C16P-sf0-ack0-fail0]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0005799999998998828,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16p_paused_notice_priority[GSP01B-C16P-sf0-ack0-fail0]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0001852000059443526,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16p_paused_notice_priority[GSP01B-C16P-sf0-ack0-fail0]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00025299999833805487,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16p_paused_notice_priority[GSP01B-C16P-sf0-ack0-fail1]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0004917000042041764,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16p_paused_notice_priority[GSP01B-C16P-sf0-ack0-fail1]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.00014229999942472205,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16p_paused_notice_priority[GSP01B-C16P-sf0-ack0-fail1]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00013530000433092937,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16p_paused_notice_priority[GSP01B-C16P-sf0-ack1-fail0]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0007631999978912063,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16p_paused_notice_priority[GSP01B-C16P-sf0-ack1-fail0]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.00012370000331429765,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16p_paused_notice_priority[GSP01B-C16P-sf0-ack1-fail0]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0001599000024725683,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16p_paused_notice_priority[GSP01B-C16P-sf0-ack1-fail1]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0006228999991435558,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16p_paused_notice_priority[GSP01B-C16P-sf0-ack1-fail1]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.00021520000154851004,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16p_paused_notice_priority[GSP01B-C16P-sf0-ack1-fail1]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00023459999647457153,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16p_paused_notice_priority[GSP01B-C16P-sf1-ack0-fail0]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0006454000031226315,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16p_paused_notice_priority[GSP01B-C16P-sf1-ack0-fail0]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.00019179999799234793,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16p_paused_notice_priority[GSP01B-C16P-sf1-ack0-fail0]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0001818999953684397,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16p_paused_notice_priority[GSP01B-C16P-sf1-ack0-fail1]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0005964000010862947,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16p_paused_notice_priority[GSP01B-C16P-sf1-ack0-fail1]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0001857999959611334,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16p_paused_notice_priority[GSP01B-C16P-sf1-ack0-fail1]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00018770000315271318,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16p_paused_notice_priority[GSP01B-C16P-sf1-ack1-fail0]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0004045000023324974,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16p_paused_notice_priority[GSP01B-C16P-sf1-ack1-fail0]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0001303999961237423,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16p_paused_notice_priority[GSP01B-C16P-sf1-ack1-fail0]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0001568000006955117,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16p_paused_notice_priority[GSP01B-C16P-sf1-ack1-fail1]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.00035379999462747946,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16p_paused_notice_priority[GSP01B-C16P-sf1-ack1-fail1]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.00011329999688314274,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16p_paused_notice_priority[GSP01B-C16P-sf1-ack1-fail1]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0001329000006080605,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16w_paused_notice_in_the_window[GSP01B-C16W-after-pause]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0014005999983055517,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16w_paused_notice_in_the_window[GSP01B-C16W-after-pause]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.14456300000165356,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16w_paused_notice_in_the_window[GSP01B-C16W-after-pause]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0634083000040846,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16w_paused_notice_in_the_window[GSP01B-C16W-next-tick]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.00220130000525387,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16w_paused_notice_in_the_window[GSP01B-C16W-next-tick]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.14374739999766462,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16w_paused_notice_in_the_window[GSP01B-C16W-next-tick]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.059121199999935925,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16w_paused_notice_in_the_window[GSP01B-C16W-after-resume]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0020442000022740103,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16w_paused_notice_in_the_window[GSP01B-C16W-after-resume]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.16260560000227997,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_gsp01b_safe_reads_ui.py::test_c16w_paused_notice_in_the_window[GSP01B-C16W-after-resume]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0791010000029928,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_reviewer_presentation_and_late_diagnostics[G08-FIX1-20]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0027190999971935526,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_reviewer_presentation_and_late_diagnostics[G08-FIX1-20]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.30499979999876814,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_reviewer_presentation_and_late_diagnostics[G08-FIX1-20]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0001919999995152466,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_reviewer_presentation_and_late_diagnostics[G08-FIX1-21]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0018426000024192035,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_reviewer_presentation_and_late_diagnostics[G08-FIX1-21]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.07632180000655353,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_reviewer_presentation_and_late_diagnostics[G08-FIX1-21]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00020980000408599153,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_reviewer_presentation_and_late_diagnostics[G08-FIX1-22]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0016592000029049814,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_reviewer_presentation_and_late_diagnostics[G08-FIX1-22]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.07588910000049509,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_reviewer_presentation_and_late_diagnostics[G08-FIX1-22]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.000163800003065262,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_reviewer_presentation_and_late_diagnostics[G08-FIX1-28]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.001435599995602388,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_reviewer_presentation_and_late_diagnostics[G08-FIX1-28]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0804539000018849,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_reviewer_presentation_and_late_diagnostics[G08-FIX1-28]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00018229999841423705,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_reviewer_presentation_and_late_diagnostics[G08-FIX1-29]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.001411299999745097,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_reviewer_presentation_and_late_diagnostics[G08-FIX1-29]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.08547959999850718,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_reviewer_presentation_and_late_diagnostics[G08-FIX1-29]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00016199999663513154,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-01]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0012410999988787808,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-01]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.10472799999843119,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-01]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00017949999892152846,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-02]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0013977999988128431,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-02]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.09381040000153007,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-02]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0001768000001902692,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-04]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0013739999994868413,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-04]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0981790000005276,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-04]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00023910000163596123,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-05]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0013307000044733286,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-05]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.09364669999922626,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-05]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00019530000281520188,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-07]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0013611000031232834,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-07]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.10317229999782285,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-07]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00030079999851295725,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-08]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0015209000048344024,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-08]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.09951290000026347,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-08]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0002410000015515834,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-10]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0014450999951804988,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-10]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.41488859999662964,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-10]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0002930999980890192,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-11]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0025716000018292107,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-11]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.10608589999901596,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-11]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00021569999807979912,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-13]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0016644999996060506,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-13]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.11741430000256514,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-13]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.000189200000022538,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-14]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0013000999970245175,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-14]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.10396590000163997,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-14]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00024760000087553635,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-16]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.001936000000569038,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-16]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.10143200000311481,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-16]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00019710000196937472,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-17]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0019611000025179237,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-17]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.10351319999608677,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-17]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00019009999959962443,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-19]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0014544000005116686,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-19]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.12273439999989932,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-19]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0001677999971434474,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-20]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0015009000053396448,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-20]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.11571369999728631,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-20]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00027039999986300245,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-22]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0015849000046728179,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-22]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.11135740000463556,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-22]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0001807999942684546,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-23]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0013907999964430928,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-23]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.11846869999862975,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-23]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00020500000391621143,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-25]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0023313999990932643,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-25]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.11923839999508345,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-25]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00016730000061215833,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-26]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.001994300000660587,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-26]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.12728980000247248,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-26]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0002815000043483451,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-28]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.002171600004658103,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-28]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.1423657000050298,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-28]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00023879999935161322,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-29]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0020557000025291927,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-29]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.1462669000029564,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_health_is_shown_without_unknown_zero[G08-U-29]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0003555000002961606,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-01]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0005088999969302677,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-01]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0005137999978614971,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-01]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00021890000061830506,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-02]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0004126999992877245,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-02]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.00035940000088885427,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-02]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.000167500002135057,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-03]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0003955000065616332,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-03]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0003132999991066754,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-03]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00018530000670580193,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-04]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0005401000016718172,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-04]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0005174999969312921,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-04]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00023910000163596123,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-05]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0003939000016544014,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-05]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.00035149999894201756,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-05]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00017279999883612618,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-06]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0005391000013332814,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-06]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.00047259999701054767,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-06]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0002934000003733672,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-07]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.00044469999556895345,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-07]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0003577999959816225,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-07]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0001905999961309135,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-08]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0007329000000027008,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-08]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0005289999971864745,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-08]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00026220000290777534,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-09]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.00043700000242097303,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-09]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0004354999982751906,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-09]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00020349999977042899,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-10]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0005638999937218614,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-10]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0004178000017418526,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-10]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0001899999988381751,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-11]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0005449000018415973,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-11]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0004350000017439015,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-11]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00024110000231303275,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-12]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0004076999975950457,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-12]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0003628000049502589,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-12]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00020799999765586108,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-13]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0004023000001325272,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-13]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0003251000016462058,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-13]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00016599999798927456,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-14]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.00033940000139409676,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-14]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0003128000025753863,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-14]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00016429999959655106,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-15]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.00038249999488471076,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-15]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.00035519999801181257,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-15]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00014940000255592167,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-16]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.00028530000417958945,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-16]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.00030639999749837443,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_legacy_invalid_prefix_is_never_known_zero[G08-H-16]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00013760000001639128,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_g08_x_actual_live_window_keeps_the_other_track",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.001966399999218993,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_g08_x_actual_live_window_keeps_the_other_track",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.45156399999541463,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_g08_x_actual_live_window_keeps_the_other_track",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00023009999858913943,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_g08_x_detail_query_is_worker_owned_and_stale_result_is_ignored",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0015595000004395843,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_g08_x_detail_query_is_worker_owned_and_stale_result_is_ignored",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.21714200000133133,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_track_health_ui.py::test_g08_x_detail_query_is_worker_owned_and_stale_result_is_ignored",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0006498000002466142,
+      "longrepr": null
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+ "id": "MX14",
+ "desc": "loan 묶음 view의 첫 문장도 덮음 표식 사용(SR17-05)",
+ "expect": [
+  "RP-G03"
+ ],
+ "verdict": "KILLED",
+ "failed": [
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-G03]"
+ ],
+ "exit": 1,
+ "tail": [
+  "=========================== short test summary info ===========================",
+  "FAILED tests/unit/test_library_db_lanes.py::test_library_db_reader_reuse[G04-HU2-R17-RP-G03]",
+  "1 failed, 28 passed in 42.06s"
+ ],
+ "seconds": 45.0,
+ "runner_stderr_tail": ""
+}

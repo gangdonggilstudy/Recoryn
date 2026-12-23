@@ -1,0 +1,11 @@
+{
+  "id": "CI-TIMING-01-DECISIONS-R3",
+  "at": "2026-12-23T10:10:03Z",
+  "by": "rcy-claude04 (root verdict)",
+  "input": "build/ci-timing-01/r2-recheck-root/report.md 7607782a9a88db93 (RECHECK_PASS; CIT01R-01..05 closed; new S3 CIT01R2-01)",
+  "accept": "CI-TIMING-01 r2 (test 41b05308, doc 99992705) for publish, stacked on G-P13b-a r2",
+  "CIT01R2-01": "carried to follow-up CI-TIMING-02 (owner p8): held() also clears details (and waits); diagnostic-only, judgment unaffected",
+  "O1/D-2": "CI-TIMING-02 also re-evaluates the HB4 and IDX-UI wall-clock GUI judgments (0.4518 s observed under local load, CPU 0) with the same attributable/CPU approach; trigger: any CI flake or before v1 release QA",
+  "O3": "the stale HEAD comment 'append keeps its two fsyncs per block inside the mutex' is fixed in CI-TIMING-02",
+  "positive control lower bound 0.65": "accepted as declared"
+}

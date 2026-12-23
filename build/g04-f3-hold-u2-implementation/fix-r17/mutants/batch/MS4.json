@@ -1,0 +1,19 @@
+{
+ "id": "MS4",
+ "desc": "close가 idle을 RW slot 뒤에 닫음(SR17-01)",
+ "expect": [
+  "RP-E04"
+ ],
+ "verdict": "KILLED",
+ "failed": [
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-E04]"
+ ],
+ "exit": 1,
+ "tail": [
+  "=========================== short test summary info ===========================",
+  "FAILED tests/unit/test_library_db_lanes.py::test_library_db_reader_reuse[G04-HU2-R17-RP-E04]",
+  "1 failed, 28 passed in 41.79s"
+ ],
+ "seconds": 44.8,
+ "runner_stderr_tail": ""
+}

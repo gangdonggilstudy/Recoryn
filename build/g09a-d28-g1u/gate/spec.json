@@ -1,0 +1,13 @@
+{
+  "branch": "task/g09a-d28-g1u-gate",
+  "parent": "4d7b29756915d7a9b3be243be53d34a90f6e2546",
+  "message_file": "build/g09a-d28-g1u/gate/message.txt",
+  "files": {
+    "src/recoryn/schema.py": "build/g09a-d28-g1u/impl/candidate/src/recoryn/schema.py",
+    "tests/fixtures/g09_inventory_native_memory_literals_v1.json": "build/g09a-d28-g1u/impl/candidate/tests/fixtures/g09_inventory_native_memory_literals_v1.json",
+    "tests/unit/test_schema_catalog.py": "build/g09a-d28-g1u/impl/candidate/tests/unit/test_schema_catalog.py",
+    "tests/property/test_management_wire_case_space.py": "build/g09a-d28-g1u/impl/candidate/tests/property/test_management_wire_case_space.py",
+    "docs/testing/g09-migration-backup-cases.md": "build/g09a-d28-g1u/impl/candidate/docs/testing/g09-migration-backup-cases.md",
+    "docs/implementation/v1-gap-plan.md": "build/g09a-d28-g1u/impl/candidate/docs/implementation/v1-gap-plan.md"
+  }
+}

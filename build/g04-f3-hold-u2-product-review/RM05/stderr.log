@@ -1,0 +1,4 @@
+Exception ignored in: <sqlite3.Connection object at 0x000002B1836CB880>
+ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000002B1836CB880>
+Exception ignored in: <_io.FileIO name=11 mode='rb+' closefd=True>
+ResourceWarning: unclosed file <_io.FileIO name=11 mode='rb+' closefd=True>

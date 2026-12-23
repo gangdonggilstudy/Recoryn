@@ -1,0 +1,19 @@
+................................................F...                     [100%]
+================================== FAILURES ===================================
+___ test_existing_empty_directory_is_refused_and_stays_empty[GSP03B-RE-06] ____
+
+case_id = 'GSP03B-RE-06'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-04/bt/test_existing_empty_directory_0')
+
+    @case("GSP03B-RE-06")
+    def test_existing_empty_directory_is_refused_and_stays_empty(case_id: str, tmp_path: Path) -> None:
+        root, empty = tmp_path / "lib", tmp_path / "empty"
+        session = finalized(root)
+        empty.mkdir()
+        code, out = run(["--root", str(root), "export", session, "--output", str(empty)])
+>       assert code == 1
+E       assert 0 == 1
+
+tests\e2e\test_gsp03b_cli_output.py:299: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_existing_empty_directory_is_refused_and_stays_empty[GSP03B-RE-06]

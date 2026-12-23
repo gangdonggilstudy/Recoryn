@@ -1,0 +1,265 @@
+{
+ "base": "4d7b297",
+ "pass": true,
+ "checks": {
+  "am0_sealed_sha256": {
+   "pass": true,
+   "detail": "571511678825716bd51196ffebf5223d012f14d73a67ca42939c560ee67cadbb"
+  },
+  "am0_bytes_7904": {
+   "pass": true,
+   "detail": 7904
+  },
+  "seal_record_sha256": {
+   "pass": true,
+   "detail": "dc052c3052a70b40ddce0a964d18efe37d53923088c2b7ac69c02b97ddf22607"
+  },
+  "seal_record_names_am0": {
+   "pass": true,
+   "detail": "571511678825716bd51196ffebf5223d012f14d73a67ca42939c560ee67cadbb"
+  },
+  "base_blob_same_fb6c500_4d7b297": {
+   "pass": true,
+   "detail": {
+    "docs/testing/g09-migration-backup-cases.md": {
+     "fb6c500": "0e41c2826a1d723db35dc4feeaa8d2bfb67ea62d",
+     "4d7b297": "0e41c2826a1d723db35dc4feeaa8d2bfb67ea62d"
+    },
+    "docs/implementation/v1-gap-plan.md": {
+     "fb6c500": "3217307cda6894ff3fe6990ef7cc933a3668a7e2",
+     "4d7b297": "3217307cda6894ff3fe6990ef7cc933a3668a7e2"
+    }
+   }
+  },
+  "d27_separator_precedent": {
+   "pass": true,
+   "detail": {
+    "docs/testing/g09-migration-backup-cases.md": true,
+    "docs/implementation/v1-gap-plan.md": true
+   }
+  },
+  "cases_base_single_trailing_lf": {
+   "pass": true,
+   "detail": null
+  },
+  "cases_fragment_starts_separator": {
+   "pass": true,
+   "detail": null
+  },
+  "cases_fragment_cr0_bom0_endlf": {
+   "pass": true,
+   "detail": {
+    "bytes": 25160,
+    "sha256": "89ff2388553019884da53d10b42f2d961b09426082759252b46fbcd77f117b7e",
+    "cr": 0,
+    "bom": false,
+    "ends_lf": true,
+    "ends_double_lf": false
+   }
+  },
+  "cases_assembled_cr0_bom0_endlf": {
+   "pass": true,
+   "detail": {
+    "bytes": 524431,
+    "sha256": "823491a4d829441a12e46aa6ebc19a5fd7e2d693ac6410b1f427b505b8e808ba",
+    "cr": 0,
+    "bom": false,
+    "ends_lf": true,
+    "ends_double_lf": false
+   }
+  },
+  "cases_fragment_one_h2_no_h1": {
+   "pass": true,
+   "detail": [
+    "## G09a D28: 유형 지정 `security_grants`와 standalone G1U family 4형"
+   ]
+  },
+  "cases_no_placeholder": {
+   "pass": true,
+   "detail": null
+  },
+  "cases_base_has_no_d28": {
+   "pass": true,
+   "detail": null
+  },
+  "gap_base_single_trailing_lf": {
+   "pass": true,
+   "detail": null
+  },
+  "gap_fragment_starts_separator": {
+   "pass": true,
+   "detail": null
+  },
+  "gap_fragment_cr0_bom0_endlf": {
+   "pass": true,
+   "detail": {
+    "bytes": 5752,
+    "sha256": "66edcd856e3154d6d5dcd505b4717757760ad3d969ae1454d4ca0bdea425d8c3",
+    "cr": 0,
+    "bom": false,
+    "ends_lf": true,
+    "ends_double_lf": false
+   }
+  },
+  "gap_assembled_cr0_bom0_endlf": {
+   "pass": true,
+   "detail": {
+    "bytes": 73542,
+    "sha256": "df24a8bd1f1f181f14a57410bd65683f6b095ba618fba4b79823fa3cb10db37d",
+    "cr": 0,
+    "bom": false,
+    "ends_lf": true,
+    "ends_double_lf": false
+   }
+  },
+  "gap_fragment_one_h2_no_h1": {
+   "pass": true,
+   "detail": [
+    "## G09a D28: 유형 지정 G1U S family4와 후속 순서 대체"
+   ]
+  },
+  "gap_no_placeholder": {
+   "pass": true,
+   "detail": null
+  },
+  "gap_base_has_no_d28": {
+   "pass": true,
+   "detail": null
+  },
+  "gap_fragment_has_no_am0": {
+   "pass": true,
+   "detail": null
+  },
+  "rule1_am0_exactly_once": {
+   "pass": true,
+   "detail": 1
+  },
+  "rule2_preceded_by_lflf": {
+   "pass": true,
+   "detail": "b'\\n\\n'"
+  },
+  "rule3_followed_by_lf_h3_or_eof": {
+   "pass": true,
+   "detail": "b'\\n###'"
+  },
+  "rule4_lf_blob_not_crlf_worktree": {
+   "pass": true,
+   "detail": {
+    "worktree_cr": 2337,
+    "worktree_lf_normalized_equals_base_blob": true
+   }
+  },
+  "am0_first_subsection": {
+   "pass": true,
+   "detail": null
+  },
+  "intro_single_paragraph": {
+   "pass": true,
+   "detail": 883
+  },
+  "tail_subsections_start_lf_h3": {
+   "pass": true,
+   "detail": [
+    "### 범위·채택·역할",
+    "### 분류·준비·변경 제약",
+    "### 경우의 수",
+    "### D28-AM1·AM2: 기존 기대와 감사의 명시 적응",
+    "### formal 대응과 후속 관측",
+    "### 작성자 게이트 결과(비작성자 검토 전)",
+    "### 미검증·남은 gate"
+   ]
+  },
+  "no_C_colon_line_refs": {
+   "pass": true,
+   "detail": null
+  },
+  "no_bare_T_or_GR_symbol": {
+   "pass": true,
+   "detail": null
+  },
+  "no_out_of_scope_counts": {
+   "pass": true,
+   "detail": null
+  }
+ },
+ "documents": {
+  "cases": {
+   "path": "docs/testing/g09-migration-backup-cases.md",
+   "base_blob": "0e41c2826a1d723db35dc4feeaa8d2bfb67ea62d",
+   "base": {
+    "bytes": 499271,
+    "sha256": "561f285bb1157c1c11d5111abe4ff025a66422e52d2dd1b671afcd44e35b3d00",
+    "cr": 0,
+    "bom": false,
+    "ends_lf": true,
+    "ends_double_lf": false
+   },
+   "fragment": {
+    "bytes": 25160,
+    "sha256": "89ff2388553019884da53d10b42f2d961b09426082759252b46fbcd77f117b7e",
+    "cr": 0,
+    "bom": false,
+    "ends_lf": true,
+    "ends_double_lf": false
+   },
+   "assembled": {
+    "bytes": 524431,
+    "sha256": "823491a4d829441a12e46aa6ebc19a5fd7e2d693ac6410b1f427b505b8e808ba",
+    "cr": 0,
+    "bom": false,
+    "ends_lf": true,
+    "ends_double_lf": false
+   }
+  },
+  "gap": {
+   "path": "docs/implementation/v1-gap-plan.md",
+   "base_blob": "3217307cda6894ff3fe6990ef7cc933a3668a7e2",
+   "base": {
+    "bytes": 67790,
+    "sha256": "ab11aac499338b1fa23d9f3317e88a7754ee4e9883d8d5a5ac01909108610563",
+    "cr": 0,
+    "bom": false,
+    "ends_lf": true,
+    "ends_double_lf": false
+   },
+   "fragment": {
+    "bytes": 5752,
+    "sha256": "66edcd856e3154d6d5dcd505b4717757760ad3d969ae1454d4ca0bdea425d8c3",
+    "cr": 0,
+    "bom": false,
+    "ends_lf": true,
+    "ends_double_lf": false
+   },
+   "assembled": {
+    "bytes": 73542,
+    "sha256": "df24a8bd1f1f181f14a57410bd65683f6b095ba618fba4b79823fa3cb10db37d",
+    "cr": 0,
+    "bom": false,
+    "ends_lf": true,
+    "ends_double_lf": false
+   }
+  }
+ },
+ "files": {
+  "build.py": {
+   "bytes": 1308,
+   "sha256": "efa43f31b5eba601c5d973155630b1dec782b79c7eb98b7eead3c39ebbcedd1e"
+  },
+  "check.py": {
+   "bytes": 6925,
+   "sha256": "c0446678f3125324c22e75a82a10592145593eefa6454718d35797ce3a66942b"
+  },
+  "g09-cases-d28.md": {
+   "bytes": 25160,
+   "sha256": "89ff2388553019884da53d10b42f2d961b09426082759252b46fbcd77f117b7e"
+  },
+  "notes.md": {
+   "bytes": 7115,
+   "sha256": "4547b8e8a6842a646081bb838a2bcea0015244e9837e8100d64bae52a0ec81e0"
+  },
+  "v1-gap-plan-d28.md": {
+   "bytes": 5752,
+   "sha256": "66edcd856e3154d6d5dcd505b4717757760ad3d969ae1454d4ca0bdea425d8c3"
+  }
+ }
+}

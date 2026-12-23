@@ -1,0 +1,21 @@
+{
+  "id": "GS-P03-DECISIONS-R1",
+  "at": "2026-12-23T02:03:42Z",
+  "by": "rcy-claude04 (root verdict)",
+  "inputs": {
+    "contract": "build/gs-p03-contract/ (report 4a77698d)",
+    "root_eval": "build/gs-p03-contract/root-eval/eval.md 89439833676026df (AGREE 11 / DISAGREE 1 / factual 6, CONDITIONAL)"
+  },
+  "decisions": {
+    "GD-P03-01": "A: refuse an existing export file by default (consistent with G-P09/G-P10/G-P14b no-replace); use a unique default file name so a second export to the same folder is not always refused",
+    "GD-P03-11": "split into three units: a = transcript export (after G-P12c is published; security review required by plan), b = tests only (before G-P10 starts), c = cli.py catch-all and TYPE rows (before or merged with G-P09b)",
+    "others": "adopt the remaining recommendations"
+  },
+  "fix_in_r2": [
+    "factual 6 incl. txt export keeps CRLF inside segments (no blanket LF expectation), json contains uuids so bytes cannot be pinned by hand literal (store.py:1079), existing 32 rows do not cover general delete/stderr, G-P09a does not write cli.py",
+    "mutation plan: add a pre-existing empty directory row for MB-04 (exist_ok), map MA-05 to TA-05, lstat spy for MB-05 UNC",
+    "add missing equivalence classes -> about 110 rows (a 50, b 52, c 8)",
+    "collision notes: GS-P09 (content.py, json fields), G-P10/G-P14b cross-contract notes (export_target reuse, export.json/error names); move CR GUI rows and RE-02 to isolated tests/ui and patch HOME"
+  ],
+  "next": "pB contract r2 after TEST-CODEC-ORDER-S3 implementation; then non-author review"
+}

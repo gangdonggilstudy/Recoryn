@@ -1,0 +1,9 @@
+{
+  "id": "CI-TIMING-01-DECISIONS-R1",
+  "at": "2026-12-23T08:31:13Z",
+  "by": "rcy-claude04 (root)",
+  "input": "build/ci-timing-01/report.md 743d1c3f7625be50 (DRAFT_READY; G15 judgment quantity change)",
+  "judgment": "accept in principle: the G15 LAT bound (0.5 s) applies to attributable hold = wall minus SQLite calls inside the root lock (precedent db2edae), with structural judgments (no chunks.sync / chunks._verified under root) and a positive control; wall-clock hold stays recorded; final acceptance after the non-author review confirms every G15 code regression is still detected",
+  "product_risk": "record DEF-G15-SLOWDISK: on a slow disk a long in-lock SQLite commit (3.6 s on CI) blocks the consumer and drops capture blocks (378 QUEUE_DROP on d2c4f07); severity pending the reviewer's check of user disclosure; owner candidates G-P17 (consumer append) / G04-F3-HOLD family; not part of CI-TIMING-01",
+  "publish": "fast-track after review: it unblocks the stack whose CI fails only on this test"
+}

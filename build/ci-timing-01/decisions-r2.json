@@ -1,0 +1,15 @@
+{
+  "id": "CI-TIMING-01-DECISIONS-R2",
+  "at": "2026-12-23T09:00:44Z",
+  "by": "rcy-claude04 (root verdict)",
+  "input": "build/ci-timing-01/review-root-r1/report.md f9b14097e99368b0 (ACCEPTABLE S3 5)",
+  "D-1": "adopt (B) attributable hold for the LAT bound (0.5 s)",
+  "CIT01R-01": "fix the comment/section/analysis wording (0.52/0.82/3.61 s; commit most likely, not measured by component); add 7a849e2",
+  "CIT01R-02": "print null for SQLite where no meter is installed (do not install the wrapper in meter() now)",
+  "CIT01R-03": "rewrite the risk attribution (slow disk -> QUEUE_DROP via consumer per-block fsync throughput and possibly the in-lock sealer commit); record writer root-acquire wait in the meter",
+  "CIT01R-04": "(a) add the wiring positive control (outside-lock sealer sync/verify counts >= seal count); (c) move the release into finally; (b) optional",
+  "CIT01R-05": "document the limit and the product audit in section 18.3; add the per-hold CPU < 0.5 s auxiliary check",
+  "D-2": "HB4 and IDX-UI wall-clock sealer judgments stay as they are for now; revisit if they flake after CIT01R-02",
+  "D-3": "DEF-G15-SLOWDISK severity S2 (loss disclosed by live warning, health QUEUE_DROP gaps and status); owner G-P17 first, sealer in-lock commit boundary with the G04-F3-HOLD family; escalate to S1 if reproduced on real hardware",
+  "author": "p8 r2 (priority; pause GS-P01c r2); root fast-track publish after a short recheck"
+}

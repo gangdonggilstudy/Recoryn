@@ -1,0 +1,16 @@
+{
+  "id": "G-P13b-DECISIONS-R2",
+  "at": "2026-12-23T06:35:26Z",
+  "by": "rcy-claude04 (root verdict)",
+  "input": "build/g-p13b-contract/review-root-r2/report.md 899f6b327e582d61 (ACCEPTABLE S3 4; R1 13 items CLOSED)",
+  "contract": "G-P13b contract r2 (build/g-p13b-contract/r2/, contract ea769387, cases 79b38c94) is the accepted basis for units a, b, c-e, c-f, c-i, d",
+  "D13": "A with the R2-04 conditions (keep lines 37-39 count, ast.dump equal before/after, diff only comment lines, unit d type 'policy/design docs + one src comment file')",
+  "D14": "A",
+  "D16": "A",
+  "R2-01": "unit a implementation contract: the C-a4 decision and the table pop happen in one _LOCK section; pop only when users == 0 and _BUNDLES.get(record) is use, close outside the lock; otherwise branch (b) rejects",
+  "R2-02": "add ui/privacy.py to the G-P09b in-flight row and to the publish-time recheck list (c-e common oracle, F-01 key)",
+  "R2-03": "wording: 'at least' and per-role file-count bound (Whisper up to 8)",
+  "observations": "O-1 release before cleanup_pending aggregation; MGb-2 noted as product-path equivalent, seam-only in the implementation report",
+  "order": "a -> b (shared _artifact_io.py); c-e/c-f after X1 and G11b on main; d independent docs unit; ai_bridge.py untouched by a/b",
+  "assign": "implementation authors to be assigned when workers free up; reviewers must differ from the implementation author"
+}

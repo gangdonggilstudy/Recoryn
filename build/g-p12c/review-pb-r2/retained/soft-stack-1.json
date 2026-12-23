@@ -1,0 +1,37 @@
+{
+  "start_o": true,
+  "delete_pending": "DELETE_PENDING",
+  "select_events": [
+    "load:t",
+    "ai_status",
+    "load-end"
+  ],
+  "select_loaded": true,
+  "select_slot_errors": 0,
+  "select_panel_enabled": true,
+  "select_session_id": "t",
+  "select_status": "이 세션은 삭제됐거나 삭제가 진행 중이라 내용을 다시 표시하지 못했습니다.",
+  "tick_events": [
+    "tick",
+    "load:t",
+    "load-end",
+    "ai_status",
+    "live",
+    "tick-end"
+  ],
+  "slot_errors_total": 0,
+  "session_id": null,
+  "revision_none": true,
+  "table_rows": 0,
+  "versions": 0,
+  "summaries": 0,
+  "o_sum_shown": false,
+  "panel_enabled": false,
+  "warning_same": true,
+  "status": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었을 수 있습니다. 새로고침하세요.",
+  "run_prompt": false,
+  "deleted_token": false,
+  "unreadable_announcements": [
+    "이 세션은 삭제됐거나 삭제가 진행 중이라 내용을 다시 표시하지 못했습니다."
+  ]
+}

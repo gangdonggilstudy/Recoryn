@@ -1,4 +1,65 @@
-# G-P12c 체크포인트(root r15 지시로 일시 중단, 2026-12-23)
+# G-P12c 체크포인트
+
+## 갱신 5(보강 완료: REPRODUCED · DRAFT_READY, r19 보강판)
+
+- **최종 산출물:**
+  - `report.md` `dfac1d5b376e361e2fc020de6380d637d788b84e4b76d76973eb3ff734353795`(13625 B)
+  - `scope-draft.md` `a18a1ef42220b234e4f3ab8db98c88a4c003d6af6f48f6a9647121053805f913`(18923 B)
+- **보강 결과:**
+  - `repro2/gone/`: 21행 × 3회 = 63/63
+  - `repro2/tick/`: 12행 × 3회 = 36/36, 10행 × 4회 = 40/40, 변이 대조 FAIL 9 / PASS 3
+  - 두 결과를 직접 확인한 뒤 반영했다.
+- **이전 판 대비 바뀐 점:**
+  - C 경로의 실제 호출자는 tick뿐이다. 선택 경로는 main.py 774~785가 막는다.
+  - tick 실패는 `_tick`의 나머지를 건너뛴다.
+  - T8(폴더만 있음 선택)을 새로 찾았다.
+  - gone은 intent와 같은 예외이고, B만 KeyError다.
+  - 분모를 29행으로 고쳤다.
+  - root 결정은 8건(Q1~Q8)이다.
+- 사본 tree와 scratchpad 임시 폴더는 모두 지웠다.
+- root 결정을 기다린다.
+
+## 갱신 4(r19b 처리 뒤 미검증 보강 시작)
+
+- OBS1-FIX r2b 문서 정정을 끝냈다(`40dca2c6…`).
+- report §6의 미검증 2건을 하위 에이전트 2개로 병렬 진행한다.
+  - `repro2/tick/`: 실제 MainWindow `_tick` → `DesktopAI.tick` 전체 경로
+  - `repro2/gone/`: 삭제 완료 뒤 동치류, 경로 A~E
+- 결과를 직접 확인한 뒤 report.md와 scope-draft.md를 보강한다(hash가 바뀐다).
+- 기존 report `b517c949…`과 scope `68bcdfeb…`는 보강 전 판이다.
+
+## 갱신 3(root r19 수신)
+
+r19는 "checkpoint에서 재개"였다. 갱신 2에서 이미 완료했으므로 다시 실행하지 않았다. 확인한 것은 다음과 같다.
+- main은 여전히 `4d7b297`이고 `ui/content.py`는 `29c9978d…`로 그대로다.
+- 산출물 hash는 갱신 2와 같다: report `b517c949…`, scope-draft `68bcdfeb…`, 재현 모듈 `491ab610…`.
+- 남은 미검증 항목은 report §6에 있다(실제 `_tick` 전체 경로, gone 동치류, 빈도, 실장비). root가 원하면 하위 에이전트로 닫는다.
+
+## 갱신 2(완료: REPRODUCED · DRAFT_READY)
+
+- 산출물:
+  - `report.md`(`b517c949…`)
+  - `scope-draft.md`(`68bcdfeb…`)
+  - `repro/`: 모듈 `491ab610…`, 실행기, logs, out
+- 사본 tree(`run/`)와 scratchpad 임시 폴더는 삭제했다.
+- root 결정 Q1~Q6을 기다린다.
+
+## 갱신 1(root r16 재개 뒤, OBS1-FIX r2 REVIEW_READY 다음)
+
+- **재현 완료.** 재현 모듈은 `repro/test_gp12c_repro.py`(최종 `491ab610…`, 14행)이고, 실행기는 `repro/run.sh`다. 기록 위치는 `repro/logs/`, `repro/out/`다.
+  - main 4d7b297:
+    - 10행판 6회: 60/60. 2~6회의 out JSON은 중복이라 지웠고, log와 junit은 남겼다.
+    - 14행판 4회(main-7~10): 56/56.
+  - U2 R16 tree `2e38575`: 10행판 1회와 14행판 1회 모두 PASS다. 예외 종류도 main과 같았다.
+  - 행 구성:
+    - A: 선택 완료 콜백. fake와 실제 DesktopAI 순서 강제, 각각 intent·DHU.
+    - B: 버전 콤보. intent·DHU.
+    - C: poll load(intent·DHU), DesktopAI.selection, OBS-3 세션 전환.
+    - D: 이 버전 선택 버튼. 새로 찾은 경로다.
+    - E: 편집 완료 콜백. 새로 찾은 경로다.
+- **다음 할 일:** `scope-draft.md`와 `report.md`를 쓰고, 사본 tree(`run/`)를 지운다.
+
+## 최초 기록(root r15 지시로 일시 중단, 2026-12-23)
 
 작성자는 rcy-claude-p8(w5:p8, Claude)이다. 배정은 root r14 G-P12c-DIAG-SCOPE였다. root r15가 S1 단위 GS-P01-OBS1-FIX r2를 먼저 하라고 지시해 여기서 멈춘다.
 

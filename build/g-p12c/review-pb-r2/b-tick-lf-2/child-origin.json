@@ -1,0 +1,26 @@
+{
+  "pid": 33668,
+  "ppid": 35980,
+  "python": "C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+  "python_sha256": "03573716a7fcbd8b7fed8fe0163bbfbd3a852546920d6a666123f307c8dac7d9",
+  "version": "3.13.1 (tags/v3.13.1:0671451, Dec  3 2024, 19:06:28) [MSC v.1942 64 bit (AMD64)]",
+  "site_packages": "D:\\project\\Recoryn\\.venv\\Lib\\site-packages",
+  "script_sha256": "41f7ac8af298976febad58d622ea09ddf2459fe51a198275d0f1f27fbd87389f",
+  "cwd": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-tick-lf-2\\tree",
+  "PYTHONPATH": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-tick-lf-2\\tree\\src",
+  "TEMP": "C:\\Users\\gangd\\AppData\\Local\\Temp\\recoryn-pb-gp12c-r2\\b-tick-lf-2\\temp",
+  "flags": [
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-W",
+    "error::ResourceWarning",
+    "--basetemp=C:\\Users\\gangd\\AppData\\Local\\Temp\\recoryn-pb-gp12c-r2\\b-tick-lf-2\\basetemp",
+    "--junitxml=D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-tick-lf-2\\results.xml"
+  ],
+  "selection": [
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C3-MISSING-T]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C1-INTENT-T]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C1-HISTORY-T]"
+  ]
+}

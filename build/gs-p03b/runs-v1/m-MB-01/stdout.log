@@ -1,0 +1,33 @@
+..F.................................................                     [100%]
+================================== FAILURES ===================================
+________________ test_cli_default_root_branches[GSP03B-CR-03] _________________
+
+case = 'GSP03B-CR-03'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-01/bt/test_cli_default_root_branches2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002D7DD081EB0>
+
+    @pytest.mark.parametrize("case", list(CR), ids=list(CR))
+    def test_cli_default_root_branches(
+        case: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        home, lad = tmp_path / "home", tmp_path / "LAD"
+        monkeypatch.setenv("USERPROFILE", str(home))  # Path.home() on Windows
+        monkeypatch.setenv("HOME", str(home))
+        mode = CR[case]
+        if mode == "set":
+            monkeypatch.setenv("LOCALAPPDATA", str(lad))
+            expected = lad / "Recoryn"
+        else:
+            if mode == "missing":
+                monkeypatch.delenv("LOCALAPPDATA", raising=False)
+            else:
+                monkeypatch.setenv("LOCALAPPDATA", "")
+            expected = home / ".local" / "share" / "recoryn"
+>       assert cli._default_root() == expected
+E       AssertionError: assert WindowsPath('Recoryn') == WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-01/bt/test_cli_default_root_branches2/home/.local/share/recoryn')
+E        +  where WindowsPath('Recoryn') = <function _default_root at 0x000002D7DCA9C9A0>()
+E        +    where <function _default_root at 0x000002D7DCA9C9A0> = cli._default_root
+
+tests\e2e\test_gsp03b_cli_output.py:119: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_cli_default_root_branches[GSP03B-CR-03]

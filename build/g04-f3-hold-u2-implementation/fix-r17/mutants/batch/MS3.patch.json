@@ -1,0 +1,1 @@
+{"file": "src/recoryn/storage/_library_db.py", "old": "        if not _plain_read(sql):\n            self.reusable = False\n", "new": "        if not _plain_read(sql):\n            pass\n"}

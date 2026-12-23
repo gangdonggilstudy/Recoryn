@@ -1,0 +1,13 @@
+{
+  "id": "G-P12c-DECISIONS-R2",
+  "at": "2026-12-23T03:48:34Z",
+  "by": "rcy-claude04 (root)",
+  "input": "build/g-p12c/impl/report.md 3def6cae (BLOCKED on HEAVY; 3 decisions)",
+  "P7": "adopt code-based wording plus the fourth generic wording (no false deletion guidance)",
+  "alert_kind": "reuse existing SELECTION_CONFLICT (precedent _candidate_unavailable); no change to the shared a11y table",
+  "P8": "publish order X1 -> GS-P01b -> G-P12c; GS-P01b moves its R4 injection to the call site so its rows do not depend on content.load internals; G-P12c rebases its case-document BASE and line numbers at publish",
+  "P9": "keep both states for their own triggers (G-P12c C2 inside ContentPanel load failure, GS-P01b AP-1 for a failed selection read); G-P12c, published later, adds one combined row asserting the state when both apply",
+  "OBS-G12C-1": "S3 recorded; content internal slots may still leak OSError/sqlite3.Error; owner P10",
+  "HEAVY": "granted: a11y 1254 LF+CRLF on ddbb909 + 3 candidate files, then 14 mutants + CONTROL (one heavy job, serial)",
+  "review": "non-author, not pA and not p8 (scope author); assigned after REVIEW_READY"
+}

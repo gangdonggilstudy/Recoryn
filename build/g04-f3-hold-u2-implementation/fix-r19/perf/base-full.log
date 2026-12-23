@@ -1,0 +1,67 @@
+{
+ "label": "base",
+ "mode": "full",
+ "coverage": false,
+ "traces": 61,
+ "failures": 0,
+ "worker_main_wall": 7.436,
+ "per_trace": {
+  "mean": 0.1218,
+  "median": 0.10074,
+  "min": 0.03797,
+  "p90": 0.20887,
+  "max": 0.26851,
+  "sum": 7.4296
+ },
+ "buckets_ms": {
+  "R.open.connect": 0.0,
+  "R.open.configure.set_pragmas(foreign_keys,busy_timeout,query_only)": 0.0,
+  "R.open.configure.journal_mode": 0.0,
+  "R.open.configure.user_version": 0.0,
+  "R.open.identity_check(x2)": 0.0,
+  "R.open.other": 0.0,
+  "R.release.close": 0.0,
+  "R.release.other": 0.0,
+  "identity_check.outside_open": 0.0,
+  "check_path.outside_identity": 41.9032,
+  "execute.business.ro(first stmt on fresh R incl. schema load)": 10.1015,
+  "execute.business.rw(L/M/W lanes)": 3.9575,
+  "other_ro_connect(outside _open)": 0.2132,
+  "other_ro_close(outside release)": 0.1067,
+  "rest(python logic, files, clone, etc.)": 65.5145
+ },
+ "counts": {
+  "R borrows (owner.try_borrow:R)": 0.0,
+  "R opens (owner._open:R)": 0.0,
+  "connect:ro under _open": 0.0,
+  "connect:ro elsewhere": 1.525,
+  "connect:rw": 1.525,
+  "close:ro in release": 0.0,
+  "identity.check under _open": 0.0,
+  "identity.check elsewhere": 0.0,
+  "check_path outside identity": 309.754,
+  "check_path inside identity": 0.0,
+  "Library._db": 147.033,
+  "conn.execute:ro business": 9.148,
+  "conn.execute:ro under _configure (5 per R open)": 0.0,
+  "conn.execute:rw business": 147.475,
+  "sql statements (trace callback)": 199.541
+ },
+ "overhead": {
+  "wrapper_overhead_with_caller_ns_per_call": 1075.0,
+  "wrapped_calls_per_trace": 629.7,
+  "estimated_wrapper_overhead_ms_per_trace": 0.677,
+  "threads_seen": 1,
+  "check_path_unwrapped_late_imports": []
+ },
+ "context_ms": {
+  "clone(copytree)": 10.7362,
+  "Library.__init__": 24.1919,
+  "Library.close": 2.6121,
+  "cli._export": 3.0998,
+  "Library._db": 18.0241,
+  "Library.list_sessions": 1.1795,
+  "Library.delete_session": 4.9503
+ },
+ "micro_us_median": {}
+}

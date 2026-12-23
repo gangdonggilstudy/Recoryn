@@ -1,0 +1,48 @@
+.F                                                                       [100%]
+================================== FAILURES ===================================
+___________________ test_management_isolation[G04-HU2-I06] ____________________
+
+case = 6
+tmp_path = WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/RM07/pytest-temp/test_management_isolation_G04_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000210258CAFD0>
+
+    @pytest.mark.parametrize("case", range(1, 15), ids=[f"G04-HU2-I{i:02d}" for i in range(1, 15)])
+    def test_management_isolation(case, tmp_path, monkeypatch):
+        if case <= 8:
+>           isolation_cut(tmp_path, monkeypatch, case)
+
+tests\integration\test_management_commit_isolation.py:1287: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\integration\test_management_commit_isolation.py:620: in isolation_cut
+    originals = publish.prepare(library)
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+tests\integration\test_commit_publish_races.py:64: in prepare
+    library.create_session("old")
+src\recoryn\storage\library.py:1567: in create_session
+    with self._transaction() as connection:
+         ^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\contextlib.py:148: in __exit__
+    next(self.gen)
+src\recoryn\storage\library.py:928: in _transaction
+    connection.commit()
+src\recoryn\storage\_library_db.py:1037: in commit
+    operation()  # mutant: root held during COMMIT
+    ^^^^^^^^^^^
+src\recoryn\storage\_library_db.py:1032: in operation
+    self.loan._check().commit()
+    ^^^^^^^^^^^^^^^^^^
+src\recoryn\storage\_library_db.py:561: in _check
+    self.owner.outside()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <recoryn.storage.library.Library object at 0x000002102596C6E0>
+
+    def _sql_outside(self) -> None:
+        if self._sql_root_owned():
+>           raise StateConflict("ROOT_SQL_REENTRY")
+E           recoryn.domain.StateConflict: ROOT_SQL_REENTRY
+
+src\recoryn\storage\library.py:4812: StateConflict
+=========================== short test summary info ===========================
+FAILED tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I06]
+1 failed, 1 passed in 0.73s

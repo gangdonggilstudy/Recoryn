@@ -1,4 +1,63 @@
-# GS-P01-OBS1-FIX r2 체크포인트(root 긴급 공지: 공유 계정 주간 한도 97%, 2026-12-23)
+# GS-P01-OBS1-FIX r2 체크포인트
+
+## 갱신 4(root r19b: r2b 문서 정정)
+
+- root 비작성자 재검토 `review-root-r2/report.md`는 ACCEPTABLE S3 2였다. 그 정정만 반영했다.
+- 새 문서 `candidate/docs/testing/gs-p01-obs1-cases.r2b.md`: 27827 B, `40dca2c66b6886b866f015c10921f1c03ac29f204a47cc519c530dfdd36105e7`
+  - OBF-R2-01: seam 문구 정정
+  - OBF-R2-02: 알려진 잔여 한 줄 추가
+- 기록은 `response.md` 끝에 남겼다. 코드와 시험은 바꾸지 않았다.
+
+## 갱신 3(완료: REVIEW_READY)
+
+- `report.md`(`c1cb973e…`)의 첫 줄은 REVIEW_READY다. `response.md`는 `c0aed7bc…`다.
+- 회귀 결과(`reg-lf`, `reg-crlf`): 26 모듈 3310, FAIL·ERROR·SKIP 0. 기존 25 모듈은 3287이고, junit을 직접 다시 집계했다.
+- 사본 tree(`run/`, `probe-deferred/tree-a`)와 scratchpad 임시 폴더는 삭제했다. 증거는 `runs/`, `probe-*/`, `work/`에 남아 있다.
+- 다음 일: G-P12c 재개(`build/g-p12c/checkpoint.md`).
+
+## 갱신 2(게이트 대부분 완료)
+
+- **후보(현재):**
+  - main.py `91d9ee8f…`(변경 없음)
+  - 시험 `9fef4fc36779a89cab680f21ac957aa3b36dcd8d2515f9a6ba6091d0c8191d0f`(25696 B). OB-05b oracle을 DB INTERRUPTED로 고쳤고, W1 대기에 `worker_alive`를 넣었다.
+  - 문서 `438d02d5382b2d880c737eb5e4e833c6d63f194d4ce49f7fbbe4afb752dea3ae`(26996 B, §9 채움)
+- **끝난 게이트(`runs/`):**
+  - BASE `base-2`: 21F/2P(OB-08·RM-04 PASS)
+  - r1 `r1-2`: 7F(OB-08·RM-02a~e·RM-04)
+  - r2: LF `r2-lf-2` 23P, CRLF `r2-crlf-1` 23P
+  - LF 10회 `rep-lf-1..10`: 230/230
+  - 변이 `mut-X1..X12`: 12/12 KILLED, 목표 행에서만 실패(`mutation-summary.json`)
+  - ruff·format·mypy PASS
+- **하위 에이전트 결과(직접 확인한 뒤 반영):**
+  - `probe-ob05`: CONFIRMED, W0·W1 각 10/10
+  - `probe-deferred`: FIX_A_HOLDS, 부작용 (ii-b)
+  - 두 에이전트 모두 보고 .md 쓰기를 하네스가 거부해 응답 본문으로만 남겼다. 요지는 report.md에 옮긴다.
+- **진행 중:** 기존 25 모듈 + 새 모듈 LF·CRLF 회귀(하위 에이전트, `runs/reg-lf`, `reg-crlf`)
+- **남은 일:** 회귀 결과 확인 → response.md·report.md → 사본 tree 삭제 → G-P12c 재개
+
+## 갱신 1(root r16 재개 뒤, 2026-12-23)
+
+- **끝난 것:**
+  - 경우의 수 r2를 코드보다 먼저 썼다(23행: OB 10 + RM 13, 변이 X1~X12).
+  - r2 후보 3파일을 만들었다.
+    - `candidate/src/recoryn/ui/main.py` 70240 B `91d9ee8f64dad57161f73133c688bf406ebba9051ce9dd5b5e9c361d376ff549`. r1 대비 ENDED 단락 2줄 삭제와 docstring 정정이다. `work/apply_r2.py`(`49a7c638…`)가 정확 치환 2건을 단언하며 적용했다.
+    - `candidate/tests/ui/test_operation_busy_ui.py` 24937 B `4498f903adc20f8f2babb7600413626b7dd86462e217b602b6049ba3f5848adf`
+    - `candidate/docs/testing/gs-p01-obs1-cases.md` 22579 B `54fbc87c5b9c6cb27608ad4a15db69dfccc29a1b29e18611875afb5d9734fb6b`
+  - 정적 검사: ruff check·format PASS, mypy `src/recoryn scripts packaging` 100 files 오류 0. 시험 파일은 r1과 같이 프로젝트 mypy 범위 밖이다.
+- **진행 중(하위 에이전트 2개):**
+  - `probe-ob05/`: W0/W1 seam 결정성 검증, r1-lf tree
+  - `probe-deferred/`: 수정안 (a) 검증, BASE·r1·tree-a
+- **사본:** `run/base-lf`, `run/r1-lf`는 하위 에이전트용이다. 게이트용은 `run/g-base`, `run/g-r1`, `run/g-r2`(모두 r2 시험 포함)다.
+- **다음 할 일:**
+  1. 하위 에이전트 결과를 직접 확인한다.
+  2. 새 시험을 g-base, g-r1, g-r2에서 실행한다.
+  3. CRLF를 확인한다.
+  4. 변이 X1~X12를 실행한다.
+  5. 결정성을 확인한다(OB-05a·b 반복).
+  6. 기존 25 모듈 회귀를 하위 에이전트에 맡긴다.
+  7. response.md와 report.md를 쓴다.
+
+## 최초 기록(root 긴급 공지: 공유 계정 주간 한도 97%, 2026-12-23)
 
 - **배정:** root r15 GS-P01-OBS1-FIX r2. pA 비작성자 검토 `review-pa-r1/report.md`(sha256 `8b2d7229…`, CHANGES_REQUESTED S2 2 / S3 3)에 대응한다.
 - **작성자:** rcy-claude-p8(w5:p8, Claude).

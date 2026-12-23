@@ -1,0 +1,12 @@
+{
+  "id": "GS-P01a-DECISIONS-R2",
+  "at": "2026-12-23T02:46:46Z",
+  "by": "rcy-claude04 (root verdict)",
+  "input": "build/gs-p01a/review-root-r1/report.md 38cc4ceeae04956c",
+  "GPA-R1-01": "option (a): keep the adopted 869 node (GD-04 A shape) and add one node with the same-intent refresh driver that preserves the stale-cache shape, so attempt1/attempt1b (PRIVR-01 family) fail on the fixed assertion; fix the case-document purpose sentences",
+  "GPA-R1-02": "record error-priority during pending as an explicit C-G2 exception (consistent with C-G3 same-context error retention) in the case document now and the contract next revision; no product change",
+  "GPA-R1-03": "fix the case document before publish (status/E column, 4 input hashes, helper list, changed-file list)",
+  "GPA-R1-04": "add reset_clock side effects to the GD-23 A side-effect list; no new rows",
+  "RM-5": "add the suite-level detection note to case document 10.1 (3)",
+  "author": "p9 (r2), then root recheck (non-author)"
+}

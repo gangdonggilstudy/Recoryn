@@ -1,0 +1,11 @@
+{
+  "branch": "task/g11b-live-tick-defense-publish",
+  "parent": "7a849e264e567475eda0be2c2ce4f7cd501e6860",
+  "message_file": "build/g11b-live-tick-defense/publish/message.txt",
+  "files": {
+    "src/recoryn/ui/ai_bridge.py": "build/g11b-live-tick-defense/r2b/candidate/src/recoryn/ui/ai_bridge.py",
+    "tests/ui/test_g11b_live_tick_defense_ui.py": "build/g11b-live-tick-defense/r2b/candidate/tests/ui/test_g11b_live_tick_defense_ui.py",
+    "docs/testing/g11-resource-policy-cases.md": "build/g11b-live-tick-defense/r2c/g11-resource-policy-cases.md",
+    "docs/reviews/g11b-live-tick-defense-review.md": "build/g11b-live-tick-defense/publish/candidate/docs/reviews/g11b-live-tick-defense-review.md"
+  }
+}

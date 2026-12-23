@@ -1,0 +1,9 @@
+{"node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C3-MISSING-T]", "phase": "setup", "outcome": "passed", "duration": 0.019633000003523193, "longrepr": null}
+{"node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C3-MISSING-T]", "phase": "call", "outcome": "passed", "duration": 0.3980148000046029, "longrepr": null}
+{"node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C3-MISSING-T]", "phase": "teardown", "outcome": "passed", "duration": 0.025988599998527206, "longrepr": null}
+{"node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C1-INTENT-T]", "phase": "setup", "outcome": "passed", "duration": 0.003038499999092892, "longrepr": null}
+{"node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C1-INTENT-T]", "phase": "call", "outcome": "passed", "duration": 0.2695798000058858, "longrepr": null}
+{"node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C1-INTENT-T]", "phase": "teardown", "outcome": "passed", "duration": 0.033365899995260406, "longrepr": null}
+{"node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C1-HISTORY-T]", "phase": "setup", "outcome": "passed", "duration": 0.0037911000035819598, "longrepr": null}
+{"node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C1-HISTORY-T]", "phase": "call", "outcome": "passed", "duration": 0.2649595999973826, "longrepr": null}
+{"node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C1-HISTORY-T]", "phase": "teardown", "outcome": "passed", "duration": 0.02314019999903394, "longrepr": null}

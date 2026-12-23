@@ -1,0 +1,6 @@
+{
+ "file": "src/recoryn/ui/content.py",
+ "old": "_UNREADABLE_ERRORS = (KeyError, StateConflict, ValidationError)\n",
+ "new": "_UNREADABLE_ERRORS = (KeyError, StateConflict)\n",
+ "expect": "HISTORY rows (ValidationError DHU)"
+}

@@ -1,0 +1,24 @@
+--- a/tests/property/test_management_wire_case_space.py
++++ b/tests/property/test_management_wire_case_space.py
+@@ -406,6 +406,13 @@
+     } | {base + "test_private_legacy_lcprefix_literal_audit"}
+ 
+ 
++def _private_legacy_g1u_nodes():
++    base = "tests/unit/test_schema_catalog.py::"
++    return {
++        base + "test_private_legacy_g1u[PRIVATE-GU" + str(i).zfill(3) + "]" for i in range(1, 25)
++    } | {base + "test_private_legacy_g1u_literal_audit"}
++
++
+ def test_management_wire_selected_scope(request):
+     own = (
+         "tests/unit/test_schema_catalog.py::",
+@@ -432,6 +439,7 @@
+         | _private_legacy_desktop_nodes()
+         | _private_legacy_security_nodes()
+         | _private_legacy_lcprefix_nodes()
++        | _private_legacy_g1u_nodes()
+     )
+     assert not any(
+         item.get_closest_marker("skip") or item.get_closest_marker("xfail")

@@ -1,0 +1,23 @@
+{
+  "id": "G-P13b-DECISIONS-R1",
+  "at": "2026-12-23T05:27:02Z",
+  "by": "rcy-claude04 (root verdict)",
+  "input": "build/g-p13b-contract/review-root-r1/report.md 46d4c627c313dd30 (CHANGES_REQUESTED S2 2 / S3 11)",
+  "D1-D11": "author recommendations adopted (D7 with the R1-01 location condition)",
+  "D12": "B: G13R1-04 doc correction is its own docs unit",
+  "R1-01": "option 2: compare the response digest in diarize() after decode, outside the decode try, so DIARIZATION_MODEL_CHECKSUM holds; add tests/unit/test_diarization.py to b and widen the test_diarization_independent.py adaptation (:301-330, :441-527); fake children return the received description artifact_digest; fixture adaptation is root-approved (no expectation change)",
+  "R1-02": "adopt: Disk.disk_usage hook row (acquire inside the lock-free query) + reverse-order row; mandatory MLA-10",
+  "R1-03": "(가) in-use + listing mismatch: no copy, reject this Job with the BUNDLE_CHANGED/checksum code; retire on the next acquire after the last release; add row + mutant",
+  "R1-04": "re-derive family A over the listed axes with F and reduction reasons; release rule uses the same reserve formula as _reserve (shared helper, no duplicate); (나) on a low volume release all idle sealed copies on that volume in one pass; add role (diarization reuse) and listdir OSError rows",
+  "R1-05": "(다) hysteresis: release only when free < reserve - 256 MiB; add boundary rows at exactly reserve - 256 MiB and one byte below",
+  "R1-06": "adopt: ME-1 local span ui/models.py:731-737; ME-2 concrete span (Yes|Cancel with != No); ME3 and ME4 mandatory; add the in-modal window._tick() value",
+  "R1-07": "adopt: F-02 hand expectation calls == [0, 0, 2000] with a detecting mutant; F-01 adds the summary key assertion; MF-4 keeps only the checkpoint half",
+  "R1-08": "adopt all",
+  "R1-09": "(바) c may be published as sub-units c-e, c-f, c-i",
+  "R1-10": "rebase on e76cf56 and list in-flight units (G11b, X1-TICK-FIX, GS-P01b/c, G-P09b)",
+  "R1-11": "mandatory fake CredentialVault in every new MainWindow fixture",
+  "R1-12": "(마) root corrects the assignments G13b row (TEMP orphan cleanup to G-P14) in the U2 docs commit",
+  "R1-13": "derive layer counts from the cases table in case_ids.py",
+  "order": "b and a touch _artifact_io/diarization, not ai_bridge.py; c-e/c-f UI rows re-checked on the publish-time HEAD after X1 and G11b",
+  "author": "p9 r2 after GS-P03b REVIEW_READY; then non-author recheck"
+}

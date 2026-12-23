@@ -1,0 +1,2754 @@
+[
+ {
+  "id": "GSP01C-O1-K4-A0-F1",
+  "family": "O1",
+  "setup": "alert 없음(`_alert_text is None`) / 녹음 없음(A2는 녹음 없이 `_on_health` 주입 가능 [추론 r2/research/unit-c.md:211], 녹음 시작 구성이면 rv02:145)",
+  "action": "`window.operation(fail)` 직접 호출(done 없음). `fail`은 주입 예외를 raise",
+  "injection": "F1 임의 예외+비밀 canary: 예 `RuntimeError(\"Authorization: Bearer sk-secret-canary\")`(리터럴 U11)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == FAIL_TEXT(두 관측 모두)",
+   "`sys.excepthook` 수집 0",
+   "canary(`Authorization: Bearer sk-secret-canary` 및 그 부분 `sk-secret-canary`) 노출 0: warning·결과 영역·deletion_status·pending_detail·pending_list 항목·details·indicator·recovery_status·history_status 문자열(목록 U11)"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: OPERATION_FAILED_MEDIA_PRESERVED · 보존된 원본과 복구 정보를 확인하세요.",
+   "CANARY": "Authorization: Bearer sk-secret-canary"
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "cases-draft.md:117, r4/contract.md:301(canary 노출 0)"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; A0/A3: warning은 BASE도 실패 문구(BASE main.py:499) → 결과 영역 부재만으로 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-3"
+  ],
+  "mutants_optional": [
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 전제(P): 행마다 새 창+새 Library, `timer.stop()`·settle(busy·_inventory_loading·_pending_loading 해제, _history_tasks 빔) 뒤 행 동작 전 `library.deletion_history_status() == {\"status\": \"READY\", \"code\": \"\"}` 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:145)"
+ },
+ {
+  "id": "GSP01C-O1-K4-A0-F2",
+  "family": "O1",
+  "setup": "alert 없음(`_alert_text is None`) / 녹음 없음(A2는 녹음 없이 `_on_health` 주입 가능 [추론 r2/research/unit-c.md:211], 녹음 시작 구성이면 rv02:145)",
+  "action": "`window.operation(fail)` 직접 호출(done 없음). `fail`은 주입 예외를 raise",
+  "injection": "F2 SAFE code: `RecordingError(\"CAPTURE_ACK_PENDING\")`",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == FAIL_TEXT(두 관측 모두)",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: CAPTURE_ACK_PENDING · 보존된 원본과 복구 정보를 확인하세요."
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; A0/A3: warning은 BASE도 실패 문구(BASE main.py:499) → 결과 영역 부재만으로 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-3"
+  ],
+  "mutants_optional": [
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 전제(P): 행마다 새 창+새 Library, `timer.stop()`·settle(busy·_inventory_loading·_pending_loading 해제, _history_tasks 빔) 뒤 행 동작 전 `library.deletion_history_status() == {\"status\": \"READY\", \"code\": \"\"}` 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:145)"
+ },
+ {
+  "id": "GSP01C-O1-K4-A0-F3",
+  "family": "O1",
+  "setup": "alert 없음(`_alert_text is None`) / 녹음 없음(A2는 녹음 없이 `_on_health` 주입 가능 [추론 r2/research/unit-c.md:211], 녹음 시작 구성이면 rv02:145)",
+  "action": "`window.operation(fail)` 직접 호출(done 없음). `fail`은 주입 예외를 raise",
+  "injection": "F3 `ValidationError(\"DELETION_HISTORY_UNAVAILABLE\")`(args 1개)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == FAIL_TEXT(두 관측 모두)",
+   "`sys.excepthook` 수집 0",
+   "code는 일반 code `OPERATION_FAILED_MEDIA_PRESERVED`: 두 닫힌 code 매핑은 삭제 경로에만 있고 tasks.py는 바뀌지 않음(GD-09)"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: OPERATION_FAILED_MEDIA_PRESERVED · 보존된 원본과 복구 정보를 확인하세요."
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "r2/research/unit-c.md:304, r4/contract.md:301, BASE tasks.py:72-84"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; A0/A3: warning은 BASE도 실패 문구(BASE main.py:499) → 결과 영역 부재만으로 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-3"
+  ],
+  "mutants_optional": [
+   "MO-14(Task.SAFE_CODES에 두 code 추가 → 일반 code 기대 실패, r2/research/unit-c.md:365, 선택)",
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 전제(P): 행마다 새 창+새 Library, `timer.stop()`·settle(busy·_inventory_loading·_pending_loading 해제, _history_tasks 빔) 뒤 행 동작 전 `library.deletion_history_status() == {\"status\": \"READY\", \"code\": \"\"}` 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:145)"
+ },
+ {
+  "id": "GSP01C-O1-K4-A0-F4",
+  "family": "O1",
+  "setup": "alert 없음(`_alert_text is None`) / 녹음 없음(A2는 녹음 없이 `_on_health` 주입 가능 [추론 r2/research/unit-c.md:211], 녹음 시작 구성이면 rv02:145)",
+  "action": "`window.operation(fail)` 직접 호출(done 없음). `fail`은 주입 예외를 raise",
+  "injection": "F4 `StateConflict(\"DELETE_HISTORY_CONFLICT\")`(args 1개)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == FAIL_TEXT(두 관측 모두)",
+   "`sys.excepthook` 수집 0",
+   "code는 일반 code `OPERATION_FAILED_MEDIA_PRESERVED`: 두 닫힌 code 매핑은 삭제 경로에만 있고 tasks.py는 바뀌지 않음(GD-09)"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: OPERATION_FAILED_MEDIA_PRESERVED · 보존된 원본과 복구 정보를 확인하세요."
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "r2/research/unit-c.md:304, r4/contract.md:301, BASE tasks.py:72-84"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; A0/A3: warning은 BASE도 실패 문구(BASE main.py:499) → 결과 영역 부재만으로 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-3"
+  ],
+  "mutants_optional": [
+   "MO-14(Task.SAFE_CODES에 두 code 추가 → 일반 code 기대 실패, r2/research/unit-c.md:365, 선택)",
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 전제(P): 행마다 새 창+새 Library, `timer.stop()`·settle(busy·_inventory_loading·_pending_loading 해제, _history_tasks 빔) 뒤 행 동작 전 `library.deletion_history_status() == {\"status\": \"READY\", \"code\": \"\"}` 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:145)"
+ },
+ {
+  "id": "GSP01C-O1-K4-A1-F1",
+  "family": "O1",
+  "setup": "일회성 장치 alert: `device_alert` 방식(recorder.observations를 사건 1개 pop 뒤 원본 위임으로 monkeypatch → `_tick()` 1회) → warning == `장치 상태: GSP01_X`(선례 tests/ui/test_pending_deletion_ui.py:731-741) / 녹음 없음(A2는 녹음 없이 `_on_health` 주입 가능 [추론 r2/research/unit-c.md:211], 녹음 시작 구성이면 rv02:145)",
+  "action": "`window.operation(fail)` 직접 호출(done 없음). `fail`은 주입 예외를 raise",
+  "injection": "F1 임의 예외+비밀 canary: 예 `RuntimeError(\"Authorization: Bearer sk-secret-canary\")`(리터럴 U11)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == ALERT(두 관측 모두. 일회성이라 tick 재주장 없음)",
+   "`sys.excepthook` 수집 0",
+   "canary(`Authorization: Bearer sk-secret-canary` 및 그 부분 `sk-secret-canary`) 노출 0: warning·결과 영역·deletion_status·pending_detail·pending_list 항목·details·indicator·recovery_status·history_status 문자열(목록 U11)"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: OPERATION_FAILED_MEDIA_PRESERVED · 보존된 원본과 복구 정보를 확인하세요.",
+   "ALERT": "장치 상태: GSP01_X",
+   "CANARY": "Authorization: Bearer sk-secret-canary"
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "cases-draft.md:117, r4/contract.md:301(canary 노출 0)"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; A1/A2: failure가 warning을 직접 써서(BASE main.py:499) alert를 덮음 → warning 단언도 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-3",
+   "MO-1"
+  ],
+  "mutants_optional": [
+   "MG10(실패도 같은 `_announce` helper로 쓰면 추가 검출, r4/cases.md:340 \"O1 A1/A2도\" [추론])",
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 전제(P): 행마다 새 창+새 Library, `timer.stop()`·settle(busy·_inventory_loading·_pending_loading 해제, _history_tasks 빔) 뒤 행 동작 전 `library.deletion_history_status() == {\"status\": \"READY\", \"code\": \"\"}` 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:145)"
+ },
+ {
+  "id": "GSP01C-O1-K4-A1-F2",
+  "family": "O1",
+  "setup": "일회성 장치 alert: `device_alert` 방식(recorder.observations를 사건 1개 pop 뒤 원본 위임으로 monkeypatch → `_tick()` 1회) → warning == `장치 상태: GSP01_X`(선례 tests/ui/test_pending_deletion_ui.py:731-741) / 녹음 없음(A2는 녹음 없이 `_on_health` 주입 가능 [추론 r2/research/unit-c.md:211], 녹음 시작 구성이면 rv02:145)",
+  "action": "`window.operation(fail)` 직접 호출(done 없음). `fail`은 주입 예외를 raise",
+  "injection": "F2 SAFE code: `RecordingError(\"CAPTURE_ACK_PENDING\")`",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == ALERT(두 관측 모두. 일회성이라 tick 재주장 없음)",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: CAPTURE_ACK_PENDING · 보존된 원본과 복구 정보를 확인하세요.",
+   "ALERT": "장치 상태: GSP01_X"
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; A1/A2: failure가 warning을 직접 써서(BASE main.py:499) alert를 덮음 → warning 단언도 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-3",
+   "MO-1"
+  ],
+  "mutants_optional": [
+   "MG10(실패도 같은 `_announce` helper로 쓰면 추가 검출, r4/cases.md:340 \"O1 A1/A2도\" [추론])",
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 전제(P): 행마다 새 창+새 Library, `timer.stop()`·settle(busy·_inventory_loading·_pending_loading 해제, _history_tasks 빔) 뒤 행 동작 전 `library.deletion_history_status() == {\"status\": \"READY\", \"code\": \"\"}` 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:145)"
+ },
+ {
+  "id": "GSP01C-O1-K4-A1-F3",
+  "family": "O1",
+  "setup": "일회성 장치 alert: `device_alert` 방식(recorder.observations를 사건 1개 pop 뒤 원본 위임으로 monkeypatch → `_tick()` 1회) → warning == `장치 상태: GSP01_X`(선례 tests/ui/test_pending_deletion_ui.py:731-741) / 녹음 없음(A2는 녹음 없이 `_on_health` 주입 가능 [추론 r2/research/unit-c.md:211], 녹음 시작 구성이면 rv02:145)",
+  "action": "`window.operation(fail)` 직접 호출(done 없음). `fail`은 주입 예외를 raise",
+  "injection": "F3 `ValidationError(\"DELETION_HISTORY_UNAVAILABLE\")`(args 1개)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == ALERT(두 관측 모두. 일회성이라 tick 재주장 없음)",
+   "`sys.excepthook` 수집 0",
+   "code는 일반 code `OPERATION_FAILED_MEDIA_PRESERVED`: 두 닫힌 code 매핑은 삭제 경로에만 있고 tasks.py는 바뀌지 않음(GD-09)"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: OPERATION_FAILED_MEDIA_PRESERVED · 보존된 원본과 복구 정보를 확인하세요.",
+   "ALERT": "장치 상태: GSP01_X"
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "r2/research/unit-c.md:304, r4/contract.md:301, BASE tasks.py:72-84"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; A1/A2: failure가 warning을 직접 써서(BASE main.py:499) alert를 덮음 → warning 단언도 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-3",
+   "MO-1"
+  ],
+  "mutants_optional": [
+   "MO-14(Task.SAFE_CODES에 두 code 추가 → 일반 code 기대 실패, r2/research/unit-c.md:365, 선택)",
+   "MG10(실패도 같은 `_announce` helper로 쓰면 추가 검출, r4/cases.md:340 \"O1 A1/A2도\" [추론])",
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 전제(P): 행마다 새 창+새 Library, `timer.stop()`·settle(busy·_inventory_loading·_pending_loading 해제, _history_tasks 빔) 뒤 행 동작 전 `library.deletion_history_status() == {\"status\": \"READY\", \"code\": \"\"}` 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:145)"
+ },
+ {
+  "id": "GSP01C-O1-K4-A1-F4",
+  "family": "O1",
+  "setup": "일회성 장치 alert: `device_alert` 방식(recorder.observations를 사건 1개 pop 뒤 원본 위임으로 monkeypatch → `_tick()` 1회) → warning == `장치 상태: GSP01_X`(선례 tests/ui/test_pending_deletion_ui.py:731-741) / 녹음 없음(A2는 녹음 없이 `_on_health` 주입 가능 [추론 r2/research/unit-c.md:211], 녹음 시작 구성이면 rv02:145)",
+  "action": "`window.operation(fail)` 직접 호출(done 없음). `fail`은 주입 예외를 raise",
+  "injection": "F4 `StateConflict(\"DELETE_HISTORY_CONFLICT\")`(args 1개)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == ALERT(두 관측 모두. 일회성이라 tick 재주장 없음)",
+   "`sys.excepthook` 수집 0",
+   "code는 일반 code `OPERATION_FAILED_MEDIA_PRESERVED`: 두 닫힌 code 매핑은 삭제 경로에만 있고 tasks.py는 바뀌지 않음(GD-09)"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: OPERATION_FAILED_MEDIA_PRESERVED · 보존된 원본과 복구 정보를 확인하세요.",
+   "ALERT": "장치 상태: GSP01_X"
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "r2/research/unit-c.md:304, r4/contract.md:301, BASE tasks.py:72-84"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; A1/A2: failure가 warning을 직접 써서(BASE main.py:499) alert를 덮음 → warning 단언도 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-3",
+   "MO-1"
+  ],
+  "mutants_optional": [
+   "MO-14(Task.SAFE_CODES에 두 code 추가 → 일반 code 기대 실패, r2/research/unit-c.md:365, 선택)",
+   "MG10(실패도 같은 `_announce` helper로 쓰면 추가 검출, r4/cases.md:340 \"O1 A1/A2도\" [추론])",
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 전제(P): 행마다 새 창+새 Library, `timer.stop()`·settle(busy·_inventory_loading·_pending_loading 해제, _history_tasks 빔) 뒤 행 동작 전 `library.deletion_history_status() == {\"status\": \"READY\", \"code\": \"\"}` 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:145)"
+ },
+ {
+  "id": "GSP01C-O1-K4-A2-F1",
+  "family": "O1",
+  "setup": "tick 재주장 장치 alert: 실제 `DesktopRecorder._health`에 code `GSP01_X` 사건을 넣어(`recorder._on_health` 직접 또는 source.on_health, 구성 U7) `_tick()`마다 `_alert` 재호출 / 녹음 없음(A2는 녹음 없이 `_on_health` 주입 가능 [추론 r2/research/unit-c.md:211], 녹음 시작 구성이면 rv02:145)",
+  "action": "`window.operation(fail)` 직접 호출(done 없음). `fail`은 주입 예외를 raise",
+  "injection": "F1 임의 예외+비밀 canary: 예 `RuntimeError(\"Authorization: Bearer sk-secret-canary\")`(리터럴 U11)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == ALERT(완료 직후 그대로, tick 뒤 재주장으로도 ALERT)",
+   "`sys.excepthook` 수집 0",
+   "canary(`Authorization: Bearer sk-secret-canary` 및 그 부분 `sk-secret-canary`) 노출 0: warning·결과 영역·deletion_status·pending_detail·pending_list 항목·details·indicator·recovery_status·history_status 문자열(목록 U11)"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: OPERATION_FAILED_MEDIA_PRESERVED · 보존된 원본과 복구 정보를 확인하세요.",
+   "ALERT": "장치 상태: GSP01_X",
+   "CANARY": "Authorization: Bearer sk-secret-canary"
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "cases-draft.md:117, r4/contract.md:301(canary 노출 0)"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; A1/A2: failure가 warning을 직접 써서(BASE main.py:499) alert를 덮음 → warning 단언도 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-1"
+  ],
+  "mutants_optional": [
+   "MG10(실패도 같은 `_announce` helper로 쓰면 추가 검출, r4/cases.md:340 \"O1 A1/A2도\" [추론])",
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 전제(P): 행마다 새 창+새 Library, `timer.stop()`·settle(busy·_inventory_loading·_pending_loading 해제, _history_tasks 빔) 뒤 행 동작 전 `library.deletion_history_status() == {\"status\": \"READY\", \"code\": \"\"}` 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:145)"
+ },
+ {
+  "id": "GSP01C-O1-K4-A2-F2",
+  "family": "O1",
+  "setup": "tick 재주장 장치 alert: 실제 `DesktopRecorder._health`에 code `GSP01_X` 사건을 넣어(`recorder._on_health` 직접 또는 source.on_health, 구성 U7) `_tick()`마다 `_alert` 재호출 / 녹음 없음(A2는 녹음 없이 `_on_health` 주입 가능 [추론 r2/research/unit-c.md:211], 녹음 시작 구성이면 rv02:145)",
+  "action": "`window.operation(fail)` 직접 호출(done 없음). `fail`은 주입 예외를 raise",
+  "injection": "F2 SAFE code: `RecordingError(\"CAPTURE_ACK_PENDING\")`",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == ALERT(완료 직후 그대로, tick 뒤 재주장으로도 ALERT)",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: CAPTURE_ACK_PENDING · 보존된 원본과 복구 정보를 확인하세요.",
+   "ALERT": "장치 상태: GSP01_X"
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; A1/A2: failure가 warning을 직접 써서(BASE main.py:499) alert를 덮음 → warning 단언도 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-1"
+  ],
+  "mutants_optional": [
+   "MG10(실패도 같은 `_announce` helper로 쓰면 추가 검출, r4/cases.md:340 \"O1 A1/A2도\" [추론])",
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 전제(P): 행마다 새 창+새 Library, `timer.stop()`·settle(busy·_inventory_loading·_pending_loading 해제, _history_tasks 빔) 뒤 행 동작 전 `library.deletion_history_status() == {\"status\": \"READY\", \"code\": \"\"}` 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:145)"
+ },
+ {
+  "id": "GSP01C-O1-K4-A2-F3",
+  "family": "O1",
+  "setup": "tick 재주장 장치 alert: 실제 `DesktopRecorder._health`에 code `GSP01_X` 사건을 넣어(`recorder._on_health` 직접 또는 source.on_health, 구성 U7) `_tick()`마다 `_alert` 재호출 / 녹음 없음(A2는 녹음 없이 `_on_health` 주입 가능 [추론 r2/research/unit-c.md:211], 녹음 시작 구성이면 rv02:145)",
+  "action": "`window.operation(fail)` 직접 호출(done 없음). `fail`은 주입 예외를 raise",
+  "injection": "F3 `ValidationError(\"DELETION_HISTORY_UNAVAILABLE\")`(args 1개)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == ALERT(완료 직후 그대로, tick 뒤 재주장으로도 ALERT)",
+   "`sys.excepthook` 수집 0",
+   "code는 일반 code `OPERATION_FAILED_MEDIA_PRESERVED`: 두 닫힌 code 매핑은 삭제 경로에만 있고 tasks.py는 바뀌지 않음(GD-09)"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: OPERATION_FAILED_MEDIA_PRESERVED · 보존된 원본과 복구 정보를 확인하세요.",
+   "ALERT": "장치 상태: GSP01_X"
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "r2/research/unit-c.md:304, r4/contract.md:301, BASE tasks.py:72-84"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; A1/A2: failure가 warning을 직접 써서(BASE main.py:499) alert를 덮음 → warning 단언도 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-1"
+  ],
+  "mutants_optional": [
+   "MO-14(Task.SAFE_CODES에 두 code 추가 → 일반 code 기대 실패, r2/research/unit-c.md:365, 선택)",
+   "MG10(실패도 같은 `_announce` helper로 쓰면 추가 검출, r4/cases.md:340 \"O1 A1/A2도\" [추론])",
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 전제(P): 행마다 새 창+새 Library, `timer.stop()`·settle(busy·_inventory_loading·_pending_loading 해제, _history_tasks 빔) 뒤 행 동작 전 `library.deletion_history_status() == {\"status\": \"READY\", \"code\": \"\"}` 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:145)"
+ },
+ {
+  "id": "GSP01C-O1-K4-A2-F4",
+  "family": "O1",
+  "setup": "tick 재주장 장치 alert: 실제 `DesktopRecorder._health`에 code `GSP01_X` 사건을 넣어(`recorder._on_health` 직접 또는 source.on_health, 구성 U7) `_tick()`마다 `_alert` 재호출 / 녹음 없음(A2는 녹음 없이 `_on_health` 주입 가능 [추론 r2/research/unit-c.md:211], 녹음 시작 구성이면 rv02:145)",
+  "action": "`window.operation(fail)` 직접 호출(done 없음). `fail`은 주입 예외를 raise",
+  "injection": "F4 `StateConflict(\"DELETE_HISTORY_CONFLICT\")`(args 1개)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == ALERT(완료 직후 그대로, tick 뒤 재주장으로도 ALERT)",
+   "`sys.excepthook` 수집 0",
+   "code는 일반 code `OPERATION_FAILED_MEDIA_PRESERVED`: 두 닫힌 code 매핑은 삭제 경로에만 있고 tasks.py는 바뀌지 않음(GD-09)"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: OPERATION_FAILED_MEDIA_PRESERVED · 보존된 원본과 복구 정보를 확인하세요.",
+   "ALERT": "장치 상태: GSP01_X"
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "r2/research/unit-c.md:304, r4/contract.md:301, BASE tasks.py:72-84"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; A1/A2: failure가 warning을 직접 써서(BASE main.py:499) alert를 덮음 → warning 단언도 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-1"
+  ],
+  "mutants_optional": [
+   "MO-14(Task.SAFE_CODES에 두 code 추가 → 일반 code 기대 실패, r2/research/unit-c.md:365, 선택)",
+   "MG10(실패도 같은 `_announce` helper로 쓰면 추가 검출, r4/cases.md:340 \"O1 A1/A2도\" [추론])",
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 전제(P): 행마다 새 창+새 Library, `timer.stop()`·settle(busy·_inventory_loading·_pending_loading 해제, _history_tasks 빔) 뒤 행 동작 전 `library.deletion_history_status() == {\"status\": \"READY\", \"code\": \"\"}` 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:145)"
+ },
+ {
+  "id": "GSP01C-O1-K4-A3-F1",
+  "family": "O1",
+  "setup": "stale alert: A1 방식으로 alert 표시 뒤 `start_recording()` 장치 미선택 즉시 안내로 warning을 덮음 → `_alert_text`=`장치 상태: GSP01_X`, warning=`장치를 새로고침한 뒤 …`(r2/research/unit-c.md:347) / A3 alert은 일회성이어야 한다(tick이 다시 쓰면 A2가 됨) [추론] / 녹음 없음(A2는 녹음 없이 `_on_health` 주입 가능 [추론 r2/research/unit-c.md:211], 녹음 시작 구성이면 rv02:145)",
+  "action": "`window.operation(fail)` 직접 호출(done 없음). `fail`은 주입 예외를 raise",
+  "injection": "F1 임의 예외+비밀 canary: 예 `RuntimeError(\"Authorization: Bearer sk-secret-canary\")`(리터럴 U11)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == FAIL_TEXT(두 관측 모두)",
+   "`sys.excepthook` 수집 0",
+   "canary(`Authorization: Bearer sk-secret-canary` 및 그 부분 `sk-secret-canary`) 노출 0: warning·결과 영역·deletion_status·pending_detail·pending_list 항목·details·indicator·recovery_status·history_status 문자열(목록 U11)"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: OPERATION_FAILED_MEDIA_PRESERVED · 보존된 원본과 복구 정보를 확인하세요.",
+   "ALERT": "장치 상태: GSP01_X",
+   "A3_NOTICE": "장치를 새로고침한 뒤 녹음할 마이크 또는 시스템 출력을 선택하세요.",
+   "CANARY": "Authorization: Bearer sk-secret-canary"
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "cases-draft.md:117, r4/contract.md:301(canary 노출 0)"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; A0/A3: warning은 BASE도 실패 문구(BASE main.py:499) → 결과 영역 부재만으로 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-4"
+  ],
+  "mutants_optional": [
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 전제(P): 행마다 새 창+새 Library, `timer.stop()`·settle(busy·_inventory_loading·_pending_loading 해제, _history_tasks 빔) 뒤 행 동작 전 `library.deletion_history_status() == {\"status\": \"READY\", \"code\": \"\"}` 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:145)"
+ },
+ {
+  "id": "GSP01C-O1-K4-A3-F2",
+  "family": "O1",
+  "setup": "stale alert: A1 방식으로 alert 표시 뒤 `start_recording()` 장치 미선택 즉시 안내로 warning을 덮음 → `_alert_text`=`장치 상태: GSP01_X`, warning=`장치를 새로고침한 뒤 …`(r2/research/unit-c.md:347) / A3 alert은 일회성이어야 한다(tick이 다시 쓰면 A2가 됨) [추론] / 녹음 없음(A2는 녹음 없이 `_on_health` 주입 가능 [추론 r2/research/unit-c.md:211], 녹음 시작 구성이면 rv02:145)",
+  "action": "`window.operation(fail)` 직접 호출(done 없음). `fail`은 주입 예외를 raise",
+  "injection": "F2 SAFE code: `RecordingError(\"CAPTURE_ACK_PENDING\")`",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == FAIL_TEXT(두 관측 모두)",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: CAPTURE_ACK_PENDING · 보존된 원본과 복구 정보를 확인하세요.",
+   "ALERT": "장치 상태: GSP01_X",
+   "A3_NOTICE": "장치를 새로고침한 뒤 녹음할 마이크 또는 시스템 출력을 선택하세요."
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; A0/A3: warning은 BASE도 실패 문구(BASE main.py:499) → 결과 영역 부재만으로 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-4"
+  ],
+  "mutants_optional": [
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 전제(P): 행마다 새 창+새 Library, `timer.stop()`·settle(busy·_inventory_loading·_pending_loading 해제, _history_tasks 빔) 뒤 행 동작 전 `library.deletion_history_status() == {\"status\": \"READY\", \"code\": \"\"}` 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:145)"
+ },
+ {
+  "id": "GSP01C-O1-K4-A3-F3",
+  "family": "O1",
+  "setup": "stale alert: A1 방식으로 alert 표시 뒤 `start_recording()` 장치 미선택 즉시 안내로 warning을 덮음 → `_alert_text`=`장치 상태: GSP01_X`, warning=`장치를 새로고침한 뒤 …`(r2/research/unit-c.md:347) / A3 alert은 일회성이어야 한다(tick이 다시 쓰면 A2가 됨) [추론] / 녹음 없음(A2는 녹음 없이 `_on_health` 주입 가능 [추론 r2/research/unit-c.md:211], 녹음 시작 구성이면 rv02:145)",
+  "action": "`window.operation(fail)` 직접 호출(done 없음). `fail`은 주입 예외를 raise",
+  "injection": "F3 `ValidationError(\"DELETION_HISTORY_UNAVAILABLE\")`(args 1개)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == FAIL_TEXT(두 관측 모두)",
+   "`sys.excepthook` 수집 0",
+   "code는 일반 code `OPERATION_FAILED_MEDIA_PRESERVED`: 두 닫힌 code 매핑은 삭제 경로에만 있고 tasks.py는 바뀌지 않음(GD-09)"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: OPERATION_FAILED_MEDIA_PRESERVED · 보존된 원본과 복구 정보를 확인하세요.",
+   "ALERT": "장치 상태: GSP01_X",
+   "A3_NOTICE": "장치를 새로고침한 뒤 녹음할 마이크 또는 시스템 출력을 선택하세요."
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "r2/research/unit-c.md:304, r4/contract.md:301, BASE tasks.py:72-84"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; A0/A3: warning은 BASE도 실패 문구(BASE main.py:499) → 결과 영역 부재만으로 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-4"
+  ],
+  "mutants_optional": [
+   "MO-14(Task.SAFE_CODES에 두 code 추가 → 일반 code 기대 실패, r2/research/unit-c.md:365, 선택)",
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 전제(P): 행마다 새 창+새 Library, `timer.stop()`·settle(busy·_inventory_loading·_pending_loading 해제, _history_tasks 빔) 뒤 행 동작 전 `library.deletion_history_status() == {\"status\": \"READY\", \"code\": \"\"}` 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:145)"
+ },
+ {
+  "id": "GSP01C-O1-K4-A3-F4",
+  "family": "O1",
+  "setup": "stale alert: A1 방식으로 alert 표시 뒤 `start_recording()` 장치 미선택 즉시 안내로 warning을 덮음 → `_alert_text`=`장치 상태: GSP01_X`, warning=`장치를 새로고침한 뒤 …`(r2/research/unit-c.md:347) / A3 alert은 일회성이어야 한다(tick이 다시 쓰면 A2가 됨) [추론] / 녹음 없음(A2는 녹음 없이 `_on_health` 주입 가능 [추론 r2/research/unit-c.md:211], 녹음 시작 구성이면 rv02:145)",
+  "action": "`window.operation(fail)` 직접 호출(done 없음). `fail`은 주입 예외를 raise",
+  "injection": "F4 `StateConflict(\"DELETE_HISTORY_CONFLICT\")`(args 1개)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == FAIL_TEXT(두 관측 모두)",
+   "`sys.excepthook` 수집 0",
+   "code는 일반 code `OPERATION_FAILED_MEDIA_PRESERVED`: 두 닫힌 code 매핑은 삭제 경로에만 있고 tasks.py는 바뀌지 않음(GD-09)"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: OPERATION_FAILED_MEDIA_PRESERVED · 보존된 원본과 복구 정보를 확인하세요.",
+   "ALERT": "장치 상태: GSP01_X",
+   "A3_NOTICE": "장치를 새로고침한 뒤 녹음할 마이크 또는 시스템 출력을 선택하세요."
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "r2/research/unit-c.md:304, r4/contract.md:301, BASE tasks.py:72-84"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; A0/A3: warning은 BASE도 실패 문구(BASE main.py:499) → 결과 영역 부재만으로 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-4"
+  ],
+  "mutants_optional": [
+   "MO-14(Task.SAFE_CODES에 두 code 추가 → 일반 code 기대 실패, r2/research/unit-c.md:365, 선택)",
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 전제(P): 행마다 새 창+새 Library, `timer.stop()`·settle(busy·_inventory_loading·_pending_loading 해제, _history_tasks 빔) 뒤 행 동작 전 `library.deletion_history_status() == {\"status\": \"READY\", \"code\": \"\"}` 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:145)"
+ },
+ {
+  "id": "GSP01C-O1-K1-A0-F1",
+  "family": "O1",
+  "setup": "template 복제 root에 새 Library·새 창, Blocker(test_pending_deletion_ui.py:81-95)로 SID 원본 폴더 잠금, SID 선택, QMessageBox.question=Yes / alert 없음(`_alert_text is None`)",
+  "action": "`delete_selected()` → settle(busy·_pending_loading·_inventory_loading 해제)",
+  "injection": "F1 임의 예외+비밀 canary: 예 `RuntimeError(\"Authorization: Bearer sk-secret-canary\")`(리터럴 U11) — `library.delete_session` wrapper가 **원본 호출(intent 기록, DELETE_PENDING·reason MEDIA_REMOVAL_FAILED) 뒤** raise (r2/research/unit-c.md:297-299; MO-5 검출 조건). 주입 지점 1회 이상 호출을 보조 확인(r4/contract.md:90)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == FAIL_TEXT(두 관측 모두)",
+   "`sys.excepthook` 수집 0",
+   "canary(`Authorization: Bearer sk-secret-canary` 및 그 부분 `sk-secret-canary`) 노출 0: warning·결과 영역·deletion_status·pending_detail·pending_list 항목·details·indicator·recovery_status·history_status 문자열(목록 U11)",
+   "code: `OPERATION_FAILED_MEDIA_PRESERVED` (α-M의 그 밖 규칙 = Task.SAFE_CODES 규칙, F1은 일반 code)",
+   "C-O3 재조회: UI 대기 목록의 SID 집합 == 시험이 직접 부른 `library.pending_deletions()`의 SID 집합(= {SID})",
+   "UI 세션 목록에 SID 없음 == 시험이 직접 부른 `library.list_sessions()`(삭제 intent는 목록에서 숨음)",
+   "재시도 버튼: `retry_all_button` 활성, 선택된 대기 행이 있으면 `retry_delete_button` 활성(BASE main.py:543-545)",
+   "deletion_status == PEND_ROW([추론] 재조회 뒤 `_show_pending_deletions`; attempt 미기록이면 row reason MEDIA_REMOVAL_FAILED, U20)",
+   "두 관측 사이 위 사실 불변(tick은 `_show_pending_deletions()`만 다시 씀)"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: OPERATION_FAILED_MEDIA_PRESERVED · 보존된 원본과 복구 정보를 확인하세요.",
+   "CANARY": "Authorization: Bearer sk-secret-canary",
+   "PEND_ROW": "삭제 대기 1건 · 원본 제거 보류 · 원본 파일 제거 실패. 원본 제거나 기록 정리가 끝나지 않아 아직 삭제되지 않았습니다. 종료 확인 후 ‘삭제 대기 재시도’를 선택하세요."
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "cases-draft.md:117, r4/contract.md:301(canary 노출 0)",
+   "r2/research/unit-c.md:297-299",
+   "r4/contract.md:300(C-O3)",
+   "r4/cases.md:293(MO-5 조건)"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; F1/F3/F4: BASE 삭제 실패는 공통 failure만 지나 재조회 0(BASE main.py:1122-1147·:491-501) → UI 대기 목록 빔·세션 목록에 SID 잔류 ≠ 저장 진실 [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-3",
+   "MO-5",
+   "MO-8"
+  ],
+  "mutants_optional": [
+   "MLT-2(비움을 done 뒤로 → α-M 실패 표시가 success 경로라 결과 영역 빔 [추론], 선택)",
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:146)"
+ },
+ {
+  "id": "GSP01C-O1-K1-A0-F3",
+  "family": "O1",
+  "setup": "template 복제 root에 새 Library·새 창, Blocker(test_pending_deletion_ui.py:81-95)로 SID 원본 폴더 잠금, SID 선택, QMessageBox.question=Yes / alert 없음(`_alert_text is None`)",
+  "action": "`delete_selected()` → settle(busy·_pending_loading·_inventory_loading 해제)",
+  "injection": "F3 `ValidationError(\"DELETION_HISTORY_UNAVAILABLE\")`(args 1개) — `library.delete_session` wrapper가 **원본 호출(intent 기록, DELETE_PENDING·reason MEDIA_REMOVAL_FAILED) 뒤** raise (r2/research/unit-c.md:297-299; MO-5 검출 조건). 주입 지점 1회 이상 호출을 보조 확인(r4/contract.md:90)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == FAIL_TEXT(두 관측 모두)",
+   "`sys.excepthook` 수집 0",
+   "code: `DELETION_HISTORY_UNAVAILABLE` (α-M 정확 일치 매핑, GD-09a)",
+   "C-O3 재조회: UI 대기 목록의 SID 집합 == 시험이 직접 부른 `library.pending_deletions()`의 SID 집합(= {SID})",
+   "UI 세션 목록에 SID 없음 == 시험이 직접 부른 `library.list_sessions()`(삭제 intent는 목록에서 숨음)",
+   "재시도 버튼: `retry_all_button` 활성, 선택된 대기 행이 있으면 `retry_delete_button` 활성(BASE main.py:543-545)",
+   "deletion_status == PEND_ROW([추론] 재조회 뒤 `_show_pending_deletions`; attempt 미기록이면 row reason MEDIA_REMOVAL_FAILED, U20)",
+   "두 관측 사이 위 사실 불변(tick은 `_show_pending_deletions()`만 다시 씀)"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: DELETION_HISTORY_UNAVAILABLE · 보존된 원본과 복구 정보를 확인하세요.",
+   "PEND_ROW": "삭제 대기 1건 · 원본 제거 보류 · 원본 파일 제거 실패. 원본 제거나 기록 정리가 끝나지 않아 아직 삭제되지 않았습니다. 종료 확인 후 ‘삭제 대기 재시도’를 선택하세요."
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "r2/research/unit-c.md:297-299",
+   "r4/contract.md:300(C-O3)",
+   "r4/cases.md:293(MO-5 조건)"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; F1/F3/F4: BASE 삭제 실패는 공통 failure만 지나 재조회 0(BASE main.py:1122-1147·:491-501) → UI 대기 목록 빔·세션 목록에 SID 잔류 ≠ 저장 진실; F3/F4: BASE는 두 code가 SAFE_CODES 밖이라 `OPERATION_FAILED_MEDIA_PRESERVED`(tasks.py:72-84) → code 단언 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-3",
+   "MO-5",
+   "MO-7"
+  ],
+  "mutants_optional": [
+   "MLT-2(비움을 done 뒤로 → α-M 실패 표시가 success 경로라 결과 영역 빔 [추론], 선택)",
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:146)"
+ },
+ {
+  "id": "GSP01C-O1-K1-A0-F4",
+  "family": "O1",
+  "setup": "template 복제 root에 새 Library·새 창, Blocker(test_pending_deletion_ui.py:81-95)로 SID 원본 폴더 잠금, SID 선택, QMessageBox.question=Yes / alert 없음(`_alert_text is None`)",
+  "action": "`delete_selected()` → settle(busy·_pending_loading·_inventory_loading 해제)",
+  "injection": "F4 `StateConflict(\"DELETE_HISTORY_CONFLICT\")`(args 1개) — `library.delete_session` wrapper가 **원본 호출(intent 기록, DELETE_PENDING·reason MEDIA_REMOVAL_FAILED) 뒤** raise (r2/research/unit-c.md:297-299; MO-5 검출 조건). 주입 지점 1회 이상 호출을 보조 확인(r4/contract.md:90)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == FAIL_TEXT(두 관측 모두)",
+   "`sys.excepthook` 수집 0",
+   "code: `DELETE_HISTORY_CONFLICT` (α-M 정확 일치 매핑, GD-09a)",
+   "C-O3 재조회: UI 대기 목록의 SID 집합 == 시험이 직접 부른 `library.pending_deletions()`의 SID 집합(= {SID})",
+   "UI 세션 목록에 SID 없음 == 시험이 직접 부른 `library.list_sessions()`(삭제 intent는 목록에서 숨음)",
+   "재시도 버튼: `retry_all_button` 활성, 선택된 대기 행이 있으면 `retry_delete_button` 활성(BASE main.py:543-545)",
+   "deletion_status == PEND_ROW([추론] 재조회 뒤 `_show_pending_deletions`; attempt 미기록이면 row reason MEDIA_REMOVAL_FAILED, U20)",
+   "두 관측 사이 위 사실 불변(tick은 `_show_pending_deletions()`만 다시 씀)"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: DELETE_HISTORY_CONFLICT · 보존된 원본과 복구 정보를 확인하세요.",
+   "PEND_ROW": "삭제 대기 1건 · 원본 제거 보류 · 원본 파일 제거 실패. 원본 제거나 기록 정리가 끝나지 않아 아직 삭제되지 않았습니다. 종료 확인 후 ‘삭제 대기 재시도’를 선택하세요."
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "r2/research/unit-c.md:297-299",
+   "r4/contract.md:300(C-O3)",
+   "r4/cases.md:293(MO-5 조건)"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; F1/F3/F4: BASE 삭제 실패는 공통 failure만 지나 재조회 0(BASE main.py:1122-1147·:491-501) → UI 대기 목록 빔·세션 목록에 SID 잔류 ≠ 저장 진실; F3/F4: BASE는 두 code가 SAFE_CODES 밖이라 `OPERATION_FAILED_MEDIA_PRESERVED`(tasks.py:72-84) → code 단언 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-3",
+   "MO-5",
+   "MO-7"
+  ],
+  "mutants_optional": [
+   "MLT-2(비움을 done 뒤로 → α-M 실패 표시가 success 경로라 결과 영역 빔 [추론], 선택)",
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:146)"
+ },
+ {
+  "id": "GSP01C-O1-K1-A1-F1",
+  "family": "O1",
+  "setup": "template 복제 root에 새 Library·새 창, Blocker(test_pending_deletion_ui.py:81-95)로 SID 원본 폴더 잠금, SID 선택, QMessageBox.question=Yes / 일회성 장치 alert: `device_alert` 방식(recorder.observations를 사건 1개 pop 뒤 원본 위임으로 monkeypatch → `_tick()` 1회) → warning == `장치 상태: GSP01_X`(선례 tests/ui/test_pending_deletion_ui.py:731-741)",
+  "action": "`delete_selected()` → settle(busy·_pending_loading·_inventory_loading 해제)",
+  "injection": "F1 임의 예외+비밀 canary: 예 `RuntimeError(\"Authorization: Bearer sk-secret-canary\")`(리터럴 U11) — `library.delete_session` wrapper가 **원본 호출(intent 기록, DELETE_PENDING·reason MEDIA_REMOVAL_FAILED) 뒤** raise (r2/research/unit-c.md:297-299; MO-5 검출 조건). 주입 지점 1회 이상 호출을 보조 확인(r4/contract.md:90)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == ALERT(두 관측 모두. 일회성이라 tick 재주장 없음)",
+   "`sys.excepthook` 수집 0",
+   "canary(`Authorization: Bearer sk-secret-canary` 및 그 부분 `sk-secret-canary`) 노출 0: warning·결과 영역·deletion_status·pending_detail·pending_list 항목·details·indicator·recovery_status·history_status 문자열(목록 U11)",
+   "code: `OPERATION_FAILED_MEDIA_PRESERVED` (α-M의 그 밖 규칙 = Task.SAFE_CODES 규칙, F1은 일반 code)",
+   "C-O3 재조회: UI 대기 목록의 SID 집합 == 시험이 직접 부른 `library.pending_deletions()`의 SID 집합(= {SID})",
+   "UI 세션 목록에 SID 없음 == 시험이 직접 부른 `library.list_sessions()`(삭제 intent는 목록에서 숨음)",
+   "재시도 버튼: `retry_all_button` 활성, 선택된 대기 행이 있으면 `retry_delete_button` 활성(BASE main.py:543-545)",
+   "deletion_status == PEND_ROW([추론] 재조회 뒤 `_show_pending_deletions`; attempt 미기록이면 row reason MEDIA_REMOVAL_FAILED, U20)",
+   "두 관측 사이 위 사실 불변(tick은 `_show_pending_deletions()`만 다시 씀)"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: OPERATION_FAILED_MEDIA_PRESERVED · 보존된 원본과 복구 정보를 확인하세요.",
+   "ALERT": "장치 상태: GSP01_X",
+   "CANARY": "Authorization: Bearer sk-secret-canary",
+   "PEND_ROW": "삭제 대기 1건 · 원본 제거 보류 · 원본 파일 제거 실패. 원본 제거나 기록 정리가 끝나지 않아 아직 삭제되지 않았습니다. 종료 확인 후 ‘삭제 대기 재시도’를 선택하세요."
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "cases-draft.md:117, r4/contract.md:301(canary 노출 0)",
+   "r2/research/unit-c.md:297-299",
+   "r4/contract.md:300(C-O3)",
+   "r4/cases.md:293(MO-5 조건)"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; F1/F3/F4: BASE 삭제 실패는 공통 failure만 지나 재조회 0(BASE main.py:1122-1147·:491-501) → UI 대기 목록 빔·세션 목록에 SID 잔류 ≠ 저장 진실; A1/A2: failure의 직접 warning 쓰기가 alert를 덮음 → warning 단언도 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-3",
+   "MO-5",
+   "MO-8"
+  ],
+  "mutants_optional": [
+   "MLT-2(비움을 done 뒤로 → α-M 실패 표시가 success 경로라 결과 영역 빔 [추론], 선택)",
+   "MG10(C-O4b가 warning을 `_announce`로 쓰므로 helper가 같으면 추가 검출 [추론])",
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:146)"
+ },
+ {
+  "id": "GSP01C-O1-K1-A1-F3",
+  "family": "O1",
+  "setup": "template 복제 root에 새 Library·새 창, Blocker(test_pending_deletion_ui.py:81-95)로 SID 원본 폴더 잠금, SID 선택, QMessageBox.question=Yes / 일회성 장치 alert: `device_alert` 방식(recorder.observations를 사건 1개 pop 뒤 원본 위임으로 monkeypatch → `_tick()` 1회) → warning == `장치 상태: GSP01_X`(선례 tests/ui/test_pending_deletion_ui.py:731-741)",
+  "action": "`delete_selected()` → settle(busy·_pending_loading·_inventory_loading 해제)",
+  "injection": "F3 `ValidationError(\"DELETION_HISTORY_UNAVAILABLE\")`(args 1개) — `library.delete_session` wrapper가 **원본 호출(intent 기록, DELETE_PENDING·reason MEDIA_REMOVAL_FAILED) 뒤** raise (r2/research/unit-c.md:297-299; MO-5 검출 조건). 주입 지점 1회 이상 호출을 보조 확인(r4/contract.md:90)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == ALERT(두 관측 모두. 일회성이라 tick 재주장 없음)",
+   "`sys.excepthook` 수집 0",
+   "code: `DELETION_HISTORY_UNAVAILABLE` (α-M 정확 일치 매핑, GD-09a)",
+   "C-O3 재조회: UI 대기 목록의 SID 집합 == 시험이 직접 부른 `library.pending_deletions()`의 SID 집합(= {SID})",
+   "UI 세션 목록에 SID 없음 == 시험이 직접 부른 `library.list_sessions()`(삭제 intent는 목록에서 숨음)",
+   "재시도 버튼: `retry_all_button` 활성, 선택된 대기 행이 있으면 `retry_delete_button` 활성(BASE main.py:543-545)",
+   "deletion_status == PEND_ROW([추론] 재조회 뒤 `_show_pending_deletions`; attempt 미기록이면 row reason MEDIA_REMOVAL_FAILED, U20)",
+   "두 관측 사이 위 사실 불변(tick은 `_show_pending_deletions()`만 다시 씀)"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: DELETION_HISTORY_UNAVAILABLE · 보존된 원본과 복구 정보를 확인하세요.",
+   "ALERT": "장치 상태: GSP01_X",
+   "PEND_ROW": "삭제 대기 1건 · 원본 제거 보류 · 원본 파일 제거 실패. 원본 제거나 기록 정리가 끝나지 않아 아직 삭제되지 않았습니다. 종료 확인 후 ‘삭제 대기 재시도’를 선택하세요."
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "r2/research/unit-c.md:297-299",
+   "r4/contract.md:300(C-O3)",
+   "r4/cases.md:293(MO-5 조건)"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; F1/F3/F4: BASE 삭제 실패는 공통 failure만 지나 재조회 0(BASE main.py:1122-1147·:491-501) → UI 대기 목록 빔·세션 목록에 SID 잔류 ≠ 저장 진실; F3/F4: BASE는 두 code가 SAFE_CODES 밖이라 `OPERATION_FAILED_MEDIA_PRESERVED`(tasks.py:72-84) → code 단언 FAIL; A1/A2: failure의 직접 warning 쓰기가 alert를 덮음 → warning 단언도 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-3",
+   "MO-5",
+   "MO-7"
+  ],
+  "mutants_optional": [
+   "MLT-2(비움을 done 뒤로 → α-M 실패 표시가 success 경로라 결과 영역 빔 [추론], 선택)",
+   "MG10(C-O4b가 warning을 `_announce`로 쓰므로 helper가 같으면 추가 검출 [추론])",
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:146)"
+ },
+ {
+  "id": "GSP01C-O1-K1-A1-F4",
+  "family": "O1",
+  "setup": "template 복제 root에 새 Library·새 창, Blocker(test_pending_deletion_ui.py:81-95)로 SID 원본 폴더 잠금, SID 선택, QMessageBox.question=Yes / 일회성 장치 alert: `device_alert` 방식(recorder.observations를 사건 1개 pop 뒤 원본 위임으로 monkeypatch → `_tick()` 1회) → warning == `장치 상태: GSP01_X`(선례 tests/ui/test_pending_deletion_ui.py:731-741)",
+  "action": "`delete_selected()` → settle(busy·_pending_loading·_inventory_loading 해제)",
+  "injection": "F4 `StateConflict(\"DELETE_HISTORY_CONFLICT\")`(args 1개) — `library.delete_session` wrapper가 **원본 호출(intent 기록, DELETE_PENDING·reason MEDIA_REMOVAL_FAILED) 뒤** raise (r2/research/unit-c.md:297-299; MO-5 검출 조건). 주입 지점 1회 이상 호출을 보조 확인(r4/contract.md:90)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == ALERT(두 관측 모두. 일회성이라 tick 재주장 없음)",
+   "`sys.excepthook` 수집 0",
+   "code: `DELETE_HISTORY_CONFLICT` (α-M 정확 일치 매핑, GD-09a)",
+   "C-O3 재조회: UI 대기 목록의 SID 집합 == 시험이 직접 부른 `library.pending_deletions()`의 SID 집합(= {SID})",
+   "UI 세션 목록에 SID 없음 == 시험이 직접 부른 `library.list_sessions()`(삭제 intent는 목록에서 숨음)",
+   "재시도 버튼: `retry_all_button` 활성, 선택된 대기 행이 있으면 `retry_delete_button` 활성(BASE main.py:543-545)",
+   "deletion_status == PEND_ROW([추론] 재조회 뒤 `_show_pending_deletions`; attempt 미기록이면 row reason MEDIA_REMOVAL_FAILED, U20)",
+   "두 관측 사이 위 사실 불변(tick은 `_show_pending_deletions()`만 다시 씀)"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: DELETE_HISTORY_CONFLICT · 보존된 원본과 복구 정보를 확인하세요.",
+   "ALERT": "장치 상태: GSP01_X",
+   "PEND_ROW": "삭제 대기 1건 · 원본 제거 보류 · 원본 파일 제거 실패. 원본 제거나 기록 정리가 끝나지 않아 아직 삭제되지 않았습니다. 종료 확인 후 ‘삭제 대기 재시도’를 선택하세요."
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "r2/research/unit-c.md:297-299",
+   "r4/contract.md:300(C-O3)",
+   "r4/cases.md:293(MO-5 조건)"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; F1/F3/F4: BASE 삭제 실패는 공통 failure만 지나 재조회 0(BASE main.py:1122-1147·:491-501) → UI 대기 목록 빔·세션 목록에 SID 잔류 ≠ 저장 진실; F3/F4: BASE는 두 code가 SAFE_CODES 밖이라 `OPERATION_FAILED_MEDIA_PRESERVED`(tasks.py:72-84) → code 단언 FAIL; A1/A2: failure의 직접 warning 쓰기가 alert를 덮음 → warning 단언도 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-3",
+   "MO-5",
+   "MO-7"
+  ],
+  "mutants_optional": [
+   "MLT-2(비움을 done 뒤로 → α-M 실패 표시가 success 경로라 결과 영역 빔 [추론], 선택)",
+   "MG10(C-O4b가 warning을 `_announce`로 쓰므로 helper가 같으면 추가 검출 [추론])",
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:146)"
+ },
+ {
+  "id": "GSP01C-O1-K1-A2-F1",
+  "family": "O1",
+  "setup": "template 복제 root에 새 Library·새 창, Blocker(test_pending_deletion_ui.py:81-95)로 SID 원본 폴더 잠금, SID 선택, QMessageBox.question=Yes / tick 재주장 장치 alert: 실제 `DesktopRecorder._health`에 code `GSP01_X` 사건을 넣어(`recorder._on_health` 직접 또는 source.on_health, 구성 U7) `_tick()`마다 `_alert` 재호출",
+  "action": "`delete_selected()` → settle(busy·_pending_loading·_inventory_loading 해제)",
+  "injection": "F1 임의 예외+비밀 canary: 예 `RuntimeError(\"Authorization: Bearer sk-secret-canary\")`(리터럴 U11) — `library.delete_session` wrapper가 **원본 호출(intent 기록, DELETE_PENDING·reason MEDIA_REMOVAL_FAILED) 뒤** raise (r2/research/unit-c.md:297-299; MO-5 검출 조건). 주입 지점 1회 이상 호출을 보조 확인(r4/contract.md:90)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == ALERT(완료 직후 그대로, tick 뒤 재주장으로도 ALERT)",
+   "`sys.excepthook` 수집 0",
+   "canary(`Authorization: Bearer sk-secret-canary` 및 그 부분 `sk-secret-canary`) 노출 0: warning·결과 영역·deletion_status·pending_detail·pending_list 항목·details·indicator·recovery_status·history_status 문자열(목록 U11)",
+   "code: `OPERATION_FAILED_MEDIA_PRESERVED` (α-M의 그 밖 규칙 = Task.SAFE_CODES 규칙, F1은 일반 code)",
+   "C-O3 재조회: UI 대기 목록의 SID 집합 == 시험이 직접 부른 `library.pending_deletions()`의 SID 집합(= {SID})",
+   "UI 세션 목록에 SID 없음 == 시험이 직접 부른 `library.list_sessions()`(삭제 intent는 목록에서 숨음)",
+   "재시도 버튼: `retry_all_button` 활성, 선택된 대기 행이 있으면 `retry_delete_button` 활성(BASE main.py:543-545)",
+   "deletion_status == PEND_ROW([추론] 재조회 뒤 `_show_pending_deletions`; attempt 미기록이면 row reason MEDIA_REMOVAL_FAILED, U20)",
+   "두 관측 사이 위 사실 불변(tick은 `_show_pending_deletions()`만 다시 씀)"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: OPERATION_FAILED_MEDIA_PRESERVED · 보존된 원본과 복구 정보를 확인하세요.",
+   "ALERT": "장치 상태: GSP01_X",
+   "CANARY": "Authorization: Bearer sk-secret-canary",
+   "PEND_ROW": "삭제 대기 1건 · 원본 제거 보류 · 원본 파일 제거 실패. 원본 제거나 기록 정리가 끝나지 않아 아직 삭제되지 않았습니다. 종료 확인 후 ‘삭제 대기 재시도’를 선택하세요."
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "cases-draft.md:117, r4/contract.md:301(canary 노출 0)",
+   "r2/research/unit-c.md:297-299",
+   "r4/contract.md:300(C-O3)",
+   "r4/cases.md:293(MO-5 조건)"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; F1/F3/F4: BASE 삭제 실패는 공통 failure만 지나 재조회 0(BASE main.py:1122-1147·:491-501) → UI 대기 목록 빔·세션 목록에 SID 잔류 ≠ 저장 진실; A1/A2: failure의 직접 warning 쓰기가 alert를 덮음 → warning 단언도 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-5",
+   "MO-8"
+  ],
+  "mutants_optional": [
+   "MLT-2(비움을 done 뒤로 → α-M 실패 표시가 success 경로라 결과 영역 빔 [추론], 선택)",
+   "MG10(C-O4b가 warning을 `_announce`로 쓰므로 helper가 같으면 추가 검출 [추론])",
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:146)"
+ },
+ {
+  "id": "GSP01C-O1-K1-A2-F3",
+  "family": "O1",
+  "setup": "template 복제 root에 새 Library·새 창, Blocker(test_pending_deletion_ui.py:81-95)로 SID 원본 폴더 잠금, SID 선택, QMessageBox.question=Yes / tick 재주장 장치 alert: 실제 `DesktopRecorder._health`에 code `GSP01_X` 사건을 넣어(`recorder._on_health` 직접 또는 source.on_health, 구성 U7) `_tick()`마다 `_alert` 재호출",
+  "action": "`delete_selected()` → settle(busy·_pending_loading·_inventory_loading 해제)",
+  "injection": "F3 `ValidationError(\"DELETION_HISTORY_UNAVAILABLE\")`(args 1개) — `library.delete_session` wrapper가 **원본 호출(intent 기록, DELETE_PENDING·reason MEDIA_REMOVAL_FAILED) 뒤** raise (r2/research/unit-c.md:297-299; MO-5 검출 조건). 주입 지점 1회 이상 호출을 보조 확인(r4/contract.md:90)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == ALERT(완료 직후 그대로, tick 뒤 재주장으로도 ALERT)",
+   "`sys.excepthook` 수집 0",
+   "code: `DELETION_HISTORY_UNAVAILABLE` (α-M 정확 일치 매핑, GD-09a)",
+   "C-O3 재조회: UI 대기 목록의 SID 집합 == 시험이 직접 부른 `library.pending_deletions()`의 SID 집합(= {SID})",
+   "UI 세션 목록에 SID 없음 == 시험이 직접 부른 `library.list_sessions()`(삭제 intent는 목록에서 숨음)",
+   "재시도 버튼: `retry_all_button` 활성, 선택된 대기 행이 있으면 `retry_delete_button` 활성(BASE main.py:543-545)",
+   "deletion_status == PEND_ROW([추론] 재조회 뒤 `_show_pending_deletions`; attempt 미기록이면 row reason MEDIA_REMOVAL_FAILED, U20)",
+   "두 관측 사이 위 사실 불변(tick은 `_show_pending_deletions()`만 다시 씀)"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: DELETION_HISTORY_UNAVAILABLE · 보존된 원본과 복구 정보를 확인하세요.",
+   "ALERT": "장치 상태: GSP01_X",
+   "PEND_ROW": "삭제 대기 1건 · 원본 제거 보류 · 원본 파일 제거 실패. 원본 제거나 기록 정리가 끝나지 않아 아직 삭제되지 않았습니다. 종료 확인 후 ‘삭제 대기 재시도’를 선택하세요."
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "r2/research/unit-c.md:297-299",
+   "r4/contract.md:300(C-O3)",
+   "r4/cases.md:293(MO-5 조건)"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; F1/F3/F4: BASE 삭제 실패는 공통 failure만 지나 재조회 0(BASE main.py:1122-1147·:491-501) → UI 대기 목록 빔·세션 목록에 SID 잔류 ≠ 저장 진실; F3/F4: BASE는 두 code가 SAFE_CODES 밖이라 `OPERATION_FAILED_MEDIA_PRESERVED`(tasks.py:72-84) → code 단언 FAIL; A1/A2: failure의 직접 warning 쓰기가 alert를 덮음 → warning 단언도 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-5",
+   "MO-7"
+  ],
+  "mutants_optional": [
+   "MLT-2(비움을 done 뒤로 → α-M 실패 표시가 success 경로라 결과 영역 빔 [추론], 선택)",
+   "MG10(C-O4b가 warning을 `_announce`로 쓰므로 helper가 같으면 추가 검출 [추론])",
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:146)"
+ },
+ {
+  "id": "GSP01C-O1-K1-A2-F4",
+  "family": "O1",
+  "setup": "template 복제 root에 새 Library·새 창, Blocker(test_pending_deletion_ui.py:81-95)로 SID 원본 폴더 잠금, SID 선택, QMessageBox.question=Yes / tick 재주장 장치 alert: 실제 `DesktopRecorder._health`에 code `GSP01_X` 사건을 넣어(`recorder._on_health` 직접 또는 source.on_health, 구성 U7) `_tick()`마다 `_alert` 재호출",
+  "action": "`delete_selected()` → settle(busy·_pending_loading·_inventory_loading 해제)",
+  "injection": "F4 `StateConflict(\"DELETE_HISTORY_CONFLICT\")`(args 1개) — `library.delete_session` wrapper가 **원본 호출(intent 기록, DELETE_PENDING·reason MEDIA_REMOVAL_FAILED) 뒤** raise (r2/research/unit-c.md:297-299; MO-5 검출 조건). 주입 지점 1회 이상 호출을 보조 확인(r4/contract.md:90)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == ALERT(완료 직후 그대로, tick 뒤 재주장으로도 ALERT)",
+   "`sys.excepthook` 수집 0",
+   "code: `DELETE_HISTORY_CONFLICT` (α-M 정확 일치 매핑, GD-09a)",
+   "C-O3 재조회: UI 대기 목록의 SID 집합 == 시험이 직접 부른 `library.pending_deletions()`의 SID 집합(= {SID})",
+   "UI 세션 목록에 SID 없음 == 시험이 직접 부른 `library.list_sessions()`(삭제 intent는 목록에서 숨음)",
+   "재시도 버튼: `retry_all_button` 활성, 선택된 대기 행이 있으면 `retry_delete_button` 활성(BASE main.py:543-545)",
+   "deletion_status == PEND_ROW([추론] 재조회 뒤 `_show_pending_deletions`; attempt 미기록이면 row reason MEDIA_REMOVAL_FAILED, U20)",
+   "두 관측 사이 위 사실 불변(tick은 `_show_pending_deletions()`만 다시 씀)"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: DELETE_HISTORY_CONFLICT · 보존된 원본과 복구 정보를 확인하세요.",
+   "ALERT": "장치 상태: GSP01_X",
+   "PEND_ROW": "삭제 대기 1건 · 원본 제거 보류 · 원본 파일 제거 실패. 원본 제거나 기록 정리가 끝나지 않아 아직 삭제되지 않았습니다. 종료 확인 후 ‘삭제 대기 재시도’를 선택하세요."
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "r2/research/unit-c.md:297-299",
+   "r4/contract.md:300(C-O3)",
+   "r4/cases.md:293(MO-5 조건)"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; F1/F3/F4: BASE 삭제 실패는 공통 failure만 지나 재조회 0(BASE main.py:1122-1147·:491-501) → UI 대기 목록 빔·세션 목록에 SID 잔류 ≠ 저장 진실; F3/F4: BASE는 두 code가 SAFE_CODES 밖이라 `OPERATION_FAILED_MEDIA_PRESERVED`(tasks.py:72-84) → code 단언 FAIL; A1/A2: failure의 직접 warning 쓰기가 alert를 덮음 → warning 단언도 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-5",
+   "MO-7"
+  ],
+  "mutants_optional": [
+   "MLT-2(비움을 done 뒤로 → α-M 실패 표시가 success 경로라 결과 영역 빔 [추론], 선택)",
+   "MG10(C-O4b가 warning을 `_announce`로 쓰므로 helper가 같으면 추가 검출 [추론])",
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:146)"
+ },
+ {
+  "id": "GSP01C-O1-K1-A3-F1",
+  "family": "O1",
+  "setup": "template 복제 root에 새 Library·새 창, Blocker(test_pending_deletion_ui.py:81-95)로 SID 원본 폴더 잠금, SID 선택, QMessageBox.question=Yes / stale alert: A1 방식으로 alert 표시 뒤 `start_recording()` 장치 미선택 즉시 안내로 warning을 덮음 → `_alert_text`=`장치 상태: GSP01_X`, warning=`장치를 새로고침한 뒤 …`(r2/research/unit-c.md:347) / A3 alert은 일회성이어야 한다(tick이 다시 쓰면 A2가 됨) [추론]",
+  "action": "`delete_selected()` → settle(busy·_pending_loading·_inventory_loading 해제)",
+  "injection": "F1 임의 예외+비밀 canary: 예 `RuntimeError(\"Authorization: Bearer sk-secret-canary\")`(리터럴 U11) — `library.delete_session` wrapper가 **원본 호출(intent 기록, DELETE_PENDING·reason MEDIA_REMOVAL_FAILED) 뒤** raise (r2/research/unit-c.md:297-299; MO-5 검출 조건). 주입 지점 1회 이상 호출을 보조 확인(r4/contract.md:90)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == FAIL_TEXT(두 관측 모두)",
+   "`sys.excepthook` 수집 0",
+   "canary(`Authorization: Bearer sk-secret-canary` 및 그 부분 `sk-secret-canary`) 노출 0: warning·결과 영역·deletion_status·pending_detail·pending_list 항목·details·indicator·recovery_status·history_status 문자열(목록 U11)",
+   "code: `OPERATION_FAILED_MEDIA_PRESERVED` (α-M의 그 밖 규칙 = Task.SAFE_CODES 규칙, F1은 일반 code)",
+   "C-O3 재조회: UI 대기 목록의 SID 집합 == 시험이 직접 부른 `library.pending_deletions()`의 SID 집합(= {SID})",
+   "UI 세션 목록에 SID 없음 == 시험이 직접 부른 `library.list_sessions()`(삭제 intent는 목록에서 숨음)",
+   "재시도 버튼: `retry_all_button` 활성, 선택된 대기 행이 있으면 `retry_delete_button` 활성(BASE main.py:543-545)",
+   "deletion_status == PEND_ROW([추론] 재조회 뒤 `_show_pending_deletions`; attempt 미기록이면 row reason MEDIA_REMOVAL_FAILED, U20)",
+   "두 관측 사이 위 사실 불변(tick은 `_show_pending_deletions()`만 다시 씀)"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: OPERATION_FAILED_MEDIA_PRESERVED · 보존된 원본과 복구 정보를 확인하세요.",
+   "ALERT": "장치 상태: GSP01_X",
+   "A3_NOTICE": "장치를 새로고침한 뒤 녹음할 마이크 또는 시스템 출력을 선택하세요.",
+   "CANARY": "Authorization: Bearer sk-secret-canary",
+   "PEND_ROW": "삭제 대기 1건 · 원본 제거 보류 · 원본 파일 제거 실패. 원본 제거나 기록 정리가 끝나지 않아 아직 삭제되지 않았습니다. 종료 확인 후 ‘삭제 대기 재시도’를 선택하세요."
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "cases-draft.md:117, r4/contract.md:301(canary 노출 0)",
+   "r2/research/unit-c.md:297-299",
+   "r4/contract.md:300(C-O3)",
+   "r4/cases.md:293(MO-5 조건)"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; F1/F3/F4: BASE 삭제 실패는 공통 failure만 지나 재조회 0(BASE main.py:1122-1147·:491-501) → UI 대기 목록 빔·세션 목록에 SID 잔류 ≠ 저장 진실 [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-4",
+   "MO-5",
+   "MO-8"
+  ],
+  "mutants_optional": [
+   "MLT-2(비움을 done 뒤로 → α-M 실패 표시가 success 경로라 결과 영역 빔 [추론], 선택)",
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:146)"
+ },
+ {
+  "id": "GSP01C-O1-K1-A3-F3",
+  "family": "O1",
+  "setup": "template 복제 root에 새 Library·새 창, Blocker(test_pending_deletion_ui.py:81-95)로 SID 원본 폴더 잠금, SID 선택, QMessageBox.question=Yes / stale alert: A1 방식으로 alert 표시 뒤 `start_recording()` 장치 미선택 즉시 안내로 warning을 덮음 → `_alert_text`=`장치 상태: GSP01_X`, warning=`장치를 새로고침한 뒤 …`(r2/research/unit-c.md:347) / A3 alert은 일회성이어야 한다(tick이 다시 쓰면 A2가 됨) [추론]",
+  "action": "`delete_selected()` → settle(busy·_pending_loading·_inventory_loading 해제)",
+  "injection": "F3 `ValidationError(\"DELETION_HISTORY_UNAVAILABLE\")`(args 1개) — `library.delete_session` wrapper가 **원본 호출(intent 기록, DELETE_PENDING·reason MEDIA_REMOVAL_FAILED) 뒤** raise (r2/research/unit-c.md:297-299; MO-5 검출 조건). 주입 지점 1회 이상 호출을 보조 확인(r4/contract.md:90)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == FAIL_TEXT(두 관측 모두)",
+   "`sys.excepthook` 수집 0",
+   "code: `DELETION_HISTORY_UNAVAILABLE` (α-M 정확 일치 매핑, GD-09a)",
+   "C-O3 재조회: UI 대기 목록의 SID 집합 == 시험이 직접 부른 `library.pending_deletions()`의 SID 집합(= {SID})",
+   "UI 세션 목록에 SID 없음 == 시험이 직접 부른 `library.list_sessions()`(삭제 intent는 목록에서 숨음)",
+   "재시도 버튼: `retry_all_button` 활성, 선택된 대기 행이 있으면 `retry_delete_button` 활성(BASE main.py:543-545)",
+   "deletion_status == PEND_ROW([추론] 재조회 뒤 `_show_pending_deletions`; attempt 미기록이면 row reason MEDIA_REMOVAL_FAILED, U20)",
+   "두 관측 사이 위 사실 불변(tick은 `_show_pending_deletions()`만 다시 씀)"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: DELETION_HISTORY_UNAVAILABLE · 보존된 원본과 복구 정보를 확인하세요.",
+   "ALERT": "장치 상태: GSP01_X",
+   "A3_NOTICE": "장치를 새로고침한 뒤 녹음할 마이크 또는 시스템 출력을 선택하세요.",
+   "PEND_ROW": "삭제 대기 1건 · 원본 제거 보류 · 원본 파일 제거 실패. 원본 제거나 기록 정리가 끝나지 않아 아직 삭제되지 않았습니다. 종료 확인 후 ‘삭제 대기 재시도’를 선택하세요."
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "r2/research/unit-c.md:297-299",
+   "r4/contract.md:300(C-O3)",
+   "r4/cases.md:293(MO-5 조건)"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; F1/F3/F4: BASE 삭제 실패는 공통 failure만 지나 재조회 0(BASE main.py:1122-1147·:491-501) → UI 대기 목록 빔·세션 목록에 SID 잔류 ≠ 저장 진실; F3/F4: BASE는 두 code가 SAFE_CODES 밖이라 `OPERATION_FAILED_MEDIA_PRESERVED`(tasks.py:72-84) → code 단언 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-4",
+   "MO-5",
+   "MO-7"
+  ],
+  "mutants_optional": [
+   "MLT-2(비움을 done 뒤로 → α-M 실패 표시가 success 경로라 결과 영역 빔 [추론], 선택)",
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:146)"
+ },
+ {
+  "id": "GSP01C-O1-K1-A3-F4",
+  "family": "O1",
+  "setup": "template 복제 root에 새 Library·새 창, Blocker(test_pending_deletion_ui.py:81-95)로 SID 원본 폴더 잠금, SID 선택, QMessageBox.question=Yes / stale alert: A1 방식으로 alert 표시 뒤 `start_recording()` 장치 미선택 즉시 안내로 warning을 덮음 → `_alert_text`=`장치 상태: GSP01_X`, warning=`장치를 새로고침한 뒤 …`(r2/research/unit-c.md:347) / A3 alert은 일회성이어야 한다(tick이 다시 쓰면 A2가 됨) [추론]",
+  "action": "`delete_selected()` → settle(busy·_pending_loading·_inventory_loading 해제)",
+  "injection": "F4 `StateConflict(\"DELETE_HISTORY_CONFLICT\")`(args 1개) — `library.delete_session` wrapper가 **원본 호출(intent 기록, DELETE_PENDING·reason MEDIA_REMOVAL_FAILED) 뒤** raise (r2/research/unit-c.md:297-299; MO-5 검출 조건). 주입 지점 1회 이상 호출을 보조 확인(r4/contract.md:90)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == FAIL_TEXT(두 관측 모두)",
+   "`sys.excepthook` 수집 0",
+   "code: `DELETE_HISTORY_CONFLICT` (α-M 정확 일치 매핑, GD-09a)",
+   "C-O3 재조회: UI 대기 목록의 SID 집합 == 시험이 직접 부른 `library.pending_deletions()`의 SID 집합(= {SID})",
+   "UI 세션 목록에 SID 없음 == 시험이 직접 부른 `library.list_sessions()`(삭제 intent는 목록에서 숨음)",
+   "재시도 버튼: `retry_all_button` 활성, 선택된 대기 행이 있으면 `retry_delete_button` 활성(BASE main.py:543-545)",
+   "deletion_status == PEND_ROW([추론] 재조회 뒤 `_show_pending_deletions`; attempt 미기록이면 row reason MEDIA_REMOVAL_FAILED, U20)",
+   "두 관측 사이 위 사실 불변(tick은 `_show_pending_deletions()`만 다시 씀)"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: DELETE_HISTORY_CONFLICT · 보존된 원본과 복구 정보를 확인하세요.",
+   "ALERT": "장치 상태: GSP01_X",
+   "A3_NOTICE": "장치를 새로고침한 뒤 녹음할 마이크 또는 시스템 출력을 선택하세요.",
+   "PEND_ROW": "삭제 대기 1건 · 원본 제거 보류 · 원본 파일 제거 실패. 원본 제거나 기록 정리가 끝나지 않아 아직 삭제되지 않았습니다. 종료 확인 후 ‘삭제 대기 재시도’를 선택하세요."
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "r2/research/unit-c.md:297-299",
+   "r4/contract.md:300(C-O3)",
+   "r4/cases.md:293(MO-5 조건)"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; F1/F3/F4: BASE 삭제 실패는 공통 failure만 지나 재조회 0(BASE main.py:1122-1147·:491-501) → UI 대기 목록 빔·세션 목록에 SID 잔류 ≠ 저장 진실; F3/F4: BASE는 두 code가 SAFE_CODES 밖이라 `OPERATION_FAILED_MEDIA_PRESERVED`(tasks.py:72-84) → code 단언 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-4",
+   "MO-5",
+   "MO-7"
+  ],
+  "mutants_optional": [
+   "MLT-2(비움을 done 뒤로 → α-M 실패 표시가 success 경로라 결과 영역 빔 [추론], 선택)",
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:146)"
+ },
+ {
+  "id": "GSP01C-O1-K1-A0-F2",
+  "family": "O1",
+  "setup": "ControlledSource+DesktopRecorder 실창, `recorder.start(choices(\"mic\"))`·`source.emit()`, `refresh_sessions()` 뒤 0번 행 선택, QMessageBox.question=Yes(선례 tests/integration/test_desktop_independent.py:662-686) / alert 없음(`_alert_text is None`)",
+  "action": "`delete_selected()` → wait(not busy)",
+  "injection": "F2 SAFE code: `RecordingError(\"CAPTURE_ACK_PENDING\")` — `source.stop_pending=True`로 삭제 worker의 `recorder.close()`가 `_close_sources`에서 raise(intent 기록 **전**, desktop.py:284-296)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == FAIL_TEXT(두 관측 모두)",
+   "`sys.excepthook` 수집 0",
+   "저장 진실 불변: `library.get_session(sid).state is RECORDING`, `recorder.recording is old`, `source.running`",
+   "시험이 직접 부른 `library.pending_deletions() == []`이고 UI 대기 목록(`pending_list`·`_pending_deletions`)도 빔",
+   "UI 세션 목록에 SID가 있고 시험이 직접 부른 `library.list_sessions()`와 같음(C-O3 재조회 뒤)",
+   "`not window._closing`; deletion_status는 삭제 대기 문구 없음([추론] `\"\"`)",
+   "두 관측 사이 위 사실 불변"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: CAPTURE_ACK_PENDING · 보존된 원본과 복구 정보를 확인하세요."
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "r2/research/unit-c.md:295-296(K1×F2 기대)",
+   "root-eval/eval.md:63(F5)",
+   "tests/integration/test_desktop_independent.py:691(회귀, \"ACK_PENDING\" 부분 단언)"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; F2: BASE도 Task 규칙으로 CAPTURE_ACK_PENDING이 warning에 남고 저장소 불변이라 재조회 부재가 관측되지 않음 → A0은 결과 영역 부재만으로 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-3"
+  ],
+  "mutants_optional": [
+   "MO-12(정확 일치 밖 예외를 모두 일반 code로 → CAPTURE_ACK_PENDING 상실, 권고 후보·판정 대기, r4/research/mutant-defs.md:141)",
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:146)"
+ },
+ {
+  "id": "GSP01C-O1-K1-A1-F2",
+  "family": "O1",
+  "setup": "ControlledSource+DesktopRecorder 실창, `recorder.start(choices(\"mic\"))`·`source.emit()`, `refresh_sessions()` 뒤 0번 행 선택, QMessageBox.question=Yes(선례 tests/integration/test_desktop_independent.py:662-686) / 일회성 장치 alert: `device_alert` 방식(recorder.observations를 사건 1개 pop 뒤 원본 위임으로 monkeypatch → `_tick()` 1회) → warning == `장치 상태: GSP01_X`(선례 tests/ui/test_pending_deletion_ui.py:731-741)",
+  "action": "`delete_selected()` → wait(not busy)",
+  "injection": "F2 SAFE code: `RecordingError(\"CAPTURE_ACK_PENDING\")` — `source.stop_pending=True`로 삭제 worker의 `recorder.close()`가 `_close_sources`에서 raise(intent 기록 **전**, desktop.py:284-296)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == ALERT(두 관측 모두. 일회성이라 tick 재주장 없음)",
+   "`sys.excepthook` 수집 0",
+   "저장 진실 불변: `library.get_session(sid).state is RECORDING`, `recorder.recording is old`, `source.running`",
+   "시험이 직접 부른 `library.pending_deletions() == []`이고 UI 대기 목록(`pending_list`·`_pending_deletions`)도 빔",
+   "UI 세션 목록에 SID가 있고 시험이 직접 부른 `library.list_sessions()`와 같음(C-O3 재조회 뒤)",
+   "`not window._closing`; deletion_status는 삭제 대기 문구 없음([추론] `\"\"`)",
+   "두 관측 사이 위 사실 불변"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: CAPTURE_ACK_PENDING · 보존된 원본과 복구 정보를 확인하세요.",
+   "ALERT": "장치 상태: GSP01_X"
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "r2/research/unit-c.md:295-296(K1×F2 기대)",
+   "root-eval/eval.md:63(F5)",
+   "tests/integration/test_desktop_independent.py:691(회귀, \"ACK_PENDING\" 부분 단언)"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; F2: BASE도 Task 규칙으로 CAPTURE_ACK_PENDING이 warning에 남고 저장소 불변이라 재조회 부재가 관측되지 않음 → A0은 결과 영역 부재만으로 FAIL; A1: failure의 직접 warning 쓰기가 alert를 덮음 → warning 단언도 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-3"
+  ],
+  "mutants_optional": [
+   "MO-12(정확 일치 밖 예외를 모두 일반 code로 → CAPTURE_ACK_PENDING 상실, 권고 후보·판정 대기, r4/research/mutant-defs.md:141)",
+   "MG10(C-O4b가 warning을 `_announce`로 쓰므로 helper가 같으면 추가 검출 [추론])",
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:146)"
+ },
+ {
+  "id": "GSP01C-O1-K3-A0-F2",
+  "family": "O1",
+  "setup": "ControlledSource+DesktopRecorder 실창에서 녹음 시작(실제 녹음) / alert 없음(`_alert_text is None`)",
+  "action": "`stop_recording()`(또는 `pause_resume()`) → wait(not busy)",
+  "injection": "F2 SAFE code: `RecordingError(\"CAPTURE_ACK_PENDING\")` — `source.stop_pending=True`로 정지(또는 일시정지)의 `_close_sources`가 CAPTURE_ACK_PENDING(desktop.py:284-296, 조작 선택 U9)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == FAIL_TEXT(두 관측 모두)",
+   "`sys.excepthook` 수집 0",
+   "K3 고유: `window._capture_request is None`(BASE main.py:496-498)",
+   "indicator == `종료 확인 대기 · 일부 원본 보존` [추론, U9]"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: CAPTURE_ACK_PENDING · 보존된 원본과 복구 정보를 확인하세요.",
+   "K3_INDICATOR": "종료 확인 대기 · 일부 원본 보존"
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "cases-draft.md:111(K3 고유 효과)",
+   "[추론] app/status.py:31-32(ack_pending), BASE main.py:496-498(failure의 `_show_capture_status`)"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; A0: warning은 BASE도 실패 문구 → 결과 영역 부재만으로 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-3"
+  ],
+  "mutants_optional": [
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 전제(P): 행마다 새 창+새 Library, `timer.stop()`·settle(busy·_inventory_loading·_pending_loading 해제, _history_tasks 빔) 뒤 행 동작 전 `library.deletion_history_status() == {\"status\": \"READY\", \"code\": \"\"}` 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:147)"
+ },
+ {
+  "id": "GSP01C-O1-K3-A1-F2",
+  "family": "O1",
+  "setup": "ControlledSource+DesktopRecorder 실창에서 녹음 시작(실제 녹음) / 일회성 장치 alert: `device_alert` 방식(recorder.observations를 사건 1개 pop 뒤 원본 위임으로 monkeypatch → `_tick()` 1회) → warning == `장치 상태: GSP01_X`(선례 tests/ui/test_pending_deletion_ui.py:731-741)",
+  "action": "`stop_recording()`(또는 `pause_resume()`) → wait(not busy)",
+  "injection": "F2 SAFE code: `RecordingError(\"CAPTURE_ACK_PENDING\")` — `source.stop_pending=True`로 정지(또는 일시정지)의 `_close_sources`가 CAPTURE_ACK_PENDING(desktop.py:284-296, 조작 선택 U9)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == ALERT(두 관측 모두. 일회성이라 tick 재주장 없음)",
+   "`sys.excepthook` 수집 0",
+   "K3 고유: `window._capture_request is None`(BASE main.py:496-498)",
+   "indicator == `종료 확인 대기 · 일부 원본 보존` [추론, U9]"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: CAPTURE_ACK_PENDING · 보존된 원본과 복구 정보를 확인하세요.",
+   "ALERT": "장치 상태: GSP01_X",
+   "K3_INDICATOR": "종료 확인 대기 · 일부 원본 보존"
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "cases-draft.md:111(K3 고유 효과)",
+   "[추론] app/status.py:31-32(ack_pending), BASE main.py:496-498(failure의 `_show_capture_status`)"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; A1/A2: failure가 warning을 직접 씀(BASE main.py:499) → warning 단언도 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-3",
+   "MO-1"
+  ],
+  "mutants_optional": [
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 전제(P): 행마다 새 창+새 Library, `timer.stop()`·settle(busy·_inventory_loading·_pending_loading 해제, _history_tasks 빔) 뒤 행 동작 전 `library.deletion_history_status() == {\"status\": \"READY\", \"code\": \"\"}` 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:147)"
+ },
+ {
+  "id": "GSP01C-O1-K3-A2-F2",
+  "family": "O1",
+  "setup": "ControlledSource+DesktopRecorder 실창에서 녹음 시작(실제 녹음) / tick 재주장 장치 alert: 실제 `DesktopRecorder._health`에 code `GSP01_X` 사건을 넣어(`recorder._on_health` 직접 또는 source.on_health, 구성 U7) `_tick()`마다 `_alert` 재호출 / A2를 녹음 중 health로 만들 때 `event:\"error\"`는 ACTIVE에서 `_failure=True`를 세운다(desktop.py:225-227) → 사건 종류 선택 U7",
+  "action": "`stop_recording()`(또는 `pause_resume()`) → wait(not busy)",
+  "injection": "F2 SAFE code: `RecordingError(\"CAPTURE_ACK_PENDING\")` — `source.stop_pending=True`로 정지(또는 일시정지)의 `_close_sources`가 CAPTURE_ACK_PENDING(desktop.py:284-296, 조작 선택 U9)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == ALERT(완료 직후 그대로, tick 뒤 재주장으로도 ALERT)",
+   "`sys.excepthook` 수집 0",
+   "K3 고유: `window._capture_request is None`(BASE main.py:496-498)",
+   "indicator == `종료 확인 대기 · 일부 원본 보존` [추론, U9]"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: CAPTURE_ACK_PENDING · 보존된 원본과 복구 정보를 확인하세요.",
+   "ALERT": "장치 상태: GSP01_X",
+   "K3_INDICATOR": "종료 확인 대기 · 일부 원본 보존"
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "cases-draft.md:111(K3 고유 효과)",
+   "[추론] app/status.py:31-32(ack_pending), BASE main.py:496-498(failure의 `_show_capture_status`)"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; A1/A2: failure가 warning을 직접 씀(BASE main.py:499) → warning 단언도 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-1"
+  ],
+  "mutants_optional": [
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 전제(P): 행마다 새 창+새 Library, `timer.stop()`·settle(busy·_inventory_loading·_pending_loading 해제, _history_tasks 빔) 뒤 행 동작 전 `library.deletion_history_status() == {\"status\": \"READY\", \"code\": \"\"}` 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:147)"
+ },
+ {
+  "id": "GSP01C-O1-K2-A0-F2",
+  "family": "O1",
+  "setup": "ControlledSource+DesktopRecorder 실창(선례 tests/integration/test_desktop_independent.py:500-531) / alert 없음(`_alert_text is None`)",
+  "action": "`window.close()` → wait(not busy)",
+  "injection": "F2 SAFE code: `RecordingError(\"CAPTURE_ACK_PENDING\")` — 종료 shutdown 안에서 SAFE code: c.3 F2 정의는 `recorder.close()`의 CAPTURE_ACK_PENDING, 선례는 `model_panel.shutdown`의 `StateConflict(\"MODEL_DOWNLOAD_ACK_PENDING\")`(U10)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == FAIL_TEXT(두 관측 모두)",
+   "`sys.excepthook` 수집 0",
+   "K2 고유: `not window._closing`, `window._closing_requested is True`(되돌아가지 않음)",
+   "다음 `_tick()`은 `_closing_requested`에서 return → 결과 영역·warning 불변, 재조회 0, alert 재주장 0",
+   "회귀: `\"ACK_PENDING\" in warning`(test_desktop_independent.py:531)"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: CAPTURE_ACK_PENDING · 보존된 원본과 복구 정보를 확인하세요."
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "cases-draft.md:111(K2 tick·재조회 억제)",
+   "BASE main.py:1533-1536·:1609-1650"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; A0: warning은 BASE도 실패 문구 → 결과 영역 부재만으로 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-3"
+  ],
+  "mutants_optional": [
+   "MO-6(종료 실패 뒤 재조회 — `refresh_sessions`가 `_closing_requested`에서 return해 동등 가능성 큼, r4/research/mutant-defs.md:124, 선택)",
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 전제(P): 행마다 새 창+새 Library, `timer.stop()`·settle(busy·_inventory_loading·_pending_loading 해제, _history_tasks 빔) 뒤 행 동작 전 `library.deletion_history_status() == {\"status\": \"READY\", \"code\": \"\"}` 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:148) `_closing_requested`가 되돌아가지 않으므로 새 창 필수"
+ },
+ {
+  "id": "GSP01C-O1-K2-A1-F2",
+  "family": "O1",
+  "setup": "ControlledSource+DesktopRecorder 실창(선례 tests/integration/test_desktop_independent.py:500-531) / 일회성 장치 alert: `device_alert` 방식(recorder.observations를 사건 1개 pop 뒤 원본 위임으로 monkeypatch → `_tick()` 1회) → warning == `장치 상태: GSP01_X`(선례 tests/ui/test_pending_deletion_ui.py:731-741)",
+  "action": "`window.close()` → wait(not busy)",
+  "injection": "F2 SAFE code: `RecordingError(\"CAPTURE_ACK_PENDING\")` — 종료 shutdown 안에서 SAFE code: c.3 F2 정의는 `recorder.close()`의 CAPTURE_ACK_PENDING, 선례는 `model_panel.shutdown`의 `StateConflict(\"MODEL_DOWNLOAD_ACK_PENDING\")`(U10)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(두 관측 모두; 다음 tick 뒤에도 남음)",
+   "warning == ALERT(두 관측 모두. 일회성이라 tick 재주장 없음)",
+   "`sys.excepthook` 수집 0",
+   "K2 고유: `not window._closing`, `window._closing_requested is True`(되돌아가지 않음)",
+   "다음 `_tick()`은 `_closing_requested`에서 return → 결과 영역·warning 불변, 재조회 0, alert 재주장 0"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: CAPTURE_ACK_PENDING · 보존된 원본과 복구 정보를 확인하세요.",
+   "ALERT": "장치 상태: GSP01_X"
+  },
+  "expect_src": [
+   "cases-draft.md:113-119",
+   "r4/contract.md:298-302(C-O1·C-O2·C-O3·C-O4·C-O4b)",
+   "r4/contract.md:298(C-O1), BASE main.py:499",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "cases-draft.md:111(K2 tick·재조회 억제)",
+   "BASE main.py:1533-1536·:1609-1650"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; A1: failure가 warning을 직접 씀 → warning 단언도 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MO-3",
+   "MO-1"
+  ],
+  "mutants_optional": [
+   "MO-6(종료 실패 뒤 재조회 — `refresh_sessions`가 `_closing_requested`에서 return해 동등 가능성 큼, r4/research/mutant-defs.md:124, 선택)",
+   "MLT-4(`_tick`이 결과 영역을 비움 → 관측 ② FAIL [추론], 선택)"
+  ],
+  "receipt": "RV-02 전제(P): 행마다 새 창+새 Library, `timer.stop()`·settle(busy·_inventory_loading·_pending_loading 해제, _history_tasks 빔) 뒤 행 동작 전 `library.deletion_history_status() == {\"status\": \"READY\", \"code\": \"\"}` 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:148) `_closing_requested`가 되돌아가지 않으므로 새 창 필수"
+ },
+ {
+  "id": "GSP01C-LT-01-fail-then-next-op-running",
+  "family": "LT",
+  "setup": "A0, 녹음 없음. K4 실패(F2) 완료 뒤 `threading.Event` barrier(entered/release)로 막힌 `held` 작업 준비(선례 test_desktop_independent.py:633-638)",
+  "action": "`operation(raise F2)` 완료 → `operation(held)` 시작, `entered.wait()` 뒤 미완료 상태에서 관측 → 끝에 release·settle",
+  "injection": "F2 `RecordingError(\"CAPTURE_ACK_PENDING\")`",
+  "observe": "① held 진행 중(busy True) ② 진행 중 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL_TEXT(이전 실패 문구 유지. LT-A였다면 \"\")",
+   "warning == FAIL_TEXT(불변)",
+   "`window.busy is True`",
+   "[추론] release 뒤 held 성공 완료 시 LT-B 비움으로 결과 영역 \"\"",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: CAPTURE_ACK_PENDING · 보존된 원본과 복구 정보를 확인하세요."
+  },
+  "expect_src": [
+   "r2/research/unit-c.md:207",
+   "r4/contract.md:305(C-O7)",
+   "decisions-r3.json unit_c GD-08a LT-B"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; warning 기대는 BASE 동작과 같다(직접 쓰기·범위 밖 경로) [추론]",
+  "mutants_required": [],
+  "mutants_optional": [
+   "MO-2(결과 영역 쓰기 제거 → 관측 FAIL [추론], 필수 검출 목록 밖)",
+   "LT-A 구현이면 FAIL(판별 의미)",
+   "MLT-4(`_tick`이 결과 영역을 비움, 선택 [추론])"
+  ],
+  "receipt": "RV-02 전제(P): 행마다 새 창+새 Library, `timer.stop()`·settle(busy·_inventory_loading·_pending_loading 해제, _history_tasks 빔) 뒤 행 동작 전 `library.deletion_history_status() == {\"status\": \"READY\", \"code\": \"\"}` 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:149)"
+ },
+ {
+  "id": "GSP01C-LT-02-fail-then-silent-success",
+  "family": "LT",
+  "setup": "A0, 녹음 없음",
+  "action": "`operation(raise F?)` 실패 완료 → `operation(lambda: None)`(done 없음) 성공 완료",
+  "injection": "첫 실패 class 미지정(U12; 예 F2)",
+  "observe": "① 두 번째(성공) 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == \"\"(LT-B: success가 done 앞에서 비움, 이전 실패 잔류 0)",
+   "warning == 첫 실패 문구(현 동작 유지: 문구 없는 성공은 warning을 쓰지 않음)",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "FAIL_TEXT_예": "작업 실패: CAPTURE_ACK_PENDING · 보존된 원본과 복구 정보를 확인하세요.",
+   "RESULT": ""
+  },
+  "expect_src": [
+   "r2/research/unit-c.md:208",
+   "r4/contract.md:305(C-O7 \"실패 뒤 문구 없는 성공에서 이전 실패가 남지 않는다\")"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; warning 기대는 BASE 동작과 같다(직접 쓰기·범위 밖 경로) [추론]",
+  "mutants_required": [],
+  "mutants_optional": [
+   "MLT-1(success 비움 제거 → 이전 실패 잔류, 권고 후보·판정 대기, r4/research/mutant-defs.md:142)",
+   "MLT-4(`_tick`이 결과 영역을 비움, 선택 [추론])"
+  ],
+  "receipt": "RV-02 전제(P): 행마다 새 창+새 Library, `timer.stop()`·settle(busy·_inventory_loading·_pending_loading 해제, _history_tasks 빔) 뒤 행 동작 전 `library.deletion_history_status() == {\"status\": \"READY\", \"code\": \"\"}` 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:149)"
+ },
+ {
+  "id": "GSP01C-LT-03-fail-then-result-success",
+  "family": "LT",
+  "setup": "A0. 예시 경로(U12): K1×F2 구성(ControlledSource 녹음, SID 선택, Yes)",
+  "action": "`source.stop_pending=True`로 `delete_selected()` 실패 → `_tick()` → `stop_pending=False` → `delete_selected()` 재삭제 DONE",
+  "injection": "첫 삭제: F2 CAPTURE_ACK_PENDING(intent 전)",
+  "observe": "① 재삭제 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == DONE",
+   "warning == DONE(A0)",
+   "`recorder.recording is None`, `not source.running`, 시험이 직접 부른 `library.list_sessions() == []`",
+   "첫 실패 직후에는 결과 영역 == FAIL(CAPTURE_ACK_PENDING)",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "FAIL_TEXT": "작업 실패: CAPTURE_ACK_PENDING · 보존된 원본과 복구 정보를 확인하세요.",
+   "DONE": "로컬 삭제를 완료했습니다."
+  },
+  "expect_src": [
+   "r2/research/unit-c.md:209",
+   "tests/integration/test_desktop_independent.py:688-701(구성 연장)",
+   "r2/research/unit-c.md:114·:133, BASE main.py:1156"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; warning 기대는 BASE 동작과 같다(직접 쓰기·범위 밖 경로) [추론]",
+  "mutants_required": [],
+  "mutants_optional": [
+   "MO-2(추가 검출 [추론])",
+   "MLT-2(비움을 done 뒤로 → DONE 지워짐 [추론])",
+   "MLT-4(`_tick`이 결과 영역을 비움, 선택 [추론])"
+  ],
+  "receipt": "RV-02 전제(P): 행마다 새 창+새 Library, `timer.stop()`·settle(busy·_inventory_loading·_pending_loading 해제, _history_tasks 빔) 뒤 행 동작 전 `library.deletion_history_status() == {\"status\": \"READY\", \"code\": \"\"}` 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:150) 성공 경로가 삭제면 C(직접 요구)로 다시 매긴다(r4/contract.md:104 \"LT-03은 성공 경로가 아직 정해지지 않았다\")"
+ },
+ {
+  "id": "GSP01C-LT-04-fail-then-fail",
+  "family": "LT",
+  "setup": "A0, 녹음 없음",
+  "action": "`operation(raise X)` 실패 → `operation(raise Y)` 실패",
+  "injection": "X·Y 미지정(U12; 예 X=F2 CAPTURE_ACK_PENDING, Y=F1 → OPERATION_FAILED_MEDIA_PRESERVED)",
+  "observe": "① 두 번째 실패 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FAIL(Y)(교체)",
+   "warning == FAIL(Y)",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "FAIL_X_예": "작업 실패: CAPTURE_ACK_PENDING · 보존된 원본과 복구 정보를 확인하세요.",
+   "FAIL_Y_예": "작업 실패: OPERATION_FAILED_MEDIA_PRESERVED · 보존된 원본과 복구 정보를 확인하세요."
+  },
+  "expect_src": [
+   "r2/research/unit-c.md:210",
+   "r4/contract.md:305(C-O7 failure는 교체)"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; warning 기대는 BASE 동작과 같다(직접 쓰기·범위 밖 경로) [추론]",
+  "mutants_required": [],
+  "mutants_optional": [
+   "MO-2(추가 검출 [추론])",
+   "MLT-4(`_tick`이 결과 영역을 비움, 선택 [추론])"
+  ],
+  "receipt": "RV-02 전제(P): 행마다 새 창+새 Library, `timer.stop()`·settle(busy·_inventory_loading·_pending_loading 해제, _history_tasks 빔) 뒤 행 동작 전 `library.deletion_history_status() == {\"status\": \"READY\", \"code\": \"\"}` 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:149)"
+ },
+ {
+  "id": "GSP01C-LT-05-result-survives-ticks",
+  "family": "LT",
+  "setup": "S1 결과 1건(예: EXPORTED, U12) + A2 tick 재주장 alert(구성·순서 U12·U7)",
+  "action": "S1 결과 완료 → `_tick()`×3 → `refresh_sessions()` → settle",
+  "injection": "없음",
+  "observe": "① 각 `_tick()` 뒤 ② `refresh_sessions()` settle 뒤",
+  "expect": [
+   "결과 영역 == S1 결과 문구(예 `\"오디오 내보내기 완료: \" + str(child)`) 유지",
+   "warning == ALERT(매 tick 뒤)",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "EXPORTED": "\"오디오 내보내기 완료: \" + str(child)  (child = base의 유일한 자식 폴더)",
+   "ALERT": "장치 상태: GSP01_X"
+  },
+  "expect_src": [
+   "r2/research/unit-c.md:211",
+   "r4/contract.md:305(C-O7: tick·백그라운드 갱신은 결과 영역 불변, r2/research/unit-c.md:177)"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; warning 기대는 BASE 동작과 같다(직접 쓰기·범위 밖 경로) [추론]",
+  "mutants_required": [],
+  "mutants_optional": [
+   "MLT-4(tick이 결과 영역 비움 → 검출, r2/research/unit-c.md:369, 선택)",
+   "MO-2(추가 검출 [추론])",
+   "MLT-4(`_tick`이 결과 영역을 비움, 선택 [추론])"
+  ],
+  "receipt": "RV-02 전제(P): 행마다 새 창+새 Library, `timer.stop()`·settle(busy·_inventory_loading·_pending_loading 해제, _history_tasks 빔) 뒤 행 동작 전 `library.deletion_history_status() == {\"status\": \"READY\", \"code\": \"\"}` 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:151)"
+ },
+ {
+  "id": "GSP01C-LT-06-sync-refusal-replaces",
+  "family": "LT",
+  "setup": "A0. 앞선 결과 1건(종류 U12) + `_inventory[sid][\"inspection_error\"]`가 INSPECTION_UNAVAILABLE인 세션(비NTFS: `Library._inspect_media_path`가 OSError, r2/research/unit-c.md:81)",
+  "action": "앞선 결과 완료 → 그 세션 선택 → `recover_selected()`(operation 없음, busy 검사 없음)",
+  "injection": "inspection_error 항목(주입 아님, inventory 결과)",
+  "observe": "① 동기 거부 직후 ② `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == REF_INSP(교체. LT-A·LT-B 같음)",
+   "warning == REF_INSP(A0)",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "REF_INSP": "검사할 수 없음: 해당 세션 폴더의 접근 권한과 저장 장치 연결을 확인한 뒤 새로고침하세요. 복구·확정을 보류했습니다."
+  },
+  "expect_src": [
+   "r2/research/unit-c.md:212",
+   "r4/contract.md:305(C-O7 \"동기 거부는 교체한다\")",
+   "r2/research/unit-c.md:81·:328(동기 대표 INSPECTION_UNAVAILABLE), BASE main.py:72·:941·:999-1001"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; warning 기대는 BASE 동작과 같다(직접 쓰기·범위 밖 경로) [추론]",
+  "mutants_required": [],
+  "mutants_optional": [
+   "MO-2(추가 검출 [추론])",
+   "MG11-REFUSAL-SYNC(경로별 되돌림, r2/research/unit-c.md:361, 선택)",
+   "MLT-4(`_tick`이 결과 영역을 비움, 선택 [추론])"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:152)"
+ },
+ {
+  "id": "GSP01C-LT-07-power-chain",
+  "family": "LT",
+  "setup": "A0. 절전 사건 **전** READY 단언. barrier로 막힌 `held` 작업 진행 중(선례 test_desktop_independent.py:617-659)",
+  "action": "`operation(held)` 진행 중 `_power_event(\"suspend\")` → release → held가 실패 → failure 꼬리 `_drain_power()`가 `operation(power.suspend, paused)` 시작 → 완료",
+  "injection": "held의 실패 class 미지정(U12; 예 F2)",
+  "observe": "① 실패 직후(절전 operation 완료 전 — 관측하려면 power.suspend에도 barrier 필요 [추론]) ② 절전 operation 완료 뒤 ③ `_tick()` 1회 뒤",
+  "expect": [
+   "warning: suspend 직후 SUSPEND → 실패 뒤 FAIL_TEXT(A0) → 절전 완료 뒤에도 FAIL_TEXT(`paused`는 indicator만 씀 [추론])",
+   "결과 영역: 실패 직후 FAIL_TEXT → 절전 operation 완료 뒤 \"\"(LT-B: power success가 done 앞에서 비움. LT-A면 실패 직후 이미 \"\", LT-B′면 유지 — 판별 행)",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "SUSPEND": "절전 알림 · 캡처와 저장 종료 확인 중입니다.",
+   "FAIL_TEXT_예": "작업 실패: CAPTURE_ACK_PENDING · 보존된 원본과 복구 정보를 확인하세요.",
+   "RESULT_AFTER": ""
+  },
+  "expect_src": [
+   "r2/research/unit-c.md:213·:186-191",
+   "r4/contract.md:305·:318(GD-08a)",
+   "decisions-r3.json unit_c GD-08a LT-B",
+   "r2/research/unit-c.md:213(W1), BASE main.py:449"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; warning 기대는 BASE 동작과 같다(직접 쓰기·범위 밖 경로) [추론]",
+  "mutants_required": [],
+  "mutants_optional": [
+   "MLT-1(비움 제거 → 절전 완료 뒤에도 실패 잔류 [추론])",
+   "LT-A·LT-B′ 구현 판별",
+   "MLT-4(`_tick`이 결과 영역을 비움, 선택 [추론])"
+  ],
+  "receipt": "RV-02 예외(E): 제품의 절전 사건이 영수증을 무효화한다(`_power_event` → invalidate + coordinator suspended). 절전 사건 **전**에 READY 단언, 그 뒤 결과 영역·warning 기대는 그대로. 행마다 새 창 필수 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:153) suspended 동안 `audit()`으로 READY를 되찾을 수 없음(r4/contract.md:89)"
+ },
+ {
+  "id": "GSP01C-LT-08-out-of-scope-untouched",
+  "family": "LT",
+  "setup": "A0. 앞선 결과 1건(종류 U12; 예 K4 F2 실패). 전원 사건 **전** READY 단언",
+  "action": "앞선 결과 완료 → `start_recording()` 장치 미선택(즉시 안내, H `:542`) → `_power_event(\"resume\")`(H `:436`)",
+  "injection": "없음",
+  "observe": "① 각 즉시 안내 직후 ② `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == 앞선 결과 문구(불변)",
+   "warning: start_recording 뒤 A3_NOTICE, resume 뒤 RESUME",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "A3_NOTICE": "장치를 새로고침한 뒤 녹음할 마이크 또는 시스템 출력을 선택하세요.",
+   "RESUME": "절전 복귀 · 자동 녹음 재개 없음. 종료 확인 후 재개를 직접 선택하세요. 중단 구간은 복원되지 않습니다.",
+   "앞선_결과_예": "작업 실패: CAPTURE_ACK_PENDING · 보존된 원본과 복구 정보를 확인하세요."
+  },
+  "expect_src": [
+   "r2/research/unit-c.md:214",
+   "r4/contract.md:306(C-O8)",
+   "r2/research/unit-c.md:347(A3 구성 권고), BASE main.py:586-588",
+   "r2/research/unit-c.md:214, BASE main.py:451-454"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; warning 기대는 BASE 동작과 같다(직접 쓰기·범위 밖 경로) [추론]",
+  "mutants_required": [],
+  "mutants_optional": [
+   "범위 밖 경로가 결과 영역을 쓰거나 비우는 변이(이름 없음, U12)",
+   "MLT-4(`_tick`이 결과 영역을 비움, 선택 [추론])"
+  ],
+  "receipt": "RV-02 예외(E): 제품의 절전 사건이 영수증을 무효화한다(`_power_event` → invalidate + coordinator suspended). 절전 사건 **전**에 READY 단언, 그 뒤 결과 영역·warning 기대는 그대로. 행마다 새 창 필수 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:154) C-O8의 `:434`(suspend 알림)·`:1466`(닫기 busy 안내)는 이 행에 없다(U12)"
+ },
+ {
+  "id": "GSP01C-G05-A0-DONE",
+  "family": "G05",
+  "setup": "template 복제 root, 새 Library·새 창(Windows.open 방식, test_pending_deletion_ui.py:97-108), READY 단언 / Blocker 잠금 없음 / alert 없음(`_alert_text is None`)",
+  "action": "세션 선택 → QMessageBox.question=Yes → `delete_selected()` → settle",
+  "injection": "없음",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == DONE(두 관측 모두; alert 표시 중에도 남음)",
+   "warning == DONE(두 관측 모두)",
+   "deletion_status == DONE_NOTE",
+   "저장 진실: `deleted_row == (journal_generation, \"DELETED_LOCAL\")`, `sessions/SID` 폴더 없음(FIX2-0003 :909-910 방식)",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "DONE": "로컬 삭제를 완료했습니다.",
+   "DONE_NOTE": "로컬 원본·기록 삭제 완료 · 내보낸 사본은 남습니다."
+  },
+  "expect_src": [
+   "r4/cases.md:256",
+   "r4/contract.md:304(C-O6)",
+   "r2/research/unit-c.md:110-141",
+   "decisions-r1.json GD-10(제품 변경)",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "r2/research/unit-c.md:114·:133, BASE main.py:1156"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; warning·deletion_status는 BASE `_announce`(main.py:1309-1313)가 이미 alert 우선이라 같다 → 결과 영역 부재만으로 FAIL [추론]",
+  "mutants_required": [
+   "MO-2"
+  ],
+  "mutants_optional": [
+   "MLT-2(비움을 done 뒤로 → 결과 영역 빔, r2/research/unit-c.md:367, 선택)",
+   "MO-3(guard 반전 — G05도 같은 `_announce`라 추가 검출, r4/cases.md:335)",
+   "MLT-4(tick 뒤 관측, r2/research/unit-c.md:369, 선택)"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:155)"
+ },
+ {
+  "id": "GSP01C-G05-A0-PENDING-ROW",
+  "family": "G05",
+  "setup": "template 복제 root, 새 Library·새 창(Windows.open 방식, test_pending_deletion_ui.py:97-108), READY 단언 / Blocker로 SID 원본 폴더 잠금(삭제는 DELETE_PENDING·MEDIA_REMOVAL_FAILED, snapshot ok에 행 있음) / alert 없음(`_alert_text is None`)",
+  "action": "세션 선택 → QMessageBox.question=Yes → `delete_selected()` → settle",
+  "injection": "없음",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == PEND_ROW(두 관측 모두; alert 표시 중에도 남음)",
+   "warning == PEND_ROW(두 관측 모두)",
+   "deletion_status == PEND_ROW",
+   "저장 진실: 시험이 직접 부른 `library.pending_deletions()`에 SID 행, UI 대기 목록 == 그 SID 집합",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "PEND_ROW": "삭제 대기 1건 · 원본 제거 보류 · 원본 파일 제거 실패. 원본 제거나 기록 정리가 끝나지 않아 아직 삭제되지 않았습니다. 종료 확인 후 ‘삭제 대기 재시도’를 선택하세요."
+  },
+  "expect_src": [
+   "r4/cases.md:256",
+   "r4/contract.md:304(C-O6)",
+   "r2/research/unit-c.md:110-141",
+   "decisions-r1.json GD-10(제품 변경)",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "r2/research/unit-c.md:115·:134, BASE main.py:1336-1338·:86(MEDIA_REMOVAL_FAILED)"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; warning·deletion_status는 BASE `_announce`(main.py:1309-1313)가 이미 alert 우선이라 같다 → 결과 영역 부재만으로 FAIL [추론]",
+  "mutants_required": [
+   "MO-2"
+  ],
+  "mutants_optional": [
+   "MLT-2(비움을 done 뒤로 → 결과 영역 빔, r2/research/unit-c.md:367, 선택)",
+   "MO-3(guard 반전 — G05도 같은 `_announce`라 추가 검출, r4/cases.md:335)",
+   "MLT-4(tick 뒤 관측, r2/research/unit-c.md:369, 선택)"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:155)"
+ },
+ {
+  "id": "GSP01C-G05-A0-PENDING-NOROW",
+  "family": "G05",
+  "setup": "template 복제 root, 새 Library·새 창(Windows.open 방식, test_pending_deletion_ui.py:97-108), READY 단언 / Blocker 잠금 + `window.library.pending_deletions`가 `ValidationError(\"DELETION_HISTORY_UNAVAILABLE\")`를 내게 해 `_observe_pending`이 error → `_adopt_pending` 뒤 행 없음(fixture ①-b, r2/research/unit-c.md:124, U13). 주입 지점 1회 이상 호출 보조 확인 / alert 없음(`_alert_text is None`)",
+  "action": "세션 선택 → QMessageBox.question=Yes → `delete_selected()` → settle",
+  "injection": "`library.pending_deletions` 1지점 주입(행 없음 분기 유도)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == PEND_NOROW(두 관측 모두; alert 표시 중에도 남음)",
+   "warning == PEND_NOROW(두 관측 모두)",
+   "deletion_status == UNCONF0(주입이 settle 동안 지속될 때. 해제하면 다시 계산, U13) [추론]",
+   "저장 진실: 주입 해제 뒤 시험이 직접 부른 `library.pending_deletions()`에 SID 행(intent 기록됨)",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "PEND_NOROW": "삭제 대기 · 원본 파일 제거 실패 · 아직 삭제되지 않았습니다. 목록을 다시 확인합니다.",
+   "UNCONF0": "삭제 이력 확인 불가 · 삭제 대기 목록을 확인하지 못해 재시도를 막았습니다. ‘새로고침’으로 다시 확인하세요."
+  },
+  "expect_src": [
+   "r4/cases.md:256",
+   "r4/contract.md:304(C-O6)",
+   "r2/research/unit-c.md:110-141",
+   "decisions-r1.json GD-10(제품 변경)",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "cases-draft.md:98, r2/research/unit-c.md:116, BASE main.py:1167-1170·:86"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; warning·deletion_status는 BASE `_announce`(main.py:1309-1313)가 이미 alert 우선이라 같다 → 결과 영역 부재만으로 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "R05b"
+  ],
+  "mutants_optional": [
+   "R05x(대기·행 없음 문구 변경·호출 제거, r4/research/mutant-defs.md:126, 선택)",
+   "MLT-2(비움을 done 뒤로 → 결과 영역 빔, r2/research/unit-c.md:367, 선택)",
+   "MO-3(guard 반전 — G05도 같은 `_announce`라 추가 검출, r4/cases.md:335)",
+   "MLT-4(tick 뒤 관측, r2/research/unit-c.md:369, 선택)"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:155)"
+ },
+ {
+  "id": "GSP01C-G05-A0-NOTFOUND",
+  "family": "G05",
+  "setup": "template 복제 root, 새 Library·새 창(Windows.open 방식, test_pending_deletion_ui.py:97-108), READY 단언 / 카탈로그 행 없는 폴더만 있는 항목 `sealed(root, \"dironly\", …)` 선택(FIX2-0000 :807-813) / alert 없음(`_alert_text is None`)",
+  "action": "세션 선택 → QMessageBox.question=Yes → `delete_selected()` → settle",
+  "injection": "없음",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == NOTFOUND(두 관측 모두; alert 표시 중에도 남음)",
+   "warning == NOTFOUND(두 관측 모두)",
+   "deletion_status에 `삭제 대기` 없음(r2 표 `\"\"`)",
+   "저장 진실: journal 빔, `deleted_row(…, \"dironly\") is None`, 폴더 hash 보존(FIX2-0000 :815-819)",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "NOTFOUND": "세션을 찾을 수 없습니다. 목록을 새로 고쳤습니다."
+  },
+  "expect_src": [
+   "r4/cases.md:256",
+   "r4/contract.md:304(C-O6)",
+   "r2/research/unit-c.md:110-141",
+   "decisions-r1.json GD-10(제품 변경)",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "cases-draft.md:99, r2/research/unit-c.md:117, BASE main.py:76·:1174",
+   "tests/ui/test_pending_deletion_ui.py:797-819 G05-FIX2-0000(분모 밖 재사용 회귀, warning 문구 같은 사실)"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; warning·deletion_status는 BASE `_announce`(main.py:1309-1313)가 이미 alert 우선이라 같다 → 결과 영역 부재만으로 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "R05d"
+  ],
+  "mutants_optional": [
+   "MLT-2(비움을 done 뒤로 → 결과 영역 빔, r2/research/unit-c.md:367, 선택)",
+   "MO-3(guard 반전 — G05도 같은 `_announce`라 추가 검출, r4/cases.md:335)",
+   "MLT-4(tick 뒤 관측, r2/research/unit-c.md:369, 선택)"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:155) NOT_FOUND도 `_require_history` 뒤 판정(rv02:155)"
+ },
+ {
+  "id": "GSP01C-G05-A1-DONE",
+  "family": "G05",
+  "setup": "template 복제 root, 새 Library·새 창(Windows.open 방식, test_pending_deletion_ui.py:97-108), READY 단언 / Blocker 잠금 없음 / 일회성 장치 alert: `device_alert` 방식(recorder.observations를 사건 1개 pop 뒤 원본 위임으로 monkeypatch → `_tick()` 1회) → warning == `장치 상태: GSP01_X`(선례 tests/ui/test_pending_deletion_ui.py:731-741)",
+  "action": "세션 선택 → QMessageBox.question=Yes → `delete_selected()` → settle",
+  "injection": "없음",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == DONE(두 관측 모두; alert 표시 중에도 남음)",
+   "warning == ALERT(두 관측 모두. 일회성이라 tick 재주장 없음)",
+   "deletion_status == DONE_NOTE",
+   "저장 진실: `deleted_row == (journal_generation, \"DELETED_LOCAL\")`, `sessions/SID` 폴더 없음(FIX2-0003 :909-910 방식)",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "DONE": "로컬 삭제를 완료했습니다.",
+   "DONE_NOTE": "로컬 원본·기록 삭제 완료 · 내보낸 사본은 남습니다.",
+   "ALERT": "장치 상태: GSP01_X"
+  },
+  "expect_src": [
+   "r4/cases.md:256",
+   "r4/contract.md:304(C-O6)",
+   "r2/research/unit-c.md:110-141",
+   "decisions-r1.json GD-10(제품 변경)",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "r2/research/unit-c.md:114·:133, BASE main.py:1156"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; warning·deletion_status는 BASE `_announce`(main.py:1309-1313)가 이미 alert 우선이라 같다 → 결과 영역 부재만으로 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MG10"
+  ],
+  "mutants_optional": [
+   "MLT-2(비움을 done 뒤로 → 결과 영역 빔, r2/research/unit-c.md:367, 선택)",
+   "MO-3(guard 반전 — G05도 같은 `_announce`라 추가 검출, r4/cases.md:335)",
+   "MLT-4(tick 뒤 관측, r2/research/unit-c.md:369, 선택)"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:155)"
+ },
+ {
+  "id": "GSP01C-G05-A1-PENDING-ROW",
+  "family": "G05",
+  "setup": "template 복제 root, 새 Library·새 창(Windows.open 방식, test_pending_deletion_ui.py:97-108), READY 단언 / Blocker로 SID 원본 폴더 잠금(삭제는 DELETE_PENDING·MEDIA_REMOVAL_FAILED, snapshot ok에 행 있음) / 일회성 장치 alert: `device_alert` 방식(recorder.observations를 사건 1개 pop 뒤 원본 위임으로 monkeypatch → `_tick()` 1회) → warning == `장치 상태: GSP01_X`(선례 tests/ui/test_pending_deletion_ui.py:731-741)",
+  "action": "세션 선택 → QMessageBox.question=Yes → `delete_selected()` → settle",
+  "injection": "없음",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == PEND_ROW(두 관측 모두; alert 표시 중에도 남음)",
+   "warning == ALERT(두 관측 모두. 일회성이라 tick 재주장 없음)",
+   "deletion_status == PEND_ROW",
+   "저장 진실: 시험이 직접 부른 `library.pending_deletions()`에 SID 행, UI 대기 목록 == 그 SID 집합",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "PEND_ROW": "삭제 대기 1건 · 원본 제거 보류 · 원본 파일 제거 실패. 원본 제거나 기록 정리가 끝나지 않아 아직 삭제되지 않았습니다. 종료 확인 후 ‘삭제 대기 재시도’를 선택하세요.",
+   "ALERT": "장치 상태: GSP01_X"
+  },
+  "expect_src": [
+   "r4/cases.md:256",
+   "r4/contract.md:304(C-O6)",
+   "r2/research/unit-c.md:110-141",
+   "decisions-r1.json GD-10(제품 변경)",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "r2/research/unit-c.md:115·:134, BASE main.py:1336-1338·:86(MEDIA_REMOVAL_FAILED)"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; warning·deletion_status는 BASE `_announce`(main.py:1309-1313)가 이미 alert 우선이라 같다 → 결과 영역 부재만으로 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MG10"
+  ],
+  "mutants_optional": [
+   "MLT-2(비움을 done 뒤로 → 결과 영역 빔, r2/research/unit-c.md:367, 선택)",
+   "MO-3(guard 반전 — G05도 같은 `_announce`라 추가 검출, r4/cases.md:335)",
+   "MLT-4(tick 뒤 관측, r2/research/unit-c.md:369, 선택)"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:155)"
+ },
+ {
+  "id": "GSP01C-G05-A1-PENDING-NOROW",
+  "family": "G05",
+  "setup": "template 복제 root, 새 Library·새 창(Windows.open 방식, test_pending_deletion_ui.py:97-108), READY 단언 / Blocker 잠금 + `window.library.pending_deletions`가 `ValidationError(\"DELETION_HISTORY_UNAVAILABLE\")`를 내게 해 `_observe_pending`이 error → `_adopt_pending` 뒤 행 없음(fixture ①-b, r2/research/unit-c.md:124, U13). 주입 지점 1회 이상 호출 보조 확인 / 일회성 장치 alert: `device_alert` 방식(recorder.observations를 사건 1개 pop 뒤 원본 위임으로 monkeypatch → `_tick()` 1회) → warning == `장치 상태: GSP01_X`(선례 tests/ui/test_pending_deletion_ui.py:731-741)",
+  "action": "세션 선택 → QMessageBox.question=Yes → `delete_selected()` → settle",
+  "injection": "`library.pending_deletions` 1지점 주입(행 없음 분기 유도)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == PEND_NOROW(두 관측 모두; alert 표시 중에도 남음)",
+   "warning == ALERT(두 관측 모두. 일회성이라 tick 재주장 없음)",
+   "deletion_status == UNCONF0(주입이 settle 동안 지속될 때. 해제하면 다시 계산, U13) [추론]",
+   "저장 진실: 주입 해제 뒤 시험이 직접 부른 `library.pending_deletions()`에 SID 행(intent 기록됨)",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "PEND_NOROW": "삭제 대기 · 원본 파일 제거 실패 · 아직 삭제되지 않았습니다. 목록을 다시 확인합니다.",
+   "UNCONF0": "삭제 이력 확인 불가 · 삭제 대기 목록을 확인하지 못해 재시도를 막았습니다. ‘새로고침’으로 다시 확인하세요.",
+   "ALERT": "장치 상태: GSP01_X"
+  },
+  "expect_src": [
+   "r4/cases.md:256",
+   "r4/contract.md:304(C-O6)",
+   "r2/research/unit-c.md:110-141",
+   "decisions-r1.json GD-10(제품 변경)",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "cases-draft.md:98, r2/research/unit-c.md:116, BASE main.py:1167-1170·:86"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; warning·deletion_status는 BASE `_announce`(main.py:1309-1313)가 이미 alert 우선이라 같다 → 결과 영역 부재만으로 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "R05b",
+   "MG10"
+  ],
+  "mutants_optional": [
+   "R05x(대기·행 없음 문구 변경·호출 제거, r4/research/mutant-defs.md:126, 선택)",
+   "MLT-2(비움을 done 뒤로 → 결과 영역 빔, r2/research/unit-c.md:367, 선택)",
+   "MO-3(guard 반전 — G05도 같은 `_announce`라 추가 검출, r4/cases.md:335)",
+   "MLT-4(tick 뒤 관측, r2/research/unit-c.md:369, 선택)"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:155)"
+ },
+ {
+  "id": "GSP01C-G05-A1-NOTFOUND",
+  "family": "G05",
+  "setup": "template 복제 root, 새 Library·새 창(Windows.open 방식, test_pending_deletion_ui.py:97-108), READY 단언 / 카탈로그 행 없는 폴더만 있는 항목 `sealed(root, \"dironly\", …)` 선택(FIX2-0000 :807-813) / 일회성 장치 alert: `device_alert` 방식(recorder.observations를 사건 1개 pop 뒤 원본 위임으로 monkeypatch → `_tick()` 1회) → warning == `장치 상태: GSP01_X`(선례 tests/ui/test_pending_deletion_ui.py:731-741)",
+  "action": "세션 선택 → QMessageBox.question=Yes → `delete_selected()` → settle",
+  "injection": "없음",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == NOTFOUND(두 관측 모두; alert 표시 중에도 남음)",
+   "warning == ALERT(두 관측 모두. 일회성이라 tick 재주장 없음)",
+   "deletion_status에 `삭제 대기` 없음(r2 표 `\"\"`)",
+   "저장 진실: journal 빔, `deleted_row(…, \"dironly\") is None`, 폴더 hash 보존(FIX2-0000 :815-819)",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "NOTFOUND": "세션을 찾을 수 없습니다. 목록을 새로 고쳤습니다.",
+   "ALERT": "장치 상태: GSP01_X"
+  },
+  "expect_src": [
+   "r4/cases.md:256",
+   "r4/contract.md:304(C-O6)",
+   "r2/research/unit-c.md:110-141",
+   "decisions-r1.json GD-10(제품 변경)",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "cases-draft.md:99, r2/research/unit-c.md:117, BASE main.py:76·:1174"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; warning·deletion_status는 BASE `_announce`(main.py:1309-1313)가 이미 alert 우선이라 같다 → 결과 영역 부재만으로 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "R05d",
+   "MG10"
+  ],
+  "mutants_optional": [
+   "MLT-2(비움을 done 뒤로 → 결과 영역 빔, r2/research/unit-c.md:367, 선택)",
+   "MO-3(guard 반전 — G05도 같은 `_announce`라 추가 검출, r4/cases.md:335)",
+   "MLT-4(tick 뒤 관측, r2/research/unit-c.md:369, 선택)"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:155) NOT_FOUND도 `_require_history` 뒤 판정(rv02:155)"
+ },
+ {
+  "id": "GSP01C-G05-A0-RT-DONE",
+  "family": "G05",
+  "setup": "template 복제 root에서 창 열기 **전** `pend_offline(root, blocker, SID)`로 DELETE_PENDING 행 저장(test_pending_deletion_ui.py:174-182) → 새 Library·새 창이 저장소에서 대기 행 복원 → READY 단언 / alert 없음(`_alert_text is None`)",
+  "action": "`blocker.locked.discard(SID)` 뒤 `retry_delete_button.click()` → settle",
+  "injection": "없음(재시도 결과 자체가 대상)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == RT_DONE(두 관측 모두; alert 표시 중에도 남음)",
+   "warning == RT_DONE(두 관측 모두)",
+   "deletion_status == RT_DONE([추론] `_show_pending_deletions`가 completion_note만 씀, BASE main.py:1317·:1343)",
+   "UI 대기 목록 빔 == 시험이 직접 부른 `library.pending_deletions()`(SID 없음)",
+   "`deleted_row(...)[1] == \"DELETED_LOCAL\"`",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "RT_DONE": "로컬 원본·기록 삭제 완료 1건 · 내보낸 사본·외부 백업은 남습니다."
+  },
+  "expect_src": [
+   "r4/cases.md:256",
+   "r4/contract.md:304(C-O6)",
+   "r2/research/unit-c.md:110-141",
+   "decisions-r1.json GD-10(제품 변경)",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "r2/research/unit-c.md:144-151(GD-10a)",
+   "decisions-r3.json unit_c GD-10a(포함)",
+   "r2/research/unit-c.md:150, BASE main.py:1411-1415"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; warning·deletion_status는 BASE `_announce`(main.py:1309-1313)가 이미 alert 우선이라 같다 → 결과 영역 부재만으로 FAIL [추론]",
+  "mutants_required": [
+   "MO-2"
+  ],
+  "mutants_optional": [
+   "MLT-2(비움을 done 뒤로 → 결과 영역 빔, r2/research/unit-c.md:367, 선택)",
+   "MO-3(guard 반전 — G05도 같은 `_announce`라 추가 검출, r4/cases.md:335)",
+   "MLT-4(tick 뒤 관측, r2/research/unit-c.md:369, 선택)"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:156) 시작 조건 `_pending_unconfirmed=False`도 영수증 필요. 실제 만료 시 `_retry_one`이 DELETION_HISTORY_UNAVAILABLE로 공허 통과 위험(rv02:156)"
+ },
+ {
+  "id": "GSP01C-G05-A0-RT-FAIL",
+  "family": "G05",
+  "setup": "template 복제 root에서 창 열기 **전** `pend_offline(root, blocker, SID)`로 DELETE_PENDING 행 저장(test_pending_deletion_ui.py:174-182) → 새 Library·새 창이 저장소에서 대기 행 복원 → READY 단언 / alert 없음(`_alert_text is None`)",
+  "action": "잠금 유지 상태로 `retry_delete_button.click()` → settle(재시도 다시 실패, 선례 FIX1-0008 :768-788)",
+  "injection": "없음(재시도 결과 자체가 대상)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == PEND_ROW(두 관측 모두; alert 표시 중에도 남음)",
+   "warning == PEND_ROW(두 관측 모두)",
+   "deletion_status == PEND_ROW",
+   "대기 행 label에 `원본 파일 제거 실패`(FIX1-0008 :786 방식)",
+   "시험이 직접 부른 `library.pending_deletions()`에 SID 행 유지",
+   "RT-FAIL 생성 방식(Blocker) 확정은 U14",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "PEND_ROW": "삭제 대기 1건 · 원본 제거 보류 · 원본 파일 제거 실패. 원본 제거나 기록 정리가 끝나지 않아 아직 삭제되지 않았습니다. 종료 확인 후 ‘삭제 대기 재시도’를 선택하세요."
+  },
+  "expect_src": [
+   "r4/cases.md:256",
+   "r4/contract.md:304(C-O6)",
+   "r2/research/unit-c.md:110-141",
+   "decisions-r1.json GD-10(제품 변경)",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "r2/research/unit-c.md:144-151(GD-10a)",
+   "decisions-r3.json unit_c GD-10a(포함)",
+   "r2/research/unit-c.md:115·:134, BASE main.py:1336-1338·:86(MEDIA_REMOVAL_FAILED)"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; warning·deletion_status는 BASE `_announce`(main.py:1309-1313)가 이미 alert 우선이라 같다 → 결과 영역 부재만으로 FAIL [추론]",
+  "mutants_required": [
+   "MO-2"
+  ],
+  "mutants_optional": [
+   "MLT-2(비움을 done 뒤로 → 결과 영역 빔, r2/research/unit-c.md:367, 선택)",
+   "MO-3(guard 반전 — G05도 같은 `_announce`라 추가 검출, r4/cases.md:335)",
+   "MLT-4(tick 뒤 관측, r2/research/unit-c.md:369, 선택)"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:156) 시작 조건 `_pending_unconfirmed=False`도 영수증 필요. 실제 만료 시 `_retry_one`이 DELETION_HISTORY_UNAVAILABLE로 공허 통과 위험(rv02:156)"
+ },
+ {
+  "id": "GSP01C-G05-A1-RT-DONE",
+  "family": "G05",
+  "setup": "template 복제 root에서 창 열기 **전** `pend_offline(root, blocker, SID)`로 DELETE_PENDING 행 저장(test_pending_deletion_ui.py:174-182) → 새 Library·새 창이 저장소에서 대기 행 복원 → READY 단언 / 일회성 장치 alert: `device_alert` 방식(recorder.observations를 사건 1개 pop 뒤 원본 위임으로 monkeypatch → `_tick()` 1회) → warning == `장치 상태: GSP01_X`(선례 tests/ui/test_pending_deletion_ui.py:731-741)",
+  "action": "`blocker.locked.discard(SID)` 뒤 `retry_delete_button.click()` → settle",
+  "injection": "없음(재시도 결과 자체가 대상)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == RT_DONE(두 관측 모두; alert 표시 중에도 남음)",
+   "warning == ALERT(두 관측 모두. 일회성이라 tick 재주장 없음)",
+   "deletion_status == RT_DONE([추론] `_show_pending_deletions`가 completion_note만 씀, BASE main.py:1317·:1343)",
+   "UI 대기 목록 빔 == 시험이 직접 부른 `library.pending_deletions()`(SID 없음)",
+   "`deleted_row(...)[1] == \"DELETED_LOCAL\"`",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "RT_DONE": "로컬 원본·기록 삭제 완료 1건 · 내보낸 사본·외부 백업은 남습니다.",
+   "ALERT": "장치 상태: GSP01_X"
+  },
+  "expect_src": [
+   "r4/cases.md:256",
+   "r4/contract.md:304(C-O6)",
+   "r2/research/unit-c.md:110-141",
+   "decisions-r1.json GD-10(제품 변경)",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "r2/research/unit-c.md:144-151(GD-10a)",
+   "decisions-r3.json unit_c GD-10a(포함)",
+   "r2/research/unit-c.md:150, BASE main.py:1411-1415"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; warning·deletion_status는 BASE `_announce`(main.py:1309-1313)가 이미 alert 우선이라 같다 → 결과 영역 부재만으로 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MG10"
+  ],
+  "mutants_optional": [
+   "MLT-2(비움을 done 뒤로 → 결과 영역 빔, r2/research/unit-c.md:367, 선택)",
+   "MO-3(guard 반전 — G05도 같은 `_announce`라 추가 검출, r4/cases.md:335)",
+   "MLT-4(tick 뒤 관측, r2/research/unit-c.md:369, 선택)"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:156) 시작 조건 `_pending_unconfirmed=False`도 영수증 필요. 실제 만료 시 `_retry_one`이 DELETION_HISTORY_UNAVAILABLE로 공허 통과 위험(rv02:156)"
+ },
+ {
+  "id": "GSP01C-G05-A1-RT-FAIL",
+  "family": "G05",
+  "setup": "template 복제 root에서 창 열기 **전** `pend_offline(root, blocker, SID)`로 DELETE_PENDING 행 저장(test_pending_deletion_ui.py:174-182) → 새 Library·새 창이 저장소에서 대기 행 복원 → READY 단언 / 일회성 장치 alert: `device_alert` 방식(recorder.observations를 사건 1개 pop 뒤 원본 위임으로 monkeypatch → `_tick()` 1회) → warning == `장치 상태: GSP01_X`(선례 tests/ui/test_pending_deletion_ui.py:731-741)",
+  "action": "잠금 유지 상태로 `retry_delete_button.click()` → settle(재시도 다시 실패, 선례 FIX1-0008 :768-788)",
+  "injection": "없음(재시도 결과 자체가 대상)",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == PEND_ROW(두 관측 모두; alert 표시 중에도 남음)",
+   "warning == ALERT(두 관측 모두. 일회성이라 tick 재주장 없음)",
+   "deletion_status == PEND_ROW",
+   "대기 행 label에 `원본 파일 제거 실패`(FIX1-0008 :786 방식)",
+   "시험이 직접 부른 `library.pending_deletions()`에 SID 행 유지",
+   "RT-FAIL 생성 방식(Blocker) 확정은 U14",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "PEND_ROW": "삭제 대기 1건 · 원본 제거 보류 · 원본 파일 제거 실패. 원본 제거나 기록 정리가 끝나지 않아 아직 삭제되지 않았습니다. 종료 확인 후 ‘삭제 대기 재시도’를 선택하세요.",
+   "ALERT": "장치 상태: GSP01_X"
+  },
+  "expect_src": [
+   "r4/cases.md:256",
+   "r4/contract.md:304(C-O6)",
+   "r2/research/unit-c.md:110-141",
+   "decisions-r1.json GD-10(제품 변경)",
+   "r4/cases.md:261, cases-draft.md:107",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "r2/research/unit-c.md:144-151(GD-10a)",
+   "decisions-r3.json unit_c GD-10a(포함)",
+   "r2/research/unit-c.md:115·:134, BASE main.py:1336-1338·:86(MEDIA_REMOVAL_FAILED)"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; warning·deletion_status는 BASE `_announce`(main.py:1309-1313)가 이미 alert 우선이라 같다 → 결과 영역 부재만으로 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MG10"
+  ],
+  "mutants_optional": [
+   "MLT-2(비움을 done 뒤로 → 결과 영역 빔, r2/research/unit-c.md:367, 선택)",
+   "MO-3(guard 반전 — G05도 같은 `_announce`라 추가 검출, r4/cases.md:335)",
+   "MLT-4(tick 뒤 관측, r2/research/unit-c.md:369, 선택)"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:156) 시작 조건 `_pending_unconfirmed=False`도 영수증 필요. 실제 만료 시 `_retry_one`이 DELETION_HISTORY_UNAVAILABLE로 공허 통과 위험(rv02:156)"
+ },
+ {
+  "id": "GSP01C-S1-DEVICES-A0",
+  "family": "S1",
+  "setup": "녹음 없음, idle. `sys.modules[\"recoryn.capture.devices\"]`에 가짜 module(`list_devices`가 .flow/.name/.default/.device_id 항목 반환, 선례 test_desktop_ui.py:92-95) / alert 없음(`_alert_text is None`)",
+  "action": "`refresh_devices()`(장치 새로고침 버튼) → wait(not busy)",
+  "injection": "없음",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == DEVICES(두 관측 모두)",
+   "warning == DEVICES(두 관측 모두)",
+   "마이크·시스템 콤보가 `사용 안 함` + 가짜 항목으로 채워짐",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "DEVICES": "장치 목록을 갱신했습니다. 녹음할 트랙을 직접 선택하세요."
+  },
+  "expect_src": [
+   "r4/cases.md:257",
+   "r4/contract.md:303(C-O5)",
+   "decisions-r1.json GD-11(S1)",
+   "r4/contract.md c.1 표(DEVICES), BASE main.py:574",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; A0: warning은 BASE도 같은 문구 → 결과 영역 부재만으로 FAIL [추론]",
+  "mutants_required": [
+   "MO-2"
+  ],
+  "mutants_optional": [
+   "MO-3(guard 반전 — S1도 같은 helper라 추가 검출, r4/cases.md:335)",
+   "MG11-DEVICES(이 경로를 직접 setText로 되돌림, r2/research/unit-c.md:361, 선택)",
+   "MLT-2(비움을 done 뒤로 → 결과 영역 빔, r2/research/unit-c.md:367, 선택)",
+   "MLT-4(tick 뒤 관측, 선택 [추론])"
+  ],
+  "receipt": "RV-02 전제(P): 행마다 새 창+새 Library, `timer.stop()`·settle(busy·_inventory_loading·_pending_loading 해제, _history_tasks 빔) 뒤 행 동작 전 `library.deletion_history_status() == {\"status\": \"READY\", \"code\": \"\"}` 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:157)"
+ },
+ {
+  "id": "GSP01C-S1-DEVICES-A1",
+  "family": "S1",
+  "setup": "녹음 없음, idle. `sys.modules[\"recoryn.capture.devices\"]`에 가짜 module(`list_devices`가 .flow/.name/.default/.device_id 항목 반환, 선례 test_desktop_ui.py:92-95) / 일회성 장치 alert: `device_alert` 방식(recorder.observations를 사건 1개 pop 뒤 원본 위임으로 monkeypatch → `_tick()` 1회) → warning == `장치 상태: GSP01_X`(선례 tests/ui/test_pending_deletion_ui.py:731-741)",
+  "action": "`refresh_devices()`(장치 새로고침 버튼) → wait(not busy)",
+  "injection": "없음",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == DEVICES(두 관측 모두)",
+   "warning == ALERT(두 관측 모두. 일회성이라 tick 재주장 없음)",
+   "마이크·시스템 콤보가 `사용 안 함` + 가짜 항목으로 채워짐",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "DEVICES": "장치 목록을 갱신했습니다. 녹음할 트랙을 직접 선택하세요.",
+   "ALERT": "장치 상태: GSP01_X"
+  },
+  "expect_src": [
+   "r4/cases.md:257",
+   "r4/contract.md:303(C-O5)",
+   "decisions-r1.json GD-11(S1)",
+   "r4/contract.md c.1 표(DEVICES), BASE main.py:574",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; A1: BASE 경로가 warning을 직접 써(BASE main.py:574) alert를 덮음 → warning 단언도 FAIL [추론]",
+  "mutants_required": [
+   "MO-2"
+  ],
+  "mutants_optional": [
+   "MG10(S1도 같은 helper면 A1 결과 영역 빔으로 추가 검출, r4/cases.md:340 [추론])",
+   "MO-3(guard 반전 — S1도 같은 helper라 추가 검출, r4/cases.md:335)",
+   "MG11-DEVICES(이 경로를 직접 setText로 되돌림, r2/research/unit-c.md:361, 선택)",
+   "MLT-2(비움을 done 뒤로 → 결과 영역 빔, r2/research/unit-c.md:367, 선택)",
+   "MLT-4(tick 뒤 관측, 선택 [추론])"
+  ],
+  "receipt": "RV-02 전제(P): 행마다 새 창+새 Library, `timer.stop()`·settle(busy·_inventory_loading·_pending_loading 해제, _history_tasks 빔) 뒤 행 동작 전 `library.deletion_history_status() == {\"status\": \"READY\", \"code\": \"\"}` 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:157)"
+ },
+ {
+  "id": "GSP01C-S1-STARTED-A0",
+  "family": "S1",
+  "setup": "ControlledSource+DesktopRecorder 실창, 가짜 `probe_device`, 마이크 장치 선택(선례 test_desktop_independent.py:365-389, test_desktop_ui.py:74-103) / alert 없음(`_alert_text is None`)",
+  "action": "`start_recording()` → wait(not busy)",
+  "injection": "없음",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == STARTED(두 관측 모두)",
+   "warning == STARTED(두 관측 모두; I2 명시 예외 — alert를 지키지 않음)",
+   "`_capture_request is None`, 시작 재조회(`refresh_sessions`) 수행",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "STARTED": "AI 실패는 원본 저장을 중단시키지 않습니다."
+  },
+  "expect_src": [
+   "r4/cases.md:257",
+   "r4/contract.md:303(C-O5)",
+   "decisions-r1.json GD-11(S1)",
+   "r4/cases.md:264, r4/contract.md:71·:303, BASE main.py:605",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "r4/cases.md:264-269",
+   "r4/contract.md:71(I2 예외)",
+   "decisions-r2.json GD-11a",
+   "decisions-r3.json unit_c GD-11a"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; STARTED: BASE도 warning에 직접 씀(BASE main.py:605)이라 warning 기대는 같다; A2도 start가 `_health`를 비워 tick 재주장 없음 → 결과 영역 부재만으로 FAIL [추론]",
+  "mutants_required": [],
+  "mutants_optional": [
+   "MG11a(STARTED를 `_announce`로 바꿈 → A1·A2 검출, r2/research/unit-c.md:362 \"(b)면 필수\" — r4 필수·선택 목록에 없음, U16)",
+   "MLT-2(비움을 done 뒤로 → 결과 영역 빔 [추론])",
+   "MLT-4(tick 뒤 관측, 선택 [추론])"
+  ],
+  "receipt": "RV-02 전제(P): 행마다 새 창+새 Library, `timer.stop()`·settle(busy·_inventory_loading·_pending_loading 해제, _history_tasks 빔) 뒤 행 동작 전 `library.deletion_history_status() == {\"status\": \"READY\", \"code\": \"\"}` 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:158)"
+ },
+ {
+  "id": "GSP01C-S1-STARTED-A1",
+  "family": "S1",
+  "setup": "ControlledSource+DesktopRecorder 실창, 가짜 `probe_device`, 마이크 장치 선택(선례 test_desktop_independent.py:365-389, test_desktop_ui.py:74-103) / 일회성 장치 alert: `device_alert` 방식(recorder.observations를 사건 1개 pop 뒤 원본 위임으로 monkeypatch → `_tick()` 1회) → warning == `장치 상태: GSP01_X`(선례 tests/ui/test_pending_deletion_ui.py:731-741)",
+  "action": "`start_recording()` → wait(not busy)",
+  "injection": "없음",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == STARTED(두 관측 모두)",
+   "warning == STARTED(두 관측 모두; I2 명시 예외 — alert를 지키지 않음)",
+   "[추론] `_alert_text`는 남지만 warning ≠ alert라 이후 `_announce`는 warning에 쓴다(r4/cases.md:264); 일회성 fixture라 tick 뒤에도 STARTED",
+   "`_capture_request is None`, 시작 재조회(`refresh_sessions`) 수행",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "STARTED": "AI 실패는 원본 저장을 중단시키지 않습니다.",
+   "ALERT": "장치 상태: GSP01_X"
+  },
+  "expect_src": [
+   "r4/cases.md:257",
+   "r4/contract.md:303(C-O5)",
+   "decisions-r1.json GD-11(S1)",
+   "r4/cases.md:264, r4/contract.md:71·:303, BASE main.py:605",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "r4/cases.md:264-269",
+   "r4/contract.md:71(I2 예외)",
+   "decisions-r2.json GD-11a",
+   "decisions-r3.json unit_c GD-11a"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; STARTED: BASE도 warning에 직접 씀(BASE main.py:605)이라 warning 기대는 같다; A2도 start가 `_health`를 비워 tick 재주장 없음 → 결과 영역 부재만으로 FAIL [추론]",
+  "mutants_required": [],
+  "mutants_optional": [
+   "MG11a(STARTED를 `_announce`로 바꿈 → A1·A2 검출, r2/research/unit-c.md:362 \"(b)면 필수\" — r4 필수·선택 목록에 없음, U16)",
+   "MLT-2(비움을 done 뒤로 → 결과 영역 빔 [추론])",
+   "MLT-4(tick 뒤 관측, 선택 [추론])"
+  ],
+  "receipt": "RV-02 전제(P): 행마다 새 창+새 Library, `timer.stop()`·settle(busy·_inventory_loading·_pending_loading 해제, _history_tasks 빔) 뒤 행 동작 전 `library.deletion_history_status() == {\"status\": \"READY\", \"code\": \"\"}` 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:158)"
+ },
+ {
+  "id": "GSP01C-S1-REFUSAL-A0",
+  "family": "S1",
+  "setup": "실제 녹음 중인 세션(live) 선택(대표 SESSION_LIVE, 선례 test_recovery_ui.py G04-U7 :600·:613) / alert 없음(`_alert_text is None`)",
+  "action": "`recover_selected()` → worker가 거부 dict 반환 → done이 `_show_refusal` → settle",
+  "injection": "없음",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == REF_LIVE(두 관측 모두)",
+   "warning == REF_LIVE(두 관측 모두)",
+   "세션 상태 불변(RECORDING), 거부 뒤 재조회",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "REF_LIVE": "녹음 중인 세션은 정지 후 복구하거나 확정할 수 있습니다."
+  },
+  "expect_src": [
+   "r4/cases.md:257",
+   "r4/contract.md:303(C-O5)",
+   "decisions-r1.json GD-11(S1)",
+   "r2/research/unit-c.md:80·:328(비동기 대표 SESSION_LIVE), BASE main.py:73·:941",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; A0: warning은 BASE도 같은 문구 → 결과 영역 부재만으로 FAIL [추론]",
+  "mutants_required": [
+   "MO-2"
+  ],
+  "mutants_optional": [
+   "MO-3(guard 반전 — S1도 같은 helper라 추가 검출, r4/cases.md:335)",
+   "MG11-REFUSAL(이 경로를 직접 setText로 되돌림, r2/research/unit-c.md:361, 선택)",
+   "MLT-2(비움을 done 뒤로 → 결과 영역 빔, r2/research/unit-c.md:367, 선택)",
+   "MLT-4(tick 뒤 관측, 선택 [추론])"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:159)"
+ },
+ {
+  "id": "GSP01C-S1-REFUSAL-A1",
+  "family": "S1",
+  "setup": "실제 녹음 중인 세션(live) 선택(대표 SESSION_LIVE, 선례 test_recovery_ui.py G04-U7 :600·:613) / 일회성 장치 alert: `device_alert` 방식(recorder.observations를 사건 1개 pop 뒤 원본 위임으로 monkeypatch → `_tick()` 1회) → warning == `장치 상태: GSP01_X`(선례 tests/ui/test_pending_deletion_ui.py:731-741)",
+  "action": "`recover_selected()` → worker가 거부 dict 반환 → done이 `_show_refusal` → settle",
+  "injection": "없음",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == REF_LIVE(두 관측 모두)",
+   "warning == ALERT(두 관측 모두. 일회성이라 tick 재주장 없음)",
+   "세션 상태 불변(RECORDING), 거부 뒤 재조회",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "REF_LIVE": "녹음 중인 세션은 정지 후 복구하거나 확정할 수 있습니다.",
+   "ALERT": "장치 상태: GSP01_X"
+  },
+  "expect_src": [
+   "r4/cases.md:257",
+   "r4/contract.md:303(C-O5)",
+   "decisions-r1.json GD-11(S1)",
+   "r2/research/unit-c.md:80·:328(비동기 대표 SESSION_LIVE), BASE main.py:73·:941",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; A1: BASE 경로가 warning을 직접 써(BASE main.py:941) alert를 덮음 → warning 단언도 FAIL [추론]",
+  "mutants_required": [
+   "MO-2"
+  ],
+  "mutants_optional": [
+   "MG10(S1도 같은 helper면 A1 결과 영역 빔으로 추가 검출, r4/cases.md:340 [추론])",
+   "MO-3(guard 반전 — S1도 같은 helper라 추가 검출, r4/cases.md:335)",
+   "MG11-REFUSAL(이 경로를 직접 setText로 되돌림, r2/research/unit-c.md:361, 선택)",
+   "MLT-2(비움을 done 뒤로 → 결과 영역 빔, r2/research/unit-c.md:367, 선택)",
+   "MLT-4(tick 뒤 관측, 선택 [추론])"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:159)"
+ },
+ {
+  "id": "GSP01C-S1-REFUSAL-SYNC-A0",
+  "family": "S1",
+  "setup": "`_inventory[sid][\"inspection_error\"] == \"INSPECTION_UNAVAILABLE\"`인 세션(비NTFS: `Library._inspect_media_path` OSError, r2/research/unit-c.md:81) 선택 / alert 없음(`_alert_text is None`)",
+  "action": "`recover_selected()` 즉시 거부(operation 없음, busy 검사 없음)",
+  "injection": "없음",
+  "observe": "① 동기 거부 직후 ② `timer.stop()` 뒤 직접 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == REF_INSP(두 관측 모두)",
+   "warning == REF_INSP(두 관측 모두)",
+   "operation이 시작되지 않음(`busy` False 유지)",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "REF_INSP": "검사할 수 없음: 해당 세션 폴더의 접근 권한과 저장 장치 연결을 확인한 뒤 새로고침하세요. 복구·확정을 보류했습니다."
+  },
+  "expect_src": [
+   "r4/cases.md:257",
+   "r4/contract.md:303(C-O5)",
+   "decisions-r1.json GD-11(S1)",
+   "r2/research/unit-c.md:81·:328(동기 대표 INSPECTION_UNAVAILABLE), BASE main.py:72·:941·:999-1001",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; A0: warning은 BASE도 같은 문구 → 결과 영역 부재만으로 FAIL [추론]",
+  "mutants_required": [
+   "MO-2"
+  ],
+  "mutants_optional": [
+   "MO-3(guard 반전 — S1도 같은 helper라 추가 검출, r4/cases.md:335)",
+   "MG11-REFUSAL-SYNC(이 경로를 직접 setText로 되돌림, r2/research/unit-c.md:361, 선택)",
+   "MLT-4(tick 뒤 관측, 선택 [추론])"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:160)"
+ },
+ {
+  "id": "GSP01C-S1-REFUSAL-SYNC-A1",
+  "family": "S1",
+  "setup": "`_inventory[sid][\"inspection_error\"] == \"INSPECTION_UNAVAILABLE\"`인 세션(비NTFS: `Library._inspect_media_path` OSError, r2/research/unit-c.md:81) 선택 / 일회성 장치 alert: `device_alert` 방식(recorder.observations를 사건 1개 pop 뒤 원본 위임으로 monkeypatch → `_tick()` 1회) → warning == `장치 상태: GSP01_X`(선례 tests/ui/test_pending_deletion_ui.py:731-741)",
+  "action": "`recover_selected()` 즉시 거부(operation 없음, busy 검사 없음)",
+  "injection": "없음",
+  "observe": "① 동기 거부 직후 ② `timer.stop()` 뒤 직접 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == REF_INSP(두 관측 모두)",
+   "warning == ALERT(두 관측 모두. 일회성이라 tick 재주장 없음)",
+   "operation이 시작되지 않음(`busy` False 유지)",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "REF_INSP": "검사할 수 없음: 해당 세션 폴더의 접근 권한과 저장 장치 연결을 확인한 뒤 새로고침하세요. 복구·확정을 보류했습니다.",
+   "ALERT": "장치 상태: GSP01_X"
+  },
+  "expect_src": [
+   "r4/cases.md:257",
+   "r4/contract.md:303(C-O5)",
+   "decisions-r1.json GD-11(S1)",
+   "r2/research/unit-c.md:81·:328(동기 대표 INSPECTION_UNAVAILABLE), BASE main.py:72·:941·:999-1001",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; A1: BASE 경로가 warning을 직접 써(BASE main.py:941) alert를 덮음 → warning 단언도 FAIL [추론]",
+  "mutants_required": [
+   "MO-2"
+  ],
+  "mutants_optional": [
+   "MG10(S1도 같은 helper면 A1 결과 영역 빔으로 추가 검출, r4/cases.md:340 [추론])",
+   "MO-3(guard 반전 — S1도 같은 helper라 추가 검출, r4/cases.md:335)",
+   "MG11-REFUSAL-SYNC(이 경로를 직접 setText로 되돌림, r2/research/unit-c.md:361, 선택)",
+   "MLT-4(tick 뒤 관측, 선택 [추론])"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:160)"
+ },
+ {
+  "id": "GSP01C-S1-RECOVERED-A0",
+  "family": "S1",
+  "setup": "INTERRUPTED 미확정 세션 선택(선례 test_recovery_ui.py G04-U2 :441·:470) / alert 없음(`_alert_text is None`)",
+  "action": "`recover_selected()` → wait(not busy)",
+  "injection": "없음",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == RECOVERED(두 관측 모두)",
+   "warning == RECOVERED(두 관측 모두)",
+   "details는 복구 보기(고정 review)",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "RECOVERED": "복구 결과를 확인하세요. 누락되거나 불확실한 구간은 원본으로 복원되지 않습니다."
+  },
+  "expect_src": [
+   "r4/cases.md:257",
+   "r4/contract.md:303(C-O5)",
+   "decisions-r1.json GD-11(S1)",
+   "r4/contract.md c.1 표(RECOVERED), BASE main.py:1027-1029",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; A0: warning은 BASE도 같은 문구 → 결과 영역 부재만으로 FAIL [추론]",
+  "mutants_required": [
+   "MO-2"
+  ],
+  "mutants_optional": [
+   "MO-3(guard 반전 — S1도 같은 helper라 추가 검출, r4/cases.md:335)",
+   "MG11-RECOVERED(이 경로를 직접 setText로 되돌림, r2/research/unit-c.md:361, 선택)",
+   "MLT-2(비움을 done 뒤로 → 결과 영역 빔, r2/research/unit-c.md:367, 선택)",
+   "MLT-4(tick 뒤 관측, 선택 [추론])"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:161)"
+ },
+ {
+  "id": "GSP01C-S1-RECOVERED-A1",
+  "family": "S1",
+  "setup": "INTERRUPTED 미확정 세션 선택(선례 test_recovery_ui.py G04-U2 :441·:470) / 일회성 장치 alert: `device_alert` 방식(recorder.observations를 사건 1개 pop 뒤 원본 위임으로 monkeypatch → `_tick()` 1회) → warning == `장치 상태: GSP01_X`(선례 tests/ui/test_pending_deletion_ui.py:731-741)",
+  "action": "`recover_selected()` → wait(not busy)",
+  "injection": "없음",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == RECOVERED(두 관측 모두)",
+   "warning == ALERT(두 관측 모두. 일회성이라 tick 재주장 없음)",
+   "details는 복구 보기(고정 review)",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "RECOVERED": "복구 결과를 확인하세요. 누락되거나 불확실한 구간은 원본으로 복원되지 않습니다.",
+   "ALERT": "장치 상태: GSP01_X"
+  },
+  "expect_src": [
+   "r4/cases.md:257",
+   "r4/contract.md:303(C-O5)",
+   "decisions-r1.json GD-11(S1)",
+   "r4/contract.md c.1 표(RECOVERED), BASE main.py:1027-1029",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; A1: BASE 경로가 warning을 직접 써(BASE main.py:1027) alert를 덮음 → warning 단언도 FAIL [추론]",
+  "mutants_required": [
+   "MO-2"
+  ],
+  "mutants_optional": [
+   "MG10(S1도 같은 helper면 A1 결과 영역 빔으로 추가 검출, r4/cases.md:340 [추론])",
+   "MO-3(guard 반전 — S1도 같은 helper라 추가 검출, r4/cases.md:335)",
+   "MG11-RECOVERED(이 경로를 직접 setText로 되돌림, r2/research/unit-c.md:361, 선택)",
+   "MLT-2(비움을 done 뒤로 → 결과 영역 빔, r2/research/unit-c.md:367, 선택)",
+   "MLT-4(tick 뒤 관측, 선택 [추론])"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:161)"
+ },
+ {
+  "id": "GSP01C-S1-FINALIZED-A0",
+  "family": "S1",
+  "setup": "INTERRUPTED 미확정 세션(현재 녹음 아님) 선택, `_confirm_finalize`→True(대표 변형 ③, 선례 G04-U5 :549·:566) / alert 없음(`_alert_text is None`)",
+  "action": "`finalize_selected()` → wait(not busy)",
+  "injection": "없음",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FINALIZED(두 관측 모두)",
+   "warning == FINALIZED(두 관측 모두)",
+   "시험이 직접 부른 `library.get_session(sid).state is FINALIZED`",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "FINALIZED": "세션을 확정했습니다. 내보내기와 전사를 요청할 수 있습니다. 중단·누락 구간은 복원되지 않습니다."
+  },
+  "expect_src": [
+   "r4/cases.md:257",
+   "r4/contract.md:303(C-O5)",
+   "decisions-r1.json GD-11(S1)",
+   "r4/contract.md c.1 표(FINALIZED 예), r2/research/unit-c.md:83(③), BASE main.py:1098-1099",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; A0: warning은 BASE도 같은 문구 → 결과 영역 부재만으로 FAIL [추론]",
+  "mutants_required": [
+   "MO-2"
+  ],
+  "mutants_optional": [
+   "MO-3(guard 반전 — S1도 같은 helper라 추가 검출, r4/cases.md:335)",
+   "MG11-FINALIZED(이 경로를 직접 setText로 되돌림, r2/research/unit-c.md:361, 선택)",
+   "MLT-2(비움을 done 뒤로 → 결과 영역 빔, r2/research/unit-c.md:367, 선택)",
+   "MLT-4(tick 뒤 관측, 선택 [추론])"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:162)"
+ },
+ {
+  "id": "GSP01C-S1-FINALIZED-A1",
+  "family": "S1",
+  "setup": "INTERRUPTED 미확정 세션(현재 녹음 아님) 선택, `_confirm_finalize`→True(대표 변형 ③, 선례 G04-U5 :549·:566) / 일회성 장치 alert: `device_alert` 방식(recorder.observations를 사건 1개 pop 뒤 원본 위임으로 monkeypatch → `_tick()` 1회) → warning == `장치 상태: GSP01_X`(선례 tests/ui/test_pending_deletion_ui.py:731-741)",
+  "action": "`finalize_selected()` → wait(not busy)",
+  "injection": "없음",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == FINALIZED(두 관측 모두)",
+   "warning == ALERT(두 관측 모두. 일회성이라 tick 재주장 없음)",
+   "시험이 직접 부른 `library.get_session(sid).state is FINALIZED`",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "FINALIZED": "세션을 확정했습니다. 내보내기와 전사를 요청할 수 있습니다. 중단·누락 구간은 복원되지 않습니다.",
+   "ALERT": "장치 상태: GSP01_X"
+  },
+  "expect_src": [
+   "r4/cases.md:257",
+   "r4/contract.md:303(C-O5)",
+   "decisions-r1.json GD-11(S1)",
+   "r4/contract.md c.1 표(FINALIZED 예), r2/research/unit-c.md:83(③), BASE main.py:1098-1099",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; A1: BASE 경로가 warning을 직접 써(BASE main.py:1093) alert를 덮음 → warning 단언도 FAIL [추론]",
+  "mutants_required": [
+   "MO-2"
+  ],
+  "mutants_optional": [
+   "MG10(S1도 같은 helper면 A1 결과 영역 빔으로 추가 검출, r4/cases.md:340 [추론])",
+   "MO-3(guard 반전 — S1도 같은 helper라 추가 검출, r4/cases.md:335)",
+   "MG11-FINALIZED(이 경로를 직접 setText로 되돌림, r2/research/unit-c.md:361, 선택)",
+   "MLT-2(비움을 done 뒤로 → 결과 영역 빔, r2/research/unit-c.md:367, 선택)",
+   "MLT-4(tick 뒤 관측, 선택 [추론])"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:162)"
+ },
+ {
+  "id": "GSP01C-S1-EXPORTED-A0",
+  "family": "S1",
+  "setup": "확정 세션 선택, `QFileDialog.getExistingDirectory`→`base`(선례 G04-U5 :568-576) / alert 없음(`_alert_text is None`)",
+  "action": "`export_selected()` → wait(not busy)",
+  "injection": "없음",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == EXPORTED(두 관측 모두)",
+   "warning == EXPORTED(두 관측 모두)",
+   "`base`의 자식 폴더가 정확히 1개(`child`)",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "EXPORTED": "\"오디오 내보내기 완료: \" + str(child)  (child = base의 유일한 자식 폴더)"
+  },
+  "expect_src": [
+   "r4/cases.md:257",
+   "r4/contract.md:303(C-O5)",
+   "decisions-r1.json GD-11(S1)",
+   "r4/cases.md:283(oracle), BASE main.py:1111·:1119",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; A0: warning은 BASE도 같은 문구 → 결과 영역 부재만으로 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MG11"
+  ],
+  "mutants_optional": [
+   "MO-3(guard 반전 — S1도 같은 helper라 추가 검출, r4/cases.md:335)",
+   "MLT-2(비움을 done 뒤로 → 결과 영역 빔, r2/research/unit-c.md:367, 선택)",
+   "MLT-4(tick 뒤 관측, 선택 [추론])"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:163) EXPORTED의 직접 요구는 health schema 2일 때만(r4/contract.md:104)"
+ },
+ {
+  "id": "GSP01C-S1-EXPORTED-A1",
+  "family": "S1",
+  "setup": "확정 세션 선택, `QFileDialog.getExistingDirectory`→`base`(선례 G04-U5 :568-576) / 일회성 장치 alert: `device_alert` 방식(recorder.observations를 사건 1개 pop 뒤 원본 위임으로 monkeypatch → `_tick()` 1회) → warning == `장치 상태: GSP01_X`(선례 tests/ui/test_pending_deletion_ui.py:731-741)",
+  "action": "`export_selected()` → wait(not busy)",
+  "injection": "없음",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == EXPORTED(두 관측 모두)",
+   "warning == ALERT(두 관측 모두. 일회성이라 tick 재주장 없음)",
+   "`base`의 자식 폴더가 정확히 1개(`child`)",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "EXPORTED": "\"오디오 내보내기 완료: \" + str(child)  (child = base의 유일한 자식 폴더)",
+   "ALERT": "장치 상태: GSP01_X"
+  },
+  "expect_src": [
+   "r4/cases.md:257",
+   "r4/contract.md:303(C-O5)",
+   "decisions-r1.json GD-11(S1)",
+   "r4/cases.md:283(oracle), BASE main.py:1111·:1119",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; A1: BASE 경로가 warning을 직접 써(BASE main.py:1119) alert를 덮음 → warning 단언도 FAIL [추론]",
+  "mutants_required": [
+   "MO-2",
+   "MG11"
+  ],
+  "mutants_optional": [
+   "MG10(S1도 같은 helper면 A1 결과 영역 빔으로 추가 검출, r4/cases.md:340 [추론])",
+   "MO-3(guard 반전 — S1도 같은 helper라 추가 검출, r4/cases.md:335)",
+   "MLT-2(비움을 done 뒤로 → 결과 영역 빔, r2/research/unit-c.md:367, 선택)",
+   "MLT-4(tick 뒤 관측, 선택 [추론])"
+  ],
+  "receipt": "RV-02 직접 요구(C): 행 동작 또는 oracle이 영수증 요구 메서드를 직접 부른다. 행마다 새 창+새 Library, 행 동작 전 READY 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:163) EXPORTED의 직접 요구는 health schema 2일 때만(r4/contract.md:104)"
+ },
+ {
+  "id": "GSP01C-S1-STARTED-A2",
+  "family": "S1",
+  "setup": "ControlledSource+DesktopRecorder 실창, 가짜 `probe_device`, 마이크 장치 선택(선례 test_desktop_independent.py:365-389, test_desktop_ui.py:74-103) / A2: 이전 녹음의 실제 `DesktopRecorder` health에 code `GSP01_X` 사건이 남아 tick마다 alert 재주장 (이전 녹음은 정지·종료 상태여야 새 start가 가능, desktop.py:110-115; 사건 종류·주입 방법 U6)",
+  "action": "`start_recording()` → wait(not busy)",
+  "injection": "없음",
+  "observe": "① 완료 직후(settle 뒤 첫 관측) ② `timer.stop()` 뒤 시험이 직접 부른 `_tick()` 1회 뒤",
+  "expect": [
+   "결과 영역 == STARTED(두 관측 모두)",
+   "warning == STARTED(두 관측 모두; I2 명시 예외 — alert를 지키지 않음)",
+   "start 뒤 `_tick()`에서 이전 alert 재주장 0회(`_alert` 호출 0 또는 warning 불변으로 관측, U6)",
+   "근거: `start()`가 `_health.clear()`(desktop.py:124-126)",
+   "`_capture_request is None`, 시작 재조회(`refresh_sessions`) 수행",
+   "`sys.excepthook` 수집 0"
+  ],
+  "literals": {
+   "STARTED": "AI 실패는 원본 저장을 중단시키지 않습니다.",
+   "ALERT": "장치 상태: GSP01_X"
+  },
+  "expect_src": [
+   "r4/cases.md:257",
+   "r4/contract.md:303(C-O5)",
+   "decisions-r1.json GD-11(S1)",
+   "r4/cases.md:264, r4/contract.md:71·:303, BASE main.py:605",
+   "r4/cases.md:284, r4/contract.md:307(C-O9), cases-draft.md:112",
+   "r4/cases.md:264-269",
+   "r4/contract.md:71(I2 예외)",
+   "decisions-r2.json GD-11a",
+   "decisions-r3.json unit_c GD-11a"
+  ],
+  "base_expected": "FAIL",
+  "base_reason": "BASE(GS-P01b 후보 tree, main.py 89feac97…)에는 결과 영역 위젯이 없다 → 결과 영역 단언 FAIL; STARTED: BASE도 warning에 직접 씀(BASE main.py:605)이라 warning 기대는 같다; A2도 start가 `_health`를 비워 tick 재주장 없음 → 결과 영역 부재만으로 FAIL [추론]",
+  "mutants_required": [],
+  "mutants_optional": [
+   "MG11a(STARTED를 `_announce`로 바꿈 → A1·A2 검출, r2/research/unit-c.md:362 \"(b)면 필수\" — r4 필수·선택 목록에 없음, U16)",
+   "MLT-2(비움을 done 뒤로 → 결과 영역 빔 [추론])",
+   "MLT-4(tick 뒤 관측, 선택 [추론])"
+  ],
+  "receipt": "RV-02 전제(P): 행마다 새 창+새 Library, `timer.stop()`·settle(busy·_inventory_loading·_pending_loading 해제, _history_tasks 빔) 뒤 행 동작 전 `library.deletion_history_status() == {\"status\": \"READY\", \"code\": \"\"}` 단언. 창 공유 금지 (r4/contract.md:84·:98, r3/research/rv02-receipt.md:158) STARTED×A2는 창 생성·시작 재조회 때문에만 필요한 전제 행(r4/contract.md:106)"
+ }
+]

@@ -1,0 +1,13 @@
+{
+ "id": "PM-03",
+ "title": "IO_ERROR instead of READ_BUSY",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "raise _Unavailable(\"READ_BUSY\") from None",
+   "raise _Unavailable(\"IO_ERROR\") from None"
+  ]
+ ],
+ "expect": "RB-10,11, RR-40",
+ "optional": false
+}

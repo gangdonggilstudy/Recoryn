@@ -1,0 +1,9 @@
+{
+ "file": "src/recoryn/ui/main.py",
+ "old": "            self._announce(_REFUSALS[\"NOT_FOUND\"])\n",
+ "new": "            self.warning.setText(_REFUSALS[\"NOT_FOUND\"])\n",
+ "contract_rows": [
+  "GSP01C-G05-A1-NOTFOUND",
+  "GSP01C-G05-A0-NOTFOUND"
+ ]
+}

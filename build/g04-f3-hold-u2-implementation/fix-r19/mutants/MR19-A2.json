@@ -1,0 +1,6 @@
+{
+ "file": "src/recoryn/storage/_library_db.py",
+ "old": "        info = os.lstat(self.path)\n        _final_component(info)\n",
+ "new": "        info = os.lstat(self.path)\n",
+ "expect": "R19-ID02 (hard link accepted)"
+}

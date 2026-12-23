@@ -1,0 +1,6 @@
+wip: G09a-D28 G1U projection exact tree for the author gate CI
+
+Task-branch commit under D08, not a main publish. The six code and
+document files of unit G09a-D28-G1U on top of main 4d7b297, pushed so
+that remote CI runs the full suite, coverage budgets and the wheel build.
+The review document and the assignments row come with the publish unit.

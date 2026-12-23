@@ -1,0 +1,3 @@
+if self.closed or self.thread != threading.get_ident():
+--- REPLACE WITH ---
+if self.closed:

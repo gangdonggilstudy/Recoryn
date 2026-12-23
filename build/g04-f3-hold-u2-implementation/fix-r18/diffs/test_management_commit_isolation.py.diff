@@ -1,0 +1,59 @@
+--- fix-r17/candidate/tests/integration/test_management_commit_isolation.py	2026-12-23 09:56:55.578212700 +0900
++++ fix-r18/candidate/tests/integration/test_management_commit_isolation.py	2026-12-23 11:52:55.188571400 +0900
+@@ -2057,6 +2057,17 @@
+         assert rejections == []
+         assert counts["execute"] > 0 and counts["fetchone"] > 0
+         assert counts["commit"] > 0
++        # U2P-R-16: product R closes, each phase on its own (the probe is counted apart).
++        # A store read transaction exposes its R through _raw(), so it is never kept idle
++        # and closes now, during operation, outside ROOT/G/W/gate.
++        operating = counts["connection.close"]
++        assert len(content.list_revisions("content")) == 1  # the transcript created above
++        operational_closes = counts["connection.close"] - operating
++        assert operational_closes > 0 and rejections == []
++        # A Library read view keeps its plain reader idle until the store closes.
++        assert library.get_session("content").session_id == "content"
++        idle = list(library._sql_owner._idle_readers)
++        assert idle
+         save(
+             tmp_path,
+             "lane-audit",
+@@ -2064,6 +2075,8 @@
+                 "historical_multiset": 318,
+                 "historical_unique": 307,
+                 "dynamic_outside_positive": dict(counts),
++                "operational_r_closes": operational_closes,
++                "idle_readers_before_close": len(idle),
+                 "negative_controls": ["ROOT", "G", "W", "gate"],
+                 "new_formal_nodes": 0,
+             },
+@@ -2071,13 +2084,26 @@
+     finally:
+         source.stop()
+         recorder.join_writer()
+-        connection.close()
++        before_probe = counts["connection.close"]
++        connection.close()  # the test's own probe: audited (armed), counted apart
++        probe_closes = counts["connection.close"] - before_probe
++        closing = counts["connection.close"]
+         content.close()
+         jobs.close()
+         library.close()
++        store_closes = counts["connection.close"] - closing
+     # R17 (U2P-R-12): idle R readers stay open until their store closes; those closes
+-    # (still audited: armed) also ran outside ROOT/G/W/gate, and some did run.
+-    assert rejections == [] and counts["connection.close"] > 0
++    # (still audited: armed) ran outside ROOT/G/W/gate, and they did run (U2P-R-16).
++    assert rejections == [] and probe_closes == 1
++    assert store_closes >= len(idle) and all(_closed_connection(item) for item in idle)
++
++
++def _closed_connection(connection):
++    try:
++        connection.execute("SELECT 1")
++    except sqlite3.ProgrammingError:
++        return True
++    return False
+ 
+ 
+ # Approved plan-r4 historical source map, not product-generated expected data.

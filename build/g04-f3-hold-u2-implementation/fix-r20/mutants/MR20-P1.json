@@ -1,0 +1,6 @@
+{
+ "file": "src/recoryn/storage/library.py",
+ "old": "        memo = self._health_verified\n        if (\n            memo is None\n",
+ "new": "        memo = self._health_verified\n        if memo is not None:\n            return memo\n        if (\n            memo is None\n",
+ "expect": "P2-P6 (always reused)"
+}

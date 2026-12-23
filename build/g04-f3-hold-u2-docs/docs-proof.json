@@ -1,0 +1,164 @@
+{
+  "base": "cf1e561f8972f19c72f1417590fca8e69cdb6cde",
+  "required_documents": [
+    "docs/implementation/g04-management-commit-boundary.md",
+    "docs/testing/g04-unfinished-session-cases.md",
+    "docs/reviews/g04-f3-hold-review.md",
+    "docs/collaboration/assignments.md"
+  ],
+  "documents": {
+    "docs/implementation/g04-management-commit-boundary.md": {
+      "candidate": "g04-management-commit-boundary.md",
+      "fragment": "boundary-u2.md",
+      "raw_sha256": "7d303cbb303a74d55f3585462bf65cd3a32ea04a05ad8d32ad58567a77cdb618",
+      "proof": "new document",
+      "recheck_addendum": false
+    },
+    "docs/testing/g04-unfinished-session-cases.md": {
+      "candidate": "g04-unfinished-session-cases.md",
+      "fragment": "cases-u2.md",
+      "base_bytes": 133624,
+      "base_raw_sha256": "52d2d4d5d725378eb73e39523ef38cf8256d7f2ea20e8b9602e35a1662d81f3e",
+      "raw_sha256": "2fc0bbc48c0debe2878aee99666b3a6422b7f9a0a0760214dcd7e95816b66046",
+      "proof": "BASE+append only",
+      "recheck_addendum": false
+    },
+    "docs/collaboration/assignments.md": {
+      "candidate": "assignments.md",
+      "raw_sha256": "0fcdd392236663ea5194153215d0283a210e30e2cfdf8a85ede2a0d4039355a4",
+      "proof": "BASE+11 rows+3 status cells",
+      "added_rows": 11,
+      "added_row_ids": [
+        "G09a-D27-CI",
+        "G09a-D27-QA",
+        "G09a-D27-DOCS-R1",
+        "G04-F3-HOLD-U2-IMPLEMENTATION",
+        "G04-F3-HOLD-U2-PRODUCT-REVIEW",
+        "G04-F3-HOLD-U2-PUBLISH",
+        "TEST-CODEC-ORDER-S3",
+        "G09a-PUBLIC-INSPECTOR-SCOPE",
+        "G09a-PUBLIC-INSPECTOR-U0",
+        "G09a-PUBLIC-INSPECTOR-U0-REVIEW",
+        "UD-INSPECTOR-01"
+      ],
+      "inserted_rows": "| G09a-D27-CI | rcy-claude04 저장 공개 기록 | `build/g09a-legacy-lcprefix-d27-publish/commit.json` | commit382cf668·push0c3bcaf..cf1e561·CI46933008670 | PUSHED_CI_SUCCESS — 선행0c3bcaf/CI46902089791 success3 확인 뒤 D27 공개, core3.11/core3.13/optional-runtime success3. 저장 영수증 전사이며 문서 작성자의 새 원격 조회0 |\n| G09a-D27-QA | w5:p9 정확8 tree QA(v2) | `build/g09a-legacy-lcprefix-d27-qa/report-r1.md` | report9f88d2ea·qa6a38497d·junita98cccaa | PASS — tree2c3a3736/31239 passed·failure/error/skip0·추가18/삭제0·coverage7(all93.81/87.60)·wheel py87·shared_repo_writes0. D27 문서 subject 정정은 tree/QA 무변경 |\n| G09a-D27-DOCS-R1 | w5:p9 초안·subject 정정 / w5:p8 문서 검토 | `build/g09a-legacy-lcprefix-d27-docs-review/report.md` | report49bea2f1·message de7d65f5·공개commit 기록 | S3_SUBJECT_FIXED_ROOT_CHECKED — D27DOC-01 subject feat: 접두 제안대로 정정, root가 실제 diff로 일치 확인. 본문/문서 후보4/tree/QA 불변. 별도 p8 재확인 결과를 발명하지 않음 |\n| G04-F3-HOLD-U2-IMPLEMENTATION | w5:pA 단계①~④ 및 FIX-R1 작성 | `build/g04-f3-hold-u2-implementation/` | report1482b398·후보fix-r1/candidate/15 | REVIEW_READY_RECHECK_PENDING — runtime7/시험8/문서4 예정19. L24/A12/D12/I14/P24+감사3=89, LF/CRLF 신규89 PASS·회귀2338=2302 PASS/36 BASE 동일 FAIL. U2-AM1·U2PLAN04/OBS10·U2S4-01~03·U2P-R-01/02 원본/정정 보존. 작성자 자기 승인0 |\n| G04-F3-HOLD-U2-PRODUCT-REVIEW | w5:pB 비작성자 제품 검토·재확인 | `build/g04-f3-hold-u2-product-review/` | r1 4a59a42e·FIX-R1 검토 배정 | R1_CHANGES_REQUESTED_RECHECK_PENDING — S2 U2P-R-01 CRLF raw hash 수집 오류·U2P-R-02 native fetch primary 덮임. FIX-R1 제출은 작성자 정정이며 독립 종결 아님. 원KILLED7/MASKED2/정책감사1은 R4 후보 결과로 보존 |\n| G04-F3-HOLD-U2-PUBLISH | rcy-claude04 통합·공개 | 정확19: runtime7+시험8+문서4 | BASEcf1e561·D27 CI46933008670 success3 | PRODUCT_RECHECK_DOC_QA_PUBLISH_PENDING — pB 재확인 원문 도착 뒤 문서4 확정→p8 문서 검토→정확 tree/full/coverage7/wheel/실3.11·같은 SHA CI 별도. G04-F3-HOLD OPEN_S2 유지·CI 성공 뒤 다음 단위 종결 기록 |\n| TEST-CODEC-ORDER-S3 | S3 책임 root / 후속 Codex 미배정 | U2OBS17 codec lazy import·no-I/O guard 선택 순서 상호작용 | 기한 v1 release candidate 전 | OPEN_S3_PROPOSED_ID — 특정 선택 순서36 FAIL은 순수 BASE와 node·최종 assertion 위치 동일, 공개 CI 순서 통과. U2 새 회귀/원인 해소 아님·원 XML/실패 보존. fixture/import 순서와 계약 관측의 분리 후 독립 재검토 필요 |\n| G09a-PUBLIC-INSPECTOR-SCOPE | w5:p9 설계·범위 / w5:p8 비작성자 검토 | `build/g09a-public-inspector-scope/`·`build/g09a-public-inspector-scope-review/` | r28194c0b8·adoptedd9da3211·검토ba78dd3e→08efb6fe | ADOPTED_U0_ONLY — PIR-01 writer 입장 영향·PIR-02 hot journal 보류 반영, r2 재확인 OPEN0. 정확9/분모51 방향은 U0 뒤 재채택. S0 채택을 P1 구현·공개 승인으로 확대0 |\n| G09a-PUBLIC-INSPECTOR-U0 | w5:pB 격리 입증 | `build/g09a-public-inspector-u0/report.md` | reportba2b61e2·BASEcf1e561 | PARTIAL_USER_DECISION_PENDING — source 무쓰기/WAL 양성/hot journal·교체와 OS/SQLite writer 입장 방해 관측. app/Library 시작 실패 영향은 코드 추론이며 실행 재현 아님. 제품 import/공개 구현으로 확대0 |\n| G09a-PUBLIC-INSPECTOR-U0-REVIEW | w5:p8 비작성자 검토 / root 판정 | `build/g09a-public-inspector-u0-review/` | reportc5b25e04·root2d8bd6c4 | PARTIAL_INTAKEN_S3_WORDING_DEFERRED — 검토 CHANGES_REQUESTED S3 U0R-01 factory scope44/2/1/1·U0R-02 rows/text 거부의 fetch 이후 시점, 핵심 사실 확인. root는 PARTIAL로 인수하고 문구 정정은 다음 inspector round로 보류. OPEN0/전부PASS로 쓰지 않음 |\n| UD-INSPECTOR-01 | 사용자 결정 대기 / 책임 root | 공개 path inspector의 쓰기 입장 방해 허용 방식 | `build/g09a-public-inspector-u0-review/root-verdict.json` 2d8bd6c4 | PENDING_USER_P1_HOLD — A 기존 owner lock 먼저(비생성 lock 입증 필요) / B maintenance-only guard / C 공개 path API 보류·미래 workflow 결속 선택. root 권고를 사용자 승인으로 쓰지 않으며 결정 전 P1 구현·공개 보류 |\n",
+      "replaced_rows": 0,
+      "updated_status_cells": 3,
+      "transitions": {
+        "G09a-D27-PUBLISH": {
+          "before": "| G09a-D27-PUBLISH | rcy-claude04 통합 | 정확8 예정: schema/unit/native fixture/property+cases/gap/review/배정표 | BASE0c3bcaf·제품 검토 인수 | DOC_REVIEW_QA_PUBLISH_PENDING — p9 문서 초안→p8 문서 검토→p9 v2 정확 tree QA→root 판정/공개 대기. D27 새 full/coverage7/wheel/실3.11/CI 미실행. 선행 D26 성공을 D27 결과로 쓰지 않음 |\n",
+          "after": "| G09a-D27-PUBLISH | rcy-claude04 통합 | 정확8 예정: schema/unit/native fixture/property+cases/gap/review/배정표 | BASE0c3bcaf·제품 검토 인수 | PUSHED_CI_SUCCESS — push0c3bcaf..cf1e561/tree2c3a3736, CI46933008670 core3.11/core3.13/optional-runtime success3. QA9f88d2ea/31239 passed·coverage7/wheel py87, 문서49bea2f1의 subject 정정은 root가 제안과 일치 확인. 저장 공개 기록382cf668 전사·새 원격 조회0 |\n"
+        },
+        "G04-F3-HOLD-U1-U2-PROGRESS": {
+          "before": "| G04-F3-HOLD-U1-U2-PROGRESS | pA U1/U2 작성·진행 / p8 U1·범위 검토 / pB plan 검토 | build/g04-f3-hold-u1/·u1-review/·u2-scope/·u2-plan-review/ | U1558ceddc·검토bd599b09·root53a719f2·범위29eff15f/채택48e16856 | U1_PARTIAL_INTAKEN_U2_WORKING — root가 U1 PARTIAL·관리 기여 Δ1.5초를 채택, 예산 밖은 FIX5 저장 계층 한계. U2 r2 채택 당시e7f426df에서 BASE0c3bcaf 고정48e16856으로 갱신, plan r3 e00cb4f8/pB 재확인0a0084ab 수락 뒤 pA 내부 단계별 진행 중(root/fleet 통지). U2P-01은 계획상 CLOSED일 뿐 제품 입증 아님. 기존 G04-F3-HOLD S2 OPEN 유지 |\n",
+          "after": "| G04-F3-HOLD-U1-U2-PROGRESS | pA U1/U2 작성·진행 / p8 U1·범위 검토 / pB plan 검토 | build/g04-f3-hold-u1/·u1-review/·u2-scope/·u2-plan-review/ | U1558ceddc·검토bd599b09·root53a719f2·범위29eff15f/채택48e16856 | U1_PARTIAL_INTAKEN_U2_FIX_R1_RECHECK_PENDING — U1 PARTIAL/관리 기여 Δ1.5초 수용은 유지. U2 r2 29eff15f/adopted57c9d84e의 AM1 뒤 runtime7+시험8+문서4=19, 단계①~④와 FIX-R1 작성 report1482b398. pB r1 4a59a42e CHANGES_REQUESTED S2 두 건의 재확인 대기. 새 full/CI·S2 종결 아님 |\n"
+        },
+        "G04-F3-HOLD": {
+          "before": "| G04-F3-HOLD | S2 책임 root / 설계는 Codex 별도 배정 | 관리 finalize/recover의 저장 경계 재설계 A안 | G3 성능 예산 게이트·v1 release candidate 전 | OPEN_S2 — 느린 저장소에서 관리 transaction commit이 root를 쥐어 다른 녹음 writer를 막고 QUEUE_DROP 유발 가능. 이미 수락된 데이터 훼손을 입증한 것은 아님. 원CI3.54초/213블록·진단commit4초/153블록 재현. FIX5의 writer seal/fsync S2 분리와 같은 저장 계층 위험 분류이며 G15 기존 청크 seal root 축소 결과가 이 결함 종결 근거는 아님. 해소는 A 경계 재설계·독립 검토이며 B안/CI성공만으로 CLOSED 금지 |\n",
+          "after": "| G04-F3-HOLD | S2 책임 root / 설계는 Codex 별도 배정 | 관리 finalize/recover의 저장 경계 재설계 A안 | G3 성능 예산 게이트·v1 release candidate 전 | OPEN_S2 — 느린 저장소에서 관리 transaction commit이 root를 쥐어 다른 녹음 writer를 막고 QUEUE_DROP 유발 가능. 이미 수락된 데이터 훼손을 입증한 것은 아님. 원CI3.54초/213블록·진단commit4초/153블록 재현. FIX5의 writer seal/fsync S2 분리와 같은 저장 계층 위험 분류이며 G15 기존 청크 seal root 축소 결과가 이 결함 종결 근거는 아님. 해소는 A 경계 재설계·독립 검토이며 B안/CI성공만으로 CLOSED 금지. 해소 후보를 U2 이 단위로 공개 예정이며 정확 tree·같은 SHA CI 성공 뒤 다음 단위에서 종결 기록 |\n"
+        }
+      },
+      "inverse_recovers_BASE": true
+    }
+  },
+  "runtime": {
+    "src/recoryn/app/recording.py": {
+      "source": "build/g04-f3-hold-u2-implementation/fix-r1/candidate/src/recoryn/app/recording.py",
+      "bytes": 45322,
+      "raw_sha256": "773a1de7f00f8b742dcd7765ab7661fe23c78cd0bddce6ab061375491911e150"
+    },
+    "src/recoryn/content/store.py": {
+      "source": "build/g04-f3-hold-u2-implementation/fix-r1/candidate/src/recoryn/content/store.py",
+      "bytes": 50320,
+      "raw_sha256": "2a862aeb69e9dbd51b6976d4038ed0f824872b61bac3ec8c528315aee50c8451"
+    },
+    "src/recoryn/jobs/__init__.py": {
+      "source": "build/g04-f3-hold-u2-implementation/fix-r1/candidate/src/recoryn/jobs/__init__.py",
+      "bytes": 43675,
+      "raw_sha256": "2487ffa5494adf71e740f81284ad39bdbf097e180296547ce57a4faf2828d5d8"
+    },
+    "src/recoryn/storage/_coordination.py": {
+      "source": "build/g04-f3-hold-u2-implementation/fix-r1/candidate/src/recoryn/storage/_coordination.py",
+      "bytes": 9967,
+      "raw_sha256": "9512c9d107f50cf6a3f1c1ffc1be81d027595298df077f4ed410aace9d463724"
+    },
+    "src/recoryn/storage/_library_db.py": {
+      "source": "build/g04-f3-hold-u2-implementation/fix-r1/candidate/src/recoryn/storage/_library_db.py",
+      "bytes": 38491,
+      "raw_sha256": "4155c7334e435941784b70a1250e6d2d4087adbb5d6460076031b9982b830718"
+    },
+    "src/recoryn/storage/chunks.py": {
+      "source": "build/g04-f3-hold-u2-implementation/fix-r1/candidate/src/recoryn/storage/chunks.py",
+      "bytes": 26948,
+      "raw_sha256": "788472e725625952c17077657ca0f6bb6736419f9d05370647df7ffd9cd9c844"
+    },
+    "src/recoryn/storage/library.py": {
+      "source": "build/g04-f3-hold-u2-implementation/fix-r1/candidate/src/recoryn/storage/library.py",
+      "bytes": 247561,
+      "raw_sha256": "53fcffb6f0bc58a4589598f50f68f67bc14e50110a8e91565aa3c72057b07de9"
+    },
+    "tests/integration/test_append_fencing.py": {
+      "source": "build/g04-f3-hold-u2-implementation/fix-r1/candidate/tests/integration/test_append_fencing.py",
+      "bytes": 45649,
+      "raw_sha256": "74c247cfb660de0a0844382de1167d17ff84bf0e02ff17371e050f2459bf5665"
+    },
+    "tests/integration/test_commit_publish_races.py": {
+      "source": "build/g04-f3-hold-u2-implementation/fix-r1/candidate/tests/integration/test_commit_publish_races.py",
+      "bytes": 31430,
+      "raw_sha256": "d810bd64a3b9d129df4c920ee6bd7745d2ee7536b925bec384c8d21cc7364432"
+    },
+    "tests/integration/test_management_commit_isolation.py": {
+      "source": "build/g04-f3-hold-u2-implementation/fix-r1/candidate/tests/integration/test_management_commit_isolation.py",
+      "bytes": 229714,
+      "raw_sha256": "a3e054c5a14fcbdcbd48db0a2c87907120a344a277dcf56a6824b4430f5c462c"
+    },
+    "tests/integration/test_pending_deletion_restart.py": {
+      "source": "build/g04-f3-hold-u2-implementation/fix-r1/candidate/tests/integration/test_pending_deletion_restart.py",
+      "bytes": 56341,
+      "raw_sha256": "e3cececdb01d41441c46bf986d2e9bfd452836877392ac1b92311bef51f0f20c"
+    },
+    "tests/integration/test_unfinished_recovery.py": {
+      "source": "build/g04-f3-hold-u2-implementation/fix-r1/candidate/tests/integration/test_unfinished_recovery.py",
+      "bytes": 74873,
+      "raw_sha256": "fc2734c10120a6ae0c09d8e9b3725fbe0ab1945bfa0aca7293b6ce8854121e54"
+    },
+    "tests/unit/test_deletion_history_index.py": {
+      "source": "build/g04-f3-hold-u2-implementation/fix-r1/candidate/tests/unit/test_deletion_history_index.py",
+      "bytes": 33311,
+      "raw_sha256": "2d905a18bb2ff9b0c84e071e1d6264ffc9375bbd217c51bf4e84d025bcfe573b"
+    },
+    "tests/unit/test_library_db_lanes.py": {
+      "source": "build/g04-f3-hold-u2-implementation/fix-r1/candidate/tests/unit/test_library_db_lanes.py",
+      "bytes": 27128,
+      "raw_sha256": "8c381b2aa388a8d74e462713a42be7ec596e502a2842efbcb4437ecf1eefd14e"
+    },
+    "tests/unit/test_storage.py": {
+      "source": "build/g04-f3-hold-u2-implementation/fix-r1/candidate/tests/unit/test_storage.py",
+      "bytes": 40400,
+      "raw_sha256": "8918ec57721427ef83a2a77035c775c1b4979cf0be2e63300b161d37655ca6ca"
+    }
+  },
+  "recheck": null,
+  "status": "WAITING_RECHECK_RAW_THREE_DOCS_ONLY",
+  "exact_unit_files": [
+    "docs/collaboration/assignments.md",
+    "docs/implementation/g04-management-commit-boundary.md",
+    "docs/reviews/g04-f3-hold-review.md",
+    "docs/testing/g04-unfinished-session-cases.md",
+    "src/recoryn/app/recording.py",
+    "src/recoryn/content/store.py",
+    "src/recoryn/jobs/__init__.py",
+    "src/recoryn/storage/_coordination.py",
+    "src/recoryn/storage/_library_db.py",
+    "src/recoryn/storage/chunks.py",
+    "src/recoryn/storage/library.py",
+    "tests/integration/test_append_fencing.py",
+    "tests/integration/test_commit_publish_races.py",
+    "tests/integration/test_management_commit_isolation.py",
+    "tests/integration/test_pending_deletion_restart.py",
+    "tests/integration/test_unfinished_recovery.py",
+    "tests/unit/test_deletion_history_index.py",
+    "tests/unit/test_library_db_lanes.py",
+    "tests/unit/test_storage.py"
+  ]
+}

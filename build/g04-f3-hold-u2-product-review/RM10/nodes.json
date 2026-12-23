@@ -1,0 +1,4 @@
+[
+  "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L01]",
+  "test_review_ddl_policy.py::test_ddl_bytes_equal_base"
+]

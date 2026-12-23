@@ -1,0 +1,6 @@
+wip: TEST-CODEC-ORDER-S3 codec-free name length exact tree for CI
+
+Task-branch commit under D08, not a main publish. The candidate files of
+unit TEST-CODEC-ORDER-S3 on top of the G09a-D28 G1U publish candidate,
+pushed so that remote CI runs the full suite, coverage budgets and the
+wheel build.

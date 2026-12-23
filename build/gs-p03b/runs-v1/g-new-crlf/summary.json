@@ -1,0 +1,36 @@
+{
+ "label": "g-new-crlf",
+ "kind": "cand",
+ "eol": "crlf",
+ "mutant": null,
+ "memory": {
+  "ram_gb": 8.8,
+  "commit_free_gb": 8.0
+ },
+ "tree": {
+  "files": 482,
+  "cli_sha256": "cbb120b883a87dcadf22a28971ffe6f2e603b316b7bf48ca43e7fe64b806b184",
+  "base": "e76cf5630f30049a5f2cb3e741fb73016c19607a",
+  "test_sha256": {
+   "tests/e2e/test_gsp03b_cli_output.py": "d1aa9bf82e2f8484976098ddd3a3e2cdb685cc964cb971b509f531e8f71d2a07",
+   "tests/ui/test_gsp03b_output_ui.py": "0d9d26ad506f9e431b421d0fb83460192246e6dc4a53a16d15b886a82dc60559"
+  }
+ },
+ "cmd": [
+  "-q",
+  "-p",
+  "no:cacheprovider",
+  "-W",
+  "error::ResourceWarning",
+  "--basetemp=C:\\Users\\gangd\\AppData\\Local\\Temp\\rcy-p9-gsp03b-g-new-crlf\\bt",
+  "--junitxml=D:\\project\\Recoryn\\build\\gs-p03b\\runs\\g-new-crlf\\junit.xml",
+  "tests/e2e/test_gsp03b_cli_output.py",
+  "tests/ui/test_gsp03b_output_ui.py",
+  "-q"
+ ],
+ "returncode": 0,
+ "wall_s": 5.7,
+ "tail": [
+  "....................................................                     [100%]"
+ ]
+}

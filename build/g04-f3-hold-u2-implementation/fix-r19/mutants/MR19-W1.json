@@ -1,0 +1,6 @@
+{
+ "file": "src/recoryn/storage/library.py",
+ "old": "                finally:\n                    self._writer_revisit.on = False\n",
+ "new": "                finally:\n                    pass\n",
+ "expect": "R19-W1 (the next pair's first look re-stamps too)"
+}

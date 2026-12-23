@@ -1,0 +1,19 @@
+--- ../candidate/src/recoryn/ui/main.py	2026-12-23 10:50:39.763986500 +0900
++++ mut-MR4/tree/src/recoryn/ui/main.py	2026-12-23 12:06:16.530888700 +0900
+@@ -1488,13 +1488,13 @@
+             from recoryn.ui.meter import peak_percent
+ 
+             meter.setValue(peak_percent(blocks[track]) if track in blocks else 0)
+-        if self._pending_deletions:
+-            # Refresh only the dedicated area; recording/device alerts keep the warning slot.
+-            self._show_pending_deletions()
+         try:
+             self.ai_bridge.tick()
+         except _SAFE_READ_ERRORS:
+             pass  # isolated: the AI status keeps its last text; recording facts are shown
++        if self._pending_deletions:
++            # Refresh only the dedicated area; recording/device alerts keep the warning slot.
++            self._show_pending_deletions()
+ 
+     def _alert(self, text: str) -> None:
+         self._alert_text = text

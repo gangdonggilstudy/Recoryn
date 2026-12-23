@@ -1,0 +1,12 @@
+{
+  "branch": "task/gs-p01b-publish-r2",
+  "parent": "c5055bd51002a0b5eeeef7eb3f65cbd765cfe889",
+  "message_file": "build/gs-p01b/publish/message.txt",
+  "files": {
+    "src/recoryn/ui/main.py": "build/gs-p01b/r3/candidate/src/recoryn/ui/main.py",
+    "tests/ui/test_gsp01b_safe_reads_ui.py": "build/gs-p01b/r3/candidate/tests/ui/test_gsp01b_safe_reads_ui.py",
+    "tests/ui/test_track_health_ui.py": "build/gs-p01b/r3/candidate/tests/ui/test_track_health_ui.py",
+    "docs/testing/gs-p01b-safe-reads-cases.md": "build/gs-p01b/r3c/candidate/docs/testing/gs-p01b-safe-reads-cases.md",
+    "docs/reviews/gs-p01b-safe-reads-review.md": "build/gs-p01b/publish/candidate/docs/reviews/gs-p01b-safe-reads-review.md"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "GS-P03-DECISIONS-R4",
+  "at": "2026-12-23T04:10:13Z",
+  "by": "rcy-claude04 (root verdict)",
+  "input": "build/gs-p03-contract/r3-review-root/report.md 43bcd76412a71c13 (CHANGES_REQUESTED S2 1 / S3 5; all r2-review items CLOSED; 119 rows verified)",
+  "S2-N1": "option 1: narrow mandatory MB-11 to 'code key missing in the deletion-family catch-all' (killed by LISTD/RETRY rows); classify the _error_code/_deletion_error_code swap as equivalent under canary input (static review); state in C-C2 that function choice is observable only when the first argument is a closed code or identifier wording; rows stay 119 for b/c",
+  "S3-N1": "adopt a/b/c: record the completed-deletion KeyError(revision_id) path in 1.1; TR-03/04 fixtures keep the deletion intent pending; KeyError -> EXPORT_FAILED mapping kept but its wording must not assert that originals are preserved (G-P12c fourth generic wording style)",
+  "S3-N2": "decide: export_target is a PySide6-free module; its worker takes read and recheck callables and returns closed failure kinds without importing ui; ui/content.py maps failure kinds and deletion exceptions to EXPORT_* codes and wording (reusing _DELETED_CODES there); TA-01 observes the failure kind at unit level; G-P14b may import export_target from the CLI without PySide6",
+  "S3-N3": "add two UI rows for TP-14 and TP-16 display wording (a 59, total 121); accept 121",
+  "S3-N4": "sync the contract with decisions-r3 (c separate and before G-P09b, G-P09b regression includes GS-P03c rows, DEF-P03-1 owner root after GS-P03b, a -> GS-P09 fixed order, r3 wording)",
+  "S3-N5": "adopt all wording fixes",
+  "rows": "a 59 / b 52 / c 10 = 121",
+  "unit_b": "unit b rows are unaffected by S2-N1..S3-N5 apart from S3-N4 text; b implementation may start once r4 is DRAFT_READY",
+  "author": "p9 r4 (pause G-P13b at a safe point), then root non-author recheck"
+}

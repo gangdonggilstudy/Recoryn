@@ -1,0 +1,9 @@
+{
+ "outcome": "FileNotFoundError",
+ "message": "[WinError 2] \uc9c0\uc815\ub41c \ud30c\uc77c\uc744 \ucc3e\uc744 \uc218 \uc5c6\uc2b5\ub2c8\ub2e4: 'C:\\\\Users\\\\gangd\\\\AppData\\\\Local\\\\Temp\\\\r21-verify-kc1na0zv\\\\copy\\\\sessions\\\\s\\\\staging\\\\4b9f558cb8fb4528808322f54269973c\\\\blocks.jsonl'",
+ "where": [
+  "    return os.stat(self, follow_symlinks=follow_symlinks)",
+  "           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+  "FileNotFoundError: [WinError 2] \uc9c0\uc815\ub41c \ud30c\uc77c\uc744 \ucc3e\uc744 \uc218 \uc5c6\uc2b5\ub2c8\ub2e4: 'C:\\\\Users\\\\gangd\\\\AppData\\\\Local\\\\Temp\\\\r21-verify-kc1na0zv\\\\copy\\\\sessions\\\\s\\\\staging\\\\4b9f558cb8fb4528808322f54269973c\\\\blocks.jsonl'"
+ ]
+}

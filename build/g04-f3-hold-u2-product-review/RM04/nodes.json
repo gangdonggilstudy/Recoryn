@@ -1,0 +1,4 @@
+[
+  "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L01]",
+  "tests/integration/test_unfinished_recovery.py::test_repeated_live_refusals_preserve_every_recording_block[G04-F4-LIVE-recover]"
+]

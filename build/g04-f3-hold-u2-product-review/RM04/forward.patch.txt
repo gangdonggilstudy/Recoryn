@@ -1,0 +1,4 @@
+                self._flush_control_health()
+
+--- REPLACE WITH ---
+                # mutation: omit known-fact control flush

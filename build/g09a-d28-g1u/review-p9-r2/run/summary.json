@@ -1,0 +1,54 @@
+{
+ "start_utc": "2026-12-23T00:59:33Z",
+ "r5-control": {
+  "label": "r5-control",
+  "memory": {
+   "ram_gb": 8.8,
+   "commit_free_gb": 4.7
+  },
+  "tests": 26,
+  "failed": [],
+  "wall_s": 3.5,
+  "test_sha256": "d2604d087159f75e96bc9b181b4691a392fd26c3fc133c1c4df01d8b41f4b9d3"
+ },
+ "r5-binding": {
+  "label": "r5-binding",
+  "memory": {
+   "ram_gb": 8.8,
+   "commit_free_gb": 4.6
+  },
+  "tests": 26,
+  "failed": [
+   {
+    "node": "test_private_legacy_g1u_literal_audit",
+    "message": "AssertionError: assert {'p9_binding_...on': []}, ...} == {'original_ro...rsion']}, ...}\n  \n  Omitting 5 identical items, use -vv to show\n  Left contains 1 more item:\n  {'p9_binding_probe': 1}\n  Use -v to get more diff",
+    "line": "            \"tests/unit/test_schema_catalog.py::test_private_legacy_g1u[PRIVATE-GU\""
+   }
+  ],
+  "wall_s": 4.0,
+  "test_sha256": "11e98006d6f5b2bab1480b9b790b18a6d2544987e865b62a15dc5bb440fd443c"
+ },
+ "r4-control": {
+  "label": "r4-control",
+  "memory": {
+   "ram_gb": 8.5,
+   "commit_free_gb": 4.6
+  },
+  "tests": 26,
+  "failed": [],
+  "wall_s": 3.5,
+  "test_sha256": "18068429863053b8227729b46f9c0a06cca34d7e39d857cfd2d6020f69dce32a"
+ },
+ "r4-binding": {
+  "label": "r4-binding",
+  "memory": {
+   "ram_gb": 8.4,
+   "commit_free_gb": 4.4
+  },
+  "tests": 26,
+  "failed": [],
+  "wall_s": 5.7,
+  "test_sha256": "6a8e3023dd1db0afd11f0d11a1d1f9a08441ef343744cd41788fa9dd6369760c"
+ },
+ "end_utc": "2026-12-23T00:59:54Z"
+}

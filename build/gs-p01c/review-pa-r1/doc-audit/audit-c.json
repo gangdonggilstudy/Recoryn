@@ -1,0 +1,678 @@
+{
+ "doc_rows": 70,
+ "doc_unique": 70,
+ "doc_first_last_line": [
+  78,
+  147
+ ],
+ "module_asserts": [
+  [
+   188,
+   "assert len(CASE_IDS) == 70 and len(set(CASE_IDS)) == 70"
+  ],
+  [
+   206,
+   "assert sorted(PARAM_IDS) == sorted(CASE_IDS)"
+  ]
+ ],
+ "functions": [
+  {
+   "function": "test_o1_direct_operation_failure_is_kept_in_the_result_area",
+   "line": 716,
+   "ids_expr": "K4_IDS",
+   "argvalues_expr": "K4_ROWS",
+   "n_ids": 16,
+   "n_values": 16
+  },
+  {
+   "function": "test_o1_refused_delete_after_its_intent_is_shown_and_requeried",
+   "line": 787,
+   "ids_expr": "K1_IDS",
+   "argvalues_expr": "K1_ROWS",
+   "n_ids": 12,
+   "n_values": 12
+  },
+  {
+   "function": "test_o1_unacknowledged_capture_refuses_the_delete_before_any_intent",
+   "line": 844,
+   "ids_expr": "K1F2_IDS",
+   "argvalues_expr": "K1F2_ROWS",
+   "n_ids": 2,
+   "n_values": 2
+  },
+  {
+   "function": "test_o1_unacknowledged_stop_releases_the_request_and_shows_the_failure",
+   "line": 899,
+   "ids_expr": "K3_IDS",
+   "argvalues_expr": "K3_ROWS",
+   "n_ids": 3,
+   "n_values": 3
+  },
+  {
+   "function": "test_o1_unacknowledged_close_keeps_the_failure_and_stops_polling",
+   "line": 936,
+   "ids_expr": "K2_IDS",
+   "argvalues_expr": "K2_ROWS",
+   "n_ids": 2,
+   "n_values": 2
+  },
+  {
+   "function": "test_lt01_a_running_operation_keeps_the_previous_failure",
+   "line": 997,
+   "ids_expr": "[LT_IDS[1]]",
+   "argvalues_expr": "[1]",
+   "n_ids": 1,
+   "n_values": 1
+  },
+  {
+   "function": "test_lt02_a_silent_success_clears_the_result_area",
+   "line": 1029,
+   "ids_expr": "[LT_IDS[2]]",
+   "argvalues_expr": "[2]",
+   "n_ids": 1,
+   "n_values": 1
+  },
+  {
+   "function": "test_lt03_a_result_success_replaces_the_failure",
+   "line": 1048,
+   "ids_expr": "[LT_IDS[3]]",
+   "argvalues_expr": "[3]",
+   "n_ids": 1,
+   "n_values": 1
+  },
+  {
+   "function": "test_lt04_a_second_failure_replaces_the_first",
+   "line": 1090,
+   "ids_expr": "[LT_IDS[4]]",
+   "argvalues_expr": "[4]",
+   "n_ids": 1,
+   "n_values": 1
+  },
+  {
+   "function": "test_lt05_a_result_survives_ticks_and_a_refresh_under_an_alert",
+   "line": 1109,
+   "ids_expr": "[LT_IDS[5]]",
+   "argvalues_expr": "[5]",
+   "n_ids": 1,
+   "n_values": 1
+  },
+  {
+   "function": "test_lt06_a_synchronous_refusal_replaces_the_result",
+   "line": 1144,
+   "ids_expr": "[LT_IDS[6]]",
+   "argvalues_expr": "[6]",
+   "n_ids": 1,
+   "n_values": 1
+  },
+  {
+   "function": "test_lt07_the_power_operation_after_a_failure_clears_the_result",
+   "line": 1173,
+   "ids_expr": "[LT_IDS[7]]",
+   "argvalues_expr": "[7]",
+   "n_ids": 1,
+   "n_values": 1
+  },
+  {
+   "function": "test_lt08_out_of_scope_notices_leave_the_result_area",
+   "line": 1229,
+   "ids_expr": "[LT_IDS[8]]",
+   "argvalues_expr": "[8]",
+   "n_ids": 1,
+   "n_values": 1
+  },
+  {
+   "function": "test_g05_delete_result_is_written_to_the_result_area",
+   "line": 1257,
+   "ids_expr": "G05_IDS",
+   "argvalues_expr": "G05_ROWS",
+   "n_ids": 8,
+   "n_values": 8
+  },
+  {
+   "function": "test_g05_retry_result_is_written_to_the_result_area",
+   "line": 1333,
+   "ids_expr": "RETRY_IDS",
+   "argvalues_expr": "RETRY_ROWS",
+   "n_ids": 4,
+   "n_values": 4
+  },
+  {
+   "function": "test_s1_device_refresh_result",
+   "line": 1388,
+   "ids_expr": "DEVICES_IDS",
+   "argvalues_expr": "TWO",
+   "n_ids": 2,
+   "n_values": 2
+  },
+  {
+   "function": "test_s1_started_writes_both_slots_directly",
+   "line": 1417,
+   "ids_expr": "STARTED_IDS",
+   "argvalues_expr": "STARTED_ROWS",
+   "n_ids": 3,
+   "n_values": 3
+  },
+  {
+   "function": "test_s1_asynchronous_refusal_result",
+   "line": 1458,
+   "ids_expr": "REFUSAL_IDS",
+   "argvalues_expr": "TWO",
+   "n_ids": 2,
+   "n_values": 2
+  },
+  {
+   "function": "test_s1_synchronous_refusal_result",
+   "line": 1488,
+   "ids_expr": "SYNC_IDS",
+   "argvalues_expr": "TWO",
+   "n_ids": 2,
+   "n_values": 2
+  },
+  {
+   "function": "test_s1_recovery_result",
+   "line": 1516,
+   "ids_expr": "RECOVERED_IDS",
+   "argvalues_expr": "TWO",
+   "n_ids": 2,
+   "n_values": 2
+  },
+  {
+   "function": "test_s1_finalize_result",
+   "line": 1545,
+   "ids_expr": "FINALIZED_IDS",
+   "argvalues_expr": "TWO",
+   "n_ids": 2,
+   "n_values": 2
+  },
+  {
+   "function": "test_s1_export_result",
+   "line": 1575,
+   "ids_expr": "EXPORTED_IDS",
+   "argvalues_expr": "TWO",
+   "n_ids": 2,
+   "n_values": 2
+  }
+ ],
+ "collected": 70,
+ "collected_unique": 70,
+ "n_functions": 22,
+ "len_mismatch": [],
+ "json_c": 70,
+ "doc_minus_test": [],
+ "test_minus_doc": [],
+ "doc_minus_json": [],
+ "json_minus_doc": [],
+ "doc_mentions_outside_set": [
+  "GSP01C-CANARY-7f3a"
+ ],
+ "test_duplicates": [],
+ "format_violations": [],
+ "family_counts": {
+  "O1": 35,
+  "LT": 8,
+  "G05": 12,
+  "S1": 15
+ },
+ "contract_enum": {
+  "O1": 35,
+  "LT": 8,
+  "G05": 12,
+  "S1": 15,
+  "total": 70
+ },
+ "contract_minus_test": [],
+ "test_minus_contract": [],
+ "receipt": [
+  {
+   "function": "test_o1_direct_operation_failure_is_kept_in_the_result_area",
+   "line": 716,
+   "receipt_lines": [
+    737,
+    767
+   ],
+   "open_lines": [
+    727
+   ]
+  },
+  {
+   "function": "test_o1_refused_delete_after_its_intent_is_shown_and_requeried",
+   "line": 787,
+   "receipt_lines": [
+    806
+   ],
+   "open_lines": [
+    800
+   ]
+  },
+  {
+   "function": "test_o1_unacknowledged_capture_refuses_the_delete_before_any_intent",
+   "line": 844,
+   "receipt_lines": [
+    866
+   ],
+   "open_lines": [
+    853
+   ]
+  },
+  {
+   "function": "test_o1_unacknowledged_stop_releases_the_request_and_shows_the_failure",
+   "line": 899,
+   "receipt_lines": [
+    915
+   ],
+   "open_lines": [
+    908
+   ]
+  },
+  {
+   "function": "test_o1_unacknowledged_close_keeps_the_failure_and_stops_polling",
+   "line": 936,
+   "receipt_lines": [
+    949
+   ],
+   "open_lines": [
+    945
+   ]
+  },
+  {
+   "function": "test_lt01_a_running_operation_keeps_the_previous_failure",
+   "line": 997,
+   "receipt_lines": [
+    1002
+   ],
+   "open_lines": [
+    1000
+   ]
+  },
+  {
+   "function": "test_lt02_a_silent_success_clears_the_result_area",
+   "line": 1029,
+   "receipt_lines": [
+    1034
+   ],
+   "open_lines": [
+    1032
+   ]
+  },
+  {
+   "function": "test_lt03_a_result_success_replaces_the_failure",
+   "line": 1048,
+   "receipt_lines": [
+    1066
+   ],
+   "open_lines": [
+    1056
+   ]
+  },
+  {
+   "function": "test_lt04_a_second_failure_replaces_the_first",
+   "line": 1090,
+   "receipt_lines": [
+    1095
+   ],
+   "open_lines": [
+    1093
+   ]
+  },
+  {
+   "function": "test_lt05_a_result_survives_ticks_and_a_refresh_under_an_alert",
+   "line": 1109,
+   "receipt_lines": [
+    1124
+   ],
+   "open_lines": [
+    1117
+   ]
+  },
+  {
+   "function": "test_lt06_a_synchronous_refusal_replaces_the_result",
+   "line": 1144,
+   "receipt_lines": [
+    1155
+   ],
+   "open_lines": [
+    1152
+   ]
+  },
+  {
+   "function": "test_lt07_the_power_operation_after_a_failure_clears_the_result",
+   "line": 1173,
+   "receipt_lines": [
+    1206
+   ],
+   "open_lines": [
+    1182
+   ]
+  },
+  {
+   "function": "test_lt08_out_of_scope_notices_leave_the_result_area",
+   "line": 1229,
+   "receipt_lines": [
+    1234,
+    1237
+   ],
+   "open_lines": [
+    1232
+   ]
+  },
+  {
+   "function": "test_g05_delete_result_is_written_to_the_result_area",
+   "line": 1257,
+   "receipt_lines": [
+    1283
+   ],
+   "open_lines": [
+    1277
+   ]
+  },
+  {
+   "function": "test_g05_retry_result_is_written_to_the_result_area",
+   "line": 1333,
+   "receipt_lines": [
+    1350
+   ],
+   "open_lines": [
+    1346
+   ]
+  },
+  {
+   "function": "test_s1_device_refresh_result",
+   "line": 1388,
+   "receipt_lines": [
+    1399
+   ],
+   "open_lines": [
+    1396
+   ]
+  },
+  {
+   "function": "test_s1_started_writes_both_slots_directly",
+   "line": 1417,
+   "receipt_lines": [
+    1429
+   ],
+   "open_lines": [
+    1426
+   ]
+  },
+  {
+   "function": "test_s1_asynchronous_refusal_result",
+   "line": 1458,
+   "receipt_lines": [
+    1471
+   ],
+   "open_lines": [
+    1466
+   ]
+  },
+  {
+   "function": "test_s1_synchronous_refusal_result",
+   "line": 1488,
+   "receipt_lines": [
+    1502
+   ],
+   "open_lines": [
+    1496
+   ]
+  },
+  {
+   "function": "test_s1_recovery_result",
+   "line": 1516,
+   "receipt_lines": [
+    1529
+   ],
+   "open_lines": [
+    1524
+   ]
+  },
+  {
+   "function": "test_s1_finalize_result",
+   "line": 1545,
+   "receipt_lines": [
+    1560
+   ],
+   "open_lines": [
+    1553
+   ]
+  },
+  {
+   "function": "test_s1_export_result",
+   "line": 1575,
+   "receipt_lines": [
+    1590
+   ],
+   "open_lines": [
+    1583
+   ]
+  }
+ ],
+ "contract_expected_sizes": {
+  "R05b": 2,
+  "R05d": 2,
+  "MO-1": 11,
+  "MO-2(r4 55)": 55,
+  "MO-2(+RT 59)": 59,
+  "MO-3": 20,
+  "MO-4": 7,
+  "MO-5": 12,
+  "MO-7": 8,
+  "MO-8": 4,
+  "MG10(r4 4)": 4,
+  "MG10(+RT 6)": 6,
+  "MG11": 2
+ },
+ "mutation": {
+  "R05b": {
+   "contract_n": 2,
+   "summary_failed_n": 2,
+   "summary_expected_n": 2,
+   "summary_expected_eq_contract": true,
+   "summary_expected_minus_contract": [],
+   "contract_minus_summary_expected": [],
+   "contract_missing_in_summary_failed": [],
+   "xml_total": 70,
+   "xml_errors": 0,
+   "xml_failed_n": 2,
+   "xml_eq_summary": true,
+   "contract_missing_in_xml_failed": []
+  },
+  "R05d": {
+   "contract_n": 2,
+   "summary_failed_n": 2,
+   "summary_expected_n": 2,
+   "summary_expected_eq_contract": true,
+   "summary_expected_minus_contract": [],
+   "contract_minus_summary_expected": [],
+   "contract_missing_in_summary_failed": [],
+   "xml_total": 70,
+   "xml_errors": 0,
+   "xml_failed_n": 2,
+   "xml_eq_summary": true,
+   "contract_missing_in_xml_failed": []
+  },
+  "MO-1": {
+   "contract_n": 11,
+   "summary_failed_n": 26,
+   "summary_expected_n": 11,
+   "summary_expected_eq_contract": true,
+   "summary_expected_minus_contract": [],
+   "contract_minus_summary_expected": [],
+   "contract_missing_in_summary_failed": [],
+   "xml_total": 70,
+   "xml_errors": 0,
+   "xml_failed_n": 26,
+   "xml_eq_summary": true,
+   "contract_missing_in_xml_failed": []
+  },
+  "MO-2(r4 55)": {
+   "contract_n": 55,
+   "summary_failed_n": 66,
+   "summary_expected_n": 59,
+   "summary_expected_eq_contract": false,
+   "summary_expected_minus_contract": [
+    "GSP01C-G05-A0-RT-DONE",
+    "GSP01C-G05-A0-RT-FAIL",
+    "GSP01C-G05-A1-RT-DONE",
+    "GSP01C-G05-A1-RT-FAIL"
+   ],
+   "contract_minus_summary_expected": [],
+   "contract_missing_in_summary_failed": [],
+   "xml_total": 70,
+   "xml_errors": 0,
+   "xml_failed_n": 66,
+   "xml_eq_summary": true,
+   "contract_missing_in_xml_failed": []
+  },
+  "MO-2(+RT 59)": {
+   "contract_n": 59,
+   "summary_failed_n": 66,
+   "summary_expected_n": 59,
+   "summary_expected_eq_contract": true,
+   "summary_expected_minus_contract": [],
+   "contract_minus_summary_expected": [],
+   "contract_missing_in_summary_failed": [],
+   "xml_total": 70,
+   "xml_errors": 0,
+   "xml_failed_n": 66,
+   "xml_eq_summary": true,
+   "contract_missing_in_xml_failed": []
+  },
+  "MO-3": {
+   "contract_n": 20,
+   "summary_failed_n": 66,
+   "summary_expected_n": 20,
+   "summary_expected_eq_contract": true,
+   "summary_expected_minus_contract": [],
+   "contract_minus_summary_expected": [],
+   "contract_missing_in_summary_failed": [],
+   "xml_total": 70,
+   "xml_errors": 0,
+   "xml_failed_n": 66,
+   "xml_eq_summary": true,
+   "contract_missing_in_xml_failed": []
+  },
+  "MO-4": {
+   "contract_n": 7,
+   "summary_failed_n": 7,
+   "summary_expected_n": 7,
+   "summary_expected_eq_contract": true,
+   "summary_expected_minus_contract": [],
+   "contract_minus_summary_expected": [],
+   "contract_missing_in_summary_failed": [],
+   "xml_total": 70,
+   "xml_errors": 0,
+   "xml_failed_n": 7,
+   "xml_eq_summary": true,
+   "contract_missing_in_xml_failed": []
+  },
+  "MO-5": {
+   "contract_n": 12,
+   "summary_failed_n": 12,
+   "summary_expected_n": 12,
+   "summary_expected_eq_contract": true,
+   "summary_expected_minus_contract": [],
+   "contract_minus_summary_expected": [],
+   "contract_missing_in_summary_failed": [],
+   "xml_total": 70,
+   "xml_errors": 0,
+   "xml_failed_n": 12,
+   "xml_eq_summary": true,
+   "contract_missing_in_xml_failed": []
+  },
+  "MO-7": {
+   "contract_n": 8,
+   "summary_failed_n": 8,
+   "summary_expected_n": 8,
+   "summary_expected_eq_contract": true,
+   "summary_expected_minus_contract": [],
+   "contract_minus_summary_expected": [],
+   "contract_missing_in_summary_failed": [],
+   "xml_total": 70,
+   "xml_errors": 0,
+   "xml_failed_n": 8,
+   "xml_eq_summary": true,
+   "contract_missing_in_xml_failed": []
+  },
+  "MO-8": {
+   "contract_n": 4,
+   "summary_failed_n": 4,
+   "summary_expected_n": 4,
+   "summary_expected_eq_contract": true,
+   "summary_expected_minus_contract": [],
+   "contract_minus_summary_expected": [],
+   "contract_missing_in_summary_failed": [],
+   "xml_total": 70,
+   "xml_errors": 0,
+   "xml_failed_n": 4,
+   "xml_eq_summary": true,
+   "contract_missing_in_xml_failed": []
+  },
+  "MG10(r4 4)": {
+   "contract_n": 4,
+   "summary_failed_n": 31,
+   "summary_expected_n": 6,
+   "summary_expected_eq_contract": false,
+   "summary_expected_minus_contract": [
+    "GSP01C-G05-A1-RT-DONE",
+    "GSP01C-G05-A1-RT-FAIL"
+   ],
+   "contract_minus_summary_expected": [],
+   "contract_missing_in_summary_failed": [],
+   "xml_total": 70,
+   "xml_errors": 0,
+   "xml_failed_n": 31,
+   "xml_eq_summary": true,
+   "contract_missing_in_xml_failed": []
+  },
+  "MG10(+RT 6)": {
+   "contract_n": 6,
+   "summary_failed_n": 31,
+   "summary_expected_n": 6,
+   "summary_expected_eq_contract": true,
+   "summary_expected_minus_contract": [],
+   "contract_minus_summary_expected": [],
+   "contract_missing_in_summary_failed": [],
+   "xml_total": 70,
+   "xml_errors": 0,
+   "xml_failed_n": 31,
+   "xml_eq_summary": true,
+   "contract_missing_in_xml_failed": []
+  },
+  "MG11": {
+   "contract_n": 2,
+   "summary_failed_n": 3,
+   "summary_expected_n": 2,
+   "summary_expected_eq_contract": true,
+   "summary_expected_minus_contract": [],
+   "contract_minus_summary_expected": [],
+   "contract_missing_in_summary_failed": [],
+   "xml_total": 70,
+   "xml_errors": 0,
+   "xml_failed_n": 3,
+   "xml_eq_summary": true,
+   "contract_missing_in_xml_failed": []
+  }
+ },
+ "summary_keys": [
+  "MG10",
+  "MG11",
+  "MG11a",
+  "MLT-1",
+  "MLT-3",
+  "MO-1",
+  "MO-12",
+  "MO-2",
+  "MO-3",
+  "MO-4",
+  "MO-5",
+  "MO-6a",
+  "MO-6b",
+  "MO-6c",
+  "MO-7",
+  "MO-8",
+  "R05b",
+  "R05d",
+  "R05x-a",
+  "R05x-b"
+ ]
+}

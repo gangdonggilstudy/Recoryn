@@ -1,0 +1,16 @@
+fix: keep the consent panel status in step with its context
+
+The consent panel could show a status that belonged to a previous
+session, scope or data kind. It now shows checking until the new
+context answers, shows the pending wording while a selection is
+pending, clears stale errors when the context changes, and drops the
+cached view and the command nonce of a kind whose scope or data kind
+changed so late replies from the old context are ignored. Consent is
+never revoked or re-requested by these changes, and nothing is sent.
+
+Add 277 rows for the enumerated cases. Update one assertion in the
+secret lifetime test that pinned the old cached view, and add a node
+that keeps a stale cached view through a same-intent refresh so the
+settle helper still cannot report a masked view as done. Record the
+cases in docs/testing/gs-p01a-consent-status-cases.md and the
+independent reviews in docs/reviews/gs-p01a-consent-status-review.md.

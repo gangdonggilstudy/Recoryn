@@ -1,0 +1,25 @@
+{
+ "id": "PM-41",
+ "title": "a schedule and its tail without a poller",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "            self._due = self._clock() + RETRY_DELAYS[self._retries] if self._poll else None",
+   "            self._due = self._clock() + RETRY_DELAYS[self._retries]"
+  ],
+  [
+   "return self._due if self._poll and not self.closed else None",
+   "return self._due if not self.closed else None"
+  ],
+  [
+   "retrying=self._poll and self._due is not None and not self.closed,",
+   "retrying=self._due is not None and not self.closed,"
+  ],
+  [
+   "if self.closed or store is None or not self._poll or due is None or self._ticket:",
+   "if self.closed or store is None or due is None or self._ticket:"
+  ]
+ ],
+ "expect": "RR-43",
+ "optional": false
+}

@@ -1,0 +1,2 @@
+{"returncode": 0, "wall_s": 4.7, "tail": ["..................                                                       [100%]", "18 passed in 4.06s"], "memory": [{"t": "13:24:07", "free_ram_gb": 13.41, "commit_free_gb": 9.86}]}
+{"tests": 18, "failures": 0, "errors": 0, "skipped": 0, "passed": 18} 0

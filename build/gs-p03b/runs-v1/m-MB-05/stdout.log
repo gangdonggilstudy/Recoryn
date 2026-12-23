@@ -1,0 +1,69 @@
+..............................................F.....                     [100%]
+================================== FAILURES ===================================
+_____ test_network_target_is_refused_before_any_path_access[GSP03B-RE-04] _____
+
+case_id = 'GSP03B-RE-04'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-05/bt/test_network_target_is_refused0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001EFCD87ECF0>
+
+    @case("GSP03B-RE-04")
+    def test_network_target_is_refused_before_any_path_access(
+        case_id: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        root = tmp_path / "lib"
+        session = finalized(root)
+        touched: list[str] = []
+    
+        def unc(value: Any) -> bool:
+            return str(value).startswith(("\\\\", "//"))
+    
+        real_path_lstat, real_lstat, real_stat = Path.lstat, os.lstat, os.stat
+    
+        def path_lstat(self: Path, *args: Any, **kwargs: Any) -> Any:
+            if unc(self):
+                touched.append(str(self))
+                raise AssertionError("a UNC path was touched")
+            return real_path_lstat(self, *args, **kwargs)
+    
+        def guarded(real: Callable[..., Any]) -> Callable[..., Any]:
+            def call(path: Any, *args: Any, **kwargs: Any) -> Any:
+                if unc(path):
+                    touched.append(str(path))
+                    raise AssertionError("a UNC path was touched")
+                return real(path, *args, **kwargs)
+    
+            return call
+    
+        monkeypatch.setattr(Path, "lstat", path_lstat)
+        monkeypatch.setattr(os, "lstat", guarded(real_lstat))
+        monkeypatch.setattr(os, "stat", guarded(real_stat))
+>       code, out = run(["--root", str(root), "export", session, "--output", "\\\\srv\\share\\out"])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\e2e\test_gsp03b_cli_output.py:268: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\e2e\test_gsp03b_cli_output.py:47: in run
+    code = cli.main(argv)
+           ^^^^^^^^^^^^^^
+src\recoryn\cli.py:444: in main
+    result = _export(library, args.session_id, args.output)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\cli.py:228: in _export
+    destination = _output_directory(output, library.root)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\cli.py:196: in _output_directory
+    metadata = ancestor.lstat()
+               ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('//srv/share/out'), args = (), kwargs = {}
+
+    def path_lstat(self: Path, *args: Any, **kwargs: Any) -> Any:
+        if unc(self):
+            touched.append(str(self))
+>           raise AssertionError("a UNC path was touched")
+E           AssertionError: a UNC path was touched
+
+tests\e2e\test_gsp03b_cli_output.py:253: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_network_target_is_refused_before_any_path_access[GSP03B-RE-04]

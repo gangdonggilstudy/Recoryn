@@ -1,0 +1,3 @@
+{"node": "tests/ui/test_pb_gp12c_combined_variant.py::test_pb_combined_soft", "phase": "setup", "outcome": "passed", "duration": 0.012689899995166343, "longrepr": null}
+{"node": "tests/ui/test_pb_gp12c_combined_variant.py::test_pb_combined_soft", "phase": "call", "outcome": "passed", "duration": 0.2684116999953403, "longrepr": null}
+{"node": "tests/ui/test_pb_gp12c_combined_variant.py::test_pb_combined_soft", "phase": "teardown", "outcome": "passed", "duration": 0.015749199999845587, "longrepr": null}

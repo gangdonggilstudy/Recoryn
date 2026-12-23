@@ -1,0 +1,18 @@
+{
+  "id": "R17-RECHECK-R8",
+  "at": "2026-12-22T23:37:06Z",
+  "by": "rcy-claude04 (root verdict)",
+  "inputs": {
+    "recheck": "build/g04-f3-hold-u2-product-review/recheck-r8.md (pB CHANGES_REQUESTED S2 1 / S3 3; R-07..10 and PERF-01 CLOSED)",
+    "gate_ci": "run 51139185635 on exact R16 tree 2e38575: core3.11 1 failed (G05-TRACE-depth-4 subprocess.TimeoutExpired) / 31327 passed; core3.13 success; coverage budget step not reached; log build/ci-evidence/r16-gate-2e38575-core311.log"
+  },
+  "verdicts": {
+    "U2P-R-12": "ACCEPT S2, blocks publish (now confirmed by root CI). FIX-R17 must cut the per-read R-connection cost so the property trace completes inside its existing budget on CI. Options to evaluate with a written safety argument and an independent safety check: per-section read-loan reuse (one R connection for the statements of one read section), identity check once per loan acquisition using the open handle, or another design; DATABASE_REPLACED detection and the existing lane/root invariants must not weaken; do not raise the test timeout. Measure by call counts (R connects, identity checks per trace step) plus the actual node wall time on a CRLF copy.",
+    "U2P-R-11": "ACCEPT S3; extend the R09 literal normalization to the combined state (.tmp- journal name + user_version 2) for page/list, differential oracle against the fence-free plain Library",
+    "U2P-R-13": "ACCEPT S3; make the I10 delta structural: the observation lateness must not enter the measured delta (separate hold measurement from observation wait, or assert counts), no larger time limits",
+    "U2P-R-14": "ACCEPT S3; pin the order between the sealer _mark_interrupted and the preceding fence in D08 (forced order or two explicit rows), or record the cause if it is a legitimate dual outcome with both expectations hand-written"
+  },
+  "author": "rcy-claude-pa (FIX-R17)",
+  "reviewer": "rcy-claude-pb (recheck-r9)",
+  "gate": "exact tree on current main via remote CI (full suite + coverage budgets + wheel) plus local targeted runs"
+}

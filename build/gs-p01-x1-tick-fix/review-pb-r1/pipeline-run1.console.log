@@ -1,0 +1,6 @@
+{"label": "repro-base-lf", "exit": 0, "wall": 41.034}
+{"label": "repro-cand-lf", "exit": 1, "wall": 39.393}
+{"label": "pb-base-lf", "exit": 1, "wall": 81.555}
+{"label": "pb-cand-lf", "exit": 1, "wall": 82.867}
+{"label": "pb-cand-crlf", "exit": 1, "wall": 82.419}
+{"pipeline_codes": [0, 1, 1, 1, 1]}

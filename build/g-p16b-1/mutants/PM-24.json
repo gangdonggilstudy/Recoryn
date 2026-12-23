@@ -1,0 +1,17 @@
+{
+ "id": "PM-24",
+ "title": "LOCALAPPDATA and lock places not checked",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "for place in reversed(list(location.parents)[:3]):",
+   "for place in reversed(list(location.parents)[:2]):"
+  ],
+  [
+   "for place in (location, location.with_name(LOCK_NAME)):",
+   "for place in (location,):"
+  ]
+ ],
+ "expect": "PF LOCALAPPDATA 3, lock 3",
+ "optional": false
+}

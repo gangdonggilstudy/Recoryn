@@ -11,8 +11,8 @@
   },
   "tests/unit/test_schema_catalog.py": {
     "base_sha256": "a373765fefc43990743b9570263c14d230630ba17de5959070fa99236a8ba08a",
-    "candidate_unformatted_sha256": "591d2864e7582e6eb3a38d52bedccfb4648e72b40e94ca3c5f187b64a81130db",
-    "bytes": 4397575
+    "candidate_unformatted_sha256": "18068429863053b8227729b46f9c0a06cca34d7e39d857cfd2d6020f69dce32a",
+    "bytes": 4398030
   },
   "tests/property/test_management_wire_case_space.py": {
     "base_sha256": "b9aa53a1f01a0d747738a31e6a8def10ffca44d42cb717440e23009fc881ee0a",

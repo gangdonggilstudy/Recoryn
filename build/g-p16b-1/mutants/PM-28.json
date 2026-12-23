@@ -1,0 +1,13 @@
+{
+ "id": "PM-28",
+ "title": "a re-query closed before it ran still reads",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "            if self.closed:\n                return None  # closed before it ran: no store I/O at all",
+   "            if False:  # PM-28\n                return None"
+  ]
+ ],
+ "expect": "RR-39",
+ "optional": false
+}

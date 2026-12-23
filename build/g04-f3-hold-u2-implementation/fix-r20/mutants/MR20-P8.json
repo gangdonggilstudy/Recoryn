@@ -1,0 +1,6 @@
+{
+ "file": "src/recoryn/storage/library.py",
+ "old": "                            self._health_verified = observed\n",
+ "new": "                            pass\n",
+ "expect": "P1 (nothing is ever reused)"
+}

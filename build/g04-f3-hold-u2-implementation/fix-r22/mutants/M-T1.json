@@ -1,0 +1,6 @@
+{
+ "file": "tests/integration/test_append_durability_crash.py",
+ "old": "            assert info[\"records\"] == [], T1_REFUSAL\n",
+ "new": "",
+ "expect": "G17-T1-NEG journal, pcm"
+}

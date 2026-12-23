@@ -1,0 +1,15 @@
+{
+ "file": "src/recoryn/ui/main.py",
+ "old": "    for kind, closed in _DELETION_CODES:\n",
+ "new": "    for kind, closed in ():\n",
+ "contract_rows": [
+  "GSP01C-O1-K1-A0-F3",
+  "GSP01C-O1-K1-A0-F4",
+  "GSP01C-O1-K1-A1-F3",
+  "GSP01C-O1-K1-A1-F4",
+  "GSP01C-O1-K1-A2-F3",
+  "GSP01C-O1-K1-A2-F4",
+  "GSP01C-O1-K1-A3-F3",
+  "GSP01C-O1-K1-A3-F4"
+ ]
+}

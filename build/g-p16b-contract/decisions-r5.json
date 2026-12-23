@@ -1,0 +1,9 @@
+{
+  "id": "G-P16B-DECISIONS-R5",
+  "at": "2026-12-23T10:28:46Z",
+  "by": "rcy-claude04 (root verdict)",
+  "input": "build/g-p16b-1/review-p9-r1/report.md 99e66b56b53ea296 (ACCEPTABLE S3 1 GP16B1-P9-01)",
+  "GP16B1-P9-01": "option (a): keep the current safe behavior (R3-I1 wins: the first reset on a shadow-only adopted INVALID returns CONFLICT/UNOBSERVED with the INVALID display and the file unchanged; the second reset saves the browsed value); add one row in unit 1 r2 pinning that sequence; mutant MP9-6 must be killed by it; record the cell result in g16 document section 11",
+  "TX-09 observation": "no change (wording promises no save)",
+  "publish": "after r2 recheck by p9 (short), stack on the publish chain"
+}

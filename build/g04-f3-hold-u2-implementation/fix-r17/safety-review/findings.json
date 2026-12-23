@@ -1,0 +1,152 @@
+{
+ "review": "FIX-R17 U2P-R-12 adversarial safety review (pA sub-agent; not an approval, not the official non-author review)",
+ "target": {
+  "candidate": "build/g04-f3-hold-u2-implementation/fix-r17/candidate/src/recoryn/storage/_library_db.py",
+  "lf_sha256": "865e0cba5e6070db1010a68ac51246ada86613d4ed09fd1f5779697a15f390c5",
+  "tree": "git archive 4d7b297 (core.autocrlf=false) + 19 fix-r17/candidate files (make_tree.py output in make_tree.log), LF",
+  "python": "3.13.1 / SQLite 3.45.3 (Windows 11)",
+  "line_basis": "R17 candidate LF line numbers"
+ },
+ "runs": {
+  "final": {"junit": "junit-final.xml", "log": "run-final.log", "result": "28 passed (each probe asserts the observed fact: counterexample reproduced or invariant confirmed)"},
+  "mx14_author_rows": {"junit": "junit-mx14.xml", "log": "run-mx14.log", "result": "MX14 applied: author RP 23 rows passed (mutant survives); P08 2 rows failed (mutant killed)"},
+  "mx14_lane_rows": {"junit": "junit-mx14-lane.xml", "log": "run-mx14-lane.log", "result": "MX14 applied: test_library_db_lane L01..L24 24 passed (mutant survives, incl. L21 R16-R01)"},
+  "earlier": ["run1.log/junit-run1.xml (first draft; 2 probe-shape failures, corrected)", "run2.log/junit-run2.xml", "run3-p08.log/junit-run3-p08.xml"]
+ },
+ "findings": [
+  {
+   "id": "SR17-01",
+   "severity": "S2",
+   "title": "Clean close no longer checkpoints: idle readonly readers are closed after the read-write slots, so -wal/-shm remain and the main DB file is not self-contained",
+   "evidence_lines": [
+    "_library_db.py:1046-1054 slots (L/M/W, read-write) are closed first",
+    "_library_db.py:1061-1069 idle readonly readers are closed last",
+    "_library_db.py:837-843 R handles are mode=ro (cannot checkpoint); WAL connections keep a SHARED lock, so the RW close cannot take EXCLUSIVE while idle R is open",
+    "safety.md:139-145 (§5 수명과 자원) and :145 do not cover the close-order effect"
+   ],
+   "reproduced": true,
+   "probe": "test_p01_owner_close_leaves_wal[2|0], test_p01_library_close_leaves_wal[2|0], test_p01_fix_direction_idle_first",
+   "facts": {
+    "owner_pool": {"wal_exists": true, "wal_size": 4152, "main_file_only_rows": 1, "reopened_rows": 2},
+    "owner_r16_path_limit0": {"wal_exists": false, "main_file_only_rows": 2},
+    "library_pool": {"wal_exists": true, "wal_size": 148352, "main_file_only_sessions": "OperationalError: no such table: sessions", "reopened_sessions": 2},
+    "library_r16_path_limit0": {"wal_exists": false, "main_file_only_sessions": 2},
+    "fix_idle_first": {"wal_exists": false, "main_file_only_rows": 2}
+   },
+   "impact": "No loss on a normal SQLite reopen (WAL recovery). But after every clean shutdown whose last-closing owner had an idle reader (Library, ContentStore and JobStore all pool R), all commits since the last auto-checkpoint exist only in library.sqlite-wal; for a small library the main file has no schema at all. Any single-file copy/backup/sync of the closed library is stale or empty. R16 left a checkpointed self-contained file. No product code copies library.sqlite today (grep), so S3 is arguable; graded S2 because it is a silent persistence-state regression outside the written safety argument with a one-line fix.",
+   "suggestion": "In _close_native, after the _active==0 wait, close idle readers (and failed_readers) before the read-write slots so the last close is read-write and checkpoints/deletes the WAL (verified by test_p01_fix_direction_idle_first). Add an RP-E row: owner with an idle reader closes -> no -wal, main-file-only copy has the rows, differential against limit 0."
+  },
+  {
+   "id": "SR17-02",
+   "severity": "S3",
+   "title": "Retention test `in_transaction` does not detect a pinned read snapshot; a reader with a still-active raw statement is retained and the next loan reads stale data",
+   "evidence_lines": [
+    "_library_db.py:890-900 _retain_reader checks only connection.in_transaction",
+    "_library_db.py:699-705 release closes only _CursorLoan cursors, not raw cursors",
+    "content/store.py:1156-1157 and jobs/__init__.py:1033-1034 expose the raw R connection (loan._check()) to read bodies",
+    "safety.md:131-136 (§4) claims in_transaction False implies the newest committed snapshot"
+   ],
+   "reproduced": true,
+   "probe": "test_p02_pinned_snapshot_reused[transaction|plain|frame_local-2|0]",
+   "facts": {
+    "transaction_pool": {"in_transaction_at_release": false, "retained": true, "reused": true, "seen_marker": 1, "expected_fresh": 2, "wal_checkpoint_passive": [0, 1, 0]},
+    "plain_pool": {"retained": true, "reused": true, "seen_marker": 1},
+    "r16_path_limit0": {"seen_marker": 2},
+    "frame_local_pool": {"retained": true, "seen_marker": 2, "note": "local cursor dies on return right after release; only a cross-thread borrow in that window could see the pinned snapshot (not constructed)"}
+   },
+   "impact": "Latent. No product read body keeps a raw cursor alive past the loan (AST scan of content/store.py, jobs/__init__.py, storage/library.py: every raw execute is a fetched temporary; the only kept cursors are _RowsCursor/_CursorLoan). The written argument in §4 is false as stated and nothing defends the contract.",
+   "suggestion": "Correct safety.md §4. Either do not retain loans whose raw connection left _library_db (ContentStore/JobStore _connection_read), or make those paths track/close their raw cursors before release; add an RP row (raw cursor alive at release -> not retained, next read fresh)."
+  },
+  {
+   "id": "SR17-03",
+   "severity": "S3",
+   "title": "A raw handle captured from a returned R loan stays usable and is lent to the next loan (R16: closed, ProgrammingError)",
+   "evidence_lines": [
+    "_library_db.py:723-727 retained connection is not closed; the old loan's slot.connection still references it",
+    "_library_db.py:948-950 next loan receives the same object"
+   ],
+   "reproduced": true,
+   "probe": "test_p03_stale_raw_reference[2|0]",
+   "facts": {"pool": {"usable_after_release": true, "shared": true}, "r16_path_limit0": {"usable_after_release": false, "shared": false}},
+   "impact": "Latent: product clears _sql_local.connection in finally before release (content/store.py:1157-1163, jobs/__init__.py:1034-1040) and nothing outside _library_db reads loan.slot (grep). With check_same_thread=False a leaked reference would share a connection with another thread's loan instead of failing closed.",
+   "suggestion": "Document the no-escape contract next to _retain_reader; same remedy as SR17-02 (no retention for raw-exposed loans) closes both."
+  },
+  {
+   "id": "SR17-04",
+   "severity": "S3",
+   "title": "Connection-local state outside _configure survives reuse (reverse_unordered_selects, case_sensitive_like, ATTACH); _LooseSQLAccess sends `PRAGMA x(v)` to R",
+   "evidence_lines": [
+    "_library_db.py:812-831 _configure rewrites only foreign_keys, busy_timeout, query_only and validates WAL/user_version",
+    "_library_db.py:890-900 _retain_reader resets only authorizer and trace",
+    "library.py:6367-6369 readonly = SELECT/EXPLAIN/WITH or PRAGMA without '=' (call form `PRAGMA case_sensitive_like(1)` classified as a read -> R)",
+    "case-space.md:20 (R12-2 '같은 설정') and :46 (C partition lists only 3 PRAGMAs)"
+   ],
+   "reproduced": true,
+   "probe": "test_p04_connection_local_state[2|0], test_p04_loose_pragma_call_form_reaches_pooled_r[2|0]",
+   "facts": {
+    "pool": {"reverse_unordered_selects": 1, "'a' LIKE 'A'": 0, "database_list": ["main", "temp", "aux"], "attach_under_query_only": "ok", "create_temp_table": "OperationalError: attempt to write a readonly database"},
+    "r16_path_limit0": {"reverse_unordered_selects": 0, "'a' LIKE 'A'": 1, "database_list": ["main"]},
+    "loose_pool_next_read_like": 0,
+    "loose_r16_next_read_like": 1
+   },
+   "impact": "Latent: product code issues none of these on R (grep for create_function/collation/aggregate, progress handler, text_factory, setlimit, ATTACH, load_extension, blobopen, autocommit, isolation_level, PRAGMA call form: 0 hits on the library DB). R12-2 overstates equivalence; an ATTACH of a file would also keep that file open on an idle reader.",
+   "suggestion": "Narrow R12-2 to the configured set and state the contract (R loans must not change connection-local state); classify `PRAGMA name(arg)` as a write in _LooseSQLAccess; optionally refuse retention when `PRAGMA database_list` has more than main/temp."
+  },
+  {
+   "id": "SR17-05",
+   "severity": "S3",
+   "title": "P-ACQ scope boundary is not pinned: over-extending the acquisition cover to loan-bound views (write sections, explicit loans) survives every author RP row and L01..L24",
+   "evidence_lines": [
+    "_library_db.py:965 every new loan (L/M/W/R) gets acquired_checked=True",
+    "_library_db.py:1177 loan-bound view uses _check() (correct today)",
+    "mutants/r12-mutants.json MP13/MP14/MP16 cover nesting and the R materialize only",
+    "safety.md:77-82 (§2b 적용하지 않은 곳) states M/W and loan.execute are excluded, without a row"
+   ],
+   "reproduced": true,
+   "probe": "test_p08_loan_view_first_statement_checked[M|R] (passes on candidate); mutant mx14-mutant.json",
+   "facts": {
+    "candidate": {"M": ["raise", ["DATABASE_REPLACED"]], "R": ["raise", ["DATABASE_REPLACED"]]},
+    "MX14_author_RP_rows": "23 passed (survives)",
+    "MX14_lane_rows_L01_L24": "24 passed (survives)",
+    "MX14_P08": "2 failed: ('value', [(7,)]) returned under a mismatched identity"
+   },
+   "impact": "Test gap, not a code defect. A later change that lets a write view's first statement (after root re-acquisition and section work) ride on the try_borrow entry check would pass the suite as far as checked here. Other test files were not run under MX14; no other test file manipulates DB identity (grep), so survival there is inferred, not run.",
+   "suggestion": "Add RP-G03 = P08 (identity swap between borrow and the first statement of an M view and of an explicit R loan view -> DATABASE_REPLACED) and add MX14 to r12-mutants.json."
+  }
+ ],
+ "observations": [
+  {
+   "id": "OBS-1",
+   "title": "P-ACQ detection window (author-acknowledged, safety.md §2b)",
+   "probe": "test_p09_swap_during_reuse_configure[2|0]",
+   "facts": {"pool": ["value", [[7]]], "limit0": ["raise", ["DATABASE_REPLACED"]]},
+   "note": "A replacement that becomes visible after the entry check, during _reuse_reader/_configure, is not refused for that materialized read; the handle reads the original inode. Root decision R17-RECHECK-R8 lists 'identity check once per loan acquisition using the open handle' as an option, so this is a scope judgement for pB, not a finding here."
+  },
+  {
+   "id": "OBS-2",
+   "title": "P-ID equals the R16 rule on every reachable input tried",
+   "probe": "test_p06_identity_rule_differential",
+   "facts": "identical outcome for: identity built from an 8.3 short path (canonical long), parent case-rename, file case-rename, parent replaced by a file, file replaced by a directory, hard link added, parent missing; differs only for a hand-built non-canonical identity path (R16 REPLACED, R17 PASS), which no product or test path constructs (identities come from read()).",
+   "note": "Not run: subst drive (would change machine state), case-sensitive directories, cross-volume serial collisions, true concurrent path races."
+  },
+  {
+   "id": "OBS-3",
+   "title": "P-ACQ cover is consumed only by a new R loan's first materialized statement",
+   "probe": "test_p05_acquisition_cover_invariant",
+   "facts": "event logs for cold/warm materialize, nested borrow (used and unused outer), readonly_snapshot child, explicit loan view, R transaction: every traced caller statement is preceded by an identity check after the previous caller statement (COMMIT excluded); violations {}."
+  },
+  {
+   "id": "OBS-4",
+   "title": "Close/release race leaves nothing open",
+   "probe": "test_p07_close_release_race[2|0 x legacy|no-legacy] (25 rounds x 4 threads each)",
+   "facts": "open_after_close 0, idle 0, _active 0, CLOSED in every round. 'database is locked' appears only without a legacy handle and equally with limit 0 (28/114 vs 33/84 connections): fresh-WAL index initialisation with timeout 0, pre-existing and not reachable in the product shape (0 with legacy)."
+  }
+ ],
+ "not_verified": [
+  "Python 3.11 runtime (set_authorizer(None) is documented for 3.11+; only 3.13 was run)",
+  "CRLF tree, full suite, coverage, mutation bundle (not run by rule)",
+  "Real OS file replacement while a connection is open (Windows blocks it; only expected-identity swaps were used)",
+  "MX14 against test files other than test_library_db_lanes.py",
+  "Cross-thread borrow inside the frame_local window of SR17-02"
+ ]
+}

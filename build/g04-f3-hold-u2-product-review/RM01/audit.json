@@ -1,0 +1,94 @@
+{
+  "exit": 1,
+  "child_wall": 3.2782464000047185,
+  "config": {
+    "rootpath": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM01\\tree",
+    "inipath": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM01\\tree\\pyproject.toml",
+    "invocation": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM01\\tree"
+  },
+  "origins": {
+    "recoryn": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM01\\tree\\src\\recoryn\\__init__.py",
+    "recoryn.domain": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM01\\tree\\src\\recoryn\\domain\\__init__.py",
+    "recoryn.content.models": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM01\\tree\\src\\recoryn\\content\\models.py",
+    "recoryn.jobs.failures": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM01\\tree\\src\\recoryn\\jobs\\failures.py",
+    "recoryn.storage._safe": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM01\\tree\\src\\recoryn\\storage\\_safe.py",
+    "recoryn.storage._coordination": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM01\\tree\\src\\recoryn\\storage\\_coordination.py",
+    "recoryn.storage.chunks": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM01\\tree\\src\\recoryn\\storage\\chunks.py",
+    "recoryn.domain.capture_health": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM01\\tree\\src\\recoryn\\domain\\capture_health.py",
+    "recoryn.storage._library_db": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM01\\tree\\src\\recoryn\\storage\\_library_db.py",
+    "recoryn.storage.deletion_history": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM01\\tree\\src\\recoryn\\storage\\deletion_history.py",
+    "recoryn.storage.library": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM01\\tree\\src\\recoryn\\storage\\library.py",
+    "recoryn.storage": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM01\\tree\\src\\recoryn\\storage\\__init__.py",
+    "recoryn.jobs": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM01\\tree\\src\\recoryn\\jobs\\__init__.py",
+    "recoryn.content.store": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM01\\tree\\src\\recoryn\\content\\store.py",
+    "recoryn.content": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM01\\tree\\src\\recoryn\\content\\__init__.py"
+  },
+  "origin_hashes": {
+    "recoryn": "87f1e817cbbdd290d03d504614415ecda7504cd4c6f951d9638176607af46186",
+    "recoryn.domain": "1fbba261bc49ae45f5c1aa2b9f36d6783d4e18f5207db34ed6358c0ecf329ed5",
+    "recoryn.content.models": "31303a4e8a7602a172e33750efecdb11574bca1d015f40c0e05dacc30d9d3f31",
+    "recoryn.jobs.failures": "2bb39c93137d106f15cf583298eb90c0f551a9c5dd17f924d1b2fbb4edbf8a05",
+    "recoryn.storage._safe": "5f368d98c8f3c86617af4aa44e82d26cdd8cb236a7551b4745228aaaf3761eb0",
+    "recoryn.storage._coordination": "1529b14c23e1510dafbd7f27bd2f90cde7da28dada63bf993a6f561d7eb802d6",
+    "recoryn.storage.chunks": "788472e725625952c17077657ca0f6bb6736419f9d05370647df7ffd9cd9c844",
+    "recoryn.domain.capture_health": "b224c531f47d14db1261f40cc8ede721b452a8fd431e3692cdc09e2b06b18108",
+    "recoryn.storage._library_db": "cc39d15e49aa30a4d206a0dcc1428b87a82ee7f1af825665da052120d04a517a",
+    "recoryn.storage.deletion_history": "6a49661843a0fdfa1e509d60c70053403db2eb48a630db4a13ae536ce919abcf",
+    "recoryn.storage.library": "53fcffb6f0bc58a4589598f50f68f67bc14e50110a8e91565aa3c72057b07de9",
+    "recoryn.storage": "d44f1663957c4840a0a7f666f1464adefd8dd83d1da892206c21ed84c031c7c3",
+    "recoryn.jobs": "2487ffa5494adf71e740f81284ad39bdbf097e180296547ce57a4faf2828d5d8",
+    "recoryn.content.store": "2a862aeb69e9dbd51b6976d4038ed0f824872b61bac3ec8c528315aee50c8451",
+    "recoryn.content": "56777a1862467c9cf40a52667500f9756f462fab6a73cbf6d51556728280e9d7"
+  },
+  "files_unchanged": true,
+  "file_count": 473,
+  "nodes": [
+    "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L01]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A01]"
+  ],
+  "errors": [],
+  "phases": [
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L01]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.008986200002254918,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L01]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.008064499997999519,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L01]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.000514600018505007,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A01]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.007101499999407679,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A01]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.0013037000026088208,
+      "longrepr": "case = 1\nmodel = (WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/RM01/pytest-temp/test_library_db_arbiter_G04_HU0/... (<object object at 0x000001BFE7E01DF0>, <object object at 0x000001BFE7E01DA0>, <object object at 0x000001BFE7E025D0>))\n\n    @pytest.mark.parametrize(\"case\", range(1, 13), ids=A_IDS)\n    def test_library_db_arbiter(case, model):\n        _path, owner, queue, clock, binding = model\n        first = request(queue, binding)\n        queue.acquire(first)\n        late = request(\n            queue, binding, kind=\"content\" if case == 4 else \"job\" if case == 3 else \"management\"\n        )\n        proof = queue.capture_proof(*binding)\n        capture = queue.request(\"capture\", proof=proof, deadline=105)\n        trace = [\"M1\"]\n        if case == 2:\n            queue.cancel(late)\n            late = request(queue, binding)\n        if case in (1, 2, 3, 4, 5, 6):\n            extra = None\n            if case in (5, 6):\n                owner2, run2, cap2 = object(), object(), object()\n                genuine = queue._capture_check\n                queue._capture_check = lambda o, r, c: (\n                    genuine(o, r, c) or (o is owner2 and r is run2 and c is cap2)\n                )\n                extra = request(queue, (owner2, run2, cap2), kind=\"capture\")\n            queue.finish(first)\n>           assert not queue.try_acquire(late)\nE           assert not True\nE            +  where True = try_acquire(<recoryn.storage._library_db._Request object at 0x000001BFEBE189E0>)\nE            +    where try_acquire = <recoryn.storage._library_db._WriteCoordinator object at 0x000001BFEBDA3D90>.try_acquire\n\ntests\\unit\\test_library_db_lanes.py:433: AssertionError"
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A01]",
+      "phase": "teardown",
+      "outcome": "failed",
+      "duration": 0.00024629998370073736,
+      "longrepr": "tmp_path = WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/RM01/pytest-temp/test_library_db_arbiter_G04_HU0')\n\n    @pytest.fixture\n    def model(tmp_path):\n        path = tmp_path / \"library.sqlite\"\n        connection = sqlite3.connect(path, check_same_thread=False, isolation_level=None)\n        connection.execute(\"PRAGMA journal_mode=WAL\").close()\n        connection.execute(\"PRAGMA user_version=1\").close()\n        connection.execute(\"CREATE TABLE counter(n INTEGER NOT NULL)\").close()\n        connection.execute(\"INSERT INTO counter VALUES(7)\").close()\n        connection.execute(\"CREATE TABLE deleted_sessions(session_id TEXT,generation INTEGER)\").close()\n        connection.close()\n        identity = db._DatabaseIdentity.read(path)\n        owner_key, run, cap = object(), object(), object()\n    \n        def genuine(owner, actual_run, capability):\n            return owner is owner_key and actual_run is run and capability is cap\n    \n        clock = Clock()\n        queue = db._WriteCoordinator(identity, capture_check=genuine, clock=clock)\n        owner = db._DatabaseOwner(queue, authority_owner=True)\n        yield path, owner, queue, clock, (owner_key, run, cap)\n        # Test actors must explicitly return requests before this owner drain.\n>       assert not queue.snapshot(), \"a test left a pending/granted request\"\nE       AssertionError: a test left a pending/granted request\nE       assert not ((2, 'management', 'GRANTED'), (3, 'capture', 'PENDING'))\nE        +  where ((2, 'management', 'GRANTED'), (3, 'capture', 'PENDING')) = snapshot()\nE        +    where snapshot = <recoryn.storage._library_db._WriteCoordinator object at 0x000001BFEBDA3D90>.snapshot\n\ntests\\unit\\test_library_db_lanes.py:51: AssertionError"
+    }
+  ]
+}

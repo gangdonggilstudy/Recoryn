@@ -1,0 +1,67 @@
+{
+ "tree": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-ci-r22\\analysis-root\\tree-r22",
+ "variant": "V2",
+ "python": "3.13.1",
+ "test": "FAIL",
+ "error_chain": [
+  "recoryn.app.recording.RecordingError('STORAGE_FAILED_PARTIAL_MEDIA_PRESERVED',)",
+  "recoryn.domain.ValidationError('DELETION_HISTORY_UNAVAILABLE',)",
+  "recoryn.storage._library_db._PermitExpired('PERMIT_EXPIRED',)"
+ ],
+ "traceback_tail": [
+  "    ~~~~~~~~~~~~~^^",
+  "  File \"D:\\project\\Recoryn\\build\\g04-f3-hold-u2-ci-r22\\analysis-root\\tree-r22\\src\\recoryn\\app\\desktop.py\", line 374, in close",
+  "    self.stop()",
+  "    ~~~~~~~~~^^",
+  "  File \"D:\\project\\Recoryn\\build\\g04-f3-hold-u2-ci-r22\\analysis-root\\tree-r22\\src\\recoryn\\app\\desktop.py\", line 346, in stop",
+  "    result = self.recording.stop(health_extra=extra)",
+  "  File \"D:\\project\\Recoryn\\build\\g04-f3-hold-u2-ci-r22\\analysis-root\\tree-r22\\src\\recoryn\\app\\recording.py\", line 1011, in stop",
+  "    self._drain(timeout)",
+  "    ~~~~~~~~~~~^^^^^^^^^",
+  "  File \"D:\\project\\Recoryn\\build\\g04-f3-hold-u2-ci-r22\\analysis-root\\tree-r22\\src\\recoryn\\app\\recording.py\", line 960, in _drain",
+  "    raise RecordingError(\"STORAGE_FAILED_PARTIAL_MEDIA_PRESERVED\") from self._writer_error",
+  "recoryn.app.recording.RecordingError: STORAGE_FAILED_PARTIAL_MEDIA_PRESERVED"
+ ],
+ "db": "library.sqlite",
+ "chunk_rows": 1,
+ "sessions": [
+  [
+   "ffe46360c591441fbe1a0820a1a4df80",
+   "INTERRUPTED"
+  ]
+ ],
+ "published_bundles": 1,
+ "events": [
+  {
+   "root_owned_by_sealer": false,
+   "kind": "sealer_commit_begin",
+   "t": 0.0978,
+   "thread": "recoryn-sealer-ffe46360c591441fbe1a0820a1a4df80"
+  },
+  {
+   "ok": true,
+   "kind": "contender_acquired",
+   "t": 5.2783,
+   "thread": "contender"
+  },
+  {
+   "kind": "sealer_commit_native_returning",
+   "t": 5.2985,
+   "thread": "recoryn-sealer-ffe46360c591441fbe1a0820a1a4df80"
+  },
+  {
+   "chain": [
+    "recoryn.domain.ValidationError('DELETION_HISTORY_UNAVAILABLE',)",
+    "recoryn.storage._library_db._PermitExpired('PERMIT_EXPIRED',)"
+   ],
+   "kind": "recording_fail",
+   "t": 5.3012,
+   "thread": "recoryn-sealer-ffe46360c591441fbe1a0820a1a4df80"
+  },
+  {
+   "kind": "contender_released",
+   "t": 5.3785,
+   "thread": "contender"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "id": "MS5b",
+ "desc": "JobStore 읽기가 _raw() 대신 _check()(노출 미표시)",
+ "expect": [
+  "RP-B06"
+ ],
+ "verdict": "KILLED",
+ "failed": [
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-B06]"
+ ],
+ "exit": 1,
+ "tail": [
+  "=========================== short test summary info ===========================",
+  "FAILED tests/unit/test_library_db_lanes.py::test_library_db_reader_reuse[G04-HU2-R17-RP-B06]",
+  "1 failed, 28 passed in 41.92s"
+ ],
+ "seconds": 49.1,
+ "runner_stderr_tail": ""
+}

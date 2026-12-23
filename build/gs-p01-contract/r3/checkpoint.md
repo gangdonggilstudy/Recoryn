@@ -32,3 +32,20 @@
 - **r1 사본 삭제 여부(root 판단 대기):** `build/gs-p01-contract/work/src`·`tests`(r1 증거 사본, 약 10 MB)는 지우지 않았다.
 - **메모리 기준:** 사용 가능 RAM 6 GB 미만이거나 커밋 여유 2 GB 미만이면 새 하위 에이전트·시험을 보류한다. RAM 8 GB 이상이고 커밋 여유 3 GB 이상이면 재개한다.
 - **쓰기 범위:** Git 쓰기, 자동 메모리 쓰기, 지정 폴더 밖 쓰기는 0이다. `git status --short`는 다른 세션의 미추적 4파일뿐이다.
+
+## 4. 재개 r16 진행(2026-12-25 이후)
+
+- **재개 직후 확인.** r3 파일 hash는 체크포인트와 같았다. main=`4d7b297`, decisions-r2 `cc12dc1f…` 그대로.
+- **새 입력.** OBS1-FIX 비작성자 검토 R1(pA `8b2d7229…`, CHANGES_REQUESTED S2 2 / S3 3)의 §1(3)·RV1-03·RV1-05·§3 관측을 단위 b b.0에 반영했다(edits-r3.json "resume-r16" 항목). 재조립한 contract.md는 45950 B다(이전 44407 B).
+- **진행 중.** 하위 에이전트 2개가 돌고 있다: 최종본 사실 재대조(`r3/factcheck-r2.md`)와 분모·변이 독립 재계산(`r3/recount.md`). 결과는 원문으로 확인한 뒤 반영한다.
+- **다음.**
+  1. 두 결과를 반영한다.
+  2. report.md를 갱신한다(첫 줄 DRAFT_READY, hash 표).
+  3. r15 배정 문구와 r3의 차이를 root에 보고한다(시험 파일명·사례 문서명·a 분모 238 vs 276).
+  4. 그 뒤 TEST-UI-RECEIPT-02-PUBLISH-DOCS-R2를 한다(후보 ddbb909, 산출 `build/test-ui-receipt-02/publish/docs-review-p9-r2.md`).
+- **갱신 2.**
+  - 분모 독립 재계산 `r3/recount.md`: RECOUNT MATCH 79 / MISMATCH 0.
+  - 문서 지적 A1~A6을 반영했다(edits-r3.json 64항목). 내용: response 참조 정정, X4 현재 선택 재선택 정의, 옮길 정의 목록, RV-02 하위 집계 범위, r1 선택 변이 MC-3·M12·M13·M14·M16 복원, L≤3 대안 수치.
+  - TEST-UI-RECEIPT-02 R2 검토문 `build/test-ui-receipt-02/publish/docs-review-p9-r2.md`(ACCEPTABLE, P9R-01·02 CLOSED, `1d2f9220…`)을 먼저 써 두었다.
+  - 남은 것: 사실 재대조 `r3/factcheck-r2.md` 결과 반영, report.md 갱신.
+- **갱신 3(완료).** 재대조 P1~P10을 반영했다(edits-r3.json 75항목). report.md를 갱신했다(첫 줄 DRAFT_READY, 산출 hash 표 포함). r3는 끝났고, 다음은 root 확인과 비작성자 재확인이다. RECEIPT-02 R2 검토문은 `docs-review-p9-r2.md`(`1d2f9220…`, ACCEPTABLE)다.

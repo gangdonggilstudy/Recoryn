@@ -1,0 +1,33 @@
+--- ../fix-r16/candidate/src/recoryn/storage/library.py	2026-12-23 00:02:50.849525300 +0900
++++ candidate/src/recoryn/storage/library.py	2026-12-23 09:44:10.939792600 +0900
+@@ -1952,6 +1952,8 @@
+                         and kind != "page"
+                     ):
+                         raise StateConflict("Session has a deletion intent")
++                journal_error: ValidationError | None = None
++                present: set[str] = set()
+                 try:
+                     # Keep BASE's unidentifiable incomplete-publication negative hint.
+                     names, _settled = self._list_journal(self._journal_stamp())
+@@ -1962,7 +1964,11 @@
+                     }
+                     present = {sid for sid, path in paths.items() if path.exists()}
+                 except (OSError, ValueError):
+-                    raise ValidationError(_HISTORY_UNAVAILABLE) from None
++                    if kind != "page":
++                        raise ValidationError(_HISTORY_UNAVAILABLE) from None
++                    # U2P-R-11: like `history_error`, an unusable journal is reported only
++                    # after the schema version, the fence-free page's first check.
++                    journal_error = ValidationError(_HISTORY_UNAVAILABLE)
+                 page_rows: list[tuple[str, str, int]] = []
+                 row: tuple[Any, ...] | None = None
+                 descriptors: tuple[str, ...] = ()
+@@ -1975,6 +1981,8 @@
+                         raise ValidationError("Unsupported library schema")
+                     if history_error is not None:
+                         raise history_error
++                    if journal_error is not None:
++                        raise journal_error
+                     if kind == "page":
+                         meta = loan.execute(
+                             "SELECT version FROM storage_catalog_meta WHERE singleton=1"

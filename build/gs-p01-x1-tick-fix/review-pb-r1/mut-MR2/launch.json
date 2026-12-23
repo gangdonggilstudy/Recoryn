@@ -1,0 +1,34 @@
+{
+  "argv": [
+    "C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+    "-I",
+    "-B",
+    "-W",
+    "error::ResourceWarning",
+    "-X",
+    "utf8",
+    "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\runner.py",
+    "child",
+    "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR2\\spec.json"
+  ],
+  "parent_pid": 35432,
+  "parent_python": "D:\\project\\Recoryn\\.venv\\Scripts\\python.exe",
+  "physical_python": "C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+  "physical_python_sha256": "03573716a7fcbd8b7fed8fe0163bbfbd3a852546920d6a666123f307c8dac7d9",
+  "parent_product_imports": [],
+  "parent_find_spec": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR2\\tree\\src\\recoryn\\__init__.py",
+  "runner_sha256": "e7bf7804f5026aeae8462c14a3c5661c1e6d10b376c5966d0f23676d0757588b",
+  "spec_sha256": "004ff8140a9cc1d5fb419c582d98db733ac08bc414e30adecc9702732e698b06",
+  "cwd": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR2\\tree",
+  "environment": {
+    "PYTHONPATH": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR2\\tree\\src",
+    "QT_QPA_PLATFORM": "offscreen",
+    "TEMP": "C:\\Users\\gangd\\AppData\\Local\\Temp\\recoryn-pb-x1\\mut-MR2\\temp",
+    "TMP": "C:\\Users\\gangd\\AppData\\Local\\Temp\\recoryn-pb-x1\\mut-MR2\\temp",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PIP_NO_INDEX": "1",
+    "PB_OUT": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR2\\obs",
+    "X1_OUT": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR2\\obs",
+    "X1_LABEL": "mut-MR2"
+  }
+}

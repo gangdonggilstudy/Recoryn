@@ -1,0 +1,62 @@
+[
+ {
+  "file": "fragments/boundary-u2.md",
+  "old": "U2의 현재 제품 후보 FIX-R15(`fix-r15/candidate/` runtime7+시험12)를 설명한다.",
+  "new": "U2의 현재 작성 후보 FIX-R15(`fix-r15/candidate/` runtime7+시험12, root 제품 후보 인수 전)를 설명한다.",
+  "source": "factcheck A"
+ },
+ {
+  "file": "fragments/boundary-u2.md",
+  "old": "FIX-R6은 정확19 QA-R1의 대량 실패를 분류한 뒤 BASE 의미를 복원했다.",
+  "new": "FIX-R6(R6-CAP01, 제품 변경0 BLOCKED)이 정확19 QA-R1의 대량 실패를 분류했고, FIX-R6-CONT가 BASE 의미를 복원했다.",
+  "source": "factcheck A"
+ },
+ {
+  "file": "fragments/boundary-u2.md",
+  "old": "관측 지점만 바꿨고 입력·손 oracle·ID·분모는 그대로다. 손 기대 정정은 root가 채택한 R8HAND01·R9HAND02·R13HAND01뿐이다.",
+  "new": "관측 지점만 바꿨고 입력·손 oracle·ID·분모는 그대로다. FIX-R6~R15에서 root가 채택한 손 기대 변경은 U2-AM2의 F 의존 손 값 재유도(free=5−qsize, I11 warm 조건), R8HAND01, R9HAND02와 R8/R9 새 coverage subtrace의 첫 오류 정정 사전 승인(변경 없는 BASE가 먼저 검사하는 경우, 입력 불변·BASE 행 인용, fleet 2026-12-03T13:47Z), R13HAND01이다. 그 이전의 계약 결정①·FIX3-OBS01 등은 §19 이력에 있다.",
+  "source": "factcheck A"
+ },
+ {
+  "file": "fragments/boundary-u2.md",
+  "old": "5 FAIL(`test_device_policy_ui.py`의 G16-S-176..180)은 BASE부터 있던 `senv` fixture의 감사 영수증 만료 결함으로 분류됐다.",
+  "new": "5 FAIL(`test_device_policy_ui.py`의 G16-S-176..180)은 작성자 root가 BASE부터 있던 `senv` fixture의 감사 영수증 만료 결함으로 분류했다. 비작성자 검토(pA TEST-G16S-AUDIT-01-REVIEW-R1, 2026-12-22 배정)는 별도다.",
+  "source": "factcheck A"
+ },
+ {
+  "file": "fragments/boundary-u2.md",
+  "old": "의존 단위 TEST-G16S-AUDIT-01이 그 시험1파일을 고치며, 정책·Job 동작·입력·ID·분모는 바꾸지 않는다.",
+  "new": "의존 단위 TEST-G16S-AUDIT-01이 그 시험1파일과 사례 문서1파일을 고치며, 정책·Job 동작·입력·ID·분모는 바꾸지 않는다.",
+  "source": "factcheck A"
+ },
+ {
+  "file": "fragments/boundary-u2.md",
+  "old": "관찰 U2P-PERF-01: 모듈 단독 cProfile(S 180 case)에서",
+  "new": "관찰 U2P-PERF-01: 모듈 단독 cProfile(S 180 case, 수정 시험)에서",
+  "source": "factcheck A"
+ },
+ {
+  "file": "fragments/boundary-u2.md",
+  "old": "lane 진입마다 DB 동일성을 다시 확인하는 비용을 제품 수준에서 받아들일지는 [r7 판정 대기]다.",
+  "new": "lane 진입마다 DB 동일성을 다시 확인하는 비용을 제품 수준에서 받아들일지는 비작성자 검토와 PM이 판단할 항목이며, r7의 의견은 [r7 판정 대기]다.",
+  "source": "factcheck A"
+ },
+ {
+  "file": "fragments/boundary-u2.md",
+  "old": "정확 공개 tree의 실제3.11·새 같은 SHA CI·실장비·음성·모델·vault·전원 장애 검증은 이 문서 작성 시점 NOT RUN이다.",
+  "new": "문서 r3을 포함한 정확 공개 tree의 full/coverage7/wheel·실제3.11·새 같은 SHA CI·실장비·음성·모델·vault·전원 장애 검증은 이 문서 작성 시점 NOT RUN이다.",
+  "source": "factcheck A"
+ },
+ {
+  "file": "fragments/review-preface.md",
+  "old": "작성자 root(rcy-claude04)와 다른 세션이지만 같은 모델(Claude) 사이의 검토는 D06 예외로 기록한다.",
+  "new": "r7이 보는 변경의 작성자(R12/R13 pA, R14/R15 root)와 다른 세션이지만, 같은 모델(Claude) 사이의 검토는 D06 예외로 기록한다.",
+  "source": "factcheck A"
+ },
+ {
+  "file": "fragments/review-preface.md",
+  "old": "R14/R15 전체의 UI G16-S 실패를 BASE 잠복 fixture 결함으로 분류하고 시험1파일만 고친다. 정확1 QA `qa-exact1-r1/qa.json` 8a56a460… 31239 passed. 비작성자 검토는 별도 배정(pA)이다.",
+  "new": "R14/R15 전체의 UI G16-S 실패를 BASE 잠복 fixture 결함으로 분류하고 시험1파일과 사례 문서1파일을 고친다. 정확1 QA `qa-exact1-r1/qa.json` 8a56a460… 31239 passed, 보고 첫 줄 REVIEW_READY(작성자 게이트). 비작성자 검토는 별도 배정(pA)이다.",
+  "source": "factcheck A"
+ }
+]

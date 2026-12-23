@@ -1,0 +1,21 @@
+{
+ "id": "MS2",
+ "desc": "_raw()가 raw 노출을 표시하지 않음(SR17-02/03)",
+ "expect": [
+  "RP-B05",
+  "RP-B06"
+ ],
+ "verdict": "KILLED",
+ "failed": [
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-B05]",
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-B06]"
+ ],
+ "exit": 1,
+ "tail": [
+  "FAILED tests/unit/test_library_db_lanes.py::test_library_db_reader_reuse[G04-HU2-R17-RP-B05]",
+  "FAILED tests/unit/test_library_db_lanes.py::test_library_db_reader_reuse[G04-HU2-R17-RP-B06]",
+  "2 failed, 27 passed in 42.11s"
+ ],
+ "seconds": 45.2,
+ "runner_stderr_tail": ""
+}

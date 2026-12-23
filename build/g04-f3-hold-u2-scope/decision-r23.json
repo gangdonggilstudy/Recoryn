@@ -1,0 +1,16 @@
+{
+  "id": "G04-F3-HOLD-U2-DECISION-R23",
+  "at": "2026-12-23T09:31:18Z",
+  "by": "rcy-claude04 (root verdict)",
+  "input": "build/g04-f3-hold-u2-ci-r22/analysis-root/report.md ce577aae5b84bf1b (independent diagnosis, deterministic probe V4: U2 FAIL / main PASS)",
+  "U2P-R-23 (new)": "S1 OPEN: register_chunk's single 5 s deadline also governs root re-acquisition after COMMIT has returned; expiry is misclassified by _sql_call as DELETION_HISTORY_UNAVAILABLE; a committed chunk is reported failed, the session is fenced and recording stops; latent since R20 (same src). Blocks U2 publish.",
+  "required fix": {
+    "F1": "register-bound _PermitExpired is never converted by _sql_call; the register boundary maps it to SQLite BUSY code 5 origin=permit as the contract says (also fixes the recover_session adoption misreport P2)",
+    "F2": "after COMMIT has returned (commit_returned), root re-acquisition for publication does not use the registration deadline; wait with a long bounded safety limit plus diagnostics, then publish and return success; include a written lock-order audit (root holder never waits on sealer D/H/K/C/loan, _sql_gates_lock, ChunkWriter locks)",
+    "tests": "deterministic regression rows for: V4 (budget exhausted + root briefly held after COMMIT -> success, chunk registered once, no fence), expiry after a pre-COMMIT SELECT (-> BUSY origin=permit, not DELETION_HISTORY_UNAVAILABLE), recover_session adoption under the same injection (-> not INVALID_*); mutants for F1 and F2",
+    "not in scope": "F3 sealer retry, F4 publication redesign, F5 budget-only change"
+  },
+  "B (G17 harness)": "fix in the same unit, tests only: per-attempt unique checkpoint directory with cleanup on failure (or cached failure re-raised explicitly), split start/work deadlines (start 120 s, work 60 s) as liveness guards with justification, faulthandler + PYTHONUNBUFFERED in the child, elapsed and poll() in the parent assertion; denominators and expectations unchanged",
+  "process": "pA (U2 author) drafts fix-r23 response.md against this decision; root reviews the draft; then implementation, author gates, new gate commit, pB recheck (non-author)",
+  "U2P-R-12": "remains conditionally closed for performance; publish blocked by U2P-R-23"
+}

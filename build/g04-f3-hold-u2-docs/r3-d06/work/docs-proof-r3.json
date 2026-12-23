@@ -1,0 +1,197 @@
+{
+  "base": "cf1e561f8972f19c72f1417590fca8e69cdb6cde",
+  "documents": {
+    "docs/implementation/g04-management-commit-boundary.md": {
+      "candidate": "g04-management-commit-boundary.md",
+      "bytes": 29554,
+      "raw_sha256": "b532bdd1975d3bc94bbcfe7231ac7920fd0f36ccd0d5484f97b2a9c8549eab55",
+      "proof": "new document (not in BASE)"
+    },
+    "docs/testing/g04-unfinished-session-cases.md": {
+      "candidate": "g04-unfinished-session-cases.md",
+      "bytes": 170547,
+      "raw_sha256": "a23eefb55e0ea081f6c68f34d66aecb1a5e894c0b2f984f052deda323c057557",
+      "base_bytes": 133624,
+      "base_raw_sha256": "52d2d4d5d725378eb73e39523ef38cf8256d7f2ea20e8b9602e35a1662d81f3e",
+      "fragment_sha256": "03975917d474ff0eb722270a9c3575e742dca64f55066962f728aa8b51c295b1",
+      "proof": "BASE+append only",
+      "replacements_on_final_fragment": [
+        {
+          "label": "C1 intro scope/roles/current input"
+        },
+        {
+          "label": "C2 AM2 FIFO"
+        },
+        {
+          "label": "C3 AM3/AM4 file count"
+        },
+        {
+          "label": "C8 codec follow-up owner per D06"
+        },
+        {
+          "label": "C4 heading R5 history"
+        },
+        {
+          "label": "C5 R5 no longer current"
+        },
+        {
+          "label": "C6 recheck r5/r6/r7 rows"
+        },
+        {
+          "label": "C7 r4 closing paragraph -> R6~R15 additions"
+        }
+      ]
+    },
+    "docs/reviews/g04-f3-hold-review.md": {
+      "candidate": "g04-f3-hold-review.md",
+      "bytes": 84417,
+      "raw_sha256": "3059428311379dfbed18252c6c1e3ccc90c39768f3df170c37af44a62d9799c8",
+      "proof": "new preface+six raw review originals; R7 pending",
+      "originals": [
+        {
+          "label": "R1",
+          "source": "build/g04-f3-hold-u2-product-review/report.md",
+          "bytes": 12347,
+          "offset": 8420,
+          "raw_sha256": "4a59a42eb890ad95bc8f64288bc1f4a483e73be3facd5f51a2e11c2bb0f2c90e"
+        },
+        {
+          "label": "R2",
+          "source": "build/g04-f3-hold-u2-product-review/recheck-r2.md",
+          "bytes": 8198,
+          "offset": 20802,
+          "raw_sha256": "ced07782888e8e48401ade182446ef78cd73a999f1058a4f3b7ce24b66a8d821"
+        },
+        {
+          "label": "R3",
+          "source": "build/g04-f3-hold-u2-product-review/recheck-r3.md",
+          "bytes": 15399,
+          "offset": 29035,
+          "raw_sha256": "8122358fe1caea7a89da517f81932feb8ab6016eb2083fc4455b26a4fe28bb3a"
+        },
+        {
+          "label": "R4",
+          "source": "build/g04-f3-hold-u2-product-review/recheck-r4.md",
+          "bytes": 11226,
+          "offset": 44469,
+          "raw_sha256": "e8a491287bb15ca95bf4f321bf72c4f324d478f7db26cc1e6b36445f06272b49"
+        },
+        {
+          "label": "R5",
+          "source": "build/g04-f3-hold-u2-product-review/recheck-r5.md",
+          "bytes": 15484,
+          "offset": 55730,
+          "raw_sha256": "5fbec3790863bc5ec9ee98a6fb5fa95831d9419f649dafdc3d58c2cf81a1931a"
+        },
+        {
+          "label": "R6",
+          "source": "build/g04-f3-hold-u2-product-review/recheck-r6.md",
+          "bytes": 13168,
+          "offset": 71249,
+          "raw_sha256": "381ee677d4c70783c8338e652e76c2370a78cfd40f94b9ce482b93d99e40b5f9"
+        }
+      ]
+    },
+    "docs/collaboration/assignments.md": {
+      "candidate": "assignments.md",
+      "bytes": 376245,
+      "raw_sha256": "727903b8e72637812f0156f4cc8401d9a6622d07d13a8ccf63d925252e17a1dc",
+      "proof": "BASE+15 rows+3 status cells; inverse restores BASE",
+      "added_row_ids": [
+        "G09a-D27-CI",
+        "G09a-D27-QA",
+        "G09a-D27-DOCS-R1",
+        "D05-D06-U2-ROLE-CHANGE",
+        "G04-F3-HOLD-U2-ROOT-DECISIONS",
+        "G04-F3-HOLD-U2-QA-R1",
+        "G04-F3-HOLD-U2-IMPLEMENTATION",
+        "G04-F3-HOLD-U2-PRODUCT-REVIEW",
+        "U2P-PERF-01",
+        "G04-F3-HOLD-U2-PUBLISH",
+        "TEST-CODEC-ORDER-S3",
+        "G09a-PUBLIC-INSPECTOR-SCOPE",
+        "G09a-PUBLIC-INSPECTOR-U0",
+        "G09a-PUBLIC-INSPECTOR-U0-REVIEW",
+        "UD-INSPECTOR-01"
+      ],
+      "rows_kept_from_final": [
+        "G09a-D27-CI",
+        "G09a-D27-QA",
+        "G09a-D27-DOCS-R1",
+        "G04-F3-HOLD-U2-IMPLEMENTATION",
+        "G04-F3-HOLD-U2-PRODUCT-REVIEW",
+        "G04-F3-HOLD-U2-PUBLISH",
+        "G09a-PUBLIC-INSPECTOR-SCOPE",
+        "G09a-PUBLIC-INSPECTOR-U0",
+        "G09a-PUBLIC-INSPECTOR-U0-REVIEW",
+        "UD-INSPECTOR-01"
+      ],
+      "rows_replaced_from_final": [
+        "G04-F3-HOLD-U2-IMPLEMENTATION",
+        "G04-F3-HOLD-U2-PRODUCT-REVIEW",
+        "G04-F3-HOLD-U2-PUBLISH"
+      ],
+      "rows_new_in_r3": [
+        "D05-D06-U2-ROLE-CHANGE",
+        "G04-F3-HOLD-U2-ROOT-DECISIONS",
+        "G04-F3-HOLD-U2-QA-R1",
+        "U2P-PERF-01"
+      ],
+      "codec_row_edit": "후속 Codex 미배정 -> 후속 작업자 미배정(D06 전 세션 Claude)",
+      "final_rows_dropped": [],
+      "transitions": {
+        "G09a-D27-PUBLISH": {
+          "before": "| G09a-D27-PUBLISH | rcy-claude04 통합 | 정확8 예정: schema/unit/native fixture/property+cases/gap/review/배정표 | BASE0c3bcaf·제품 검토 인수 | DOC_REVIEW_QA_PUBLISH_PENDING — p9 문서 초안→p8 문서 검토→p9 v2 정확 tree QA→root 판정/공개 대기. D27 새 full/coverage7/wheel/실3.11/CI 미실행. 선행 D26 성공을 D27 결과로 쓰지 않음 |\n",
+          "after": "| G09a-D27-PUBLISH | rcy-claude04 통합 | 정확8 예정: schema/unit/native fixture/property+cases/gap/review/배정표 | BASE0c3bcaf·제품 검토 인수 | PUSHED_CI_SUCCESS — push0c3bcaf..cf1e561/tree2c3a3736, CI46933008670 core3.11/core3.13/optional-runtime success3. QA9f88d2ea/31239 passed·coverage7/wheel py87, 문서49bea2f1의 subject 정정은 root가 제안과 일치 확인. 저장 공개 기록382cf668 전사·새 원격 조회0 |\n",
+          "same_as_final": true
+        },
+        "G04-F3-HOLD-U1-U2-PROGRESS": {
+          "before": "| G04-F3-HOLD-U1-U2-PROGRESS | pA U1/U2 작성·진행 / p8 U1·범위 검토 / pB plan 검토 | build/g04-f3-hold-u1/·u1-review/·u2-scope/·u2-plan-review/ | U1558ceddc·검토bd599b09·root53a719f2·범위29eff15f/채택48e16856 | U1_PARTIAL_INTAKEN_U2_WORKING — root가 U1 PARTIAL·관리 기여 Δ1.5초를 채택, 예산 밖은 FIX5 저장 계층 한계. U2 r2 채택 당시e7f426df에서 BASE0c3bcaf 고정48e16856으로 갱신, plan r3 e00cb4f8/pB 재확인0a0084ab 수락 뒤 pA 내부 단계별 진행 중(root/fleet 통지). U2P-01은 계획상 CLOSED일 뿐 제품 입증 아님. 기존 G04-F3-HOLD S2 OPEN 유지 |\n",
+          "after": "| G04-F3-HOLD-U1-U2-PROGRESS | pA U1/U2 작성·진행 / p8 U1·범위 검토 / pB plan 검토 | build/g04-f3-hold-u1/·u1-review/·u2-scope/·u2-plan-review/ | U1558ceddc·검토bd599b09·root53a719f2·범위29eff15f/채택48e16856 | U1_PARTIAL_INTAKEN_U2_R15_PENDING — U1 PARTIAL/관리 기여 Δ1.5초 유지. U2 FIX-R5 후보 인수(pB r4 e8a49128) 뒤 QA-R1 28788751 FAIL로 FIX-R6~R15 진행, root 개정 AM2~AM4·결정 R7-DEAD-01/R12-ACK01/R13HAND01. pB r5 5fbec379·r6 381ee677 각 새 S2(U2P-R-05/06), r7 [r7 판정 대기]. 정확23/86+감사3 유지, FIX-R14·R15는 root(D05) 작성. 문서/정확tree·새CI·G04-F3-HOLD S2종결 별도 |\n",
+          "same_as_final": false
+        },
+        "G04-F3-HOLD": {
+          "before": "| G04-F3-HOLD | S2 책임 root / 설계는 Codex 별도 배정 | 관리 finalize/recover의 저장 경계 재설계 A안 | G3 성능 예산 게이트·v1 release candidate 전 | OPEN_S2 — 느린 저장소에서 관리 transaction commit이 root를 쥐어 다른 녹음 writer를 막고 QUEUE_DROP 유발 가능. 이미 수락된 데이터 훼손을 입증한 것은 아님. 원CI3.54초/213블록·진단commit4초/153블록 재현. FIX5의 writer seal/fsync S2 분리와 같은 저장 계층 위험 분류이며 G15 기존 청크 seal root 축소 결과가 이 결함 종결 근거는 아님. 해소는 A 경계 재설계·독립 검토이며 B안/CI성공만으로 CLOSED 금지 |\n",
+          "after": "| G04-F3-HOLD | S2 책임 root / 설계는 Codex 별도 배정 | 관리 finalize/recover의 저장 경계 재설계 A안 | G3 성능 예산 게이트·v1 release candidate 전 | OPEN_S2 — 느린 저장소에서 관리 transaction commit이 root를 쥐어 다른 녹음 writer를 막고 QUEUE_DROP 유발 가능. 이미 수락된 데이터 훼손을 입증한 것은 아님. 원CI3.54초/213블록·진단commit4초/153블록 재현. FIX5의 writer seal/fsync S2 분리와 같은 저장 계층 위험 분류이며 G15 기존 청크 seal root 축소 결과가 이 결함 종결 근거는 아님. 해소는 A 경계 재설계·독립 검토이며 B안/CI성공만으로 CLOSED 금지. 해소 후보를 U2 이 단위로 공개 예정이며 정확 tree·같은 SHA CI 성공 뒤 다음 단위에서 종결 기록 |\n",
+          "same_as_final": true
+        }
+      },
+      "inverse_recovers_BASE": true
+    }
+  },
+  "inputs": {
+    "build/g04-f3-hold-u2-docs/final/cases-u2.md": "d5d812e3c10c8370f899afb68ca5fb29bacfdeb28362020441eaf5561c083757",
+    "build/g04-f3-hold-u2-docs/final/rows.txt": "b82c467ff5a98e3745fa73720a76dc73920a2ff5d6143e72b6fb444986789754",
+    "build/g04-f3-hold-u2-docs/final/status-updates.json": "10df82b86e3e7e14294052ac9c35731546c5646775ccf9140864986081d17a84",
+    "build/g04-f3-hold-u2-docs/final/candidate/g04-f3-hold-review.md": "93ec81296c5e8de634cd8e491136ea66e06762bb2a73b55b9a2f50798f087977",
+    "work/fragments/boundary-u2.md": "b532bdd1975d3bc94bbcfe7231ac7920fd0f36ccd0d5484f97b2a9c8549eab55",
+    "work/fragments/cases-r3-additions.md": "611fdef48bf75d83be16a8de919d2dbde18024cbc065a533f30cc473fe644733",
+    "work/fragments/review-preface.md": "64877c8a78390f06ef38da1dd9f45422846a43b9f72328cce888f1f0027a8f0b",
+    "work/fragments/rows-r3-new.txt": "b672491b9f2078604381b2399b36a53abb6ca6f36d5745bece22527c2249c686",
+    "work/fragments/status-u1u2-r3.txt": "6cdb6cd88af9ded2432a55039b94a627224d9058cea864cb672739cf1522ad1e"
+  },
+  "placeholders": {
+    "docs/implementation/g04-management-commit-boundary.md": {
+      "[r7 판정 대기]": 3,
+      "[정확25 QA 결과 대기]": 1
+    },
+    "docs/testing/g04-unfinished-session-cases.md": {
+      "[r7 판정 대기]": 5,
+      "[정확25 QA 결과 대기]": 1
+    },
+    "docs/reviews/g04-f3-hold-review.md": {
+      "[r7 판정 대기]": 3,
+      "[정확25 QA 결과 대기]": 0
+    },
+    "docs/collaboration/assignments.md": {
+      "[r7 판정 대기]": 5,
+      "[정확25 QA 결과 대기]": 2
+    }
+  },
+  "exact_unit_documents": [
+    "docs/implementation/g04-management-commit-boundary.md",
+    "docs/testing/g04-unfinished-session-cases.md",
+    "docs/reviews/g04-f3-hold-review.md",
+    "docs/collaboration/assignments.md"
+  ]
+}

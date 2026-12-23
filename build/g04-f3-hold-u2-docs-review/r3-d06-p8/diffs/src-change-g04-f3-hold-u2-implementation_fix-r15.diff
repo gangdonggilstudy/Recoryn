@@ -1,0 +1,5 @@
+--- /tmp/old_g04-f3-hold-u2-implementation_fix-r15	2026-12-22 23:48:47.474060000 +0900
++++ build/g04-f3-hold-u2-implementation/fix-r15/report.md	2026-12-22 23:44:20.161660400 +0900
+@@ -63 +63 @@
+-1. **기제.** 모듈 범위 fixture `senv`는 `window.timer.stop()`으로 앱 타이머를 멈춘다. 이 타이머의 tick은 창의 `HistoryAuditCoordinator`에 5초 주기(REQUEST_INTERVAL_NS) 삭제 이력 감사를 요청하는 일도 한다. 그래서 fixture 안에서는 Library 초기화 때 만든 영수증(LIFETIME_NS 30 s) 하나만 남는다. 30초가 지나면 `job_authority`가 HISTORY_UNAVAILABLE을 돌려주고, block_pending, fail, claim, continue가 거부된다. prepare와 queued case는 authority를 보지 않아서 통과한다.
++1. **기제.** 모듈 범위 fixture `senv`는 `window.timer.stop()`으로 앱 타이머를 멈춘다. 이 타이머의 tick은 창의 `HistoryAuditCoordinator`에 5초 주기(REQUEST_INTERVAL_NS) 삭제 이력 감사를 요청하는 일도 한다. 그래서 fixture 안에서는 Library 초기화 때 만든 영수증(LIFETIME_NS 30 s) 하나만 남는다. 30초가 지나면 `job_authority`가 HISTORY_UNAVAILABLE을 돌려주고, claim, block_pending, 명시 계속(resume)이 거부된다(fail은 acknowledgement 경로라 진행한다. TEST-G16S-AUDIT-01 검토 AUD-R1-01에 따른 정정). prepare와 queued case는 authority를 보지 않아서 통과한다.

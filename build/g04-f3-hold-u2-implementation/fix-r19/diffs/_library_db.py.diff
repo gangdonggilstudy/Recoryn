@@ -1,0 +1,79 @@
+--- fix-r18/candidate/src/recoryn/storage/_library_db.py	2026-12-23 11:51:57.442929400 +0900
++++ fix-r19/candidate/src/recoryn/storage/_library_db.py	2026-12-23 13:45:49.874235600 +0900
+@@ -7,7 +7,9 @@
+ 
+ from __future__ import annotations
+ 
++import os
+ import sqlite3
++import stat as _stat
+ import threading
+ import weakref
+ from collections.abc import Callable, Iterable, Iterator, Sequence
+@@ -17,6 +19,8 @@
+ from time import monotonic
+ from typing import Any, Literal
+ 
++from recoryn.domain import ValidationError
++
+ from ._safe import check_path
+ 
+ _Kind = Literal["management", "job", "content", "capture"]
+@@ -119,17 +123,31 @@
+         return cls(canonical, stat.st_dev, stat.st_ino)
+ 
+     def check(self) -> None:
+-        # U2P-R-12: self.path is the canonical path read() resolved. check_path rejects a
+-        # link, reparse point, hard link or special file in every existing component, so
+-        # self.path reaches its file without redirection and resolving it again can only
+-        # return self.path (WindowsPath equality already ignores case). The replacement
+-        # test is the same (device, inode) comparison, without that second path walk.
+-        check_path(self.path)
+-        stat = self.path.stat()
+-        if (stat.st_dev, stat.st_ino) != (self.device, self.inode):
++        """Every use: one lstat of the database file itself (U2P-R-12, FIX-R19).
++
++        A replaced file, or an ancestor replaced or redirected to another file, changes
++        (device, inode). The ancestor walk of check_path stays where a path is bound to
++        a handle: read() at owner creation and _open around each new connection. An
++        ancestor redirected to this same file is therefore refused at binding only;
++        every product owner holds its legacy connection open, so OPEN ancestors cannot
++        be renamed or replaced on Windows. The final component keeps check_path's rules.
++        """
++        info = os.lstat(self.path)
++        _final_component(info)
++        if (info.st_dev, info.st_ino) != (self.device, self.inode):
+             raise _LaneError("DATABASE_REPLACED")
+ 
+ 
++def _final_component(info: os.stat_result) -> None:
++    """check_path's rules for one existing component, from its lstat result."""
++    if _stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400:
++        raise ValidationError("Links and reparse points are not supported")
++    if _stat.S_ISREG(info.st_mode) and info.st_nlink != 1:
++        raise ValidationError("Hard-linked files are not supported")
++    if not (_stat.S_ISREG(info.st_mode) or _stat.S_ISDIR(info.st_mode)):
++        raise ValidationError("Special files are not supported")
++
++
+ @dataclass(frozen=True, slots=True, repr=False, eq=False)
+ class _CaptureProof:
+     issuer: object
+@@ -859,6 +877,9 @@
+ 
+     def _open(self, lane: _Lane) -> sqlite3.Connection:
+         self.outside()
++        # Binding a new handle by path: the whole path is walked before and after the
++        # connect, then the cheap identity check compares the file itself (FIX-R19).
++        check_path(self.identity.path)
+         self.identity.check()
+         readonly = lane == "R"
+         connection = sqlite3.connect(
+@@ -870,6 +891,7 @@
+         )
+         try:
+             self._configure(connection, readonly=readonly)
++            check_path(self.identity.path)
+             self.identity.check()
+             legacy = self._slots["L"].connection
+             if legacy is not None:

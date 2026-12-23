@@ -1,0 +1,7 @@
+test: pin the manual model guard identity checks
+
+Add two rows that swap the bundle right before the first file guard:
+a hard-link alias outside the bundle and a junction replacement. Both
+are refused by the guard identity check. No product code changes.
+Record the cases in docs/testing/g13-manual-model-cases.md and the
+independent review in docs/reviews/g-p13b-ci-review.md.

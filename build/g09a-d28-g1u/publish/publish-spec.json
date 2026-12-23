@@ -1,0 +1,14 @@
+{
+  "branch": "task/g09a-d28-g1u-publish-r3",
+  "parent": "2b8275a46e92039b36b14e98f0fac2970866df61",
+  "message_file": "build/g09a-d28-g1u/publish/message.txt",
+  "files": {
+    "src/recoryn/schema.py": "build/g09a-d28-g1u/impl/r5/candidate/src/recoryn/schema.py",
+    "tests/fixtures/g09_inventory_native_memory_literals_v1.json": "build/g09a-d28-g1u/impl/r5/candidate/tests/fixtures/g09_inventory_native_memory_literals_v1.json",
+    "tests/unit/test_schema_catalog.py": "build/g09a-d28-g1u/impl/r5/candidate/tests/unit/test_schema_catalog.py",
+    "tests/property/test_management_wire_case_space.py": "build/g09a-d28-g1u/impl/r5/candidate/tests/property/test_management_wire_case_space.py",
+    "docs/testing/g09-migration-backup-cases.md": "build/g09a-d28-g1u/impl/r5/candidate/docs/testing/g09-migration-backup-cases.md",
+    "docs/implementation/v1-gap-plan.md": "build/g09a-d28-g1u/impl/r5/candidate/docs/implementation/v1-gap-plan.md",
+    "docs/reviews/g09a-legacy-g1u-d28-review.md": "build/g09a-d28-g1u/publish/candidate/docs/reviews/g09a-legacy-g1u-d28-review.md"
+  }
+}

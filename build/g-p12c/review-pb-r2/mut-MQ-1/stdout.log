@@ -1,0 +1,573 @@
+.......FF............F........FFFFFFFFF..FF....                          [100%]
+================================== FAILURES ===================================
+_____________________ test_g12c_panel_row[G12C-C2-INTENT] _____________________
+
+row = 'G12C-C2-INTENT'
+world = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000256FFE0C380>
+app = <PySide6.QtWidgets.QApplication(0x256fd623980) at 0x00000256FF109380>
+
+    @pytest.mark.parametrize("row", PANEL_ROWS)
+    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:
+        path, fault, axis = parse(row)
+        if path == "A":
+            run_a(world, app, fault, axis)
+        elif path == "B":
+            run_b(world, app, fault)
+        elif path == "C1":
+            run_c1(world, app, fault)
+        elif path == "C2":
+>           run_c2(world, app, fault)
+
+tests\ui\test_content_deletion_slots_ui.py:690: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+world = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000256FFE0C380>
+app = <PySide6.QtWidgets.QApplication(0x256fd623980) at 0x00000256FF109380>
+fault = 'INTENT'
+
+    def run_c2(world: World, app: QApplication, fault: str) -> None:
+        """C2: switching to another session whose read fails (OBS-3 / Q4)."""
+        world.session("o")
+        world.session("t")
+        panel, said = world.panel(Split())
+        panel.load("o")
+        assert view(panel)["session"] == "o" and "o-FIRST" in panel.claims.toPlainText()
+        world.fault(fault if fault != "OUTSIDE" else "NONE", "t")
+        if fault == "OUTSIDE":
+            real_list = world.content.list_revisions
+    
+            def listing(session_id: str, *args: Any, **kwargs: Any) -> Any:
+                if session_id == "t":
+                    raise RuntimeError("G12C outside the read boundary")
+                return real_list(session_id, *args, **kwargs)
+    
+            world.content.list_revisions = listing  # type: ignore[method-assign]
+        world.other.setFocus()
+        app.processEvents()
+        focused, errors, announced = QApplication.focusWidget(), len(world.slot_errors), len(said.seen)
+        snapshot = world.raw()
+        deliver(app, lambda: panel.load("t"))
+        assert QApplication.focusWidget() is focused
+        assert world.raw() == snapshot
+        seen = said.unreadable(announced)
+        if fault == "OUTSIDE":
+            new_errors = world.slot_errors[errors:]
+            assert len(new_errors) == 1 and "RuntimeError" in new_errors[0]
+            # Nothing was assigned before the reads: the id and the shown content still agree.
+            assert panel.session_id == "o"
+            assert panel.revision is not None and panel.revision["session_id"] == "o"
+            assert seen == []
+            return
+        assert world.slot_errors[errors:] == []
+>       assert panel.session_id == "t"
+E       AssertionError: assert None == 't'
+E        +  where None = <recoryn.ui.content.ContentPanel(0x256fd398f80) at 0x00000256FFD92A00>.session_id
+
+tests\ui\test_content_deletion_slots_ui.py:573: AssertionError
+____________________ test_g12c_panel_row[G12C-C2-HISTORY] _____________________
+
+row = 'G12C-C2-HISTORY'
+world = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000256FFE0C7C0>
+app = <PySide6.QtWidgets.QApplication(0x256fd623980) at 0x00000256FF109380>
+
+    @pytest.mark.parametrize("row", PANEL_ROWS)
+    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:
+        path, fault, axis = parse(row)
+        if path == "A":
+            run_a(world, app, fault, axis)
+        elif path == "B":
+            run_b(world, app, fault)
+        elif path == "C1":
+            run_c1(world, app, fault)
+        elif path == "C2":
+>           run_c2(world, app, fault)
+
+tests\ui\test_content_deletion_slots_ui.py:690: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+world = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000256FFE0C7C0>
+app = <PySide6.QtWidgets.QApplication(0x256fd623980) at 0x00000256FF109380>
+fault = 'HISTORY'
+
+    def run_c2(world: World, app: QApplication, fault: str) -> None:
+        """C2: switching to another session whose read fails (OBS-3 / Q4)."""
+        world.session("o")
+        world.session("t")
+        panel, said = world.panel(Split())
+        panel.load("o")
+        assert view(panel)["session"] == "o" and "o-FIRST" in panel.claims.toPlainText()
+        world.fault(fault if fault != "OUTSIDE" else "NONE", "t")
+        if fault == "OUTSIDE":
+            real_list = world.content.list_revisions
+    
+            def listing(session_id: str, *args: Any, **kwargs: Any) -> Any:
+                if session_id == "t":
+                    raise RuntimeError("G12C outside the read boundary")
+                return real_list(session_id, *args, **kwargs)
+    
+            world.content.list_revisions = listing  # type: ignore[method-assign]
+        world.other.setFocus()
+        app.processEvents()
+        focused, errors, announced = QApplication.focusWidget(), len(world.slot_errors), len(said.seen)
+        snapshot = world.raw()
+        deliver(app, lambda: panel.load("t"))
+        assert QApplication.focusWidget() is focused
+        assert world.raw() == snapshot
+        seen = said.unreadable(announced)
+        if fault == "OUTSIDE":
+            new_errors = world.slot_errors[errors:]
+            assert len(new_errors) == 1 and "RuntimeError" in new_errors[0]
+            # Nothing was assigned before the reads: the id and the shown content still agree.
+            assert panel.session_id == "o"
+            assert panel.revision is not None and panel.revision["session_id"] == "o"
+            assert seen == []
+            return
+        assert world.slot_errors[errors:] == []
+>       assert panel.session_id == "t"
+E       AssertionError: assert None == 't'
+E        +  where None = <recoryn.ui.content.ContentPanel(0x256fe616300) at 0x000002568054F580>.session_id
+
+tests\ui\test_content_deletion_slots_ui.py:573: AssertionError
+______________________ test_g12c_panel_row[G12C-C2-GONE] ______________________
+
+row = 'G12C-C2-GONE'
+world = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000256FF25E6D0>
+app = <PySide6.QtWidgets.QApplication(0x256fd623980) at 0x00000256FF109380>
+
+    @pytest.mark.parametrize("row", PANEL_ROWS)
+    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:
+        path, fault, axis = parse(row)
+        if path == "A":
+            run_a(world, app, fault, axis)
+        elif path == "B":
+            run_b(world, app, fault)
+        elif path == "C1":
+            run_c1(world, app, fault)
+        elif path == "C2":
+>           run_c2(world, app, fault)
+
+tests\ui\test_content_deletion_slots_ui.py:690: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+world = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000256FF25E6D0>
+app = <PySide6.QtWidgets.QApplication(0x256fd623980) at 0x00000256FF109380>
+fault = 'GONE'
+
+    def run_c2(world: World, app: QApplication, fault: str) -> None:
+        """C2: switching to another session whose read fails (OBS-3 / Q4)."""
+        world.session("o")
+        world.session("t")
+        panel, said = world.panel(Split())
+        panel.load("o")
+        assert view(panel)["session"] == "o" and "o-FIRST" in panel.claims.toPlainText()
+        world.fault(fault if fault != "OUTSIDE" else "NONE", "t")
+        if fault == "OUTSIDE":
+            real_list = world.content.list_revisions
+    
+            def listing(session_id: str, *args: Any, **kwargs: Any) -> Any:
+                if session_id == "t":
+                    raise RuntimeError("G12C outside the read boundary")
+                return real_list(session_id, *args, **kwargs)
+    
+            world.content.list_revisions = listing  # type: ignore[method-assign]
+        world.other.setFocus()
+        app.processEvents()
+        focused, errors, announced = QApplication.focusWidget(), len(world.slot_errors), len(said.seen)
+        snapshot = world.raw()
+        deliver(app, lambda: panel.load("t"))
+        assert QApplication.focusWidget() is focused
+        assert world.raw() == snapshot
+        seen = said.unreadable(announced)
+        if fault == "OUTSIDE":
+            new_errors = world.slot_errors[errors:]
+            assert len(new_errors) == 1 and "RuntimeError" in new_errors[0]
+            # Nothing was assigned before the reads: the id and the shown content still agree.
+            assert panel.session_id == "o"
+            assert panel.revision is not None and panel.revision["session_id"] == "o"
+            assert seen == []
+            return
+        assert world.slot_errors[errors:] == []
+>       assert panel.session_id == "t"
+E       AssertionError: assert None == 't'
+E        +  where None = <recoryn.ui.content.ContentPanel(0x256fd7e2580) at 0x00000256804B5980>.session_id
+
+tests\ui\test_content_deletion_slots_ui.py:573: AssertionError
+_ test_g12c_text_follows_code[StateConflict('Session has a deletion intent')] _
+
+error = StateConflict('Session has a deletion intent')
+tokens = ('삭제됐거나 삭제가 진행 중',)
+app = <PySide6.QtWidgets.QApplication(0x256fd623980) at 0x00000256FF109380>
+
+    @pytest.mark.parametrize(
+        ("error", "tokens"), TEXT_TABLE, ids=[repr(error) for error, _ in TEXT_TABLE]
+    )
+    def test_g12c_text_follows_code(
+        error: BaseException, tokens: tuple[str, ...], app: QApplication
+    ) -> None:
+        panel = ContentPanel(Refusing(error), Split())  # type: ignore[arg-type]
+        said = Announcements(panel)
+        try:
+            panel.load("x")  # a switch whose first read refuses
+            text = panel.status.text()
+            assert all(token in text for token in tokens), text
+            others = [token for token in TOKENS + GENERIC if token not in tokens]
+            assert not any(token in text for token in others), text
+            if tokens != DELETED and tokens != HISTORY:
+                assert "삭제" not in text, text
+            assert said.unreadable() == [text]
+>           assert panel.session_id == "x" and panel.revision is None
+E           AssertionError: assert (None == 'x')
+E            +  where None = <recoryn.ui.content.ContentPanel(0x256fd0c3500) at 0x000002568068AF80>.session_id
+
+tests\ui\test_content_deletion_slots_ui.py:741: AssertionError
+____ test_g12c_text_follows_code[StateConflict('CONTENT_SESSION_DELETED')] ____
+
+error = StateConflict('CONTENT_SESSION_DELETED'), tokens = ('삭제됐거나 삭제가 진행 중',)
+app = <PySide6.QtWidgets.QApplication(0x256fd623980) at 0x00000256FF109380>
+
+    @pytest.mark.parametrize(
+        ("error", "tokens"), TEXT_TABLE, ids=[repr(error) for error, _ in TEXT_TABLE]
+    )
+    def test_g12c_text_follows_code(
+        error: BaseException, tokens: tuple[str, ...], app: QApplication
+    ) -> None:
+        panel = ContentPanel(Refusing(error), Split())  # type: ignore[arg-type]
+        said = Announcements(panel)
+        try:
+            panel.load("x")  # a switch whose first read refuses
+            text = panel.status.text()
+            assert all(token in text for token in tokens), text
+            others = [token for token in TOKENS + GENERIC if token not in tokens]
+            assert not any(token in text for token in others), text
+            if tokens != DELETED and tokens != HISTORY:
+                assert "삭제" not in text, text
+            assert said.unreadable() == [text]
+>           assert panel.session_id == "x" and panel.revision is None
+E           AssertionError: assert (None == 'x')
+E            +  where None = <recoryn.ui.content.ContentPanel(0x256fe21db70) at 0x0000025680730100>.session_id
+
+tests\ui\test_content_deletion_slots_ui.py:741: AssertionError
+_ test_g12c_text_follows_code[StateConflict('DELETION_HISTORY_UNAVAILABLE')] __
+
+error = StateConflict('DELETION_HISTORY_UNAVAILABLE')
+tokens = ('삭제 이력을 확인할 수 없어',)
+app = <PySide6.QtWidgets.QApplication(0x256fd623980) at 0x00000256FF109380>
+
+    @pytest.mark.parametrize(
+        ("error", "tokens"), TEXT_TABLE, ids=[repr(error) for error, _ in TEXT_TABLE]
+    )
+    def test_g12c_text_follows_code(
+        error: BaseException, tokens: tuple[str, ...], app: QApplication
+    ) -> None:
+        panel = ContentPanel(Refusing(error), Split())  # type: ignore[arg-type]
+        said = Announcements(panel)
+        try:
+            panel.load("x")  # a switch whose first read refuses
+            text = panel.status.text()
+            assert all(token in text for token in tokens), text
+            others = [token for token in TOKENS + GENERIC if token not in tokens]
+            assert not any(token in text for token in others), text
+            if tokens != DELETED and tokens != HISTORY:
+                assert "삭제" not in text, text
+            assert said.unreadable() == [text]
+>           assert panel.session_id == "x" and panel.revision is None
+E           AssertionError: assert (None == 'x')
+E            +  where None = <recoryn.ui.content.ContentPanel(0x256fe2b9dc0) at 0x000002568058DD00>.session_id
+
+tests\ui\test_content_deletion_slots_ui.py:741: AssertionError
+_ test_g12c_text_follows_code[ValidationError('DELETION_HISTORY_UNAVAILABLE')] _
+
+error = ValidationError('DELETION_HISTORY_UNAVAILABLE')
+tokens = ('삭제 이력을 확인할 수 없어',)
+app = <PySide6.QtWidgets.QApplication(0x256fd623980) at 0x00000256FF109380>
+
+    @pytest.mark.parametrize(
+        ("error", "tokens"), TEXT_TABLE, ids=[repr(error) for error, _ in TEXT_TABLE]
+    )
+    def test_g12c_text_follows_code(
+        error: BaseException, tokens: tuple[str, ...], app: QApplication
+    ) -> None:
+        panel = ContentPanel(Refusing(error), Split())  # type: ignore[arg-type]
+        said = Announcements(panel)
+        try:
+            panel.load("x")  # a switch whose first read refuses
+            text = panel.status.text()
+            assert all(token in text for token in tokens), text
+            others = [token for token in TOKENS + GENERIC if token not in tokens]
+            assert not any(token in text for token in others), text
+            if tokens != DELETED and tokens != HISTORY:
+                assert "삭제" not in text, text
+            assert said.unreadable() == [text]
+>           assert panel.session_id == "x" and panel.revision is None
+E           AssertionError: assert (None == 'x')
+E            +  where None = <recoryn.ui.content.ContentPanel(0x256fe6062a0) at 0x00000256806DA900>.session_id
+
+tests\ui\test_content_deletion_slots_ui.py:741: AssertionError
+______________ test_g12c_text_follows_code[KeyError('vanished')] ______________
+
+error = KeyError('vanished'), tokens = ('찾을 수 없습니다', '목록이 바뀌었을 수 있습니다')
+app = <PySide6.QtWidgets.QApplication(0x256fd623980) at 0x00000256FF109380>
+
+    @pytest.mark.parametrize(
+        ("error", "tokens"), TEXT_TABLE, ids=[repr(error) for error, _ in TEXT_TABLE]
+    )
+    def test_g12c_text_follows_code(
+        error: BaseException, tokens: tuple[str, ...], app: QApplication
+    ) -> None:
+        panel = ContentPanel(Refusing(error), Split())  # type: ignore[arg-type]
+        said = Announcements(panel)
+        try:
+            panel.load("x")  # a switch whose first read refuses
+            text = panel.status.text()
+            assert all(token in text for token in tokens), text
+            others = [token for token in TOKENS + GENERIC if token not in tokens]
+            assert not any(token in text for token in others), text
+            if tokens != DELETED and tokens != HISTORY:
+                assert "삭제" not in text, text
+            assert said.unreadable() == [text]
+>           assert panel.session_id == "x" and panel.revision is None
+E           AssertionError: assert (None == 'x')
+E            +  where None = <recoryn.ui.content.ContentPanel(0x256fe605370) at 0x0000025680D3FCC0>.session_id
+
+tests\ui\test_content_deletion_slots_ui.py:741: AssertionError
+____ test_g12c_text_follows_code[StateConflict('CONTENT_SESSION_MISSING')] ____
+
+error = StateConflict('CONTENT_SESSION_MISSING')
+tokens = ('찾을 수 없습니다', '목록이 바뀌었을 수 있습니다')
+app = <PySide6.QtWidgets.QApplication(0x256fd623980) at 0x00000256FF109380>
+
+    @pytest.mark.parametrize(
+        ("error", "tokens"), TEXT_TABLE, ids=[repr(error) for error, _ in TEXT_TABLE]
+    )
+    def test_g12c_text_follows_code(
+        error: BaseException, tokens: tuple[str, ...], app: QApplication
+    ) -> None:
+        panel = ContentPanel(Refusing(error), Split())  # type: ignore[arg-type]
+        said = Announcements(panel)
+        try:
+            panel.load("x")  # a switch whose first read refuses
+            text = panel.status.text()
+            assert all(token in text for token in tokens), text
+            others = [token for token in TOKENS + GENERIC if token not in tokens]
+            assert not any(token in text for token in others), text
+            if tokens != DELETED and tokens != HISTORY:
+                assert "삭제" not in text, text
+            assert said.unreadable() == [text]
+>           assert panel.session_id == "x" and panel.revision is None
+E           AssertionError: assert (None == 'x')
+E            +  where None = <recoryn.ui.content.ContentPanel(0x256fe9dfb70) at 0x0000025680D57CC0>.session_id
+
+tests\ui\test_content_deletion_slots_ui.py:741: AssertionError
+_ test_g12c_text_follows_code[ValidationError('CONTENT_REVISION_INTEGRITY')] __
+
+error = ValidationError('CONTENT_REVISION_INTEGRITY')
+tokens = ('지금 이 내용을 읽을 수 없어',)
+app = <PySide6.QtWidgets.QApplication(0x256fd623980) at 0x00000256FF109380>
+
+    @pytest.mark.parametrize(
+        ("error", "tokens"), TEXT_TABLE, ids=[repr(error) for error, _ in TEXT_TABLE]
+    )
+    def test_g12c_text_follows_code(
+        error: BaseException, tokens: tuple[str, ...], app: QApplication
+    ) -> None:
+        panel = ContentPanel(Refusing(error), Split())  # type: ignore[arg-type]
+        said = Announcements(panel)
+        try:
+            panel.load("x")  # a switch whose first read refuses
+            text = panel.status.text()
+            assert all(token in text for token in tokens), text
+            others = [token for token in TOKENS + GENERIC if token not in tokens]
+            assert not any(token in text for token in others), text
+            if tokens != DELETED and tokens != HISTORY:
+                assert "삭제" not in text, text
+            assert said.unreadable() == [text]
+>           assert panel.session_id == "x" and panel.revision is None
+E           AssertionError: assert (None == 'x')
+E            +  where None = <recoryn.ui.content.ContentPanel(0x256fe9de3d0) at 0x0000025680D63940>.session_id
+
+tests\ui\test_content_deletion_slots_ui.py:741: AssertionError
+_____ test_g12c_text_follows_code[StateConflict('CONTENT_STORE_CLOSED')] ______
+
+error = StateConflict('CONTENT_STORE_CLOSED'), tokens = ('지금 이 내용을 읽을 수 없어',)
+app = <PySide6.QtWidgets.QApplication(0x256fd623980) at 0x00000256FF109380>
+
+    @pytest.mark.parametrize(
+        ("error", "tokens"), TEXT_TABLE, ids=[repr(error) for error, _ in TEXT_TABLE]
+    )
+    def test_g12c_text_follows_code(
+        error: BaseException, tokens: tuple[str, ...], app: QApplication
+    ) -> None:
+        panel = ContentPanel(Refusing(error), Split())  # type: ignore[arg-type]
+        said = Announcements(panel)
+        try:
+            panel.load("x")  # a switch whose first read refuses
+            text = panel.status.text()
+            assert all(token in text for token in tokens), text
+            others = [token for token in TOKENS + GENERIC if token not in tokens]
+            assert not any(token in text for token in others), text
+            if tokens != DELETED and tokens != HISTORY:
+                assert "삭제" not in text, text
+            assert said.unreadable() == [text]
+>           assert panel.session_id == "x" and panel.revision is None
+E           AssertionError: assert (None == 'x')
+E            +  where None = <recoryn.ui.content.ContentPanel(0x256fea7ef00) at 0x00000256806E0780>.session_id
+
+tests\ui\test_content_deletion_slots_ui.py:741: AssertionError
+____________________ test_g12c_tick_row[G12C-C3-MISSING-T] ____________________
+
+row = 'G12C-C3-MISSING-T'
+rig_factory = <function rig_factory.<locals>.make at 0x00000256FFE1A160>
+
+    @pytest.mark.parametrize("row", TICK_ROWS)
+    def test_g12c_tick_row(row: str, rig_factory: Callable[..., Rig]) -> None:
+        path, fault, axis = parse(row)
+        assert axis == "T"
+        if path == "C3":
+            rig = rig_factory("o", folder_only=("f",))
+            rig.select("o")
+            rig.tick()  # absorb the selection's key
+            rig.select("f")  # "폴더만 있음": the selection slot disables the panel, loads nothing
+            assert rig.panel.session_id == "o" and not rig.panel.isEnabled()
+            session = "f"
+        else:
+            rig = rig_factory("s")
+            if fault == "HISTORY":
+                rig.reader_job("s")  # a running Job before the residue; its ACK changes the key
+            rig.select("s")
+            rig.tick()
+            session = "s"
+        before = view(rig.panel)
+        warning = rig.window.warning.text()
+        if fault == "INTENT":
+            rig.reader_job("s")
+            assert rig.library.delete_session("s")["state"] == "DELETE_PENDING"
+        elif fault == "HISTORY":
+            rig.residue.write_bytes(b"{")
+            assert not any(e.startswith("load:") for e in rig.tick())  # the key holds: no load
+            job, held = rig.held_jobs.pop()
+            rig.jobs.fail(job.job_id, held.attempt_id, held.fence, "TASK_FAILED")
+        errors, announced = len(rig.slot_errors), len(rig.said.seen)
+        events = rig.tick()
+        assert rig.slot_errors[errors:] == []
+        assert_tick_completed(events, session)
+        assert rig.window.warning.text() == warning  # the notice stays on the panel (GS-P01c)
+        tokens = expected_tokens(path, fault)
+        assert tokens is not None
+        assert_fact(rig.panel.status.text(), tokens, rig.said.unreadable(announced))
+        if path == "C3":
+>           assert rig.panel.session_id == "f" and rig.panel.revision is None
+E           AssertionError: assert (None == 'f')
+E            +  where None = <recoryn.ui.content.ContentPanel(0x256fd398710) at 0x00000256805CE100>.session_id
+E            +    where <recoryn.ui.content.ContentPanel(0x256fd398710) at 0x00000256805CE100> = <tests.ui.test_content_deletion_slots_ui.Rig object at 0x00000256FF2CEA50>.panel
+
+tests\ui\test_content_deletion_slots_ui.py:966: AssertionError
+________________ test_g12c_combined_row[G12C-C2-INTENT-AP1-T] _________________
+
+row = 'G12C-C2-INTENT-AP1-T'
+rig_factory = <function rig_factory.<locals>.make at 0x000002568071F560>
+
+    @pytest.mark.parametrize("row", COMBINED_ROWS)
+    def test_g12c_combined_row(row: str, rig_factory: Callable[..., Rig]) -> None:
+        """decisions-r3 on the publish-order stack (main -> X1 -> GS-P01b -> G-P12c): selecting t
+        loads it and the load absorbs the deletion refusal (C2), so the main.py guard stays quiet;
+        GS-P01b's selection read of t then refuses and resets the panel (AP-1, session None). The
+        worker is held so that each order is one row: AP1-T (the reset first, the tick's load of t
+        last: C2's notice is final) and T-AP1 (the tick's load first, the reset last: the neutral
+        no-session text is final). Neither order may show the empty transcript's run prompt, and
+        the final status keeps the deletion fact."""
+        path, fault, axis = parse(row)
+        assert (path, fault) == ("C2", "INTENT") and axis in ("AP1-T", "T-AP1")
+        rig = rig_factory("o", "t")
+        window, panel = rig.window, rig.panel
+        rig.select("o")
+        rig.tick()
+        assert pump(rig.app, lambda: selection_idle(window))
+        assert panel.session_id == "o" and "o-SUM" in panel.claims.toPlainText()
+        rig.reader_job("t")
+        assert rig.library.delete_session("t")["state"] == "DELETE_PENDING"  # t is still listed
+        warning = window.warning.text()
+        errors, announced, mark = len(rig.slot_errors), len(rig.said.seen), len(rig.events)
+        gate = threading.Event()
+        reads: list[str] = []
+        real_read = window._read_selection
+    
+        def held_read(session_id: str) -> Any:
+            reads.append(session_id)
+            assert gate.wait(10), "the held selection read was never released"
+            return real_read(session_id)
+    
+        window._read_selection = held_read  # type: ignore[method-assign]
+        try:
+            rig.select("t")
+            selected = rig.events[mark:]
+            # The load ran and absorbed the refusal: C2 with t's deletion notice, once.
+            assert selected.count("load:t") == 1 and "load-end" in selected, selected
+            assert "load-raised" not in selected, selected
+>           assert panel.session_id == "t"
+E           AssertionError: assert None == 't'
+E            +  where None = <recoryn.ui.content.ContentPanel(0x256ff026890) at 0x00000256806D8740>.session_id
+
+tests\ui\test_content_deletion_slots_ui.py:1023: AssertionError
+________________ test_g12c_combined_row[G12C-C2-INTENT-T-AP1] _________________
+
+row = 'G12C-C2-INTENT-T-AP1'
+rig_factory = <function rig_factory.<locals>.make at 0x0000025680744D60>
+
+    @pytest.mark.parametrize("row", COMBINED_ROWS)
+    def test_g12c_combined_row(row: str, rig_factory: Callable[..., Rig]) -> None:
+        """decisions-r3 on the publish-order stack (main -> X1 -> GS-P01b -> G-P12c): selecting t
+        loads it and the load absorbs the deletion refusal (C2), so the main.py guard stays quiet;
+        GS-P01b's selection read of t then refuses and resets the panel (AP-1, session None). The
+        worker is held so that each order is one row: AP1-T (the reset first, the tick's load of t
+        last: C2's notice is final) and T-AP1 (the tick's load first, the reset last: the neutral
+        no-session text is final). Neither order may show the empty transcript's run prompt, and
+        the final status keeps the deletion fact."""
+        path, fault, axis = parse(row)
+        assert (path, fault) == ("C2", "INTENT") and axis in ("AP1-T", "T-AP1")
+        rig = rig_factory("o", "t")
+        window, panel = rig.window, rig.panel
+        rig.select("o")
+        rig.tick()
+        assert pump(rig.app, lambda: selection_idle(window))
+        assert panel.session_id == "o" and "o-SUM" in panel.claims.toPlainText()
+        rig.reader_job("t")
+        assert rig.library.delete_session("t")["state"] == "DELETE_PENDING"  # t is still listed
+        warning = window.warning.text()
+        errors, announced, mark = len(rig.slot_errors), len(rig.said.seen), len(rig.events)
+        gate = threading.Event()
+        reads: list[str] = []
+        real_read = window._read_selection
+    
+        def held_read(session_id: str) -> Any:
+            reads.append(session_id)
+            assert gate.wait(10), "the held selection read was never released"
+            return real_read(session_id)
+    
+        window._read_selection = held_read  # type: ignore[method-assign]
+        try:
+            rig.select("t")
+            selected = rig.events[mark:]
+            # The load ran and absorbed the refusal: C2 with t's deletion notice, once.
+            assert selected.count("load:t") == 1 and "load-end" in selected, selected
+            assert "load-raised" not in selected, selected
+>           assert panel.session_id == "t"
+E           AssertionError: assert None == 't'
+E            +  where None = <recoryn.ui.content.ContentPanel(0x25680f377e0) at 0x000002568058E0C0>.session_id
+
+tests\ui\test_content_deletion_slots_ui.py:1023: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-INTENT]
+FAILED tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-HISTORY]
+FAILED tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-GONE]
+FAILED tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('Session has a deletion intent')]
+FAILED tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_SESSION_DELETED')]
+FAILED tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('DELETION_HISTORY_UNAVAILABLE')]
+FAILED tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[ValidationError('DELETION_HISTORY_UNAVAILABLE')]
+FAILED tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[KeyError('vanished')]
+FAILED tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_SESSION_MISSING')]
+FAILED tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[ValidationError('CONTENT_REVISION_INTEGRITY')]
+FAILED tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_STORE_CLOSED')]
+FAILED tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C3-MISSING-T]
+FAILED tests/ui/test_content_deletion_slots_ui.py::test_g12c_combined_row[G12C-C2-INTENT-AP1-T]
+FAILED tests/ui/test_content_deletion_slots_ui.py::test_g12c_combined_row[G12C-C2-INTENT-T-AP1]
+14 failed, 33 passed in 6.90s

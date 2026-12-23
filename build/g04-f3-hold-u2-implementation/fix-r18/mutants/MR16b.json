@@ -1,0 +1,6 @@
+{
+ "file": "src/recoryn/storage/_library_db.py",
+ "old": "            for connection in idle:\n                try:\n                    connection.close()\n",
+ "new": "            for connection in ():\n                try:\n                    connection.close()\n",
+ "expect": "lane-audit close phase (idle readers left open); RP-E04"
+}

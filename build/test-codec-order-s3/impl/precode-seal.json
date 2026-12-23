@@ -1,0 +1,13 @@
+{
+  "sealed_before_code": true,
+  "at_utc": "2026-12-23T01:53:27Z",
+  "case_space_md": {
+    "bytes": 9694,
+    "sha256": "f50a8b665d1c1ee2a16005d4a327bd486a80bb6ef647a0e8987500366b94b601"
+  },
+  "decision": "build/test-codec-order-s3/decision-r1.json fe456cfb2fe126ba2e57d8cdd817035b19ef939ecbb33d7dbd9c294ea5f26b48",
+  "diagnosis": "build/test-codec-order-s3/report.md 2bb6279444cbda1c83faf47037d4e8b635bc01576b761677de6107f148b9b488",
+  "base_commit": "b1ad8f3facc060e37ecac454305e6602db9f2235",
+  "prior_schema_lf_sha256": "da01c7a722fa89091b27c32595ded08e29a26dbc8a603a3ac37f7841921005fb",
+  "candidate_files_present": []
+}

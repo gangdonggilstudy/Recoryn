@@ -1,0 +1,102 @@
+{
+ "tree": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-ci-r22\\analysis-root\\tree-r22",
+ "python": "3.13.1",
+ "rows": [
+  {
+   "kind": "bare_import",
+   "repeat": 0,
+   "seconds": 0.334
+  },
+  {
+   "kind": "checkpoint_image",
+   "repeat": 0,
+   "tracks": 2,
+   "stage": 13,
+   "status": "READY",
+   "seconds": 0.611,
+   "worker_alive": false
+  },
+  {
+   "kind": "checkpoint_image",
+   "repeat": 0,
+   "tracks": 1,
+   "stage": 13,
+   "status": "READY",
+   "seconds": 0.539,
+   "worker_alive": false
+  },
+  {
+   "kind": "checkpoint_image",
+   "repeat": 0,
+   "tracks": 2,
+   "stage": 1,
+   "status": "READY",
+   "seconds": 0.579,
+   "worker_alive": true
+  },
+  {
+   "kind": "bare_import",
+   "repeat": 1,
+   "seconds": 0.42
+  },
+  {
+   "kind": "checkpoint_image",
+   "repeat": 1,
+   "tracks": 2,
+   "stage": 13,
+   "status": "READY",
+   "seconds": 0.888,
+   "worker_alive": false
+  },
+  {
+   "kind": "checkpoint_image",
+   "repeat": 1,
+   "tracks": 1,
+   "stage": 13,
+   "status": "READY",
+   "seconds": 0.607,
+   "worker_alive": false
+  },
+  {
+   "kind": "checkpoint_image",
+   "repeat": 1,
+   "tracks": 2,
+   "stage": 1,
+   "status": "READY",
+   "seconds": 0.605,
+   "worker_alive": true
+  },
+  {
+   "kind": "bare_import",
+   "repeat": 2,
+   "seconds": 0.432
+  },
+  {
+   "kind": "checkpoint_image",
+   "repeat": 2,
+   "tracks": 2,
+   "stage": 13,
+   "status": "READY",
+   "seconds": 0.602,
+   "worker_alive": false
+  },
+  {
+   "kind": "checkpoint_image",
+   "repeat": 2,
+   "tracks": 1,
+   "stage": 13,
+   "status": "READY",
+   "seconds": 0.522,
+   "worker_alive": false
+  },
+  {
+   "kind": "checkpoint_image",
+   "repeat": 2,
+   "tracks": 2,
+   "stage": 1,
+   "status": "READY",
+   "seconds": 0.496,
+   "worker_alive": true
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+[
+ {
+  "id": "MB-01",
+  "span": "cli.py:23",
+  "definition": "빈 LOCALAPPDATA를 설정으로 취급",
+  "rows": [
+   "GSP03B-CR-03"
+  ],
+  "sha256": "4424bfd5e0d4edc11447b2f46a880c7591335168afe691c50fcd2bafc0a4e2f7"
+ },
+ {
+  "id": "MB-02",
+  "span": "cli.py:466",
+  "definition": "잡히는 예외 payload message에 str(error)",
+  "rows": [
+   "CE 40행"
+  ],
+  "sha256": "80483874799031e2eac8e239f7b746be3fc4dda21e3df4f9553c8fd27ba4df52"
+ },
+ {
+  "id": "MB-04",
+  "span": "cli.py:208",
+  "definition": "_output_directory의 exist_ok=True",
+  "rows": [
+   "GSP03B-RE-06"
+  ],
+  "sha256": "abceeff20ca980995f2e2280d701401074c06c27f21a575ab088e397802b7193"
+ },
+ {
+  "id": "MB-05",
+  "span": "cli.py:193-194",
+  "definition": "_output_directory의 UNC 문자열 검사 제거",
+  "rows": [
+   "GSP03B-RE-04"
+  ],
+  "sha256": "592742e90b1f4c8fca5c86ddd619c6b45fb81559849677b3322f339ef817016c"
+ },
+ {
+  "id": "MB-07",
+  "span": "cli.py:196-204",
+  "definition": "_output_directory의 조상 링크·재분석 검사 제거",
+  "rows": [
+   "GSP03B-RE-05"
+  ],
+  "sha256": "ba0d90a026806c5e4b7c145b892479cd57a89d54cca88c3985b28fd063b32b9e"
+ }
+]

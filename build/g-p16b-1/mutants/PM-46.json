@@ -1,0 +1,13 @@
+{
+ "id": "PM-46",
+ "title": "NO_STORE enters BROWSING",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "        if self.store is None:  # nothing to save: never BROWSING",
+   "        if False:  # PM-46"
+  ]
+ ],
+ "expect": "KC-14",
+ "optional": true
+}

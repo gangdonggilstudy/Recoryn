@@ -1,0 +1,18 @@
+fix: never leave the window busy when a storage read fails
+
+One failed storage read in the controls refresh at the start of an
+operation left the main window busy for good. During a recording the
+user could no longer stop it while capture kept writing to disk, and
+closing and power handling were blocked as well. A leftover .tmp- entry
+in the deletion journal was enough to trigger it.
+
+The operation now clears busy on every path, and the controls use a safe
+read model: when storage cannot be read, stop and pause stay available
+and starting or changing devices stays closed, preferring the recorder's
+in-memory state. An ended but unconfirmed session still reads storage so
+it can be confirmed as before. Recording and storage paths are unchanged.
+
+Add twenty-three rows, including the real residue and both writer
+branches, record the cases and known residue in
+docs/testing/gs-p01-obs1-cases.md, and the independent reviews in
+docs/reviews/gs-p01-obs1-fix-review.md.

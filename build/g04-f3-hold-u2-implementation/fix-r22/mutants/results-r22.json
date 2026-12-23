@@ -1,0 +1,25 @@
+{
+ "CONTROL": {
+  "failed": [],
+  "verdict": "CONTROL_PASS"
+ },
+ "M-P9": {
+  "failed": [
+   "G04-HU2-R20-P9"
+  ],
+  "verdict": "KILLED"
+ },
+ "M-P10": {
+  "failed": [
+   "G04-HU2-R20-P10"
+  ],
+  "verdict": "KILLED"
+ },
+ "M-T1": {
+  "failed": [
+   "journal",
+   "pcm"
+  ],
+  "verdict": "KILLED"
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "id": "M-R11b",
+ "desc": "drop the deferred journal error entirely (fail-open candidate)",
+ "expect": [
+  "L21 R17-R11 rows"
+ ],
+ "verdict": "KILLED",
+ "failed": [
+  "test_library_db_lane[G04-HU2-L21]"
+ ],
+ "exit": 1,
+ "tail": [
+  "=========================== short test summary info ===========================",
+  "FAILED tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L21]",
+  "1 failed, 28 passed in 41.34s"
+ ],
+ "seconds": 44.2,
+ "runner_stderr_tail": ""
+}

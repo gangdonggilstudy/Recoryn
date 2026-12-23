@@ -1,0 +1,8 @@
+{
+ "id": "MF2-3",
+ "title": "the publication wait also applies before COMMIT",
+ "file": "src/recoryn/storage/library.py",
+ "old": "        if state.kind == \"register\" and self._sql_commit_returned():\n",
+ "new": "        if state.kind == \"register\":  # MF2-3\n",
+ "expect": "U23-S1"
+}

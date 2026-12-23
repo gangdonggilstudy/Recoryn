@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+    "-I",
+    "-B",
+    "-W",
+    "error::ResourceWarning",
+    "-X",
+    "utf8",
+    "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\runner.py",
+    "child",
+    "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-2\\spec.json"
+  ],
+  "parent_pid": 10204,
+  "parent_python": "D:\\project\\Recoryn\\.venv\\Scripts\\python.exe",
+  "physical_python": "C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+  "physical_python_sha256": "03573716a7fcbd8b7fed8fe0163bbfbd3a852546920d6a666123f307c8dac7d9",
+  "parent_product_imports": [],
+  "parent_find_spec": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-2\\tree\\src\\recoryn\\__init__.py",
+  "runner_sha256": "41f7ac8af298976febad58d622ea09ddf2459fe51a198275d0f1f27fbd87389f",
+  "spec_sha256": "709c2de5d52222c61b109246460319bb985b811a31d628d0d7c6c0d181f5df2e",
+  "cwd": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-2\\tree",
+  "environment": {
+    "PYTHONPATH": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-2\\tree\\src",
+    "QT_QPA_PLATFORM": "offscreen",
+    "TEMP": "C:\\Users\\gangd\\AppData\\Local\\Temp\\recoryn-pb-gp12c-r2\\stack-gp12c-lf-2\\temp",
+    "TMP": "C:\\Users\\gangd\\AppData\\Local\\Temp\\recoryn-pb-gp12c-r2\\stack-gp12c-lf-2\\temp",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PIP_NO_INDEX": "1"
+  }
+}

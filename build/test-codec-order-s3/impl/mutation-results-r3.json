@@ -1,0 +1,90 @@
+{
+ "MX1-new-r3": [
+  {
+   "node": "test_management_codec_no_io[none-cold]",
+   "phase": "call",
+   "assert": true,
+   "E": "E           AssertionError: ('CODEC_NO_IO', 'none', 'cold', 'caw:G09a-X-CAW-01', (1, 3, 2, 0))"
+  },
+  {
+   "node": "test_management_codec_no_io[none-module]",
+   "phase": "call",
+   "assert": true,
+   "E": "E           AssertionError: ('CODEC_NO_IO', 'none', 'module', 'caw:G09a-X-CAW-01', (1, 1, 0, 0))"
+  },
+  {
+   "node": "test_management_codec_no_io[shiboken-cold]",
+   "phase": "call",
+   "assert": true,
+   "E": "E           AssertionError: ('CODEC_NO_IO', 'shiboken', 'cold', 'caw:G09a-X-CAW-01', (1, 3, 2, 1))"
+  },
+  {
+   "node": "test_management_codec_no_io[shiboken-module]",
+   "phase": "call",
+   "assert": true,
+   "E": "E           AssertionError: ('CODEC_NO_IO', 'shiboken', 'module', 'caw:G09a-X-CAW-01', (1, 1, 0, 1))"
+  },
+  {
+   "node": "test_management_codec_no_io[synthetic-cold]",
+   "phase": "call",
+   "assert": true,
+   "E": "E           AssertionError: ('CODEC_NO_IO', 'synthetic', 'cold', 'caw:G09a-X-CAW-01', (1, 1, 0, 1))"
+  },
+  {
+   "node": "test_management_codec_no_io[synthetic-module]",
+   "phase": "call",
+   "assert": true,
+   "E": "E           AssertionError: ('CODEC_NO_IO', 'synthetic', 'module', 'caw:G09a-X-CAW-01', (1, 1, 0, 1))"
+  },
+  {
+   "node": "test_management_name_length_boundary[CODEC-L-01]",
+   "phase": "call",
+   "assert": true,
+   "E": "E       AssertionError: ('CODEC_NO_IO', 'CODEC-L-01', (1, 3, 2, 0))"
+  },
+  {
+   "node": "test_management_name_length_boundary[CODEC-L-02]",
+   "phase": "call",
+   "assert": true,
+   "E": "E       AssertionError: ('CODEC_NO_IO', 'CODEC-L-02', (1, 3, 2, 0))"
+  },
+  {
+   "node": "test_management_name_length_boundary[CODEC-L-03]",
+   "phase": "call",
+   "assert": true,
+   "E": "E       AssertionError: ('CODEC_NO_IO', 'CODEC-L-03', (1, 3, 2, 0))"
+  },
+  {
+   "node": "test_management_name_length_boundary[CODEC-L-04]",
+   "phase": "call",
+   "assert": true,
+   "E": "E       AssertionError: ('CODEC_NO_IO', 'CODEC-L-04', (1, 3, 2, 0))"
+  },
+  {
+   "node": "test_management_name_length_boundary[CODEC-L-05]",
+   "phase": "call",
+   "assert": true,
+   "E": "E       AssertionError: ('CODEC_NO_IO', 'CODEC-L-05', (1, 3, 2, 0))"
+  },
+  {
+   "node": "test_management_name_length_boundary[CODEC-L-06]",
+   "phase": "call",
+   "assert": true,
+   "E": "E       AssertionError: ('CODEC_NO_IO', 'CODEC-L-06', (1, 3, 2, 0))"
+  }
+ ],
+ "MX2-new-r3": [
+  {
+   "node": "test_management_name_length_boundary[CODEC-L-04]",
+   "phase": "call",
+   "assert": true,
+   "E": "E       AssertionError: ('CODEC-L-04', ['returned', True])"
+  },
+  {
+   "node": "test_management_name_length_boundary[CODEC-L-05]",
+   "phase": "call",
+   "assert": true,
+   "E": "E       AssertionError: ('CODEC-L-05', ['returned', True])"
+  }
+ ]
+}

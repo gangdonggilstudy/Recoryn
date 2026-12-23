@@ -1,0 +1,7 @@
+{
+ "id": "MV5",
+ "desc": "a guarded I/O call (sqlite3.connect) in the name check",
+ "file": "src/recoryn/schema.py",
+ "old": "def _mb_name(value: Any) -> str:\n    value = _mb_text(value)\n",
+ "new": "def _mb_name(value: Any) -> str:\n    value = _mb_text(value)\n    sqlite3.connect(\":memory:\").close()\n"
+}

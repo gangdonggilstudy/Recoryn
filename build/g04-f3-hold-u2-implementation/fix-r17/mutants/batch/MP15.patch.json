@@ -1,0 +1,1 @@
+{"file": "src/recoryn/storage/_library_db.py", "old": "        check_path(self.path)\n        stat = self.path.stat()\n", "new": "        stat = self.path.stat()\n"}

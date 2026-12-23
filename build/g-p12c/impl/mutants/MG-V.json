@@ -1,0 +1,6 @@
+{
+ "file": "src/recoryn/ui/content.py",
+ "old": "            self.versions.setCurrentIndex(self.versions.findData(shown) if shown else -1)\n",
+ "new": "            pass\n",
+ "expect": "B INTENT/HISTORY/GONE (combo index)"
+}

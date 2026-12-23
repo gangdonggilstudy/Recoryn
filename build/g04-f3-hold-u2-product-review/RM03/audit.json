@@ -1,0 +1,94 @@
+{
+  "exit": 1,
+  "child_wall": 3.0517874999786727,
+  "config": {
+    "rootpath": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM03\\tree",
+    "inipath": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM03\\tree\\pyproject.toml",
+    "invocation": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM03\\tree"
+  },
+  "origins": {
+    "recoryn": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM03\\tree\\src\\recoryn\\__init__.py",
+    "recoryn.domain": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM03\\tree\\src\\recoryn\\domain\\__init__.py",
+    "recoryn.content.models": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM03\\tree\\src\\recoryn\\content\\models.py",
+    "recoryn.jobs.failures": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM03\\tree\\src\\recoryn\\jobs\\failures.py",
+    "recoryn.storage._safe": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM03\\tree\\src\\recoryn\\storage\\_safe.py",
+    "recoryn.storage._coordination": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM03\\tree\\src\\recoryn\\storage\\_coordination.py",
+    "recoryn.storage.chunks": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM03\\tree\\src\\recoryn\\storage\\chunks.py",
+    "recoryn.domain.capture_health": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM03\\tree\\src\\recoryn\\domain\\capture_health.py",
+    "recoryn.storage._library_db": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM03\\tree\\src\\recoryn\\storage\\_library_db.py",
+    "recoryn.storage.deletion_history": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM03\\tree\\src\\recoryn\\storage\\deletion_history.py",
+    "recoryn.storage.library": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM03\\tree\\src\\recoryn\\storage\\library.py",
+    "recoryn.storage": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM03\\tree\\src\\recoryn\\storage\\__init__.py",
+    "recoryn.jobs": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM03\\tree\\src\\recoryn\\jobs\\__init__.py",
+    "recoryn.content.store": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM03\\tree\\src\\recoryn\\content\\store.py",
+    "recoryn.content": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM03\\tree\\src\\recoryn\\content\\__init__.py"
+  },
+  "origin_hashes": {
+    "recoryn": "87f1e817cbbdd290d03d504614415ecda7504cd4c6f951d9638176607af46186",
+    "recoryn.domain": "1fbba261bc49ae45f5c1aa2b9f36d6783d4e18f5207db34ed6358c0ecf329ed5",
+    "recoryn.content.models": "31303a4e8a7602a172e33750efecdb11574bca1d015f40c0e05dacc30d9d3f31",
+    "recoryn.jobs.failures": "2bb39c93137d106f15cf583298eb90c0f551a9c5dd17f924d1b2fbb4edbf8a05",
+    "recoryn.storage._safe": "5f368d98c8f3c86617af4aa44e82d26cdd8cb236a7551b4745228aaaf3761eb0",
+    "recoryn.storage._coordination": "1529b14c23e1510dafbd7f27bd2f90cde7da28dada63bf993a6f561d7eb802d6",
+    "recoryn.storage.chunks": "788472e725625952c17077657ca0f6bb6736419f9d05370647df7ffd9cd9c844",
+    "recoryn.domain.capture_health": "b224c531f47d14db1261f40cc8ede721b452a8fd431e3692cdc09e2b06b18108",
+    "recoryn.storage._library_db": "9bf833702c2d85218141740dbc539839aa2e8c1e0705bcf44c5b57ffd4a338e5",
+    "recoryn.storage.deletion_history": "6a49661843a0fdfa1e509d60c70053403db2eb48a630db4a13ae536ce919abcf",
+    "recoryn.storage.library": "53fcffb6f0bc58a4589598f50f68f67bc14e50110a8e91565aa3c72057b07de9",
+    "recoryn.storage": "d44f1663957c4840a0a7f666f1464adefd8dd83d1da892206c21ed84c031c7c3",
+    "recoryn.jobs": "2487ffa5494adf71e740f81284ad39bdbf097e180296547ce57a4faf2828d5d8",
+    "recoryn.content.store": "2a862aeb69e9dbd51b6976d4038ed0f824872b61bac3ec8c528315aee50c8451",
+    "recoryn.content": "56777a1862467c9cf40a52667500f9756f462fab6a73cbf6d51556728280e9d7"
+  },
+  "files_unchanged": true,
+  "file_count": 473,
+  "nodes": [
+    "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L02]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L16]"
+  ],
+  "errors": [],
+  "phases": [
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L02]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.009490800002822652,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L02]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.013545899972086772,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L02]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.002135399990947917,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L16]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.005669500009389594,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L16]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.0045547999907284975,
+      "longrepr": "case = 16\nmodel = (WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/RM03/pytest-temp/test_library_db_lane_G04_HU2_L1/... (<object object at 0x00000180C36C1DF0>, <object object at 0x00000180C36C1DA0>, <object object at 0x00000180C36C25D0>))\ntmp_path = WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/RM03/pytest-temp/test_library_db_lane_G04_HU2_L1')\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000180C74FCE90>\n\n    @pytest.mark.parametrize(\"case\", range(1, 25), ids=L_IDS)\n    def test_library_db_lane(case, model, tmp_path, monkeypatch):\n        path, owner, queue, clock, binding = model\n        if case >= 21:\n            store_case(case, tmp_path / \"actual-stores\", monkeypatch)\n            return\n        if case in (1, 2, 3, 12, 14, 16):\n            kind = \"capture\" if case == 3 else \"management\"\n            lane = \"L\" if case == 1 else \"W\" if case == 3 else \"M\"\n            with grant(queue, binding, kind=kind) as token, owner.borrow(lane, token) as loan:\n                if case == 1:\n                    assert [\n                        loan.execute(\"PRAGMA \" + k).fetchone()[0]\n                        for k in (\n                            \"journal_mode\",\n                            \"synchronous\",\n                            \"foreign_keys\",\n                            \"busy_timeout\",\n                            \"user_version\",\n                        )\n                    ] == [\"wal\", 2, 1, 0, 1]\n                    assert loan.execute(\"SELECT n FROM counter\").fetchone() == (7,)\n                elif case == 14:\n                    original = RuntimeError(\"body\")\n                    with pytest.raises(RuntimeError) as raised, loan.transaction():\n                        loan.execute(\"UPDATE counter SET n=8\")\n                        raise original\n                    assert raised.value is original\n                    assert loan.execute(\"SELECT n FROM counter\").fetchone() == (7,)\n                else:\n                    trace = []\n                    loan._check().set_trace_callback(trace.append)\n                    try:\n                        with loan.transaction():\n                            loan.execute(\"UPDATE counter SET n=8\")\n                            if case == 12:\n                                with owner.borrow(\"M\", token) as inner, inner.transaction():\n                                    assert inner is loan\n                                    assert inner.execute(\"SELECT n FROM counter\").fetchone() == (8,)\n                            if case == 16:\n    \n                                def foreign_rollback():\n                                    with pytest.raises(db._LaneError, match=\"SQL_LOAN_OWNER_INVALID\"):\n                                        loan._command(\"ROLLBACK\")\n    \n>                               joined(actor(foreign_rollback))\n\ntests\\unit\\test_library_db_lanes.py:242: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nvalue = (<Thread(Thread-1 (run), stopped 20676)>, [], [DID NOT RAISE _LaneError])\n\n    def joined(value):\n        thread, result, errors = value\n        thread.join(5)\n        assert not thread.is_alive(), \"finite cleanup timeout; not a mutation kill oracle\"\n>       assert not errors, errors\nE       AssertionError: [DID NOT RAISE _LaneError]\nE       assert not [DID NOT RAISE _LaneError]\n\ntests\\unit\\test_library_db_lanes.py:95: AssertionError"
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L16]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0007204000139608979,
+      "longrepr": null
+    }
+  ]
+}

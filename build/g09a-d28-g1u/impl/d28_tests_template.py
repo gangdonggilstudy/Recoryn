@@ -528,6 +528,12 @@ def test_private_legacy_g1u_literal_audit(request):
         assert probe.total_changes == 0
     finally:
         probe.close()
+    # Scope r3 R2-09: component reads and DTO components follow the profile tuple's name
+    # order (catalog and legacy merged by name) for every legacy profile, not only GU021-024.
+    pool = [component[0] for component in s._CP_COMPONENTS + s._LEGACY_COMPONENTS]
+    for _profile_id, names, _physical in s._LEGACY_INSPECTION_PROFILES:
+        assert list(names) == sorted(names)
+        assert [name for name in pool if name in names] == sorted(names)
     expected = tuple(
         (p[0], tuple(p[1]), tuple(p[2])) for p in _D28_HAND["profiles22"] + _D28_HAND["profiles4"]
     )

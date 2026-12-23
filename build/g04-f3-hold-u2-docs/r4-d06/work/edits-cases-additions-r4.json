@@ -1,0 +1,87 @@
+[
+ {
+  "why": "p8 관찰4(SA2-11)",
+  "old": "손 기대 정정은 root가 채택한 것뿐이다. U2-AM2에 따른",
+  "new": "기존 시험의 손 기대(원 oracle) 변경은 root가 채택한 것뿐이다. 신규 시험의 관측 가정 정정(R7OBS01, R11P01 등)은 원 oracle 변경이 아니며 root 사전 위임 아래 작성자가 정정하고 원 FAIL을 보존했다. U2-AM2에 따른"
+ },
+ {
+  "why": "D3R-08",
+  "old": "| pB r5 `5fbec379…` U2P-R-05 S2 | GS02가 현재 후보에서 재현됐다. 영향13모듈 CRLF 4385 중 1 FAIL, 한정8행 7 PASS/1 FAIL. 첫 오류는 capture의 `ValidationError('Cannot verify writer deletion intent')`→SEALER_FAILED→INTERRUPTED/v2/g3·chunk0·stop 거부. root는 일시적 삭제 검증 불확실이 녹음을 멈추면 안 되고 실제 target intent는 거부해야 한다고 판정(15:29Z) |",
+  "new": "| pB r5 `5fbec379…` U2P-R-05 S2 | GS02가 현재 후보에서 재현됐다. r5는 두 관찰을 따로 기록했다. (a) 영향13모듈 CRLF 4385 중 1 FAIL: 원 stop 호출이 `RecordingError('STOP_REQUIRES_ACTIVE_SESSION')`로 실패했고, 실패한 합성 DB는 INTERRUPTED/v2/g3·catalog chunk0이었다. (b) 별도 한정8행 7 PASS/1 FAIL: 투명 관찰이 첫 `ValidationError('Cannot verify writer deletion intent')`와 뒤의 `RecordingError('SEALER_FAILED')`를 기록했다. r5는 관찰자 유무가 다른 두 실행을 같은 interleaving 증명으로 합치지 않았다. 둘을 한 사슬로 묶은 것은 root 요약(fleet 15:29Z)이며, root는 일시적 삭제 검증 불확실이 녹음을 멈추면 안 되고 실제 target intent는 거부해야 한다고 판정했다 |"
+ },
+ {
+  "why": "D3R-06",
+  "old": "FIX-R15(report 작성 시점 raw `63b7af5f…`)는",
+  "new": "FIX-R15(report 현재 raw `bc3228b2…`. 작성 시점 판 `63b7af5f…`는 D08 백업 commit `fa4c3e0`에 있다)는"
+ },
+ {
+  "why": "D3R-04",
+  "old": "새 ID와 분모(신규89=기능86+감사3) 변화는0이고 엄격 제어·쓰기 기대를 약화하지 않았다.",
+  "new": "새 ID와 분모(신규89=기능86+감사3) 변화는0이다. r7은 R14·R15 시험 적응이 엄격 oracle을 약화하지 않았음을 확인했다. 다만 R15 부분 경로의 판별력에는 공백이 있다고 판정했다(U2P-R-10, 아래 r7 절)."
+ },
+ {
+  "why": "D3R-05",
+  "old": "같은 원인으로 분류했다. 비작성자 검토(pA TEST-G16S-AUDIT-01-REVIEW-R1, 2026-12-22 배정)는 별도다.",
+  "new": "같은 원인으로 분류했다."
+ },
+ {
+  "why": "D3R-05",
+  "old": "그래서 초기화 때 만든 30초 영수증 하나만 남고, S 구간이 30초를 넘기면 Job 전이가 HISTORY_UNAVAILABLE로 거부된다.",
+  "new": "그래서 초기화 때 만든 30초 영수증 하나만 남는다. S 구간이 영수증 시작 후 30초를 넘는 실행에서는 Job 전이 일부(claim, block_pending, 명시 계속)가 HISTORY_UNAVAILABLE로 거부된다. fail은 acknowledgement 경로라 거부되지 않는다(AUD-R1-01에 따른 원 기록 정정)."
+ },
+ {
+  "why": "D3R-05",
+  "old": "6초 BASE 원 시험은 26 FAIL,",
+  "new": "6초 BASE 원 시험은 26 FAIL(실행 속도에 따라 달라지는 1회 수치, pA 독립 재현은 53),"
+ },
+ {
+  "why": "D3R-02 연계",
+  "old": "U2가 이 경로를 약 2.5배 느리게 만들어 드러났다.",
+  "new": "작성자는 U2가 이 경로를 약 2.5배 느리게 만들어 드러났다고 보았다(r7의 S 모듈 측정은 BASE 대비 약 3.2배)."
+ },
+ {
+  "why": "D3R-06",
+  "old": "의존 단위 TEST-G16S-AUDIT-01(report 작성 시점 raw `cfaf44a9…`)은",
+  "new": "의존 단위 TEST-G16S-AUDIT-01(report 현재 raw `24039009…`. 작성 시점 판 `cfaf44a9…`는 `fa4c3e0`에 있다)은"
+ },
+ {
+  "why": "D3R-05",
+  "old": "그 단위의 정확1 QA(tree `2239303c…`)는 31239 passed·coverage7 PASS·wheel PASS였고 보고 첫 줄은 REVIEW_READY(작성자 게이트)다.",
+  "new": "그 단위의 정확1 QA(tree `2239303c…`)는 31239 passed·coverage7 PASS·wheel PASS였다. 비작성자 검토는 pA R1 CHANGES_REQUESTED(S3 3: AUD-R1-01 fail 제외, -02 조건·1회 수치, -03 8 s 표기) → R2 ACCEPTABLE(모두 CLOSED)이고, 보고 첫 줄은 'REVIEW_READY r2'다. 공개 후보 `fb6c500`(parent `cf1e561`, 3파일: 시험·g16 사례 문서·검토 문서)은 문서 검토 p8 R1 S3 2 → R2 ACCEPTABLE 뒤 task 브랜치에 있으며 main 공개 대기다."
+ },
+ {
+  "why": "p8 관찰6(SA2-07)",
+  "old": "U2P-PERF-01 관찰: S 구간 누적 시간은 U2 이전 exact8 QA 11회에서 7.0~11.9초,",
+  "new": "U2P-PERF-01: S 구간 누적 시간은 U2 이전 QA 11회(원 보고 표기 'exact8 QA 11회'. p8 검토에 따르면 그중 1회는 exact4)에서 7.0~11.9초,"
+ },
+ {
+  "why": "D3R-02·D3R-10",
+  "old": "최대 항목은 U2에서 새로 생긴 `_library_db._DatabaseIdentity.read`(DATABASE_REPLACED 확인)로 30,424회·누적16.3초다. 정확성 결함으로 분류하지 않았다. 제품 수준에서 받아들일지는 비작성자 검토와 PM이 판단할 항목이며, r7의 의견은 [r7 판정 대기]다.",
+  "new": "원 보고는 최대 항목을 U2에서 새로 생긴 `_library_db._DatabaseIdentity.read`(DATABASE_REPLACED 확인) 30,424회·누적16.3초로 적었다. p8 재집계로는 `read` 30,424회·cum 16.00초, `check` 30,415회·cum 16.32초로 두 함수의 수치가 섞여 있었다(원 기록 정정은 root 몫). 작성자 root는 정확성 문제가 아닌 관찰로 분류했다. r7은 이를 S2 OPEN 성능 회귀로 판정했고, root는 S2로 수락해 U2 공개 전에 P2(감사 `fetchall` 1회)와 P1(`sessions_page` 페이지당 한 문장)을 고치기로 했다(아래 r7 절). 구현은 [R16 결과 대기], 재확인은 [r8 판정 대기]다."
+ },
+ {
+  "why": "D3R-04",
+  "old": "### 재확인 r5·r6의 변이와 r7",
+  "new": "### 재확인 r5~r7의 변이"
+ },
+ {
+  "why": "D3R-04",
+  "old": "| r7 / FIX-R15 | [r7 판정 대기] |",
+  "new": "| r7 M01 query-only 성공 시 fence 삭제(비page) | 작성자 L14·L21·P10·P13/P14·D08과 r7 probe(D·C·S·Q1) 단언 실패, KILLED |\n| r7 M02 query-only가 stamp 변화를 무시 | 작성자 L21·P10, r7 Q1·Q2 실패, KILLED |\n| r7 M03 엄격 discard가 현재 stamp 사용 | 작성자 P10 DID NOT RAISE, r7 S 실패, KILLED |\n| r7 M04 비page 삭제 거부 제거 | 작성자 L21 DID NOT RAISE, r7 D[db_row_only], KILLED |\n| r7 M05 capture scope에서도 경합 재시도 | 선택 범위에서 SURVIVED(U2P-R-10) |\n| r8 / FIX-R16 | [r8 판정 대기] |"
+ },
+ {
+  "why": "D3R-04",
+  "old": "r5는 control6 PASS·target6 call FAIL로 6 KILLED, r6은 control5 PASS로 4 KILLED/1 MASKED였다. 서로 다른 source의 결과이며 앞선 r1~r4 수와 합산하지 않는다. r6 M04를 독립 보호에 가린 것으로 보존했다. r5·r6의 변이 성공은 같은 재확인의 GS02 실패를 덮지 않는다.",
+  "new": "r5는 control6 PASS·target6 call FAIL로 6 KILLED, r6은 control5 PASS로 4 KILLED/1 MASKED, r7은 control L01 모두 PASS로 4 KILLED/1 SURVIVED였다(r7은 정상본에서 실패하는 D[corrupt_row]·D[user_version2]를 kill 집계에서 뺐다). 서로 다른 source의 결과이며 앞선 r1~r4 수와 합산하지 않는다. r6 M04를 독립 보호에 가린 것으로 보존했다. 변이 성공은 같은 재확인의 GS02 실패나 새 발견을 덮지 않는다."
+ },
+ {
+  "why": "r7·R16 반영(배정)",
+  "old": "### 현재 상태와 남은 게이트\n\n",
+  "new": "### 재확인 r7과 R16 결정\n\n| ID | r7 판정(`recheck-r7.md` `92c082d4…`) | root 결정(`decision-r16-recheck-r7.json` `75a575c6…`) |\n| --- | --- | --- |\n| U2P-R-06 | S2 → **CLOSED(재확인)**. 원 GS02 harness 3사본×8행 24 PASS, 24행 모두 `_fail`0·`writer_error=None`. 24행 통과가 경쟁 부재 증명은 아님 | — |\n| U2P-R-07 | **S2 OPEN.** capture scope 안의 최상위 get_session·chunks가 재조정을 잃어, R11 library에서 성공하던 조회(`recover_session(capture_control=…)` 포함)가 거부된다. ACK01 \"Capture paths unchanged\"와 어긋남 | 수락. `_sql_section`의 재조정 생략을 \"query_only이고 capture scope와 sql_capture가 모두 없을 때\"로 좁힘. r7 capture probe 모양이 R11처럼 성공하고, 조건을 되돌린 변이가 실패해야 함 |\n| U2P-R-08 | S3 OPEN. 일반 조회 거부 직후 fence가 지워지면 두 번째 proof가 None이 되어 원 거부를 다시 던짐(R11 대비 회귀 아님) | 수락. 두 번째 proof가 None이면 같은 1초 예산 안에서 일반 읽기를 한 번 더 함. 결정적 순서 시험이 성공해야 함 |\n| U2P-R-09 | S3 OPEN. `user_version=2`와 손상 deletion status에서 fence 유무에 따라 공개 오류 literal이 다름. R15 손 oracle #8·#10이 fence 쪽 literal을 고정 | 수락. proof의 공개 오류를 fence 없는 일반 경로 literal로 정규화. #8·#10 기대는 fence 없는 Library와의 차등 비교로 정함 |\n| U2P-R-10 | S3 OPEN. M05 생존, R15 경로 1·5·6a·7 비판별(경로 1은 코드 확인, 5·6a·7은 정적 추정), 경로 8 미도달, 경로 10 복원 불완전, R14 보고 줄 수 차이(TA-04) | 수락. M05를 실제 `_sql_section` 경로로 죽이는 시험, 경로 1·5·6a·7 판별 또는 주장 철회, 경로 8 도달 또는 주장 철회, 경로 10 완전 복원. TA-04 줄 수는 root가 R14/R15 기록에서 정정 |\n| U2P-PERF-01 | **S2 OPEN** 성능 회귀(정확성 아님). 확인이 문장·fetch·커서 행마다 돌고, loan 없는 읽기는 문장마다 새 R 연결. 1,000 세션 `list_sessions` 0.217→2.93초, 감사 20,000 0.12→8.9~9.2초, 8,000 세션 생성자 직후 `list_sessions` 실패 | S2로 수락, U2 공개 전 수정. DATABASE_REPLACED 탐지 약화 금지. P2·P1, 호출 수 단언과 N 확장 probe(예: 1,000·8,000). P3·P4·P5는 독립 안전 검토가 붙는 별도 단위. S1 상향 임계는 미정 |\n\nr7 실행은 다음과 같다(각 사본 1회, 자동 retry 0).\n- 신규89 LF/CRLF 각 89 PASS, 원 GS02 3사본 24 PASS\n- capture probe: R15 0/3, R11 library 3/3\n- race probe: R15 0/2\n- 정적3 PASS\n- harness 오류로 무효인 r1 S/Q probe 5건(LF·CRLF 각)은 원 로그를 보존하고 제품 결과로 세지 않았으며, 고친 r7b로 다시 실행했다\n\n전체 suite·coverage·wheel은 실행하지 않았다(root 정확25 QA 진행 중이던 시점). FIX-R16(pA) 구현과 시험 결과는 [R16 결과 대기], 재확인 r8(pB)은 [r8 판정 대기]다.\n\n### 현재 상태와 남은 게이트\n\n"
+ },
+ {
+  "why": "D3R-03·관찰1",
+  "old": "FIX-R15 작성자 보고는 PENDING이다. U2P-R-01~04는 독립 검토 이력상 CLOSED이고, U2P-R-05는 r6에서 writer 중단 원인 정정이 확인돼 r6의 OPEN 집계에 들지 않았다. U2P-R-06과 R12~R15 변경, U2P-PERF-01의 독립 판정은 [r7 판정 대기]다. 정확25 QA 결과는 [정확25 QA 결과 대기]다. 문서 r3 검토·정확 tree QA-R2·공개·CI는 별도이며,",
+  "new": "마지막 작성자 제출 FIX-R15는 r7에서 CHANGES_REQUESTED였다. U2P-R-01~04는 독립 검토 이력상 CLOSED, U2P-R-05는 r6에서 writer 중단 원인 정정이 확인돼 OPEN 집계에서 빠졌고, U2P-R-06은 r7에서 CLOSED다. U2P-R-07·U2P-PERF-01(S2)과 U2P-R-08~10(S3)은 FIX-R16 [R16 결과 대기]과 r8 [r8 판정 대기]에 달려 있다. 정확25 QA(`fix-r15/qa-exact25-r1`)는 정적 단계 뒤 메모리 부족으로 강제 중단됐고(RESOURCE, fleet 2026-12-22T15:01:39Z) 다시 실행하지 않았다. FIX-R16 후보의 정확 tree QA·공개 SHA·CI는 [R16 결과 대기]다. 문서 r4 검토는 별도이며,"
+ }
+]

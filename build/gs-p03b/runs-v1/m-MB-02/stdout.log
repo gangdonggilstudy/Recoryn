@@ -1,0 +1,1443 @@
+...FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.........                     [100%]
+================================== FAILURES ===================================
+____ test_caught_errors_print_one_closed_json_line[GSP03B-CE-EXPORT-VALUE] ____
+
+command = 'EXPORT', error = 'VALUE'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A1678A0>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A10D7F0>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       AssertionError: assert ('ValueError' == 'ValueError'
+E         
+E           ValueError and 'GSP03_CANARY...cret tok-5f1e' == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + GSP03_CANARY C:\GSP03\secret tok-5f1e)
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+___ test_caught_errors_print_one_closed_json_line[GSP03B-CE-EXPORT-RUNTIME] ___
+
+command = 'EXPORT', error = 'RUNTIME'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A166360>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A1534D0>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       AssertionError: assert ('RuntimeError' == 'RuntimeError'
+E         
+E           RuntimeError and 'GSP03_CANARY...cret tok-5f1e' == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + GSP03_CANARY C:\GSP03\secret tok-5f1e)
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+_____ test_caught_errors_print_one_closed_json_line[GSP03B-CE-EXPORT-OS] ______
+
+command = 'EXPORT', error = 'OS'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A083750>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A152C10>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       AssertionError: assert ('OSError' == 'OSError'
+E         
+E           OSError and 'GSP03_CANARY...cret tok-5f1e' == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + GSP03_CANARY C:\GSP03\secret tok-5f1e)
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+___ test_caught_errors_print_one_closed_json_line[GSP03B-CE-EXPORT-SQLITE] ____
+
+command = 'EXPORT', error = 'SQLITE'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A083250>
+capsys = <_pytest.capture.CaptureFixture object at 0x0000018379CEBBB0>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       AssertionError: assert ('Error' == 'Error'
+E         
+E           Error and 'GSP03_CANARY...cret tok-5f1e' == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + GSP03_CANARY C:\GSP03\secret tok-5f1e)
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+_____ test_caught_errors_print_one_closed_json_line[GSP03B-CE-EXPORT-KEY] _____
+
+command = 'EXPORT', error = 'KEY'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000018379D19040>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A1C1350>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       assert ('KeyError' == 'KeyError'
+E         
+E           KeyError and "'GSP03_CANAR...ret tok-5f1e'" == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + 'GSP03_CANARY C:\\GSP03\\secret tok-5f1e')
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+___ test_caught_errors_print_one_closed_json_line[GSP03B-CE-SIMULATE-VALUE] ___
+
+command = 'SIMULATE', error = 'VALUE'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c5')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A564D70>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A162690>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       AssertionError: assert ('ValueError' == 'ValueError'
+E         
+E           ValueError and 'GSP03_CANARY...cret tok-5f1e' == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + GSP03_CANARY C:\GSP03\secret tok-5f1e)
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+__ test_caught_errors_print_one_closed_json_line[GSP03B-CE-SIMULATE-RUNTIME] __
+
+command = 'SIMULATE', error = 'RUNTIME'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c6')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A5EDD30>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A1667A0>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       AssertionError: assert ('RuntimeError' == 'RuntimeError'
+E         
+E           RuntimeError and 'GSP03_CANARY...cret tok-5f1e' == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + GSP03_CANARY C:\GSP03\secret tok-5f1e)
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+____ test_caught_errors_print_one_closed_json_line[GSP03B-CE-SIMULATE-OS] _____
+
+command = 'SIMULATE', error = 'OS'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c7')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A5EF3F0>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A165F20>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       AssertionError: assert ('OSError' == 'OSError'
+E         
+E           OSError and 'GSP03_CANARY...cret tok-5f1e' == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + GSP03_CANARY C:\GSP03\secret tok-5f1e)
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+__ test_caught_errors_print_one_closed_json_line[GSP03B-CE-SIMULATE-SQLITE] ___
+
+command = 'SIMULATE', error = 'SQLITE'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c8')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A3DF6C0>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A534E50>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       AssertionError: assert ('Error' == 'Error'
+E         
+E           Error and 'GSP03_CANARY...cret tok-5f1e' == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + GSP03_CANARY C:\GSP03\secret tok-5f1e)
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+____ test_caught_errors_print_one_closed_json_line[GSP03B-CE-SIMULATE-KEY] ____
+
+command = 'SIMULATE', error = 'KEY'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c9')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A1865D0>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A535950>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       assert ('KeyError' == 'KeyError'
+E         
+E           KeyError and "'GSP03_CANAR...ret tok-5f1e'" == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + 'GSP03_CANARY C:\\GSP03\\secret tok-5f1e')
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+___ test_caught_errors_print_one_closed_json_line[GSP03B-CE-INSPECT-VALUE] ____
+
+command = 'INSPECT', error = 'VALUE'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c10')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A186690>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A567A70>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       AssertionError: assert ('ValueError' == 'ValueError'
+E         
+E           ValueError and 'GSP03_CANARY...cret tok-5f1e' == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + GSP03_CANARY C:\GSP03\secret tok-5f1e)
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+__ test_caught_errors_print_one_closed_json_line[GSP03B-CE-INSPECT-RUNTIME] ___
+
+command = 'INSPECT', error = 'RUNTIME'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c11')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A1A5390>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A3AC8C0>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       AssertionError: assert ('RuntimeError' == 'RuntimeError'
+E         
+E           RuntimeError and 'GSP03_CANARY...cret tok-5f1e' == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + GSP03_CANARY C:\GSP03\secret tok-5f1e)
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+_____ test_caught_errors_print_one_closed_json_line[GSP03B-CE-INSPECT-OS] _____
+
+command = 'INSPECT', error = 'OS'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c12')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A1A50D0>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A3298D0>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       AssertionError: assert ('OSError' == 'OSError'
+E         
+E           OSError and 'GSP03_CANARY...cret tok-5f1e' == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + GSP03_CANARY C:\GSP03\secret tok-5f1e)
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+___ test_caught_errors_print_one_closed_json_line[GSP03B-CE-INSPECT-SQLITE] ___
+
+command = 'INSPECT', error = 'SQLITE'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c13')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A620FF0>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A32B310>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       AssertionError: assert ('Error' == 'Error'
+E         
+E           Error and 'GSP03_CANARY...cret tok-5f1e' == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + GSP03_CANARY C:\GSP03\secret tok-5f1e)
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+____ test_caught_errors_print_one_closed_json_line[GSP03B-CE-INSPECT-KEY] _____
+
+command = 'INSPECT', error = 'KEY'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c14')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A6216D0>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A37BC70>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       assert ('KeyError' == 'KeyError'
+E         
+E           KeyError and "'GSP03_CANAR...ret tok-5f1e'" == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + 'GSP03_CANARY C:\\GSP03\\secret tok-5f1e')
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+_____ test_caught_errors_print_one_closed_json_line[GSP03B-CE-LIST-VALUE] _____
+
+command = 'LIST', error = 'VALUE'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c15')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A60B920>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A186990>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       AssertionError: assert ('ValueError' == 'ValueError'
+E         
+E           ValueError and 'GSP03_CANARY...cret tok-5f1e' == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + GSP03_CANARY C:\GSP03\secret tok-5f1e)
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+____ test_caught_errors_print_one_closed_json_line[GSP03B-CE-LIST-RUNTIME] ____
+
+command = 'LIST', error = 'RUNTIME'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c16')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A5E5C50>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A186750>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       AssertionError: assert ('RuntimeError' == 'RuntimeError'
+E         
+E           RuntimeError and 'GSP03_CANARY...cret tok-5f1e' == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + GSP03_CANARY C:\GSP03\secret tok-5f1e)
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+______ test_caught_errors_print_one_closed_json_line[GSP03B-CE-LIST-OS] _______
+
+command = 'LIST', error = 'OS'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c17')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A5E5B50>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A1A6990>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       AssertionError: assert ('OSError' == 'OSError'
+E         
+E           OSError and 'GSP03_CANARY...cret tok-5f1e' == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + GSP03_CANARY C:\GSP03\secret tok-5f1e)
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+____ test_caught_errors_print_one_closed_json_line[GSP03B-CE-LIST-SQLITE] _____
+
+command = 'LIST', error = 'SQLITE'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c18')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A5DE190>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A1A60A0>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       AssertionError: assert ('Error' == 'Error'
+E         
+E           Error and 'GSP03_CANARY...cret tok-5f1e' == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + GSP03_CANARY C:\GSP03\secret tok-5f1e)
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+______ test_caught_errors_print_one_closed_json_line[GSP03B-CE-LIST-KEY] ______
+
+command = 'LIST', error = 'KEY'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c19')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A5DD7F0>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A621770>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       assert ('KeyError' == 'KeyError'
+E         
+E           KeyError and "'GSP03_CANAR...ret tok-5f1e'" == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + 'GSP03_CANARY C:\\GSP03\\secret tok-5f1e')
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+____ test_caught_errors_print_one_closed_json_line[GSP03B-CE-LISTU-VALUE] _____
+
+command = 'LISTU', error = 'VALUE'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c20')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A5DF4D0>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A620410>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       AssertionError: assert ('ValueError' == 'ValueError'
+E         
+E           ValueError and 'GSP03_CANARY...cret tok-5f1e' == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + GSP03_CANARY C:\GSP03\secret tok-5f1e)
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+___ test_caught_errors_print_one_closed_json_line[GSP03B-CE-LISTU-RUNTIME] ____
+
+command = 'LISTU', error = 'RUNTIME'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c21')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A5DF9A0>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A6A03B0>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       AssertionError: assert ('RuntimeError' == 'RuntimeError'
+E         
+E           RuntimeError and 'GSP03_CANARY...cret tok-5f1e' == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + GSP03_CANARY C:\GSP03\secret tok-5f1e)
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+______ test_caught_errors_print_one_closed_json_line[GSP03B-CE-LISTU-OS] ______
+
+command = 'LISTU', error = 'OS'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c22')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A5DEC10>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A5E59D0>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       AssertionError: assert ('OSError' == 'OSError'
+E         
+E           OSError and 'GSP03_CANARY...cret tok-5f1e' == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + GSP03_CANARY C:\GSP03\secret tok-5f1e)
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+____ test_caught_errors_print_one_closed_json_line[GSP03B-CE-LISTU-SQLITE] ____
+
+command = 'LISTU', error = 'SQLITE'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c23')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A5DDBE0>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A63A450>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       AssertionError: assert ('Error' == 'Error'
+E         
+E           Error and 'GSP03_CANARY...cret tok-5f1e' == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + GSP03_CANARY C:\GSP03\secret tok-5f1e)
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+_____ test_caught_errors_print_one_closed_json_line[GSP03B-CE-LISTU-KEY] ______
+
+command = 'LISTU', error = 'KEY'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c24')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A5DE900>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A63BF50>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       assert ('KeyError' == 'KeyError'
+E         
+E           KeyError and "'GSP03_CANAR...ret tok-5f1e'" == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + 'GSP03_CANARY C:\\GSP03\\secret tok-5f1e')
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+___ test_caught_errors_print_one_closed_json_line[GSP03B-CE-FINALIZE-VALUE] ___
+
+command = 'FINALIZE', error = 'VALUE'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c25')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A5DCDE0>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A5E6250>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       AssertionError: assert ('ValueError' == 'ValueError'
+E         
+E           ValueError and 'GSP03_CANARY...cret tok-5f1e' == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + GSP03_CANARY C:\GSP03\secret tok-5f1e)
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+__ test_caught_errors_print_one_closed_json_line[GSP03B-CE-FINALIZE-RUNTIME] __
+
+command = 'FINALIZE', error = 'RUNTIME'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c26')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A369860>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A63B650>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       AssertionError: assert ('RuntimeError' == 'RuntimeError'
+E         
+E           RuntimeError and 'GSP03_CANARY...cret tok-5f1e' == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + GSP03_CANARY C:\GSP03\secret tok-5f1e)
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+____ test_caught_errors_print_one_closed_json_line[GSP03B-CE-FINALIZE-OS] _____
+
+command = 'FINALIZE', error = 'OS'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c27')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A5DF8C0>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A375350>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       AssertionError: assert ('OSError' == 'OSError'
+E         
+E           OSError and 'GSP03_CANARY...cret tok-5f1e' == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + GSP03_CANARY C:\GSP03\secret tok-5f1e)
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+__ test_caught_errors_print_one_closed_json_line[GSP03B-CE-FINALIZE-SQLITE] ___
+
+command = 'FINALIZE', error = 'SQLITE'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c28')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A5DC3D0>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A376250>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       AssertionError: assert ('Error' == 'Error'
+E         
+E           Error and 'GSP03_CANARY...cret tok-5f1e' == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + GSP03_CANARY C:\GSP03\secret tok-5f1e)
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+____ test_caught_errors_print_one_closed_json_line[GSP03B-CE-FINALIZE-KEY] ____
+
+command = 'FINALIZE', error = 'KEY'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c29')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A5DC7C0>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A3767D0>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       assert ('KeyError' == 'KeyError'
+E         
+E           KeyError and "'GSP03_CANAR...ret tok-5f1e'" == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + 'GSP03_CANARY C:\\GSP03\\secret tok-5f1e')
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+___ test_caught_errors_print_one_closed_json_line[GSP03B-CE-RECOVER-VALUE] ____
+
+command = 'RECOVER', error = 'VALUE'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c30')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A5DEF20>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A3A2050>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       AssertionError: assert ('ValueError' == 'ValueError'
+E         
+E           ValueError and 'GSP03_CANARY...cret tok-5f1e' == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + GSP03_CANARY C:\GSP03\secret tok-5f1e)
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+__ test_caught_errors_print_one_closed_json_line[GSP03B-CE-RECOVER-RUNTIME] ___
+
+command = 'RECOVER', error = 'RUNTIME'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c31')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A5DF690>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A377DD0>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       AssertionError: assert ('RuntimeError' == 'RuntimeError'
+E         
+E           RuntimeError and 'GSP03_CANARY...cret tok-5f1e' == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + GSP03_CANARY C:\GSP03\secret tok-5f1e)
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+_____ test_caught_errors_print_one_closed_json_line[GSP03B-CE-RECOVER-OS] _____
+
+command = 'RECOVER', error = 'OS'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c32')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A36A270>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A374C50>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       AssertionError: assert ('OSError' == 'OSError'
+E         
+E           OSError and 'GSP03_CANARY...cret tok-5f1e' == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + GSP03_CANARY C:\GSP03\secret tok-5f1e)
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+___ test_caught_errors_print_one_closed_json_line[GSP03B-CE-RECOVER-SQLITE] ___
+
+command = 'RECOVER', error = 'SQLITE'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c33')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A36A7B0>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A3A7250>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       AssertionError: assert ('Error' == 'Error'
+E         
+E           Error and 'GSP03_CANARY...cret tok-5f1e' == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + GSP03_CANARY C:\GSP03\secret tok-5f1e)
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+____ test_caught_errors_print_one_closed_json_line[GSP03B-CE-RECOVER-KEY] _____
+
+command = 'RECOVER', error = 'KEY'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c34')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A36AE40>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A63A750>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       assert ('KeyError' == 'KeyError'
+E         
+E           KeyError and "'GSP03_CANAR...ret tok-5f1e'" == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + 'GSP03_CANARY C:\\GSP03\\secret tok-5f1e')
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+____ test_caught_errors_print_one_closed_json_line[GSP03B-CE-DELETE-VALUE] ____
+
+command = 'DELETE', error = 'VALUE'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c35')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A36B460>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A63ABD0>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       AssertionError: assert ('ValueError' == 'ValueError'
+E         
+E           ValueError and 'GSP03_CANARY...cret tok-5f1e' == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + GSP03_CANARY C:\GSP03\secret tok-5f1e)
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+___ test_caught_errors_print_one_closed_json_line[GSP03B-CE-DELETE-RUNTIME] ___
+
+command = 'DELETE', error = 'RUNTIME'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c36')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A71F460>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A63AFD0>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       AssertionError: assert ('RuntimeError' == 'RuntimeError'
+E         
+E           RuntimeError and 'GSP03_CANARY...cret tok-5f1e' == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + GSP03_CANARY C:\GSP03\secret tok-5f1e)
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+_____ test_caught_errors_print_one_closed_json_line[GSP03B-CE-DELETE-OS] ______
+
+command = 'DELETE', error = 'OS'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c37')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A71FA10>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A28CED0>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       AssertionError: assert ('OSError' == 'OSError'
+E         
+E           OSError and 'GSP03_CANARY...cret tok-5f1e' == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + GSP03_CANARY C:\GSP03\secret tok-5f1e)
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+___ test_caught_errors_print_one_closed_json_line[GSP03B-CE-DELETE-SQLITE] ____
+
+command = 'DELETE', error = 'SQLITE'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c38')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A71EDD0>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A29B250>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       AssertionError: assert ('Error' == 'Error'
+E         
+E           Error and 'GSP03_CANARY...cret tok-5f1e' == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + GSP03_CANARY C:\GSP03\secret tok-5f1e)
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+_____ test_caught_errors_print_one_closed_json_line[GSP03B-CE-DELETE-KEY] _____
+
+command = 'DELETE', error = 'KEY'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-02/bt/test_caught_errors_print_one_c39')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837A36A900>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001837A5E5C50>
+
+    @pytest.mark.parametrize(("command", "error"), CE, ids=[f"GSP03B-CE-{c}-{e}" for c, e in CE])
+    def test_caught_errors_print_one_closed_json_line(
+        command: str,
+        error: str,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root, out_dir = tmp_path / "lib", tmp_path / "out"
+        template, method = COMMANDS[command]
+        argv = [part.replace("{out}", str(out_dir)) for part in template]
+        kind, name = EXCEPTIONS[error]
+        calls = inject(monkeypatch, method, kind(CANARY))
+        code = cli.main(["--root", str(root), *argv])
+        out, err = capsys.readouterr()
+        assert code == 1, out + err
+        payload = one_json(out)
+        expected_keys = {"error", "code", "message"} if command in CODED else {"error", "message"}
+        assert set(payload) == expected_keys
+>       assert payload["error"] == name and payload["message"] == MESSAGE
+E       assert ('KeyError' == 'KeyError'
+E         
+E           KeyError and "'GSP03_CANAR...ret tok-5f1e'" == 'Operation fa...dia preserved'
+E         
+E         - Operation failed; media preserved
+E         + 'GSP03_CANARY C:\\GSP03\\secret tok-5f1e')
+
+tests\e2e\test_gsp03b_cli_output.py:177: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-EXPORT-VALUE]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-EXPORT-RUNTIME]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-EXPORT-OS]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-EXPORT-SQLITE]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-EXPORT-KEY]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-SIMULATE-VALUE]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-SIMULATE-RUNTIME]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-SIMULATE-OS]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-SIMULATE-SQLITE]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-SIMULATE-KEY]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-INSPECT-VALUE]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-INSPECT-RUNTIME]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-INSPECT-OS]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-INSPECT-SQLITE]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-INSPECT-KEY]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-LIST-VALUE]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-LIST-RUNTIME]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-LIST-OS]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-LIST-SQLITE]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-LIST-KEY]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-LISTU-VALUE]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-LISTU-RUNTIME]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-LISTU-OS]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-LISTU-SQLITE]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-LISTU-KEY]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-FINALIZE-VALUE]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-FINALIZE-RUNTIME]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-FINALIZE-OS]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-FINALIZE-SQLITE]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-FINALIZE-KEY]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-RECOVER-VALUE]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-RECOVER-RUNTIME]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-RECOVER-OS]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-RECOVER-SQLITE]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-RECOVER-KEY]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-DELETE-VALUE]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-DELETE-RUNTIME]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-DELETE-OS]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-DELETE-SQLITE]
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-DELETE-KEY]

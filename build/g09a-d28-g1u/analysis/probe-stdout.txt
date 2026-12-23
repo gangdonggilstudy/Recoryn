@@ -1,0 +1,58 @@
+C04_typed_hist baseline
+  inventory: null
+  inspect:   null
+  parse:     {"security_execution": "ok", "security_grants": ["_tokens", 134, "raise _invalid()"], "security_sessions": "ok", "security_local_endpoints": "ok"}
+C04_typed_hist patched_identifiers_plus_security_grants
+  inventory: {"logical": [["security_execution", "table"], ["security_grants", "table"], ["security_local_endpoints", "table"], ["security_sessions", "table"]], "candidate": null}
+  inspect:   null
+  parse:     {"security_execution": "ok", "security_grants": "ok", "security_sessions": "ok", "security_local_endpoints": "ok"}
+C05_typed_hist_cost1 baseline
+  inventory: null
+  inspect:   null
+  parse:     {"security_execution": "ok", "security_grants": ["_tokens", 134, "raise _invalid()"], "security_sessions": "ok", "security_local_endpoints": "ok", "security_cost_meta": "ok", "security_cost_accounts": "ok", "security_cost_requests": "ok"}
+C05_typed_hist_cost1 patched_identifiers_plus_security_grants
+  inventory: {"logical": [["security_cost_accounts", "table"], ["security_cost_meta", "table"], ["security_cost_requests", "table"], ["security_execution", "table"], ["security_grants", "table"], ["security_local_endpoints", "table"], ["security_sessions", "table"]], "candidate": null}
+  inspect:   null
+  parse:     {"security_execution": "ok", "security_grants": "ok", "security_sessions": "ok", "security_local_endpoints": "ok", "security_cost_meta": "ok", "security_cost_accounts": "ok", "security_cost_requests": "ok"}
+G1U_untyped_alone baseline
+  inventory: null
+  inspect:   null
+  parse:     {"security_grants": ["_tokens", 134, "raise _invalid()"]}
+G1U_untyped_alone patched_identifiers_plus_security_grants
+  inventory: null
+  inspect:   null
+  parse:     {"security_grants": ["pop", 160, "raise _invalid()"]}
+G1U_untyped_with_trio baseline
+  inventory: null
+  inspect:   null
+  parse:     {"security_grants": ["_tokens", 134, "raise _invalid()"], "security_execution": "ok", "security_sessions": "ok", "security_local_endpoints": "ok"}
+G1U_untyped_with_trio patched_identifiers_plus_security_grants
+  inventory: null
+  inspect:   null
+  parse:     {"security_grants": ["pop", 160, "raise _invalid()"], "security_execution": "ok", "security_sessions": "ok", "security_local_endpoints": "ok"}
+G1U_typed_plus_CONS2_upgrade_sim baseline
+  inventory: null
+  inspect:   null
+  parse:     {"security_execution": "ok", "security_grants": ["_tokens", 134, "raise _invalid()"], "security_sessions": "ok", "security_local_endpoints": "ok", "security_consent_meta": "ok", "security_grants_v2": "ok"}
+G1U_typed_plus_CONS2_upgrade_sim patched_identifiers_plus_security_grants
+  inventory: {"logical": [["security_consent_meta", "table"], ["security_execution", "table"], ["security_grants", "table"], ["security_grants_v2", "table"], ["security_local_endpoints", "table"], ["security_sessions", "table"]], "candidate": null}
+  inspect:   null
+  parse:     {"security_execution": "ok", "security_grants": "ok", "security_sessions": "ok", "security_local_endpoints": "ok", "security_consent_meta": "ok", "security_grants_v2": "ok"}
+G1U_untyped_plus_trio_CONS2 baseline
+  inventory: null
+  inspect:   null
+  parse:     {"security_grants": ["_tokens", 134, "raise _invalid()"], "security_execution": "ok", "security_sessions": "ok", "security_local_endpoints": "ok", "security_consent_meta": "ok", "security_grants_v2": "ok"}
+G1U_untyped_plus_trio_CONS2 patched_identifiers_plus_security_grants
+  inventory: null
+  inspect:   null
+  parse:     {"security_grants": ["pop", 160, "raise _invalid()"], "security_execution": "ok", "security_sessions": "ok", "security_local_endpoints": "ok", "security_consent_meta": "ok", "security_grants_v2": "ok"}
+CONTROL_CONS2_LOCAL4 baseline
+  inventory: {"logical": [["security_consent_meta", "table"], ["security_execution", "table"], ["security_grants_v2", "table"], ["security_local_endpoints", "table"], ["security_sessions", "table"]], "candidate": null}
+  inspect:   {"type": "TypeError", "args": ["\"'ComponentFact' object is not iterable\""], "site": []}
+  parse:     {"security_execution": "ok", "security_sessions": "ok", "security_local_endpoints": "ok", "security_consent_meta": "ok", "security_grants_v2": "ok"}
+CONTROL_CONS2_LOCAL4 patched_identifiers_plus_security_grants
+  inventory: {"logical": [["security_consent_meta", "table"], ["security_execution", "table"], ["security_grants_v2", "table"], ["security_local_endpoints", "table"], ["security_sessions", "table"]], "candidate": null}
+  inspect:   {"type": "TypeError", "args": ["\"'ComponentFact' object is not iterable\""], "site": []}
+  parse:     {"security_execution": "ok", "security_sessions": "ok", "security_local_endpoints": "ok", "security_consent_meta": "ok", "security_grants_v2": "ok"}
+golden_vs_typed: {"golden_component": "security.grants_legacy", "golden_version": 1, "golden_fp": "recoryn-shape-v1:7c59f8580cf34879f134570171511b6b888adffaea82ba42d6e2811c6027dfc8", "golden_wire_sha_matches_fp": true, "golden_model_wire_equals_expected_wire": true, "golden_byte_length": 652, "typed_fp_same_component_name": "recoryn-shape-v1:33ae4fbba32d45ccd075176e5444e9729cdf1a84d4d6fdcba6e8bba218664bc8", "typed_equals_golden_except_types": true}
+identifiers_restored: True

@@ -1,0 +1,698 @@
+{
+  "exit": 1,
+  "child_wall": 84.39786309999909,
+  "config": {
+    "rootpath": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree",
+    "inipath": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\pyproject.toml",
+    "invocation": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree"
+  },
+  "origins": {
+    "recoryn": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\__init__.py",
+    "recoryn.domain": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\domain\\__init__.py",
+    "recoryn.capture.queue": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\capture\\queue.py",
+    "recoryn.capture.synthetic": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\capture\\synthetic.py",
+    "recoryn.capture": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\capture\\__init__.py",
+    "recoryn.domain.capture_health": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\domain\\capture_health.py",
+    "recoryn.storage._safe": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\storage\\_safe.py",
+    "recoryn.storage._coordination": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\storage\\_coordination.py",
+    "recoryn.storage.chunks": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\storage\\chunks.py",
+    "recoryn.storage.deletion_history": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\storage\\deletion_history.py",
+    "recoryn.storage.library": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\storage\\library.py",
+    "recoryn.storage": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\storage\\__init__.py",
+    "recoryn.app.recording": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\app\\recording.py",
+    "recoryn.app": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\app\\__init__.py",
+    "recoryn.models.manager": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\models\\manager.py",
+    "recoryn.models.resource_catalog": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\models\\resource_catalog.py",
+    "recoryn.models.resources": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\models\\resources.py",
+    "recoryn.models": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\models\\__init__.py",
+    "recoryn.app.device_policy": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\app\\device_policy.py",
+    "recoryn.jobs.failures": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\jobs\\failures.py",
+    "recoryn.jobs": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\jobs\\__init__.py",
+    "recoryn.app.status": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\app\\status.py",
+    "recoryn.app.desktop": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\app\\desktop.py",
+    "recoryn.security._core": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\security\\_core.py",
+    "recoryn.security.consent": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\security\\consent.py",
+    "recoryn.security.cost": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\security\\cost.py",
+    "recoryn.security._secrets": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\security\\_secrets.py",
+    "recoryn.security.vault": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\security\\vault.py",
+    "recoryn.security.credentials": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\security\\credentials.py",
+    "recoryn.security.cost_catalog": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\security\\cost_catalog.py",
+    "recoryn.security.ledger": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\security\\ledger.py",
+    "recoryn.security.transport": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\security\\transport.py",
+    "recoryn.security.gateway": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\security\\gateway.py",
+    "recoryn.security": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\security\\__init__.py",
+    "recoryn.providers.contracts": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\providers\\contracts.py",
+    "recoryn.providers.facts": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\providers\\facts.py",
+    "recoryn.providers": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\providers\\__init__.py",
+    "recoryn.ui": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\ui\\__init__.py",
+    "recoryn.audio.alignment": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\audio\\alignment.py",
+    "recoryn.audio.processing": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\audio\\processing.py",
+    "recoryn.audio": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\audio\\__init__.py",
+    "recoryn.app.media": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\app\\media.py",
+    "recoryn.content.models": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\content\\models.py",
+    "recoryn.content.store": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\content\\store.py",
+    "recoryn.content": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\content\\__init__.py",
+    "recoryn.app.ai": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\app\\ai.py",
+    "recoryn.app.inference": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\app\\inference.py",
+    "recoryn.models.gpu_inventory": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\models\\gpu_inventory.py",
+    "recoryn.ui.a11y": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\ui\\a11y.py",
+    "recoryn.ui.content": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\ui\\content.py",
+    "recoryn.ui.pcm_playback": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\ui\\pcm_playback.py",
+    "recoryn.ui.tasks": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\ui\\tasks.py",
+    "recoryn.ui.ai_bridge": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\ui\\ai_bridge.py",
+    "recoryn.app.history": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\app\\history.py",
+    "recoryn.app.power": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\app\\power.py",
+    "recoryn.app.recovery": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\app\\recovery.py",
+    "recoryn.ui.main": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\ui\\main.py",
+    "recoryn.ui.privacy": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\ui\\privacy.py",
+    "recoryn.models.artifacts": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\models\\artifacts.py",
+    "recoryn.models._artifact_io": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\models\\_artifact_io.py",
+    "recoryn.models.gpu_runtime": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\models\\gpu_runtime.py",
+    "recoryn.ui.models": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\ui\\models.py",
+    "recoryn.ui.power": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\ui\\power.py",
+    "recoryn.ui.meter": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR5\\tree\\src\\recoryn\\ui\\meter.py"
+  },
+  "files_unchanged": true,
+  "file_count": 479,
+  "nodes": [
+    "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-D]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-S]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D-off]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S-off]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_unisolated_ai_failure_still_follows_the_recording_facts",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[KeyError]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[OSError]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[StateConflict]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[sqlite3]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[KeyError]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[OSError]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[StateConflict]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[sqlite3]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_real_timer_shows_the_storage_failure",
+    "test_x1_review_pb.py::test_pb_flipped[R-S]",
+    "test_x1_review_pb.py::test_pb_flipped[R-S-off]",
+    "test_x1_review_pb.py::test_pb_flipped[R-D]",
+    "test_x1_review_pb.py::test_pb_flipped[R-D-off]",
+    "test_x1_review_pb.py::test_pb_flipped[C-S]",
+    "test_x1_review_pb.py::test_pb_flipped[C-D]",
+    "test_x1_review_pb.py::test_pb_flipped_real_timer",
+    "test_x1_review_pb.py::test_pb_heal_after_residue_removed",
+    "test_x1_review_pb.py::test_pb_ai_tick_failure_with_pending[RuntimeError]",
+    "test_x1_review_pb.py::test_pb_ai_tick_failure_with_pending[KeyError]",
+    "test_x1_review_pb.py::test_pb_gp12c_k6[load-ok]",
+    "test_x1_review_pb.py::test_pb_gp12c_k6[load-fails]"
+  ],
+  "errors": [],
+  "phases": [
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-D]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.29725959999632323,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-D]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.05930590000207303,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-D]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.11059329999989131,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-S]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.12800440000137314,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-S]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.06190739999874495,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-S]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.018095999999786727,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.1331798000028357,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.055032199998095166,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.11794799999915995,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D-off]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.2963080999979866,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D-off]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.03878590000385884,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D-off]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.1239659999992,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.14164049999817507,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.05884620000142604,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 10.017061200000171,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S-off]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.12348419999761973,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S-off]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.03952949999802513,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S-off]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 10.027721300000849,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_unisolated_ai_failure_still_follows_the_recording_facts",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.12917100000049686,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_unisolated_ai_failure_still_follows_the_recording_facts",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.03904759999568341,
+      "longrepr": "rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000002608E0EF130>\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002608DEB1310>\n\n    def test_unisolated_ai_failure_still_follows_the_recording_facts(\n        rig: Rig, monkeypatch: pytest.MonkeyPatch\n    ) -> None:\n        \"\"\"X1-XO-tick: an error outside the safe set is not isolated, but comes last.\"\"\"\n        start(rig, live=True)\n        inject(rig, residue=False, fault=\"storage\")\n        calls: list[int] = []\n    \n        def failing() -> None:\n            calls.append(1)\n            raise RuntimeError(\"fixture: unexpected AI failure\")\n    \n        monkeypatch.setattr(rig.window.ai_bridge, \"tick\", failing)\n        marked = rig.tick(sentinels=True)\n        assert calls == [1]\n>       assert marked[\"error_type\"] == \"RuntimeError\"\nE       AssertionError: assert None == 'RuntimeError'\n\ntests\\ui\\test_x1_tick_isolation_ui.py:464: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_unisolated_ai_failure_still_follows_the_recording_facts",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.015057299999170937,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[KeyError]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.12396359999547713,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[KeyError]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.05018640000344021,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[KeyError]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.01539970000158064,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[OSError]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.1290205999976024,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[OSError]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.043302300000505056,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[OSError]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.014472900002147071,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[StateConflict]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.12189730000682175,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[StateConflict]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.04459850000421284,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[StateConflict]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.01653000000078464,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[sqlite3]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.12578499999654014,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[sqlite3]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.036718400006066076,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[sqlite3]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.01696349999838276,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[KeyError]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.12495050000143237,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[KeyError]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0346136000007391,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[KeyError]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.017977299998165108,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[OSError]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.13351010000042152,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[OSError]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.040077400000882335,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[OSError]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.013942300000053365,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[StateConflict]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.1255486000009114,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[StateConflict]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.03822850000142353,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[StateConflict]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.016002099997422192,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[sqlite3]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.12863300000026356,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[sqlite3]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.033624499999859836,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[sqlite3]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.01618859999871347,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_real_timer_shows_the_storage_failure",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.12850459999754094,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_real_timer_shows_the_storage_failure",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 1.2409449000042514,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_real_timer_shows_the_storage_failure",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 10.01773559999856,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[R-S]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.13695349999761675,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[R-S]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.05578149999928428,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[R-S]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 10.017457800000557,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[R-S-off]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.13743070000055013,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[R-S-off]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.03917820000060601,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[R-S-off]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 10.020525500003714,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[R-D]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.14546569999947678,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[R-D]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.04841760000272188,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[R-D]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.11463090000324883,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[R-D-off]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.14629250000143657,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[R-D-off]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.03638409999985015,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[R-D-off]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.10049089999665739,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[C-S]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.14191890000074636,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[C-S]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.06155229999421863,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[C-S]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.016466099994431715,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[C-D]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.13739569999597734,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[C-D]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.06362530000478728,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[C-D]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.11467230000562267,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped_real_timer",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.15502290000586072,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped_real_timer",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 1.6385052999976324,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped_real_timer",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 10.021956299999147,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_heal_after_residue_removed",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.14082670000061626,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_heal_after_residue_removed",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.049966200000199024,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_heal_after_residue_removed",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 10.026208499999484,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_ai_tick_failure_with_pending[RuntimeError]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.16174790000513894,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_ai_tick_failure_with_pending[RuntimeError]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.042410099995322526,
+      "longrepr": "kind = 'RuntimeError'\nrig = <test_x1_review_pb.Rig object at 0x000002608E6A6950>\n\n    @pytest.mark.parametrize(\"kind\", [\"RuntimeError\", \"KeyError\"])\n    def test_pb_ai_tick_failure_with_pending(kind: str, rig: Rig) -> None:\n        \"\"\"C-R4: the pending-deletion area also refreshes before the AI tick (R6-XO + S9).\"\"\"\n        window = rig.window\n        window.live_stt.setChecked(True)\n        assert rig.tick()[\"error\"] is None\n        inject(rig, residue=False, fault=\"storage\")\n        fired: list[str] = []\n    \n        def failing_tick() -> None:\n            fired.append(kind)\n            raise (RuntimeError(\"pb-xo\") if kind == \"RuntimeError\" else KeyError(\"pb-xo\"))\n    \n        with rig.monkeypatch.context() as patch:\n            patch.setattr(window.ai_bridge, \"tick\", failing_tick)\n            marked = full_marked(rig)\n        record(f\"xo-{kind}\", {\"marked\": marked, \"fired\": fired})\n        assert fired == [kind]\n        if kind == \"RuntimeError\":\n>           assert marked[\"error_type\"] == \"RuntimeError\"  # outside the safe set: not isolated\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE           AssertionError: assert None == 'RuntimeError'\n\ntest_x1_review_pb.py:648: AssertionError"
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_ai_tick_failure_with_pending[RuntimeError]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.016764399995736312,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_ai_tick_failure_with_pending[KeyError]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.14881529999547638,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_ai_tick_failure_with_pending[KeyError]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.047154300002148375,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_ai_tick_failure_with_pending[KeyError]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.01840910000464646,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_gp12c_k6[load-ok]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.14629480000439798,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_gp12c_k6[load-ok]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.03801920000114478,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_gp12c_k6[load-ok]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.1051182000010158,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_gp12c_k6[load-fails]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.13095860000612447,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_gp12c_k6[load-fails]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.029676899997866713,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_gp12c_k6[load-fails]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.10687750000215601,
+      "longrepr": null
+    }
+  ]
+}

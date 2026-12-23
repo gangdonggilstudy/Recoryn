@@ -1,0 +1,15 @@
+fix: separate management commits and native transaction cleanup
+
+Implement owned SQLite lanes and capture-priority admission. Reconcile
+target fences through committed reads, and make global repair policy
+explicit. Separate native transaction debt from logical fences, check
+cleanup before new write loans, and track nesting by loan and token.
+
+Preserve registration deadlines, durability, acknowledgment, DDL, and
+local primary errors. Record the two adopted test contract changes,
+staged failures and fixes, and independent review history. Update the
+boundary and case documents plus the D27, codec follow-up, and public
+inspector records in the assignment ledger.
+
+Keep G04-F3-HOLD open until exact-tree validation and CI succeed, then
+record closure in a subsequent unit.

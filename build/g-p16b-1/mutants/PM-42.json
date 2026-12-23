@@ -1,0 +1,13 @@
+{
+ "id": "PM-42",
+ "title": "a re-query ignores the request marker",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "adopt = not chain.requested and chain.revision is None and not chain.conflicted",
+   "adopt = chain.revision is None and not chain.conflicted"
+  ]
+ ],
+ "expect": "RR-36",
+ "optional": false
+}

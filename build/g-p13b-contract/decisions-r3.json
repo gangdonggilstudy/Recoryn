@@ -1,0 +1,9 @@
+{
+  "id": "G-P13b-DECISIONS-R3",
+  "at": "2026-12-23T08:09:44Z",
+  "by": "rcy-claude04 (root)",
+  "input": "c-e review 5eada4c6862f002b, c-f review 6acb17d19a68d53f (both ACCEPTABLE)",
+  "CE-R1-01/CF-R1-01": "pB adds the case-document sections G-P13b-c-e and G-P13b-c-f to the same push units; appended after the d and c-i sections (doc base build/g-p13b-ci/publish/compose/g13-manual-model-cases.md 483be12a); root composes the a section later",
+  "CF-R1-02/OBS-CF-1": "record in the c-f section as the current intended selection-CAS rule (automatic live results replace only the selection they continue); open follow-up candidate DEF-G13B-LIVESEL for a product decision (follow the new-scope draft when the selected one is an unedited previous live draft), S2-class if adopted; not part of c-f",
+  "publish": "c-e and c-f after G11b lands; re-check rows/mutants/spans on the publish-time HEAD"
+}

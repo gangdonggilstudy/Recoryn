@@ -1,0 +1,6 @@
+{
+ "file": "src/recoryn/ui/content.py",
+ "old": "        # failed read never leaves a new session id over the previous session's content.\n        try:\n",
+ "new": "        # failed read never leaves a new session id over the previous session's content.\n        self.session_id = session_id\n        try:\n",
+ "expect": "C2-OUTSIDE (OBS-3)"
+}

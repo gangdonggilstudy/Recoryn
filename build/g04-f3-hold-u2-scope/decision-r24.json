@@ -1,0 +1,14 @@
+{
+  "id": "G04-F3-HOLD-U2-DECISION-R24",
+  "at": "2026-12-23T09:38:04Z",
+  "by": "rcy-claude04 (root verdict)",
+  "input": "build/g04-f3-hold-u2-implementation/fix-r23/response.md 7be926db24ba6842 (fix-r23 DRAFT r2)",
+  "approve": "implementation of F1 + F2 + diagnostics + rows U23-V4a/V4b/S1/R1/R2/L1 + mutants MF1-1, MF2-1..4 + G17 harness (B) as drafted",
+  "6-1": "(a): beyond the publication limit fail with the closed code StateConflict REGISTRATION_PUBLICATION_STALLED and keep the existing fence; limit 60.0 s on a separate monotonic clock in 0.5 s timed slices",
+  "6-2": "approved: RAM ring of 32 entries (kind, wait seconds, acquired/stalled, past registration deadline) and one warning line at >= 5 s or stalled with code and seconds only (no path, session id or secret); rows judge by the ring",
+  "6-3": "documents (lock-order audit summary, U23 rows) go to the U2 docs unit r6 by p9 after the fix is implemented; the lock-order-audit.md is written before implementation and is part of the review evidence",
+  "6-4": "approved: recording/recovery level rows in tests/integration/test_append_fencing.py (inside the 25-file set, no new file)",
+  "lock-order": "any counterexample found by the audit is reported to root before implementation continues; F2 must not cover it",
+  "residual": "DEF-U2-PRECOMMIT-BUDGET recorded (S2 candidate): before COMMIT the shared 5 s registration budget can still stop recording with BUSY origin=permit where main would wait on root; the non-author recheck must assess likelihood versus main; F3/F4/F5 remain follow-up options",
+  "gates": "author gates as listed in response section 4; HEAVY for the mutant batch and the module A-E double run on request; root builds the exact-tree gate commit afterwards"
+}

@@ -52,3 +52,24 @@
 - 범위 정본은 이제 r3(`build/g09a-d28-g1u/r3/scope.md`)다. r2에서 바뀐 literal이 있으면 구현을 맞춘다.
 - 사례 문서에 붙일 때는 봉인 기록의 위치·경계 4규칙을 따른다: 문서 LF blob 안에 정확히 1회, 앞은 빈 줄, 뒤는 `### ` 또는 파일 끝, git blob 기준으로 대조.
 - G1U BASE는 main `4d7b297`(PRIV-QTIMER-S3 공개, schema.py 무관)이다. 재개하면 base blob tar를 4d7b297 기준으로 다시 만들고, 후보 4파일의 BASE 대비 diff를 다시 확인한다.
+
+## 재개 r16 진행(2026-12-23 이후)
+
+- AM0 봉인(`571511…`)과 범위 r3를 대조했다. literal(변형 key, component 2개·FP, profile_id 4개, physical (0,1))은 r2와 같다. 그래서 손 oracle·plan seal은 그대로 유효하다.
+- BASE를 4d7b297로 다시 결속했다(`rebase-4d7b297.py`, `base-rebind.json`, tar `b3a84b51…`). 바뀐 4파일(ui/main.py, test_desktop_ui.py, priv-qtimer 문서 2)은 후보·손 입력·D28 문서와 겹치지 않는다.
+- 후보 r4: 감사에 R2-09 단언(26 profile 읽기 순서 = 이름순)을 더했다. 시험 파일만 바뀌었다(`18068429…`). 나머지 3파일은 r3와 같다. r3 후보는 `history/candidate-r3`.
+- 문서: 하위 에이전트 a0633ea89e5c9e5e1에게 `docs-r2/` 최종 조각(AM0 bytes 포함, 경계 4규칙 기계 확인)을 맡겼다. 결과는 대기 중이다.
+- 다음: r4 게이트(정적 3, 새 25 LF·CRLF, 영향 55, 감사 199, 변이 5) → 문서 조립·경계 확인 → report.md(HEAVY 요청 포함).
+- r4 게이트 완료(BASE 4d7b297): 정적 3 PASS, 새 25 LF·CRLF 25/25, 영향 55/55, 감사 199/199, 자기 변이 5/5 KILLED(`mutation-results-r4.json`).
+- diff 줄 수(빈 줄 포함, BASE 4d7b297): schema +70/−3, fixture +4/−4, unit +4588/−11, property +8/−0(`diffs-r4/summary.json`).
+- 세 모듈 B 수집(실행 0): 1112, 신규 25 포함(`heavy-request/nodes-b1112.txt` `d09e0d24…`). HEAVY 요청서는 `heavy-request/request.md`.
+- 커밋 여유가 1.9 GB까지 내려가 새 실행은 보류 중이다. 문서 하위 에이전트(a0633ea89e5c9e5e1)의 `docs-r2/` 결과를 기다린다.
+- 남은 일: 문서 조각 검토 → `candidate/docs/` 2파일 조립과 경계 4규칙 확인 → report.md(첫 줄 REVIEW_READY/BLOCKED).
+
+## 마감(REVIEW_READY 제출)
+
+- `report.md` raw sha256 `16d47cb290dfe09d39fb5beae38844fa49cbe9896fe2f7cd1ee99f159f553f16`. 첫 줄은 REVIEW_READY다.
+- 문서 후보 2개를 `candidate/docs/`에 조립했다. AM0 경계 4규칙은 `docs-boundary-check.json`에서 PASS다.
+- HEAVY 요청: `heavy-request/request.md`(세 모듈 B 1112 LF·CRLF, 정확 tree QA).
+- 다음: root의 HEAVY 결과와 pA 비작성자 검토를 기다린다. 지적이 오면 후보를 r5로 만들고 이 파일에 이어서 기록한다.
+- 이어질 다른 배정: G04-F3-HOLD-U2 recheck-r9(pA FIX-R17 뒤 root가 배정).

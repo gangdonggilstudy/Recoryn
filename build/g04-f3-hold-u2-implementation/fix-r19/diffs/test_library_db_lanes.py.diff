@@ -1,0 +1,253 @@
+--- fix-r18/candidate/tests/unit/test_library_db_lanes.py	2026-12-23 11:52:11.965688800 +0900
++++ fix-r19/candidate/tests/unit/test_library_db_lanes.py	2026-12-23 13:58:10.463657600 +0900
+@@ -6947,24 +6947,30 @@
+     target, identity = fresh(tmp_path / "h01-missing")
+     target.unlink()
+     states["missing"] = identity
+-    hand = {
++    links = ("ValidationError", ("Links and reparse points are not supported",))
++    r16_hand = {
+         "unchanged": ("PASS", ()),
+         "file-replaced": ("_LaneError", ("DATABASE_REPLACED",)),
+         "directory-replaced": ("_LaneError", ("DATABASE_REPLACED",)),
+-        "junction-to-same-file": (
+-            "ValidationError",
+-            ("Links and reparse points are not supported",),
+-        ),
++        "junction-to-same-file": links,
+         "missing": ("FileNotFoundError", ()),
+     }
++    # FIX-R19 (fix-r19/case-space.md 8.3): the per-use check is one lstat of the file, so
++    # an ancestor redirected to this same file is no replacement there; it is refused
++    # where a path is bound to a handle (read() at owner creation, _open: R19-ID03).
++    hand = {**r16_hand, "junction-to-same-file": ("PASS", ())}
+     rows = {}
+     for name, identity in states.items():
+         actual = outcome(identity.check)
+         reference = outcome(lambda identity=identity: r16_rule(identity))
+         if name == "missing":  # errno/winerror args differ by call; the type is the fact
+             actual, reference = (actual[0], ()), (reference[0], ())
+-        assert actual == reference == hand[name], (name, actual, reference)
++        assert actual == hand[name], (name, actual)
++        assert reference == r16_hand[name], (name, reference)
+         rows[name] = actual[0]
++    bound = states["junction-to-same-file"]
++    assert outcome(lambda: db._DatabaseIdentity.read(bound.path)) == links  # binding refuses
++    rows["junction-to-same-file@read"] = links[0]
+     return rows
+ 
+ 
+@@ -7207,3 +7213,213 @@
+     (tmp_path / f"R17-RP-{case}.json").write_text(
+         json.dumps(record, indent=2, sort_keys=True), encoding="utf8"
+     )
++
++
++# --- FIX-R19: the 3.11 depth-4 cost (fix-r19/case-space.md section 8) -----------------------
++
++
++def _r19_settled(library):
++    """Age the journal directory's mtime past the settle window, then let one writer look
++    publish a settled index, so the rows below measure the steady state (hand: 2.5 s)."""
++    import os
++    import time
++
++    journal = library.root / "deletion-journal"
++    old = time.time_ns() - 10_000_000_000
++    os.utime(journal, ns=(old, old))
++    library._writer_intent("s")
++    library._writer_intent("s")
++    return journal
++
++
++@contextmanager
++def _r19_walks(monkeypatch, target):
++    """Counts whole-path walks (check_path) of one path, wherever they come from."""
++    from recoryn.storage import _safe
++
++    seen = []
++    real = _safe.check_path
++
++    def counting(path):
++        if Path(path) == Path(target):
++            seen.append(1)
++        return real(path)
++
++    with monkeypatch.context() as patch:
++        patch.setattr(_safe, "check_path", counting)
++        patch.setattr(library_module, "check_path", counting)
++        patch.setattr(db, "check_path", counting)
++        yield seen
++
++
++def _r19_outcome(call):
++    try:
++        call()
++    except Exception as error:  # compared by type and first argument
++        return (type(error).__name__, error.args[:1])
++    return ("PASS", ())
++
++
++def _r19_id01(tmp_path, monkeypatch):
++    """R19-ID01: a per-use identity check is one lstat of the database file itself."""
++    import os
++
++    path = _r17_db(tmp_path / "id01")
++    identity = db._DatabaseIdentity.read(path)
++    calls = {"lstat": [], "stat": []}
++    real_lstat, real_stat = os.lstat, os.stat
++
++    def lstat(target, *args, **kwargs):
++        calls["lstat"].append(os.fspath(target))
++        return real_lstat(target, *args, **kwargs)
++
++    def stat(target, *args, **kwargs):
++        calls["stat"].append(os.fspath(target))
++        return real_stat(target, *args, **kwargs)
++
++    with _r19_walks(monkeypatch, identity.path) as walks, monkeypatch.context() as patch:
++        patch.setattr(os, "lstat", lstat)
++        patch.setattr(os, "stat", stat)
++        identity.check()
++        observed = {"lstat": list(calls["lstat"]), "stat": list(calls["stat"]), "walks": len(walks)}
++    assert observed == {"lstat": [str(identity.path)], "stat": [], "walks": 0}
++    return observed
++
++
++def _r19_id02(tmp_path, monkeypatch):
++    """R19-ID02: the final component keeps check_path's rules (a hard link added later)."""
++    import os
++
++    from recoryn.storage._safe import check_path
++
++    path = _r17_db(tmp_path / "id02")
++    identity = db._DatabaseIdentity.read(path)
++    os.link(path, path.with_name("second-name.sqlite"))
++    expected = _r19_outcome(lambda: check_path(path))
++    actual = _r19_outcome(identity.check)
++    hand = ("ValidationError", ("Hard-linked files are not supported",))
++    assert actual == expected == hand
++    return {"check": actual[0], "check_path": expected[0]}
++
++
++def _r19_id03(tmp_path, monkeypatch):
++    """R19-ID03: binding keeps the whole-path walk. A test owner without legacy: (a) an
++    ancestor junction to the same file is refused by _open (empty pool); (b) while a reader
++    is open, the ancestor cannot be renamed at all (the pin behind U2P-R-17, measured)."""
++    import _winapi
++    import os
++
++    folder = tmp_path / "id03" / "db"
++    path, owner = _r17_owner(folder)
++    try:
++        with owner.borrow("R") as loan:
++            assert loan.execute("SELECT n FROM counter").fetchall() == [(7,)]
++        assert len(owner._idle_readers) == 1
++        pinned = _r19_outcome(lambda: os.rename(folder, folder.with_name("moved-open")))
++        with owner.borrow("R") as loan:  # the idle reader, its file unchanged
++            assert loan.execute("SELECT n FROM counter").fetchall() == [(7,)]
++    finally:
++        owner.close()
++    assert owner._idle_readers == []
++    moved = folder.with_name("moved")
++    os.rename(folder, moved)
++    _winapi.CreateJunction(str(moved), str(folder))  # the same file through a link
++    cold = db._DatabaseOwner(db._coordinator_for(moved / "db.sqlite"))
++    cold.identity = replace(cold.identity, path=path)  # the identity bound before the swap
++
++    def attempt():
++        with cold.borrow("R") as loan:
++            loan.execute("SELECT 1").close()
++
++    try:
++        refused = _r19_outcome(attempt)
++    finally:
++        cold.close()
++    rows = {"pinned_rename": pinned[0], "cold_open": refused}
++    assert rows == {
++        "pinned_rename": "PermissionError",
++        "cold_open": ("ValidationError", ("Links and reparse points are not supported",)),
++    }
++    return {"pinned_rename": pinned[0], "cold_open": refused[0]}
++
++
++def _r19_e1(tmp_path, monkeypatch):
++    """R19-E1: one listing walks the journal directory once by safe_path, plus once for
++    its re-stamp when the stamp may have settled (R18: one more, a repeated check_path)."""
++    import os
++    import time
++
++    counts = {}
++    with Library(tmp_path / "e1") as library:
++        journal = library.root / "deletion-journal"
++        for state in ("recent", "settled"):
++            if state == "settled":
++                old = time.time_ns() - 10_000_000_000
++                os.utime(journal, ns=(old, old))
++            stamp = library._journal_stamp()
++            with _r19_walks(monkeypatch, journal) as walks:
++                library._list_journal(stamp)
++                counts[state] = len(walks)
++    assert counts == {"recent": 1, "settled": 2}
++    return counts
++
++
++def _r19_w1(tmp_path, monkeypatch):
++    """R19-W1: one _writer_intent pair walks the journal path once (the second look
++    re-stamps the same directory) and leaves no revisit mark behind."""
++    with Library(tmp_path / "w1") as library:
++        library.create_session("s")
++        journal = _r19_settled(library)
++        with _r19_walks(monkeypatch, journal) as walks:
++            assert library._writer_intent("s") is False
++            count = len(walks)
++        assert getattr(library._writer_revisit, "on", False) is False
++    assert count == 1
++    return {"walks": count}
++
++
++def _r19_w2(tmp_path, monkeypatch):
++    """R19-W2: a publication started between the two looks is still seen by the second."""
++    with Library(tmp_path / "w2") as library:
++        library.create_session("s")
++        journal = _r19_settled(library)
++        real_target = library._writer_target
++        looks = []
++        residue = journal / ".tmp-r19-w2"
++
++        def target(sid):
++            looks.append(getattr(library._writer_revisit, "on", False))
++            result = real_target(sid)
++            if len(looks) == 1:
++                residue.write_bytes(b"{")  # between the looks (the DB row read follows)
++            return result
++
++        try:
++            with monkeypatch.context() as patch:
++                patch.setattr(library, "_writer_target", target)
++                outcome = _r19_outcome(lambda: library._writer_intent("s"))
++        finally:
++            residue.unlink()
++    assert looks == [False, True]
++    assert outcome == ("ValidationError", ("Incomplete deletion intent",))
++    return {"looks": looks, "outcome": outcome[0]}
++
++
++R19_ROWS = {
++    "ID01": _r19_id01,
++    "ID02": _r19_id02,
++    "ID03": _r19_id03,
++    "E1": _r19_e1,
++    "W1": _r19_w1,
++    "W2": _r19_w2,
++}
++R19_IDS = tuple(f"G04-HU2-R19-{key}" for key in R19_ROWS)
++
++
++@pytest.mark.parametrize("case", tuple(R19_ROWS), ids=R19_IDS)
++def test_library_db_path_check_cost(case, tmp_path, monkeypatch):
++    """FIX-R19: the per-use path checks behind the 3.11 depth-4 time (case-space 8.3)."""
++    record = R19_ROWS[case](tmp_path, monkeypatch)
++    (tmp_path / f"R19-{case}.json").write_text(
++        json.dumps(record, indent=2, sort_keys=True), encoding="utf8"
++    )

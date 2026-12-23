@@ -1,0 +1,6 @@
+{
+ "file": "src/recoryn/ui/content.py",
+ "old": "    if isinstance(error, KeyError):\n        return \"missing\"\n",
+ "new": "    if isinstance(error, KeyError):\n        return \"deleted\"\n",
+ "expect": "B-GONE, C3-MISSING-T, text table KeyError (no false deletion notice)"
+}

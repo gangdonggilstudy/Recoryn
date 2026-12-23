@@ -1,0 +1,388 @@
+diff --git a/C:/Users/gangd/AppData/Local/Temp/claude/e47d15555ed7cfa9/b3f2e477-f602-4413-b005-00849a9b3b36/scratchpad/cit2/head-test.py b/build/ci-timing-01/r2/candidate/tests/integration/test_seal_mutex.py
+index d6945bf..e086193 100644
+--- a/C:/Users/gangd/AppData/Local/Temp/claude/e47d15555ed7cfa9/b3f2e477-f602-4413-b005-00849a9b3b36/scratchpad/cit2/head-test.py
++++ b/build/ci-timing-01/r2/candidate/tests/integration/test_seal_mutex.py
+@@ -15,6 +15,7 @@ import subprocess
+ import sys
+ import threading
+ import time
++import traceback
+ from collections.abc import Callable, Iterator
+ from contextlib import closing, contextmanager
+ from pathlib import Path
+@@ -240,29 +241,77 @@ def test_hb3_recovery_waits_for_an_unregistered_chunk(
+ 
+ 
+ class RootHoldMeter:
+-    """Outermost root-mutex ownership per thread, excluding wait time."""
++    """Outermost root-mutex ownership per thread, excluding wait time.
++
++    Each hold also records the union of the actual SQLite call intervals inside it (via
++    SQLiteCallMeter) and the thread's CPU time (CI-TIMING-01). The attributable hold is
++    the wall clock minus that SQLite time, as tests/integration/test_unfinished_recovery.py
++    judges management holds (db2edae). Without a SQLiteCallMeter the SQLite time is unknown
++    (printed as null). The wait before each outermost acquire is recorded too."""
+ 
+     def __init__(self, lock: Any) -> None:
+         self.lock = lock
+         self.local = threading.local()
+         self.holds: list[tuple[str, float]] = []
++        self.details: list[dict[str, Any]] = []
++        self.waits: list[tuple[str, float]] = []
++        self.sql_metered = False  # set by the first SQLiteCallMeter forwarding to this meter
+         self.guard = threading.Lock()
+ 
+     def __enter__(self) -> RootHoldMeter:
++        outermost = getattr(self.local, "depth", 0) == 0
++        asked = time.perf_counter()
+         self.lock.acquire()
+         depth = getattr(self.local, "depth", 0)
+         if depth == 0:
+             self.local.started = time.perf_counter()
++            if outermost:
++                with self.guard:
++                    self.waits.append((threading.current_thread().name, self.local.started - asked))
++            self.local.cpu_started = time.thread_time()
++            self.local.sqlite_seconds = 0.0
++            self.local.sql_depth = 0
+         self.local.depth = depth + 1
+         return self
+ 
+     def __exit__(self, *exc: Any) -> None:
+         self.local.depth -= 1
+-        if self.local.depth == 0:
+-            elapsed = time.perf_counter() - self.local.started
+-            with self.guard:
+-                self.holds.append((threading.current_thread().name, elapsed))
+-        self.lock.release()
++        try:
++            if self.local.depth == 0:
++                elapsed = time.perf_counter() - self.local.started
++                name = threading.current_thread().name
++                detail = {
++                    "thread": name,
++                    "seconds": elapsed,
++                    "sqlite_seconds": self.local.sqlite_seconds,
++                    "cpu_seconds": time.thread_time() - self.local.cpu_started,
++                    "attributable_seconds": elapsed - self.local.sqlite_seconds,
++                }
++                if elapsed >= DIAGNOSTIC_SECONDS:  # where a long hold ended (product frames)
++                    detail["site"] = [
++                        f"{frame.name}:{frame.lineno}"
++                        for frame in traceback.extract_stack(limit=10)
++                        if f"{os.sep}recoryn{os.sep}" in frame.filename
++                    ]
++                with self.guard:
++                    self.holds.append((name, elapsed))
++                    self.details.append(detail)
++        finally:
++            self.lock.release()  # never keep the root mutex because recording failed
++
++    def sqlite_call(self, call: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:
++        """Run one SQLite call; inside a hold, add its outermost interval to the hold."""
++        if not self.holding():
++            return call(*args, **kwargs)
++        depth = self.local.sql_depth
++        self.local.sql_depth = depth + 1
++        started = time.perf_counter() if depth == 0 else 0.0
++        try:
++            return call(*args, **kwargs)
++        finally:
++            self.local.sql_depth = depth
++            if depth == 0:
++                self.local.sqlite_seconds += time.perf_counter() - started
+ 
+     def acquire(self, *args: Any, **kwargs: Any) -> bool:
+         return bool(self.lock.acquire(*args, **kwargs))
+@@ -274,6 +323,35 @@ class RootHoldMeter:
+         with self.guard:
+             return max((s for name, s in self.holds if name.startswith(prefix)), default=0.0)
+ 
++    def longest_attributable(self, prefix: str) -> float:
++        with self.guard:
++            return max(
++                (d["attributable_seconds"] for d in self.details if d["thread"].startswith(prefix)),
++                default=0.0,
++            )
++
++    def longest_cpu(self, prefix: str) -> float:
++        with self.guard:
++            return max(
++                (d["cpu_seconds"] for d in self.details if d["thread"].startswith(prefix)),
++                default=0.0,
++            )
++
++    def longest_wait(self, prefix: str) -> float:
++        with self.guard:
++            return max((s for name, s in self.waits if name.startswith(prefix)), default=0.0)
++
++    def wait_p99(self, prefix: str) -> float:
++        with self.guard:
++            values = sorted(s for name, s in self.waits if name.startswith(prefix))
++        return values[min(len(values) - 1, int(len(values) * 0.99))] if values else 0.0
++
++    def longest_detail(self, prefix: str) -> dict[str, Any] | None:
++        """The breakdown of the longest wall-clock hold of these threads."""
++        with self.guard:
++            details = [d for d in self.details if d["thread"].startswith(prefix)]
++        return max(details, key=lambda d: d["seconds"], default=None)
++
+     def p99(self, prefix: str) -> float:
+         with self.guard:
+             values = sorted(s for name, s in self.holds if name.startswith(prefix))
+@@ -284,9 +362,63 @@ class RootHoldMeter:
+         return getattr(self.local, "depth", 0) > 0
+ 
+     def long_holds(self) -> list[list[Any]]:
+-        """Diagnostic record only: holds of DIAGNOSTIC_SECONDS or more, never judged."""
++        """Diagnostic record only: holds of DIAGNOSTIC_SECONDS or more, never judged.
++        Each is [thread, wall, SQLite, CPU seconds, product frames where it ended], so a slow
++        CI hold shows its cause. SQLite is null when no SQLiteCallMeter was installed."""
+         with self.guard:
+-            return [[n, round(s, 4)] for n, s in self.holds if s >= DIAGNOSTIC_SECONDS]
++            return [
++                [
++                    d["thread"],
++                    round(d["seconds"], 4),
++                    round(d["sqlite_seconds"], 4) if self.sql_metered else None,
++                    round(d["cpu_seconds"], 4),
++                    d.get("site", []),
++                ]
++                for d in self.details
++                if d["seconds"] >= DIAGNOSTIC_SECONDS
++            ]
++
++
++class SQLiteCallMeter:
++    """Forward connection/cursor calls; time only the SQLite call itself (db2edae).
++
++    ``delay(name)`` runs inside the timed call, so an injected delay is SQLite time."""
++
++    def __init__(
++        self, target: Any, meter: RootHoldMeter, delay: Callable[[str], None] | None = None
++    ) -> None:
++        self.target = target
++        self.meter = meter
++        self.delay = delay
++        meter.sql_metered = True
++
++    def __getattr__(self, name: str) -> Any:
++        value = getattr(self.target, name)
++        if not callable(value):
++            if isinstance(value, sqlite3.Connection):
++                return SQLiteCallMeter(value, self.meter, self.delay)
++            return value
++
++        def forwarded(*args: Any, **kwargs: Any) -> Any:
++            def call() -> Any:
++                if self.delay is not None:
++                    self.delay(name)
++                return value(*args, **kwargs)
++
++            result = self.meter.sqlite_call(call)
++            if result is self.target:
++                return self
++            if isinstance(result, sqlite3.Cursor):
++                return SQLiteCallMeter(result, self.meter, self.delay)
++            return result
++
++        return forwarded
++
++    def __iter__(self) -> SQLiteCallMeter:
++        return self
++
++    def __next__(self) -> Any:
++        return self.meter.sqlite_call(next, self.target)
+ 
+ 
+ # Judgement bounds, set the way GT-P04 set MANAGEMENT_HOLD_LIMIT_SECONDS (C00 decision on
+@@ -306,9 +438,23 @@ class RootHoldMeter:
+ #   never seals, registers, verifies or decodes; no journal file is read under the mutex;
+ #   every submitted block is stored or recorded as a QUEUE_DROP gap.
+ # - Holds of DIAGNOSTIC_SECONDS or more are printed with each measurement and never fail.
++# - CI-TIMING-01: in LAT the sealer bound applies to its attributable hold, the wall clock
++#   minus the actual SQLite calls inside it (same method and value as the management bound
++#   of test_unfinished_recovery.py, db2edae). On CI the sealer's wall-clock hold reached
++#   0.52 s (dbff6b4, 3.13), 0.82 s (7a849e2, 3.13) and 3.61 s (d2c4f07, 3.11); its in-lock
++#   WAL commit (synchronous=FULL) is the most likely cause, not yet measured by component.
++#   Each sealer hold's CPU time must also stay under the bound, so Python run inside a
++#   SQLite call cannot hide behind the subtraction. Wall clock, SQLite, CPU and the product
++#   frames are printed for every long hold, with the writer's root-acquire wait. Moving
++#   preparation (sync, read-back verification) under the mutex is judged by structure, with
++#   an outside-lock wiring check. Slow disks can still drop capture blocks
++#   (DEF-G15-SLOWDISK, S2, owner G-P17): through the consumer's per-block fsync throughput
++#   and possibly the sealer's in-lock commit; this test does not close that risk.
+ HOLD_LIMIT_SECONDS = 0.5
+ DIAGNOSTIC_SECONDS = 0.05
+ STRUCTURE = ("seal", "register", "verify", "decode", "locked_journal_read")
++SEALER_LOCKED = ("sealer_locked_sync", "sealer_locked_verify")
++SEALER_WIRING = ("sealer_unlocked_sync", "sealer_unlocked_verify")  # positive controls
+ 
+ 
+ def structure_probe(
+@@ -316,9 +462,10 @@ def structure_probe(
+ ) -> dict[str, list[str]]:
+     """Which threads seal, register, verify or decode, and which read a deletion
+     journal file while owning the root mutex (structural judgement, never timed)."""
+-    seen: dict[str, list[str]] = {kind: [] for kind in STRUCTURE}
++    seen: dict[str, list[str]] = {kind: [] for kind in STRUCTURE + SEALER_LOCKED + SEALER_WIRING}
+     guard = threading.Lock()
+     original_seal = ChunkWriter.seal
++    original_sync = chunks.sync
+     original_register = Library.register_chunk
+     original_verified = chunks._verified
+     original_decode = chunks.ChunkDescriptor.from_dict.__func__  # type: ignore[attr-defined]
+@@ -336,8 +483,17 @@ def structure_probe(
+         note("register")
+         original_register(self, descriptor)
+ 
++    def sealer_note(kind: str) -> None:
++        if threading.current_thread().name.startswith("recoryn-sealer-"):
++            note(f"sealer_locked_{kind}" if measured.holding() else f"sealer_unlocked_{kind}")
++
++    def sync(stream: Any) -> None:
++        sealer_note("sync")
++        original_sync(stream)
++
+     def verified(*args: Any) -> Any:
+         note("verify")
++        sealer_note("verify")
+         return original_verified(*args)
+ 
+     def decode(cls: type, value: dict[str, Any]) -> Any:
+@@ -352,6 +508,7 @@ def structure_probe(
+     monkeypatch.setattr(ChunkWriter, "seal", seal)
+     monkeypatch.setattr(Library, "register_chunk", register)
+     monkeypatch.setattr(chunks, "_verified", verified)
++    monkeypatch.setattr(chunks, "sync", sync)
+     monkeypatch.setattr(chunks.ChunkDescriptor, "from_dict", classmethod(decode))
+     monkeypatch.setattr(library_module, "read_json", read_json)
+     return seen
+@@ -364,6 +521,8 @@ def structure_counts(seen: dict[str, list[str]]) -> dict[str, int]:
+         for kind in STRUCTURE[:-1]
+     }
+     counts["locked_journal_reads"] = len(seen["locked_journal_read"])
++    for kind in SEALER_LOCKED:
++        counts[kind] = len(seen[kind])
+     return counts
+ 
+ 
+@@ -700,28 +859,49 @@ def test_crash_checkpoints_recover_the_exact_prefix(
+         assert all(after.get(name) == data for name, data in before.items())
+ 
+ 
+-LAT = [
+-    pytest.param(seal, append, 1, id=f"G15-LAT-seal{seal:g}-append{int(append * 1000)}ms")
+-    for append in (0.0, 0.005)
+-    for seal in (0.0, 0.2, 1.0, 3.0)
+-] + [
+-    # G05R-02 observation O1: two tracks lost frames on HEAD even without tombstones.
+-    pytest.param(seal, 0.0, 2, id=f"G15-LAT2-two-tracks-seal{seal:g}")
+-    for seal in (0.0, 1.0)
+-]
+-
+-
+-@pytest.mark.parametrize(("seal_delay", "append_delay", "track_count"), LAT)
++LAT = (
++    [
++        pytest.param(seal, append, 1, 0.0, id=f"G15-LAT-seal{seal:g}-append{int(append * 1000)}ms")
++        for append in (0.0, 0.005)
++        for seal in (0.0, 0.2, 1.0, 3.0)
++    ]
++    + [
++        # G05R-02 observation O1: two tracks lost frames on HEAD even without tombstones.
++        pytest.param(seal, 0.0, 2, 0.0, id=f"G15-LAT2-two-tracks-seal{seal:g}")
++        for seal in (0.0, 1.0)
++    ]
++    + [
++        # CI-TIMING-01 positive control: a slow commit under the mutex, as on CI disks, stays
++        # SQLite time; the attributable hold must still be short.
++        pytest.param(0.0, 0.0, 1, 0.7, id="G15-LATQ-seal0-commit700ms"),
++    ]
++)
++
++
++@pytest.mark.parametrize(("seal_delay", "append_delay", "track_count", "commit_delay"), LAT)
+ def test_injected_latency_keeps_the_root_mutex_short(
+     tmp_path: Path,
+     monkeypatch: pytest.MonkeyPatch,
+     seal_delay: float,
+     append_delay: float,
+     track_count: int,
++    commit_delay: float,
+ ) -> None:
+     root = tmp_path / "library"
+     with Library(root) as library:
+         measured = meter(monkeypatch, library)
++
++        def slow_commit(name: str) -> None:
++            if (
++                commit_delay
++                and name == "commit"
++                and threading.current_thread().name.startswith("recoryn-sealer-")
++            ):
++                time.sleep(commit_delay)  # a slow WAL commit while the sealer holds the mutex
++
++        monkeypatch.setattr(
++            library, "_connection", SQLiteCallMeter(library._connection, measured, slow_commit)
++        )
+         original_prepare = ChunkWriter._prepare
+         original_sync = chunks.sync
+ 
+@@ -770,6 +950,20 @@ def test_injected_latency_keeps_the_root_mutex_short(
+             "writer_root_max_s": round(measured.longest("recoryn-writer-"), 4),
+             "writer_root_p99_s": round(measured.p99("recoryn-writer-"), 4),
+             "sealer_root_max_s": round(measured.longest("recoryn-sealer-"), 4),
++            "sealer_root_attributable_max_s": round(
++                measured.longest_attributable("recoryn-sealer-"), 4
++            ),
++            "sealer_root_cpu_max_s": round(measured.longest_cpu("recoryn-sealer-"), 4),
++            "writer_root_wait_max_s": round(measured.longest_wait("recoryn-writer-"), 4),
++            "writer_root_wait_p99_s": round(measured.wait_p99("recoryn-writer-"), 4),
++            "sealer_unlocked_sync": len(seen["sealer_unlocked_sync"]),
++            "sealer_unlocked_verify": len(seen["sealer_unlocked_verify"]),
++            "sealer_longest_hold": {
++                key: round(value, 4) if isinstance(value, float) else value
++                for key, value in (measured.longest_detail("recoryn-sealer-") or {}).items()
++                if key != "thread"
++            },
++            "commit_delay_s": commit_delay,
+             "rejected_blocks": sum(rejected.values()),
+             "fifo_max": fifo_max,
+             "stored_frames": result["frame_count"],
+@@ -778,12 +972,24 @@ def test_injected_latency_keeps_the_root_mutex_short(
+         }
+         print("G15-LAT-MEASURE " + json.dumps(measurement))
+         # Structure, the sealer bound and conservation carry the verdict. The consumer's
+-        # hold and the rejected blocks are measurements (CI disks: section 17).
++        # hold and the rejected blocks are measurements (CI disks: section 17). The sealer
++        # bound applies to its attributable hold (CI-TIMING-01, section 18).
+         assert {key: measurement[key] for key in structure_counts(seen)} == dict.fromkeys(
+             structure_counts(seen), 0
+         )
+         assert len(seen["seal"]) == len(seen["register"]) >= 1  # the sealer did the work
+-        assert measurement["sealer_root_max_s"] < HOLD_LIMIT_SECONDS
++        # Wiring: the probes see each seal's preparation outside the mutex (sync, verify).
++        assert len(seen["sealer_unlocked_sync"]) >= len(seen["seal"])
++        assert len(seen["sealer_unlocked_verify"]) >= len(seen["seal"])
++        assert all(0 <= d["sqlite_seconds"] <= d["seconds"] for d in measured.details)
++        assert measured.longest_attributable("recoryn-sealer-") < HOLD_LIMIT_SECONDS
++        assert measured.longest_cpu("recoryn-sealer-") < HOLD_LIMIT_SECONDS
++        if commit_delay:
++            # The injected delay ran inside a sealer hold and was counted as SQLite time
++            # (a 50 ms margin below the injected value for timer granularity).
++            longest = measured.longest_detail("recoryn-sealer-")
++            assert longest is not None and longest["sqlite_seconds"] >= commit_delay - 0.05
++            assert longest["seconds"] >= commit_delay - 0.05
+         assert fifo_max <= SEAL_CAPACITY
+         assert_conserved(
+             library, "rec", dict.fromkeys(tracks, 600), rejected, result["frame_count"]
+@@ -1543,5 +1749,6 @@ def test_declared_integration_denominators_are_complete_and_unique() -> None:
+     }
+     ids = [case.id for cases in groups.values() for case in cases]
+     ids += [case.id for case in CRASH] + [case.id for case in LAT] + SEALER_ERRORS
+-    assert len(CRASH) == 7 and len(LAT) == 8 + 2 and len(SEALER_ERRORS) == 2
+-    assert len(ids) == len(set(ids)) == 28 + 7 + 10 + 3 + 49 + 2 + 2
++    # LAT: 8 one-track + 2 two-track + 1 slow-commit positive control (CI-TIMING-01)
++    assert len(CRASH) == 7 and len(LAT) == 8 + 2 + 1 and len(SEALER_ERRORS) == 2
++    assert len(ids) == len(set(ids)) == 28 + 7 + 11 + 3 + 49 + 2 + 2

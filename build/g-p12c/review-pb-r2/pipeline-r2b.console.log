@@ -1,0 +1,19 @@
+{"label": "b-stack-all-lf", "exit": 0, "wall": 72.24}
+{"label": "b-stack-all-crlf", "exit": 0, "wall": 73.009}
+{"label": "b-stack-base-lf", "exit": 1, "wall": 12.101}
+{"label": "b-order-r2", "exit": 1, "wall": 6.247}
+{"label": "b-order-r2b", "exit": 0, "wall": 12.728}
+{"label": "b-tick-lf-1", "exit": 0, "wall": 5.964}
+{"label": "b-tick-lf-2", "exit": 0, "wall": 5.777}
+{"label": "b-tick-lf-3", "exit": 0, "wall": 5.997}
+{"label": "b-tick-lf-4", "memory_wait_gb": 7.97, "commit_free_gb": 4.8}
+{"label": "b-tick-lf-4", "memory_wait_gb": 7.81, "commit_free_gb": 4.42}
+{"label": "b-tick-lf-4", "memory_wait_gb": 7.18, "commit_free_gb": 3.79}
+{"label": "b-tick-lf-4", "exit": 0, "wall": 6.375}
+{"label": "b-tick-lf-5", "exit": 0, "wall": 6.08}
+{"label": "b-tick-lf-6", "exit": 0, "wall": 6.024}
+{"label": "b-tick-lf-7", "exit": 0, "wall": 6.592}
+{"label": "b-tick-lf-8", "exit": 0, "wall": 7.06}
+{"label": "b-tick-lf-9", "exit": 0, "wall": 7.293}
+{"label": "b-tick-lf-10", "exit": 0, "wall": 6.205}
+{"pipeline_codes": [0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}

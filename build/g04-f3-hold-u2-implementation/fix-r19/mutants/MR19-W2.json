@@ -1,0 +1,6 @@
+{
+ "file": "src/recoryn/storage/library.py",
+ "old": "        status = os.stat(self.root / \"deletion-journal\")\n        return (status.st_dev, status.st_ino, status.st_mtime_ns)\n",
+ "new": "        return self._intent_stamp  # type: ignore[return-value]\n",
+ "expect": "R19-W2 (a change between the looks is not seen)"
+}

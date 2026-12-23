@@ -1,0 +1,34 @@
+.........................................F.............................. [ 36%]
+........................................................................ [ 73%]
+...................................................                      [100%]
+================================== FAILURES ===================================
+________________ test_g12c_combined_row[G12C-C2-INTENT-AP1-T] _________________
+
+row = 'G12C-C2-INTENT-AP1-T'
+rig_factory = <function rig_factory.<locals>.make at 0x00000201FCAB49A0>
+
+    @pytest.mark.parametrize("row", COMBINED_ROWS)
+    def test_g12c_combined_row(row: str, rig_factory: Callable[..., Rig]) -> None:
+        """P9: both unavailable states keep their own trigger; when both apply, the panel shows
+        nothing of the previous session under any id, stays inert, and the later C2 state names
+        the listed session with its deletion notice once."""
+        path, fault, axis = parse(row)
+        assert (path, fault, axis) == ("C2", "INTENT", "AP1-T")
+        rig = rig_factory("o", "t")
+        rig.select("o")
+        rig.tick()
+        panel = rig.panel
+        assert panel.session_id == "o" and "o-SUM" in panel.claims.toPlainText()
+        rig.reader_job("t")
+        assert rig.library.delete_session("t")["state"] == "DELETE_PENDING"  # t is still listed
+        warning = rig.window.warning.text()
+        errors, announced, mark = len(rig.slot_errors), len(rig.said.seen), len(rig.events)
+        rig.select("t")  # trigger 1: the selection read refuses (main.py guard; GS-P01b AP-1)
+>       assert not any(e.startswith("load:") for e in rig.events[mark:])
+E       assert not True
+E        +  where True = any(<generator object test_g12c_combined_row.<locals>.<genexpr> at 0x00000201FCC3B920>)
+
+tests\ui\test_content_deletion_slots_ui.py:977: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/ui/test_content_deletion_slots_ui.py::test_g12c_combined_row[G12C-C2-INTENT-AP1-T]
+1 failed, 194 passed in 64.33s (0:01:04)

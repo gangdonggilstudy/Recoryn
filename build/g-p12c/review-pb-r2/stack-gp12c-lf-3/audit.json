@@ -1,0 +1,1116 @@
+{
+  "exit": 0,
+  "child_wall": 9.170628400002897,
+  "config": {
+    "rootpath": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree",
+    "inipath": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\pyproject.toml",
+    "invocation": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree"
+  },
+  "origins": {
+    "recoryn": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\__init__.py",
+    "recoryn.domain": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\domain\\__init__.py",
+    "recoryn.capture.queue": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\capture\\queue.py",
+    "recoryn.capture.synthetic": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\capture\\synthetic.py",
+    "recoryn.capture": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\capture\\__init__.py",
+    "recoryn.domain.capture_health": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\domain\\capture_health.py",
+    "recoryn.storage._safe": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\storage\\_safe.py",
+    "recoryn.storage._coordination": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\storage\\_coordination.py",
+    "recoryn.storage.chunks": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\storage\\chunks.py",
+    "recoryn.storage.deletion_history": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\storage\\deletion_history.py",
+    "recoryn.storage.library": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\storage\\library.py",
+    "recoryn.storage": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\storage\\__init__.py",
+    "recoryn.app.recording": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\app\\recording.py",
+    "recoryn.app": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\app\\__init__.py",
+    "recoryn.models.manager": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\models\\manager.py",
+    "recoryn.models.resource_catalog": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\models\\resource_catalog.py",
+    "recoryn.models.resources": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\models\\resources.py",
+    "recoryn.models": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\models\\__init__.py",
+    "recoryn.app.device_policy": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\app\\device_policy.py",
+    "recoryn.jobs.failures": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\jobs\\failures.py",
+    "recoryn.jobs": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\jobs\\__init__.py",
+    "recoryn.app.status": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\app\\status.py",
+    "recoryn.app.desktop": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\app\\desktop.py",
+    "recoryn.content.models": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\content\\models.py",
+    "recoryn.content.store": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\content\\store.py",
+    "recoryn.content": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\content\\__init__.py",
+    "recoryn.ui": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\ui\\__init__.py",
+    "recoryn.ui.a11y": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\ui\\a11y.py",
+    "recoryn.audio.alignment": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\audio\\alignment.py",
+    "recoryn.audio.processing": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\audio\\processing.py",
+    "recoryn.audio": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\audio\\__init__.py",
+    "recoryn.app.media": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\app\\media.py",
+    "recoryn.security._core": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\security\\_core.py",
+    "recoryn.security.consent": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\security\\consent.py",
+    "recoryn.security.cost": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\security\\cost.py",
+    "recoryn.security._secrets": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\security\\_secrets.py",
+    "recoryn.security.vault": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\security\\vault.py",
+    "recoryn.security.credentials": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\security\\credentials.py",
+    "recoryn.security.cost_catalog": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\security\\cost_catalog.py",
+    "recoryn.security.ledger": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\security\\ledger.py",
+    "recoryn.security.transport": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\security\\transport.py",
+    "recoryn.security.gateway": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\security\\gateway.py",
+    "recoryn.security": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\security\\__init__.py",
+    "recoryn.providers.contracts": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\providers\\contracts.py",
+    "recoryn.providers.facts": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\providers\\facts.py",
+    "recoryn.providers": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\providers\\__init__.py",
+    "recoryn.app.ai": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\app\\ai.py",
+    "recoryn.app.inference": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\app\\inference.py",
+    "recoryn.models.gpu_inventory": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\models\\gpu_inventory.py",
+    "recoryn.ui.content": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\ui\\content.py",
+    "recoryn.ui.pcm_playback": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\ui\\pcm_playback.py",
+    "recoryn.ui.tasks": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\ui\\tasks.py",
+    "recoryn.ui.ai_bridge": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\ui\\ai_bridge.py",
+    "recoryn.app.history": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\app\\history.py",
+    "recoryn.app.power": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\app\\power.py",
+    "recoryn.app.recovery": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\app\\recovery.py",
+    "recoryn.ui.main": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\ui\\main.py",
+    "recoryn.ui.privacy": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\ui\\privacy.py",
+    "recoryn.models.artifacts": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\models\\artifacts.py",
+    "recoryn.models._artifact_io": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\models\\_artifact_io.py",
+    "recoryn.models.gpu_runtime": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\models\\gpu_runtime.py",
+    "recoryn.ui.models": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\ui\\models.py",
+    "recoryn.ui.power": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\ui\\power.py",
+    "recoryn.ui.meter": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-gp12c-lf-3\\tree\\src\\recoryn\\ui\\meter.py"
+  },
+  "files_unchanged": true,
+  "file_count": 487,
+  "nodes": [
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_census",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-INTENT]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-HISTORY]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-INTENT]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-HISTORY]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-INTENT]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-HISTORY]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-INTENT]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-HISTORY]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-INTENT]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-HISTORY]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-NONE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-NONE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-NONE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-NONE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-NONE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-NONE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-GONE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-GONE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-GONE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-GONE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT-REAL]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY-REAL]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT-U-MOVED]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY-U-MOVED]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-OUTSIDE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-OUTSIDE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D2-INTENT]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('Session has a deletion intent')]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_SESSION_DELETED')]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('DELETION_HISTORY_UNAVAILABLE')]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[ValidationError('DELETION_HISTORY_UNAVAILABLE')]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[KeyError('vanished')]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_SESSION_MISSING')]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[ValidationError('CONTENT_REVISION_INTEGRITY')]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_STORE_CLOSED')]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C3-MISSING-T]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C1-INTENT-T]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C1-HISTORY-T]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_combined_row[G12C-C2-INTENT-AP1-T]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_combined_row[G12C-C2-INTENT-T-AP1]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-GUARD-T]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-DELETE-T]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-EMPTY-T]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_panel[G12C-N-PANEL]"
+  ],
+  "errors": [],
+  "phases": [
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_census",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.005077900001197122,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_census",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.00032079999800771475,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_census",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00017130000196630135,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.043714100000215694,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.08192699999926845,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.005049499995948281,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.03240879999793833,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.06424450000486104,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0044943000029888935,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-INTENT]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.058944600001268554,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-INTENT]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.10592809999798192,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-INTENT]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.006918899998709094,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-HISTORY]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.04497509999782778,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-HISTORY]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.06038019999687094,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-HISTORY]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.003918599999451544,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-INTENT]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.03587770000012824,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-INTENT]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0698225000014645,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-INTENT]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0057769999984884635,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-HISTORY]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.043055699999968056,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-HISTORY]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0612567999996827,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-HISTORY]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.004928500005917158,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-INTENT]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.06405559999984689,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-INTENT]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.08187799999723211,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-INTENT]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.005738800005929079,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-HISTORY]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.03435360000003129,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-HISTORY]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.05290930000046501,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-HISTORY]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0041845000014291145,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-INTENT]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.03678389999549836,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-INTENT]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.06423440000071423,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-INTENT]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0058433000012882985,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-HISTORY]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.029975999997986946,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-HISTORY]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.04651020000164863,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-HISTORY]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0056724000023677945,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-INTENT]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.045751099998597056,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-INTENT]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.062070400002994575,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-INTENT]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.005371699997340329,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-HISTORY]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.03081709999969462,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-HISTORY]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.04953150000073947,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-HISTORY]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.004454199995961972,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-NONE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.034314799995627254,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-NONE]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.05324850000033621,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-NONE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.003342500000144355,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-NONE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0368222999968566,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-NONE]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.04244569999718806,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-NONE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.002770099999906961,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-NONE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.03187439999601338,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-NONE]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.046084400004474446,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-NONE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0035425000023678876,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-NONE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.03307190000487026,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-NONE]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0523377999998047,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-NONE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0036316999976406805,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-NONE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.027812400003313087,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-NONE]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.04032469999947352,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-NONE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0038472000014735386,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-NONE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.030641299999842886,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-NONE]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.05156330000318121,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-NONE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.003875100002915133,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-GONE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.03186170000117272,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-GONE]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.06773800000519259,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-GONE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0028864000050816685,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-GONE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.03375830000004498,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-GONE]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.056650999998964835,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-GONE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.005859100005181972,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-GONE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.030968300001404714,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-GONE]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0673947000032058,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-GONE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0035253000023658387,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-GONE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.09544620000087889,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-GONE]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.08897759999672417,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-GONE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.004365799999504816,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT-REAL]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.03135420000035083,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT-REAL]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0847665000037523,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT-REAL]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.006059300001652446,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY-REAL]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.032472899998538196,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY-REAL]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.07075999999506166,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY-REAL]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.003380699999979697,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT-U-MOVED]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.030975200003013015,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT-U-MOVED]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.055813899998611305,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT-U-MOVED]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.004033700002764817,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY-U-MOVED]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.028422600000340026,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY-U-MOVED]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.04921479999757139,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY-U-MOVED]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.003330199993797578,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-OUTSIDE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.03427889999875333,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-OUTSIDE]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.05206970000290312,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-OUTSIDE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0031649000011384487,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-OUTSIDE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.02778970000508707,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-OUTSIDE]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.04578380000020843,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-OUTSIDE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.002438600000459701,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D2-INTENT]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.03276899999764282,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D2-INTENT]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.05600840000261087,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D2-INTENT]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0052896999986842275,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('Session has a deletion intent')]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0003558000025805086,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('Session has a deletion intent')]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0026020000004791655,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('Session has a deletion intent')]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00012560000322991982,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_SESSION_DELETED')]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0002911000046879053,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_SESSION_DELETED')]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0022539000055985525,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_SESSION_DELETED')]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0001140000022132881,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('DELETION_HISTORY_UNAVAILABLE')]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0005327999970177189,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('DELETION_HISTORY_UNAVAILABLE')]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.004117600001336541,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('DELETION_HISTORY_UNAVAILABLE')]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00022480000188807026,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[ValidationError('DELETION_HISTORY_UNAVAILABLE')]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.000356700002157595,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[ValidationError('DELETION_HISTORY_UNAVAILABLE')]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.002846499999577645,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[ValidationError('DELETION_HISTORY_UNAVAILABLE')]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00016479999612784013,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[KeyError('vanished')]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.00036099999852012843,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[KeyError('vanished')]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0026485000053071417,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[KeyError('vanished')]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00011670000094454736,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_SESSION_MISSING')]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0002730999985942617,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_SESSION_MISSING')]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0023493999979109503,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_SESSION_MISSING')]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0001205000007757917,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[ValidationError('CONTENT_REVISION_INTEGRITY')]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.00027520000003278255,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[ValidationError('CONTENT_REVISION_INTEGRITY')]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0023318000021390617,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[ValidationError('CONTENT_REVISION_INTEGRITY')]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00010889999975915998,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_STORE_CLOSED')]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.00028339999698800966,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_STORE_CLOSED')]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.002789699996355921,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_STORE_CLOSED')]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00011770000128308311,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C3-MISSING-T]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0017442999960621819,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C3-MISSING-T]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.22106000000349013,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C3-MISSING-T]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.01592750000418164,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C1-INTENT-T]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0018408999967505224,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C1-INTENT-T]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.18458319999626838,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C1-INTENT-T]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.01593430000502849,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C1-HISTORY-T]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0014939000029698946,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C1-HISTORY-T]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.13316979999945033,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C1-HISTORY-T]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.012985900000785477,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_combined_row[G12C-C2-INTENT-AP1-T]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.001764300002832897,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_combined_row[G12C-C2-INTENT-AP1-T]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.14814900000055786,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_combined_row[G12C-C2-INTENT-AP1-T]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.015024599997559562,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_combined_row[G12C-C2-INTENT-T-AP1]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0013847000009263866,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_combined_row[G12C-C2-INTENT-T-AP1]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.16269720000127563,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_combined_row[G12C-C2-INTENT-T-AP1]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.01588110000011511,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-GUARD-T]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0016927000033319928,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-GUARD-T]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.14971700000023702,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-GUARD-T]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.017829400007030927,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-DELETE-T]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.001689999997324776,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-DELETE-T]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.1738885999948252,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-DELETE-T]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.01718599999730941,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-EMPTY-T]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0017631999944569543,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-EMPTY-T]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.1428167999983998,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-EMPTY-T]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.012948600000527222,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_panel[G12C-N-PANEL]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.02935020000586519,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_panel[G12C-N-PANEL]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.022157100000185892,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_panel[G12C-N-PANEL]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0034343000006629154,
+      "longrepr": null
+    }
+  ]
+}

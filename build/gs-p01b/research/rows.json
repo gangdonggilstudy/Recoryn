@@ -1,0 +1,5007 @@
+[
+ {
+  "id": "GSP01B-T1-R2-X1-N",
+  "family": "T1",
+  "row": "R2",
+  "exception": {
+   "code": "X1",
+   "def": "ValidationError(\"DELETION_HISTORY_UNAVAILABLE\")",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": {
+   "point": "선택 slot Library.get_session(selected)",
+   "fb6c500_line": ":772",
+   "base_line": ":801 (try :800-811, except :804)",
+   "new_impl": "_inventory_pool worker 선택 읽기(C-R1). 주입은 worker 선택 읽기 호출 지점 한정, GUI _recording_live 읽기 제외(r4 cases.md:174)",
+   "src": "cases-draft.md:128"
+  },
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용 있음 [추론])·B(대상) + D=N(녹음 객체 없음). A를 선택해 정상 표시한 뒤 B의 R2 읽기에 X1 1회 주입",
+  "action": "선택을 A→B로 바꾼다(선택 slot). 새 구현은 worker 결과 적용까지 settle",
+  "expect": [
+   "선택 직후(이벤트 루프 전) details == WAIT(선택 변경, C-R1b r4 contract.md:256), 금지 부분문자열 없음",
+   "settle 뒤 details == SAFE 정확 일치(C-R2 r4 contract.md:259; M3 정확 일치 r4 cases.md:184)",
+   "details에 '녹음 상태:' 없음(O-b cases-draft.md:150)",
+   "AI 패널 비활성, A의 전사·요약·versions 내용 없음, panel.session_id ∈ {None, B}(cases-draft.md:151; r4 C-R2는 None, rows.md §6 U2)",
+   "sys.excepthook 0, 예외 문자열 노출 0(C-R6)",
+   "DB·journal·세션 폴더 hash 전후 같음, 부활 0(C-R7 r4 contract.md:263; M10 O-g)",
+   "컨트롤 IDLE"
+  ],
+  "literals": {
+   "details_immediate": "세션 상태 확인 중 · 원본과 상태를 변경하지 않습니다",
+   "details_final": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요.",
+   "forbidden": [
+    "세션: <이전 id>",
+    "녹음 상태:",
+    "확정 청크:",
+    "건강 정보:"
+   ]
+  },
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "BASE except(:804)가 잡아 details는 SAFE(:808-810)로 같지만, R2 읽기가 ai_bridge.selection(:803)보다 먼저 실패해 AI 패널이 A로 남음(panel.session_id=A, A 내용) → AI 패널 단언 FAIL. 동기라 선택 직후 WAIT도 없음",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M3",
+   "M10"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "공유 창 허용(D=N T1 28행), 행 시작마다 audit() → _history_tasks 빔 → READY(r4 contract.md:85); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R2-X1-A",
+  "family": "T1",
+  "row": "R2",
+  "exception": {
+   "code": "X1",
+   "def": "ValidationError(\"DELETION_HISTORY_UNAVAILABLE\")",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "A",
+  "D_def": "녹음 중(ACTIVE)",
+  "injection": {
+   "point": "선택 slot Library.get_session(selected)",
+   "fb6c500_line": ":772",
+   "base_line": ":801 (try :800-811, except :804)",
+   "new_impl": "_inventory_pool worker 선택 읽기(C-R1). 주입은 worker 선택 읽기 호출 지점 한정, GUI _recording_live 읽기 제외(r4 cases.md:174)",
+   "src": "cases-draft.md:128"
+  },
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용 있음 [추론])·B(대상) + D=A(녹음 중(ACTIVE)). A를 선택해 정상 표시한 뒤 B의 R2 읽기에 X1 1회 주입",
+  "action": "선택을 A→B로 바꾼다(선택 slot). 새 구현은 worker 결과 적용까지 settle",
+  "expect": [
+   "선택 직후(이벤트 루프 전) details == WAIT(선택 변경, C-R1b r4 contract.md:256), 금지 부분문자열 없음",
+   "settle 뒤 details == SAFE 정확 일치(C-R2 r4 contract.md:259; M3 정확 일치 r4 cases.md:184)",
+   "details에 '녹음 상태:' 없음(O-b cases-draft.md:150)",
+   "AI 패널 비활성, A의 전사·요약·versions 내용 없음, panel.session_id ∈ {None, B}(cases-draft.md:151; r4 C-R2는 None, rows.md §6 U2)",
+   "sys.excepthook 0, 예외 문자열 노출 0(C-R6)",
+   "DB·journal·세션 폴더 hash 전후 같음, 부활 0(C-R7 r4 contract.md:263; M10 O-g)",
+   "컨트롤 LIVE(메모리 ACTIVE, 읽기 0) [추론: OBS1-FIX RM-01 규칙]"
+  ],
+  "literals": {
+   "details_immediate": "세션 상태 확인 중 · 원본과 상태를 변경하지 않습니다",
+   "details_final": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요.",
+   "forbidden": [
+    "세션: <이전 id>",
+    "녹음 상태:",
+    "확정 청크:",
+    "건강 정보:"
+   ]
+  },
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "BASE except(:804)가 잡아 details는 SAFE(:808-810)로 같지만, R2 읽기가 ai_bridge.selection(:803)보다 먼저 실패해 AI 패널이 A로 남음(panel.session_id=A, A 내용) → AI 패널 단언 FAIL. 동기라 선택 직후 WAIT도 없음",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M3",
+   "M10"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R2-X1-E",
+  "family": "T1",
+  "row": "R2",
+  "exception": {
+   "code": "X1",
+   "def": "ValidationError(\"DELETION_HISTORY_UNAVAILABLE\")",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "E",
+  "D_def": "끝난 뒤 session_id 유지(ENDED, DB FINALIZED)",
+  "injection": {
+   "point": "선택 slot Library.get_session(selected)",
+   "fb6c500_line": ":772",
+   "base_line": ":801 (try :800-811, except :804)",
+   "new_impl": "_inventory_pool worker 선택 읽기(C-R1). 주입은 worker 선택 읽기 호출 지점 한정, GUI _recording_live 읽기 제외(r4 cases.md:174)",
+   "src": "cases-draft.md:128"
+  },
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용 있음 [추론])·B(대상) + D=E(끝난 뒤 session_id 유지(ENDED, DB FINALIZED)). A를 선택해 정상 표시한 뒤 B의 R2 읽기에 X1 1회 주입",
+  "action": "선택을 A→B로 바꾼다(선택 slot). 새 구현은 worker 결과 적용까지 settle",
+  "expect": [
+   "선택 직후(이벤트 루프 전) details == WAIT(선택 변경, C-R1b r4 contract.md:256), 금지 부분문자열 없음",
+   "settle 뒤 details == SAFE 정확 일치(C-R2 r4 contract.md:259; M3 정확 일치 r4 cases.md:184)",
+   "details에 '녹음 상태:' 없음(O-b cases-draft.md:150)",
+   "AI 패널 비활성, A의 전사·요약·versions 내용 없음, panel.session_id ∈ {None, B}(cases-draft.md:151; r4 C-R2는 None, rows.md §6 U2)",
+   "sys.excepthook 0, 예외 문자열 노출 0(C-R6)",
+   "DB·journal·세션 폴더 hash 전후 같음, 부활 0(C-R7 r4 contract.md:263; M10 O-g)",
+   "컨트롤 IDLE(r4 cases.md:177)"
+  ],
+  "literals": {
+   "details_immediate": "세션 상태 확인 중 · 원본과 상태를 변경하지 않습니다",
+   "details_final": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요.",
+   "forbidden": [
+    "세션: <이전 id>",
+    "녹음 상태:",
+    "확정 청크:",
+    "건강 정보:"
+   ]
+  },
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "BASE except(:804)가 잡아 details는 SAFE(:808-810)로 같지만, R2 읽기가 ai_bridge.selection(:803)보다 먼저 실패해 AI 패널이 A로 남음(panel.session_id=A, A 내용) → AI 패널 단언 FAIL. 동기라 선택 직후 WAIT도 없음",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [
+   "E는 GUI _recording_live 읽기(:514)를 주입에서 제외해야 컨트롤 IDLE(r4 cases.md:174-177)"
+  ],
+  "mutants_required": [
+   "M3",
+   "M10"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R2-X2-N",
+  "family": "T1",
+  "row": "R2",
+  "exception": {
+   "code": "X2",
+   "def": "StateConflict(\"Session has a deletion intent\")",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": {
+   "point": "선택 slot Library.get_session(selected)",
+   "fb6c500_line": ":772",
+   "base_line": ":801 (try :800-811, except :804)",
+   "new_impl": "_inventory_pool worker 선택 읽기(C-R1). 주입은 worker 선택 읽기 호출 지점 한정, GUI _recording_live 읽기 제외(r4 cases.md:174)",
+   "src": "cases-draft.md:128"
+  },
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용 있음 [추론])·B(대상) + D=N(녹음 객체 없음). A를 선택해 정상 표시한 뒤 B의 R2 읽기에 X2 1회 주입",
+  "action": "선택을 A→B로 바꾼다(선택 slot). 새 구현은 worker 결과 적용까지 settle",
+  "expect": [
+   "선택 직후(이벤트 루프 전) details == WAIT(선택 변경, C-R1b r4 contract.md:256), 금지 부분문자열 없음",
+   "settle 뒤 details == SAFE 정확 일치(C-R2 r4 contract.md:259; M3 정확 일치 r4 cases.md:184)",
+   "details에 '녹음 상태:' 없음(O-b cases-draft.md:150)",
+   "AI 패널 비활성, A의 전사·요약·versions 내용 없음, panel.session_id ∈ {None, B}(cases-draft.md:151; r4 C-R2는 None, rows.md §6 U2)",
+   "sys.excepthook 0, 예외 문자열 노출 0(C-R6)",
+   "DB·journal·세션 폴더 hash 전후 같음, 부활 0(C-R7 r4 contract.md:263; M10 O-g)",
+   "컨트롤 IDLE"
+  ],
+  "literals": {
+   "details_immediate": "세션 상태 확인 중 · 원본과 상태를 변경하지 않습니다",
+   "details_final": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요.",
+   "forbidden": [
+    "세션: <이전 id>",
+    "녹음 상태:",
+    "확정 청크:",
+    "건강 정보:"
+   ]
+  },
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "BASE except(:804)가 잡아 details는 SAFE(:808-810)로 같지만, R2 읽기가 ai_bridge.selection(:803)보다 먼저 실패해 AI 패널이 A로 남음(panel.session_id=A, A 내용) → AI 패널 단언 FAIL. 동기라 선택 직후 WAIT도 없음",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M3",
+   "M10"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "공유 창 허용(D=N T1 28행), 행 시작마다 audit() → _history_tasks 빔 → READY(r4 contract.md:85); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R2-X2-A",
+  "family": "T1",
+  "row": "R2",
+  "exception": {
+   "code": "X2",
+   "def": "StateConflict(\"Session has a deletion intent\")",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "A",
+  "D_def": "녹음 중(ACTIVE)",
+  "injection": {
+   "point": "선택 slot Library.get_session(selected)",
+   "fb6c500_line": ":772",
+   "base_line": ":801 (try :800-811, except :804)",
+   "new_impl": "_inventory_pool worker 선택 읽기(C-R1). 주입은 worker 선택 읽기 호출 지점 한정, GUI _recording_live 읽기 제외(r4 cases.md:174)",
+   "src": "cases-draft.md:128"
+  },
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용 있음 [추론])·B(대상) + D=A(녹음 중(ACTIVE)). A를 선택해 정상 표시한 뒤 B의 R2 읽기에 X2 1회 주입",
+  "action": "선택을 A→B로 바꾼다(선택 slot). 새 구현은 worker 결과 적용까지 settle",
+  "expect": [
+   "선택 직후(이벤트 루프 전) details == WAIT(선택 변경, C-R1b r4 contract.md:256), 금지 부분문자열 없음",
+   "settle 뒤 details == SAFE 정확 일치(C-R2 r4 contract.md:259; M3 정확 일치 r4 cases.md:184)",
+   "details에 '녹음 상태:' 없음(O-b cases-draft.md:150)",
+   "AI 패널 비활성, A의 전사·요약·versions 내용 없음, panel.session_id ∈ {None, B}(cases-draft.md:151; r4 C-R2는 None, rows.md §6 U2)",
+   "sys.excepthook 0, 예외 문자열 노출 0(C-R6)",
+   "DB·journal·세션 폴더 hash 전후 같음, 부활 0(C-R7 r4 contract.md:263; M10 O-g)",
+   "컨트롤 LIVE(메모리 ACTIVE, 읽기 0) [추론: OBS1-FIX RM-01 규칙]"
+  ],
+  "literals": {
+   "details_immediate": "세션 상태 확인 중 · 원본과 상태를 변경하지 않습니다",
+   "details_final": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요.",
+   "forbidden": [
+    "세션: <이전 id>",
+    "녹음 상태:",
+    "확정 청크:",
+    "건강 정보:"
+   ]
+  },
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "BASE except(:804)가 잡아 details는 SAFE(:808-810)로 같지만, R2 읽기가 ai_bridge.selection(:803)보다 먼저 실패해 AI 패널이 A로 남음(panel.session_id=A, A 내용) → AI 패널 단언 FAIL. 동기라 선택 직후 WAIT도 없음",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M3",
+   "M10"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R2-X2-E",
+  "family": "T1",
+  "row": "R2",
+  "exception": {
+   "code": "X2",
+   "def": "StateConflict(\"Session has a deletion intent\")",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "E",
+  "D_def": "끝난 뒤 session_id 유지(ENDED, DB FINALIZED)",
+  "injection": {
+   "point": "선택 slot Library.get_session(selected)",
+   "fb6c500_line": ":772",
+   "base_line": ":801 (try :800-811, except :804)",
+   "new_impl": "_inventory_pool worker 선택 읽기(C-R1). 주입은 worker 선택 읽기 호출 지점 한정, GUI _recording_live 읽기 제외(r4 cases.md:174)",
+   "src": "cases-draft.md:128"
+  },
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용 있음 [추론])·B(대상) + D=E(끝난 뒤 session_id 유지(ENDED, DB FINALIZED)). A를 선택해 정상 표시한 뒤 B의 R2 읽기에 X2 1회 주입",
+  "action": "선택을 A→B로 바꾼다(선택 slot). 새 구현은 worker 결과 적용까지 settle",
+  "expect": [
+   "선택 직후(이벤트 루프 전) details == WAIT(선택 변경, C-R1b r4 contract.md:256), 금지 부분문자열 없음",
+   "settle 뒤 details == SAFE 정확 일치(C-R2 r4 contract.md:259; M3 정확 일치 r4 cases.md:184)",
+   "details에 '녹음 상태:' 없음(O-b cases-draft.md:150)",
+   "AI 패널 비활성, A의 전사·요약·versions 내용 없음, panel.session_id ∈ {None, B}(cases-draft.md:151; r4 C-R2는 None, rows.md §6 U2)",
+   "sys.excepthook 0, 예외 문자열 노출 0(C-R6)",
+   "DB·journal·세션 폴더 hash 전후 같음, 부활 0(C-R7 r4 contract.md:263; M10 O-g)",
+   "컨트롤 IDLE(r4 cases.md:177)"
+  ],
+  "literals": {
+   "details_immediate": "세션 상태 확인 중 · 원본과 상태를 변경하지 않습니다",
+   "details_final": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요.",
+   "forbidden": [
+    "세션: <이전 id>",
+    "녹음 상태:",
+    "확정 청크:",
+    "건강 정보:"
+   ]
+  },
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "BASE except(:804)가 잡아 details는 SAFE(:808-810)로 같지만, R2 읽기가 ai_bridge.selection(:803)보다 먼저 실패해 AI 패널이 A로 남음(panel.session_id=A, A 내용) → AI 패널 단언 FAIL. 동기라 선택 직후 WAIT도 없음",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [
+   "E는 GUI _recording_live 읽기(:514)를 주입에서 제외해야 컨트롤 IDLE(r4 cases.md:174-177)"
+  ],
+  "mutants_required": [
+   "M3",
+   "M10"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R2-X3-N",
+  "family": "T1",
+  "row": "R2",
+  "exception": {
+   "code": "X3",
+   "def": "KeyError",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": {
+   "point": "선택 slot Library.get_session(selected)",
+   "fb6c500_line": ":772",
+   "base_line": ":801 (try :800-811, except :804)",
+   "new_impl": "_inventory_pool worker 선택 읽기(C-R1). 주입은 worker 선택 읽기 호출 지점 한정, GUI _recording_live 읽기 제외(r4 cases.md:174)",
+   "src": "cases-draft.md:128"
+  },
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용 있음 [추론])·B(대상) + D=N(녹음 객체 없음). A를 선택해 정상 표시한 뒤 B의 R2 읽기에 X3 1회 주입",
+  "action": "선택을 A→B로 바꾼다(선택 slot). 새 구현은 worker 결과 적용까지 settle",
+  "expect": [
+   "선택 직후(이벤트 루프 전) details == WAIT(선택 변경, C-R1b r4 contract.md:256), 금지 부분문자열 없음",
+   "settle 뒤 details == SAFE 정확 일치(C-R2 r4 contract.md:259; M3 정확 일치 r4 cases.md:184)",
+   "details에 '녹음 상태:' 없음(O-b cases-draft.md:150)",
+   "AI 패널 비활성, A의 전사·요약·versions 내용 없음, panel.session_id ∈ {None, B}(cases-draft.md:151; r4 C-R2는 None, rows.md §6 U2)",
+   "sys.excepthook 0, 예외 문자열 노출 0(C-R6)",
+   "DB·journal·세션 폴더 hash 전후 같음, 부활 0(C-R7 r4 contract.md:263; M10 O-g)",
+   "컨트롤 IDLE"
+  ],
+  "literals": {
+   "details_immediate": "세션 상태 확인 중 · 원본과 상태를 변경하지 않습니다",
+   "details_final": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요.",
+   "forbidden": [
+    "세션: <이전 id>",
+    "녹음 상태:",
+    "확정 청크:",
+    "건강 정보:"
+   ]
+  },
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "BASE except(:804)가 잡아 details는 SAFE(:808-810)로 같지만, R2 읽기가 ai_bridge.selection(:803)보다 먼저 실패해 AI 패널이 A로 남음(panel.session_id=A, A 내용) → AI 패널 단언 FAIL. 동기라 선택 직후 WAIT도 없음",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M3",
+   "M10"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "공유 창 허용(D=N T1 28행), 행 시작마다 audit() → _history_tasks 빔 → READY(r4 contract.md:85); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R2-X3-A",
+  "family": "T1",
+  "row": "R2",
+  "exception": {
+   "code": "X3",
+   "def": "KeyError",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "A",
+  "D_def": "녹음 중(ACTIVE)",
+  "injection": {
+   "point": "선택 slot Library.get_session(selected)",
+   "fb6c500_line": ":772",
+   "base_line": ":801 (try :800-811, except :804)",
+   "new_impl": "_inventory_pool worker 선택 읽기(C-R1). 주입은 worker 선택 읽기 호출 지점 한정, GUI _recording_live 읽기 제외(r4 cases.md:174)",
+   "src": "cases-draft.md:128"
+  },
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용 있음 [추론])·B(대상) + D=A(녹음 중(ACTIVE)). A를 선택해 정상 표시한 뒤 B의 R2 읽기에 X3 1회 주입",
+  "action": "선택을 A→B로 바꾼다(선택 slot). 새 구현은 worker 결과 적용까지 settle",
+  "expect": [
+   "선택 직후(이벤트 루프 전) details == WAIT(선택 변경, C-R1b r4 contract.md:256), 금지 부분문자열 없음",
+   "settle 뒤 details == SAFE 정확 일치(C-R2 r4 contract.md:259; M3 정확 일치 r4 cases.md:184)",
+   "details에 '녹음 상태:' 없음(O-b cases-draft.md:150)",
+   "AI 패널 비활성, A의 전사·요약·versions 내용 없음, panel.session_id ∈ {None, B}(cases-draft.md:151; r4 C-R2는 None, rows.md §6 U2)",
+   "sys.excepthook 0, 예외 문자열 노출 0(C-R6)",
+   "DB·journal·세션 폴더 hash 전후 같음, 부활 0(C-R7 r4 contract.md:263; M10 O-g)",
+   "컨트롤 LIVE(메모리 ACTIVE, 읽기 0) [추론: OBS1-FIX RM-01 규칙]"
+  ],
+  "literals": {
+   "details_immediate": "세션 상태 확인 중 · 원본과 상태를 변경하지 않습니다",
+   "details_final": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요.",
+   "forbidden": [
+    "세션: <이전 id>",
+    "녹음 상태:",
+    "확정 청크:",
+    "건강 정보:"
+   ]
+  },
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "BASE except(:804)가 잡아 details는 SAFE(:808-810)로 같지만, R2 읽기가 ai_bridge.selection(:803)보다 먼저 실패해 AI 패널이 A로 남음(panel.session_id=A, A 내용) → AI 패널 단언 FAIL. 동기라 선택 직후 WAIT도 없음",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M3",
+   "M10"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R2-X3-E",
+  "family": "T1",
+  "row": "R2",
+  "exception": {
+   "code": "X3",
+   "def": "KeyError",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "E",
+  "D_def": "끝난 뒤 session_id 유지(ENDED, DB FINALIZED)",
+  "injection": {
+   "point": "선택 slot Library.get_session(selected)",
+   "fb6c500_line": ":772",
+   "base_line": ":801 (try :800-811, except :804)",
+   "new_impl": "_inventory_pool worker 선택 읽기(C-R1). 주입은 worker 선택 읽기 호출 지점 한정, GUI _recording_live 읽기 제외(r4 cases.md:174)",
+   "src": "cases-draft.md:128"
+  },
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용 있음 [추론])·B(대상) + D=E(끝난 뒤 session_id 유지(ENDED, DB FINALIZED)). A를 선택해 정상 표시한 뒤 B의 R2 읽기에 X3 1회 주입",
+  "action": "선택을 A→B로 바꾼다(선택 slot). 새 구현은 worker 결과 적용까지 settle",
+  "expect": [
+   "선택 직후(이벤트 루프 전) details == WAIT(선택 변경, C-R1b r4 contract.md:256), 금지 부분문자열 없음",
+   "settle 뒤 details == SAFE 정확 일치(C-R2 r4 contract.md:259; M3 정확 일치 r4 cases.md:184)",
+   "details에 '녹음 상태:' 없음(O-b cases-draft.md:150)",
+   "AI 패널 비활성, A의 전사·요약·versions 내용 없음, panel.session_id ∈ {None, B}(cases-draft.md:151; r4 C-R2는 None, rows.md §6 U2)",
+   "sys.excepthook 0, 예외 문자열 노출 0(C-R6)",
+   "DB·journal·세션 폴더 hash 전후 같음, 부활 0(C-R7 r4 contract.md:263; M10 O-g)",
+   "컨트롤 IDLE(r4 cases.md:177)"
+  ],
+  "literals": {
+   "details_immediate": "세션 상태 확인 중 · 원본과 상태를 변경하지 않습니다",
+   "details_final": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요.",
+   "forbidden": [
+    "세션: <이전 id>",
+    "녹음 상태:",
+    "확정 청크:",
+    "건강 정보:"
+   ]
+  },
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "BASE except(:804)가 잡아 details는 SAFE(:808-810)로 같지만, R2 읽기가 ai_bridge.selection(:803)보다 먼저 실패해 AI 패널이 A로 남음(panel.session_id=A, A 내용) → AI 패널 단언 FAIL. 동기라 선택 직후 WAIT도 없음",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [
+   "E는 GUI _recording_live 읽기(:514)를 주입에서 제외해야 컨트롤 IDLE(r4 cases.md:174-177)"
+  ],
+  "mutants_required": [
+   "M3",
+   "M10"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R2-X6-N",
+  "family": "T1",
+  "row": "R2",
+  "exception": {
+   "code": "X6",
+   "def": "raw OSError(예 PermissionError)",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": {
+   "point": "선택 slot Library.get_session(selected)",
+   "fb6c500_line": ":772",
+   "base_line": ":801 (try :800-811, except :804)",
+   "new_impl": "_inventory_pool worker 선택 읽기(C-R1). 주입은 worker 선택 읽기 호출 지점 한정, GUI _recording_live 읽기 제외(r4 cases.md:174)",
+   "src": "cases-draft.md:128"
+  },
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용 있음 [추론])·B(대상) + D=N(녹음 객체 없음). A를 선택해 정상 표시한 뒤 B의 R2 읽기에 X6 1회 주입",
+  "action": "선택을 A→B로 바꾼다(선택 slot). 새 구현은 worker 결과 적용까지 settle",
+  "expect": [
+   "선택 직후(이벤트 루프 전) details == WAIT(선택 변경, C-R1b r4 contract.md:256), 금지 부분문자열 없음",
+   "settle 뒤 details == SAFE 정확 일치(C-R2 r4 contract.md:259; M3 정확 일치 r4 cases.md:184)",
+   "details에 '녹음 상태:' 없음(O-b cases-draft.md:150)",
+   "AI 패널 비활성, A의 전사·요약·versions 내용 없음, panel.session_id ∈ {None, B}(cases-draft.md:151; r4 C-R2는 None, rows.md §6 U2)",
+   "sys.excepthook 0, 예외 문자열 노출 0(C-R6)",
+   "DB·journal·세션 폴더 hash 전후 같음, 부활 0(C-R7 r4 contract.md:263; M10 O-g)",
+   "컨트롤 IDLE"
+  ],
+  "literals": {
+   "details_immediate": "세션 상태 확인 중 · 원본과 상태를 변경하지 않습니다",
+   "details_final": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요.",
+   "forbidden": [
+    "세션: <이전 id>",
+    "녹음 상태:",
+    "확정 청크:",
+    "건강 정보:"
+   ]
+  },
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "BASE except(:804)가 잡아 details는 SAFE(:808-810)로 같지만, R2 읽기가 ai_bridge.selection(:803)보다 먼저 실패해 AI 패널이 A로 남음(panel.session_id=A, A 내용) → AI 패널 단언 FAIL. 동기라 선택 직후 WAIT도 없음",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M3",
+   "M10"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "공유 창 허용(D=N T1 28행), 행 시작마다 audit() → _history_tasks 빔 → READY(r4 contract.md:85); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R2-X6-A",
+  "family": "T1",
+  "row": "R2",
+  "exception": {
+   "code": "X6",
+   "def": "raw OSError(예 PermissionError)",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "A",
+  "D_def": "녹음 중(ACTIVE)",
+  "injection": {
+   "point": "선택 slot Library.get_session(selected)",
+   "fb6c500_line": ":772",
+   "base_line": ":801 (try :800-811, except :804)",
+   "new_impl": "_inventory_pool worker 선택 읽기(C-R1). 주입은 worker 선택 읽기 호출 지점 한정, GUI _recording_live 읽기 제외(r4 cases.md:174)",
+   "src": "cases-draft.md:128"
+  },
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용 있음 [추론])·B(대상) + D=A(녹음 중(ACTIVE)). A를 선택해 정상 표시한 뒤 B의 R2 읽기에 X6 1회 주입",
+  "action": "선택을 A→B로 바꾼다(선택 slot). 새 구현은 worker 결과 적용까지 settle",
+  "expect": [
+   "선택 직후(이벤트 루프 전) details == WAIT(선택 변경, C-R1b r4 contract.md:256), 금지 부분문자열 없음",
+   "settle 뒤 details == SAFE 정확 일치(C-R2 r4 contract.md:259; M3 정확 일치 r4 cases.md:184)",
+   "details에 '녹음 상태:' 없음(O-b cases-draft.md:150)",
+   "AI 패널 비활성, A의 전사·요약·versions 내용 없음, panel.session_id ∈ {None, B}(cases-draft.md:151; r4 C-R2는 None, rows.md §6 U2)",
+   "sys.excepthook 0, 예외 문자열 노출 0(C-R6)",
+   "DB·journal·세션 폴더 hash 전후 같음, 부활 0(C-R7 r4 contract.md:263; M10 O-g)",
+   "컨트롤 LIVE(메모리 ACTIVE, 읽기 0) [추론: OBS1-FIX RM-01 규칙]"
+  ],
+  "literals": {
+   "details_immediate": "세션 상태 확인 중 · 원본과 상태를 변경하지 않습니다",
+   "details_final": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요.",
+   "forbidden": [
+    "세션: <이전 id>",
+    "녹음 상태:",
+    "확정 청크:",
+    "건강 정보:"
+   ]
+  },
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "BASE except(:804)가 잡아 details는 SAFE(:808-810)로 같지만, R2 읽기가 ai_bridge.selection(:803)보다 먼저 실패해 AI 패널이 A로 남음(panel.session_id=A, A 내용) → AI 패널 단언 FAIL. 동기라 선택 직후 WAIT도 없음",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M3",
+   "M10"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R2-X6-E",
+  "family": "T1",
+  "row": "R2",
+  "exception": {
+   "code": "X6",
+   "def": "raw OSError(예 PermissionError)",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "E",
+  "D_def": "끝난 뒤 session_id 유지(ENDED, DB FINALIZED)",
+  "injection": {
+   "point": "선택 slot Library.get_session(selected)",
+   "fb6c500_line": ":772",
+   "base_line": ":801 (try :800-811, except :804)",
+   "new_impl": "_inventory_pool worker 선택 읽기(C-R1). 주입은 worker 선택 읽기 호출 지점 한정, GUI _recording_live 읽기 제외(r4 cases.md:174)",
+   "src": "cases-draft.md:128"
+  },
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용 있음 [추론])·B(대상) + D=E(끝난 뒤 session_id 유지(ENDED, DB FINALIZED)). A를 선택해 정상 표시한 뒤 B의 R2 읽기에 X6 1회 주입",
+  "action": "선택을 A→B로 바꾼다(선택 slot). 새 구현은 worker 결과 적용까지 settle",
+  "expect": [
+   "선택 직후(이벤트 루프 전) details == WAIT(선택 변경, C-R1b r4 contract.md:256), 금지 부분문자열 없음",
+   "settle 뒤 details == SAFE 정확 일치(C-R2 r4 contract.md:259; M3 정확 일치 r4 cases.md:184)",
+   "details에 '녹음 상태:' 없음(O-b cases-draft.md:150)",
+   "AI 패널 비활성, A의 전사·요약·versions 내용 없음, panel.session_id ∈ {None, B}(cases-draft.md:151; r4 C-R2는 None, rows.md §6 U2)",
+   "sys.excepthook 0, 예외 문자열 노출 0(C-R6)",
+   "DB·journal·세션 폴더 hash 전후 같음, 부활 0(C-R7 r4 contract.md:263; M10 O-g)",
+   "컨트롤 IDLE(r4 cases.md:177)"
+  ],
+  "literals": {
+   "details_immediate": "세션 상태 확인 중 · 원본과 상태를 변경하지 않습니다",
+   "details_final": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요.",
+   "forbidden": [
+    "세션: <이전 id>",
+    "녹음 상태:",
+    "확정 청크:",
+    "건강 정보:"
+   ]
+  },
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "BASE except(:804)가 잡아 details는 SAFE(:808-810)로 같지만, R2 읽기가 ai_bridge.selection(:803)보다 먼저 실패해 AI 패널이 A로 남음(panel.session_id=A, A 내용) → AI 패널 단언 FAIL. 동기라 선택 직후 WAIT도 없음",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [
+   "E는 GUI _recording_live 읽기(:514)를 주입에서 제외해야 컨트롤 IDLE(r4 cases.md:174-177)"
+  ],
+  "mutants_required": [
+   "M3",
+   "M10"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R2-X7-N",
+  "family": "T1",
+  "row": "R2",
+  "exception": {
+   "code": "X7",
+   "def": "raw sqlite3.Error",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": {
+   "point": "선택 slot Library.get_session(selected)",
+   "fb6c500_line": ":772",
+   "base_line": ":801 (try :800-811, except :804)",
+   "new_impl": "_inventory_pool worker 선택 읽기(C-R1). 주입은 worker 선택 읽기 호출 지점 한정, GUI _recording_live 읽기 제외(r4 cases.md:174)",
+   "src": "cases-draft.md:128"
+  },
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용 있음 [추론])·B(대상) + D=N(녹음 객체 없음). A를 선택해 정상 표시한 뒤 B의 R2 읽기에 X7 1회 주입",
+  "action": "선택을 A→B로 바꾼다(선택 slot). 새 구현은 worker 결과 적용까지 settle",
+  "expect": [
+   "선택 직후(이벤트 루프 전) details == WAIT(선택 변경, C-R1b r4 contract.md:256), 금지 부분문자열 없음",
+   "settle 뒤 details == SAFE 정확 일치(C-R2 r4 contract.md:259; M3 정확 일치 r4 cases.md:184)",
+   "details에 '녹음 상태:' 없음(O-b cases-draft.md:150)",
+   "AI 패널 비활성, A의 전사·요약·versions 내용 없음, panel.session_id ∈ {None, B}(cases-draft.md:151; r4 C-R2는 None, rows.md §6 U2)",
+   "sys.excepthook 0, 예외 문자열 노출 0(C-R6)",
+   "DB·journal·세션 폴더 hash 전후 같음, 부활 0(C-R7 r4 contract.md:263; M10 O-g)",
+   "컨트롤 IDLE"
+  ],
+  "literals": {
+   "details_immediate": "세션 상태 확인 중 · 원본과 상태를 변경하지 않습니다",
+   "details_final": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요.",
+   "forbidden": [
+    "세션: <이전 id>",
+    "녹음 상태:",
+    "확정 청크:",
+    "건강 정보:"
+   ]
+  },
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "sqlite3.Error는 BASE except(:804)에 없어 slot 밖 예외(excepthook 1). details는 A 상세 잔류",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M3",
+   "M10"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "공유 창 허용(D=N T1 28행), 행 시작마다 audit() → _history_tasks 빔 → READY(r4 contract.md:85); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R2-X7-A",
+  "family": "T1",
+  "row": "R2",
+  "exception": {
+   "code": "X7",
+   "def": "raw sqlite3.Error",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "A",
+  "D_def": "녹음 중(ACTIVE)",
+  "injection": {
+   "point": "선택 slot Library.get_session(selected)",
+   "fb6c500_line": ":772",
+   "base_line": ":801 (try :800-811, except :804)",
+   "new_impl": "_inventory_pool worker 선택 읽기(C-R1). 주입은 worker 선택 읽기 호출 지점 한정, GUI _recording_live 읽기 제외(r4 cases.md:174)",
+   "src": "cases-draft.md:128"
+  },
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용 있음 [추론])·B(대상) + D=A(녹음 중(ACTIVE)). A를 선택해 정상 표시한 뒤 B의 R2 읽기에 X7 1회 주입",
+  "action": "선택을 A→B로 바꾼다(선택 slot). 새 구현은 worker 결과 적용까지 settle",
+  "expect": [
+   "선택 직후(이벤트 루프 전) details == WAIT(선택 변경, C-R1b r4 contract.md:256), 금지 부분문자열 없음",
+   "settle 뒤 details == SAFE 정확 일치(C-R2 r4 contract.md:259; M3 정확 일치 r4 cases.md:184)",
+   "details에 '녹음 상태:' 없음(O-b cases-draft.md:150)",
+   "AI 패널 비활성, A의 전사·요약·versions 내용 없음, panel.session_id ∈ {None, B}(cases-draft.md:151; r4 C-R2는 None, rows.md §6 U2)",
+   "sys.excepthook 0, 예외 문자열 노출 0(C-R6)",
+   "DB·journal·세션 폴더 hash 전후 같음, 부활 0(C-R7 r4 contract.md:263; M10 O-g)",
+   "컨트롤 LIVE(메모리 ACTIVE, 읽기 0) [추론: OBS1-FIX RM-01 규칙]"
+  ],
+  "literals": {
+   "details_immediate": "세션 상태 확인 중 · 원본과 상태를 변경하지 않습니다",
+   "details_final": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요.",
+   "forbidden": [
+    "세션: <이전 id>",
+    "녹음 상태:",
+    "확정 청크:",
+    "건강 정보:"
+   ]
+  },
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "sqlite3.Error는 BASE except(:804)에 없어 slot 밖 예외(excepthook 1). details는 A 상세 잔류",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M3",
+   "M10"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R2-X7-E",
+  "family": "T1",
+  "row": "R2",
+  "exception": {
+   "code": "X7",
+   "def": "raw sqlite3.Error",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "E",
+  "D_def": "끝난 뒤 session_id 유지(ENDED, DB FINALIZED)",
+  "injection": {
+   "point": "선택 slot Library.get_session(selected)",
+   "fb6c500_line": ":772",
+   "base_line": ":801 (try :800-811, except :804)",
+   "new_impl": "_inventory_pool worker 선택 읽기(C-R1). 주입은 worker 선택 읽기 호출 지점 한정, GUI _recording_live 읽기 제외(r4 cases.md:174)",
+   "src": "cases-draft.md:128"
+  },
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용 있음 [추론])·B(대상) + D=E(끝난 뒤 session_id 유지(ENDED, DB FINALIZED)). A를 선택해 정상 표시한 뒤 B의 R2 읽기에 X7 1회 주입",
+  "action": "선택을 A→B로 바꾼다(선택 slot). 새 구현은 worker 결과 적용까지 settle",
+  "expect": [
+   "선택 직후(이벤트 루프 전) details == WAIT(선택 변경, C-R1b r4 contract.md:256), 금지 부분문자열 없음",
+   "settle 뒤 details == SAFE 정확 일치(C-R2 r4 contract.md:259; M3 정확 일치 r4 cases.md:184)",
+   "details에 '녹음 상태:' 없음(O-b cases-draft.md:150)",
+   "AI 패널 비활성, A의 전사·요약·versions 내용 없음, panel.session_id ∈ {None, B}(cases-draft.md:151; r4 C-R2는 None, rows.md §6 U2)",
+   "sys.excepthook 0, 예외 문자열 노출 0(C-R6)",
+   "DB·journal·세션 폴더 hash 전후 같음, 부활 0(C-R7 r4 contract.md:263; M10 O-g)",
+   "컨트롤 IDLE(r4 cases.md:177)"
+  ],
+  "literals": {
+   "details_immediate": "세션 상태 확인 중 · 원본과 상태를 변경하지 않습니다",
+   "details_final": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요.",
+   "forbidden": [
+    "세션: <이전 id>",
+    "녹음 상태:",
+    "확정 청크:",
+    "건강 정보:"
+   ]
+  },
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "sqlite3.Error는 BASE except(:804)에 없어 slot 밖 예외(excepthook 1). details는 A 상세 잔류",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [
+   "E는 GUI _recording_live 읽기(:514)를 주입에서 제외해야 컨트롤 IDLE(r4 cases.md:174-177)"
+  ],
+  "mutants_required": [
+   "M3",
+   "M10"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R3-X1-N",
+  "family": "T1",
+  "row": "R3",
+  "exception": {
+   "code": "X1",
+   "def": "ValidationError(\"DELETION_HISTORY_UNAVAILABLE\")",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": {
+   "point": "선택 slot Library.chunks(selected)",
+   "fb6c500_line": ":773",
+   "base_line": ":802",
+   "new_impl": "worker 선택 읽기",
+   "src": "cases-draft.md:129"
+  },
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용 있음 [추론])·B(대상) + D=N(녹음 객체 없음). A를 선택해 정상 표시한 뒤 B의 R3 읽기에 X1 1회 주입",
+  "action": "선택을 A→B로 바꾼다(선택 slot). 새 구현은 worker 결과 적용까지 settle",
+  "expect": [
+   "선택 직후(이벤트 루프 전) details == WAIT(선택 변경, C-R1b r4 contract.md:256), 금지 부분문자열 없음",
+   "settle 뒤 details == SAFE 정확 일치(C-R2 r4 contract.md:259; M3 정확 일치 r4 cases.md:184)",
+   "details에 '녹음 상태:' 없음(O-b cases-draft.md:150)",
+   "AI 패널 비활성, A의 전사·요약·versions 내용 없음, panel.session_id ∈ {None, B}(cases-draft.md:151; r4 C-R2는 None, rows.md §6 U2)",
+   "sys.excepthook 0, 예외 문자열 노출 0(C-R6)",
+   "DB·journal·세션 폴더 hash 전후 같음, 부활 0(C-R7 r4 contract.md:263; M10 O-g)",
+   "컨트롤 IDLE"
+  ],
+  "literals": {
+   "details_immediate": "세션 상태 확인 중 · 원본과 상태를 변경하지 않습니다",
+   "details_final": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요.",
+   "forbidden": [
+    "세션: <이전 id>",
+    "녹음 상태:",
+    "확정 청크:",
+    "건강 정보:"
+   ]
+  },
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "BASE except(:804)가 잡아 details는 SAFE(:808-810)로 같지만, R3 읽기가 ai_bridge.selection(:803)보다 먼저 실패해 AI 패널이 A로 남음(panel.session_id=A, A 내용) → AI 패널 단언 FAIL. 동기라 선택 직후 WAIT도 없음",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M3",
+   "M10"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "공유 창 허용(D=N T1 28행), 행 시작마다 audit() → _history_tasks 빔 → READY(r4 contract.md:85); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R3-X2-N",
+  "family": "T1",
+  "row": "R3",
+  "exception": {
+   "code": "X2",
+   "def": "StateConflict(\"Session has a deletion intent\")",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": {
+   "point": "선택 slot Library.chunks(selected)",
+   "fb6c500_line": ":773",
+   "base_line": ":802",
+   "new_impl": "worker 선택 읽기",
+   "src": "cases-draft.md:129"
+  },
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용 있음 [추론])·B(대상) + D=N(녹음 객체 없음). A를 선택해 정상 표시한 뒤 B의 R3 읽기에 X2 1회 주입",
+  "action": "선택을 A→B로 바꾼다(선택 slot). 새 구현은 worker 결과 적용까지 settle",
+  "expect": [
+   "선택 직후(이벤트 루프 전) details == WAIT(선택 변경, C-R1b r4 contract.md:256), 금지 부분문자열 없음",
+   "settle 뒤 details == SAFE 정확 일치(C-R2 r4 contract.md:259; M3 정확 일치 r4 cases.md:184)",
+   "details에 '녹음 상태:' 없음(O-b cases-draft.md:150)",
+   "AI 패널 비활성, A의 전사·요약·versions 내용 없음, panel.session_id ∈ {None, B}(cases-draft.md:151; r4 C-R2는 None, rows.md §6 U2)",
+   "sys.excepthook 0, 예외 문자열 노출 0(C-R6)",
+   "DB·journal·세션 폴더 hash 전후 같음, 부활 0(C-R7 r4 contract.md:263; M10 O-g)",
+   "컨트롤 IDLE"
+  ],
+  "literals": {
+   "details_immediate": "세션 상태 확인 중 · 원본과 상태를 변경하지 않습니다",
+   "details_final": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요.",
+   "forbidden": [
+    "세션: <이전 id>",
+    "녹음 상태:",
+    "확정 청크:",
+    "건강 정보:"
+   ]
+  },
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "BASE except(:804)가 잡아 details는 SAFE(:808-810)로 같지만, R3 읽기가 ai_bridge.selection(:803)보다 먼저 실패해 AI 패널이 A로 남음(panel.session_id=A, A 내용) → AI 패널 단언 FAIL. 동기라 선택 직후 WAIT도 없음",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M3",
+   "M10"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "공유 창 허용(D=N T1 28행), 행 시작마다 audit() → _history_tasks 빔 → READY(r4 contract.md:85); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R3-X3-N",
+  "family": "T1",
+  "row": "R3",
+  "exception": {
+   "code": "X3",
+   "def": "KeyError",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": {
+   "point": "선택 slot Library.chunks(selected)",
+   "fb6c500_line": ":773",
+   "base_line": ":802",
+   "new_impl": "worker 선택 읽기",
+   "src": "cases-draft.md:129"
+  },
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용 있음 [추론])·B(대상) + D=N(녹음 객체 없음). A를 선택해 정상 표시한 뒤 B의 R3 읽기에 X3 1회 주입",
+  "action": "선택을 A→B로 바꾼다(선택 slot). 새 구현은 worker 결과 적용까지 settle",
+  "expect": [
+   "선택 직후(이벤트 루프 전) details == WAIT(선택 변경, C-R1b r4 contract.md:256), 금지 부분문자열 없음",
+   "settle 뒤 details == SAFE 정확 일치(C-R2 r4 contract.md:259; M3 정확 일치 r4 cases.md:184)",
+   "details에 '녹음 상태:' 없음(O-b cases-draft.md:150)",
+   "AI 패널 비활성, A의 전사·요약·versions 내용 없음, panel.session_id ∈ {None, B}(cases-draft.md:151; r4 C-R2는 None, rows.md §6 U2)",
+   "sys.excepthook 0, 예외 문자열 노출 0(C-R6)",
+   "DB·journal·세션 폴더 hash 전후 같음, 부활 0(C-R7 r4 contract.md:263; M10 O-g)",
+   "컨트롤 IDLE"
+  ],
+  "literals": {
+   "details_immediate": "세션 상태 확인 중 · 원본과 상태를 변경하지 않습니다",
+   "details_final": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요.",
+   "forbidden": [
+    "세션: <이전 id>",
+    "녹음 상태:",
+    "확정 청크:",
+    "건강 정보:"
+   ]
+  },
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "BASE except(:804)가 잡아 details는 SAFE(:808-810)로 같지만, R3 읽기가 ai_bridge.selection(:803)보다 먼저 실패해 AI 패널이 A로 남음(panel.session_id=A, A 내용) → AI 패널 단언 FAIL. 동기라 선택 직후 WAIT도 없음",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M3",
+   "M10"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "공유 창 허용(D=N T1 28행), 행 시작마다 audit() → _history_tasks 빔 → READY(r4 contract.md:85); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R3-X4-N",
+  "family": "T1",
+  "row": "R3",
+  "exception": {
+   "code": "X4",
+   "def": "다른 ValidationError(손상 JSON \"Invalid JSON\"·손상 descriptor)",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": {
+   "point": "선택 slot Library.chunks(selected)",
+   "fb6c500_line": ":773",
+   "base_line": ":802",
+   "new_impl": "worker 선택 읽기",
+   "src": "cases-draft.md:129"
+  },
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용 있음 [추론])·B(대상) + D=N(녹음 객체 없음). A를 선택해 정상 표시한 뒤 B의 R3 읽기에 X4 1회 주입",
+  "action": "선택을 A→B로 바꾼다(선택 slot). 새 구현은 worker 결과 적용까지 settle",
+  "expect": [
+   "선택 직후(이벤트 루프 전) details == WAIT(선택 변경, C-R1b r4 contract.md:256), 금지 부분문자열 없음",
+   "settle 뒤 details == SAFE 정확 일치(C-R2 r4 contract.md:259; M3 정확 일치 r4 cases.md:184)",
+   "details에 '녹음 상태:' 없음(O-b cases-draft.md:150)",
+   "AI 패널 비활성, A의 전사·요약·versions 내용 없음, panel.session_id ∈ {None, B}(cases-draft.md:151; r4 C-R2는 None, rows.md §6 U2)",
+   "sys.excepthook 0, 예외 문자열 노출 0(C-R6)",
+   "DB·journal·세션 폴더 hash 전후 같음, 부활 0(C-R7 r4 contract.md:263; M10 O-g)",
+   "컨트롤 IDLE"
+  ],
+  "literals": {
+   "details_immediate": "세션 상태 확인 중 · 원본과 상태를 변경하지 않습니다",
+   "details_final": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요.",
+   "forbidden": [
+    "세션: <이전 id>",
+    "녹음 상태:",
+    "확정 청크:",
+    "건강 정보:"
+   ]
+  },
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "BASE except(:804)가 잡아 details는 SAFE(:808-810)로 같지만, R3 읽기가 ai_bridge.selection(:803)보다 먼저 실패해 AI 패널이 A로 남음(panel.session_id=A, A 내용) → AI 패널 단언 FAIL. 동기라 선택 직후 WAIT도 없음",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M3",
+   "M10"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "공유 창 허용(D=N T1 28행), 행 시작마다 audit() → _history_tasks 빔 → READY(r4 contract.md:85); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R3-X6-N",
+  "family": "T1",
+  "row": "R3",
+  "exception": {
+   "code": "X6",
+   "def": "raw OSError(예 PermissionError)",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": {
+   "point": "선택 slot Library.chunks(selected)",
+   "fb6c500_line": ":773",
+   "base_line": ":802",
+   "new_impl": "worker 선택 읽기",
+   "src": "cases-draft.md:129"
+  },
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용 있음 [추론])·B(대상) + D=N(녹음 객체 없음). A를 선택해 정상 표시한 뒤 B의 R3 읽기에 X6 1회 주입",
+  "action": "선택을 A→B로 바꾼다(선택 slot). 새 구현은 worker 결과 적용까지 settle",
+  "expect": [
+   "선택 직후(이벤트 루프 전) details == WAIT(선택 변경, C-R1b r4 contract.md:256), 금지 부분문자열 없음",
+   "settle 뒤 details == SAFE 정확 일치(C-R2 r4 contract.md:259; M3 정확 일치 r4 cases.md:184)",
+   "details에 '녹음 상태:' 없음(O-b cases-draft.md:150)",
+   "AI 패널 비활성, A의 전사·요약·versions 내용 없음, panel.session_id ∈ {None, B}(cases-draft.md:151; r4 C-R2는 None, rows.md §6 U2)",
+   "sys.excepthook 0, 예외 문자열 노출 0(C-R6)",
+   "DB·journal·세션 폴더 hash 전후 같음, 부활 0(C-R7 r4 contract.md:263; M10 O-g)",
+   "컨트롤 IDLE"
+  ],
+  "literals": {
+   "details_immediate": "세션 상태 확인 중 · 원본과 상태를 변경하지 않습니다",
+   "details_final": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요.",
+   "forbidden": [
+    "세션: <이전 id>",
+    "녹음 상태:",
+    "확정 청크:",
+    "건강 정보:"
+   ]
+  },
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "BASE except(:804)가 잡아 details는 SAFE(:808-810)로 같지만, R3 읽기가 ai_bridge.selection(:803)보다 먼저 실패해 AI 패널이 A로 남음(panel.session_id=A, A 내용) → AI 패널 단언 FAIL. 동기라 선택 직후 WAIT도 없음",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M3",
+   "M10"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "공유 창 허용(D=N T1 28행), 행 시작마다 audit() → _history_tasks 빔 → READY(r4 contract.md:85); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R3-X7-N",
+  "family": "T1",
+  "row": "R3",
+  "exception": {
+   "code": "X7",
+   "def": "raw sqlite3.Error",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": {
+   "point": "선택 slot Library.chunks(selected)",
+   "fb6c500_line": ":773",
+   "base_line": ":802",
+   "new_impl": "worker 선택 읽기",
+   "src": "cases-draft.md:129"
+  },
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용 있음 [추론])·B(대상) + D=N(녹음 객체 없음). A를 선택해 정상 표시한 뒤 B의 R3 읽기에 X7 1회 주입",
+  "action": "선택을 A→B로 바꾼다(선택 slot). 새 구현은 worker 결과 적용까지 settle",
+  "expect": [
+   "선택 직후(이벤트 루프 전) details == WAIT(선택 변경, C-R1b r4 contract.md:256), 금지 부분문자열 없음",
+   "settle 뒤 details == SAFE 정확 일치(C-R2 r4 contract.md:259; M3 정확 일치 r4 cases.md:184)",
+   "details에 '녹음 상태:' 없음(O-b cases-draft.md:150)",
+   "AI 패널 비활성, A의 전사·요약·versions 내용 없음, panel.session_id ∈ {None, B}(cases-draft.md:151; r4 C-R2는 None, rows.md §6 U2)",
+   "sys.excepthook 0, 예외 문자열 노출 0(C-R6)",
+   "DB·journal·세션 폴더 hash 전후 같음, 부활 0(C-R7 r4 contract.md:263; M10 O-g)",
+   "컨트롤 IDLE"
+  ],
+  "literals": {
+   "details_immediate": "세션 상태 확인 중 · 원본과 상태를 변경하지 않습니다",
+   "details_final": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요.",
+   "forbidden": [
+    "세션: <이전 id>",
+    "녹음 상태:",
+    "확정 청크:",
+    "건강 정보:"
+   ]
+  },
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "sqlite3.Error는 BASE except(:804)에 없어 slot 밖 예외(excepthook 1). details는 A 상세 잔류",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M3",
+   "M10"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "공유 창 허용(D=N T1 28행), 행 시작마다 audit() → _history_tasks 빔 → READY(r4 contract.md:85); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R4-X1-N",
+  "family": "T1",
+  "row": "R4",
+  "exception": {
+   "code": "X1",
+   "def": "ValidationError(\"DELETION_HISTORY_UNAVAILABLE\")",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": {
+   "point": "선택 ai_bridge.selection(selected) → privacy.select_session → content.load(content.py:311 session_id 선대입 → store _live → library.get_session)",
+   "fb6c500_line": ":774",
+   "base_line": ":803 (ai_bridge.py:468-474)",
+   "new_impl": "slot 동기 + 호출 지점 guard(AP-1, GD-24 미판정)",
+   "src": "cases-draft.md:130"
+  },
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용 있음)·B + D=N. A 정상 표시 뒤 B의 content.load 경로(store _live → get_session 등)에 X1 1회 주입",
+  "action": "선택 A→B(slot 동기 ai_bridge.selection 호출 지점 guard가 실패를 잡음, AP-1)",
+  "expect": [
+   "AI 패널 초기화(GD-25 P-b): 비활성, panel.session_id is None, 전사 표·요약·versions 콤보에 A 내용 없음(r4 contract.md:259, :324; M4 r4 cases.md:235)",
+   "sys.excepthook 0, 예외 문자열 노출 0",
+   "details 기대 미정: r1 C-R2는 SAFE(contract-draft.md:109)이나 AP-1에서는 worker 읽기가 성공할 수 있음(rows.md §6 U1)",
+   "저장소 hash 불변(C-R7)",
+   "컨트롤 IDLE"
+  ],
+  "literals": {
+   "details_final_r1": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요."
+  },
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": ":804가 잡아 details SAFE·패널 비활성이지만 content.py:311 선대입으로 panel.session_id=B, A 표·versions 잔류 → P-b 초기화 단언 FAIL(M4 대상, readmodel.md:39)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M4"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "공유 창 허용(D=N T1 28행), 행 시작마다 audit() → _history_tasks 빔 → READY(r4 contract.md:85); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R4-X2-N",
+  "family": "T1",
+  "row": "R4",
+  "exception": {
+   "code": "X2",
+   "def": "StateConflict(\"Session has a deletion intent\")",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": {
+   "point": "선택 ai_bridge.selection(selected) → privacy.select_session → content.load(content.py:311 session_id 선대입 → store _live → library.get_session)",
+   "fb6c500_line": ":774",
+   "base_line": ":803 (ai_bridge.py:468-474)",
+   "new_impl": "slot 동기 + 호출 지점 guard(AP-1, GD-24 미판정)",
+   "src": "cases-draft.md:130"
+  },
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용 있음)·B + D=N. A 정상 표시 뒤 B의 content.load 경로(store _live → get_session 등)에 X2 1회 주입",
+  "action": "선택 A→B(slot 동기 ai_bridge.selection 호출 지점 guard가 실패를 잡음, AP-1)",
+  "expect": [
+   "AI 패널 초기화(GD-25 P-b): 비활성, panel.session_id is None, 전사 표·요약·versions 콤보에 A 내용 없음(r4 contract.md:259, :324; M4 r4 cases.md:235)",
+   "sys.excepthook 0, 예외 문자열 노출 0",
+   "details 기대 미정: r1 C-R2는 SAFE(contract-draft.md:109)이나 AP-1에서는 worker 읽기가 성공할 수 있음(rows.md §6 U1)",
+   "저장소 hash 불변(C-R7)",
+   "컨트롤 IDLE"
+  ],
+  "literals": {
+   "details_final_r1": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요."
+  },
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": ":804가 잡아 details SAFE·패널 비활성이지만 content.py:311 선대입으로 panel.session_id=B, A 표·versions 잔류 → P-b 초기화 단언 FAIL(M4 대상, readmodel.md:39)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M4"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "공유 창 허용(D=N T1 28행), 행 시작마다 audit() → _history_tasks 빔 → READY(r4 contract.md:85); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R4-X5-N",
+  "family": "T1",
+  "row": "R4",
+  "exception": {
+   "code": "X5",
+   "def": "Content 전용 오류(StateConflict CONTENT_SESSION_DELETED/MISSING/STORE_CLOSED, ValidationError UNSUPPORTED_CONTENT_LIBRARY_SCHEMA)",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": {
+   "point": "선택 ai_bridge.selection(selected) → privacy.select_session → content.load(content.py:311 session_id 선대입 → store _live → library.get_session)",
+   "fb6c500_line": ":774",
+   "base_line": ":803 (ai_bridge.py:468-474)",
+   "new_impl": "slot 동기 + 호출 지점 guard(AP-1, GD-24 미판정)",
+   "src": "cases-draft.md:130"
+  },
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용 있음)·B + D=N. A 정상 표시 뒤 B의 content.load 경로(store _live → get_session 등)에 X5 1회 주입",
+  "action": "선택 A→B(slot 동기 ai_bridge.selection 호출 지점 guard가 실패를 잡음, AP-1)",
+  "expect": [
+   "AI 패널 초기화(GD-25 P-b): 비활성, panel.session_id is None, 전사 표·요약·versions 콤보에 A 내용 없음(r4 contract.md:259, :324; M4 r4 cases.md:235)",
+   "sys.excepthook 0, 예외 문자열 노출 0",
+   "details 기대 미정: r1 C-R2는 SAFE(contract-draft.md:109)이나 AP-1에서는 worker 읽기가 성공할 수 있음(rows.md §6 U1)",
+   "저장소 hash 불변(C-R7)",
+   "컨트롤 IDLE"
+  ],
+  "literals": {
+   "details_final_r1": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요."
+  },
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": ":804가 잡아 details SAFE·패널 비활성이지만 content.py:311 선대입으로 panel.session_id=B, A 표·versions 잔류 → P-b 초기화 단언 FAIL(M4 대상, readmodel.md:39)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M4"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "공유 창 허용(D=N T1 28행), 행 시작마다 audit() → _history_tasks 빔 → READY(r4 contract.md:85); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R4-X7-N",
+  "family": "T1",
+  "row": "R4",
+  "exception": {
+   "code": "X7",
+   "def": "raw sqlite3.Error",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": {
+   "point": "선택 ai_bridge.selection(selected) → privacy.select_session → content.load(content.py:311 session_id 선대입 → store _live → library.get_session)",
+   "fb6c500_line": ":774",
+   "base_line": ":803 (ai_bridge.py:468-474)",
+   "new_impl": "slot 동기 + 호출 지점 guard(AP-1, GD-24 미판정)",
+   "src": "cases-draft.md:130"
+  },
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용 있음)·B + D=N. A 정상 표시 뒤 B의 content.load 경로(store _live → get_session 등)에 X7 1회 주입",
+  "action": "선택 A→B(slot 동기 ai_bridge.selection 호출 지점 guard가 실패를 잡음, AP-1)",
+  "expect": [
+   "AI 패널 초기화(GD-25 P-b): 비활성, panel.session_id is None, 전사 표·요약·versions 콤보에 A 내용 없음(r4 contract.md:259, :324; M4 r4 cases.md:235)",
+   "sys.excepthook 0, 예외 문자열 노출 0",
+   "details 기대 미정: r1 C-R2는 SAFE(contract-draft.md:109)이나 AP-1에서는 worker 읽기가 성공할 수 있음(rows.md §6 U1)",
+   "저장소 hash 불변(C-R7)",
+   "컨트롤 IDLE"
+  ],
+  "literals": {
+   "details_final_r1": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요."
+  },
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "sqlite3.Error는 :804에 없어 slot 밖 예외. content.load 선대입으로 panel.session_id=B, A 표·versions 잔류",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M4",
+   "M5"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "공유 창 허용(D=N T1 28행), 행 시작마다 audit() → _history_tasks 빔 → READY(r4 contract.md:85); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R5-X1-N",
+  "family": "T1",
+  "row": "R5",
+  "exception": {
+   "code": "X1",
+   "def": "ValidationError(\"DELETION_HISTORY_UNAVAILABLE\")",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": {
+   "point": "Library.capture_health(selected)",
+   "fb6c500_line": ":794 (try 밖)",
+   "base_line": ":823 (details f-string 안, try 밖)",
+   "new_impl": "worker 선택 읽기",
+   "src": "cases-draft.md:131"
+  },
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용 있음 [추론])·B(대상) + D=N(녹음 객체 없음). A를 선택해 정상 표시한 뒤 B의 R5 읽기에 X1 1회 주입",
+  "action": "선택을 A→B로 바꾼다(선택 slot). 새 구현은 worker 결과 적용까지 settle",
+  "expect": [
+   "선택 직후(이벤트 루프 전) details == WAIT(선택 변경, C-R1b r4 contract.md:256), 금지 부분문자열 없음",
+   "settle 뒤 details == SAFE 정확 일치(C-R2 r4 contract.md:259; M3 정확 일치 r4 cases.md:184)",
+   "details에 '녹음 상태:' 없음(O-b cases-draft.md:150)",
+   "AI 패널 비활성, A의 전사·요약·versions 내용 없음, panel.session_id ∈ {None, B}(cases-draft.md:151; r4 C-R2는 None, rows.md §6 U2)",
+   "sys.excepthook 0, 예외 문자열 노출 0(C-R6)",
+   "DB·journal·세션 폴더 hash 전후 같음, 부활 0(C-R7 r4 contract.md:263; M10 O-g)",
+   "컨트롤 IDLE"
+  ],
+  "literals": {
+   "details_immediate": "세션 상태 확인 중 · 원본과 상태를 변경하지 않습니다",
+   "details_final": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요.",
+   "forbidden": [
+    "세션: <이전 id>",
+    "녹음 상태:",
+    "확정 청크:",
+    "건강 정보:"
+   ]
+  },
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "capture_health(:823)가 try 밖이라 모든 X가 slot 밖 예외(excepthook 1). details는 A 상세 잔류, AI 패널은 B로 활성(:812)(readmodel.md:40)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M3",
+   "M10"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "공유 창 허용(D=N T1 28행), 행 시작마다 audit() → _history_tasks 빔 → READY(r4 contract.md:85); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R5-X2-N",
+  "family": "T1",
+  "row": "R5",
+  "exception": {
+   "code": "X2",
+   "def": "StateConflict(\"Session has a deletion intent\")",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": {
+   "point": "Library.capture_health(selected)",
+   "fb6c500_line": ":794 (try 밖)",
+   "base_line": ":823 (details f-string 안, try 밖)",
+   "new_impl": "worker 선택 읽기",
+   "src": "cases-draft.md:131"
+  },
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용 있음 [추론])·B(대상) + D=N(녹음 객체 없음). A를 선택해 정상 표시한 뒤 B의 R5 읽기에 X2 1회 주입",
+  "action": "선택을 A→B로 바꾼다(선택 slot). 새 구현은 worker 결과 적용까지 settle",
+  "expect": [
+   "선택 직후(이벤트 루프 전) details == WAIT(선택 변경, C-R1b r4 contract.md:256), 금지 부분문자열 없음",
+   "settle 뒤 details == SAFE 정확 일치(C-R2 r4 contract.md:259; M3 정확 일치 r4 cases.md:184)",
+   "details에 '녹음 상태:' 없음(O-b cases-draft.md:150)",
+   "AI 패널 비활성, A의 전사·요약·versions 내용 없음, panel.session_id ∈ {None, B}(cases-draft.md:151; r4 C-R2는 None, rows.md §6 U2)",
+   "sys.excepthook 0, 예외 문자열 노출 0(C-R6)",
+   "DB·journal·세션 폴더 hash 전후 같음, 부활 0(C-R7 r4 contract.md:263; M10 O-g)",
+   "컨트롤 IDLE"
+  ],
+  "literals": {
+   "details_immediate": "세션 상태 확인 중 · 원본과 상태를 변경하지 않습니다",
+   "details_final": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요.",
+   "forbidden": [
+    "세션: <이전 id>",
+    "녹음 상태:",
+    "확정 청크:",
+    "건강 정보:"
+   ]
+  },
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "capture_health(:823)가 try 밖이라 모든 X가 slot 밖 예외(excepthook 1). details는 A 상세 잔류, AI 패널은 B로 활성(:812)(readmodel.md:40)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M3",
+   "M10"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "공유 창 허용(D=N T1 28행), 행 시작마다 audit() → _history_tasks 빔 → READY(r4 contract.md:85); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R5-X3-N",
+  "family": "T1",
+  "row": "R5",
+  "exception": {
+   "code": "X3",
+   "def": "KeyError",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": {
+   "point": "Library.capture_health(selected)",
+   "fb6c500_line": ":794 (try 밖)",
+   "base_line": ":823 (details f-string 안, try 밖)",
+   "new_impl": "worker 선택 읽기",
+   "src": "cases-draft.md:131"
+  },
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용 있음 [추론])·B(대상) + D=N(녹음 객체 없음). A를 선택해 정상 표시한 뒤 B의 R5 읽기에 X3 1회 주입",
+  "action": "선택을 A→B로 바꾼다(선택 slot). 새 구현은 worker 결과 적용까지 settle",
+  "expect": [
+   "선택 직후(이벤트 루프 전) details == WAIT(선택 변경, C-R1b r4 contract.md:256), 금지 부분문자열 없음",
+   "settle 뒤 details == SAFE 정확 일치(C-R2 r4 contract.md:259; M3 정확 일치 r4 cases.md:184)",
+   "details에 '녹음 상태:' 없음(O-b cases-draft.md:150)",
+   "AI 패널 비활성, A의 전사·요약·versions 내용 없음, panel.session_id ∈ {None, B}(cases-draft.md:151; r4 C-R2는 None, rows.md §6 U2)",
+   "sys.excepthook 0, 예외 문자열 노출 0(C-R6)",
+   "DB·journal·세션 폴더 hash 전후 같음, 부활 0(C-R7 r4 contract.md:263; M10 O-g)",
+   "컨트롤 IDLE"
+  ],
+  "literals": {
+   "details_immediate": "세션 상태 확인 중 · 원본과 상태를 변경하지 않습니다",
+   "details_final": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요.",
+   "forbidden": [
+    "세션: <이전 id>",
+    "녹음 상태:",
+    "확정 청크:",
+    "건강 정보:"
+   ]
+  },
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "capture_health(:823)가 try 밖이라 모든 X가 slot 밖 예외(excepthook 1). details는 A 상세 잔류, AI 패널은 B로 활성(:812)(readmodel.md:40)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M3",
+   "M10"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "공유 창 허용(D=N T1 28행), 행 시작마다 audit() → _history_tasks 빔 → READY(r4 contract.md:85); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R5-X4-N",
+  "family": "T1",
+  "row": "R5",
+  "exception": {
+   "code": "X4",
+   "def": "다른 ValidationError(손상 JSON \"Invalid JSON\"·손상 descriptor)",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": {
+   "point": "Library.capture_health(selected)",
+   "fb6c500_line": ":794 (try 밖)",
+   "base_line": ":823 (details f-string 안, try 밖)",
+   "new_impl": "worker 선택 읽기",
+   "src": "cases-draft.md:131"
+  },
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용 있음 [추론])·B(대상) + D=N(녹음 객체 없음). A를 선택해 정상 표시한 뒤 B의 R5 읽기에 X4 1회 주입",
+  "action": "선택을 A→B로 바꾼다(선택 slot). 새 구현은 worker 결과 적용까지 settle",
+  "expect": [
+   "선택 직후(이벤트 루프 전) details == WAIT(선택 변경, C-R1b r4 contract.md:256), 금지 부분문자열 없음",
+   "settle 뒤 details == SAFE 정확 일치(C-R2 r4 contract.md:259; M3 정확 일치 r4 cases.md:184)",
+   "details에 '녹음 상태:' 없음(O-b cases-draft.md:150)",
+   "AI 패널 비활성, A의 전사·요약·versions 내용 없음, panel.session_id ∈ {None, B}(cases-draft.md:151; r4 C-R2는 None, rows.md §6 U2)",
+   "sys.excepthook 0, 예외 문자열 노출 0(C-R6)",
+   "DB·journal·세션 폴더 hash 전후 같음, 부활 0(C-R7 r4 contract.md:263; M10 O-g)",
+   "컨트롤 IDLE"
+  ],
+  "literals": {
+   "details_immediate": "세션 상태 확인 중 · 원본과 상태를 변경하지 않습니다",
+   "details_final": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요.",
+   "forbidden": [
+    "세션: <이전 id>",
+    "녹음 상태:",
+    "확정 청크:",
+    "건강 정보:"
+   ]
+  },
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "capture_health(:823)가 try 밖이라 모든 X가 slot 밖 예외(excepthook 1). details는 A 상세 잔류, AI 패널은 B로 활성(:812)(readmodel.md:40)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M3",
+   "M10"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "공유 창 허용(D=N T1 28행), 행 시작마다 audit() → _history_tasks 빔 → READY(r4 contract.md:85); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R5-X6-N",
+  "family": "T1",
+  "row": "R5",
+  "exception": {
+   "code": "X6",
+   "def": "raw OSError(예 PermissionError)",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": {
+   "point": "Library.capture_health(selected)",
+   "fb6c500_line": ":794 (try 밖)",
+   "base_line": ":823 (details f-string 안, try 밖)",
+   "new_impl": "worker 선택 읽기",
+   "src": "cases-draft.md:131"
+  },
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용 있음 [추론])·B(대상) + D=N(녹음 객체 없음). A를 선택해 정상 표시한 뒤 B의 R5 읽기에 X6 1회 주입",
+  "action": "선택을 A→B로 바꾼다(선택 slot). 새 구현은 worker 결과 적용까지 settle",
+  "expect": [
+   "선택 직후(이벤트 루프 전) details == WAIT(선택 변경, C-R1b r4 contract.md:256), 금지 부분문자열 없음",
+   "settle 뒤 details == SAFE 정확 일치(C-R2 r4 contract.md:259; M3 정확 일치 r4 cases.md:184)",
+   "details에 '녹음 상태:' 없음(O-b cases-draft.md:150)",
+   "AI 패널 비활성, A의 전사·요약·versions 내용 없음, panel.session_id ∈ {None, B}(cases-draft.md:151; r4 C-R2는 None, rows.md §6 U2)",
+   "sys.excepthook 0, 예외 문자열 노출 0(C-R6)",
+   "DB·journal·세션 폴더 hash 전후 같음, 부활 0(C-R7 r4 contract.md:263; M10 O-g)",
+   "컨트롤 IDLE"
+  ],
+  "literals": {
+   "details_immediate": "세션 상태 확인 중 · 원본과 상태를 변경하지 않습니다",
+   "details_final": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요.",
+   "forbidden": [
+    "세션: <이전 id>",
+    "녹음 상태:",
+    "확정 청크:",
+    "건강 정보:"
+   ]
+  },
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "capture_health(:823)가 try 밖이라 모든 X가 slot 밖 예외(excepthook 1). details는 A 상세 잔류, AI 패널은 B로 활성(:812)(readmodel.md:40)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M3",
+   "M10"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "공유 창 허용(D=N T1 28행), 행 시작마다 audit() → _history_tasks 빔 → READY(r4 contract.md:85); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R5-X7-N",
+  "family": "T1",
+  "row": "R5",
+  "exception": {
+   "code": "X7",
+   "def": "raw sqlite3.Error",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": {
+   "point": "Library.capture_health(selected)",
+   "fb6c500_line": ":794 (try 밖)",
+   "base_line": ":823 (details f-string 안, try 밖)",
+   "new_impl": "worker 선택 읽기",
+   "src": "cases-draft.md:131"
+  },
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용 있음 [추론])·B(대상) + D=N(녹음 객체 없음). A를 선택해 정상 표시한 뒤 B의 R5 읽기에 X7 1회 주입",
+  "action": "선택을 A→B로 바꾼다(선택 slot). 새 구현은 worker 결과 적용까지 settle",
+  "expect": [
+   "선택 직후(이벤트 루프 전) details == WAIT(선택 변경, C-R1b r4 contract.md:256), 금지 부분문자열 없음",
+   "settle 뒤 details == SAFE 정확 일치(C-R2 r4 contract.md:259; M3 정확 일치 r4 cases.md:184)",
+   "details에 '녹음 상태:' 없음(O-b cases-draft.md:150)",
+   "AI 패널 비활성, A의 전사·요약·versions 내용 없음, panel.session_id ∈ {None, B}(cases-draft.md:151; r4 C-R2는 None, rows.md §6 U2)",
+   "sys.excepthook 0, 예외 문자열 노출 0(C-R6)",
+   "DB·journal·세션 폴더 hash 전후 같음, 부활 0(C-R7 r4 contract.md:263; M10 O-g)",
+   "컨트롤 IDLE"
+  ],
+  "literals": {
+   "details_immediate": "세션 상태 확인 중 · 원본과 상태를 변경하지 않습니다",
+   "details_final": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요.",
+   "forbidden": [
+    "세션: <이전 id>",
+    "녹음 상태:",
+    "확정 청크:",
+    "건강 정보:"
+   ]
+  },
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "capture_health(:823)가 try 밖이라 모든 X가 slot 밖 예외(excepthook 1). details는 A 상세 잔류, AI 패널은 B로 활성(:812)(readmodel.md:40)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M3",
+   "M10"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "공유 창 허용(D=N T1 28행), 행 시작마다 audit() → _history_tasks 빔 → READY(r4 contract.md:85); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R6-X1-N",
+  "family": "T1",
+  "row": "R6",
+  "exception": {
+   "code": "X1",
+   "def": "ValidationError(\"DELETION_HISTORY_UNAVAILABLE\")",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": {
+   "point": "_tick → ai_bridge.tick()",
+   "fb6c500_line": ":1418",
+   "base_line": ":1447 (녹음 블록 :1451-1476·미터 :1477-1480·삭제 대기 :1481-1483보다 앞)",
+   "new_impl": "순서 변경 + 안전 집합 격리(C-R4, GD-26 미판정)",
+   "src": "cases-draft.md:132"
+  },
+  "callback": null,
+  "setup": "D=N(녹음 객체 없음). D=A는 fixture PCM 블록·장치 health 준비, 삭제 대기 행 1개 이상. timer.stop() 뒤 ai_bridge.tick 호출에 X1 주입",
+  "action": "_tick() 직접 호출 1회",
+  "expect": [
+   "sys.excepthook 0(안전 집합 격리, C-R4 r4 contract.md:260)",
+   "같은 tick에서 장치·저장 alert, indicator, 미터(fixture PCM 손계산값), 삭제 대기 갱신(O-f cases-draft.md:153)",
+   "D=N: 녹음 블록 없음, 미터·삭제 대기 갱신",
+   "컨트롤 IDLE"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "ai_bridge.tick(:1447)에 보호가 없어 예외가 _tick 밖으로 나가고 그 tick의 alert·녹음 표시·미터·삭제 대기(:1448-1483)가 갱신되지 않음",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M6"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "공유 창 허용(D=N T1 28행), 행 시작마다 audit() → _history_tasks 빔 → READY(r4 contract.md:85); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R6-X1-A",
+  "family": "T1",
+  "row": "R6",
+  "exception": {
+   "code": "X1",
+   "def": "ValidationError(\"DELETION_HISTORY_UNAVAILABLE\")",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "A",
+  "D_def": "녹음 중(ACTIVE)",
+  "injection": {
+   "point": "_tick → ai_bridge.tick()",
+   "fb6c500_line": ":1418",
+   "base_line": ":1447 (녹음 블록 :1451-1476·미터 :1477-1480·삭제 대기 :1481-1483보다 앞)",
+   "new_impl": "순서 변경 + 안전 집합 격리(C-R4, GD-26 미판정)",
+   "src": "cases-draft.md:132"
+  },
+  "callback": null,
+  "setup": "D=A(녹음 중(ACTIVE)). D=A는 fixture PCM 블록·장치 health 준비, 삭제 대기 행 1개 이상. timer.stop() 뒤 ai_bridge.tick 호출에 X1 주입",
+  "action": "_tick() 직접 호출 1회",
+  "expect": [
+   "sys.excepthook 0(안전 집합 격리, C-R4 r4 contract.md:260)",
+   "같은 tick에서 장치·저장 alert, indicator, 미터(fixture PCM 손계산값), 삭제 대기 갱신(O-f cases-draft.md:153)",
+   "D=A: captured·indicator 갱신",
+   "컨트롤 LIVE(메모리 ACTIVE, 읽기 0) [추론: OBS1-FIX RM-01 규칙]"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "ai_bridge.tick(:1447)에 보호가 없어 예외가 _tick 밖으로 나가고 그 tick의 alert·녹음 표시·미터·삭제 대기(:1448-1483)가 갱신되지 않음",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M6"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R6-X2-N",
+  "family": "T1",
+  "row": "R6",
+  "exception": {
+   "code": "X2",
+   "def": "StateConflict(\"Session has a deletion intent\")",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": {
+   "point": "_tick → ai_bridge.tick()",
+   "fb6c500_line": ":1418",
+   "base_line": ":1447 (녹음 블록 :1451-1476·미터 :1477-1480·삭제 대기 :1481-1483보다 앞)",
+   "new_impl": "순서 변경 + 안전 집합 격리(C-R4, GD-26 미판정)",
+   "src": "cases-draft.md:132"
+  },
+  "callback": null,
+  "setup": "D=N(녹음 객체 없음). D=A는 fixture PCM 블록·장치 health 준비, 삭제 대기 행 1개 이상. timer.stop() 뒤 ai_bridge.tick 호출에 X2 주입",
+  "action": "_tick() 직접 호출 1회",
+  "expect": [
+   "sys.excepthook 0(안전 집합 격리, C-R4 r4 contract.md:260)",
+   "같은 tick에서 장치·저장 alert, indicator, 미터(fixture PCM 손계산값), 삭제 대기 갱신(O-f cases-draft.md:153)",
+   "D=N: 녹음 블록 없음, 미터·삭제 대기 갱신",
+   "컨트롤 IDLE"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "ai_bridge.tick(:1447)에 보호가 없어 예외가 _tick 밖으로 나가고 그 tick의 alert·녹음 표시·미터·삭제 대기(:1448-1483)가 갱신되지 않음",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M6"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "공유 창 허용(D=N T1 28행), 행 시작마다 audit() → _history_tasks 빔 → READY(r4 contract.md:85); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R6-X2-A",
+  "family": "T1",
+  "row": "R6",
+  "exception": {
+   "code": "X2",
+   "def": "StateConflict(\"Session has a deletion intent\")",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "A",
+  "D_def": "녹음 중(ACTIVE)",
+  "injection": {
+   "point": "_tick → ai_bridge.tick()",
+   "fb6c500_line": ":1418",
+   "base_line": ":1447 (녹음 블록 :1451-1476·미터 :1477-1480·삭제 대기 :1481-1483보다 앞)",
+   "new_impl": "순서 변경 + 안전 집합 격리(C-R4, GD-26 미판정)",
+   "src": "cases-draft.md:132"
+  },
+  "callback": null,
+  "setup": "D=A(녹음 중(ACTIVE)). D=A는 fixture PCM 블록·장치 health 준비, 삭제 대기 행 1개 이상. timer.stop() 뒤 ai_bridge.tick 호출에 X2 주입",
+  "action": "_tick() 직접 호출 1회",
+  "expect": [
+   "sys.excepthook 0(안전 집합 격리, C-R4 r4 contract.md:260)",
+   "같은 tick에서 장치·저장 alert, indicator, 미터(fixture PCM 손계산값), 삭제 대기 갱신(O-f cases-draft.md:153)",
+   "D=A: captured·indicator 갱신",
+   "컨트롤 LIVE(메모리 ACTIVE, 읽기 0) [추론: OBS1-FIX RM-01 규칙]"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "ai_bridge.tick(:1447)에 보호가 없어 예외가 _tick 밖으로 나가고 그 tick의 alert·녹음 표시·미터·삭제 대기(:1448-1483)가 갱신되지 않음",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M6"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R6-X5-N",
+  "family": "T1",
+  "row": "R6",
+  "exception": {
+   "code": "X5",
+   "def": "Content 전용 오류(StateConflict CONTENT_SESSION_DELETED/MISSING/STORE_CLOSED, ValidationError UNSUPPORTED_CONTENT_LIBRARY_SCHEMA)",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": {
+   "point": "_tick → ai_bridge.tick()",
+   "fb6c500_line": ":1418",
+   "base_line": ":1447 (녹음 블록 :1451-1476·미터 :1477-1480·삭제 대기 :1481-1483보다 앞)",
+   "new_impl": "순서 변경 + 안전 집합 격리(C-R4, GD-26 미판정)",
+   "src": "cases-draft.md:132"
+  },
+  "callback": null,
+  "setup": "D=N(녹음 객체 없음). D=A는 fixture PCM 블록·장치 health 준비, 삭제 대기 행 1개 이상. timer.stop() 뒤 ai_bridge.tick 호출에 X5 주입",
+  "action": "_tick() 직접 호출 1회",
+  "expect": [
+   "sys.excepthook 0(안전 집합 격리, C-R4 r4 contract.md:260)",
+   "같은 tick에서 장치·저장 alert, indicator, 미터(fixture PCM 손계산값), 삭제 대기 갱신(O-f cases-draft.md:153)",
+   "D=N: 녹음 블록 없음, 미터·삭제 대기 갱신",
+   "컨트롤 IDLE"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "ai_bridge.tick(:1447)에 보호가 없어 예외가 _tick 밖으로 나가고 그 tick의 alert·녹음 표시·미터·삭제 대기(:1448-1483)가 갱신되지 않음",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M6"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "공유 창 허용(D=N T1 28행), 행 시작마다 audit() → _history_tasks 빔 → READY(r4 contract.md:85); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R6-X5-A",
+  "family": "T1",
+  "row": "R6",
+  "exception": {
+   "code": "X5",
+   "def": "Content 전용 오류(StateConflict CONTENT_SESSION_DELETED/MISSING/STORE_CLOSED, ValidationError UNSUPPORTED_CONTENT_LIBRARY_SCHEMA)",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "A",
+  "D_def": "녹음 중(ACTIVE)",
+  "injection": {
+   "point": "_tick → ai_bridge.tick()",
+   "fb6c500_line": ":1418",
+   "base_line": ":1447 (녹음 블록 :1451-1476·미터 :1477-1480·삭제 대기 :1481-1483보다 앞)",
+   "new_impl": "순서 변경 + 안전 집합 격리(C-R4, GD-26 미판정)",
+   "src": "cases-draft.md:132"
+  },
+  "callback": null,
+  "setup": "D=A(녹음 중(ACTIVE)). D=A는 fixture PCM 블록·장치 health 준비, 삭제 대기 행 1개 이상. timer.stop() 뒤 ai_bridge.tick 호출에 X5 주입",
+  "action": "_tick() 직접 호출 1회",
+  "expect": [
+   "sys.excepthook 0(안전 집합 격리, C-R4 r4 contract.md:260)",
+   "같은 tick에서 장치·저장 alert, indicator, 미터(fixture PCM 손계산값), 삭제 대기 갱신(O-f cases-draft.md:153)",
+   "D=A: captured·indicator 갱신",
+   "컨트롤 LIVE(메모리 ACTIVE, 읽기 0) [추론: OBS1-FIX RM-01 규칙]"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "ai_bridge.tick(:1447)에 보호가 없어 예외가 _tick 밖으로 나가고 그 tick의 alert·녹음 표시·미터·삭제 대기(:1448-1483)가 갱신되지 않음",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M6"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R6-X7-N",
+  "family": "T1",
+  "row": "R6",
+  "exception": {
+   "code": "X7",
+   "def": "raw sqlite3.Error",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": {
+   "point": "_tick → ai_bridge.tick()",
+   "fb6c500_line": ":1418",
+   "base_line": ":1447 (녹음 블록 :1451-1476·미터 :1477-1480·삭제 대기 :1481-1483보다 앞)",
+   "new_impl": "순서 변경 + 안전 집합 격리(C-R4, GD-26 미판정)",
+   "src": "cases-draft.md:132"
+  },
+  "callback": null,
+  "setup": "D=N(녹음 객체 없음). D=A는 fixture PCM 블록·장치 health 준비, 삭제 대기 행 1개 이상. timer.stop() 뒤 ai_bridge.tick 호출에 X7 주입",
+  "action": "_tick() 직접 호출 1회",
+  "expect": [
+   "sys.excepthook 0(안전 집합 격리, C-R4 r4 contract.md:260)",
+   "같은 tick에서 장치·저장 alert, indicator, 미터(fixture PCM 손계산값), 삭제 대기 갱신(O-f cases-draft.md:153)",
+   "D=N: 녹음 블록 없음, 미터·삭제 대기 갱신",
+   "컨트롤 IDLE"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "ai_bridge.tick(:1447)에 보호가 없어 예외가 _tick 밖으로 나가고 그 tick의 alert·녹음 표시·미터·삭제 대기(:1448-1483)가 갱신되지 않음",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M6",
+   "M5"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "공유 창 허용(D=N T1 28행), 행 시작마다 audit() → _history_tasks 빔 → READY(r4 contract.md:85); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R6-X7-A",
+  "family": "T1",
+  "row": "R6",
+  "exception": {
+   "code": "X7",
+   "def": "raw sqlite3.Error",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "A",
+  "D_def": "녹음 중(ACTIVE)",
+  "injection": {
+   "point": "_tick → ai_bridge.tick()",
+   "fb6c500_line": ":1418",
+   "base_line": ":1447 (녹음 블록 :1451-1476·미터 :1477-1480·삭제 대기 :1481-1483보다 앞)",
+   "new_impl": "순서 변경 + 안전 집합 격리(C-R4, GD-26 미판정)",
+   "src": "cases-draft.md:132"
+  },
+  "callback": null,
+  "setup": "D=A(녹음 중(ACTIVE)). D=A는 fixture PCM 블록·장치 health 준비, 삭제 대기 행 1개 이상. timer.stop() 뒤 ai_bridge.tick 호출에 X7 주입",
+  "action": "_tick() 직접 호출 1회",
+  "expect": [
+   "sys.excepthook 0(안전 집합 격리, C-R4 r4 contract.md:260)",
+   "같은 tick에서 장치·저장 alert, indicator, 미터(fixture PCM 손계산값), 삭제 대기 갱신(O-f cases-draft.md:153)",
+   "D=A: captured·indicator 갱신",
+   "컨트롤 LIVE(메모리 ACTIVE, 읽기 0) [추론: OBS1-FIX RM-01 규칙]"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "ai_bridge.tick(:1447)에 보호가 없어 예외가 _tick 밖으로 나가고 그 tick의 alert·녹음 표시·미터·삭제 대기(:1448-1483)가 갱신되지 않음",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M6",
+   "M5"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R7-X1-A",
+  "family": "T1",
+  "row": "R7",
+  "exception": {
+   "code": "X1",
+   "def": "ValidationError(\"DELETION_HISTORY_UNAVAILABLE\")",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "A",
+  "D_def": "녹음 중(ACTIVE)",
+  "injection": {
+   "point": "_tick → Library.chunks(recording.session_id) (busy 아님)",
+   "fb6c500_line": ":1436",
+   "base_line": ":1465",
+   "new_impl": "안전 집합 격리 + C-L 캐시",
+   "src": "cases-draft.md:133"
+  },
+  "callback": null,
+  "setup": "D=A(녹음 중(ACTIVE)), 48 kHz mic, 봉인 chunk와 현재 epoch 수락 frame 준비, 직전 비busy tick으로 C-L 캐시 채움. chunks(recording.session_id)에 X1 주입",
+  "action": "_tick() 직접 호출 1회(busy 아님)",
+  "expect": [
+   "sys.excepthook 0(C-R4)",
+   "captured = 캐시 previous + 현재 epoch 수락(C-L r4 contract.md:266), 같은 tick 미터·삭제 대기 갱신(O-f)",
+   "alert·indicator 갱신",
+   "컨트롤 LIVE(메모리 ACTIVE, 읽기 0) [추론: OBS1-FIX RM-01 규칙]",
+   "저장소 hash 불변"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "chunks(:1465) 보호 없음 → 예외가 _tick 밖으로, captured(:1476)·미터(:1477-1480)·삭제 대기(:1481-1483) 미갱신(alert·indicator :1453-1464는 갱신)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M7"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R7-X1-P",
+  "family": "T1",
+  "row": "R7",
+  "exception": {
+   "code": "X1",
+   "def": "ValidationError(\"DELETION_HISTORY_UNAVAILABLE\")",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "P",
+  "D_def": "일시정지(PAUSED)",
+  "injection": {
+   "point": "_tick → Library.chunks(recording.session_id) (busy 아님)",
+   "fb6c500_line": ":1436",
+   "base_line": ":1465",
+   "new_impl": "안전 집합 격리 + C-L 캐시",
+   "src": "cases-draft.md:133"
+  },
+  "callback": null,
+  "setup": "D=P(일시정지(PAUSED)), 48 kHz mic, 봉인 chunk와 현재 epoch 수락 frame 준비, 직전 비busy tick으로 C-L 캐시 채움. chunks(recording.session_id)에 X1 주입",
+  "action": "_tick() 직접 호출 1회(busy 아님)",
+  "expect": [
+   "sys.excepthook 0(C-R4)",
+   "captured = 캐시 previous + 현재 epoch 수락(C-L r4 contract.md:266), 같은 tick 미터·삭제 대기 갱신(O-f)",
+   "alert·indicator 갱신",
+   "컨트롤 LIVE(메모리 PAUSED, 읽기 0) [추론: OBS1-FIX RM-05 규칙]",
+   "저장소 hash 불변"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "chunks(:1465) 보호 없음 → 예외가 _tick 밖으로, captured(:1476)·미터(:1477-1480)·삭제 대기(:1481-1483) 미갱신(alert·indicator :1453-1464는 갱신)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M7"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R7-X1-E",
+  "family": "T1",
+  "row": "R7",
+  "exception": {
+   "code": "X1",
+   "def": "ValidationError(\"DELETION_HISTORY_UNAVAILABLE\")",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "E",
+  "D_def": "끝난 뒤 session_id 유지(ENDED, DB FINALIZED)",
+  "injection": {
+   "point": "_tick → Library.chunks(recording.session_id) (busy 아님)",
+   "fb6c500_line": ":1436",
+   "base_line": ":1465",
+   "new_impl": "안전 집합 격리 + C-L 캐시",
+   "src": "cases-draft.md:133"
+  },
+  "callback": null,
+  "setup": "D=E(끝난 뒤 session_id 유지(ENDED, DB FINALIZED)), 48 kHz mic, 봉인 chunk와 현재 epoch 수락 frame 준비, 직전 비busy tick으로 C-L 캐시 채움. chunks(recording.session_id)에 X1 주입",
+  "action": "_tick() 직접 호출 1회(busy 아님)",
+  "expect": [
+   "sys.excepthook 0(C-R4)",
+   "captured = 캐시 previous + 현재 epoch 수락(C-L r4 contract.md:266), 같은 tick 미터·삭제 대기 갱신(O-f)",
+   "alert·indicator 갱신",
+   "컨트롤 IDLE(r4 cases.md:177)",
+   "저장소 hash 불변"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "chunks(:1465) 보호 없음 → 예외가 _tick 밖으로, captured(:1476)·미터(:1477-1480)·삭제 대기(:1481-1483) 미갱신(alert·indicator :1453-1464는 갱신)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M7"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R7-X2-A",
+  "family": "T1",
+  "row": "R7",
+  "exception": {
+   "code": "X2",
+   "def": "StateConflict(\"Session has a deletion intent\")",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "A",
+  "D_def": "녹음 중(ACTIVE)",
+  "injection": {
+   "point": "_tick → Library.chunks(recording.session_id) (busy 아님)",
+   "fb6c500_line": ":1436",
+   "base_line": ":1465",
+   "new_impl": "안전 집합 격리 + C-L 캐시",
+   "src": "cases-draft.md:133"
+  },
+  "callback": null,
+  "setup": "D=A(녹음 중(ACTIVE)), 48 kHz mic, 봉인 chunk와 현재 epoch 수락 frame 준비, 직전 비busy tick으로 C-L 캐시 채움. chunks(recording.session_id)에 X2 주입",
+  "action": "_tick() 직접 호출 1회(busy 아님)",
+  "expect": [
+   "sys.excepthook 0(C-R4)",
+   "captured = 캐시 previous + 현재 epoch 수락(C-L r4 contract.md:266), 같은 tick 미터·삭제 대기 갱신(O-f)",
+   "alert·indicator 갱신",
+   "컨트롤 LIVE(메모리 ACTIVE, 읽기 0) [추론: OBS1-FIX RM-01 규칙]",
+   "저장소 hash 불변"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "chunks(:1465) 보호 없음 → 예외가 _tick 밖으로, captured(:1476)·미터(:1477-1480)·삭제 대기(:1481-1483) 미갱신(alert·indicator :1453-1464는 갱신)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M7"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R7-X2-P",
+  "family": "T1",
+  "row": "R7",
+  "exception": {
+   "code": "X2",
+   "def": "StateConflict(\"Session has a deletion intent\")",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "P",
+  "D_def": "일시정지(PAUSED)",
+  "injection": {
+   "point": "_tick → Library.chunks(recording.session_id) (busy 아님)",
+   "fb6c500_line": ":1436",
+   "base_line": ":1465",
+   "new_impl": "안전 집합 격리 + C-L 캐시",
+   "src": "cases-draft.md:133"
+  },
+  "callback": null,
+  "setup": "D=P(일시정지(PAUSED)), 48 kHz mic, 봉인 chunk와 현재 epoch 수락 frame 준비, 직전 비busy tick으로 C-L 캐시 채움. chunks(recording.session_id)에 X2 주입",
+  "action": "_tick() 직접 호출 1회(busy 아님)",
+  "expect": [
+   "sys.excepthook 0(C-R4)",
+   "captured = 캐시 previous + 현재 epoch 수락(C-L r4 contract.md:266), 같은 tick 미터·삭제 대기 갱신(O-f)",
+   "alert·indicator 갱신",
+   "컨트롤 LIVE(메모리 PAUSED, 읽기 0) [추론: OBS1-FIX RM-05 규칙]",
+   "저장소 hash 불변"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "chunks(:1465) 보호 없음 → 예외가 _tick 밖으로, captured(:1476)·미터(:1477-1480)·삭제 대기(:1481-1483) 미갱신(alert·indicator :1453-1464는 갱신)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M7"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R7-X2-E",
+  "family": "T1",
+  "row": "R7",
+  "exception": {
+   "code": "X2",
+   "def": "StateConflict(\"Session has a deletion intent\")",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "E",
+  "D_def": "끝난 뒤 session_id 유지(ENDED, DB FINALIZED)",
+  "injection": {
+   "point": "_tick → Library.chunks(recording.session_id) (busy 아님)",
+   "fb6c500_line": ":1436",
+   "base_line": ":1465",
+   "new_impl": "안전 집합 격리 + C-L 캐시",
+   "src": "cases-draft.md:133"
+  },
+  "callback": null,
+  "setup": "D=E(끝난 뒤 session_id 유지(ENDED, DB FINALIZED)), 48 kHz mic, 봉인 chunk와 현재 epoch 수락 frame 준비, 직전 비busy tick으로 C-L 캐시 채움. chunks(recording.session_id)에 X2 주입",
+  "action": "_tick() 직접 호출 1회(busy 아님)",
+  "expect": [
+   "sys.excepthook 0(C-R4)",
+   "captured = 캐시 previous + 현재 epoch 수락(C-L r4 contract.md:266), 같은 tick 미터·삭제 대기 갱신(O-f)",
+   "alert·indicator 갱신",
+   "컨트롤 IDLE(r4 cases.md:177)",
+   "저장소 hash 불변"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "chunks(:1465) 보호 없음 → 예외가 _tick 밖으로, captured(:1476)·미터(:1477-1480)·삭제 대기(:1481-1483) 미갱신(alert·indicator :1453-1464는 갱신)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M7"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R7-X3-A",
+  "family": "T1",
+  "row": "R7",
+  "exception": {
+   "code": "X3",
+   "def": "KeyError",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "A",
+  "D_def": "녹음 중(ACTIVE)",
+  "injection": {
+   "point": "_tick → Library.chunks(recording.session_id) (busy 아님)",
+   "fb6c500_line": ":1436",
+   "base_line": ":1465",
+   "new_impl": "안전 집합 격리 + C-L 캐시",
+   "src": "cases-draft.md:133"
+  },
+  "callback": null,
+  "setup": "D=A(녹음 중(ACTIVE)), 48 kHz mic, 봉인 chunk와 현재 epoch 수락 frame 준비, 직전 비busy tick으로 C-L 캐시 채움. chunks(recording.session_id)에 X3 주입",
+  "action": "_tick() 직접 호출 1회(busy 아님)",
+  "expect": [
+   "sys.excepthook 0(C-R4)",
+   "captured = 캐시 previous + 현재 epoch 수락(C-L r4 contract.md:266), 같은 tick 미터·삭제 대기 갱신(O-f)",
+   "alert·indicator 갱신",
+   "컨트롤 LIVE(메모리 ACTIVE, 읽기 0) [추론: OBS1-FIX RM-01 규칙]",
+   "저장소 hash 불변"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "chunks(:1465) 보호 없음 → 예외가 _tick 밖으로, captured(:1476)·미터(:1477-1480)·삭제 대기(:1481-1483) 미갱신(alert·indicator :1453-1464는 갱신)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M7"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R7-X3-P",
+  "family": "T1",
+  "row": "R7",
+  "exception": {
+   "code": "X3",
+   "def": "KeyError",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "P",
+  "D_def": "일시정지(PAUSED)",
+  "injection": {
+   "point": "_tick → Library.chunks(recording.session_id) (busy 아님)",
+   "fb6c500_line": ":1436",
+   "base_line": ":1465",
+   "new_impl": "안전 집합 격리 + C-L 캐시",
+   "src": "cases-draft.md:133"
+  },
+  "callback": null,
+  "setup": "D=P(일시정지(PAUSED)), 48 kHz mic, 봉인 chunk와 현재 epoch 수락 frame 준비, 직전 비busy tick으로 C-L 캐시 채움. chunks(recording.session_id)에 X3 주입",
+  "action": "_tick() 직접 호출 1회(busy 아님)",
+  "expect": [
+   "sys.excepthook 0(C-R4)",
+   "captured = 캐시 previous + 현재 epoch 수락(C-L r4 contract.md:266), 같은 tick 미터·삭제 대기 갱신(O-f)",
+   "alert·indicator 갱신",
+   "컨트롤 LIVE(메모리 PAUSED, 읽기 0) [추론: OBS1-FIX RM-05 규칙]",
+   "저장소 hash 불변"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "chunks(:1465) 보호 없음 → 예외가 _tick 밖으로, captured(:1476)·미터(:1477-1480)·삭제 대기(:1481-1483) 미갱신(alert·indicator :1453-1464는 갱신)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M7"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R7-X3-E",
+  "family": "T1",
+  "row": "R7",
+  "exception": {
+   "code": "X3",
+   "def": "KeyError",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "E",
+  "D_def": "끝난 뒤 session_id 유지(ENDED, DB FINALIZED)",
+  "injection": {
+   "point": "_tick → Library.chunks(recording.session_id) (busy 아님)",
+   "fb6c500_line": ":1436",
+   "base_line": ":1465",
+   "new_impl": "안전 집합 격리 + C-L 캐시",
+   "src": "cases-draft.md:133"
+  },
+  "callback": null,
+  "setup": "D=E(끝난 뒤 session_id 유지(ENDED, DB FINALIZED)), 48 kHz mic, 봉인 chunk와 현재 epoch 수락 frame 준비, 직전 비busy tick으로 C-L 캐시 채움. chunks(recording.session_id)에 X3 주입",
+  "action": "_tick() 직접 호출 1회(busy 아님)",
+  "expect": [
+   "sys.excepthook 0(C-R4)",
+   "captured = 캐시 previous + 현재 epoch 수락(C-L r4 contract.md:266), 같은 tick 미터·삭제 대기 갱신(O-f)",
+   "alert·indicator 갱신",
+   "컨트롤 IDLE(r4 cases.md:177)",
+   "저장소 hash 불변"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "chunks(:1465) 보호 없음 → 예외가 _tick 밖으로, captured(:1476)·미터(:1477-1480)·삭제 대기(:1481-1483) 미갱신(alert·indicator :1453-1464는 갱신)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M7"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R7-X4-A",
+  "family": "T1",
+  "row": "R7",
+  "exception": {
+   "code": "X4",
+   "def": "다른 ValidationError(손상 JSON \"Invalid JSON\"·손상 descriptor)",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "A",
+  "D_def": "녹음 중(ACTIVE)",
+  "injection": {
+   "point": "_tick → Library.chunks(recording.session_id) (busy 아님)",
+   "fb6c500_line": ":1436",
+   "base_line": ":1465",
+   "new_impl": "안전 집합 격리 + C-L 캐시",
+   "src": "cases-draft.md:133"
+  },
+  "callback": null,
+  "setup": "D=A(녹음 중(ACTIVE)), 48 kHz mic, 봉인 chunk와 현재 epoch 수락 frame 준비, 직전 비busy tick으로 C-L 캐시 채움. chunks(recording.session_id)에 X4 주입",
+  "action": "_tick() 직접 호출 1회(busy 아님)",
+  "expect": [
+   "sys.excepthook 0(C-R4)",
+   "captured = 캐시 previous + 현재 epoch 수락(C-L r4 contract.md:266), 같은 tick 미터·삭제 대기 갱신(O-f)",
+   "alert·indicator 갱신",
+   "컨트롤 LIVE(메모리 ACTIVE, 읽기 0) [추론: OBS1-FIX RM-01 규칙]",
+   "저장소 hash 불변"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "chunks(:1465) 보호 없음 → 예외가 _tick 밖으로, captured(:1476)·미터(:1477-1480)·삭제 대기(:1481-1483) 미갱신(alert·indicator :1453-1464는 갱신)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M7"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R7-X4-P",
+  "family": "T1",
+  "row": "R7",
+  "exception": {
+   "code": "X4",
+   "def": "다른 ValidationError(손상 JSON \"Invalid JSON\"·손상 descriptor)",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "P",
+  "D_def": "일시정지(PAUSED)",
+  "injection": {
+   "point": "_tick → Library.chunks(recording.session_id) (busy 아님)",
+   "fb6c500_line": ":1436",
+   "base_line": ":1465",
+   "new_impl": "안전 집합 격리 + C-L 캐시",
+   "src": "cases-draft.md:133"
+  },
+  "callback": null,
+  "setup": "D=P(일시정지(PAUSED)), 48 kHz mic, 봉인 chunk와 현재 epoch 수락 frame 준비, 직전 비busy tick으로 C-L 캐시 채움. chunks(recording.session_id)에 X4 주입",
+  "action": "_tick() 직접 호출 1회(busy 아님)",
+  "expect": [
+   "sys.excepthook 0(C-R4)",
+   "captured = 캐시 previous + 현재 epoch 수락(C-L r4 contract.md:266), 같은 tick 미터·삭제 대기 갱신(O-f)",
+   "alert·indicator 갱신",
+   "컨트롤 LIVE(메모리 PAUSED, 읽기 0) [추론: OBS1-FIX RM-05 규칙]",
+   "저장소 hash 불변"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "chunks(:1465) 보호 없음 → 예외가 _tick 밖으로, captured(:1476)·미터(:1477-1480)·삭제 대기(:1481-1483) 미갱신(alert·indicator :1453-1464는 갱신)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M7"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R7-X4-E",
+  "family": "T1",
+  "row": "R7",
+  "exception": {
+   "code": "X4",
+   "def": "다른 ValidationError(손상 JSON \"Invalid JSON\"·손상 descriptor)",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "E",
+  "D_def": "끝난 뒤 session_id 유지(ENDED, DB FINALIZED)",
+  "injection": {
+   "point": "_tick → Library.chunks(recording.session_id) (busy 아님)",
+   "fb6c500_line": ":1436",
+   "base_line": ":1465",
+   "new_impl": "안전 집합 격리 + C-L 캐시",
+   "src": "cases-draft.md:133"
+  },
+  "callback": null,
+  "setup": "D=E(끝난 뒤 session_id 유지(ENDED, DB FINALIZED)), 48 kHz mic, 봉인 chunk와 현재 epoch 수락 frame 준비, 직전 비busy tick으로 C-L 캐시 채움. chunks(recording.session_id)에 X4 주입",
+  "action": "_tick() 직접 호출 1회(busy 아님)",
+  "expect": [
+   "sys.excepthook 0(C-R4)",
+   "captured = 캐시 previous + 현재 epoch 수락(C-L r4 contract.md:266), 같은 tick 미터·삭제 대기 갱신(O-f)",
+   "alert·indicator 갱신",
+   "컨트롤 IDLE(r4 cases.md:177)",
+   "저장소 hash 불변"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "chunks(:1465) 보호 없음 → 예외가 _tick 밖으로, captured(:1476)·미터(:1477-1480)·삭제 대기(:1481-1483) 미갱신(alert·indicator :1453-1464는 갱신)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M7"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R7-X6-A",
+  "family": "T1",
+  "row": "R7",
+  "exception": {
+   "code": "X6",
+   "def": "raw OSError(예 PermissionError)",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "A",
+  "D_def": "녹음 중(ACTIVE)",
+  "injection": {
+   "point": "_tick → Library.chunks(recording.session_id) (busy 아님)",
+   "fb6c500_line": ":1436",
+   "base_line": ":1465",
+   "new_impl": "안전 집합 격리 + C-L 캐시",
+   "src": "cases-draft.md:133"
+  },
+  "callback": null,
+  "setup": "D=A(녹음 중(ACTIVE)), 48 kHz mic, 봉인 chunk와 현재 epoch 수락 frame 준비, 직전 비busy tick으로 C-L 캐시 채움. chunks(recording.session_id)에 X6 주입",
+  "action": "_tick() 직접 호출 1회(busy 아님)",
+  "expect": [
+   "sys.excepthook 0(C-R4)",
+   "captured = 캐시 previous + 현재 epoch 수락(C-L r4 contract.md:266), 같은 tick 미터·삭제 대기 갱신(O-f)",
+   "alert·indicator 갱신",
+   "컨트롤 LIVE(메모리 ACTIVE, 읽기 0) [추론: OBS1-FIX RM-01 규칙]",
+   "저장소 hash 불변"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "chunks(:1465) 보호 없음 → 예외가 _tick 밖으로, captured(:1476)·미터(:1477-1480)·삭제 대기(:1481-1483) 미갱신(alert·indicator :1453-1464는 갱신)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M7"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R7-X6-P",
+  "family": "T1",
+  "row": "R7",
+  "exception": {
+   "code": "X6",
+   "def": "raw OSError(예 PermissionError)",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "P",
+  "D_def": "일시정지(PAUSED)",
+  "injection": {
+   "point": "_tick → Library.chunks(recording.session_id) (busy 아님)",
+   "fb6c500_line": ":1436",
+   "base_line": ":1465",
+   "new_impl": "안전 집합 격리 + C-L 캐시",
+   "src": "cases-draft.md:133"
+  },
+  "callback": null,
+  "setup": "D=P(일시정지(PAUSED)), 48 kHz mic, 봉인 chunk와 현재 epoch 수락 frame 준비, 직전 비busy tick으로 C-L 캐시 채움. chunks(recording.session_id)에 X6 주입",
+  "action": "_tick() 직접 호출 1회(busy 아님)",
+  "expect": [
+   "sys.excepthook 0(C-R4)",
+   "captured = 캐시 previous + 현재 epoch 수락(C-L r4 contract.md:266), 같은 tick 미터·삭제 대기 갱신(O-f)",
+   "alert·indicator 갱신",
+   "컨트롤 LIVE(메모리 PAUSED, 읽기 0) [추론: OBS1-FIX RM-05 규칙]",
+   "저장소 hash 불변"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "chunks(:1465) 보호 없음 → 예외가 _tick 밖으로, captured(:1476)·미터(:1477-1480)·삭제 대기(:1481-1483) 미갱신(alert·indicator :1453-1464는 갱신)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M7"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R7-X6-E",
+  "family": "T1",
+  "row": "R7",
+  "exception": {
+   "code": "X6",
+   "def": "raw OSError(예 PermissionError)",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "E",
+  "D_def": "끝난 뒤 session_id 유지(ENDED, DB FINALIZED)",
+  "injection": {
+   "point": "_tick → Library.chunks(recording.session_id) (busy 아님)",
+   "fb6c500_line": ":1436",
+   "base_line": ":1465",
+   "new_impl": "안전 집합 격리 + C-L 캐시",
+   "src": "cases-draft.md:133"
+  },
+  "callback": null,
+  "setup": "D=E(끝난 뒤 session_id 유지(ENDED, DB FINALIZED)), 48 kHz mic, 봉인 chunk와 현재 epoch 수락 frame 준비, 직전 비busy tick으로 C-L 캐시 채움. chunks(recording.session_id)에 X6 주입",
+  "action": "_tick() 직접 호출 1회(busy 아님)",
+  "expect": [
+   "sys.excepthook 0(C-R4)",
+   "captured = 캐시 previous + 현재 epoch 수락(C-L r4 contract.md:266), 같은 tick 미터·삭제 대기 갱신(O-f)",
+   "alert·indicator 갱신",
+   "컨트롤 IDLE(r4 cases.md:177)",
+   "저장소 hash 불변"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "chunks(:1465) 보호 없음 → 예외가 _tick 밖으로, captured(:1476)·미터(:1477-1480)·삭제 대기(:1481-1483) 미갱신(alert·indicator :1453-1464는 갱신)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M7"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R7-X7-A",
+  "family": "T1",
+  "row": "R7",
+  "exception": {
+   "code": "X7",
+   "def": "raw sqlite3.Error",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "A",
+  "D_def": "녹음 중(ACTIVE)",
+  "injection": {
+   "point": "_tick → Library.chunks(recording.session_id) (busy 아님)",
+   "fb6c500_line": ":1436",
+   "base_line": ":1465",
+   "new_impl": "안전 집합 격리 + C-L 캐시",
+   "src": "cases-draft.md:133"
+  },
+  "callback": null,
+  "setup": "D=A(녹음 중(ACTIVE)), 48 kHz mic, 봉인 chunk와 현재 epoch 수락 frame 준비, 직전 비busy tick으로 C-L 캐시 채움. chunks(recording.session_id)에 X7 주입",
+  "action": "_tick() 직접 호출 1회(busy 아님)",
+  "expect": [
+   "sys.excepthook 0(C-R4)",
+   "captured = 캐시 previous + 현재 epoch 수락(C-L r4 contract.md:266), 같은 tick 미터·삭제 대기 갱신(O-f)",
+   "alert·indicator 갱신",
+   "컨트롤 LIVE(메모리 ACTIVE, 읽기 0) [추론: OBS1-FIX RM-01 규칙]",
+   "저장소 hash 불변"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "chunks(:1465) 보호 없음 → 예외가 _tick 밖으로, captured(:1476)·미터(:1477-1480)·삭제 대기(:1481-1483) 미갱신(alert·indicator :1453-1464는 갱신)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M7",
+   "M5"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R7-X7-P",
+  "family": "T1",
+  "row": "R7",
+  "exception": {
+   "code": "X7",
+   "def": "raw sqlite3.Error",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "P",
+  "D_def": "일시정지(PAUSED)",
+  "injection": {
+   "point": "_tick → Library.chunks(recording.session_id) (busy 아님)",
+   "fb6c500_line": ":1436",
+   "base_line": ":1465",
+   "new_impl": "안전 집합 격리 + C-L 캐시",
+   "src": "cases-draft.md:133"
+  },
+  "callback": null,
+  "setup": "D=P(일시정지(PAUSED)), 48 kHz mic, 봉인 chunk와 현재 epoch 수락 frame 준비, 직전 비busy tick으로 C-L 캐시 채움. chunks(recording.session_id)에 X7 주입",
+  "action": "_tick() 직접 호출 1회(busy 아님)",
+  "expect": [
+   "sys.excepthook 0(C-R4)",
+   "captured = 캐시 previous + 현재 epoch 수락(C-L r4 contract.md:266), 같은 tick 미터·삭제 대기 갱신(O-f)",
+   "alert·indicator 갱신",
+   "컨트롤 LIVE(메모리 PAUSED, 읽기 0) [추론: OBS1-FIX RM-05 규칙]",
+   "저장소 hash 불변"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "chunks(:1465) 보호 없음 → 예외가 _tick 밖으로, captured(:1476)·미터(:1477-1480)·삭제 대기(:1481-1483) 미갱신(alert·indicator :1453-1464는 갱신)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M7",
+   "M5"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R7-X7-E",
+  "family": "T1",
+  "row": "R7",
+  "exception": {
+   "code": "X7",
+   "def": "raw sqlite3.Error",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "E",
+  "D_def": "끝난 뒤 session_id 유지(ENDED, DB FINALIZED)",
+  "injection": {
+   "point": "_tick → Library.chunks(recording.session_id) (busy 아님)",
+   "fb6c500_line": ":1436",
+   "base_line": ":1465",
+   "new_impl": "안전 집합 격리 + C-L 캐시",
+   "src": "cases-draft.md:133"
+  },
+  "callback": null,
+  "setup": "D=E(끝난 뒤 session_id 유지(ENDED, DB FINALIZED)), 48 kHz mic, 봉인 chunk와 현재 epoch 수락 frame 준비, 직전 비busy tick으로 C-L 캐시 채움. chunks(recording.session_id)에 X7 주입",
+  "action": "_tick() 직접 호출 1회(busy 아님)",
+  "expect": [
+   "sys.excepthook 0(C-R4)",
+   "captured = 캐시 previous + 현재 epoch 수락(C-L r4 contract.md:266), 같은 tick 미터·삭제 대기 갱신(O-f)",
+   "alert·indicator 갱신",
+   "컨트롤 IDLE(r4 cases.md:177)",
+   "저장소 hash 불변"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "chunks(:1465) 보호 없음 → 예외가 _tick 밖으로, captured(:1476)·미터(:1477-1480)·삭제 대기(:1481-1483) 미갱신(alert·indicator :1453-1464는 갱신)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M7",
+   "M5"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R8-X1-N",
+  "family": "T1",
+  "row": "R8",
+  "exception": {
+   "code": "X1",
+   "def": "ValidationError(\"DELETION_HISTORY_UNAVAILABLE\")",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": {
+   "point": "_render_sessions → Library.list_sessions()",
+   "fb6c500_line": ":700 (except :701)",
+   "base_line": ":729 (except (ValueError, OSError) :730)",
+   "new_impl": "동기 except에 sqlite3.Error 추가(C-R9)",
+   "src": "cases-draft.md:134"
+  },
+  "callback": null,
+  "setup": "D=N, 세션 1개 이상. _render_sessions의 list_sessions에 X1 1회 주입",
+  "action": "새로고침(refresh_sessions) → _render_sessions",
+  "expect": [
+   "recovery_status == R8 실패 문구 정확 일치(C-R9 r4 contract.md:265; 리터럴 r2 research/unit-b.md:215)",
+   "세션 목록 비어 있음",
+   "sys.excepthook 0",
+   "details는 단언하지 않음(OBS-8 범위 밖, r4 contract.md:341)",
+   "컨트롤 IDLE"
+  ],
+  "literals": {
+   "recovery_status": "미확정 세션을 확인하지 못했습니다. ‘새로고침’으로 다시 확인하세요."
+  },
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "PASS",
+  "base_reason": "BASE except(:730)가 잡아 sessions=[] + 같은 문구(:732-734). C-R9 회귀 방지 행 [추론]",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "공유 창 허용(D=N T1 28행), 행 시작마다 audit() → _history_tasks 빔 → READY(r4 contract.md:85); list_sessions가 영수증 직접 요구(r4 contract.md:97); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R8-X6-N",
+  "family": "T1",
+  "row": "R8",
+  "exception": {
+   "code": "X6",
+   "def": "raw OSError(예 PermissionError)",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": {
+   "point": "_render_sessions → Library.list_sessions()",
+   "fb6c500_line": ":700 (except :701)",
+   "base_line": ":729 (except (ValueError, OSError) :730)",
+   "new_impl": "동기 except에 sqlite3.Error 추가(C-R9)",
+   "src": "cases-draft.md:134"
+  },
+  "callback": null,
+  "setup": "D=N, 세션 1개 이상. _render_sessions의 list_sessions에 X6 1회 주입",
+  "action": "새로고침(refresh_sessions) → _render_sessions",
+  "expect": [
+   "recovery_status == R8 실패 문구 정확 일치(C-R9 r4 contract.md:265; 리터럴 r2 research/unit-b.md:215)",
+   "세션 목록 비어 있음",
+   "sys.excepthook 0",
+   "details는 단언하지 않음(OBS-8 범위 밖, r4 contract.md:341)",
+   "컨트롤 IDLE"
+  ],
+  "literals": {
+   "recovery_status": "미확정 세션을 확인하지 못했습니다. ‘새로고침’으로 다시 확인하세요."
+  },
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "PASS",
+  "base_reason": "BASE except(:730)가 잡아 sessions=[] + 같은 문구(:732-734). C-R9 회귀 방지 행 [추론]",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "공유 창 허용(D=N T1 28행), 행 시작마다 audit() → _history_tasks 빔 → READY(r4 contract.md:85); list_sessions가 영수증 직접 요구(r4 contract.md:97); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R8-X7-N",
+  "family": "T1",
+  "row": "R8",
+  "exception": {
+   "code": "X7",
+   "def": "raw sqlite3.Error",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": {
+   "point": "_render_sessions → Library.list_sessions()",
+   "fb6c500_line": ":700 (except :701)",
+   "base_line": ":729 (except (ValueError, OSError) :730)",
+   "new_impl": "동기 except에 sqlite3.Error 추가(C-R9)",
+   "src": "cases-draft.md:134"
+  },
+  "callback": null,
+  "setup": "D=N, 세션 1개 이상. _render_sessions의 list_sessions에 X7 1회 주입",
+  "action": "새로고침(refresh_sessions) → _render_sessions",
+  "expect": [
+   "recovery_status == R8 실패 문구 정확 일치(C-R9 r4 contract.md:265; 리터럴 r2 research/unit-b.md:215)",
+   "세션 목록 비어 있음",
+   "sys.excepthook 0",
+   "details는 단언하지 않음(OBS-8 범위 밖, r4 contract.md:341)",
+   "컨트롤 IDLE"
+  ],
+  "literals": {
+   "recovery_status": "미확정 세션을 확인하지 못했습니다. ‘새로고침’으로 다시 확인하세요."
+  },
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "BASE except(:730)는 (ValueError, OSError)뿐이라 sqlite3.Error가 slot 밖으로 나감",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M5"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "공유 창 허용(D=N T1 28행), 행 시작마다 audit() → _history_tasks 빔 → READY(r4 contract.md:85); list_sessions가 영수증 직접 요구(r4 contract.md:97); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R9-X1-A",
+  "family": "T1",
+  "row": "R9",
+  "exception": {
+   "code": "X1",
+   "def": "ValidationError(\"DELETION_HISTORY_UNAVAILABLE\")",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "A",
+  "D_def": "녹음 중(ACTIVE)",
+  "injection": {
+   "point": "pause_resume → Library.get_session(recorder.session_id)",
+   "fb6c500_line": ":571",
+   "base_line": ":600",
+   "new_impl": "guard(C-R5)",
+   "src": "cases-draft.md:135"
+  },
+  "callback": null,
+  "setup": "D=A(녹음 중(ACTIVE)). pause_resume의 get_session에 X1 1회 주입",
+  "action": "일시정지·재개 버튼 클릭(pause_resume)",
+  "expect": [
+   "slot 밖 예외 0(C-R5 r4 contract.md:261)",
+   "\"안전 문구\" 표시(리터럴·위젯 미정, rows.md §6 U3)",
+   "\"나머지 처리 수행\"(일시정지·재개 계속 여부 미정)",
+   "저장소 hash 불변",
+   "컨트롤 LIVE(메모리 ACTIVE, 읽기 0) [추론: OBS1-FIX RM-01 규칙]"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "pause_resume의 get_session(:600) 보호 없음 → slot 밖 예외, 일시정지·재개 operation 미실행(readmodel.md:45)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R9-X1-P",
+  "family": "T1",
+  "row": "R9",
+  "exception": {
+   "code": "X1",
+   "def": "ValidationError(\"DELETION_HISTORY_UNAVAILABLE\")",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "P",
+  "D_def": "일시정지(PAUSED)",
+  "injection": {
+   "point": "pause_resume → Library.get_session(recorder.session_id)",
+   "fb6c500_line": ":571",
+   "base_line": ":600",
+   "new_impl": "guard(C-R5)",
+   "src": "cases-draft.md:135"
+  },
+  "callback": null,
+  "setup": "D=P(일시정지(PAUSED)). pause_resume의 get_session에 X1 1회 주입",
+  "action": "일시정지·재개 버튼 클릭(pause_resume)",
+  "expect": [
+   "slot 밖 예외 0(C-R5 r4 contract.md:261)",
+   "\"안전 문구\" 표시(리터럴·위젯 미정, rows.md §6 U3)",
+   "\"나머지 처리 수행\"(일시정지·재개 계속 여부 미정)",
+   "저장소 hash 불변",
+   "컨트롤 LIVE(메모리 PAUSED, 읽기 0) [추론: OBS1-FIX RM-05 규칙]"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "pause_resume의 get_session(:600) 보호 없음 → slot 밖 예외, 일시정지·재개 operation 미실행(readmodel.md:45)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R9-X2-A",
+  "family": "T1",
+  "row": "R9",
+  "exception": {
+   "code": "X2",
+   "def": "StateConflict(\"Session has a deletion intent\")",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "A",
+  "D_def": "녹음 중(ACTIVE)",
+  "injection": {
+   "point": "pause_resume → Library.get_session(recorder.session_id)",
+   "fb6c500_line": ":571",
+   "base_line": ":600",
+   "new_impl": "guard(C-R5)",
+   "src": "cases-draft.md:135"
+  },
+  "callback": null,
+  "setup": "D=A(녹음 중(ACTIVE)). pause_resume의 get_session에 X2 1회 주입",
+  "action": "일시정지·재개 버튼 클릭(pause_resume)",
+  "expect": [
+   "slot 밖 예외 0(C-R5 r4 contract.md:261)",
+   "\"안전 문구\" 표시(리터럴·위젯 미정, rows.md §6 U3)",
+   "\"나머지 처리 수행\"(일시정지·재개 계속 여부 미정)",
+   "저장소 hash 불변",
+   "컨트롤 LIVE(메모리 ACTIVE, 읽기 0) [추론: OBS1-FIX RM-01 규칙]"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "pause_resume의 get_session(:600) 보호 없음 → slot 밖 예외, 일시정지·재개 operation 미실행(readmodel.md:45)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R9-X2-P",
+  "family": "T1",
+  "row": "R9",
+  "exception": {
+   "code": "X2",
+   "def": "StateConflict(\"Session has a deletion intent\")",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "P",
+  "D_def": "일시정지(PAUSED)",
+  "injection": {
+   "point": "pause_resume → Library.get_session(recorder.session_id)",
+   "fb6c500_line": ":571",
+   "base_line": ":600",
+   "new_impl": "guard(C-R5)",
+   "src": "cases-draft.md:135"
+  },
+  "callback": null,
+  "setup": "D=P(일시정지(PAUSED)). pause_resume의 get_session에 X2 1회 주입",
+  "action": "일시정지·재개 버튼 클릭(pause_resume)",
+  "expect": [
+   "slot 밖 예외 0(C-R5 r4 contract.md:261)",
+   "\"안전 문구\" 표시(리터럴·위젯 미정, rows.md §6 U3)",
+   "\"나머지 처리 수행\"(일시정지·재개 계속 여부 미정)",
+   "저장소 hash 불변",
+   "컨트롤 LIVE(메모리 PAUSED, 읽기 0) [추론: OBS1-FIX RM-05 규칙]"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "pause_resume의 get_session(:600) 보호 없음 → slot 밖 예외, 일시정지·재개 operation 미실행(readmodel.md:45)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R9-X6-A",
+  "family": "T1",
+  "row": "R9",
+  "exception": {
+   "code": "X6",
+   "def": "raw OSError(예 PermissionError)",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "A",
+  "D_def": "녹음 중(ACTIVE)",
+  "injection": {
+   "point": "pause_resume → Library.get_session(recorder.session_id)",
+   "fb6c500_line": ":571",
+   "base_line": ":600",
+   "new_impl": "guard(C-R5)",
+   "src": "cases-draft.md:135"
+  },
+  "callback": null,
+  "setup": "D=A(녹음 중(ACTIVE)). pause_resume의 get_session에 X6 1회 주입",
+  "action": "일시정지·재개 버튼 클릭(pause_resume)",
+  "expect": [
+   "slot 밖 예외 0(C-R5 r4 contract.md:261)",
+   "\"안전 문구\" 표시(리터럴·위젯 미정, rows.md §6 U3)",
+   "\"나머지 처리 수행\"(일시정지·재개 계속 여부 미정)",
+   "저장소 hash 불변",
+   "컨트롤 LIVE(메모리 ACTIVE, 읽기 0) [추론: OBS1-FIX RM-01 규칙]"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "pause_resume의 get_session(:600) 보호 없음 → slot 밖 예외, 일시정지·재개 operation 미실행(readmodel.md:45)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R9-X6-P",
+  "family": "T1",
+  "row": "R9",
+  "exception": {
+   "code": "X6",
+   "def": "raw OSError(예 PermissionError)",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "P",
+  "D_def": "일시정지(PAUSED)",
+  "injection": {
+   "point": "pause_resume → Library.get_session(recorder.session_id)",
+   "fb6c500_line": ":571",
+   "base_line": ":600",
+   "new_impl": "guard(C-R5)",
+   "src": "cases-draft.md:135"
+  },
+  "callback": null,
+  "setup": "D=P(일시정지(PAUSED)). pause_resume의 get_session에 X6 1회 주입",
+  "action": "일시정지·재개 버튼 클릭(pause_resume)",
+  "expect": [
+   "slot 밖 예외 0(C-R5 r4 contract.md:261)",
+   "\"안전 문구\" 표시(리터럴·위젯 미정, rows.md §6 U3)",
+   "\"나머지 처리 수행\"(일시정지·재개 계속 여부 미정)",
+   "저장소 hash 불변",
+   "컨트롤 LIVE(메모리 PAUSED, 읽기 0) [추론: OBS1-FIX RM-05 규칙]"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "pause_resume의 get_session(:600) 보호 없음 → slot 밖 예외, 일시정지·재개 operation 미실행(readmodel.md:45)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R9-X7-A",
+  "family": "T1",
+  "row": "R9",
+  "exception": {
+   "code": "X7",
+   "def": "raw sqlite3.Error",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "A",
+  "D_def": "녹음 중(ACTIVE)",
+  "injection": {
+   "point": "pause_resume → Library.get_session(recorder.session_id)",
+   "fb6c500_line": ":571",
+   "base_line": ":600",
+   "new_impl": "guard(C-R5)",
+   "src": "cases-draft.md:135"
+  },
+  "callback": null,
+  "setup": "D=A(녹음 중(ACTIVE)). pause_resume의 get_session에 X7 1회 주입",
+  "action": "일시정지·재개 버튼 클릭(pause_resume)",
+  "expect": [
+   "slot 밖 예외 0(C-R5 r4 contract.md:261)",
+   "\"안전 문구\" 표시(리터럴·위젯 미정, rows.md §6 U3)",
+   "\"나머지 처리 수행\"(일시정지·재개 계속 여부 미정)",
+   "저장소 hash 불변",
+   "컨트롤 LIVE(메모리 ACTIVE, 읽기 0) [추론: OBS1-FIX RM-01 규칙]"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "pause_resume의 get_session(:600) 보호 없음 → slot 밖 예외, 일시정지·재개 operation 미실행(readmodel.md:45)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M5"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R9-X7-P",
+  "family": "T1",
+  "row": "R9",
+  "exception": {
+   "code": "X7",
+   "def": "raw sqlite3.Error",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "P",
+  "D_def": "일시정지(PAUSED)",
+  "injection": {
+   "point": "pause_resume → Library.get_session(recorder.session_id)",
+   "fb6c500_line": ":571",
+   "base_line": ":600",
+   "new_impl": "guard(C-R5)",
+   "src": "cases-draft.md:135"
+  },
+  "callback": null,
+  "setup": "D=P(일시정지(PAUSED)). pause_resume의 get_session에 X7 1회 주입",
+  "action": "일시정지·재개 버튼 클릭(pause_resume)",
+  "expect": [
+   "slot 밖 예외 0(C-R5 r4 contract.md:261)",
+   "\"안전 문구\" 표시(리터럴·위젯 미정, rows.md §6 U3)",
+   "\"나머지 처리 수행\"(일시정지·재개 계속 여부 미정)",
+   "저장소 hash 불변",
+   "컨트롤 LIVE(메모리 PAUSED, 읽기 0) [추론: OBS1-FIX RM-05 규칙]"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "pause_resume의 get_session(:600) 보호 없음 → slot 밖 예외, 일시정지·재개 operation 미실행(readmodel.md:45)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M5"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-T1-R10-X1-recover",
+  "family": "T1",
+  "row": "R10",
+  "exception": {
+   "code": "X1",
+   "def": "ValidationError(\"DELETION_HISTORY_UNAVAILABLE\")",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": null,
+  "D_def": null,
+  "injection": {
+   "point": "복구·확정 done callback get_session(selected).state_version",
+   "fb6c500_line": ":895 · :967",
+   "base_line": ":924 · :996",
+   "new_impl": "guard(C-R5)",
+   "src": "cases-draft.md:136"
+  },
+  "callback": "recover",
+  "setup": "세션 B(복구·확정 가능 상태), 행마다 새 창. recover_selected done 안의 get_session(state_version)에 X1 1회 주입",
+  "action": "recover_selected() → done callback",
+  "expect": [
+   "slot 밖 예외 0(C-R5)",
+   "\"안전 문구\" 표시(리터럴 미정, rows.md §6 U3)",
+   "나머지 처리 수행(r1: _update_controls·_drain_power, contract-draft.md:112)",
+   "저장소는 복구·확정 결과 외 변경 없음 [추론]"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "done 안 get_session(:924·:996) 보호 없음 → done 예외(excepthook), details·warning 미기록(:927-930·:999-1007), success 꼬리 _update_controls·_drain_power(:472-474) 생략",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + READY; 복구·확정이 영수증 직접 요구(r4 contract.md:97)"
+ },
+ {
+  "id": "GSP01B-T1-R10-X1-finalize",
+  "family": "T1",
+  "row": "R10",
+  "exception": {
+   "code": "X1",
+   "def": "ValidationError(\"DELETION_HISTORY_UNAVAILABLE\")",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": null,
+  "D_def": null,
+  "injection": {
+   "point": "복구·확정 done callback get_session(selected).state_version",
+   "fb6c500_line": ":895 · :967",
+   "base_line": ":924 · :996",
+   "new_impl": "guard(C-R5)",
+   "src": "cases-draft.md:136"
+  },
+  "callback": "finalize",
+  "setup": "세션 B(복구·확정 가능 상태), 행마다 새 창. finalize_selected(확인 대화 승인 주입) done 안의 get_session(state_version)에 X1 1회 주입",
+  "action": "finalize_selected() → done callback",
+  "expect": [
+   "slot 밖 예외 0(C-R5)",
+   "\"안전 문구\" 표시(리터럴 미정, rows.md §6 U3)",
+   "나머지 처리 수행(r1: _update_controls·_drain_power, contract-draft.md:112)",
+   "저장소는 복구·확정 결과 외 변경 없음 [추론]"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "done 안 get_session(:924·:996) 보호 없음 → done 예외(excepthook), details·warning 미기록(:927-930·:999-1007), success 꼬리 _update_controls·_drain_power(:472-474) 생략",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + READY; 복구·확정이 영수증 직접 요구(r4 contract.md:97)"
+ },
+ {
+  "id": "GSP01B-T1-R10-X2-recover",
+  "family": "T1",
+  "row": "R10",
+  "exception": {
+   "code": "X2",
+   "def": "StateConflict(\"Session has a deletion intent\")",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": null,
+  "D_def": null,
+  "injection": {
+   "point": "복구·확정 done callback get_session(selected).state_version",
+   "fb6c500_line": ":895 · :967",
+   "base_line": ":924 · :996",
+   "new_impl": "guard(C-R5)",
+   "src": "cases-draft.md:136"
+  },
+  "callback": "recover",
+  "setup": "세션 B(복구·확정 가능 상태), 행마다 새 창. recover_selected done 안의 get_session(state_version)에 X2 1회 주입",
+  "action": "recover_selected() → done callback",
+  "expect": [
+   "slot 밖 예외 0(C-R5)",
+   "\"안전 문구\" 표시(리터럴 미정, rows.md §6 U3)",
+   "나머지 처리 수행(r1: _update_controls·_drain_power, contract-draft.md:112)",
+   "저장소는 복구·확정 결과 외 변경 없음 [추론]"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "done 안 get_session(:924·:996) 보호 없음 → done 예외(excepthook), details·warning 미기록(:927-930·:999-1007), success 꼬리 _update_controls·_drain_power(:472-474) 생략",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + READY; 복구·확정이 영수증 직접 요구(r4 contract.md:97)"
+ },
+ {
+  "id": "GSP01B-T1-R10-X2-finalize",
+  "family": "T1",
+  "row": "R10",
+  "exception": {
+   "code": "X2",
+   "def": "StateConflict(\"Session has a deletion intent\")",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": null,
+  "D_def": null,
+  "injection": {
+   "point": "복구·확정 done callback get_session(selected).state_version",
+   "fb6c500_line": ":895 · :967",
+   "base_line": ":924 · :996",
+   "new_impl": "guard(C-R5)",
+   "src": "cases-draft.md:136"
+  },
+  "callback": "finalize",
+  "setup": "세션 B(복구·확정 가능 상태), 행마다 새 창. finalize_selected(확인 대화 승인 주입) done 안의 get_session(state_version)에 X2 1회 주입",
+  "action": "finalize_selected() → done callback",
+  "expect": [
+   "slot 밖 예외 0(C-R5)",
+   "\"안전 문구\" 표시(리터럴 미정, rows.md §6 U3)",
+   "나머지 처리 수행(r1: _update_controls·_drain_power, contract-draft.md:112)",
+   "저장소는 복구·확정 결과 외 변경 없음 [추론]"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "done 안 get_session(:924·:996) 보호 없음 → done 예외(excepthook), details·warning 미기록(:927-930·:999-1007), success 꼬리 _update_controls·_drain_power(:472-474) 생략",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + READY; 복구·확정이 영수증 직접 요구(r4 contract.md:97)"
+ },
+ {
+  "id": "GSP01B-T1-R10-X3-recover",
+  "family": "T1",
+  "row": "R10",
+  "exception": {
+   "code": "X3",
+   "def": "KeyError",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": null,
+  "D_def": null,
+  "injection": {
+   "point": "복구·확정 done callback get_session(selected).state_version",
+   "fb6c500_line": ":895 · :967",
+   "base_line": ":924 · :996",
+   "new_impl": "guard(C-R5)",
+   "src": "cases-draft.md:136"
+  },
+  "callback": "recover",
+  "setup": "세션 B(복구·확정 가능 상태), 행마다 새 창. recover_selected done 안의 get_session(state_version)에 X3 1회 주입",
+  "action": "recover_selected() → done callback",
+  "expect": [
+   "slot 밖 예외 0(C-R5)",
+   "\"안전 문구\" 표시(리터럴 미정, rows.md §6 U3)",
+   "나머지 처리 수행(r1: _update_controls·_drain_power, contract-draft.md:112)",
+   "저장소는 복구·확정 결과 외 변경 없음 [추론]"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "done 안 get_session(:924·:996) 보호 없음 → done 예외(excepthook), details·warning 미기록(:927-930·:999-1007), success 꼬리 _update_controls·_drain_power(:472-474) 생략",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + READY; 복구·확정이 영수증 직접 요구(r4 contract.md:97)"
+ },
+ {
+  "id": "GSP01B-T1-R10-X3-finalize",
+  "family": "T1",
+  "row": "R10",
+  "exception": {
+   "code": "X3",
+   "def": "KeyError",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": null,
+  "D_def": null,
+  "injection": {
+   "point": "복구·확정 done callback get_session(selected).state_version",
+   "fb6c500_line": ":895 · :967",
+   "base_line": ":924 · :996",
+   "new_impl": "guard(C-R5)",
+   "src": "cases-draft.md:136"
+  },
+  "callback": "finalize",
+  "setup": "세션 B(복구·확정 가능 상태), 행마다 새 창. finalize_selected(확인 대화 승인 주입) done 안의 get_session(state_version)에 X3 1회 주입",
+  "action": "finalize_selected() → done callback",
+  "expect": [
+   "slot 밖 예외 0(C-R5)",
+   "\"안전 문구\" 표시(리터럴 미정, rows.md §6 U3)",
+   "나머지 처리 수행(r1: _update_controls·_drain_power, contract-draft.md:112)",
+   "저장소는 복구·확정 결과 외 변경 없음 [추론]"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "done 안 get_session(:924·:996) 보호 없음 → done 예외(excepthook), details·warning 미기록(:927-930·:999-1007), success 꼬리 _update_controls·_drain_power(:472-474) 생략",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + READY; 복구·확정이 영수증 직접 요구(r4 contract.md:97)"
+ },
+ {
+  "id": "GSP01B-T1-R6-XO-A",
+  "family": "T1",
+  "row": "R6-XO",
+  "exception": {
+   "code": "XO",
+   "def": "안전 집합 밖 예외(예 RuntimeError, r2 research/unit-b.md:242)",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "A",
+  "D_def": "녹음 중(ACTIVE)",
+  "injection": {
+   "point": "_tick → ai_bridge.tick() (R6과 같은 지점, 안전 집합 밖 예외)",
+   "fb6c500_line": "—",
+   "base_line": ":1447",
+   "new_impl": "격리하지 않음. 그 전에 녹음 표시 갱신(C-R4)",
+   "src": "case_ids_r4.py:86; r4 contract.md:260; r2 research/unit-b.md:241-243"
+  },
+  "callback": null,
+  "setup": "D=A 녹음 중, fixture PCM·장치 health 준비. ai_bridge.tick에 안전 집합 밖 예외(예 RuntimeError) 주입",
+  "action": "_tick() 직접 호출 1회",
+  "expect": [
+   "예외 1건이 격리되지 않고 나온다(직접 호출이면 호출자에게, timer면 excepthook)(r2 research/unit-b.md:242)",
+   "예외 전에 indicator·captured·장치 alert·미터·삭제 대기가 이미 갱신돼 있다(C-R4 r4 contract.md:260)"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:148-154; r4 contract.md:254-266; r4 cases.md:173-187",
+  "base_expected": "FAIL-D",
+  "base_reason": "ai_bridge.tick(:1447)이 녹음 블록(:1451-1476)·미터·삭제 대기보다 먼저 불려 예외 때 녹음 표시가 갱신되지 않음(M6b 대상)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [],
+  "mutants_recommended": [],
+  "mutants_optional": [
+   "M6b"
+  ],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84); 주입 X1도 예외 행 아님, 주입 지점 호출 1회 이상 보조 확인(r4 contract.md:90)"
+ },
+ {
+  "id": "GSP01B-Q1-N",
+  "family": "T2",
+  "row": "Q1",
+  "exception": null,
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": null,
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용)·B, D=N(녹음 객체 없음). A 선택 정상 표시 → READY 단언 → 실제 deletion-journal .tmp- 잔여 생성(G05-UI-0057 기법, test_pending_deletion_ui.py:437-468)",
+  "action": "B 선택",
+  "expect": [
+   "선택 직후 details에 금지 부분문자열 없음(WAIT, M24)",
+   "settle 뒤 details == SAFE 정확 일치, \"녹음 상태:\" 없음",
+   "AI 패널 P-b 초기화: 비활성, panel.session_id None, 표·요약·versions에 A 내용 없음(M4)",
+   "excepthook 0",
+   "저장소 hash 불변",
+   "컨트롤 IDLE"
+  ],
+  "literals": {
+   "details_final": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요.",
+   "forbidden": [
+    "세션: <이전 id>",
+    "녹음 상태:",
+    "확정 청크:",
+    "건강 정보:"
+   ]
+  },
+  "expect_src": "cases-draft.md:161-162; r4 cases.md:178; r4 contract.md:259",
+  "base_expected": "FAIL-D",
+  "base_reason": "details는 :804가 잡아 SAFE로 같지만 get_session(B)(:801)이 ai_bridge.selection(:803)보다 먼저 실패해 AI 패널이 A로 남음 → P-b 단언 FAIL. E 컨트롤 LIVE_OR_UNKNOWN은 OBS1-FIX로 이미 같음",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M3",
+   "M4"
+  ],
+  "mutants_recommended": [
+   "M24"
+  ],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "예외 행: 손상 전 READY 단언, 뒤는 HISTORY_UNAVAILABLE 계열 관측을 기대(r4 contract.md:86-87)"
+ },
+ {
+  "id": "GSP01B-Q1-A",
+  "family": "T2",
+  "row": "Q1",
+  "exception": null,
+  "D": "A",
+  "D_def": "녹음 중(ACTIVE)",
+  "injection": null,
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용)·B, D=A(녹음 중(ACTIVE)). A 선택 정상 표시 → READY 단언 → 실제 deletion-journal .tmp- 잔여 생성(G05-UI-0057 기법, test_pending_deletion_ui.py:437-468)",
+  "action": "B 선택",
+  "expect": [
+   "선택 직후 details에 금지 부분문자열 없음(WAIT, M24)",
+   "settle 뒤 details == SAFE 정확 일치, \"녹음 상태:\" 없음",
+   "AI 패널 P-b 초기화: 비활성, panel.session_id None, 표·요약·versions에 A 내용 없음(M4)",
+   "excepthook 0",
+   "저장소 hash 불변",
+   "컨트롤 LIVE(메모리 ACTIVE, 읽기 0) [추론: OBS1-FIX RM-01 규칙]"
+  ],
+  "literals": {
+   "details_final": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요.",
+   "forbidden": [
+    "세션: <이전 id>",
+    "녹음 상태:",
+    "확정 청크:",
+    "건강 정보:"
+   ]
+  },
+  "expect_src": "cases-draft.md:161-162; r4 cases.md:178; r4 contract.md:259",
+  "base_expected": "FAIL-D",
+  "base_reason": "details는 :804가 잡아 SAFE로 같지만 get_session(B)(:801)이 ai_bridge.selection(:803)보다 먼저 실패해 AI 패널이 A로 남음 → P-b 단언 FAIL. E 컨트롤 LIVE_OR_UNKNOWN은 OBS1-FIX로 이미 같음",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [
+   "녹음 중 .tmp- 잔여는 writer 실패(storage_failed)를 낼 수 있음(OBS1-FIX r2 case-space.md:50-51) [추론]"
+  ],
+  "mutants_required": [
+   "M3",
+   "M4"
+  ],
+  "mutants_recommended": [
+   "M24"
+  ],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "예외 행: 손상 전 READY 단언, 뒤는 HISTORY_UNAVAILABLE 계열 관측을 기대(r4 contract.md:86-87)"
+ },
+ {
+  "id": "GSP01B-Q1-E",
+  "family": "T2",
+  "row": "Q1",
+  "exception": null,
+  "D": "E",
+  "D_def": "끝난 뒤 session_id 유지(ENDED, DB FINALIZED)",
+  "injection": null,
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용)·B, D=E(끝난 뒤 session_id 유지(ENDED, DB FINALIZED)). A 선택 정상 표시 → READY 단언 → 실제 deletion-journal .tmp- 잔여 생성(G05-UI-0057 기법, test_pending_deletion_ui.py:437-468)",
+  "action": "B 선택",
+  "expect": [
+   "선택 직후 details에 금지 부분문자열 없음(WAIT, M24)",
+   "settle 뒤 details == SAFE 정확 일치, \"녹음 상태:\" 없음",
+   "AI 패널 P-b 초기화: 비활성, panel.session_id None, 표·요약·versions에 A 내용 없음(M4)",
+   "excepthook 0",
+   "저장소 hash 불변",
+   "컨트롤 LIVE_OR_UNKNOWN(r4 cases.md:178)"
+  ],
+  "literals": {
+   "details_final": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요.",
+   "forbidden": [
+    "세션: <이전 id>",
+    "녹음 상태:",
+    "확정 청크:",
+    "건강 정보:"
+   ]
+  },
+  "expect_src": "cases-draft.md:161-162; r4 cases.md:178; r4 contract.md:259",
+  "base_expected": "FAIL-D",
+  "base_reason": "details는 :804가 잡아 SAFE로 같지만 get_session(B)(:801)이 ai_bridge.selection(:803)보다 먼저 실패해 AI 패널이 A로 남음 → P-b 단언 FAIL. E 컨트롤 LIVE_OR_UNKNOWN은 OBS1-FIX로 이미 같음",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M3",
+   "M4"
+  ],
+  "mutants_recommended": [
+   "M24"
+  ],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "예외 행: 손상 전 READY 단언, 뒤는 HISTORY_UNAVAILABLE 계열 관측을 기대(r4 contract.md:86-87)"
+ },
+ {
+  "id": "GSP01B-Q2-N",
+  "family": "T2",
+  "row": "Q2",
+  "exception": null,
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": null,
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용)·B, D=N(녹음 객체 없음). A 선택 정상 표시 → READY 단언 → 실제 deletion-journal .tmp- 잔여 생성(G05-UI-0057 기법, test_pending_deletion_ui.py:437-468)",
+  "action": "B 선택 → timer.stop() 뒤 _tick() 3회",
+  "expect": [
+   "선택 직후 details에 금지 부분문자열 없음(WAIT, M24)",
+   "settle 뒤 details == SAFE 정확 일치, \"녹음 상태:\" 없음",
+   "AI 패널 P-b 초기화: 비활성, panel.session_id None, 표·요약·versions에 A 내용 없음(M4)",
+   "excepthook 0",
+   "저장소 hash 불변",
+   "컨트롤 IDLE",
+   "매 tick excepthook 0(ai_bridge.tick의 panel.load(B) 실패와 D=A·E의 chunks 실패 격리) [추론]",
+   "매 tick 장치·저장 alert·indicator·미터·삭제 대기 갱신(O-f) [추론]"
+  ],
+  "literals": {
+   "details_final": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요.",
+   "forbidden": [
+    "세션: <이전 id>",
+    "녹음 상태:",
+    "확정 청크:",
+    "건강 정보:"
+   ]
+  },
+  "expect_src": "cases-draft.md:161-162; r4 cases.md:178; r4 contract.md:259",
+  "base_expected": "FAIL-D",
+  "base_reason": "첫 tick에서 ai_bridge.tick → panel.load(B) → DHU가 _tick 밖으로(readmodel.md:41 trace). D=A·E는 매 tick chunks(:1465) DHU도 전파. 미터·삭제 대기 미갱신",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [
+   "원문 기대는 \"Q1 + tick 3회\"뿐(cases-draft.md:162). 공통 O-a~O-g 적용으로 읽음(rows.md §6 U7)"
+  ],
+  "mutants_required": [],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "예외 행: 손상 전 READY 단언, 뒤는 HISTORY_UNAVAILABLE 계열 관측을 기대(r4 contract.md:86-87)"
+ },
+ {
+  "id": "GSP01B-Q2-A",
+  "family": "T2",
+  "row": "Q2",
+  "exception": null,
+  "D": "A",
+  "D_def": "녹음 중(ACTIVE)",
+  "injection": null,
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용)·B, D=A(녹음 중(ACTIVE)). A 선택 정상 표시 → READY 단언 → 실제 deletion-journal .tmp- 잔여 생성(G05-UI-0057 기법, test_pending_deletion_ui.py:437-468)",
+  "action": "B 선택 → timer.stop() 뒤 _tick() 3회",
+  "expect": [
+   "선택 직후 details에 금지 부분문자열 없음(WAIT, M24)",
+   "settle 뒤 details == SAFE 정확 일치, \"녹음 상태:\" 없음",
+   "AI 패널 P-b 초기화: 비활성, panel.session_id None, 표·요약·versions에 A 내용 없음(M4)",
+   "excepthook 0",
+   "저장소 hash 불변",
+   "컨트롤 LIVE(메모리 ACTIVE, 읽기 0) [추론: OBS1-FIX RM-01 규칙]",
+   "매 tick excepthook 0(ai_bridge.tick의 panel.load(B) 실패와 D=A·E의 chunks 실패 격리) [추론]",
+   "매 tick 장치·저장 alert·indicator·미터·삭제 대기 갱신(O-f) [추론]"
+  ],
+  "literals": {
+   "details_final": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요.",
+   "forbidden": [
+    "세션: <이전 id>",
+    "녹음 상태:",
+    "확정 청크:",
+    "건강 정보:"
+   ]
+  },
+  "expect_src": "cases-draft.md:161-162; r4 cases.md:178; r4 contract.md:259",
+  "base_expected": "FAIL-D",
+  "base_reason": "첫 tick에서 ai_bridge.tick → panel.load(B) → DHU가 _tick 밖으로(readmodel.md:41 trace). D=A·E는 매 tick chunks(:1465) DHU도 전파. 미터·삭제 대기 미갱신",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [
+   "원문 기대는 \"Q1 + tick 3회\"뿐(cases-draft.md:162). 공통 O-a~O-g 적용으로 읽음(rows.md §6 U7)",
+   "녹음 중 .tmp- 잔여는 writer 실패(storage_failed)를 낼 수 있음(OBS1-FIX r2 case-space.md:50-51) [추론]"
+  ],
+  "mutants_required": [],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "예외 행: 손상 전 READY 단언, 뒤는 HISTORY_UNAVAILABLE 계열 관측을 기대(r4 contract.md:86-87)"
+ },
+ {
+  "id": "GSP01B-Q2-E",
+  "family": "T2",
+  "row": "Q2",
+  "exception": null,
+  "D": "E",
+  "D_def": "끝난 뒤 session_id 유지(ENDED, DB FINALIZED)",
+  "injection": null,
+  "callback": null,
+  "setup": "세션 A(정상, AI 내용)·B, D=E(끝난 뒤 session_id 유지(ENDED, DB FINALIZED)). A 선택 정상 표시 → READY 단언 → 실제 deletion-journal .tmp- 잔여 생성(G05-UI-0057 기법, test_pending_deletion_ui.py:437-468)",
+  "action": "B 선택 → timer.stop() 뒤 _tick() 3회",
+  "expect": [
+   "선택 직후 details에 금지 부분문자열 없음(WAIT, M24)",
+   "settle 뒤 details == SAFE 정확 일치, \"녹음 상태:\" 없음",
+   "AI 패널 P-b 초기화: 비활성, panel.session_id None, 표·요약·versions에 A 내용 없음(M4)",
+   "excepthook 0",
+   "저장소 hash 불변",
+   "컨트롤 LIVE_OR_UNKNOWN(r4 cases.md:178)",
+   "매 tick excepthook 0(ai_bridge.tick의 panel.load(B) 실패와 D=A·E의 chunks 실패 격리) [추론]",
+   "매 tick 장치·저장 alert·indicator·미터·삭제 대기 갱신(O-f) [추론]"
+  ],
+  "literals": {
+   "details_final": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요.",
+   "forbidden": [
+    "세션: <이전 id>",
+    "녹음 상태:",
+    "확정 청크:",
+    "건강 정보:"
+   ]
+  },
+  "expect_src": "cases-draft.md:161-162; r4 cases.md:178; r4 contract.md:259",
+  "base_expected": "FAIL-D",
+  "base_reason": "첫 tick에서 ai_bridge.tick → panel.load(B) → DHU가 _tick 밖으로(readmodel.md:41 trace). D=A·E는 매 tick chunks(:1465) DHU도 전파. 미터·삭제 대기 미갱신",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [
+   "원문 기대는 \"Q1 + tick 3회\"뿐(cases-draft.md:162). 공통 O-a~O-g 적용으로 읽음(rows.md §6 U7)"
+  ],
+  "mutants_required": [],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "예외 행: 손상 전 READY 단언, 뒤는 HISTORY_UNAVAILABLE 계열 관측을 기대(r4 contract.md:86-87)"
+ },
+ {
+  "id": "GSP01B-Q3-N",
+  "family": "T2",
+  "row": "Q3",
+  "exception": null,
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": null,
+  "callback": null,
+  "setup": "Q1-N 상태(B 실패 표시)",
+  "action": "손상 제거 → 명시 새로고침 → 감사 끝 → READY 재단언 → B 정상 표시까지 settle",
+  "expect": [
+   "details는 B 정상 상세(O-h, research/readmodel.md:309): \"세션: B\", \"녹음 상태:\" 포함",
+   "AI 패널 B로 활성",
+   "C-R1 부가 권고: 선택 slot이 직접 부르는 GUI thread get_session·chunks·capture_health 0(r2 research/unit-b.md:230-236)",
+   "컨트롤 IDLE",
+   "excepthook 0"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:163; r4 cases.md:179",
+  "base_expected": "COND",
+  "base_reason": "표시는 BASE도 같음(동기 읽기 성공) → 표시 oracle만이면 PASS. C-R1 spy를 붙이면 BASE의 GUI thread 동기 읽기(:801-803, :823)로 FAIL",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "예외 행: 손상 전 READY, 손상 제거·새로고침 감사 뒤 READY 재단언(r4 contract.md:88)"
+ },
+ {
+  "id": "GSP01B-Q3-E",
+  "family": "T2",
+  "row": "Q3",
+  "exception": null,
+  "D": "E",
+  "D_def": "끝난 뒤 session_id 유지(ENDED, DB FINALIZED)",
+  "injection": null,
+  "callback": null,
+  "setup": "Q1-E 상태(B 실패 표시)",
+  "action": "손상 제거 → 명시 새로고침 → 감사 끝 → READY 재단언 → B 정상 표시까지 settle",
+  "expect": [
+   "details는 B 정상 상세(O-h, research/readmodel.md:309): \"세션: B\", \"녹음 상태:\" 포함",
+   "AI 패널 B로 활성",
+   "C-R1 부가 권고: 선택 slot이 직접 부르는 GUI thread get_session·chunks·capture_health 0(r2 research/unit-b.md:230-236)",
+   "컨트롤 IDLE(r4 cases.md:179)",
+   "excepthook 0"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:163; r4 cases.md:179",
+  "base_expected": "COND",
+  "base_reason": "표시는 BASE도 같음(동기 읽기 성공) → 표시 oracle만이면 PASS. C-R1 spy를 붙이면 BASE의 GUI thread 동기 읽기(:801-803, :823)로 FAIL",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "예외 행: 손상 전 READY, 손상 제거·새로고침 감사 뒤 READY 재단언(r4 contract.md:88)"
+ },
+ {
+  "id": "GSP01B-Q4-resB-resC-late-ok",
+  "family": "T2",
+  "row": "Q4",
+  "exception": null,
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": null,
+  "callback": null,
+  "setup": "D=N [추론], 세션 A·B·C 정상(late-fail은 B worker 읽기 실패: 주입 권고, rows.md §6 U8). 감사·settle 끝, _history_needs_refresh is False",
+  "action": "A 정상 → B 선택(선택 worker 함수 안 barrier로 보류) → C 선택(비동기) → B 해제 → C 결과 전 관측 → C 결과 적용",
+  "expect": [
+   "B 해제·적용 직후 details == WAIT(C의 대기 문구), B 내용·B 실패 문구(SAFE) 없음",
+   "최종 details = C 정상 상세",
+   "선택 읽기 task 사이의 실행 순서 기록 == 제출 순서(감사·inventory·pending 제외)",
+   "C 선택 직후 금지 부분문자열 없음(M24)",
+   "C-R1 부가 권고(r2 research/unit-b.md:236)",
+   "excepthook 0"
+  ],
+  "literals": {
+   "details_mid": "세션 상태 확인 중 · 원본과 상태를 변경하지 않습니다",
+   "details_mid_absent": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요."
+  },
+  "expect_src": "r4 cases.md:150; r2 research/unit-b.md:397",
+  "base_expected": "FAIL-D",
+  "base_reason": "BASE는 선택 읽기가 동기라 B 보류 seam이 없고, C 선택 즉시 일반 상세라 WAIT 관측이 없음",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M8"
+  ],
+  "mutants_recommended": [
+   "M24"
+  ],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "순서 행: 보류 전 감사·settle 완료, 시작 때 _history_needs_refresh is False, 보류 중 audit() 금지, 순서 기록은 선택 읽기 task만(r4 contract.md:91)"
+ },
+ {
+  "id": "GSP01B-Q4-resB-resC-late-fail",
+  "family": "T2",
+  "row": "Q4",
+  "exception": null,
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": null,
+  "callback": null,
+  "setup": "D=N [추론], 세션 A·B·C 정상(late-fail은 B worker 읽기 실패: 주입 권고, rows.md §6 U8). 감사·settle 끝, _history_needs_refresh is False",
+  "action": "A 정상 → B 선택(선택 worker 함수 안 barrier로 보류) → C 선택(비동기) → B 해제 → C 결과 전 관측 → C 결과 적용",
+  "expect": [
+   "B 해제·적용 직후 details == WAIT(C의 대기 문구), B 내용·B 실패 문구(SAFE) 없음",
+   "최종 details = C 정상 상세",
+   "선택 읽기 task 사이의 실행 순서 기록 == 제출 순서(감사·inventory·pending 제외)",
+   "C 선택 직후 금지 부분문자열 없음(M24)",
+   "C-R1 부가 권고(r2 research/unit-b.md:236)",
+   "excepthook 0"
+  ],
+  "literals": {
+   "details_mid": "세션 상태 확인 중 · 원본과 상태를 변경하지 않습니다",
+   "details_mid_absent": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요."
+  },
+  "expect_src": "r4 cases.md:150; r2 research/unit-b.md:397",
+  "base_expected": "FAIL-D",
+  "base_reason": "BASE는 선택 읽기가 동기라 B 보류 seam이 없고, C 선택 즉시 일반 상세라 WAIT 관측이 없음",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M8"
+  ],
+  "mutants_recommended": [
+   "M24"
+  ],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "순서 행: 보류 전 감사·settle 완료, 시작 때 _history_needs_refresh is False, 보류 중 audit() 금지, 순서 기록은 선택 읽기 task만(r4 contract.md:91)"
+ },
+ {
+  "id": "GSP01B-Q4S-directory-only-late-ok",
+  "family": "T2",
+  "row": "Q4S",
+  "exception": null,
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": null,
+  "callback": null,
+  "setup": "D=N [추론], A·B 정상, C는 inventory DIRECTORY_ONLY 항목. 감사·settle 끝",
+  "action": "A → B(보류) → C 선택(DIRECTORY_ONLY 동기 표시) → B 해제·적용(B 성공)",
+  "expect": [
+   "details == C의 DIRECTORY_ONLY 문구 그대로(리터럴 계약 문서에 없음, BASE app/recovery.py:290-295 참고, rows.md §6 U5)",
+   "AI 패널 비활성 유지",
+   "B 결과 적용 0",
+   "excepthook 0"
+  ],
+  "literals": {},
+  "expect_src": "r4 cases.md:151; r2 research/unit-b.md:398",
+  "base_expected": "FAIL-S",
+  "base_reason": "보류 seam 없음(동기 읽기). 최종 상태 oracle(DIRECTORY_ONLY 문구·패널 비활성)은 BASE도 만족 가능 [추론]",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M8"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "순서 행: 보류 전 감사·settle 완료, 시작 때 _history_needs_refresh is False, 보류 중 audit() 금지, 순서 기록은 선택 읽기 task만(r4 contract.md:91); 행 동작이 영수증 직접 요구(r4 contract.md:97)"
+ },
+ {
+  "id": "GSP01B-Q4S-directory-only-late-fail",
+  "family": "T2",
+  "row": "Q4S",
+  "exception": null,
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": null,
+  "callback": null,
+  "setup": "D=N [추론], A·B 정상, C는 inventory DIRECTORY_ONLY 항목. 감사·settle 끝",
+  "action": "A → B(보류) → C 선택(DIRECTORY_ONLY 동기 표시) → B 해제·적용(B 실패)",
+  "expect": [
+   "details == C의 DIRECTORY_ONLY 문구 그대로(리터럴 계약 문서에 없음, BASE app/recovery.py:290-295 참고, rows.md §6 U5)",
+   "AI 패널 비활성 유지",
+   "B 결과 적용 0",
+   "excepthook 0"
+  ],
+  "literals": {},
+  "expect_src": "r4 cases.md:151; r2 research/unit-b.md:398",
+  "base_expected": "FAIL-S",
+  "base_reason": "보류 seam 없음(동기 읽기). 최종 상태 oracle(DIRECTORY_ONLY 문구·패널 비활성)은 BASE도 만족 가능 [추론]",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M8"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "순서 행: 보류 전 감사·settle 완료, 시작 때 _history_needs_refresh is False, 보류 중 audit() 금지, 순서 기록은 선택 읽기 task만(r4 contract.md:91); 행 동작이 영수증 직접 요구(r4 contract.md:97)"
+ },
+ {
+  "id": "GSP01B-Q7-inventory",
+  "family": "T2",
+  "row": "Q7",
+  "exception": null,
+  "D": null,
+  "D_def": null,
+  "injection": null,
+  "callback": null,
+  "setup": "실제 .tmp- 손상(예외 행). inventory 요청 합치기 대기 1개 이상",
+  "action": "inventory complete 처리 중 실패 → 다음 합친 요청",
+  "expect": [
+   "요청 합치기 계속: _inventory_loading 고착 0, 최신 합친 요청 시작 [추론]",
+   "excepthook 0",
+   "원문 기대는 한 줄뿐(cases-draft.md:167, rows.md §6 U6)"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:167",
+  "base_expected": "PASS",
+  "base_reason": "r1 결함 경로(complete 안 _update_controls 예외, readmodel.md:55-56)는 OBS1-FIX _recording_live(:513-516)가 없앰. _render_sessions list_sessions DHU는 :730이 잡음 [추론]",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "예외 행: 손상 전 READY 단언, 뒤는 HISTORY_UNAVAILABLE 계열 관측을 기대(r4 contract.md:86-87)"
+ },
+ {
+  "id": "GSP01B-Q7-pending",
+  "family": "T2",
+  "row": "Q7",
+  "exception": null,
+  "D": null,
+  "D_def": null,
+  "injection": null,
+  "callback": null,
+  "setup": "실제 .tmp- 손상(예외 행). pending 요청 합치기 대기 1개 이상",
+  "action": "pending complete 처리 중 실패 → 다음 합친 요청",
+  "expect": [
+   "요청 합치기 계속: _pending_loading 고착 0, 최신 합친 요청 시작 [추론]",
+   "excepthook 0",
+   "원문 기대는 한 줄뿐(cases-draft.md:167, rows.md §6 U6)"
+  ],
+  "literals": {},
+  "expect_src": "cases-draft.md:167",
+  "base_expected": "PASS",
+  "base_reason": "r1 결함 경로(complete 안 _update_controls 예외, readmodel.md:55-56)는 OBS1-FIX _recording_live(:513-516)가 없앰. _render_sessions list_sessions DHU는 :730이 잡음 [추론]",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "예외 행: 손상 전 READY 단언, 뒤는 HISTORY_UNAVAILABLE 계열 관측을 기대(r4 contract.md:86-87)"
+ },
+ {
+  "id": "GSP01B-Q8-track-health-detail",
+  "family": "T2",
+  "row": "Q8",
+  "exception": null,
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": null,
+  "callback": null,
+  "setup": "D=N [추론], A·B 정상(B에 건강 이력). 감사·settle 끝",
+  "action": "A 정착 → B 선택(선택 읽기 B 보류) → show_track_health_details() → 건강 done 적용 → B 해제·적용",
+  "expect": [
+   "최종 details = 건강 결과(꼬리 문구 중 fixture에 맞는 것 포함)",
+   "\"녹음 상태:\"·\"확정 청크:\" 없음",
+   "AI 패널 B",
+   "excepthook 0"
+  ],
+  "literals": {
+   "health_tail_one_of": [
+    "현재 snapshot 상세 마지막 페이지",
+    "다음 페이지 있음 · 미조회는 유실 0을 뜻하지 않습니다"
+   ]
+  },
+  "expect_src": "r4 cases.md:157-159; r2 research/unit-b.md:137-143",
+  "base_expected": "FAIL-S",
+  "base_reason": "보류 seam 없음. BASE 동기 흐름의 최종 details는 명시 상세(건강·복구·확정 결과)라 최종 상태 oracle은 만족 가능 [추론]",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [],
+  "mutants_recommended": [
+   "M21"
+  ],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "순서 행: 보류 전 감사·settle 완료, 시작 때 _history_needs_refresh is False, 보류 중 audit() 금지, 순서 기록은 선택 읽기 task만(r4 contract.md:91); 행 동작이 영수증 직접 요구(r4 contract.md:97)"
+ },
+ {
+  "id": "GSP01B-Q8-review-details-recover",
+  "family": "T2",
+  "row": "Q8",
+  "exception": null,
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": null,
+  "callback": null,
+  "setup": "D=N [추론], B는 복구 가능(INTERRUPTED 등). 감사·settle 끝",
+  "action": "B 선택(읽기 v0 보류) → recover_selected() → done(내부 refresh_sessions가 v1 요청 뒤 review 설정) → v0 해제 → v1 적용",
+  "expect": [
+   "최종 details = 복구 결과 문구",
+   "v0 결과 버림, \"녹음 상태:\" 없음",
+   "excepthook 0"
+  ],
+  "literals": {
+   "details_contains": [
+    "다음 행동: 복구 검토 / 세션 확정 / 세션 삭제"
+   ]
+  },
+  "expect_src": "r4 cases.md:157-159; r2 research/unit-b.md:137-143",
+  "base_expected": "FAIL-S",
+  "base_reason": "보류 seam 없음. BASE 동기 흐름의 최종 details는 명시 상세(건강·복구·확정 결과)라 최종 상태 oracle은 만족 가능 [추론]",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M8"
+  ],
+  "mutants_recommended": [
+   "M22"
+  ],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "순서 행: 보류 전 감사·settle 완료, 시작 때 _history_needs_refresh is False, 보류 중 audit() 금지, 순서 기록은 선택 읽기 task만(r4 contract.md:91); 행 동작이 영수증 직접 요구(r4 contract.md:97)"
+ },
+ {
+  "id": "GSP01B-Q8-review-details-finalize",
+  "family": "T2",
+  "row": "Q8",
+  "exception": null,
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": null,
+  "callback": null,
+  "setup": "D=N [추론], B는 확정 가능. 감사·settle 끝",
+  "action": "B 선택(읽기 v0 보류) → finalize_selected()(확인 승인 주입) → done(내부 refresh_sessions가 v1 요청 뒤 review 설정) → v0 해제 → v1 적용",
+  "expect": [
+   "최종 details = 확정 결과 문구",
+   "v0 결과 버림, \"녹음 상태:\" 없음",
+   "excepthook 0"
+  ],
+  "literals": {
+   "details_contains": [
+    "세션을 확정했습니다",
+    "다음 행동: 내보내기 / 전사 요청 / 세션 삭제"
+   ]
+  },
+  "expect_src": "r4 cases.md:157-159; r2 research/unit-b.md:137-143",
+  "base_expected": "FAIL-S",
+  "base_reason": "보류 seam 없음. BASE 동기 흐름의 최종 details는 명시 상세(건강·복구·확정 결과)라 최종 상태 oracle은 만족 가능 [추론]",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M8"
+  ],
+  "mutants_recommended": [
+   "M22"
+  ],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "순서 행: 보류 전 감사·settle 완료, 시작 때 _history_needs_refresh is False, 보류 중 audit() 금지, 순서 기록은 선택 읽기 task만(r4 contract.md:91); 행 동작이 영수증 직접 요구(r4 contract.md:97)"
+ },
+ {
+  "id": "GSP01B-QG-closing-requested",
+  "family": "T2",
+  "row": "QG",
+  "exception": null,
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": null,
+  "callback": null,
+  "setup": "D=N [추론], A·B. 감사·settle 끝",
+  "action": "B 선택(선택 읽기 보류) → 닫기 요청(_closing_requested) → 결과 도착(해제는 파괴 전 또는 다른 thread timer, r2 research/unit-b.md:98-101)",
+  "expect": [
+   "결과 적용 0",
+   "excepthook 0",
+   "stderr의 \"Internal C++ object already deleted\" 0"
+  ],
+  "literals": {
+   "stderr_absent": "Internal C++ object already deleted"
+  },
+  "expect_src": "r4 cases.md:153",
+  "base_expected": "FAIL-S",
+  "base_reason": "보류할 비동기 선택 읽기가 없음. 적용 0·excepthook 0은 BASE도 자명하게 만족 [추론]",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [],
+  "mutants_recommended": [
+   "M20"
+  ],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "순서 행: 보류 전 감사·settle 완료, 시작 때 _history_needs_refresh is False, 보류 중 audit() 금지, 순서 기록은 선택 읽기 task만(r4 contract.md:91)"
+ },
+ {
+  "id": "GSP01B-QG-destroyed",
+  "family": "T2",
+  "row": "QG",
+  "exception": null,
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": null,
+  "callback": null,
+  "setup": "D=N [추론], A·B. 감사·settle 끝",
+  "action": "B 선택(선택 읽기 보류) → 창 파괴 → 결과 도착(해제는 파괴 전 또는 다른 thread timer, r2 research/unit-b.md:98-101)",
+  "expect": [
+   "결과 적용 0",
+   "excepthook 0",
+   "stderr의 \"Internal C++ object already deleted\" 0"
+  ],
+  "literals": {
+   "stderr_absent": "Internal C++ object already deleted"
+  },
+  "expect_src": "r4 cases.md:153",
+  "base_expected": "FAIL-S",
+  "base_reason": "보류할 비동기 선택 읽기가 없음. 적용 0·excepthook 0은 BASE도 자명하게 만족 [추론]",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [],
+  "mutants_recommended": [
+   "M20"
+  ],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "순서 행: 보류 전 감사·settle 완료, 시작 때 _history_needs_refresh is False, 보류 중 audit() 금지, 순서 기록은 선택 읽기 task만(r4 contract.md:91)"
+ },
+ {
+  "id": "GSP01B-Q1S-same-selection-failure",
+  "family": "T2",
+  "row": "Q1S",
+  "exception": null,
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": null,
+  "callback": null,
+  "setup": "D=N [추론], A 정상 표시 → A의 세션 데이터 손상(이력 READY 유지, 예 chunk descriptor 손상. inventory inspection_error를 만드는 손상은 금지)",
+  "action": "새로고침(선택 불변)",
+  "expect": [
+   "대기 문구 없이 details == SAFE 정확 일치",
+   "\"녹음 상태:\" 없음",
+   "AI 패널 비활성 + 내용 유지(GD-25 같은 선택 재읽기 실패, r4 contract.md:324)",
+   "excepthook 0"
+  ],
+  "literals": {
+   "details_final": "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요."
+  },
+  "expect_src": "r4 cases.md:154-155",
+  "base_expected": "PASS",
+  "base_reason": "새로고침 → _render_sessions → 같은 선택 _session_selected(:765) → chunks X4가 :804에서 잡혀 SAFE(:808-810) [추론]. 손상이 inspection_error를 만들면 :788-793 동기 분기로 깨짐",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M3"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + READY; 새로고침 목록 조회가 영수증 직접 요구(r4 contract.md:97)"
+ },
+ {
+  "id": "GSP01B-Q9-stop-while-selection-read-pending",
+  "family": "T2",
+  "row": "Q9",
+  "exception": null,
+  "D": "A",
+  "D_def": "녹음 중(ACTIVE)",
+  "injection": null,
+  "callback": null,
+  "setup": "D=A 녹음 중. 감사·settle 끝",
+  "action": "선택 읽기 보류(선택 worker 함수 안 barrier, Library.get_session 전체에 걸지 않음) → 정지 클릭",
+  "expect": [
+   "정지 dispatch·완료",
+   "busy False",
+   "선택 읽기가 제어 pool을 막지 않음(M23)",
+   "excepthook 0"
+  ],
+  "literals": {},
+  "expect_src": "r4 cases.md:156, :181",
+  "base_expected": "FAIL-S",
+  "base_reason": "보류할 비동기 선택 읽기가 없음(동기). 정지 자체는 BASE도 동작 [추론]",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [],
+  "mutants_recommended": [
+   "M23"
+  ],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "순서 행: 보류 전 감사·settle 완료, 시작 때 _history_needs_refresh is False, 보류 중 audit() 금지, 순서 기록은 선택 읽기 task만(r4 contract.md:91)"
+ },
+ {
+  "id": "GSP01B-L01",
+  "family": "L",
+  "row": "L01",
+  "exception": null,
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": null,
+  "callback": null,
+  "setup": "48 kHz(L04는 system 44.1 kHz 추가), DesktopRecorder + ControlledSource, 실제 MainWindow, timer.stop() 뒤 _tick() 직접 호출(research/readmodel.md:182-186)",
+  "action": "창만 연다",
+  "expect": [
+   "captured.text() == 기대 리터럴(정확 일치)",
+   "captured.accessibleName() == 접근성 이름"
+  ],
+  "literals": {
+   "accessibleName": "트랙별 수락된 오디오 시간; 경과 시간과 다릅니다",
+   "captured": "수락된 오디오: 없음"
+  },
+  "expect_src": "cases-draft.md:175",
+  "base_expected": "PASS",
+  "base_reason": "BASE :270-271",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84)"
+ },
+ {
+  "id": "GSP01B-L02",
+  "family": "L",
+  "row": "L02",
+  "exception": null,
+  "D": "A",
+  "D_def": "녹음 중(ACTIVE)",
+  "injection": null,
+  "callback": null,
+  "setup": "48 kHz(L04는 system 44.1 kHz 추가), DesktopRecorder + ControlledSource, 실제 MainWindow, timer.stop() 뒤 _tick() 직접 호출(research/readmodel.md:182-186)",
+  "action": "mic 48k 시작, 수락 0 → 비busy tick",
+  "expect": [
+   "captured.text() == 기대 리터럴(정확 일치)"
+  ],
+  "literals": {
+   "captured": "수락된 오디오 (저장 확정과 별개): mic 0.00초"
+  },
+  "expect_src": "cases-draft.md:176",
+  "base_expected": "PASS",
+  "base_reason": "BASE :1465-1476, frames 0",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [],
+  "mutants_recommended": [],
+  "mutants_optional": [
+   "M14"
+  ],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84)"
+ },
+ {
+  "id": "GSP01B-L03",
+  "family": "L",
+  "row": "L03",
+  "exception": null,
+  "D": "A",
+  "D_def": "녹음 중(ACTIVE)",
+  "injection": null,
+  "callback": null,
+  "setup": "48 kHz(L04는 system 44.1 kHz 추가), DesktopRecorder + ControlledSource, 실제 MainWindow, timer.stop() 뒤 _tick() 직접 호출(research/readmodel.md:182-186)",
+  "action": "mic 480×3 수락, 큰 chunk_frames로 봉인 전 → tick",
+  "expect": [
+   "captured.text() == 기대 리터럴(정확 일치)",
+   "시험이 읽은 library.chunks frame 합 0(저장 확정과 별개)"
+  ],
+  "literals": {
+   "sealed_frames_sum": 0,
+   "captured": "수락된 오디오 (저장 확정과 별개): mic 0.03초"
+  },
+  "expect_src": "cases-draft.md:177",
+  "base_expected": "PASS",
+  "base_reason": "봉인 0 + 현재 1440",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [],
+  "mutants_recommended": [],
+  "mutants_optional": [
+   "M13",
+   "M14"
+  ],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84)"
+ },
+ {
+  "id": "GSP01B-L04",
+  "family": "L",
+  "row": "L04",
+  "exception": null,
+  "D": "A",
+  "D_def": "녹음 중(ACTIVE)",
+  "injection": null,
+  "callback": null,
+  "setup": "48 kHz(L04는 system 44.1 kHz 추가), DesktopRecorder + ControlledSource, 실제 MainWindow, timer.stop() 뒤 _tick() 직접 호출(research/readmodel.md:182-186)",
+  "action": "mic 48k 1440 + system 44.1k 882(441×2) → tick. 44.1 kHz source는 새 모듈 지역(eval R8)",
+  "expect": [
+   "captured.text() == 기대 리터럴(정확 일치)"
+  ],
+  "literals": {
+   "captured": "수락된 오디오 (저장 확정과 별개): mic 0.03초 · system 0.02초"
+  },
+  "expect_src": "cases-draft.md:178; research/readmodel.md:193",
+  "base_expected": "PASS",
+  "base_reason": "트랙별 rate, recording.formats 순서",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [],
+  "mutants_recommended": [],
+  "mutants_optional": [
+   "M12",
+   "M13",
+   "M14"
+  ],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84)"
+ },
+ {
+  "id": "GSP01B-L05",
+  "family": "L",
+  "row": "L05",
+  "exception": null,
+  "D": "A",
+  "D_def": "녹음 중(ACTIVE)",
+  "injection": null,
+  "callback": null,
+  "setup": "48 kHz(L04는 system 44.1 kHz 추가), DesktopRecorder + ControlledSource, 실제 MainWindow, timer.stop() 뒤 _tick() 직접 호출(research/readmodel.md:182-186)",
+  "action": "L03 → pause(E1 1440 봉인) → resume → 480×2 → 비busy tick",
+  "expect": [
+   "captured.text() == 기대 리터럴(정확 일치)"
+  ],
+  "literals": {
+   "captured": "수락된 오디오 (저장 확정과 별개): mic 0.05초"
+  },
+  "expect_src": "cases-draft.md:179",
+  "base_expected": "PASS",
+  "base_reason": "봉인 E1 1440(epoch≠현재) + 현재 960",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M11"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [
+   "M14"
+  ],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84)"
+ },
+ {
+  "id": "GSP01B-L06",
+  "family": "L",
+  "row": "L06",
+  "exception": null,
+  "D": "A",
+  "D_def": "녹음 중(ACTIVE)",
+  "injection": null,
+  "callback": null,
+  "setup": "48 kHz(L04는 system 44.1 kHz 추가), DesktopRecorder + ControlledSource, 실제 MainWindow, timer.stop() 뒤 _tick() 직접 호출(research/readmodel.md:182-186)",
+  "action": "L05 → busy=True → tick",
+  "expect": [
+   "captured.text() == 기대 리터럴(정확 일치)"
+  ],
+  "literals": {
+   "captured": "수락된 오디오 (저장 확정과 별개): mic 0.05초"
+  },
+  "expect_src": "r4 cases.md:143; cases-draft.md:180",
+  "base_expected": "FAIL-D",
+  "base_reason": "원문 \"HEAD는 0.02다\": busy면 chunks=[](:1465)라 previous 0 → mic 0.02초",
+  "base_basis": "[원문 HEAD 값, 정적]",
+  "notes": [
+   "M19는 L06에서 HEAD와 같은 0.02 [원문 r2 research/unit-b.md:465]"
+  ],
+  "mutants_required": [
+   "M11"
+  ],
+  "mutants_recommended": [
+   "M19"
+  ],
+  "mutants_optional": [
+   "M14"
+  ],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84)"
+ },
+ {
+  "id": "GSP01B-L07",
+  "family": "L",
+  "row": "L07",
+  "exception": null,
+  "D": "E",
+  "D_def": "끝난 뒤 session_id 유지(ENDED, DB FINALIZED)",
+  "injection": null,
+  "callback": null,
+  "setup": "48 kHz(L04는 system 44.1 kHz 추가), DesktopRecorder + ControlledSource, 실제 MainWindow, timer.stop() 뒤 _tick() 직접 호출(research/readmodel.md:182-186)",
+  "action": "L05 → stop → tick",
+  "expect": [
+   "captured.text() == 기대 리터럴(정확 일치)"
+  ],
+  "literals": {
+   "captured": "수락된 오디오 (저장 확정과 별개): mic 0.05초"
+  },
+  "expect_src": "cases-draft.md:181",
+  "base_expected": "PASS",
+  "base_reason": "stop은 epoch를 바꾸지 않음, 봉인 E1 + 현재 960",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [],
+  "mutants_recommended": [],
+  "mutants_optional": [
+   "M14"
+  ],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84)"
+ },
+ {
+  "id": "GSP01B-L08",
+  "family": "L",
+  "row": "L08",
+  "exception": null,
+  "D": "A",
+  "D_def": "녹음 중(ACTIVE)",
+  "injection": {
+   "point": "ChunkWriter.seal OSError(G05-FIX2-0002 방식)"
+  },
+  "callback": null,
+  "setup": "48 kHz(L04는 system 44.1 kHz 추가), DesktopRecorder + ControlledSource, 실제 MainWindow, timer.stop() 뒤 _tick() 직접 호출(research/readmodel.md:182-186)",
+  "action": "480 수락 → 봉인 실패 주입(ChunkWriter.seal OSError, G05-FIX2-0002 방식) → tick",
+  "expect": [
+   "captured.text() == 기대 리터럴(정확 일치)",
+   "indicator == 저장 실패 tick 문구",
+   "warning == 저장 실패 alert 문구",
+   "\"REC\" not in indicator",
+   "봉인 합 0"
+  ],
+  "literals": {
+   "indicator": "저장 오류 · 녹음 지속을 확인할 수 없습니다",
+   "warning": "확정된 원본은 보존됩니다. 정지 후 복구 정보를 확인하세요.",
+   "indicator_not_contains": "REC",
+   "sealed_frames_sum": 0,
+   "captured": "수락된 오디오 (저장 확정과 별개): mic 0.01초"
+  },
+  "expect_src": "cases-draft.md:182; research/readmodel.md:197",
+  "base_expected": "PASS",
+  "base_reason": "BASE :1458-1460",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M15"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [
+   "M14",
+   "M16"
+  ],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84)"
+ },
+ {
+  "id": "GSP01B-L09",
+  "family": "L",
+  "row": "L09",
+  "exception": null,
+  "D": "A",
+  "D_def": "녹음 중(ACTIVE)",
+  "injection": null,
+  "callback": null,
+  "setup": "48 kHz(L04는 system 44.1 kHz 추가), DesktopRecorder + ControlledSource, 실제 MainWindow, timer.stop() 뒤 _tick() 직접 호출(research/readmodel.md:182-186)",
+  "action": "L08에서 tick 없이 _show_capture_status()만",
+  "expect": [
+   "indicator == 저장 실패 capture_status 문구"
+  ],
+  "literals": {
+   "indicator": "저장 오류 · 확정된 원본 보존 · 종료 확인 필요"
+  },
+  "expect_src": "cases-draft.md:183",
+  "base_expected": "PASS",
+  "base_reason": "BASE status.py:30",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [
+   "M15"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [
+   "M14"
+  ],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84)"
+ },
+ {
+  "id": "GSP01B-L10",
+  "family": "L",
+  "row": "L10",
+  "exception": null,
+  "D": "A",
+  "D_def": "녹음 중(ACTIVE)",
+  "injection": null,
+  "callback": null,
+  "setup": "48 kHz(L04는 system 44.1 kHz 추가), DesktopRecorder + ControlledSource, 실제 MainWindow, timer.stop() 뒤 _tick() 직접 호출(research/readmodel.md:182-186)",
+  "action": "1 frame 수락 → tick",
+  "expect": [
+   "captured.text() == 기대 리터럴(정확 일치)"
+  ],
+  "literals": {
+   "captured": "수락된 오디오 (저장 확정과 별개): mic 0.00초"
+  },
+  "expect_src": "cases-draft.md:184",
+  "base_expected": "PASS",
+  "base_reason": "1×100/48000 → 0.00(REC 여부와 독립)",
+  "base_basis": "[추론] 정적 읽기(BASE main.py)",
+  "notes": [],
+  "mutants_required": [],
+  "mutants_recommended": [],
+  "mutants_optional": [
+   "M14"
+  ],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84)"
+ },
+ {
+  "id": "GSP01B-L11",
+  "family": "L",
+  "row": "L11",
+  "exception": {
+   "code": "X1",
+   "def": "ValidationError(\"DELETION_HISTORY_UNAVAILABLE\")",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "A",
+  "D_def": "녹음 중(ACTIVE)",
+  "injection": {
+   "point": "_tick chunks(recording.session_id)",
+   "fb6c500_line": ":1436",
+   "base_line": ":1465"
+  },
+  "callback": null,
+  "setup": "48 kHz(L04는 system 44.1 kHz 추가), DesktopRecorder + ControlledSource, 실제 MainWindow, timer.stop() 뒤 _tick() 직접 호출(research/readmodel.md:182-186)",
+  "action": "L05 → chunks X1 주입 → 480 수락 → tick",
+  "expect": [
+   "captured.text() == 기대 리터럴(정확 일치)",
+   "같은 tick 미터·삭제 대기 갱신",
+   "excepthook 0"
+  ],
+  "literals": {
+   "captured": "수락된 오디오 (저장 확정과 별개): mic 0.06초"
+  },
+  "expect_src": "r4 cases.md:144; r2 research/unit-b.md:286",
+  "base_expected": "FAIL-D",
+  "base_reason": "원문 \"HEAD는 0.05에서 멈춘다\": chunks 예외(:1465)로 captured 동결 + 예외 전파, 미터·삭제 대기 미갱신",
+  "base_basis": "[원문 HEAD 값, 정적]",
+  "notes": [
+   "M19(busy·실패 previous=0)는 L11에서 mic 0.03초 [산술]"
+  ],
+  "mutants_required": [
+   "M7",
+   "M11"
+  ],
+  "mutants_recommended": [
+   "M19"
+  ],
+  "mutants_optional": [
+   "M14"
+  ],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84)"
+ },
+ {
+  "id": "GSP01B-L12",
+  "family": "L",
+  "row": "L12",
+  "exception": null,
+  "D": "N",
+  "D_def": "녹음 객체 없음",
+  "injection": null,
+  "callback": null,
+  "setup": "48 kHz(L04는 system 44.1 kHz 추가), DesktopRecorder + ControlledSource, 실제 MainWindow, timer.stop() 뒤 _tick() 직접 호출(research/readmodel.md:182-186)",
+  "action": "L05 → 현재 녹음 세션 삭제(recorder.recording=None) → tick",
+  "expect": [
+   "captured.text() == 기대 리터럴(정확 일치)"
+  ],
+  "literals": {
+   "captured": "수락된 오디오: 없음"
+  },
+  "expect_src": "r4 cases.md:145; r2 research/unit-b.md:287",
+  "base_expected": "FAIL-D",
+  "base_reason": "원문 \"HEAD … 0.05초 잔류\": recording None이면 갱신 안 함(:1452)",
+  "base_basis": "[원문 HEAD 값, 정적]",
+  "notes": [],
+  "mutants_required": [],
+  "mutants_recommended": [
+   "M18"
+  ],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + READY; 녹음 세션 삭제가 영수증 직접 요구(r4 contract.md:97)"
+ },
+ {
+  "id": "GSP01B-L13",
+  "family": "L",
+  "row": "L13",
+  "exception": {
+   "code": "X1",
+   "def": "ValidationError(\"DELETION_HISTORY_UNAVAILABLE\")",
+   "src": "cases-draft.md:139; research/readmodel.md:19-26"
+  },
+  "D": "A",
+  "D_def": "녹음 중(ACTIVE)",
+  "injection": {
+   "point": "_tick chunks(recording.session_id)",
+   "fb6c500_line": ":1436",
+   "base_line": ":1465"
+  },
+  "callback": null,
+  "setup": "48 kHz(L04는 system 44.1 kHz 추가), DesktopRecorder + ControlledSource, 실제 MainWindow, timer.stop() 뒤 _tick() 직접 호출(research/readmodel.md:182-186)",
+  "action": "L05 → stop → 같은 mic로 새 녹음 → (첫 tick 전) chunks X1 주입 → 480 수락 → tick",
+  "expect": [
+   "captured.text() == 기대 리터럴(정확 일치)",
+   "excepthook 0"
+  ],
+  "literals": {
+   "M17_value": "수락된 오디오 (저장 확정과 별개): mic 0.04초",
+   "captured": "수락된 오디오 (저장 확정과 별개): mic 0.01초"
+  },
+  "expect_src": "r4 cases.md:146; r2 research/unit-b.md:288",
+  "base_expected": "FAIL-D",
+  "base_reason": "원문 \"HEAD … 0.05초(동결)\": chunks 예외로 마지막 값 동결 + 예외 전파",
+  "base_basis": "[원문 HEAD 값, 정적]",
+  "notes": [
+   "주입을 새 녹음 첫 tick 전에 걸어야 BASE(0.05)·정답(0.01)·M17(0.04)이 갈림(r2 research/unit-b.md:292)"
+  ],
+  "mutants_required": [],
+  "mutants_recommended": [
+   "M17"
+  ],
+  "mutants_optional": [
+   "M14"
+  ],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84)"
+ },
+ {
+  "id": "GSP01B-C16P-sf0-ack0-fail0",
+  "family": "C16P",
+  "row": "C16P",
+  "exception": null,
+  "D": "P",
+  "D_def": "control_mode=PAUSED(순수 함수)",
+  "injection": null,
+  "callback": null,
+  "setup": "CaptureProgress(control_mode=\"PAUSED\", storage_failed=False, ack_pending=False, failure=False)",
+  "action": "capture_status(facts) 호출(창 없음)",
+  "expect": [
+   "반환값 == 손 우선순위 표 리터럴(storage_failed > ack_pending > failure > PAUSED)"
+  ],
+  "literals": {
+   "capture_status": "Ⅱ 일시정지 · 중단 구간은 복원되지 않습니다",
+   "literal_src": "cases-draft.md:183(sf) / r4 contract.md:267(PAUSED)"
+  },
+  "expect_src": "cases-draft.md:193; r4 contract.md:267",
+  "base_expected": "PASS",
+  "base_reason": "BASE status.py:29-38 분기 순서가 기대 우선순위와 같음 [추론]",
+  "base_basis": "[추론] 정적 읽기(BASE status.py)",
+  "notes": [],
+  "mutants_required": [
+   "MC-1",
+   "MC-2"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "창 없음(순수 함수, r4 contract.md:83)"
+ },
+ {
+  "id": "GSP01B-C16P-sf0-ack0-fail1",
+  "family": "C16P",
+  "row": "C16P",
+  "exception": null,
+  "D": "P",
+  "D_def": "control_mode=PAUSED(순수 함수)",
+  "injection": null,
+  "callback": null,
+  "setup": "CaptureProgress(control_mode=\"PAUSED\", storage_failed=False, ack_pending=False, failure=True)",
+  "action": "capture_status(facts) 호출(창 없음)",
+  "expect": [
+   "반환값 == 손 우선순위 표 리터럴(storage_failed > ack_pending > failure > PAUSED)"
+  ],
+  "literals": {
+   "capture_status": "장치 오류 · 일부 원본 보존 · 상태 확인 필요",
+   "literal_src": "[BASE 원문] status.py:34 (계약 문서에 리터럴 없음, rows.md §6 U4)"
+  },
+  "expect_src": "cases-draft.md:193; r4 contract.md:267",
+  "base_expected": "PASS",
+  "base_reason": "BASE status.py:29-38 분기 순서가 기대 우선순위와 같음 [추론]",
+  "base_basis": "[추론] 정적 읽기(BASE status.py)",
+  "notes": [],
+  "mutants_required": [
+   "MC-2"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "창 없음(순수 함수, r4 contract.md:83)"
+ },
+ {
+  "id": "GSP01B-C16P-sf0-ack1-fail0",
+  "family": "C16P",
+  "row": "C16P",
+  "exception": null,
+  "D": "P",
+  "D_def": "control_mode=PAUSED(순수 함수)",
+  "injection": null,
+  "callback": null,
+  "setup": "CaptureProgress(control_mode=\"PAUSED\", storage_failed=False, ack_pending=True, failure=False)",
+  "action": "capture_status(facts) 호출(창 없음)",
+  "expect": [
+   "반환값 == 손 우선순위 표 리터럴(storage_failed > ack_pending > failure > PAUSED)"
+  ],
+  "literals": {
+   "capture_status": "종료 확인 대기 · 일부 원본 보존",
+   "literal_src": "[BASE 원문] status.py:32 (계약 문서에 리터럴 없음, rows.md §6 U4)"
+  },
+  "expect_src": "cases-draft.md:193; r4 contract.md:267",
+  "base_expected": "PASS",
+  "base_reason": "BASE status.py:29-38 분기 순서가 기대 우선순위와 같음 [추론]",
+  "base_basis": "[추론] 정적 읽기(BASE status.py)",
+  "notes": [],
+  "mutants_required": [
+   "MC-2"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "창 없음(순수 함수, r4 contract.md:83)"
+ },
+ {
+  "id": "GSP01B-C16P-sf0-ack1-fail1",
+  "family": "C16P",
+  "row": "C16P",
+  "exception": null,
+  "D": "P",
+  "D_def": "control_mode=PAUSED(순수 함수)",
+  "injection": null,
+  "callback": null,
+  "setup": "CaptureProgress(control_mode=\"PAUSED\", storage_failed=False, ack_pending=True, failure=True)",
+  "action": "capture_status(facts) 호출(창 없음)",
+  "expect": [
+   "반환값 == 손 우선순위 표 리터럴(storage_failed > ack_pending > failure > PAUSED)"
+  ],
+  "literals": {
+   "capture_status": "종료 확인 대기 · 일부 원본 보존",
+   "literal_src": "[BASE 원문] status.py:32 (계약 문서에 리터럴 없음, rows.md §6 U4)"
+  },
+  "expect_src": "cases-draft.md:193; r4 contract.md:267",
+  "base_expected": "PASS",
+  "base_reason": "BASE status.py:29-38 분기 순서가 기대 우선순위와 같음 [추론]",
+  "base_basis": "[추론] 정적 읽기(BASE status.py)",
+  "notes": [],
+  "mutants_required": [
+   "MC-2"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "창 없음(순수 함수, r4 contract.md:83)"
+ },
+ {
+  "id": "GSP01B-C16P-sf1-ack0-fail0",
+  "family": "C16P",
+  "row": "C16P",
+  "exception": null,
+  "D": "P",
+  "D_def": "control_mode=PAUSED(순수 함수)",
+  "injection": null,
+  "callback": null,
+  "setup": "CaptureProgress(control_mode=\"PAUSED\", storage_failed=True, ack_pending=False, failure=False)",
+  "action": "capture_status(facts) 호출(창 없음)",
+  "expect": [
+   "반환값 == 손 우선순위 표 리터럴(storage_failed > ack_pending > failure > PAUSED)"
+  ],
+  "literals": {
+   "capture_status": "저장 오류 · 확정된 원본 보존 · 종료 확인 필요",
+   "literal_src": "cases-draft.md:183(sf) / r4 contract.md:267(PAUSED)"
+  },
+  "expect_src": "cases-draft.md:193; r4 contract.md:267",
+  "base_expected": "PASS",
+  "base_reason": "BASE status.py:29-38 분기 순서가 기대 우선순위와 같음 [추론]",
+  "base_basis": "[추론] 정적 읽기(BASE status.py)",
+  "notes": [],
+  "mutants_required": [
+   "MC-2"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "창 없음(순수 함수, r4 contract.md:83)"
+ },
+ {
+  "id": "GSP01B-C16P-sf1-ack0-fail1",
+  "family": "C16P",
+  "row": "C16P",
+  "exception": null,
+  "D": "P",
+  "D_def": "control_mode=PAUSED(순수 함수)",
+  "injection": null,
+  "callback": null,
+  "setup": "CaptureProgress(control_mode=\"PAUSED\", storage_failed=True, ack_pending=False, failure=True)",
+  "action": "capture_status(facts) 호출(창 없음)",
+  "expect": [
+   "반환값 == 손 우선순위 표 리터럴(storage_failed > ack_pending > failure > PAUSED)"
+  ],
+  "literals": {
+   "capture_status": "저장 오류 · 확정된 원본 보존 · 종료 확인 필요",
+   "literal_src": "cases-draft.md:183(sf) / r4 contract.md:267(PAUSED)"
+  },
+  "expect_src": "cases-draft.md:193; r4 contract.md:267",
+  "base_expected": "PASS",
+  "base_reason": "BASE status.py:29-38 분기 순서가 기대 우선순위와 같음 [추론]",
+  "base_basis": "[추론] 정적 읽기(BASE status.py)",
+  "notes": [],
+  "mutants_required": [
+   "MC-2"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "창 없음(순수 함수, r4 contract.md:83)"
+ },
+ {
+  "id": "GSP01B-C16P-sf1-ack1-fail0",
+  "family": "C16P",
+  "row": "C16P",
+  "exception": null,
+  "D": "P",
+  "D_def": "control_mode=PAUSED(순수 함수)",
+  "injection": null,
+  "callback": null,
+  "setup": "CaptureProgress(control_mode=\"PAUSED\", storage_failed=True, ack_pending=True, failure=False)",
+  "action": "capture_status(facts) 호출(창 없음)",
+  "expect": [
+   "반환값 == 손 우선순위 표 리터럴(storage_failed > ack_pending > failure > PAUSED)"
+  ],
+  "literals": {
+   "capture_status": "저장 오류 · 확정된 원본 보존 · 종료 확인 필요",
+   "literal_src": "cases-draft.md:183(sf) / r4 contract.md:267(PAUSED)"
+  },
+  "expect_src": "cases-draft.md:193; r4 contract.md:267",
+  "base_expected": "PASS",
+  "base_reason": "BASE status.py:29-38 분기 순서가 기대 우선순위와 같음 [추론]",
+  "base_basis": "[추론] 정적 읽기(BASE status.py)",
+  "notes": [],
+  "mutants_required": [
+   "MC-2"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "창 없음(순수 함수, r4 contract.md:83)"
+ },
+ {
+  "id": "GSP01B-C16P-sf1-ack1-fail1",
+  "family": "C16P",
+  "row": "C16P",
+  "exception": null,
+  "D": "P",
+  "D_def": "control_mode=PAUSED(순수 함수)",
+  "injection": null,
+  "callback": null,
+  "setup": "CaptureProgress(control_mode=\"PAUSED\", storage_failed=True, ack_pending=True, failure=True)",
+  "action": "capture_status(facts) 호출(창 없음)",
+  "expect": [
+   "반환값 == 손 우선순위 표 리터럴(storage_failed > ack_pending > failure > PAUSED)"
+  ],
+  "literals": {
+   "capture_status": "저장 오류 · 확정된 원본 보존 · 종료 확인 필요",
+   "literal_src": "cases-draft.md:183(sf) / r4 contract.md:267(PAUSED)"
+  },
+  "expect_src": "cases-draft.md:193; r4 contract.md:267",
+  "base_expected": "PASS",
+  "base_reason": "BASE status.py:29-38 분기 순서가 기대 우선순위와 같음 [추론]",
+  "base_basis": "[추론] 정적 읽기(BASE status.py)",
+  "notes": [],
+  "mutants_required": [
+   "MC-2"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "창 없음(순수 함수, r4 contract.md:83)"
+ },
+ {
+  "id": "GSP01B-C16W-after-pause",
+  "family": "C16W",
+  "row": "C16W",
+  "exception": null,
+  "D": "P",
+  "D_def": "일시정지(PAUSED)",
+  "injection": null,
+  "callback": null,
+  "setup": "실제 MainWindow + DesktopRecorder(fake source), 사용자 일시정지(절전 아님)",
+  "action": "실제 창 D=A → 일시정지 클릭 → pause_resume done 직후 관측",
+  "expect": [
+   "indicator == PAUSED 문구",
+   "excepthook 0"
+  ],
+  "literals": {
+   "indicator": "Ⅱ 일시정지 · 중단 구간은 복원되지 않습니다"
+  },
+  "expect_src": "cases-draft.md:193; research/warning.md:231, :335",
+  "base_expected": "PASS",
+  "base_reason": "pause_resume.done(:602-605)과 _tick(:1453)이 _show_capture_status를 부르고 status.py:38이 같은 문구 [추론]. power.resume_required가 거짓이어야 함(미확인)",
+  "base_basis": "[추론] 정적 읽기",
+  "notes": [],
+  "mutants_required": [
+   "MC-1"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [
+   "MC-3"
+  ],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84)"
+ },
+ {
+  "id": "GSP01B-C16W-next-tick",
+  "family": "C16W",
+  "row": "C16W",
+  "exception": null,
+  "D": "P",
+  "D_def": "일시정지(PAUSED)",
+  "injection": null,
+  "callback": null,
+  "setup": "실제 MainWindow + DesktopRecorder(fake source), 사용자 일시정지(절전 아님)",
+  "action": "일시정지 완료 → timer.stop() 뒤 _tick() 1회 → 관측",
+  "expect": [
+   "indicator == PAUSED 문구",
+   "excepthook 0"
+  ],
+  "literals": {
+   "indicator": "Ⅱ 일시정지 · 중단 구간은 복원되지 않습니다"
+  },
+  "expect_src": "cases-draft.md:193; research/warning.md:231, :335",
+  "base_expected": "PASS",
+  "base_reason": "pause_resume.done(:602-605)과 _tick(:1453)이 _show_capture_status를 부르고 status.py:38이 같은 문구 [추론]. power.resume_required가 거짓이어야 함(미확인)",
+  "base_basis": "[추론] 정적 읽기",
+  "notes": [],
+  "mutants_required": [
+   "MC-1"
+  ],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84)"
+ },
+ {
+  "id": "GSP01B-C16W-after-resume",
+  "family": "C16W",
+  "row": "C16W",
+  "exception": null,
+  "D": "A",
+  "D_def": "녹음 중(ACTIVE)",
+  "injection": null,
+  "callback": null,
+  "setup": "실제 MainWindow + DesktopRecorder(fake source), 사용자 일시정지(절전 아님)",
+  "action": "일시정지 완료 → 재개 클릭 → done 뒤 관측",
+  "expect": [
+   "indicator에 PAUSED 문구 없음",
+   "excepthook 0"
+  ],
+  "literals": {
+   "indicator_not_contains": "Ⅱ 일시정지 · 중단 구간은 복원되지 않습니다"
+  },
+  "expect_src": "cases-draft.md:193; research/warning.md:231, :335",
+  "base_expected": "PASS",
+  "base_reason": "pause_resume.done(:602-605)과 _tick(:1453)이 _show_capture_status를 부르고 status.py:38이 같은 문구 [추론]. power.resume_required가 거짓이어야 함(미확인)",
+  "base_basis": "[추론] 정적 읽기",
+  "notes": [],
+  "mutants_required": [],
+  "mutants_recommended": [],
+  "mutants_optional": [],
+  "mutant_src": "r4 cases.md:232-242(필수), :190-198(권고 M17~M24), :199(선택); r4 research/mutant-defs.md:71-143",
+  "receipt": "행마다 새 창 + 새 Library, 행 동작 전 READY(r4 contract.md:84)"
+ }
+]

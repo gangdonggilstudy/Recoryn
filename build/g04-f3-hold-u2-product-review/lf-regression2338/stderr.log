@@ -1,0 +1,24 @@
+Exception ignored in: <sqlite3.Connection object at 0x0000023E709789A0>
+ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000023E709789A0>
+Exception ignored in: <sqlite3.Connection object at 0x0000023E70978040>
+ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000023E70978040>
+Exception ignored in: <sqlite3.Connection object at 0x0000023E748EE020>
+ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000023E748EE020>
+Exception ignored in: <sqlite3.Connection object at 0x0000023E709795D0>
+ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000023E709795D0>
+Exception ignored in: <sqlite3.Connection object at 0x0000023E70979120>
+ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000023E70979120>
+Exception ignored in: <sqlite3.Connection object at 0x0000023E70979030>
+ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000023E70979030>
+Exception ignored in: <sqlite3.Connection object at 0x0000023E70979F30>
+ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000023E70979F30>
+Exception ignored in: <sqlite3.Connection object at 0x0000023E7097AB60>
+ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000023E7097AB60>
+Exception ignored in: <sqlite3.Connection object at 0x0000023E6F4E7790>
+ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000023E6F4E7790>
+Exception ignored in: <sqlite3.Connection object at 0x0000023E6F4E7970>
+ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000023E6F4E7970>
+Exception ignored in: <sqlite3.Connection object at 0x0000023E74B9DB70>
+ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000023E74B9DB70>
+Exception ignored in: <sqlite3.Connection object at 0x0000023E74B9DC60>
+ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000023E74B9DC60>

@@ -1,0 +1,16 @@
+{
+ "id": "MP8",
+ "desc": "retain의 트랜잭션 확인 생략(동치 예상: release가 먼저 rollback·오류 처리)",
+ "expect": [
+  "(동치)"
+ ],
+ "verdict": "SURVIVED",
+ "failed": [],
+ "exit": 0,
+ "tail": [
+  ".............................                                            [100%]",
+  "29 passed in 35.79s"
+ ],
+ "seconds": 39.2,
+ "runner_stderr_tail": ""
+}

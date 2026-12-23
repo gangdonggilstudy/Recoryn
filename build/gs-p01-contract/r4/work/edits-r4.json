@@ -1,0 +1,293 @@
+[
+ {
+  "file": "case_ids_r4.py",
+  "old": "                  for a in (\"A0\", \"A1\")]\n",
+  "new": "                  for a in (\"A0\", \"A1\")] + [\"GSP01C-S1-STARTED-A2\"]  # R3PB-01: STARTED is a direct write (GD-11a b), outside the single helper\n",
+  "why": "R3PB-01"
+ },
+ {
+  "file": "case_ids_r4.py",
+  "old": "    \"c\": {\"O1\": 35, \"LT\": 8, \"G05\": 12, \"S1\": 14},",
+  "new": "    \"c\": {\"O1\": 35, \"LT\": 8, \"G05\": 12, \"S1\": 15},",
+  "why": "R3PB-01"
+ },
+ {
+  "file": "unit-c.md",
+  "old": "| S1 작업 결과 | 경로{DEVICES, STARTED, REFUSAL, REFUSAL-SYNC, RECOVERED, FINALIZED, EXPORTED} × alert{A0, A1} | **14 / 0** |\n| 합계 | | **69 / 0** |",
+  "new": "| S1 작업 결과 | 경로{DEVICES, STARTED, REFUSAL, REFUSAL-SYNC, RECOVERED, FINALIZED, EXPORTED} × alert{A0, A1} 14 + **STARTED × A2 1(R3PB-01)** | **15 / 0** |\n| 합계 | | **70 / 0** |",
+  "why": "R3PB-01"
+ },
+ {
+  "file": "unit-c.md",
+  "old": "다음 `_tick()`에서 새 health 관측이 있으면 `_alert`가 다시 쓴다(C-O9).",
+  "new": "다음 `_tick()`에서 새 health 관측이 있으면 `_alert`가 다시 쓴다(C-O9).\n  - **STARTED × A2(R3PB-01).** 이 행이 GD-11a의 근거 자체를 고정한다.\n    - 입력: 이전 녹음의 실제 `DesktopRecorder` health가 tick마다 장치 alert를 다시 쓰는 상태(A2)에서 새 녹음을 시작한다.\n    - 기대: 완료 직후와 `timer.stop()` 뒤 직접 부른 다음 `_tick()` 뒤 모두, 결과 영역과 warning이 정확히 시작 문구다. 이전 alert는 다시 쓰이지 않는다(0회).\n    - 근거: 시작이 `_health`를 비워(`desktop.py:124-126`) 이전 녹음의 tick 재주장이 끝난다.\n    - 이 행이 없으면 A0·A1(일회성 fixture alert)만으로는 \"시작 성공은 alert 원천이 끝나는 시점\"이 관측되지 않는다.",
+  "why": "R3PB-01"
+ },
+ {
+  "file": "unit-c.md",
+  "old": "  - S1·G05 × {A2, A3}: 결과 쓰기를 단일 helper로 강제하므로 O1 K4×{A2, A3}이 같은 함수를 덮는다. 구현이 경로별 인라인이면 이 제외는 무효다.",
+  "new": "  - S1·G05 × {A2, A3}(STARTED 제외): 결과 쓰기를 단일 helper로 강제하므로 O1 K4×{A2, A3}이 같은 함수를 덮는다. 구현이 경로별 인라인이면 이 제외는 무효다.\n  - **STARTED는 이 제외에 들지 않는다(R3PB-01).** GD-11a (b)에 따라 helper를 거치지 않고 결과 영역과 warning에 직접 쓰기 때문이다.\n    - STARTED × A2는 위의 1행으로 둔다.\n    - STARTED × A3(stale alert)은 제외한다. 직접 쓰기는 alert 표시 여부(`:1189` 조건)를 보지 않으므로 A0과 같은 동치류다.",
+  "why": "R3PB-01"
+ },
+ {
+  "file": "cases-head.md",
+  "old": "# GS-P01 경우의 수 r3 — 단위 a·b·c\n\n상태: **초안 r3(DRAFT)**.",
+  "new": "# GS-P01 경우의 수 r4 — 단위 a·b·c\n\n상태: **초안 r4(DRAFT)**.",
+  "why": "r4 466"
+ },
+ {
+  "file": "cases-head.md",
+  "old": "`work/case_ids_r3.py` → `work/case-ids-r3.json`이다. r3는 행 수와 ID를 바꾸지 않았다(r2와 같은 465개, 열거 결과 대조는 report.md).",
+  "new": "`work/case_ids_r4.py` → `work/case-ids-r4.json`이다. r4는 r3의 465개 ID를 모두 두고 `GSP01C-S1-STARTED-A2` 1개를 더했다(R3PB-01, 466개). 대조 결과는 report.md에 있다.",
+  "why": "r4 466"
+ },
+ {
+  "file": "cases-head.md",
+  "old": "| c GS-P01c | O1 35, LT 8, G05 12, S1 14 | **69** |\n| 합계 | | **465** |",
+  "new": "| c GS-P01c | O1 35, LT 8, G05 12, S1 15 | **70** |\n| 합계 | | **466** |",
+  "why": "r4 466"
+ },
+ {
+  "file": "cases-head.md",
+  "old": "  - r1 407행(a 238, b 133, c 36) → r2 465행(+58)이다. r3는 r2와 같은 465행이다.",
+  "new": "  - r1 407행(a 238, b 133, c 36) → r2·r3 465행(+58) → r4 466행(+59)이다.",
+  "why": "r4 466"
+ },
+ {
+  "file": "cases-head.md",
+  "old": "  - c(+33): O1 +2(K1×F2), LT +8(새 가족), G05 +9(alert × 4결과로 다시 짜고 재시도 4 포함), S1 +14(새 가족).",
+  "new": "  - c(+34): O1 +2(K1×F2), LT +8(새 가족), G05 +9(alert × 4결과로 다시 짜고 재시도 4 포함), S1 +15(새 가족. r4의 STARTED × A2 1 포함).",
+  "why": "r4 466"
+ },
+ {
+  "file": "cases-head.md",
+  "old": "이때 단위 a 980, 전체 1169다. 길이 2와 3을 모두 넣으면 168 + 872 = 1040행이고, 이때 단위 a 1148, 전체 1337이다.",
+  "new": "이때 단위 a 980, 전체 1170이다(r4 기준). 길이 2와 3을 모두 넣으면 168 + 872 = 1040행이고, 이때 단위 a 1148, 전체 1338이다.",
+  "why": "r4 466"
+ },
+ {
+  "file": "cases-head.md",
+  "old": "- **독립 재계산.** 하위 에이전트가 작성자 스크립트 없이 문서 산식만으로 다시 셌고, 79항목이 모두 일치했다(`r3/recount.md`).",
+  "new": "- **독립 재계산.** r3 때 하위 에이전트가 작성자 스크립트 없이 문서 산식만으로 다시 셌고, 79항목이 모두 일치했다(`r3/recount.md`). 그 재계산은 r3 최종본보다 먼저 만든 판 기준이다. r3 최종본은 pB 재확인의 재계산(`r3-review-pb/recount-pb.md`, MATCH 74 / MISMATCH 0)이 다시 셌다. r4의 +1행은 report.md에서 대조한다.",
+  "why": "r4 466"
+ },
+ {
+  "file": "unit-a.md",
+  "old": "단위 a는 980행, 전체는 1169행이다. 길이 2와 3을 모두 넣으면 1040행(단위 a 1148, 전체 1337)이다",
+  "new": "단위 a는 980행, 전체는 1170행이다(r4 기준). 길이 2와 3을 모두 넣으면 1040행(단위 a 1148, 전체 1338)이다",
+  "why": "r4 466 + pB 관찰"
+ },
+ {
+  "file": "unit-a.md",
+  "old": "  - 세대 불변 전이를 모두 제외하는 정의로 바꾸면 G2A는 160행, L=3 대안은 784행이 된다. r3는 문서 값 168을 유지한다.",
+  "new": "  - 현재 선택 재선택 전이만 제외하는 정의로 바꾸면 G2A는 160행, L=3 대안은 784행이 된다. P→origin까지 제외하면 152행·704행이다(pB 재계산). 문서 값은 168을 유지한다.",
+  "why": "r4 466 + pB 관찰"
+ },
+ {
+  "file": "contract-head.md",
+  "old": "(b 112행, c 69행)",
+  "new": "(b 112행, c 70행)",
+  "why": "r4 466 + pB 관찰"
+ },
+ {
+  "file": "contract-head.md",
+  "old": "fb6c500 `tests/ui/test_device_policy_ui.py:264-275`와 같다",
+  "new": "fb6c500 `tests/ui/test_device_policy_ui.py:264-275`(`audit()` 정의는 266행부터)와 같다",
+  "why": "r4 466 + pB 관찰"
+ },
+ {
+  "file": "contract-head.md",
+  "old": "| c | 69 | 67 | 37(O1-K1 14, LT-06 1, G05 12, S1 10) | 2(LT-07·LT-08) | 0 |",
+  "new": "| c | 70 | 68 | 37(O1-K1 14, LT-06 1, G05 12, S1 10) | 2(LT-07·LT-08) | 0 |",
+  "why": "r4 466 + pB 관찰"
+ },
+ {
+  "file": "contract-head.md",
+  "old": "창 사용 합계(b 112·c 69)",
+  "new": "창 사용 합계(b 112·c 70)",
+  "why": "r4 466 + pB 관찰"
+ },
+ {
+  "file": "contract-head.md",
+  "old": "- b의 예외는 Q4·Q4S의 실패 행을 실제 이력 손상으로 만들면 최대 12다. 그때 b의 영수증 필요 행은 112 − 12 = 100이다.",
+  "new": "- b의 예외는 Q4·Q4S의 실패 행을 실제 이력 손상으로 만들면 최대 12다. 그때 b의 영수증 필요 행은 112 − 12 = 100이고, 직접 요구는 15다(Q4S 실패 행 1이 예외로 옮겨짐, pB 재계산).\n- c의 STARTED × A2(r4 추가)는 창 생성과 시작 재조회 때문에만 영수증이 필요한 전제 행이다. 그래서 \"영수증 필요\"는 1 늘고 \"직접 요구\"는 그대로다.",
+  "why": "r4 466 + pB 관찰"
+ },
+ {
+  "file": "unit-c.md",
+  "old": "GS-P01c는 69행 모두",
+  "new": "GS-P01c는 70행 모두",
+  "why": "r4 466"
+ },
+ {
+  "file": "contract-head.md",
+  "old": "# GS-P01 GUI 상태·경고·안전 선택 — 계약 r3\n\n상태: **초안 r3(DRAFT)**, 제품·시험 코드 변경 0.",
+  "new": "# GS-P01 GUI 상태·경고·안전 선택 — 계약 r4\n\n상태: **초안 r4(DRAFT)**, 제품·시험 코드 변경 0.",
+  "why": "r4 header"
+ },
+ {
+  "file": "contract-head.md",
+  "old": "- 배정: r12 GS-P01-CONTRACT-R3. r2(`r2/report.md` `f26a4137…`)에 pA 비작성자 검토와 root 판정 R2를 반영했다.\n- r1·r2 파일은 고치지 않았다.",
+  "new": "- 배정: r18 (1) GS-P01-CONTRACT-R4. r3(`r3/report.md` `a587f4f9…`)에 pB 비작성자 재확인 `r3-review-pb/report.md`(`6742f4d5…`, ACCEPTABLE S3 3)의 R3PB-01·02·03을 반영했다. r3 이전 경과(r2 → r3: pA 검토와 root 판정 R2)는 아래 표에 그대로 둔다.\n- r1·r2·r3 파일은 고치지 않았다.",
+  "why": "r4 header"
+ },
+ {
+  "file": "contract-head.md",
+  "old": "| RV-02(R2) | 영수증 전제 확대 |",
+  "new": "| R3PB-01(r4) | pB 재확인 S3 | 단위 c S1에 STARTED × A2 1행을 더했다(c 70, 전체 466). STARTED는 단일 helper 제외 근거에서 뺐다 |\n| R3PB-02(r4) | pB 재확인 S3 | 단위 b b.0 RV-01 대응표를 OBS1-FIX r2(REVIEW_READY) 기준으로 다시 썼다. 재고정 범위를 대응표 내용·덮지 않는 부분·변이 이름 판으로 넓혔다 |\n| R3PB-03(r4) | pB 재확인 S3 | 각 단위 절에 case ID 형식과 필수 변이의 한 줄 정의·검출 행을 넣었다. cases §0의 \"옮길 정의\" 목록을 보강했다 |\n| RV-02(R2) | 영수증 전제 확대 |",
+  "why": "r4 header"
+ },
+ {
+  "file": "contract-tail.md",
+  "old": "| GD-22a | b·c | 권고 추가 필수 변이 |",
+  "new": "| GD-22b(r4 새) | a | MG9(T·D nonce 교체 제거, C-G3b의 유일한 검출 변이)를 필수로 올릴지 | 선택 유지 / 필수(29) | GD-23 A도 GD-10·GD-11처럼 root가 정한 제품 변경이므로 GD-22a와 같은 논리로 필수를 권한다(pB 관찰). 동작은 G2B 6행으로 이미 고정된다 |\n| GD-22a | b·c | 권고 추가 필수 변이 |",
+  "why": "pB 관찰 MG9"
+ },
+ {
+  "file": "unit-a.md",
+  "append": "\n### a.4 case ID 형식과 필수 변이 정의·검출 행(R3PB-03, r4)\n\n아래 두 표는 하위 에이전트가 원 정의 문서에서 모은 것(`r4/research/mutant-defs.md` `2e428b72…`)이다. 내가 표본을 원 출처와 대조했고, \"r4 고정\"·\"r4 주의\" 표시는 내가 정한 것이다. 단위 절을 `docs/testing` 문서로 옮길 때 이 절도 함께 옮긴다. 행 번호(예: `:1546`)는 출처 문서의 인용이며 fb6c500 기준이다.\n\n**case ID 형식.** 접두는 `GSP01{A,B,C}-`다. 행 번호는 ID에 넣지 않는다. 각 ID는 아래 형식 중 정확히 하나와 맞는다.\n\n| 가족 | 형식 | 축 값 집합 | 개수 | 예시 | 비고·출처 |\n| --- | --- | --- | ---: | --- | --- |\n| G2A | `GSP01A-G2A-{kind}-{fact}-{start}-{e1}.{e2}` | kind {stt, summary}, fact {F1, F2}, start {N0, A1}, e1 {sA, sB, sN, P, T}, e2 {sA, sB, sN, P, T, R} | 168 | `GSP01A-G2A-stt-F1-N0-sA.sB`, `GSP01A-G2A-summary-F2-A1-T.R` | (kind, fact, start)마다 21개다. 알파벳 Σ와 제외 X1~X4는 `cases-draft.md:48-55`에 있다. X4는 문자 그대로 적용한다(`r3/cases.md:69-73`) |\n| G2B | `GSP01A-G2B-{err}-{order}-{kind}-{cx}` | err {E1, E2, E3}, order {ERCR, ECR}, kind {stt, summary}. cx는 E1이면 {sA, sB, sN-same, P-origin, T, cfg, refresh}, E2·E3이면 {sB, sN, sA-same, P-origin, T, cfg, refresh}이고, summary는 D를 더한다 | 90 | `GSP01A-G2B-E1-ERCR-stt-sA`, `GSP01A-G2B-E3-ECR-summary-D` | 3 × 2 × (7 + 8) = 90 |\n| G2C | `GSP01A-G2C-{view}-{kind}` | view {locked, unavailable, deletedS, deletedL, tmpjournal}, kind {stt, summary} | 10 | `GSP01A-G2C-locked-stt`, `GSP01A-G2C-tmpjournal-summary` | |\n| G2S | `GSP01A-G2S-{kind}-{fact}-{start}-s{seed}-{e1}.….{e8}` | kind {stt, summary}, seed {101, 202, 303, 404}. fact와 start는 seed로 정해진다(seed < 300 → F1, 홀수 seed → N0). 사건열은 seed별로 고정이다 | 8 | 아래 목록 | 생성은 `random.Random(seed)`로 Σ에서 길이 8을 뽑고, G2A 제외 규칙을 통과할 때까지 다시 뽑는다(`case_ids_r3.py`). 같은 seed는 두 kind에서 같은 사건열이다 |\n\nG2S 8개 전체 목록:\n\n- `GSP01A-G2S-stt-F1-N0-s101-T.sB.T.sN.P.sA.R.T`\n- `GSP01A-G2S-stt-F1-A1-s202-sB.P.R.T.R.T.sB.P`\n- `GSP01A-G2S-stt-F2-N0-s303-sA.sB.R.sB.sA.T.T.sN`\n- `GSP01A-G2S-stt-F2-A1-s404-T.sB.T.P.sA.T.sB.R`\n- `GSP01A-G2S-summary-…`: 위 4개에서 kind만 `summary`로 바꾼 것\n\n**필수 변이 정의·검출 행.**\n\n| 변이 | 한 줄 정의(무엇을 어떻게 바꾸나) | 검출 행 원문 | r3 검출 ID(후보 행 수 · 대표) | 계약 조항 | 출처 |\n| --- | --- | --- | --- | --- | --- |\n| MG1 | `select_session`에 새로 넣는 status 갱신(선택 세대 변경 시 CHECKING 쓰기)을 지운다. 그러면 status가 이전 문맥 사실로 남는다 | G2A(sX 직후) / Tier A의 sX 직후 | 첫 사건이 sX인 G2A `GSP01A-G2A-*-*-{N0,A1}-s{A,B,N}.*` 80행. X4 때문에 첫 sX는 늘 선택 변경이다. 대표 `GSP01A-G2A-stt-F1-A1-sB.R` | C-G1(`r3/contract.md:148`) | `cases-draft.md:233`, `research/g02b.md:323` |\n| MG2 | `selection_pending`에 새로 넣는 status 갱신(PENDING 정확 문구 쓰기)을 지운다 | G2A(P 직후) | P를 포함한 G2A 64행. 대표 `GSP01A-G2A-stt-F1-A1-P.R` | C-G2(`r3/contract.md:149`) | `cases-draft.md:234`, `research/g02b.md:324` |\n| MG3 | 선택 세대가 바뀔 때 `_status_errors[kind]`를 지우는 문장을 지운다 | G2B / Tier B의 sA·sB·sN(변경) | `GSP01A-G2B-*-*-*-{sA,sB,sN}` 24행(E1: sA·sB, E2·E3: sB·sN). 대표 `GSP01A-G2B-E1-ERCR-stt-sA`. **r4 주의:** E2·E3의 ECR 순서 8행(`GSP01A-G2B-{E2,E3}-ECR-*-{sB,sN}`)은 세대 변경 뒤 도착한 worker 응답이 `:1546-1550`에서 버려져 오류가 처음부터 서지 않으므로 판별하지 못할 수 있다 [추론]. 판별 행은 E1의 두 순서와 E2·E3의 ERCR 순서다 | C-G3(`r3/contract.md:150`) | `cases-draft.md:235`, `research/g02b.md:325` |\n| MG4 | 범위·데이터 종류 콤보(T·D) 변경 때 하는 캐시 view 무효화(`_views.pop`)를 지운다 | G2A(T 직후 \" / 만료 \") | T를 포함한 G2A 72행. 대표는 fresh ACTIVE에서 T가 오는 `GSP01A-G2A-stt-F1-A1-T.R`(T 직후 scope_info에 \" / 만료 \" 없음, status CHECKING) | C-G4(`r3/contract.md:152`) | `cases-draft.md:236`, `research/g02b.md:326` |\n| MG6 | 새 status 쓰기(선택·pending·T 경로)가 오류 우선을 무시한다. `_status_errors`가 있어도 사실·범주 문구를 쓴다 | G2B 같은 문맥 행 + 기존 GS05 | `GSP01A-G2B-*-*-*-{sN-same,sA-same,P-origin}` 24행(기대는 \"유지\"). 대표 `GSP01A-G2B-E2-ERCR-stt-sA-same`. 회귀: `test_privacy_ui.py:237-239`, GS05-S/U/V/T | C-G3·C-G6(`r3/contract.md:150`·`:154`) | `cases-draft.md:237`, `research/g02b.md:328` |\n| MG7 | T 처리에서 `_changed`를 호출한다. 그러면 `invalidate_kind`에 이어 다음 `read_view`의 `revoke_pending`이 grant를 철회한다 | G2A/G2B의 \"T 뒤 grant 유지\" | T를 포함한 G2A 72행 + G2B Cx=T 12행. 대표 `GSP01A-G2A-stt-F2-A1-T.R`(LIBRARY active가 응답 뒤에도 ACTIVE여야 함) | C-G5(`r3/contract.md:153`) | `cases-draft.md:238`, `research/g02b.md:329` |\n\n선택: MG5(동일 재선택 P→origin에서도 오류를 지움, `research/g02b.md:327`), MG8, MG9(T·D nonce 교체 제거 → `GSP01A-G2B-{E2,E3}-ECR-{stt-T,summary-T,summary-D}` 6행, GD-22b 판정 대기).\n",
+  "why": "R3PB-03"
+ },
+ {
+  "file": "unit-b.md",
+  "append": "\n### b.4 case ID 형식과 필수 변이 정의·검출 행(R3PB-03, r4)\n\n아래 두 표는 하위 에이전트가 원 정의 문서에서 모은 것(`r4/research/mutant-defs.md` `2e428b72…`)이다. 내가 표본을 원 출처와 대조했고, \"r4 고정\"·\"r4 주의\" 표시는 내가 정한 것이다. 단위 절을 `docs/testing` 문서로 옮길 때 이 절도 함께 옮긴다. 행 번호(예: `:1546`)는 출처 문서의 인용이며 fb6c500 기준이다.\n\n**case ID 형식.** 접두는 `GSP01{A,B,C}-`다. 행 번호는 ID에 넣지 않는다. 각 ID는 아래 형식 중 정확히 하나와 맞는다.\n\n| 가족 | 형식 | 축 값 집합 | 개수 | 예시 | 비고 |\n| --- | --- | --- | ---: | --- | --- |\n| T1 | ① `GSP01B-T1-{read}-{exc}-{rec}` ② `GSP01B-T1-R10-{exc}-{cb}` ③ `GSP01B-T1-R6-XO-A` | ① read별 (exc, rec)는 R2 {X1,X2,X3,X6,X7}×{N,A,E}, R3 {X1,X2,X3,X4,X6,X7}×{N}, R4 {X1,X2,X5,X7}×{N}, R5 {X1,X2,X3,X4,X6,X7}×{N}, R6 {X1,X2,X5,X7}×{N,A}, R7 {X1,X2,X3,X4,X6,X7}×{A,P,E}, R8 {X1,X6,X7}×{N}, R9 {X1,X2,X6,X7}×{A,P}. ② exc {X1,X2,X3}, cb {recover, finalize} | 68 + 6 + 1 = 75 | `GSP01B-T1-R2-X1-N`, `GSP01B-T1-R10-X3-finalize` | X1~X7과 D 집합의 정의는 `cases-draft.md:139`에 있다. R1·R1c는 없다(OBS1-FIX) |\n| T2 | `GSP01B-{row}-{tail}`. **ID에 `T2` 토큰이 없다** | row {Q1, Q2, Q3, Q4, Q4S, Q7, Q8, QG, Q1S, Q9}. 꼬리는 아래 목록과 같다 | 21 | `GSP01B-Q1-N`, `GSP01B-Q9-stop-while-selection-read-pending` | Q5·Q6은 없다(OBS1-FIX) |\n| L | `GSP01B-L{nn}` | nn 01~13(두 자리) | 13 | `GSP01B-L01`, `GSP01B-L13` | |\n| C16P | `GSP01B-C16P-sf{0,1}-ack{0,1}-fail{0,1}` | sf = storage_failed, ack = ack_pending, fail = failure | 8 | `GSP01B-C16P-sf0-ack0-fail0`, `GSP01B-C16P-sf1-ack1-fail1` | |\n| C16W | `GSP01B-C16W-{when}` | when {after-pause, next-tick, after-resume} | 3 | `GSP01B-C16W-after-pause`, `GSP01B-C16W-after-resume` | |\n\nT2 21개 전체 목록(꼬리 형식):\n\n- `GSP01B-Q1-{N,A,E}`, `GSP01B-Q2-{N,A,E}`, `GSP01B-Q3-{N,E}`\n- `GSP01B-Q4-resB-resC-{late-ok,late-fail}`, `GSP01B-Q4S-directory-only-{late-ok,late-fail}`\n- `GSP01B-Q7-{inventory,pending}`\n- `GSP01B-Q8-{track-health-detail,review-details-recover,review-details-finalize}`\n- `GSP01B-QG-{closing-requested,destroyed}`\n- `GSP01B-Q1S-same-selection-failure`, `GSP01B-Q9-stop-while-selection-read-pending`\n\n**필수 변이 정의·검출 행.**\n\n행 번호는 fb6c500 기준이다. QTIMER `4d7b297` 공개 뒤 이동은 `r3/contract.md:21-30`에 있다.\n\n| 변이 | 한 줄 정의 | 검출 행 원문 | r3 검출 ID(행 수 · 대표) | 계약 조항 | 출처 |\n| --- | --- | --- | --- | --- | --- |\n| MC-1 | `status.py:38` PAUSED 문구에서 \" · 중단 구간은 복원되지 않습니다\"를 지운다 | C16P·C16W / r2 \"C16P-S0A0F0, C16W-PAUSED·TICK\" | `GSP01B-C16P-sf0-ack0-fail0`, `GSP01B-C16W-after-pause`, `GSP01B-C16W-next-tick`(3) | C-16c(`r3/contract.md:228`) | `cases-draft.md:248`, `research/warning.md:368`, `r2/research/unit-b.md:444` |\n| MC-2 | **(r4 고정)** `status.py`의 PAUSED 분기를 함수의 첫 분기(`storage_failed` 검사 앞)로 올린다. \"STOPPING 뒤로 옮기기\" 변형은 control_mode=PAUSED에서 STOPPING 분기가 맞지 않아 동치이므로 쓰지 않는다(fb6c500 `status.py:30-40` 분기 순서) | C16P 우선순위 8행 / r2 \"PAUSED+플래그 행\" | `GSP01B-C16P-*`(8). 플래그가 하나 이상 참인 7행이 판별한다 | C-16c | `cases-draft.md:249`, `research/warning.md:369`, `r2/research/unit-b.md:445` |\n| M3 | **(r3 정의)** 비동기 선택 읽기의 **실패 적용** 분기에서 details에 안전 문구 `세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요.`를 쓰는 setPlainText를 지운다. 그러면 대기 문구나 이전 상세가 남는다. 안전 문구 **정확 일치** 단언이 있어야 대기 문구와 구별된다 | RO2T1 R2·Q1(r1). r2: T1-R2·R3·R5, Q1, Q1S | `GSP01B-T1-R{2,3,5}-*`(27), `GSP01B-Q1-{N,A,E}`(3), `GSP01B-Q1S-same-selection-failure`(1) = 31. 대표 `GSP01B-Q1S-same-selection-failure`(같은 선택에서는 이전 `녹음 상태:`가 남음) | C-R2(`r3/contract.md:220`) | `r3/cases.md:145`·`:140`·`:119`, `r2/research/unit-b.md:448`, `cases-draft.md:252`, `research/readmodel.md:318` |\n| M4 | **(r3 정의, AP-1)** 선택 slot의 동기 `ai_bridge.selection`→`content.load` 호출 지점 guard의 **실패 분기**에서 AI 패널 초기화를 지운다. 초기화는 비활성, `panel.session_id=None`, 전사 표·요약·versions 비움이다. AP-2를 채택하면 이 위치의 변이는 동치이므로 위치를 \"선택 변경 직후 초기화\"로 옮긴다 | Q1, O-c(r1). r2 AP-1: R4·Q1 | `GSP01B-T1-R4-{X1,X2,X5,X7}-N`(4), `GSP01B-Q1-{N,A,E}`(3) = 7 | C-R2, GD-24 AP-1(`r3/contract.md:220`·`:284`) | `r3/cases.md:145`, `r2/research/unit-b.md:449`, `research/readmodel.md:319` |\n| M5 | **(r4 고정, 1 span)** C-R6의 안전 실패 집합 모듈 상수에서 `sqlite3.Error`를 뺀다. 이 상수는 동기 guard 지점이 모두 같이 쓴다(r4 C-R6 보강): R4 호출 지점 guard, R6 `ai_bridge.tick` 격리, R7 `_tick` chunks, R8 `_render_sessions` `list_sessions`(C-R9), R9 `pause_resume` get_session. worker 안에서는 `Task.run`이 모든 Exception을 잡아 동치이므로 제외한다 | T1 X7 행(r1). r2: R1-X7, R7-X7, R8-X7, R9-X7. R1은 OBS1-FIX로 이관 | `GSP01B-T1-R7-X7-{A,P,E}`, `GSP01B-T1-R8-X7-N`, `GSP01B-T1-R9-X7-{A,P}` 6 + 같은 상수를 쓰는 `GSP01B-T1-R4-X7-N`, `GSP01B-T1-R6-X7-{N,A}` 3 = 9 | C-R6·C-R9(`r3/contract.md:223`·`:226`) | `r3/cases.md:145`, `r2/research/unit-b.md:450`, `research/readmodel.md:320` |\n| M6 | `_tick`의 `ai_bridge.tick()` 호출을 감싼 격리(안전 집합 except)를 지운다. 예외가 slot 밖으로 나가 excepthook으로 검출된다 | R6, O-f | `GSP01B-T1-R6-{X1,X2,X5,X7}-{N,A}`(8). `GSP01B-T1-R6-XO-A`는 안전 집합 밖 예외라 이 변이와 무관하다 [추론] | C-R4(`r3/contract.md:221`) | `research/readmodel.md:321`, `r2/research/unit-b.md:451` |\n| M7 | `_tick`의 `chunks`(fb6c500 `:1436`)가 실패하면 tick의 나머지(captured·미터·삭제 대기)를 return으로 건너뛴다 | R7, O-f. r2: + L11 | `GSP01B-T1-R7-*`(18), `GSP01B-L11`(1) = 19 | C-R4 | `research/readmodel.md:322`, `r2/research/unit-b.md:452` |\n| M8 | 비동기 선택 읽기 결과를 적용할 때 세대(또는 선택) 비교를 지운다 | Q4(r1). r2: Q4(중간 관측), Q4S(최종 상태), E-RECOVER·E-FINALIZE | `GSP01B-Q4-resB-resC-{late-ok,late-fail}`, `GSP01B-Q4S-directory-only-{late-ok,late-fail}`, `GSP01B-Q8-review-details-{recover,finalize}` = 6 | C-R1(`r3/contract.md:215`) | `cases-draft.md:253`, `research/readmodel.md:323`, `r2/research/unit-b.md:453` |\n| M10 | 읽기 실패를 빈 chunks·정상 상세로 바꿔 처리한다(worker가 실패 대신 ok DTO를 돌려주는 허용 처리) | RO2T1 R2/R3, O-g(r1). r2: T1-R2·R3·R5, O-b, O-g | `GSP01B-T1-R{2,3,5}-*`(27). O-b(정상 상세 `녹음 상태:` 없음)와 O-g(DB·journal·폴더 hash 불변)로 판정 | C-R2·C-R7(`r3/contract.md:220`·`:224`) | `cases-draft.md:254`, `research/readmodel.md:325`, `r2/research/unit-b.md:455` |\n| M11 | captured의 epoch 비교 `!=`를 `==`로 뒤집는다 | L05(r1). r2: L05(0.02 대 0.05), L06, L11 | `GSP01B-L05`, `GSP01B-L06`, `GSP01B-L11` = 3 | C-L(`r3/contract.md:227`) | `cases-draft.md:255`, `research/readmodel.md:326`, `r2/research/unit-b.md:456` |\n| M15 | fb6c500 `:1430`(QT `:1433`)의 저장 실패 indicator 문구를 다른 리터럴로 바꾼다(**r4 고정: 문구 교체**. 순서 교환 변형은 쓰지 않는다) | L08·L09 | `GSP01B-L08`, `GSP01B-L09` = 2. 기대 문구는 `cases-draft.md:182-183` | G01BR-12 | `cases-draft.md:256`, `research/readmodel.md:330`, `r2/research/unit-b.md:457` |\n\n참고로 OBS1-FIX 대응 3은 이 표의 28에 넣지 않는다. M1(`_update_controls` 읽기 guard 제거) → X7, M2(조회 실패 때 정지까지 비활성) → X4·X5, M9(operation 시작 예외 때 busy 복구 누락) → X1·X2다. 근거는 `r3/contract.md:181-183`과 `decisions-r2.json` RV-01이다. 내용은 OBS1-FIX r2에서 바뀌었다(R3PB-02).\n\n- **C-R6 보강(r4, M5 단일 span의 전제):** 안전 실패 집합(KeyError, ValueError 계열, OSError, `sqlite3.Error`)은 모듈 상수 하나로 두고, 위의 동기 guard 지점이 모두 그 상수를 쓴다. 지점마다 except 목록을 따로 쓰면 M5가 여러 span이 되어 \"단일 span\" 규칙을 지킬 수 없다.\n",
+  "why": "R3PB-03"
+ },
+ {
+  "file": "unit-c.md",
+  "append": "\n### c.4 case ID 형식과 필수 변이 정의·검출 행(R3PB-03, r4)\n\n아래 두 표는 하위 에이전트가 원 정의 문서에서 모은 것(`r4/research/mutant-defs.md` `2e428b72…`)이다. 내가 표본을 원 출처와 대조했고, \"r4 고정\"·\"r4 주의\" 표시는 내가 정한 것이다. 단위 절을 `docs/testing` 문서로 옮길 때 이 절도 함께 옮긴다. 행 번호(예: `:1546`)는 출처 문서의 인용이며 fb6c500 기준이다.\n\n**case ID 형식.** 접두는 `GSP01{A,B,C}-`다. 행 번호는 ID에 넣지 않는다. 각 ID는 아래 형식 중 정확히 하나와 맞는다.\n\n| 가족 | 형식 | 축 값 집합 | 개수 | 예시 | 비고 |\n| --- | --- | --- | ---: | --- | --- |\n| O1 | `GSP01C-O1-{K}-{A}-{F}` | K4×{A0..A3}×{F1..F4} 16, K1×{A0..A3}×{F1,F3,F4} 12, K1×{A0,A1}×F2 2, K3×{A0,A1,A2}×F2 3, K2×{A0,A1}×F2 2 | 35 | `GSP01C-O1-K4-A0-F1`, `GSP01C-O1-K2-A1-F2` | A·F·K 동치류는 `r3/cases.md:171-174`에 있다 |\n| LT | `GSP01C-LT-{nn}-{slug}` | nn 01~08. slug는 번호마다 하나로 고정이다(아래) | 8 | `GSP01C-LT-01-fail-then-next-op-running`, `GSP01C-LT-08-out-of-scope-untouched` | 번호와 서술을 함께 쓴다(`r2/research/unit-c.md:314`) |\n| G05 | ① `GSP01C-G05-{A}-{res}` ② `GSP01C-G05-{A}-RT-{rt}` | A {A0, A1}, res {DONE, PENDING-ROW, PENDING-NOROW, NOTFOUND}, rt {DONE, FAIL} | 8 + 4 = 12 | `GSP01C-G05-A0-DONE`, `GSP01C-G05-A1-RT-FAIL` | ②는 GD-10a 재시도 결과다 |\n| S1 | `GSP01C-S1-{path}-{A}` | path {DEVICES, STARTED, REFUSAL, REFUSAL-SYNC, RECOVERED, FINALIZED, EXPORTED}, A {A0, A1}, 그리고 `GSP01C-S1-STARTED-A2` 1(r4, R3PB-01) | 15 | `GSP01C-S1-DEVICES-A0`, `GSP01C-S1-STARTED-A2` | r3는 14 |\n\nLT 8개 전체 목록:\n\n- `GSP01C-LT-01-fail-then-next-op-running`\n- `GSP01C-LT-02-fail-then-silent-success`\n- `GSP01C-LT-03-fail-then-result-success`\n- `GSP01C-LT-04-fail-then-fail`\n- `GSP01C-LT-05-result-survives-ticks`\n- `GSP01C-LT-06-sync-refusal-replaces`\n- `GSP01C-LT-07-power-chain`\n- `GSP01C-LT-08-out-of-scope-untouched`\n\n분모 밖 재사용 회귀 행은 `G05-FIX2-0000`이다(JSON `reused_existing.c`).\n\n**필수 변이 정의·검출 행.**\n\n행 번호 \"H\"는 fb6c500, \"Q\"는 QTIMER `4d7b297`이다.\n\n| 변이 | 한 줄 정의 | 검출 행 원문 | r3 검출 ID(행 수 · 대표) | 계약 조항 | 출처 |\n| --- | --- | --- | --- | --- | --- |\n| R05b | `_delete_result`의 대기·행 없음 분기(H `:1046`, Q `:1049`)에서 결과 호출 `_announce`를 `self.warning.setText(text)` 단독으로 바꾼다 | G05-A1-NOROW(r1). r2: A1-PENDING-NOROW(warning≠alert), A0-PENDING-NOROW(결과 영역 빔) | `GSP01C-G05-A1-PENDING-NOROW`, `GSP01C-G05-A0-PENDING-NOROW` = 2 | C-O6(`r3/contract.md:265`) | `cases-draft.md:239`, `research/warning.md:365`, `r2/research/unit-c.md:342` |\n| R05d | NOT_FOUND 분기(H `:1052`, Q `:1055`)를 같은 방식으로 `setText` 단독으로 바꾼다 | G05-A1-NOTFOUND(r1). r2: A1·A0-NOTFOUND | `GSP01C-G05-A1-NOTFOUND`, `GSP01C-G05-A0-NOTFOUND` = 2 | C-O6 | `cases-draft.md:240`, `research/warning.md:366`, `r2/research/unit-c.md:343` |\n| MO-1 | `operation()` `failure`의 결과 호출을 HEAD식 직접 `warning.setText`로 되돌린다 | O1 A1·A2 | **r4: 필수 검출 행은 `GSP01C-O1-{K2,K3,K4}-{A1,A2}-*` 11행이다.** 원문 범위는 O1 A1·A2 18행이지만, α-M(C-O4b)에서 K1 삭제 실패는 `failure`를 지나지 않아 K1의 7행은 판별하지 못한다 [추론]. 대표 `GSP01C-O1-K4-A1-F1` | C-O1·C-O2·C-O4b(`r3/contract.md:259`·`:260`·`:263`) | `cases-draft.md:241`, `research/warning.md:356`, `r2/research/unit-c.md:344` |\n| MO-2 | 결과 영역 쓰기를 지운다. r3 C-O6이 단일 helper가 `_announce` 안에서 결과 영역을 먼저 쓴다고 정하므로 H1 위치(`_announce` 안)다 | O1 전 행(r1). r2: O1·G05·S1 전 행 | `GSP01C-O1-*`(35) + `GSP01C-G05-*`(12) + `GSP01C-S1-*`(14) = 61 | C-O1·C-O5·C-O6 | `cases-draft.md:242`, `research/warning.md:357`, `r2/research/unit-c.md:345` |\n| MO-3 | `_announce` guard 조건을 뒤집는다(alert 표시 중일 때만 warning에 씀) | O1 A0(r1). r2: 모든 A0 행(warning 빔)과 A1 행(alert 덮임) | `GSP01C-O1-*-{A0,A1}-*` 20행. 같은 `_announce`를 쓰면 G05·S1의 A0·A1 행도 검출한다. 대표 `GSP01C-O1-K4-A0-F1` | C-O2 | `cases-draft.md:243`, `research/warning.md:358`, `r2/research/unit-c.md:346` |\n| MO-4 | guard를 `_alert_text is not None` 검사만 남긴다(\"표시 중\" 비교 `warning.text() == _alert_text` 제거). `_alert_text`가 지워지지 않으므로 alert가 영구화된다 | O1 A3 | `GSP01C-O1-K4-A3-{F1,F2,F3,F4}`(4) + `GSP01C-O1-K1-A3-{F1,F3,F4}`(3) = 7 | C-O2 | `cases-draft.md:244`, `research/warning.md:359`, `r2/research/unit-c.md:347` |\n| MO-5 | **(r2 정의)** 삭제 실패 분기에서 `_adopt_pending`과 `refresh_sessions()`를 **둘 다** 지운다. 하나만 지우면 다른 하나가 목록을 맞춰 생존한다. 주입은 intent 기록 뒤여야 하고, 대기 목록과 세션 목록을 모두 저장 진실과 대조해야 검출된다 | O1 K1(r1). r2: K1×{A0..A3}×{F3,F4}, α-M이면 F1 포함 | `GSP01C-O1-K1-{A0,A1,A2,A3}-{F1,F3,F4}` = 12. F1은 α-M(GD-09a 권고)일 때만 포함한다 | C-O3(`r3/contract.md:261`) | `cases-draft.md:245`, `research/warning.md:360`, `r2/research/unit-c.md:348`, `r3/cases.md:196` |\n| MO-7 | 삭제 이력 code의 정확 일치 매핑(DELETION_HISTORY_UNAVAILABLE·DELETE_HISTORY_CONFLICT 2개)을 지운다 | O1 K1×F3/F4 | `GSP01C-O1-K1-{A0,A1,A2,A3}-{F3,F4}` = 8 | C-O4(`r3/contract.md:262`) | `cases-draft.md:246`, `research/warning.md:362`, `r2/research/unit-c.md:349` |\n| MO-8 | 매핑을 넓혀 임의 예외의 `args[0]` 문자열을 code로 통과시킨다 | O1 F1 canary(r1). r2: K1×F1 canary + 기존 `test_desktop_independent.py:456-469` | `GSP01C-O1-K1-{A0,A1,A2,A3}-F1` = 4 | C-O4(canary 노출 0) | `cases-draft.md:247`, `research/warning.md:363`, `r2/research/unit-c.md:350` |\n| MG10 | `_announce`가 alert 표시 중이면 결과 영역 쓰기 **전에** return한다(결과 쓰기를 guard 뒤로 옮김) | G05-A1 검출(r3). r2: G05-A1-* 4행(결과 영역 빔). 같은 helper이면 S1-*-A1, O1 A1/A2도 | **r4: 필수 검출 행은 `GSP01C-G05-A1-{DONE,PENDING-ROW,PENDING-NOROW,NOTFOUND}` 4행이다.** `GSP01C-G05-A1-RT-{DONE,FAIL}` 2행은 GD-10a(판정 대기)가 포함으로 정해지면 더한다 | C-O6(`r3/contract.md:265`), GD-10 | `r3/cases.md:195`, `r2/cases.md:172`, `r2/research/unit-c.md:359` |\n| MG11 | EXPORTED 결과 lambda(H `:997`, Q `:1000`)를 `self.warning.setText(...)` 직접 쓰기로 되돌린다 | S1-EXPORTED(r3). r2: S1-EXPORTED-A1(warning≠alert), S1-EXPORTED-A0(결과 영역 빔) | `GSP01C-S1-EXPORTED-A1`, `GSP01C-S1-EXPORTED-A0` = 2 | C-O5(`r3/contract.md:264`), GD-11 | `r3/cases.md:195`, `r2/research/unit-c.md:360` |\n\n- **선택 목록 정리(r4):** MO-9는 R-B(`deletion_status` note) 전용 변이다. GD-08이 새 결과 영역을 채택했으므로 해당 없음(N/A)이다. 선택 목록에서 뺀다(`r2/research/unit-c.md:353`).\n- **MLT-3 실행 조건(r4):** 검출 행이 GS-P01 ID 밖의 QTIMER 회귀 QT-S3-03/04다. 그래서 MLT-3을 돌릴 때는 `tests/ui/test_desktop_ui.py`를 함께 실행한다.\n",
+  "why": "R3PB-03"
+ },
+ {
+  "file": "unit-c.md",
+  "old": "  - 선택: MO-6, MO-9, R05x, MLT-3(success 비움 guard 제거 → QT-S3-03/04 검출).",
+  "new": "  - 선택: MO-6, R05x, MLT-3(success 비움 guard 제거 → QT-S3-03/04 검출). MO-9는 해당 없음(c.4).",
+  "why": "R3PB-03"
+ },
+ {
+  "file": "unit-b.md",
+  "old": "| C-R6 | 안전 실패 집합: KeyError, ValidationError·StateConflict(ValueError 계열), OSError, `sqlite3.Error`(GD-16). 표시는 닫힌 문구 | 예외 문자열 노출 0 |",
+  "new": "| C-R6 | 안전 실패 집합: KeyError, ValidationError·StateConflict(ValueError 계열), OSError, `sqlite3.Error`(GD-16). 표시는 닫힌 문구. **r4: 이 집합은 모듈 상수 하나로 두고, 동기 guard 지점이 모두 그 상수를 쓴다**(M5 단일 span의 전제, b.4) | 예외 문자열 노출 0 |",
+  "why": "R3PB-03 M5"
+ },
+ {
+  "file": "cases-head.md",
+  "old": "  - R6-XO의 D(=A), Q8의 3분할, G2S의 seed별 사건열: `work/case-ids-r3.json`·`work/case_ids_r3.py`\n",
+  "new": "  - R6-XO의 D(=A), Q8의 3분할, G2S의 seed별 사건열: `work/case-ids-r4.json`·`work/case_ids_r4.py`\n  - **case ID 형식(가족별 접두·꼬리)과 필수 변이의 정의·검출 행(R3PB-03):** 각 단위 절의 a.4·b.4·c.4에 넣었다. 단위 절을 옮길 때 x.4 절도 함께 옮긴다.\n",
+  "why": "R3PB-03"
+ },
+ {
+  "file": "unit-b.md",
+  "old": "- **OBS1-FIX 대응(RV-01, root 판정 R2 수락).** 뺀 변이와 행은 OBS1-FIX의 변이·회귀 행으로 추적한다. 근거는 `gs-p01-obs1-fix/case-space.md` 사례 표(58~67행)와 변이 표(96~103행), 변이 결과(140~147행)다.\n\n  | GS-P01 r1 항목 | 의미 | OBS1-FIX 대응 | 대응 근거(그 문서) |\n  | --- | --- | --- | --- |\n  | M1 | `_update_controls` 읽기 guard 제거 | X7(read model이 ValueError 계열 DHU를 잡지 않음) | KILLED by OB-04·OB-05·RM-03(146행) |\n  | M2 | 조회 실패 때 정지까지 비활성 | X4(정지를 확실히 활성일 때만 켬)·X5(알 수 없음을 비활성으로 취급) | KILLED by OB-05·RM-03(143·144행) |\n  | M9 | operation 시작 예외 때 busy 복구 누락 | X1(Task 생성 실패 복구 제거)·X2(연결·시작 실패 복구 제거) | KILLED by OB-06(140·141행) |\n  | Q5 | 실패 상태에서 정지 클릭(D∈{A, P}) | OB-01 STOP-TRANSIENT, OB-05 STOP-RESIDUE-HEAL(D=A만. D=P 행은 없음) | 58·62행 |\n  | Q6 | operation 시작 예외 뒤 정지·닫기 | OB-01(Q6-STOP), OB-02 CLOSE-TRANSIENT(Q6-CLOSE) | 58·59행의 BASE 관측 열이 Q6을 명시 |\n\n  - 판정 GD-22의 필수 29는 \"GS-P01 26 + MG10 + MG11 = 28\"과 \"OBS1-FIX 대응 3(M1·M2·M9)\"으로 추적한다.\n  - **대응이 덮지 않는 부분(기록만, 추가 행 없음):**\n    - Q5-P(일시정지 상태의 정지 클릭): OBS1-FIX의 사례 행은 ACTIVE(OB-01~03, OB-05는 ACTIVE→STOPPING, RM-01)·ENDED(OB-04, RM-02)·STOPPING(RM-03)에서 시작하고, PAUSED에서 시작하는 정지 행이 없다. PAUSED는 R2 요구(그 문서 16행)·OB-03 결과(60행)·변이 X3 대상에만 나온다.\n    - R1의 예외 종류 축(KeyError·OSError·`sqlite3.Error`): OBS1-FIX 주입은 DHU(ValueError 계열)만 쓴다. read model이 이 종류들을 잡는다는 서술(그 report §2)은 행으로 고정돼 있지 않다.\n    - R1c의 다른 호출처 5곳: OBS1-FIX의 OB-07은 `operation()` 안 갱신만 다룬다.\n  - 이 셋을 OBS1-FIX에 더할지는 그 단위 검토와 root가 정한다.\n  - **OBS1-FIX 비작성자 검토 R1의 확인(pA, `build/gs-p01-obs1-fix/review-pa-r1/report.md` `8b2d7229…`, CHANGES_REQUESTED S2 2 / S3 3, §1(3)):**\n    - M1→X7, M2→X4·X5, M9→X1·X2는 성립한다. 단 X7은 예외 종류 가운데 DHU 하나만 검출한다. except 목록에서 `sqlite3.Error`·`OSError`·`KeyError`를 각각 뺀 변이 3개가 SURVIVED였다(RV1-03 S3). 위의 \"R1 예외 종류 축\" 기록과 같다.\n    - Q5는 D=A만 OB-05로 대응하고 D=P 행은 없다(RV1-05 S3). 위의 \"Q5-P\" 기록과 같다. 검토 권고는 OB-05 P 변형 1행 추가, 또는 제외 근거 기록 뒤 GD-22 추적표 반영이다.\n    - Q6→OB-01·OB-02는 BASE 판별 행으로 성립한다. 후보에서는 일회성 주입의 발화가 시점에 달려 있다. 그래서 변이 검출은 M1·M2·M9 행의 결정적 단언이 맡는다: OB-04(`:305`), OB-05의 `:322` 단언, RM-03(`:425`·`:432`), OB-06(`:354`). OB-05의 비결정 실패는 다른 단언(`:326`, 치유 뒤 닫기)에서 난다(RV1-02).\n    - OBS1-FIX r2(배정 r15, 작성 p8)가 RV1-01~05를 처리한다. RV1-01(DEFERRED 정지 뒤 확정 불가, S2)과 RV1-02(OB-05 비결정, S2)가 막는 항목이고, RV1-03·RV1-05는 위 \"대응이 덮지 않는 부분\" 가운데 둘(R1 예외 종류 축, Q5-P)이다. 그때 OB-05가 분기별 행으로 나뉘는 등 사례·변이 행이 바뀔 수 있다. 위 표의 인용 행은 OBS1-FIX r1 `case-space.md`(`72ce1eb3…`) 기준이므로, GS-P01b 구현 때 OBS1-FIX 공개판으로 다시 고정한다.\n    - 검토 관측 \"`pause_resume`의 operation 밖 직접 읽기(OBS1-FIX 후보 `:600`)가 알 수 없음 상태에서 DHU를 slot 밖으로 낸다\"는 GS-P01b가 다룬다. C-R5가 `pause_resume` 읽기 실패를 slot 안에 가두고, T1-R9 8행(X1·X2·X6·X7 × A·P)이 검출한다.\n- **GS-P01b의 전제.** GS-P01b의 행은 OBS1-FIX가 공개된 tree 위에서 `_update_controls`가 예외를 내지 않는다는 것을 전제로 한다.\n",
+  "new": "<!-- R3PB-02(r4): 아래 대응표는 OBS1-FIX r2 기준으로 다시 썼다. 초안은 하위 에이전트 조사 `r4/research/obs1-r2-map.md`(7e478447…) §6이고, 핵심 근거(r2 `response.md:39`, `case-space.md` 87~94·106~122·211~220행, r2 후보 `main.py:505-517`)는 내가 원문으로 확인했다. -->\n- **OBS1-FIX 대응(RV-01, root 판정 R2 수락. OBS1-FIX r2 기준으로 다시 씀).** 뺀 변이와 행은 OBS1-FIX의 변이·회귀 행으로 추적한다.\n  - **근거 문서:**\n    - OBS1-FIX r2(작성 p8, REVIEW_READY, 비작성자 재검토 전) `gs-p01-obs1-fix/r2/case-space.md`(`438d02d5…`, 후보 `docs/testing/gs-p01-obs1-cases.md`와 같은 bytes)\n      - 사례 표 106~122행, 변이 표 163~176행, 변이 결과 211~220행, GS-P01 대응 87~94행\n    - 변이 실행 기록 `r2/runs/mutation-summary.json`(`149a7f6c…`)\n    - r2 대응표 `r2/response.md`(`c0aed7bc…`) 39행\n  - **이름 구분:** r2는 변이와 예외 종류에 같은 X 이름을 쓴다(69·125행과 163~176행). 그래서 아래에서는 \"변이 X7\", \"예외 X7(`sqlite3.Error`)\"처럼 나눠 적는다.\n\n  | GS-P01 r1 항목 | 의미 | OBS1-FIX r2 대응 | 대응 근거(r2 문서 행 / 변이 결과의 시험 단언 줄) | 판정 |\n  | --- | --- | --- | --- | --- |\n  | M1 | `_update_controls` 읽기 guard 제거 | 변이 X7(ValueError 계열 미처리). 보조: 변이 X9(KeyError)·X10(OSError)·X11(`sqlite3.Error`) | 정의 171행(173~175행). X7은 OB-04(`:372`)·OB-05a·05b(`:412`)·OB-09(`:545`)·RM-02a·b·RM-03a·b(`:620`)에서 KILLED(216행). X9~X11은 RM-02c~e·RM-03c~e(`:620`)에서 KILLED(218행) | 부분. X7 하나는 예외 X1·X2만 검출한다. X7~X11을 합치면 ENDED·STOPPING 읽기의 예외 5종을 덮는다. A·P는 읽기가 0이므로 호출 수 0 단언(RM-01·RM-05, 변이 X3·X12)이 대신한다. 보조 변이를 추적에 넣을지는 root 확인 |\n  | M2 | 조회 실패 때 정지까지 비활성 | 변이 X4(정지를 확실히 활성일 때만 켬)·X5(알 수 없음을 비활성으로 취급) | 정의 168·169행. OB-05a·05b(`:412`)·OB-09(`:545`)·RM-02a~e·RM-03a~e(`:622`)에서 KILLED(214행) | 완전. A 출발(OB-05a·b)과 P 출발(OB-09)이 모두 검출한다 |\n  | M9 | operation 시작 예외 때 busy 복구 누락 | 변이 X1(Task 생성 실패 복구 제거)·X2(연결·시작 실패 복구 제거) | 정의 165·166행. OB-06(`:475`)에서 KILLED(212행) | 완전(정의 기준). 원래 검출 경로(Q6, 시작부 갱신 예외)에 맞는 변이는 X8(OB-07 `:493`, 172·217행)이다. 보조로 넣을지는 root 확인 |\n  | Q5(D=A) | 실패 상태에서 정지 클릭 → dispatch·busy 해제·닫기 가능 | OB-05a STOP-RESIDUE-HEAL-W0, OB-05b STOP-RESIDUE-HEAL-W1(writer 분기를 시험 seam으로 강제) | 112·113·93행. BASE FAIL(204행) | 완전. 닫기는 잔여를 지운 뒤에 완료된다(W1은 두 번째 닫기). 잔여 중 닫기 실패는 OBS1-FIX 범위 밖(53행)이고, 그때도 busy는 남지 않는다(OB-04, 111행) |\n  | Q5(D=P) | 같음 | OB-09 PAUSE-RESIDUE-STOP-HEAL. 보조: RM-05·변이 X12 | 117·122·176·93행 | 완전(r2 신규) |\n  | Q6(stop) | operation 시작 1회 실패 뒤 정지 정상 | OB-01 STOP-TRANSIENT | 108·94행. BASE FAIL(busy 고착, 204행) | 완전(BASE 판별). 수정본에서는 주입 발화를 단언하지 않는다(133행). 이 행이 잡는 변이는 0이고, 변이 검출은 M1·M2·M9 행이 맡는다 |\n  | Q6(close) | operation 시작 1회 실패 뒤 닫기 정상 | OB-02 CLOSE-TRANSIENT | 109·94행. BASE FAIL(DHU 직접 전파, 205행) | 같음 |\n\n  - **Q5·Q6 분할(root 확인).** 판정 문구 \"Q5/Q6->OB-01/OB-02/OB-05\"는 두 항목을 한데 적었다. r3는 OB-01을 Q5에도 넣었다. 위 표는 r2 분할을 따른다. 근거는 다음과 같다.\n    - r2 대응표(39행)\n    - OBS1-FIX 비작성자 검토 R1 §1(3)(`review-pa-r1/report.md` 61행)\n    - r1 사례 표 BASE 열의 \"Q6-STOP\"·\"Q6-CLOSE\"\n    - 판정의 \"OB-05\"는 OB-05a·05b로 읽는다. OB-09는 판정 문구에 없으므로 root 확인 대상이다.\n  - **R1·R1c 행의 귀속(참고, GD-22 수 밖).**\n\n    | GS-P01 r1 행 | OBS1-FIX r2 대응 | 판정 |\n    | --- | --- | --- |\n    | R1 15행(예외 X1·X2·X3·X6·X7 × D ∈ {A, P, E}) | D=A 5행 → RM-01, D=P 5행 → RM-05(읽기 0이라 예외 종류가 접힘), D=E 5행 → RM-02a~e(1:1). 추가로 STOPPING × 5 → RM-03a~e(87~91행) | 완전. 진입은 `_update_controls` 직접 호출이고(118행), 선택 slot 경로와 같은 결과라고 본다(추론) |\n    | R1c 다른 호출처 5곳(fb6c500 `:460`·`:469`·`:479`·`:737`·`:1185`. r2 후보 `:497`·`:473`·`:485`·`:766`·`:1214`) | r2 문서에 대응 없음 | 부분. D=A에서는 `_recording_live`가 호출처와 무관하게 읽지 않으므로(r2 후보 511~512행) RM-01과 같다는 추론만 있다. `:766`·`:1214`를 지나는 행은 없다 |\n\n  - 판정 GD-22의 필수 29는 \"GS-P01 26 + MG10 + MG11 = 28\"과 \"OBS1-FIX 대응 3(M1·M2·M9)\"으로 추적한다. 보조 변이(M1의 X9~X11, M9의 X8)를 추적에 적을지는 root가 정한다. 그래도 대응 수는 3이다.\n  - **대응이 덮지 않는 부분(r2 기준, 기록만, 추가 행 없음).**\n    - R1c 다른 호출처 5곳: 위 표와 같다. OBS1-FIX 공개판 검토 때 행 추가를 요청할지, 추론 접힘을 수락할지는 root가 정한다.\n    - r3가 적은 나머지 둘은 r2에서 해소됐다.\n      - Q5-P: OB-09·RM-05·변이 X12가 덮는다.\n      - R1 예외 종류 축: RM-02a~e·RM-03a~e와 변이 X9~X11이 덮는다. 검토 R1에서 SURVIVED였던 보조 변이 3개가 KILLED가 됐다(`r2/response.md` 30행).\n  - **OBS1-FIX 비작성자 검토 R1(pA, `review-pa-r1/report.md` `8b2d7229…`)과 r2 처리.**\n    - R1의 S2 2건과 S3 3건은 r2가 FIXED로 주장한다(`r2/response.md` 8~39행).\n      - RV1-01: ENDED도 저장소를 읽게 했다\n      - RV1-02: OB-05를 나누고 분기를 강제했다\n      - RV1-03: 예외 5종으로 펼쳤다\n      - RV1-04: 문서를 고쳤다\n      - RV1-05: OB-09를 더했다\n    - 종결은 r2 비작성자 재검토와 root가 정한다.\n    - 검토 관측 \"`pause_resume`의 operation 밖 직접 읽기\"는 GS-P01b가 다룬다(C-R5, T1-R9 8행). 그 위치는 r2 후보에서도 `:600`이다.\n  - **판 표기.**\n    - r2에서 변이 X3은 ENDED를 메모리 집합에서 뺀 뜻으로 좁아졌다(167행, r1 98행).\n    - 변이 X6은 r1과 반대 뜻이 됐다(170·161행, r1 101행). r1의 X6은 \"ENDED를 DB 읽기로 보냄\", r2의 X6은 \"ENDED를 무조건 비활성으로 봄\"이다.\n    - 대응표의 변이 X1·X2·X4·X5·X7은 치환 문자열이 r1과 같다(r1·r2 `work/mutants.py`).\n    - r1 X6을 인용할 때는 판을 밝힌다.\n  - **재고정.** 위 행 번호, ID, 대응 내용, 덮지 않는 부분은 OBS1-FIX r2 기준이다. OBS1-FIX 공개판에서 다시 고정하고 root 확인을 받는다.\n- **GS-P01b의 전제.** GS-P01b의 행은 OBS1-FIX가 공개된 tree 위에서 `_update_controls`가 예외를 내지 않는다는 것을 전제로 한다. r2는 메모리 ENDED에서도 GUI thread가 저장소를 1회 읽는다(r2 후보 510~516행). 그래서 D=E 행에는 다음 셋을 b.3에 적는다.\n  - T1 주입을 worker 선택 읽기 호출 지점으로 한정한다.\n  - E의 컨트롤 기대를 적는다. T1 주입 행은 IDLE, Q1-E·Q2-E는 정지·일시정지 활성과 시작·장치 비활성, Q3-E는 IDLE이다.\n  - C-R1의 \"직접\"을 바로 위 호출자 frame으로 정의한다.\n",
+  "why": "R3PB-02"
+ },
+ {
+  "file": "unit-b.md",
+  "old": "- **oracle.**\n",
+  "new": "- **OBS1-FIX r2 위 D=E 행 주의(R3PB-02의 부수, [추론], `r4/research/obs1-r2-map.md` §5).** OBS1-FIX r2는 메모리 ENDED에서도 GUI thread가 `get_session`을 1회 읽는다(r2 후보 `main.py:505-517`). 그리고 `_session_selected`는 선택 읽기보다 먼저 `_update_controls`를 부른다. 그래서 GS-P01b를 OBS1-FIX 공개 tree에서 다시 고정할 때 다음을 지킨다.\n  1. **주입 한정:** T1 R2 주입은 worker 선택 읽기 호출 지점(또는 `_inventory_pool` thread)으로 한정한다. GUI thread의 `_recording_live` 읽기(G1)는 주입 대상에서 뺀다. 1회성 주입은 대상 호출 지점의 호출만 센다.\n  2. **보조 확인:** C3:85의 \"주입 지점이 1회 이상 호출\"은 주입 대상 호출 지점의 호출 수로 잰다.\n  3. **E 컨트롤 기대 명시**\n     - T1 D=E 주입 행: IDLE\n     - Q1-E·Q2-E: LIVE_OR_UNKNOWN(OBS1-FIX r2 규칙, CS2:35)\n     - Q3-E: IDLE\n  4. **C-R1 측정 정의:** \"직접\"은 바로 위 호출자 frame이 선택 slot이나 선택 worker 함수인 경우로 정의한다. `_recording_live` frame은 셈에서 뺀다.\n  5. **Q9 barrier 위치:** 선택 worker 함수 안에 둔다. `Library.get_session` 전체에 두지 않는다.\n- **oracle.**\n",
+  "why": "R3PB-02 D=E"
+ },
+ {
+  "file": "unit-b.md",
+  "old": "<!-- R3PB-02(r4): 아래 대응표는 OBS1-FIX r2 기준으로 다시 썼다. 초안은 하위 에이전트 조사 `r4/research/obs1-r2-map.md`(7e478447…) §6이고, 핵심 근거(r2 `response.md:39`, `case-space.md` 87~94·106~122·211~220행, r2 후보 `main.py:505-517`)는 내가 원문으로 확인했다. -->\n",
+  "new": "- *근거(R3PB-02(r4): 아래 대응표는 OBS1-FIX r2 기준으로 다시 썼다. 초안은 하위 에이전트 조사 `r4/research/obs1-r2-map.md`(7e478447…) §6이고, 핵심 근거(r2 `response.md:39`, `case-space.md` 87~94·106~122·211~220행, r2 후보 `main.py:505-517`)는 내가 원문으로 확인했다.)*\n",
+  "why": "R3PB-02 note visible"
+ },
+ {
+  "file": "contract-head.md",
+  "old": "| RV-01(R2) | 대응 수락 | 단위 b b.0 대응표(M1·M2·M9, Q5·Q6 → OBS1-FIX). 대응이 덮지 않는 3부분을 기록 |",
+  "new": "| RV-01(R2) | 대응 수락 | 단위 b b.0 대응표(M1·M2·M9, Q5·Q6 → OBS1-FIX). r4에서 OBS1-FIX r2 기준으로 다시 썼다(R3PB-02). r3가 적은 \"덮지 않는 부분\" 3가지 중 Q5-P와 R1 예외 종류 축은 r2가 덮고, R1c 다른 호출처 5곳만 남는다 |",
+  "why": "R3PB-02"
+ },
+ {
+  "file": "cases-head.md",
+  "old": "| OBS1-FIX 대응(별도 추적) | M1→X7, M2→X4·X5, M9→X1·X2 (3) | — | — |",
+  "new": "| OBS1-FIX 대응(별도 추적) | M1→X7, M2→X4·X5, M9→X1·X2 (3). OBS1-FIX r2 기준 보조 후보: M1에 X9~X11, M9에 X8(root 확인) | — | — |",
+  "why": "R3PB-02"
+ },
+ {
+  "file": "unit-c.md",
+  "old": "| `GSP01C-O1-*`(35) + `GSP01C-G05-*`(12) + `GSP01C-S1-*`(14) = 61 |",
+  "new": "| **r4:** `GSP01C-O1-*`(35) + `GSP01C-G05-{A0,A1}-{DONE,PENDING-ROW,PENDING-NOROW,NOTFOUND}`(8) + STARTED를 뺀 `GSP01C-S1-*`(12) = 55. STARTED 3행은 GD-11a (b)에 따라 `_announce`를 거치지 않고 직접 쓰므로 이 변이로 검출되지 않는다 [추론]. G05 RT 4행은 GD-10a가 포함으로 정해지면 더한다(그때 59) |",
+  "why": "factcheck-r4"
+ },
+ {
+  "file": "cases-head.md",
+  "old": "| MO-12, MLT-1 (2) | MO-6, MO-9, R05x, MLT-3 |",
+  "new": "| MO-12, MLT-1 (2) | MO-6, R05x, MLT-3(MO-9는 해당 없음, c.4) |",
+  "why": "factcheck-r4"
+ },
+ {
+  "file": "cases-head.md",
+  "old": "OBS1-FIX 대응은 R2 판정 RV-01 대응표(contract 단위 b b.0)를 따르고, 대응이 덮지 않는 3부분도 그 표에 기록했다.",
+  "new": "OBS1-FIX 대응은 R2 판정 RV-01 대응표(contract 단위 b b.0)를 따른다. r4에서 그 표를 OBS1-FIX r2 기준으로 다시 썼고, r2 기준으로 대응이 덮지 않는 부분은 R1c 다른 호출처 5곳 하나다.",
+  "why": "factcheck-r4"
+ },
+ {
+  "file": "unit-b.md",
+  "old": "M5(동기 guard 지점 R7·R8·R9의 X7로 한정. worker 안에서는 동치)",
+  "new": "M5(r4: C-R6 단일 상수에서 `sqlite3.Error` 제거 1 span, 검출은 R4·R6·R7·R8·R9의 X7 9행(b.4). worker 안에서는 동치)",
+  "why": "factcheck-r4"
+ },
+ {
+  "file": "unit-b.md",
+  "old": "RM-01과 같다는 추론만 있다. `:766`·`:1214`를 지나는 행은 없다 |",
+  "new": "RM-01과 같다는 추론만 있다. `:766`·`:1214`에서 읽기 실패를 주입하거나 단언하는 행은 없다. 정지 done 경로(`refresh_sessions`→`_render_sessions`→`_update_controls` `:766`)는 OB-01·OB-08이 지나가지만, 그 호출처에서의 읽기 실패는 대상이 아니다 |",
+  "why": "factcheck-r4"
+ },
+ {
+  "file": "unit-b.md",
+  "old": "    - 대응표의 변이 X1·X2·X4·X5·X7은 치환 문자열이 r1과 같다(r1·r2 `work/mutants.py`).",
+  "new": "    - 대응표의 변이 X1·X2·X4·X5는 치환 문자열이 r1과 같다. X7은 r1(2줄)과 r2(except 1줄)의 치환 문자열이 다르지만, 효과(ValueError 계열 미처리)는 같다(r1·r2 `work/mutants.py`).",
+  "why": "factcheck-r4"
+ },
+ {
+  "file": "unit-b.md",
+  "old": "  2. **보조 확인:** C3:85의 \"주입 지점이 1회 이상 호출\"은 주입 대상 호출 지점의 호출 수로 잰다.",
+  "new": "  2. **보조 확인:** contract §2.1 5항의 \"주입 지점이 1회 이상 호출\"은 주입 대상 호출 지점의 호출 수로 잰다.",
+  "why": "factcheck-r4"
+ },
+ {
+  "file": "unit-b.md",
+  "old": "     - Q1-E·Q2-E: LIVE_OR_UNKNOWN(OBS1-FIX r2 규칙, CS2:35)",
+  "new": "     - Q1-E·Q2-E: LIVE_OR_UNKNOWN(OBS1-FIX r2 규칙, `gs-p01-obs1-fix/r2/case-space.md` 35행)",
+  "why": "factcheck-r4"
+ },
+ {
+  "file": "unit-b.md",
+  "old": "참고로 OBS1-FIX 대응 3은 이 표의 28에 넣지 않는다.",
+  "new": "참고로 OBS1-FIX 대응 3은 GS-P01 필수 28(a 6·b 11·c 11)에 넣지 않는다.",
+  "why": "factcheck-r4"
+ },
+ {
+  "file": "contract-head.md",
+  "old": "독립 재계산(`r3/recount.md`)이 이 집계를 다시 셌고 모두 일치했다.",
+  "new": "r3 집계(c 69/67)는 독립 재계산(`r3/recount.md`, pB `recount-pb.md`)이 다시 셌고 모두 일치했다. r4의 +1행(STARTED × A2, 전제 행)은 작성자가 더했고, 이번 r4 사실 대조(`r4/factcheck.md`)가 c 70/68/37을 확인했다.",
+  "why": "factcheck-r4"
+ },
+ {
+  "file": "contract-head.md",
+  "old": "    - r2(RV1-01~05 처리)가 배정 r15로 p8에게 갔다.\n",
+  "new": "    - r2(RV1-01~05 처리)가 배정 r15로 p8에게 갔고, 지금 REVIEW_READY다(`gs-p01-obs1-fix/r2/report.md` `c1cb973e…`). r2 비작성자 재검토는 아직이다.\n",
+  "why": "factcheck-r4"
+ },
+ {
+  "file": "contract-head.md",
+  "old": "- 같은 세션 하위 에이전트의 정적 조사:",
+  "new": "- OBS1-FIX r2(REVIEW_READY): `gs-p01-obs1-fix/r2/report.md` `c1cb973e…`, `case-space.md` `438d02d5…`, `response.md` `c0aed7bc…`, `runs/mutation-summary.json`. 단위 b b.0 대응표(R3PB-02)의 근거다\n- pB 비작성자 재확인 `r3-review-pb/report.md` `6742f4d5…`(ACCEPTABLE S3 3)\n- 같은 세션 하위 에이전트의 정적 조사:",
+  "why": "factcheck-r4"
+ },
+ {
+  "file": "contract-tail.md",
+  "old": "## 5. root 결정 요청(r2에서 새로 생긴 것)",
+  "new": "## 5. root 결정 요청(r2·r4에서 새로 생긴 것)",
+  "why": "factcheck-r4"
+ },
+ {
+  "file": "contract-tail.md",
+  "old": "나머지(GD-08a·09a·10a·15a·24~27, GD-22a의 남은 10개)는 판정 대기다.",
+  "new": "나머지(GD-08a·09a·10a·15a·24~27, GD-22a의 남은 10개)와 r4의 GD-22b(MG9)는 판정 대기다.",
+  "why": "factcheck-r4"
+ }
+]

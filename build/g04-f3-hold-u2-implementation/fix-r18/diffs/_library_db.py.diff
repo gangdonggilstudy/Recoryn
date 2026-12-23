@@ -1,0 +1,13 @@
+--- fix-r17/candidate/src/recoryn/storage/_library_db.py	2026-12-23 09:52:23.653844900 +0900
++++ fix-r18/candidate/src/recoryn/storage/_library_db.py	2026-12-23 11:51:57.442929400 +0900
+@@ -92,7 +92,9 @@
+     }
+ 
+ 
+-_PLAIN_READ_HEADS = ("SELECT", "WITH", "VALUES", "EXPLAIN", "BEGIN", "COMMIT", "END", "ROLLBACK")
++# EXPLAIN is not here (U2P-R-15): `EXPLAIN PRAGMA x=v` still sets x on a read-only,
++# query_only connection, so any EXPLAIN loan is closed like an R16 one-shot reader.
++_PLAIN_READ_HEADS = ("SELECT", "WITH", "VALUES", "BEGIN", "COMMIT", "END", "ROLLBACK")
+ 
+ 
+ def _plain_read(sql: str) -> bool:

@@ -1,0 +1,6 @@
+wip: G04-F3-HOLD U2 FIX-R17 exact tree for the author gate CI
+
+Task-branch commit under D08, not a main publish. The exact 23 files of
+unit G04-F3-HOLD-U2 at FIX-R17 on top of main ddbb909, pushed so that
+remote CI runs the full suite, coverage budgets and the wheel build,
+including the property trace that timed out on the R16 tree.

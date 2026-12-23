@@ -1,0 +1,8 @@
+{"label": "g-new-lf-1", "returncode": 0, "wall_s": 38.5, "tail": [".......................                                                  [100%]"]}
+{"label": "g-new-lf-2", "returncode": 0, "wall_s": 38.1, "tail": [".......................                                                  [100%]"]}
+{"label": "g-new-lf-3", "returncode": 0, "wall_s": 38.5, "tail": [".......................                                                  [100%]"]}
+{"label": "g-new-crlf", "returncode": 0, "wall_s": 39.8, "tail": [".......................                                                  [100%]"]}
+{"label": "g-base-crlf", "returncode": 1, "wall_s": 38.5, "tail": ["FAILED tests/ui/test_g11b_live_tick_defense_ui.py::test_reproduction_rows_without_x1[G11B-RS-06]"]}
+{"label": "g-related-lf", "returncode": 0, "wall_s": 292.7, "tail": [".....                                                                    [100%]"]}
+{"label": "g-related-crlf", "returncode": 0, "wall_s": 272.5, "tail": [".....                                                                    [100%]"]}
+{"ruff_check": {"returncode": 0, "tail": ["All checks passed!"]}, "ruff_format": {"returncode": 0, "tail": ["2 files already formatted"]}, "mypy": {"returncode": 0, "tail": ["Success: no issues found in 100 source files"]}}

@@ -1,0 +1,1 @@
+{"file": "src/recoryn/storage/_library_db.py", "old": "        if connection.in_transaction:\n            return False\n        connection.set_authorizer(None)\n", "new": "        connection.set_authorizer(None)\n"}

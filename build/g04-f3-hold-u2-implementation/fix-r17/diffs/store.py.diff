@@ -1,0 +1,11 @@
+--- ../fix-r16/candidate/src/recoryn/content/store.py	2026-12-22 23:46:37.995215900 +0900
++++ candidate/src/recoryn/content/store.py	2026-12-23 09:52:23.654349800 +0900
+@@ -1154,7 +1154,7 @@
+             return
+         try:
+             with self._sql_owner.borrow("R") as loan, loan.transaction():
+-                self._sql_local.connection = loan._check()
++                self._sql_local.connection = loan._raw()
+                 try:
+                     with self._mutex:
+                         self._ensure_open()

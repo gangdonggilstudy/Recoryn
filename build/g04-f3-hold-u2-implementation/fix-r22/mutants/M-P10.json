@@ -1,0 +1,6 @@
+{
+ "file": "src/recoryn/storage/library.py",
+ "old": "        try:\n            if memo.stamp != self._journal_stamp():\n                return None\n        except (ValueError, OSError):\n            return None\n        return memo\n",
+ "new": "        if memo.stamp != self._journal_stamp():\n            return None\n        return memo\n",
+ "expect": "R20-P10"
+}

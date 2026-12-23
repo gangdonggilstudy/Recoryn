@@ -1,0 +1,32 @@
+self total per trace: A 153.6 ms  B 220.7 ms  diff +67.2
+file:function                                                   A n    A ms      B n    B ms     dms
+~:<built-in method nt.stat>                                  4257.4   31.25   5463.1   46.95  +15.69
+~:<method 'execute' of 'sqlite3.Connection' objects>          156.6   12.33    535.1   16.79   +4.46
+~:<built-in method nt.lstat>                                    0.0    0.00    249.1    2.43   +2.43
+_local.py:__init__                                           9700.9    6.32  12560.3    8.50   +2.18
+_safe.py:check_path                                           308.2    6.20    403.9    8.26   +2.05
+~:<built-in method nt.scandir>                                 77.5    3.16     98.0    4.62   +1.46
+~:<method 'readline' of '_io._IOBase' objects>                 16.1   10.22     16.1   11.58   +1.36
+~:<built-in method builtins.getattr>                         4347.8    0.58   9199.4    1.87   +1.28
+~:<built-in method _winapi.CopyFile2>                           8.0    4.62      8.0    5.77   +1.14
+library.py:_sql_section                                         0.0    0.00    187.8    1.00   +1.00
+_local.py:__getitem__                                        4004.0    3.27   5122.0    4.25   +0.98
+contextlib.py:__init__                                         23.8    0.04    953.9    0.90   +0.86
+~:<built-in method builtins.next>                              44.3    0.04   1890.7    0.88   +0.84
+_abc.py:with_segments                                        4245.9    2.70   5433.9    3.52   +0.83
+~:<built-in method builtins.len>                            17992.9    2.61  23443.9    3.42   +0.81
+_local.py:_parse_path                                         552.6    2.14    783.8    2.95   +0.80
+~:<built-in method nt._getfinalpathname>                        0.4    0.02      9.5    0.80   +0.78
+_library_db.py:try_borrow                                       0.0    0.00     96.1    0.72   +0.72
+_local.py:__str__                                            5119.9    1.36   6892.0    2.08   +0.72
+_local.py:__fspath__                                         4729.4    1.48   6359.6    2.11   +0.63
+library.py:_sql_root_owned                                      0.0    0.00   1307.1    0.62   +0.62
+library.py:<genexpr>                                           17.4    0.12     44.9    0.73   +0.61
+_local.py:_format_parsed_parts                               4523.5    1.65   5872.7    2.26   +0.61
+_local.py:_from_parsed_parts                                 4035.5    1.89   5153.5    2.48   +0.59
+library.py:_sql_call                                            0.0    0.00    144.3    0.54   +0.54
+contextlib.py:__exit__                                         23.8    0.03    978.8    0.53   +0.51
+~:<built-in method builtins.isinstance>                     15393.8    1.59  19621.0    2.08   +0.50
+contextlib.py:helper                                           22.2    0.03    887.6    0.51   +0.48
+library.py:_without_root                                        0.0    0.00    503.7    0.47   +0.47
+_library_db.py:operation                                        0.0    0.00    144.3    0.44   +0.44

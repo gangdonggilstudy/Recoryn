@@ -1,0 +1,12 @@
+{
+  "id": "G-P16b-DECISIONS-R1",
+  "at": "2026-12-23T07:01:58Z",
+  "by": "rcy-claude04 (root verdict)",
+  "input": "build/g-p16b-contract/review-root-r1/report.md b3f6b2d7e6ce3e3d (CHANGES_REQUESTED S2 5 / S3 9)",
+  "GD-P16b-01..09": "adopt the reviewer's conditioned recommendations in section 5 verbatim (01 required keyword + adopt REFUSED current + corrected impact list; 02 document ACL inside READ_BUSY; 03 hand-pinned fake-clock schedule and stop conditions; 04 late restore only with zero save requests and unchanged generation, real-window AI-work-0 row; 05 full literal sentences incl. NOTE suffix and delivery path; 06 PATH_UNSAFE incl. LOCALAPPDATA and lock slot; 07 confirm inputs Enter/list/close-after-busy/FocusOut by Tab-Backtab-mouse-shortcut only, Escape reverts with no save; 08 RV-02 per-row windows for KB/RG/RW/X-B2, RR is not UI, re-budget time; 09 unit split with redefined file sets)",
+  "S2": "R1-01 re-query only while no save/reset requested since start and adopt only when revision is None and not conflicted, cancel on request, two rows + mutants; R1-02 priority table: responses during BROWSING update file side only, SAVED/RESTORED shown only if generation unchanged since the request, KB 'in-flight response' axis (>= 6 rows) + mutants; R1-03 unit 1 owns all of device_policy.py incl. controller API (re-query schedule, browse/commit, BROWSING/tail/UNOBSERVED texts), unit 2 is wiring only and depends on unit 1 publish; R1-04 adopt REFUSED current + chain row; R1-05 RW family in unit 2 with PM-19 inside the denominator and X-03 spy",
+  "S3": "adopt all R1-06..R1-14 recommendations",
+  "order": "G-P16b-1 publishes after the current main.py chain lands (no re-QA of the chain); G-P16b-2 after GS-P01c and G-P16b-1",
+  "OBS-1": "stale guidance text in ai_bridge._GUIDANCE[RESOURCE_POLICY_UNVERIFIED] recorded as follow-up DEF-G16-GUIDE (ai_bridge.py owner; after G11b publish), S3",
+  "author": "pB r2 after U2 recheck-r11; then non-author recheck"
+}

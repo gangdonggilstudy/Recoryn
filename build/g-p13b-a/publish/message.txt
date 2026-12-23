@@ -1,0 +1,14 @@
+fix: release idle model copies when temp space runs low
+
+Idle sealed copies of a manual model stayed in the temporary folder
+whatever the free space. The cleanup tick now closes every idle copy
+on a volume whose free space is below the copy reserve minus 256 MiB,
+checks all volumes before closing any copy, and then counts the copies
+still waiting for cleanup. Copies in use are never closed. Before a
+sealed copy is reused its file list is checked again: a changed idle
+copy is retired and copied afresh, and a changed copy in use refuses
+the job with BUNDLE_CHANGED. Model files, confirmations and recording
+are unchanged.
+
+Add 22 rows, record the cases in docs/testing/g13-manual-model-cases.md,
+and the independent reviews in docs/reviews/g-p13b-a-review.md.

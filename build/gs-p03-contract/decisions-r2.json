@@ -1,0 +1,23 @@
+{
+  "id": "GS-P03-DECISIONS-R2",
+  "at": "2026-12-23T03:20:40Z",
+  "by": "rcy-claude04 (root verdict)",
+  "input": "build/gs-p03-contract/r2-review-root/report.md 9ae9c54370533fd5 (reviewer first line ACCEPTABLE but S2 6 open -> root: contract r3 required before any unit implementation)",
+  "S2-1": "adopt: correct 1.1; unit a reuses the G-P12c deletion-exception classifier (a starts only after G-P12c publish); if not exported, exact-args match per app/desktop.py:366-367 (StateConflict deletion intent or CONTENT_SESSION_DELETED -> EXPORT_SESSION_DELETED; DELETION_HISTORY_UNAVAILABLE -> G-P12c wording; KeyError -> EXPORT_FAILED); no message parsing; name the re-read API in C-A7",
+  "S2-2": "option 1: classify MA-01/MA-15 as redundant-defence equivalents (static review), make \"remove all of order 1\" mandatory, put the drive-type probe in the I7 spy and assert 0 probe calls on TP-02..05; restate mandatory mutant composition",
+  "S2-3": "adopt: add UI rows driven by the real DesktopAI.operation for store refusal, one canary OSError, TA-05 EXISTS; remap MA-13; recount layers; TP display expectation limited to TP-14/16",
+  "S2-4": "adopt: hash map over all files except export.json; export.json parsed and compared minus the nondeterministic keys G-P10 lists",
+  "S2-5": "adopt: unit b must be published before G-P09b starts; add G-P09b (cli.py, ui/main.py) to section 7",
+  "S2-6": "adopt option 1: add GSP03C-CE-LISTD-TYPE and GSP03C-CE-RETRY-TYPE (c 10, total 114)",
+  "S3": "adopt all ten (S3-1..S3-10) in r3",
+  "root_decisions": {
+    "GD-P03-10a": "A",
+    "GD-P03-10b": "A",
+    "GD-P03-13": "A (transcript-<session12>-<revision8>.<ext>)",
+    "R-08": "accept a 52 (+UI rows from S2-3 recounted)",
+    "order": "b -> c; b before G-P09b; a after G-P12c publish and before GS-P09",
+    "DEF-P03-1": "held, assign later"
+  },
+  "author": "p9 r3 (after G11b REVIEW_READY)",
+  "next_review": "non-author (not pB, not p9)"
+}

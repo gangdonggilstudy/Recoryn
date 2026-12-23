@@ -1,0 +1,54 @@
+--- fix-r17/candidate/tests/unit/test_library_db_lanes.py	2026-12-23 09:57:52.579806300 +0900
++++ fix-r18/candidate/tests/unit/test_library_db_lanes.py	2026-12-23 11:52:11.965688800 +0900
+@@ -7054,6 +7054,18 @@
+         assert owner._idle_readers == [] and _r17_closed(first)
+         view.execute("PRAGMA case_sensitive_like(1)")  # call form, sent to R as a read
+         assert owner._idle_readers == []
++        # U2P-R-15: EXPLAIN PRAGMA x=v sets x even on a read-only, query_only reader, so no
++        # EXPLAIN loan is kept, whether run on a loan or through a read view.
++        with owner.borrow("R") as loan:
++            loan.execute("EXPLAIN PRAGMA case_sensitive_like=1").close()
++            explained = loan.slot.connection
++        assert owner._idle_readers == [] and _r17_closed(explained)
++        view.execute("EXPLAIN PRAGMA reverse_unordered_selects=1")
++        assert owner._idle_readers == []
++        view.execute("EXPLAIN QUERY PLAN SELECT 1")
++        assert owner._idle_readers == []
++        view.execute("SELECT 1")  # positive control: a plain read is kept
++        assert len(owner._idle_readers) == 1
+         with owner.borrow("R") as loan:
+             facts = {
+                 "reverse": loan.execute("PRAGMA reverse_unordered_selects").fetchone()[0],
+@@ -7063,9 +7075,32 @@
+         assert facts == {"reverse": 0, "like_a_A": 1, "databases": ["main"]}
+     finally:
+         owner.close()
++    classified = {sql: db._plain_read(sql) for sql in _R18_PLAIN_READ}
++    assert classified == _R18_PLAIN_READ
++    facts["plain_read"] = classified
+     return facts
+ 
+ 
++# U2P-R-15 hand table (fix-r18/case-space.md 7.1): which statements may leave a reader idle.
++_R18_PLAIN_READ = {
++    "SELECT 1": True,
++    "  with a AS (SELECT 1) SELECT * FROM a": True,
++    "VALUES(1)": True,
++    "BEGIN": True,
++    "COMMIT": True,
++    "ROLLBACK": True,
++    "END": True,
++    "PRAGMA user_version": True,
++    "PRAGMA case_sensitive_like=1": False,
++    "PRAGMA case_sensitive_like(1)": False,
++    "EXPLAIN SELECT 1": False,
++    "explain query plan SELECT 1": False,
++    "EXPLAIN PRAGMA case_sensitive_like=1": False,
++    "ATTACH DATABASE ':memory:' AS aux": False,
++    "-- c\nSELECT 1": False,
++}
++
++
+ def _r17_e04(tmp_path, monkeypatch):
+     """SR17-01: with idle readers present, a normal close still checkpoints and removes
+     the WAL (as without the pool): the main file alone holds every committed row."""

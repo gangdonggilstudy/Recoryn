@@ -1,0 +1,169 @@
+...FF...............F.....................                               [100%]
+================================== FAILURES ===================================
+_____________________ test_g12c_panel_row[G12C-B-INTENT] ______________________
+
+row = 'G12C-B-INTENT'
+world = <tests.ui.test_content_deletion_slots_ui.World object at 0x0000020CE223E710>
+app = <PySide6.QtWidgets.QApplication(0x20ce09db0b0) at 0x0000020CE15DEF00>
+
+    @pytest.mark.parametrize("row", PANEL_ROWS)
+    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:
+        path, fault, axis = parse(row)
+        if path == "A":
+            run_a(world, app, fault, axis)
+        elif path == "B":
+>           run_b(world, app, fault)
+
+tests\ui\test_content_deletion_slots_ui.py:672: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+world = <tests.ui.test_content_deletion_slots_ui.World object at 0x0000020CE223E710>
+app = <PySide6.QtWidgets.QApplication(0x20ce09db0b0) at 0x0000020CE15DEF00>
+fault = 'INTENT'
+
+    def run_b(world: World, app: QApplication, fault: str) -> None:
+        """B: the version combo -> _version_changed -> store.transcript."""
+        world.session("b", versions=2)
+        panel, said = world.panel(Split())
+        panel.load("b")
+        assert panel.versions.count() == 2
+        shown, shown_index = view(panel)["revision"], panel.versions.currentIndex()
+        other_index = 1 - shown_index
+        other = panel.versions.itemData(other_index)
+        world.fault(fault, "b")
+        world.other.setFocus()
+        app.processEvents()
+        focused, errors, announced = QApplication.focusWidget(), len(world.slot_errors), len(said.seen)
+        snapshot = world.raw()
+        deliver(app, lambda: panel.versions.setCurrentIndex(other_index))
+        assert world.slot_errors[errors:] == []
+        assert QApplication.focusWidget() is focused
+        assert world.raw() == snapshot
+        tokens = expected_tokens("B", fault)
+        seen = said.unreadable(announced)
+        if tokens is None:
+            assert view(panel)["revision"] == other and panel.versions.currentIndex() == other_index
+            assert_no_fact(panel.status.text(), seen)
+            return
+        assert view(panel)["revision"] == shown
+>       assert panel.versions.currentIndex() == shown_index  # the combo names what is shown
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert -1 == 1
+E        +  where -1 = <built-in method currentIndex of PySide6.QtWidgets.QComboBox object at 0x0000020CE15DEEC0>()
+E        +    where <built-in method currentIndex of PySide6.QtWidgets.QComboBox object at 0x0000020CE15DEEC0> = <PySide6.QtWidgets.QComboBox(0x20ce0b58f00) at 0x0000020CE15DEEC0>.currentIndex
+E        +      where <PySide6.QtWidgets.QComboBox(0x20ce0b58f00) at 0x0000020CE15DEEC0> = <recoryn.ui.content.ContentPanel(0x20cdf879980) at 0x0000020CE04BF780>.versions
+
+tests\ui\test_content_deletion_slots_ui.py:492: AssertionError
+_____________________ test_g12c_panel_row[G12C-B-HISTORY] _____________________
+
+row = 'G12C-B-HISTORY'
+world = <tests.ui.test_content_deletion_slots_ui.World object at 0x0000020CE22B8770>
+app = <PySide6.QtWidgets.QApplication(0x20ce09db0b0) at 0x0000020CE15DEF00>
+
+    @pytest.mark.parametrize("row", PANEL_ROWS)
+    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:
+        path, fault, axis = parse(row)
+        if path == "A":
+            run_a(world, app, fault, axis)
+        elif path == "B":
+>           run_b(world, app, fault)
+
+tests\ui\test_content_deletion_slots_ui.py:672: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+world = <tests.ui.test_content_deletion_slots_ui.World object at 0x0000020CE22B8770>
+app = <PySide6.QtWidgets.QApplication(0x20ce09db0b0) at 0x0000020CE15DEF00>
+fault = 'HISTORY'
+
+    def run_b(world: World, app: QApplication, fault: str) -> None:
+        """B: the version combo -> _version_changed -> store.transcript."""
+        world.session("b", versions=2)
+        panel, said = world.panel(Split())
+        panel.load("b")
+        assert panel.versions.count() == 2
+        shown, shown_index = view(panel)["revision"], panel.versions.currentIndex()
+        other_index = 1 - shown_index
+        other = panel.versions.itemData(other_index)
+        world.fault(fault, "b")
+        world.other.setFocus()
+        app.processEvents()
+        focused, errors, announced = QApplication.focusWidget(), len(world.slot_errors), len(said.seen)
+        snapshot = world.raw()
+        deliver(app, lambda: panel.versions.setCurrentIndex(other_index))
+        assert world.slot_errors[errors:] == []
+        assert QApplication.focusWidget() is focused
+        assert world.raw() == snapshot
+        tokens = expected_tokens("B", fault)
+        seen = said.unreadable(announced)
+        if tokens is None:
+            assert view(panel)["revision"] == other and panel.versions.currentIndex() == other_index
+            assert_no_fact(panel.status.text(), seen)
+            return
+        assert view(panel)["revision"] == shown
+>       assert panel.versions.currentIndex() == shown_index  # the combo names what is shown
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert -1 == 1
+E        +  where -1 = <built-in method currentIndex of PySide6.QtWidgets.QComboBox object at 0x0000020CE29140C0>()
+E        +    where <built-in method currentIndex of PySide6.QtWidgets.QComboBox object at 0x0000020CE29140C0> = <PySide6.QtWidgets.QComboBox(0x20cdfaf1e60) at 0x0000020CE29140C0>.currentIndex
+E        +      where <PySide6.QtWidgets.QComboBox(0x20cdfaf1e60) at 0x0000020CE29140C0> = <recoryn.ui.content.ContentPanel(0x20ce0b7bd60) at 0x0000020CE2914AC0>.versions
+
+tests\ui\test_content_deletion_slots_ui.py:492: AssertionError
+______________________ test_g12c_panel_row[G12C-B-GONE] _______________________
+
+row = 'G12C-B-GONE'
+world = <tests.ui.test_content_deletion_slots_ui.World object at 0x0000020CE2196990>
+app = <PySide6.QtWidgets.QApplication(0x20ce09db0b0) at 0x0000020CE15DEF00>
+
+    @pytest.mark.parametrize("row", PANEL_ROWS)
+    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:
+        path, fault, axis = parse(row)
+        if path == "A":
+            run_a(world, app, fault, axis)
+        elif path == "B":
+>           run_b(world, app, fault)
+
+tests\ui\test_content_deletion_slots_ui.py:672: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+world = <tests.ui.test_content_deletion_slots_ui.World object at 0x0000020CE2196990>
+app = <PySide6.QtWidgets.QApplication(0x20ce09db0b0) at 0x0000020CE15DEF00>
+fault = 'GONE'
+
+    def run_b(world: World, app: QApplication, fault: str) -> None:
+        """B: the version combo -> _version_changed -> store.transcript."""
+        world.session("b", versions=2)
+        panel, said = world.panel(Split())
+        panel.load("b")
+        assert panel.versions.count() == 2
+        shown, shown_index = view(panel)["revision"], panel.versions.currentIndex()
+        other_index = 1 - shown_index
+        other = panel.versions.itemData(other_index)
+        world.fault(fault, "b")
+        world.other.setFocus()
+        app.processEvents()
+        focused, errors, announced = QApplication.focusWidget(), len(world.slot_errors), len(said.seen)
+        snapshot = world.raw()
+        deliver(app, lambda: panel.versions.setCurrentIndex(other_index))
+        assert world.slot_errors[errors:] == []
+        assert QApplication.focusWidget() is focused
+        assert world.raw() == snapshot
+        tokens = expected_tokens("B", fault)
+        seen = said.unreadable(announced)
+        if tokens is None:
+            assert view(panel)["revision"] == other and panel.versions.currentIndex() == other_index
+            assert_no_fact(panel.status.text(), seen)
+            return
+        assert view(panel)["revision"] == shown
+>       assert panel.versions.currentIndex() == shown_index  # the combo names what is shown
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert -1 == 1
+E        +  where -1 = <built-in method currentIndex of PySide6.QtWidgets.QComboBox object at 0x0000020CE2A2F480>()
+E        +    where <built-in method currentIndex of PySide6.QtWidgets.QComboBox object at 0x0000020CE2A2F480> = <PySide6.QtWidgets.QComboBox(0x20ce0be2af0) at 0x0000020CE2A2F480>.currentIndex
+E        +      where <PySide6.QtWidgets.QComboBox(0x20ce0be2af0) at 0x0000020CE2A2F480> = <recoryn.ui.content.ContentPanel(0x20ce0bcd7c0) at 0x0000020CE231C4C0>.versions
+
+tests\ui\test_content_deletion_slots_ui.py:492: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-INTENT]
+FAILED tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-HISTORY]
+FAILED tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-GONE]
+3 failed, 39 passed in 4.59s

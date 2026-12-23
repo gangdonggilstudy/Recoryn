@@ -1,0 +1,11 @@
+{
+  "branch": "task/gs-p01-x1-tick-fix-publish-r2",
+  "parent": "e76cf5630f30049a5f2cb3e741fb73016c19607a",
+  "message_file": "build/gs-p01-x1-tick-fix/publish/message.txt",
+  "files": {
+    "src/recoryn/ui/main.py": "build/gs-p01-x1-tick-fix/r2/candidate/src/recoryn/ui/main.py",
+    "tests/ui/test_x1_tick_isolation_ui.py": "build/gs-p01-x1-tick-fix/r2/candidate/tests/ui/test_x1_tick_isolation_ui.py",
+    "docs/testing/gs-p01-x1-tick-cases.md": "build/gs-p01-x1-tick-fix/r2/candidate/docs/testing/gs-p01-x1-tick-cases.md",
+    "docs/reviews/gs-p01-x1-tick-fix-review.md": "build/gs-p01-x1-tick-fix/publish/candidate/docs/reviews/gs-p01-x1-tick-fix-review.md"
+  }
+}

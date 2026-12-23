@@ -1,0 +1,273 @@
+{
+  "id": "G-P12c-IMPL-COUPLING-R1",
+  "at": "2026-12-23",
+  "by": "rcy-claude-pa(w5:pA) 하위 에이전트, 읽기 전용 결합 조사. 제품·시험 코드 변경 0, 시험 실행 0",
+  "base": {
+    "g_p12c": "main ddbb909. ui/main.py LF 47dc60f4…(1516줄), ui/ai_bridge.py 23fc136f…, ui/content.py 29c9978d…(4d7b297과 같음)",
+    "x1_and_gs_p01b": "OBS1-FIX 후보 6a69f8c(ddbb909의 자식, main 미반영). main.py LF 91d9ee8f…(1542줄). ai_bridge.py·content.py는 ddbb909와 같은 hash"
+  },
+  "inputs_sha256_prefix": {
+    "build/gs-p01-x1-tick-fix/report.md": "85a9a25d82000cd6",
+    "build/gs-p01-x1-tick-fix/checkpoint.md": "65e6006a2d4a69a4",
+    "build/gs-p01-x1-tick-fix/case-space.md": "a033e791b6d21c82",
+    "build/gs-p01-x1-tick-fix/candidate/src/recoryn/ui/main.py": "03105b52c5753b4d",
+    "build/gs-p01-x1-tick-fix/candidate/tests/ui/test_x1_tick_isolation_ui.py": "1fe436cdfeb4a3d4",
+    "build/x1-live-tick/severity-decision.json": "6047f5c2d06723bf",
+    "build/gs-p01b/checkpoint.md": "0449711e5c1b8a00",
+    "build/gs-p01b/case-space.md": "67fee765912d219f",
+    "build/gs-p01b/candidate/src/recoryn/ui/main.py": "ed8c24caf9c52fc2",
+    "build/gs-p01b/candidate/tests/ui/test_gsp01b_safe_reads_ui.py": "c1c0737801acfb63",
+    "build/gs-p01-contract/r4/contract.md": "cc36dc486c8ae2cc",
+    "build/gs-p01-contract/r4/cases.md": "4df90e708bce0594",
+    "build/g-p12c/root-eval/eval.md": "1ce32260cbedc9d1",
+    "build/g-p12c/decisions-r1.json": "20793aeb5e958180",
+    "build/g-p12c/scope-draft.md": "a18a1ef42220b234",
+    "build/g-p12c/repro2/tick/test_gp12c_tick_probe.py": "a904922d4d97f7d7"
+  },
+
+  "facts": {
+    "current_code_ddbb909": [
+      {"claim": "MainWindow._tick은 ai_bridge.tick()을 녹음 관찰보다 먼저, 예외 처리 없이 부른다", "evidence": "ui/main.py:1414 def _tick, :1421 self.ai_bridge.tick(), :1422 recorder.observations(), :1457 _show_pending_deletions()", "kind": "확인"},
+      {"claim": "DesktopAI.tick은 _last_snapshot을 load보다 먼저 대입하고, load 예외가 AI 상태 블록과 _live_tick을 건너뛴다", "evidence": "ui/ai_bridge.py:1388 key 비교, :1389 busy guard, :1390 _last_snapshot = key, :1391 panel.load, :1392 if jobs:, :1419 panel.show_ai_status(status), :1422 announcer.announce, :1429 job_status.setText, :1445 self._live_tick()", "kind": "확인"},
+      {"claim": "ContentPanel.load는 다른 세션일 때 읽기 전에 show_ai_status('AI 대기 …')를 부르고, 311에서 session_id를 선대입한 뒤 312부터 읽는다", "evidence": "ui/content.py:288 def load, :289-290 show_ai_status(AIStatus('AI 대기 · 녹음 조작과 독립적으로 실행합니다.')), :311 self.session_id = session_id, :312 store.active_transcript", "kind": "확인"},
+      {"claim": "_live_tick은 녹음 세션이 없거나 임시 전사가 꺼져 있으면 Library 읽기 전에 반환한다. 켜져 있으면 :1513 get_session이 잔여 때 DHU를 낸다(X-1)", "evidence": "ui/ai_bridge.py:1500-1512, :1513", "kind": "확인"},
+      {"claim": "StateConflict와 ValidationError는 ValueError 하위형이다", "evidence": "domain/__init__.py ValidationError(ValueError), StateConflict(ValueError)", "kind": "확인"},
+      {"claim": "ContentStore._load는 삭제와 무관한 ValidationError도 load 경로에서 낸다", "evidence": "content/store.py:455-466 CONTENT_REVISION_TYPE_MISMATCH·CONTENT_REVISION_INTEGRITY(:462)·CONTENT_REVISION_SCHEMA. active_transcript(:610-614)가 _load를 부른다", "kind": "확인"},
+      {"claim": "Announcer는 (세대, version, kind)마다 한 번 전달하고, 같은 영역의 다른 알림을 대체하지 않는다", "evidence": "ui/a11y.py:60-128(_deliver). AI 블록 알림 종류는 ai_bridge.py:183-198 job_announcement(RUNNING, FAILED 등)", "kind": "확인"}
+    ],
+
+    "x1_tick_fix": {
+      "unit": "GS-P01-X1-TICK-FIX(S1). 판정 X1-SEVERITY-R1(GD-26 결정). 작성자 rcy-claude-p8. 배정 root r24",
+      "status": "REVIEW_READY(작성자 게이트 통과). 비작성자 검토와 HEAVY a11y(1254)는 아직이다. 공개 전이다. 별도 검토 폴더는 build/에 없다",
+      "base": "6a69f8c(OBS1-FIX 공개 후보)",
+      "candidate": {
+        "src/recoryn/ui/main.py": "03105b52c5753b4d48367ef2470332c3d69c4f2f3f69abcbc1d753e570a270cc(71072 B, 1556줄, BASE 대비 +27/−13)",
+        "tests/ui/test_x1_tick_isolation_ui.py": "1fe436cdfeb4a3d41cbea5b3bee596ef658c744cd51d724121b82e39aa6d909c(16행)",
+        "docs/testing/gs-p01-x1-tick-cases.md": "a033e791b6d21c82c611378b27697eb0e68fe8e5246da3bbfa5aee722d400ecf"
+      },
+      "gates": "BASE 14F/2P, 후보 LF 4회 64/64, CRLF 16/16, 변이 XT1~XT10 10/10 KILLED, 관련 27모듈 CRLF 3326/3326·LF 3325/3326(비결정 1건은 cost_cap 시험 타이밍)",
+      "reorder": [
+        "ai_bridge.tick() 호출을 _tick 맨 끝(삭제 대기 표시 뒤)으로 옮겼다. 후보 main.py:1494-1497",
+        "그 앞 순서는 BASE와 같다: _request_history → closing 확인 → 경과 시간 → observations(:1452) → 장치 alert → 녹음 블록(capture status, 트랙 건강, 저장 오류, dropped, 수락 오디오) → 미터 → 삭제 대기(:1493)"
+      ],
+      "isolation": [
+        "모듈 상수 _SAFE_READ_ERRORS = (KeyError, ValueError, OSError, sqlite3.Error)를 추가했다(후보 main.py:66)",
+        "ai_bridge.tick()을 try/except _SAFE_READ_ERRORS: pass로 감쌌다(:1494-1497). 집합 밖 예외(RuntimeError 등)는 격리하지 않는다",
+        "library.chunks 읽기를 따로 감싸고, 실패하면 수락 오디오를 '수락된 오디오 (저장 확정과 별개): 확인 불가'로 둔 채 tick을 계속한다(:1469-1474)"
+      ],
+      "changes_ai_bridge_or_live_tick": false,
+      "evidence_no_ai_bridge_change": "후보가 3파일뿐이고 ai_bridge.py가 없다. case-space §1 R4 '`ai_bridge.py`, `content.py`는 바꾸지 않는다'. report §4-1 '_live_tick 방어는 G11b 후속'",
+      "x1_rows_touch_g_p12c": "닿지 않는다(grep 근거, 미실행). X1 시험에는 세션 목록 선택(sessions.setCurrent*)이 없어 DesktopAI.tick이 panel.load를 부르지 않는다. TICK 행은 ai_bridge.tick 자체를 바꿔치기한다(:461, :480). CHUNKS 행은 library.chunks를 바꿔치기한다(:507). timer 진입 선례는 window.timer.timeout.emit()이다(:293-299)",
+      "self_declared_impact": "report §4-3, severity-decision impact_on_G-P12c: 이 단위 뒤에는 G-P12c T행의 '_tick 나머지 실행' oracle을 다시 맞춰야 한다(K6)"
+    },
+
+    "gs_p01b": {
+      "status": "일시 중단(root r24, X1 우선). 후보 main.py ed8c24ca…(BASE 6a69f8c 대비 +160/−44), 시험 c1c07378…(120행. 후보 3회 120/120, BASE 95F/25P). 변이 하네스는 준비만 됐고 게이트 실행은 0이다. X1 공개 tree 위에서 다시 고정해야 한다(checkpoint 갱신 5)",
+      "contract_basis": "계약 r4(build/gs-p01-contract/r4/, contract cc36dc48…, cases 4df90e70…). 지시문에 적힌 r3는 최신이 아니다. r4는 R3PB-01~03만 반영했고 C-R4·R6·AP-1 정의는 r3와 같다",
+      "pending_decisions": "GD-24(AP-1)·GD-25(P-b)·GD-27·GD-15a는 판정 기록이 없다(build/*decisions*.json에 GD-24·25가 0건). GD-26은 X1-SEVERITY-R1로 결정됐다",
+      "definitions": {
+        "C-R4": "r4 contract.md:260. _tick은 녹음·alert·indicator·미터·삭제 대기를 ai_bridge.tick()보다 먼저 갱신하고, ai_bridge.tick()과 chunks 실패를 안전 집합으로 격리한다. 기대: 실패 tick에서도 장치·저장 alert, indicator, 미터, 삭제 대기가 갱신된다. 집합 밖(R6-XO)에서도 그 전에 녹음 표시가 갱신돼 있다",
+        "C-R6": "r4 contract.md:262. 안전 집합은 KeyError, ValueError 계열, OSError, sqlite3.Error이고 모듈 상수 하나로 둔다",
+        "C-R8": "r4 contract.md:264. content.load 내부 선대입, _last_snapshot, _live_tick은 범위 밖이다",
+        "R4": "r4 cases.md:211 R4 {X1,X2,X5,X7}×{N}. 선택 slot의 동기 ai_bridge.selection→content.load가 실패한다(AP-1). 후보 시험 :929-963. 주입은 Once(monkeypatch, rig.panel.store, 'active_transcript', ERRORS[x], callers={'load'}, session='B')(:944)로, load 안의 store 읽기다. 단언: 패널 비활성, panel.session_id is None, A 내용 0, details == SAFE, B 선택 읽기 제출 0",
+        "R6": "r4 cases.md:211 R6 {X1,X2,X5,X7}×{N,A}. 주입은 Once(monkeypatch, window.ai_bridge, 'tick', …, callers={'_tick'})(후보 시험 :1004)로, 호출 지점 자체다",
+        "R6-XO": "GSP01B-T1-R6-XO-A. ai_bridge.tick을 RuntimeError로 바꿔치기한다. 단언: RuntimeError가 _tick 밖으로 나간다, 그 전에 미터·삭제 대기·장치 alert·indicator·captured가 갱신돼 있다(:1008-1012)",
+        "AP-1_P-b": "r4 contract.md:259·:323-324. 후보 main.py:832에서 ai_bridge.selection을 동기로 부르고 guard한다. _disable_panel(reset) :855-862: setEnabled(False), reset이면 panel.session_id=None, show_transcript(None), _show_summary(None), versions.clear(). 비동기 선택 읽기 실패(_apply_selection value None)도 같은 함수를 부른다",
+        "x_axis": "X1 ValidationError(DHU), X2 StateConflict(deletion intent), X5 ValidationError(CONTENT_REVISION_INTEGRITY), X7 sqlite3.OperationalError, XO RuntimeError(후보 시험 :101-110)"
+      },
+      "tick_shape_in_candidate": "X1과 구조가 같다. ai_bridge.tick()을 맨 끝에서 _SAFE_READ_ERRORS로 감싼다(후보 main.py:1594-1597). 차이: 미터·삭제 대기를 녹음 블록보다 앞에 두고, chunks 실패 때 C-L 캐시를 쓴다(X1은 '확인 불가'). X1 공개 뒤 다시 맞춘다",
+      "g_p12c_mentions_in_gs_p01b_docs": "0건(build/gs-p01b/case-space.md grep 'G-P12'). root decisions-r1 coupling과 eval Q6 조건('두 단위 문서에 모두 적는다')은 아직 반영되지 않았다"
+    },
+
+    "recorded_evidence_g_p12c_repro2_tick": {
+      "note": "이전 실행 기록을 읽기만 했다. 다시 돌리지 않았다. main-7은 BASE이고, mut-tick은 ai_bridge.py:1391 load를 감싼 변이다. mut-tick은 G-P12c 수정의 하류 효과를 대리한다(load가 정상 반환). read-before-assign과 안내 문구는 대리하지 않는다",
+      "T1-intent-direct(C1, 같은 세션 s, reader Job claim 뒤 delete_session)": {
+        "main-7": "first tick error StateConflict, live_tick_calls 0, recorder_observations_calls 0, job_status 'AI 대기 …' 그대로",
+        "mut-tick": "error '', live_tick_calls 1, recorder_observations_calls 1, job_status 'AI: RUNNING · 기존 원본·결과 보존 · …'"
+      },
+      "T3-residue-job(C1, Job claim 뒤 .tmp- 잔여, finish_job으로 FAILED 전이)": {
+        "main-7": "slot_errors 1(DHU), live_tick_calls 0, job_status 'AI: RUNNING …' 그대로",
+        "mut-tick": "slot_errors 0, live_tick_calls 1, job_status 'AI: FAILED · TASK_FAILED · …'"
+      },
+      "T3-residue-policy(Job 없음, 정책 콤보로 key 변경)": {
+        "main-7_and_mut-tick": "두 판 모두 job_status 'AI 대기 …'로 같다. AI 상태 블록(if jobs:)이 비어 있으므로 판별력이 없다"
+      },
+      "T5-switch-*(C2, o→t 전환 뒤 tick)": {
+        "main-7": "load('t') 실패, live_tick 0, after_first panel_session 't'·shown_revision_session 'o'(OBS-3), job_status 'AI 대기 …'(load :290이 씀)",
+        "mut-tick": "intent는 job_status 'AI: RUNNING …', residue는 Job이 없어 'AI 대기 …' 그대로"
+      }
+    }
+  },
+
+  "judgement": {
+    "scope_assumption": "T행 2개는 C1(같은 세션 poll)을 실제 _tick으로 구동하고, F는 intent와 history다. ID는 F4에 따라 T 접미를 붙인다(제안: G12C-C1-INTENT-T, G12C-C1-HISTORY-T). G-P12c 구현은 아직 없으므로 수정 후 판단은 설계(§3)와 mut-tick 대리 기록에 근거한 추론이다",
+    "trees": {
+      "B0": "ddbb909(C-R4 없음), G-P12c 수정 전",
+      "B1": "X1 후보 적용(또는 X1+GS-P01b), G-P12c 수정 전",
+      "F": "G-P12c 수정 후(B0 위든 B1 위든)"
+    },
+    "oracles": [
+      {
+        "id": "O1",
+        "what": "같은 tick에 AI 상태 블록이 적용됨. load가 실행된 tick 안에서 show_ai_status가 Job 유래 문구로 불린다. 손 토큰은 INTENT 'AI: RUNNING', HISTORY 'AI: FAILED'·'TASK_FAILED'",
+        "B0": "FAIL(main-7 T1·T3-job job_status 불변)",
+        "B1": "FAIL(추론, 확정적). 예외가 ai_bridge.py:1391에서 나 :1392-1444를 건너뛴다. X1은 ai_bridge를 바꾸지 않고 호출자 쪽에서만 삼킨다",
+        "F": "PASS(mut-tick 대리 기록 T1 'AI: RUNNING', T3-job 'AI: FAILED · TASK_FAILED')",
+        "discriminating": "B0·B1 모두 판별한다",
+        "conditions": [
+          "세션에 Job이 묶여 있어야 한다. 없으면 if jobs:가 비어 공허하다(T3-policy 기록)",
+          "호출 횟수가 아니라 문구 토큰으로 센다. C2(세션 전환)에서는 load :290이 수정 전에도 show_ai_status('AI 대기')를 부른다(T5 기록). C1에서는 :289 조건 때문에 부르지 않는다",
+          "window.busy와 bridge.busy가 False여야 한다(:1389). busy면 load 없이 블록이 돌아 판별력이 없다"
+        ]
+      },
+      {
+        "id": "O2",
+        "what": "load가 실행된 그 tick에 _live_tick이 진입함(call-through spy)",
+        "B0": "FAIL(main-7 live_tick_calls 0)",
+        "B1": "FAIL(추론, 확정적. :1445는 :1391 뒤에 있다)",
+        "F": "PASS(mut-tick live_tick_calls 1)",
+        "discriminating": "B0·B1 모두 판별한다",
+        "conditions": [
+          "tick 단위로 센다. 같은 key의 다음 tick부터는 모든 tree에서 _live_tick이 불린다(T2 기록: 둘째 tick부터 ok). 누계로 세면 N-1 대 N이 되어 약해진다",
+          "녹음 없음 또는 임시 전사 끔을 유지한다. 그러면 _live_tick이 :1502-1509에서 반환한다. 켜 두면 HISTORY 행에서 :1513 get_session DHU(X-1, G11b 소유)가 수정 후에도 나서 B0에서는 탈출하고 B1에서는 삼켜진다"
+        ]
+      },
+      {
+        "id": "O3",
+        "what": "패널 status(G-P12c 안내 위젯)에 삭제 안내 손 토큰이 있다. INTENT는 StateConflict 문구, HISTORY는 DHU 문구. warning slot 쓰기는 0(eval §6 GS-P01c)",
+        "B0": "FAIL(안내 코드가 없다)",
+        "B1": "FAIL(같음)",
+        "F": "PASS(설계상. 같은 tick의 나머지 :1392-1445와 _live_tick은 job_status만 쓰고 panel.status는 쓰지 않는다. 그래서 토큰이 tick 끝까지 남는다)",
+        "discriminating": "B0·B1 모두 판별한다"
+      },
+      {
+        "id": "O4",
+        "what": "sys.excepthook 기록 0과 _tick 호출자로의 탈출 0",
+        "B0": "FAIL(slot 진입이면 excepthook 1, T2. 직접 호출이면 호출자 탈출, T1)",
+        "B1": "PASS. X1 :1494-1497 except _SAFE_READ_ERRORS가 StateConflict와 ValidationError를 삼킨다. 판별력이 없다",
+        "F": "PASS",
+        "discriminating": "B0에서만. B1부터는 보조다"
+      },
+      {
+        "id": "O5",
+        "what": "main.py 나머지 실행(recorder.observations 1회, 미터, 삭제 대기)",
+        "B0": "FAIL(main-7 recorder_observations_calls 0)",
+        "B1": "PASS(ai_bridge.tick 앞으로 이동. 판별력 없음)",
+        "F": "PASS",
+        "discriminating": "B0에서만. 보조다"
+      }
+    ],
+    "rows": [
+      {
+        "row": "T-INTENT(C1 × intent, 제안 ID G12C-C1-INTENT-T)",
+        "setup": "repro2 T1 형태. 세션 s를 선택하고 한 tick으로 key를 흡수한다. reader Job claim 뒤 Library.delete_session(s)로 DELETE_PENDING을 만든다. 새 Job으로 key가 바뀐다. 녹음 없음",
+        "a_fail_before_fix": "성립. B0에서는 O1·O2·O3·O4·O5 모두 FAIL이고, B1에서는 O1·O2·O3이 FAIL이다",
+        "b_pass_after_fix": "성립(추론). O1~O5 모두 PASS. 근거는 mut-tick T1과 X1이 ai_bridge 경로를 바꾸지 않는다는 사실이다",
+        "verdict": "양립한다. 판별 oracle은 O1·O2·O3이고, O4·O5는 보조로 쓴다"
+      },
+      {
+        "row": "T-HISTORY(C1 × history, 제안 ID G12C-C1-HISTORY-T)",
+        "setup": "repro2 T3-job 형태. 잔여보다 먼저 Job을 claim(RUNNING)하고 흡수한다. 다음 .tmp- 잔여를 만들고 finish_job으로 FAILED로 전이해 key를 바꾼다. 녹음 없음. 잔여만 있으면 _tick의 다른 읽기는 실패하지 않는다(T3 residue_only_tick: loads [], slot_errors [])",
+        "a_fail_before_fix": "성립. B0에서는 O1~O5 모두 FAIL이고, B1에서는 O1·O2·O3이 FAIL이다",
+        "b_pass_after_fix": "성립(추론). O1~O5 모두 PASS(mut-tick T3-job)",
+        "verdict": "양립한다. 단 정책 콤보 계기(T3-policy, Job 없음)를 쓰면 O1이 공허해지므로 쓰지 않는다"
+      },
+      {
+        "row": "(참고) C2형 T행(세션 전환 뒤 tick, repro2 T5)",
+        "verdict": "T행으로는 권하지 않는다. (1) load :290이 수정 전에도 show_ai_status를 불러 호출 수 spy가 판별력을 잃는다. (2) 앞선 선택 경로가 B0(main.py:774-785 get_session guard)와 GS-P01b(동기 selection guard, 비동기 읽기, _disable_panel)에서 달라 공개 순서에 따라 결과가 바뀐다"
+      }
+    ],
+    "main_py_rest_after_reorder": "지시문 전제와 같다. B1부터 O4·O5는 판별력을 잃으므로 보조로만 둔다. cases 문서에 oracle마다 '판별 tree' 열을 둔다"
+  },
+
+  "publish_order": [
+    {
+      "order": "1. G-P12c 먼저(X1·GS-P01b 전)",
+      "g_p12c_base_fail": "B0. O1~O5 모두 FAIL",
+      "g_p12c_pass": "O1~O5 PASS",
+      "later_units": "X1은 합친 tree에서 G-P12c T행을 다시 돌린다. PASS를 예상한다(O4·O5는 이동과 격리로 유지, O1~O3은 ai_bridge 경로가 같아 유지). X1 16행에는 영향이 없다. GS-P01b가 나중에 오면 R4-X1·X2·X5가 FAIL할 것으로 예상하며(other_couplings C1) GS-P01b가 자기 파일에서 고친다",
+      "owner_fit": "좋다. 영향받는 시험을 그 파일의 소유자가 고친다"
+    },
+    {
+      "order": "2. X1 먼저, 그다음 G-P12c(X1이 S1 우선이라 가장 그럴듯하다)",
+      "g_p12c_base_fail": "B1. O1·O2·O3만 FAIL하고 O4·O5는 PASS한다(보조). 'BASE에서 FAIL' 문장은 O1~O3으로만 성립한다",
+      "g_p12c_pass": "O1~O5 PASS",
+      "later_units": "G-P12c는 X1 공개 tree로 BASE를 다시 고정한다. main.py 행 번호가 바뀐다(ai_bridge.tick 1421 → 1495). 합친 tree에서 X1 16행을 다시 돌리며 PASS를 예상한다",
+      "owner_fit": "좋다"
+    },
+    {
+      "order": "3. X1과 GS-P01b가 모두 먼저, G-P12c가 마지막",
+      "g_p12c_base_fail": "2와 같다(GS-P01b의 _tick도 맨 끝 guard다. :1594-1597)",
+      "g_p12c_pass": "O1~O5 PASS",
+      "later_units": "G-P12c가 합친 tree에서 GS-P01b 120행을 다시 돌려야 한다. R4-X1·X2·X5 3행은 FAIL할 것으로 예상한다(추론). G-P12c 4파일 범위 밖의 GS-P01b 시험이므로 G-P12c 작성자는 고칠 수 없고 root 재배정이 필요하다. Q1 잔여 행은 비동기 경로로 같은 AP-1 상태에 도달해 PASS할 것으로 예상하지만, M4(동기 분기 초기화 삭제)의 검출은 R4-X7 1행으로 줄어든다(추론). 패널 표시 불가 상태의 경쟁(C3)도 이 tree에서 처음 생긴다",
+      "owner_fit": "나쁘다. 사전에 제안 P8을 적용해야 한다"
+    },
+    {
+      "order": "4. X1 → G-P12c → GS-P01b",
+      "g_p12c_base_fail": "2와 같다",
+      "g_p12c_pass": "O1~O5 PASS",
+      "later_units": "GS-P01b가 X1+G-P12c tree로 다시 고정하면서 R4 주입 위치(C1)와 표시 불가 상태(C3)를 자기 파일에서 정리한다. GS-P01b는 X1 위로 어차피 다시 고정해야 하므로 추가 비용이 적다",
+      "owner_fit": "가장 좋다"
+    }
+  ],
+
+  "other_couplings": [
+    {
+      "id": "C1",
+      "title": "GS-P01b R4 주입 위치가 load 내부 store 읽기다",
+      "fact": "후보 시험 :944 Once(rig.panel.store, 'active_transcript', callers={'load'}). case-space :140-143 'B의 content.load 경로(store _live → get_session 등)에 주입'. root eval §6 조치 (1)(호출 지점 주입)은 아직 반영되지 않았다",
+      "inference": "G-P12c 공개 뒤(좁은 Q2) X1(ValidationError)·X2(StateConflict)·X5(ValidationError)는 load 안에서 삼켜진다. 그러면 선택 guard가 발동하지 않고 패널이 켜지며, 비동기 선택 읽기(Library는 결함 없음)가 성공해 details가 '세션: B…'가 된다. R4의 단언(비활성, session_id None, SAFE, B 읽기 0)은 FAIL할 것으로 예상한다. X7(sqlite3)은 G-P12c 집합 밖이라 그대로다. 미실행",
+      "t_row_effect": "없다. GS-P01b R6은 ai_bridge.tick 호출 지점 주입(:1004)이고, R6-XO와 R7도 G-P12c와 무관하다"
+    },
+    {
+      "id": "C2",
+      "title": "ValidationError 문구 매핑",
+      "fact": "load 경로의 active_transcript가 CONTENT_REVISION_INTEGRITY·TYPE_MISMATCH·SCHEMA(store.py:455-466)를 낸다. root Q7 조건은 'ValidationError: 삭제 이력 확인 불가'다",
+      "inference": "형만으로 매핑하면 무결성 오류에 '삭제 이력 확인 불가'라는 거짓 안내가 나간다(F6과 같은 부류). GS-P01b X5가 바로 이 값이다"
+    },
+    {
+      "id": "C3",
+      "title": "패널 '표시 불가' 상태 정의가 둘이고, 합친 tree에서 최종 상태가 순서에 의존한다",
+      "fact": "AP-1/P-b는 session_id=None이고, show_transcript(None)이 status를 '전사 결과가 없습니다. 로컬 모델을 설정한 뒤 전체 전사를 실행하세요.'로 쓴다(content.py:653-658). G-P12c Q4는 새 id를 유지하고, 안내를 show_transcript(None) 뒤에 써서 전사 실행 권유를 남기지 않는다(eval Q4 (a)·(b))",
+      "inference": "합친 tree에서 삭제 의도가 있는 세션 B를 선택하면 다음 순서가 된다. (1) 동기 load가 삼켜져 G-P12c Q4 상태가 되고 패널이 켜진다. (2) 비동기 읽기가 실패해 _apply_selection(None) → _disable_panel(reset=True)가 실행되고, status가 '전체 전사를 실행하세요'로 덮인다. (3) key가 바뀐 다음 tick에 load(B)가 다시 실행되어 G-P12c 안내가 나오고 session_id가 B가 된다. (2)와 (3)의 선후에 따라 최종 status가 달라진다. GS-P01b 단독에서도 AP-1의 None은 다음 key 변경 tick의 :311 선대입으로 B가 된다(T5 기록 panel_session 't'). 미실행"
+    },
+    {
+      "id": "C4",
+      "title": "T행의 알림 oracle",
+      "fact": "수정 후 같은 tick에 AI 블록도 job_status 대상으로 RUNNING·FAILED 알림을 낸다(ai_bridge.py:1420-1428). Announcer는 둘 다 전달한다",
+      "inference": "K8 '알림 1회'를 T행에 쓰려면 대상 panel.status(또는 G-P12c kind)로 걸러서 센다"
+    },
+    {
+      "id": "C5",
+      "title": "content 패널 API 동결",
+      "fact": "GS-P01b _disable_panel이 panel.session_id, show_transcript(None), _show_summary(None), versions.clear()를 직접 쓴다(후보 :855-862). r4 contract.md:116 'content 패널 API는 G-P12c와 순서 고정 또는 API 동결'",
+      "inference": "G-P12c는 이 4개 멤버의 이름과 의미를 유지해야 한다. scope §3-7은 _show_summary만 명시했다"
+    }
+  ],
+
+  "proposals": [
+    {"id": "P1", "to": "G-P12c 작성자(pA)", "text": "T행은 C1 × {INTENT, HISTORY} 2행으로 둔다. 두 행 모두 세션에 Job을 묶는다. INTENT는 reader Job claim 뒤 delete_session으로, HISTORY는 Job claim → 흡수 → .tmp- 잔여 → finish_job(FAILED)로 key를 바꾼다. 정책 콤보 계기와 C2 전환은 T행으로 쓰지 않는다"},
+    {"id": "P2", "to": "pA", "text": "판별 oracle은 O1·O2·O3으로 한다. load가 실행된 tick 안에서 load(s) → show_ai_status(손 토큰 'AI: RUNNING' 또는 'AI: FAILED'·'TASK_FAILED') → _live_tick 진입 순서를 사건열로 단언하고, panel.status 안내 토큰을 단언한다. O4(excepthook·탈출 0)와 O5(main.py 나머지)는 보조로 두고, cases 문서에 '판별 tree' 열(B0 전용)을 적는다"},
+    {"id": "P3", "to": "pA", "text": "tick 경계는 ai_bridge.tick call-through spy(enter/exit)로 나눈다. 누계를 쓰지 않는다. spy는 인스턴스 속성 대체(panel.show_ai_status, ai_bridge._live_tick, ai_bridge.tick)로 하고 원본을 호출한다. 제품 helper와 문구 상수는 import하지 않는다"},
+    {"id": "P4", "to": "pA", "text": "구동은 timer를 멈춘 뒤 window.timer.timeout.emit() 1회로 한다(X1 시험 :293-299 선례, 행 번호와 무관한 slot 경로). 탈출 기록과 excepthook 기록을 둘 다 둔다. 실제 250 ms timer는 쓰지 않거나 관대한 보조 1행으로만 둔다"},
+    {"id": "P5", "to": "pA", "text": "T행에는 녹음을 시작하지 않고 임시 전사를 끈 상태를 전제로 단언한다(_live_tick이 :1513 전에 반환). X-1의 _live_tick 자체 실패는 G11b 소유이므로 섞지 않는다"},
+    {"id": "P6", "to": "pA", "text": "'C 경계 제거' 변이는 B1 tree에서도 T행이 O1~O3으로 KILL해야 한다. 공개 BASE가 X1 tree이면 BASE FAIL 기록에 'O4·O5는 PASS(예상, 보조)'를 명시한다. 가능하면 B0(ddbb909)와 B1 두 tree의 BASE 판별 결과를 함께 남긴다"},
+    {"id": "P7", "to": "pA → root", "text": "ValidationError 경계 문구를 code로 나눈다. DELETION_HISTORY_UNAVAILABLE만 '삭제 이력 확인 불가'로 둔다. 다른 code는 일반 문구('내용을 읽지 못했다')로 바꾸거나 경계 밖으로 둔다(main.py guard에 맡김). root 결정이 필요하다(C2)"},
+    {"id": "P8", "to": "root → GS-P01b(p8)", "text": "GS-P01b R4 주입을 호출 지점(ai_bridge.selection 또는 panel.load 자체를 1회 실패로 대체)으로 옮긴다. root eval §6 조치 (1)이다. 그러면 R4와 M4 검출이 G-P12c 공개 순서와 무관해진다. 아니면 공개 순서를 4(X1 → G-P12c → GS-P01b)로 고정해 GS-P01b가 다시 고정할 때 처리한다"},
+    {"id": "P9", "to": "root", "text": "패널 표시 불가 상태를 하나로 정한다(session_id None 또는 새 id, status 안내 유지, '전체 전사를 실행하세요' 없음). 나중에 공개하는 단위에 합친 행 2개(비동기 읽기 완료가 tick보다 먼저인 경우와 나중인 경우)를 둔다(C3)"},
+    {"id": "P10", "to": "pA", "text": "G-P12c 계약에 C5의 4개 멤버(session_id, show_transcript(None), _show_summary(None), versions) 의미 유지를 명시하고, GS-P01b 문서 쪽 반영 여부를 root에 알린다(현재 GS-P01b 문서의 G-P12c 언급 0건)"}
+  ],
+
+  "unverified": [
+    "시험과 python 실행은 하지 않았다. B1에서 O1·O2·O3이 FAIL한다는 판단은 코드 읽기에 근거한다(ai_bridge.py 동일 hash, X1은 호출자 쪽 guard만 추가)",
+    "수정 후 PASS는 G-P12c 미구현 상태에서 mut-tick(ai_bridge :1391 load 감쌈) 기록으로 대리했다. read-before-assign과 안내 문구 자체는 실행으로 확인되지 않았다",
+    "C1(GS-P01b R4 FAIL 예상), C3(최종 상태 경쟁), M4 검출 축소는 미실행 추론이다",
+    "X1 시험에 세션 선택이 없다는 판단은 grep(sessions.setCurrent*·panel 0건)에 근거한다",
+    "U2 공개 tree에서 예외 형과 .tmp- 동작은 다시 확인하지 않았다"
+  ],
+
+  "process": {
+    "writes": "이 파일 1개. 그 밖에 조사 중 세션 scratchpad에 비교용 임시 파일 2개(6a69f8c main.py 사본, GS-P01b diff)를 만들었다가 지웠다",
+    "not_done": "공유 src/tests/docs, 배정표, 다른 단위 build 산출물, Git 쓰기, 자동 메모리, Workflow, 하위 에이전트, herdr 입력은 모두 0이다"
+  }
+}

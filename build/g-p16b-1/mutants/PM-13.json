@@ -1,0 +1,13 @@
+{
+ "id": "PM-13",
+ "title": "replace retry on every OSError",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "            except PermissionError:\n                if self._monotonic() >= deadline:\n",
+   "            except OSError:\n                if self._monotonic() >= deadline:\n"
+  ]
+ ],
+ "expect": "RT-08",
+ "optional": false
+}

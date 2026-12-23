@@ -1,0 +1,25 @@
+{
+  "docs/testing/g09-migration-backup-cases.md": {
+    "base_sha256": "561f285bb1157c1c11d5111abe4ff025a66422e52d2dd1b671afcd44e35b3d00",
+    "fragment_sha256": "36a046c95c75c6cea537fccdfab06f87e99e81b829ea7ca84c5cac1903f76f12",
+    "bytes": 527421,
+    "sha256": "0c85b948eafead448fc0a191ec8453bda5485d12acc141bc8c12ea96f63e624e",
+    "base_lines": 2337,
+    "lines": 2546,
+    "added_lines": 209,
+    "am0_count": 1,
+    "am0_before": "\n\n",
+    "am0_after": "\n###",
+    "count_pA": 2
+  },
+  "docs/implementation/v1-gap-plan.md": {
+    "base_sha256": "ab11aac499338b1fa23d9f3317e88a7754ee4e9883d8d5a5ac01909108610563",
+    "fragment_sha256": "635cb2ac269cb221fff4d907188b5f6544539ea72cb03170341e7aff6c43b622",
+    "bytes": 74123,
+    "sha256": "09f2f4da69622e1e711188c96ff4be93983bbdc9fac618523e765451ae3a66c7",
+    "base_lines": 369,
+    "lines": 394,
+    "added_lines": 25,
+    "count_pA": 0
+  }
+}

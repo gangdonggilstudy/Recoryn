@@ -1,0 +1,13 @@
+{
+ "id": "PM-01",
+ "title": "read retry removed",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "read = self._read_retrying(path) if retry else self.io.read(path, MAX_BYTES)",
+   "read = self.io.read(path, MAX_BYTES)"
+  ]
+ ],
+ "expect": "RB-04,05,07,08",
+ "optional": false
+}

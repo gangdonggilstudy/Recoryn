@@ -1,0 +1,38 @@
+### G04-F3-HOLD-U2-IMPLEMENTATION
+--- final
++++ r3
+@@ -2 +2 @@
+-w5:pA 단계①~④ 및 FIX-R1~R5 작성
++w5:pA 단계①~④·FIX-R1~R13 / rcy-claude04 FIX-R14·R15(D05)
+@@ -4,2 +4,2 @@
+-reportf706ed4e·seal04a27072·fix-r5/candidate/15
+-FINAL_PRODUCT_CANDIDATE_ROOT_INTAKEN — 정확19/86+감사3 유지. R5 LF/CRLF 신규89 PASS·CRLF2338=2302 PASS/36 BASE 동일 FAIL·민감4모듈288 PASS1회. pB r4 e8a49128 RECHECKED_ACCEPTABLE 뒤 root 후보15 인수. target/전역 계약결정·local primary/native debt·원실패 보존, 문서/QA/공개·CI·HOLD종결 별도 |
++R5 f706ed4e→R9-CONT 071a881b→R11 10a74d7c→R13 e2594b7b→R14 f5351779→R15 63b7af5f·fix-r15/candidate/19
++PENDING_R15 — 정확23(runtime7+시험12+문서4)/86+감사3 유지. R15 정확23 QA tree00665b74 정적3·coverage7(storage branch90.12)·wheel PASS, 전체31323 PASS/5 FAIL(UI G16-S, root가 BASE 잠복 fixture 결함으로 분류→TEST-G16S-AUDIT-01, 비작성자 검토 별도). 정확25 QA [정확25 QA 결과 대기]. R6~R14 BLOCKED/REVIEW_READY 이력·원 FAIL 보존, 자기 최종 승인0 |
+### G04-F3-HOLD-U2-PRODUCT-REVIEW
+--- final
++++ r3
+@@ -2 +2 @@
+-w5:pB 비작성자 제품 검토·재확인
++w5:pB 비작성자 제품 검토·재확인(r1~r6 Codex 세션, r7 D06 Claude 세션)
+@@ -4,2 +4,2 @@
+-r1 4a59a42e→r2 ced07782→r3 8122358f→r4 e8a49128
+-RECHECKED_ACCEPTABLE_OPEN0 — r1 CHANGES_REQUESTED 원01/02 S2→r2 CHANGES_REQUESTED 새03 S2→r3 CHANGES_REQUESTED 새04 S1→r4 원01~04 CLOSED·새발견0. r4 LF/CRLF89 PASS·owner6행/frame 확인·4 KILLED. 최초frame harness INVALID1 보존, 원K7/M2/정책1·K3/정책1·K3/M2/INVALID1을 새결과로 소급0 |
++r1 4a59a42e→r2 ced07782→r3 8122358f→r4 e8a49128→r5 5fbec379→r6 381ee677→r7 [r7 판정 대기]
++[r7 판정 대기] — r4 RECHECKED_ACCEPTABLE OPEN0/원01~04 CLOSED 뒤 r5 CHANGES_REQUESTED 새05 S2(GS02 재현)·6 KILLED, r6 CHANGES_REQUESTED 05 원인 정정 확인·새06 S2(GS02 tick 조회 거부)·4 KILLED/1 MASKED. 원 K/MASKED/INVALID·실패를 새결과로 소급0. r7 범위 R12/R13 query-only·R14/R15 시험 적응·U2P-PERF-01 |
+### G04-F3-HOLD-U2-PUBLISH
+--- final
++++ r3
+@@ -3,3 +3,3 @@
+-정확19: runtime7+시험8+문서4
+-BASEcf1e561·D27 CI46933008670 success3
+-DOC_REVIEW_EXACT_TREE_QA_PUBLISH_PENDING — 제품r4 RECHECKED_ACCEPTABLE/root 후보15 인수. 원문4건 byte 조립, p8 최종 문서 검토·정확tree/full/coverage7/wheel/실3.11·같은SHA CI 별도. p8 1단계04362291은 당시초안3건. G04-F3-HOLD OPEN_S2 유지·해소후보 이단위공개 예정, 정확tree/같은SHA CI 성공뒤 다음단위종결 |
++정확23: runtime7+시험12+문서4
++BASEcf1e561·D27 CI46933008670 success3·의존 TEST-G16S-AUDIT-01(시험1+사례 문서1)
++DOC_R3_DRAFT_REVIEW_QA_PUBLISH_PENDING — 제품 r7 [r7 판정 대기]. 문서 r3 초안(p9 D06 세션)→p8 문서 검토→정확tree QA-R2/full/coverage7/wheel/실3.11·같은SHA CI 별도. 정확25 QA [정확25 QA 결과 대기]. TEST-G16S-AUDIT-01은 선공개 가능(그 보고), 순서 결정 root. G04-F3-HOLD OPEN_S2 유지·해소후보 이단위공개 예정, 정확tree/같은SHA CI 성공뒤 다음단위종결 |
+### TEST-CODEC-ORDER-S3
+--- final
++++ r3
+@@ -2 +2 @@
+-S3 책임 root / 후속 Codex 미배정
++S3 책임 root / 후속 작업자 미배정(D06 전 세션 Claude)

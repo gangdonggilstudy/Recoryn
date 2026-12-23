@@ -1,0 +1,642 @@
+--- /c/Users/gangd/AppData/Local/Temp/claude/e47d15555ed7cfa9/bc6f0863-aa71-4766-a04d-beca6103dbe0/scratchpad/gp16b1/base.tmp	2026-12-23 18:20:53.235437400 +0900
++++ candidate/src/recoryn/app/device_policy.py	2026-12-23 17:32:45.350096300 +0900
+@@ -8,6 +8,11 @@
+ stays as it is until the user explicitly confirms a reset; a newer format is never
+ overwritten. Every failure is a closed status code, never the file text or an OS message.
+ Atomic replace is not a power-loss durability guarantee.
++
++G-P16b: a transient read denial is retried within one load (READ_BUSY past the bound); a
++save without an observation never overwrites an existing setting (UNOBSERVED); a
++non-regular entry on the location is PATH_UNSAFE; the GUI browses a choice before it
++commits it, and may re-query a transiently unreadable setting when a poller is attached.
+ """
+ 
+ from __future__ import annotations
+@@ -15,6 +20,7 @@
+ import hashlib
+ import json
+ import os
++import stat
+ import sys
+ import threading
+ import time
+@@ -39,6 +45,9 @@
+ LOCK_NAME = "device-policy.lock"
+ LOCK_TIMEOUT = 2.0
+ ABSENT = "ABSENT"  # the revision of a missing file
++# A read that was refused only for now; a re-query may succeed (G-P16b C-R2).
++TRANSIENT_CODES = ("LOCK_TIMEOUT", "READ_BUSY")
++RETRY_DELAYS = (5.0, 15.0, 45.0)  # seconds after the previous result was handled
+ 
+ # Read states (display only; never Job error codes).
+ DEFAULT, RESTORED, INVALID, FUTURE_VERSION, UNAVAILABLE = (
+@@ -178,6 +187,13 @@
+     def check(self, path: Path) -> None:
+         check_path(path)
+ 
++    def lstat(self, path: Path) -> os.stat_result | None:
++        """The entry itself, never followed; None when nothing is there."""
++        try:
++            return os.lstat(path)
++        except (FileNotFoundError, NotADirectoryError):
++            return None
++
+     def read(self, path: Path, limit: int) -> tuple[bytes, int] | None:
+         try:
+             stream = open_file(path, "rb")
+@@ -277,12 +293,30 @@
+             raise _Unavailable("PATH_NOT_ABSOLUTE")
+         if self.io.drive_type(location.anchor) in _DRIVE_REJECTED:
+             raise _Unavailable("PATH_NOT_LOCAL")
++        self._check_places(location)
+         try:
+             self.io.check(location)
+         except ValidationError:
+             raise _Unavailable("PATH_UNSAFE") from None
+         return location
+ 
++    def _check_places(self, location: Path) -> None:
++        """Every existing place on the location must be what it is meant to be.
++
++        The three folders above the setting (LOCALAPPDATA, Recoryn, preferences) must be
++        directories; the setting and its lock must be regular files. Checked outermost
++        first, before anything is locked, read or created (a file in place of a folder
++        would otherwise hide the folders below it from the link check).
++        """
++        for place in reversed(list(location.parents)[:3]):
++            info = self.io.lstat(place)
++            if info is not None and not stat.S_ISDIR(info.st_mode):
++                raise _Unavailable("PATH_UNSAFE")
++        for place in (location, location.with_name(LOCK_NAME)):
++            info = self.io.lstat(place)
++            if info is not None and not stat.S_ISREG(info.st_mode):
++                raise _Unavailable("PATH_UNSAFE")
++
+     # --- reading ---------------------------------------------------------------------
+ 
+     def load(self) -> PolicyReadResult:
+@@ -291,7 +325,7 @@
+                 path = self.path()
+                 lock = self._acquire(path, create=False)
+                 try:
+-                    return self._observe(path)
++                    return self._observe(path, retry=True)
+                 finally:
+                     if lock is not None:
+                         lock.release()
+@@ -302,8 +336,8 @@
+             except OSError:
+                 return PolicyReadResult(UNAVAILABLE, DEFAULT_POLICY, None, "IO_ERROR")
+ 
+-    def _observe(self, path: Path) -> PolicyReadResult:
+-        read = self.io.read(path, MAX_BYTES)
++    def _observe(self, path: Path, *, retry: bool = False) -> PolicyReadResult:
++        read = self._read_retrying(path) if retry else self.io.read(path, MAX_BYTES)
+         if read is None:
+             return PolicyReadResult(DEFAULT, DEFAULT_POLICY, ABSENT)
+         data, size = read
+@@ -315,13 +349,35 @@
+             reason,
+         )
+ 
++    def _read_retrying(self, path: Path) -> tuple[bytes, int] | None:
++        """A load's read, retrying a transient denial up to its own ``lock_timeout``.
++
++        Only PermissionError is retried (on Windows a sharing violation and an access
++        denial look the same, so a denial ends as READ_BUSY too). The bound starts at the
++        first refused read, separately from the lock wait. A missing file, a path refusal
++        and any other OSError are never retried.
++        """
++        deadline: float | None = None
++        while True:
++            try:
++                return self.io.read(path, MAX_BYTES)
++            except PermissionError:
++                now = self._monotonic()
++                if deadline is None:
++                    deadline = now + self.lock_timeout
++                if now >= deadline:
++                    raise _Unavailable("READ_BUSY") from None
++                self._sleep(0.01)
++
+     # --- writing ---------------------------------------------------------------------
+ 
+     def save(self, policy: str, *, observed_revision: str | None) -> PolicyWriteResult:
+         """Save one explicit selection; a damaged or newer file is never overwritten.
+ 
+         ``observed_revision`` is the revision this caller last observed; a different file
+-        is a CONFLICT (no automatic overwrite). None means no earlier observation exists.
++        is a CONFLICT (no automatic overwrite). None means nothing was observed: only a
++        missing file may then be written; an existing setting is a CONFLICT (UNOBSERVED)
++        with the fresh observation, even when it already holds the same policy.
+         """
+         return self._write(policy, observed_revision, reset=False)
+ 
+@@ -367,7 +423,11 @@
+             return PolicyWriteResult(CONFLICT, policy, current.revision, "NOT_INVALID", current)
+         if not reset and current.state == INVALID:
+             return PolicyWriteResult(REFUSED, policy, current.revision, "RESET_REQUIRED", current)
+-        if observed is not None and current.revision != observed:
++        if observed is None:
++            if current.state != DEFAULT:
++                # Never seen by this caller: shown first, never blindly overwritten.
++                return PolicyWriteResult(CONFLICT, policy, current.revision, "UNOBSERVED", current)
++        elif current.revision != observed:
+             return PolicyWriteResult(CONFLICT, policy, current.revision, "REVISION", current)
+         if current.state == RESTORED and current.policy == policy and not reset:
+             if current.revision == _revision(payload, len(payload)):
+@@ -437,14 +497,18 @@
+ 
+ # --- GUI-side state -------------------------------------------------------------------
+ 
+-LOADING, SAVING, SAVE_FAILED, NO_STORE, CLOSED = (
++LOADING, SAVING, SAVE_FAILED, NO_STORE, CLOSED, BROWSING = (
+     "LOADING",
+     "SAVING",
+     "SAVE_FAILED",
+     "NO_STORE",
+     "CLOSED",
++    "BROWSING",
+ )
+ SAVED_STATE = "SAVED"
++# States a revert announces when it shows them and they were not announced yet.
++_URGENT = (INVALID, FUTURE_VERSION, UNAVAILABLE, SAVE_FAILED, CONFLICT)
++_NOTE = ". 로컬 Ollama 요약은 이 정책에서 차단됩니다(필요하면 AUTO를 직접 선택)"
+ 
+ 
+ @dataclass(frozen=True)
+@@ -460,46 +524,97 @@
+     return LABELS.get(policy, policy)
+ 
+ 
+-def status_text(current: str, state: str, file_policy: str | None = None) -> str:
+-    """Hand-readable status; the current choice and whether it persists are separate."""
++def status_text(
++    current: str,
++    state: str,
++    file_policy: str | None = None,
++    *,
++    reason: str | None = None,
++    retrying: bool = False,
++    source: str = "user",
++    read_state: str | None = None,
++) -> str:
++    """Hand-readable status; the current choice and whether it persists are separate.
++
++    ``reason`` is the shown CONFLICT's reason, ``retrying`` that a re-query is scheduled
++    for an attached poller, ``source`` who browsed, ``read_state`` what the file last was.
++    """
+     run = "현재 실행: " + label(current)
+-    tail = {
+-        LOADING: "저장된 설정 확인 중",
+-        DEFAULT: "저장된 설정 없음 · 기본값",
+-        RESTORED: "저장된 설정 복원됨",
+-        SAVING: "저장 중",
+-        SAVED_STATE: "저장됨 · 다음 시작에도 유지",
+-        INVALID: "설정 파일 손상 · 저장 안 됨, 다음 시작에 유지되지 않을 수 있음. "
+-        "‘설정 재설정’으로 교체할 수 있습니다",
+-        FUTURE_VERSION: "다른(새) 버전의 설정을 보존 · 이 버전에서는 저장하지 않음",
+-        SAVE_FAILED: "저장 안 됨, 다음 시작에 유지되지 않을 수 있음",
+-        CONFLICT: "저장 안 됨 · 다른 곳에서 설정이 바뀌었습니다"
+-        + (f"(파일: {label(file_policy)})" if file_policy else "")
+-        + ". 다시 선택하면 저장합니다",
+-        UNAVAILABLE: "설정 위치 확인 필요 · 저장된 설정을 읽지 못함",
+-        NO_STORE: "이 창은 설정을 저장하지 않음",
+-        CLOSED: "창 닫힘",
+-    }[state]
++    if state == BROWSING:
++        if read_state == INVALID:
++            tail = "선택 중 · 저장 안 됨 · 설정 파일 손상"
++        elif read_state == FUTURE_VERSION:
++            tail = "선택 중 · 저장 안 됨 · 다른(새) 버전의 설정을 보존"
++        elif source == "program":
++            tail = "선택 중 · 저장 안 됨, Enter를 누르면 저장합니다"
++        else:
++            tail = "선택 중 · 저장 안 됨, Enter를 누르거나 다른 곳으로 이동하면 저장합니다"
++    elif state == CONFLICT and reason == "UNOBSERVED":
++        tail = (
++            "저장 안 됨 · 저장된 설정을 먼저 확인했습니다"
++            + (f"(파일: {label(file_policy)})" if file_policy else "")
++            + ". 다시 선택하면 저장합니다"
++        )
++    elif state == UNAVAILABLE and retrying:
++        tail = "설정 위치 확인 필요 · 저장된 설정을 읽지 못함 · 잠시 뒤 다시 확인합니다"
++    else:
++        tail = {
++            LOADING: "저장된 설정 확인 중",
++            DEFAULT: "저장된 설정 없음 · 기본값",
++            RESTORED: "저장된 설정 복원됨",
++            SAVING: "저장 중",
++            SAVED_STATE: "저장됨 · 다음 시작에도 유지",
++            INVALID: "설정 파일 손상 · 저장 안 됨, 다음 시작에 유지되지 않을 수 있음. "
++            "‘설정 재설정’으로 교체할 수 있습니다",
++            FUTURE_VERSION: "다른(새) 버전의 설정을 보존 · 이 버전에서는 저장하지 않음",
++            SAVE_FAILED: "저장 안 됨, 다음 시작에 유지되지 않을 수 있음",
++            CONFLICT: "저장 안 됨 · 다른 곳에서 설정이 바뀌었습니다"
++            + (f"(파일: {label(file_policy)})" if file_policy else "")
++            + ". 다시 선택하면 저장합니다",
++            UNAVAILABLE: "설정 위치 확인 필요 · 저장된 설정을 읽지 못함",
++            NO_STORE: "이 창은 설정을 저장하지 않음",
++            CLOSED: "창 닫힘",
++        }[state]
+     text = run + " · " + tail
+     if current != FALLBACK:
+-        text += ". 로컬 Ollama 요약은 이 정책에서 차단됩니다(필요하면 AUTO를 직접 선택)"
++        text += _NOTE
+     return text
+ 
+ 
+ class _Chain:
+-    """The revision the worker compares against; shared by queued saves (worker side)."""
++    """The revision the worker compares against; shared by queued saves (worker side).
++
++    ``lock`` is not reentrant: inside one critical section fields are assigned directly,
++    never through ``adopt``.
++    """
+ 
+     def __init__(self) -> None:
+         self.lock = threading.Lock()
+         self.revision: str | None = None
+         self.conflicted = False
+         self.observed: PolicyReadResult | None = None  # what the conflicting save saw
++        self.reason = ""  # the conflicting save's reason: REVISION or UNOBSERVED
++        self.requested = False  # set once, by the GUI, at the first save or reset request
++        self.requeried = False  # a re-query adopted an existing file's revision
+ 
+     def adopt(self, revision: str | None) -> None:
+         with self.lock:
+             self.revision = revision
+             self.conflicted = False
+             self.observed = None
++            self.reason = ""
++
++
++@dataclass
++class _Browse:
++    """A choice applied to new requests but not committed yet (BROWSING)."""
++
++    generation: int  # the generation just before the first browse
++    shadow_state: str  # what would show without browsing (starts as the shown state)
++    shadow_policy: str  # the revert target (starts as the current choice before browsing)
++    source: str  # "user" or "program", from the last browse
++    conflict: PolicyReadResult | None = None  # a CONFLICT kept for revert, not adopted
++    reason: str = ""
+ 
+ 
+ class PolicyController:
+@@ -507,11 +622,13 @@
+     worker (FIFO, never the GUI thread) and delivers ``done(result)`` on the GUI thread;
+     ``notify(view, announce)`` updates the UI.
+ 
+-    A selection applies to new requests at once and bumps a generation, so an older load
+-    answer never replaces it. Only a user selection is saved; it is queued behind the
+-    load, which records the observed revision first. The store itself refuses to
+-    overwrite a damaged or newer file. Restoring never triggers AI work, consent,
+-    verification or a resume.
++    A choice is first browsed: it applies to new requests at once and bumps a generation,
++    so an older load answer never replaces it, and nothing is saved. ``commit`` saves it
++    (queued behind the load, which records the observed revision first); ``revert``
++    returns to what would show without browsing. The store itself refuses to overwrite a
++    damaged, newer or unobserved file. Restoring or re-querying never triggers AI work,
++    consent, verification or a resume. A re-query is scheduled only for an attached poller
++    (``enable_retry_poll``), on ``monotonic``.
+     """
+ 
+     def __init__(
+@@ -519,10 +636,13 @@
+         store: DevicePolicyStore | None,
+         submit: Callable[[Callable[[], Any], Callable[[Any], None]], None],
+         notify: Callable[[PolicyView, bool], None],
++        *,
++        monotonic: Callable[[], float] = time.monotonic,
+     ) -> None:
+         self.store = store
+         self._submit = submit
+         self._notify = notify
++        self._clock = monotonic
+         self.current = DEFAULT_POLICY
+         self.state = LOADING if store is not None else NO_STORE
+         self.file_policy: str | None = None
+@@ -532,16 +652,36 @@
+         self._ticket = 0
+         self._chain = _Chain()
+         self._announced: tuple[str, str] | None = None
++        self._browse: _Browse | None = None
++        self._reason = ""  # the shown CONFLICT's reason
++        self._poll = False
++        self._due: float | None = None
++        self._waiting = False  # a transient result is waiting for a poller
++        self._retries = 0
++        self._requery_shown = False  # an adopting re-query was applied to the display
+ 
+     def view(self) -> PolicyView:
++        browse = self._browse
+         return PolicyView(
+             self.current,
+             self.state,
+-            status_text(self.current, self.state, self.file_policy),
+-            self.state == INVALID,
++            status_text(
++                self.current,
++                self.state,
++                self.file_policy,
++                reason=self._reason if self.state == CONFLICT else None,
++                retrying=self._poll and self._due is not None and not self.closed,
++                source=browse.source if browse is not None else "user",
++                read_state=self.read_state,
++            ),
++            self._reset_allowed(),
+             self.file_policy,
+         )
+ 
++    def _reset_allowed(self) -> bool:
++        browse = self._browse
++        return self.state == INVALID or (browse is not None and browse.shadow_state == INVALID)
++
+     def _emit(self, announce: bool = False) -> None:
+         key = (self.state, self.current)
+         announce = announce and key != self._announced
+@@ -564,50 +704,168 @@
+         self._submit(work, lambda result: self._loaded(generation, ticket, result))
+         self._emit()
+ 
++    # --- re-query (only with an attached poller) -------------------------------------
++
++    def enable_retry_poll(self) -> None:
++        """Attach a poller: transiently unreadable settings are then re-queried."""
++        self._poll = True
++        if self._waiting and self._due is None and not self.closed and self._ticket == 0:
++            self._due = self._clock() + RETRY_DELAYS[self._retries]
++
++    def next_retry_at(self) -> float | None:
++        """When the next re-query is due on this controller's clock, or None."""
++        return self._due if self._poll and not self.closed else None
++
++    def poll_retry(self) -> bool:
++        """Submit the due re-query (True), or do nothing (False)."""
++        store, chain, due = self.store, self._chain, self._due
++        if self.closed or store is None or not self._poll or due is None or self._ticket:
++            return False
++        if self._clock() < due:
++            return False
++        self._due, self._waiting = None, False
++        self._retries += 1
++        browse = self._browse
++        generation = browse.generation if browse is not None else self._generation
++        ticket = self._ticket
++
++        def work() -> tuple[PolicyReadResult, bool] | None:
++            if self.closed:
++                return None  # closed before it ran: no store I/O at all
++            result = store.load()
++            with chain.lock:
++                adopt = not chain.requested and chain.revision is None and not chain.conflicted
++                if adopt:
++                    chain.revision = result.revision
++                    if result.revision is not None:
++                        chain.requeried = True
++            return result, adopt
++
++        self._submit(work, lambda out: self._requeried(generation, ticket, out))
++        return True
++
++    def _requeried(self, generation: int, ticket: int, out: Any) -> None:
++        if isinstance(out, tuple) and len(out) == 2 and isinstance(out[0], PolicyReadResult):
++            result, adopted = out
++            self._loaded(generation, ticket, result, adopted=adopted and bool(result.revision))
++        else:
++            self._loaded(generation, ticket, out)
++
++    def _schedule(self, result: PolicyReadResult) -> None:
++        transient = result.state == UNAVAILABLE and result.reason in TRANSIENT_CODES
++        if transient and self._ticket == 0 and self._retries < len(RETRY_DELAYS):
++            self._waiting = True
++            self._due = self._clock() + RETRY_DELAYS[self._retries] if self._poll else None
++        else:
++            self._waiting, self._due = False, None
++
++    # --- browsing and committing -----------------------------------------------------
++
+     def select(self, policy: str, *, user: bool) -> None:
++        """G16 entry: a user choice is browsed and committed; a program choice is browsed."""
+         if self.closed or type(policy) is not str or policy not in POLICIES:
+             return
+-        self.current = policy
+-        self._generation += 1
+         if user:
+-            self._request_save()
++            self.browse(policy, source="user")
++            self.commit()
+         else:
++            self.browse(policy, source="program")
++
++    def browse(self, policy: str, *, source: str = "user") -> None:
++        """Apply ``policy`` to new requests now without saving it."""
++        if self.closed or type(policy) is not str or policy not in POLICIES:
++            return
++        if self.store is None:  # nothing to save: never BROWSING
++            self.current = policy
++            self._generation += 1
++            self._emit()
++            return
++        if self._browse is None:
++            self._browse = _Browse(self._generation, self.state, self.current, source)
++        self._browse.source = "program" if source == "program" else "user"
++        self.current = policy
++        self._generation += 1
++        self.state = BROWSING
++        self._emit()
++
++    def commit(self, *, implicit: bool = False) -> None:
++        """Save the current choice (Enter, a list selection; implicitly a focus move or a
++        close, which only commit a user's browsing)."""
++        if self.closed:
++            return
++        browse = self._browse
++        if implicit:
++            if browse is None or browse.source != "user":
++                return
++        elif self.store is None:
+             self._emit()
++            return
++        elif browse is None and self.state == LOADING:
++            return  # nothing observed yet and nothing browsed: Enter does not save
++        self._browse = None
++        self._request_save()
++
++    def revert(self) -> None:
++        """Escape: show what would show without browsing; nothing is saved."""
++        browse = self._browse
++        if self.closed or browse is None:
++            return
++        self._browse = None
++        self.current = browse.shadow_policy
++        self._generation = browse.generation
++        self.state = browse.shadow_state
++        if browse.conflict is not None:
++            self._chain.adopt(browse.conflict.revision)  # shown now; a new choice may save
++            self._reason = browse.reason
++        self._emit(announce=self.state in _URGENT or self.state == RESTORED)
++
++    def _begin_request(self) -> tuple[int, int]:
++        self._ticket += 1
++        self._due, self._waiting = None, False  # a request ends the re-query schedule
++        chain = self._chain
++        if not chain.requested:  # only the GUI writes the marker, once
++            with chain.lock:
++                if chain.requeried and not self._requery_shown:
++                    chain.revision = None  # adopted by a re-query the user has not seen
++                chain.requested = True
++        return self._ticket, self._generation
+ 
+     def _request_save(self) -> None:
+         store = self.store
+         if store is None:
+             self._emit()
+             return
+-        self._ticket += 1
+-        ticket, policy, chain = self._ticket, self.current, self._chain
++        ticket, generation = self._begin_request()
++        policy, chain = self.current, self._chain
+ 
+         def work() -> PolicyWriteResult:
+             with chain.lock:
+                 if chain.conflicted:
+                     # Queued before the user saw the conflict: never an automatic overwrite.
+                     return PolicyWriteResult(
+-                        CONFLICT, policy, chain.revision, "REVISION", chain.observed
++                        CONFLICT, policy, chain.revision, chain.reason, chain.observed
+                     )
+                 result = store.save(policy, observed_revision=chain.revision)
+                 if result.state == SAVED:
+                     chain.revision = result.revision
+                 elif result.state == CONFLICT:
+                     chain.conflicted, chain.observed = True, result.current
++                    chain.reason = result.reason
+                 return result
+ 
+         self.state = SAVING
+-        self._submit(work, lambda result: self._saved(ticket, result))
++        self._submit(work, lambda result: self._saved(ticket, result, generation))
+         self._emit()
+ 
+     def reset(self, *, confirmed: bool) -> None:
+-        if self.closed or self.store is None or self.state != INVALID:
++        if self.closed or self.store is None or not self._reset_allowed():
+             return
+         if not confirmed:
+             self._emit()
+             return  # No / Escape: nothing is written
+-        self._ticket += 1
+-        ticket, policy, chain, store = self._ticket, self.current, self._chain, self.store
++        self._browse = None  # the browsed choice replaces the damaged file
++        ticket, generation = self._begin_request()
++        policy, chain, store = self.current, self._chain, self.store
+ 
+         def work() -> PolicyWriteResult:
+             with chain.lock:
+@@ -619,10 +877,12 @@
+                 return result
+ 
+         self.state = SAVING
+-        self._submit(work, lambda result: self._saved(ticket, result))
++        self._submit(work, lambda result: self._saved(ticket, result, generation))
+         self._emit()
+ 
+-    def _loaded(self, generation: int, ticket: int, result: Any) -> None:
++    # --- answers ---------------------------------------------------------------------
++
++    def _loaded(self, generation: int, ticket: int, result: Any, adopted: bool = False) -> None:
+         if self.closed:
+             return
+         if not isinstance(result, PolicyReadResult):
+@@ -631,35 +891,73 @@
+             return  # a save requested since then reports the newer status itself
+         self.read_state = result.state
+         self.file_policy = result.policy if result.state == RESTORED else None
+-        if generation == self._generation:
+-            self.current = result.policy  # DEFAULT_POLICY unless RESTORED
++        self._schedule(result)
++        browse = self._browse
++        if browse is not None:  # the file side only; the shown choice stays
++            if generation == browse.generation:
++                browse.shadow_policy = result.policy
++            browse.shadow_state = result.state
++            self._emit()
++            return
++        if generation != self._generation:
++            self._emit()  # unreachable defence: never shown over a newer choice
++            return
++        self.current = result.policy  # DEFAULT_POLICY unless RESTORED
+         self.state = result.state
++        if adopted:
++            self._requery_shown = True
+         self._emit(announce=result.state != DEFAULT)
+ 
+-    def _saved(self, ticket: int, result: Any) -> None:
++    def _saved(self, ticket: int, result: Any, generation: int | None = None) -> None:
+         if self.closed or ticket != self._ticket:
+             return  # closed, or an older answer that never replaces a newer selection
+         if not isinstance(result, PolicyWriteResult):
+             result = PolicyWriteResult(FAILED, self.current, None, "IO_ERROR")
+-        if result.current is not None:
+-            observed = result.current
++        observed = result.current
++        if observed is not None:
+             self.read_state = observed.state
+             self.file_policy = observed.policy if observed.state == RESTORED else None
+-            if result.state == CONFLICT:
+-                self._chain.adopt(observed.revision)  # shown now; a new choice may save
++            if result.state == REFUSED:
++                self._chain.adopt(observed.revision)  # no write follows from it
+         if result.state == SAVED:
+             self.read_state, self.file_policy = RESTORED, result.policy
+-            self.state = SAVED_STATE
+-        elif result.state == CONFLICT:
+-            self.state = CONFLICT
+-        elif result.state == REFUSED and result.reason == "FUTURE_VERSION":
+-            self.state = FUTURE_VERSION
+-        elif result.state == REFUSED and result.reason == "RESET_REQUIRED":
+-            self.state = INVALID
+-        else:
+-            self.state = SAVE_FAILED
++        state = self._write_state(result)
++        browse = self._browse
++        if browse is not None:  # kept for revert; a CONFLICT is not adopted yet
++            browse.shadow_state = state
++            if result.state == CONFLICT:
++                browse.conflict, browse.reason = observed, result.reason
++            self._emit()
++            return
++        if generation is not None and generation != self._generation:
++            self._emit()  # unreachable defence: never shown over a newer choice
++            return
++        if result.state == CONFLICT:
++            if observed is not None:
++                self._chain.adopt(observed.revision)  # shown now; a new choice may save
++            self._reason = result.reason
++        self.state = state
+         self._emit(announce=True)
+ 
++    @staticmethod
++    def _write_state(result: PolicyWriteResult) -> str:
++        observed = result.current
++        if result.state == SAVED:
++            return SAVED_STATE
++        if result.state == CONFLICT:
++            if observed is not None and observed.state == INVALID:
++                return INVALID  # the reset stays available
++            if observed is not None and observed.state == FUTURE_VERSION:
++                return FUTURE_VERSION
++            return CONFLICT
++        if result.state == REFUSED and result.reason == "FUTURE_VERSION":
++            return FUTURE_VERSION
++        if result.state == REFUSED and result.reason == "RESET_REQUIRED":
++            return INVALID
++        return SAVE_FAILED
++
+     def close(self) -> None:
+         self.closed = True
+         self.state = CLOSED
++        self._browse = None
++        self._due, self._waiting = None, False

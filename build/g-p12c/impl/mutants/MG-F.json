@@ -1,0 +1,6 @@
+{
+ "file": "src/recoryn/ui/content.py",
+ "old": "                    )\n            finally:\n                focus.restore(self.summary_candidates)\n\n        def failed(code: str) -> None:\n",
+ "new": "                    )\n                focus.restore(self.summary_candidates)\n            finally:\n                pass\n\n        def failed(code: str) -> None:\n",
+ "expect": "A-OUTSIDE (restore 0)"
+}

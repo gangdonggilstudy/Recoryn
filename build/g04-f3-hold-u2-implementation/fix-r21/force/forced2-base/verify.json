@@ -1,0 +1,119 @@
+{
+ "strict/kill": {
+  "outcome": "FileNotFoundError",
+  "message": "[WinError 2] \uc9c0\uc815\ub41c \ud30c\uc77c\uc744 \ucc3e\uc744 \uc218 \uc5c6\uc2b5\ub2c8\ub2e4: 'C:\\\\Users\\\\gangd\\\\AppData\\\\Local\\\\Temp\\\\r21-verify-prhsx0sl\\\\copy\\\\sessions\\\\s\\\\staging\\\\10d27d3cd3f444f7811e921d2859d1aa\\\\blocks.jsonl'",
+  "where": [
+   "    return os.stat(self, follow_symlinks=follow_symlinks)",
+   "           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+   "FileNotFoundError: [WinError 2] \uc9c0\uc815\ub41c \ud30c\uc77c\uc744 \ucc3e\uc744 \uc218 \uc5c6\uc2b5\ub2c8\ub2e4: 'C:\\\\Users\\\\gangd\\\\AppData\\\\Local\\\\Temp\\\\r21-verify-prhsx0sl\\\\copy\\\\sessions\\\\s\\\\staging\\\\10d27d3cd3f444f7811e921d2859d1aa\\\\blocks.jsonl'"
+  ]
+ },
+ "strict/sync-prefix": {
+  "outcome": "FileNotFoundError",
+  "message": "[WinError 2] \uc9c0\uc815\ub41c \ud30c\uc77c\uc744 \ucc3e\uc744 \uc218 \uc5c6\uc2b5\ub2c8\ub2e4: 'C:\\\\Users\\\\gangd\\\\AppData\\\\Local\\\\Temp\\\\r21-verify-1950fk9m\\\\copy\\\\sessions\\\\s\\\\staging\\\\10d27d3cd3f444f7811e921d2859d1aa\\\\blocks.jsonl'",
+  "where": [
+   "    return os.stat(self, follow_symlinks=follow_symlinks)",
+   "           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+   "FileNotFoundError: [WinError 2] \uc9c0\uc815\ub41c \ud30c\uc77c\uc744 \ucc3e\uc744 \uc218 \uc5c6\uc2b5\ub2c8\ub2e4: 'C:\\\\Users\\\\gangd\\\\AppData\\\\Local\\\\Temp\\\\r21-verify-1950fk9m\\\\copy\\\\sessions\\\\s\\\\staging\\\\10d27d3cd3f444f7811e921d2859d1aa\\\\blocks.jsonl'"
+  ]
+ },
+ "strict/tear": {
+  "outcome": "FileNotFoundError",
+  "message": "[WinError 2] \uc9c0\uc815\ub41c \ud30c\uc77c\uc744 \ucc3e\uc744 \uc218 \uc5c6\uc2b5\ub2c8\ub2e4: 'C:\\\\Users\\\\gangd\\\\AppData\\\\Local\\\\Temp\\\\r21-verify-ui59u6o9\\\\copy\\\\sessions\\\\s\\\\staging\\\\10d27d3cd3f444f7811e921d2859d1aa\\\\blocks.jsonl'",
+  "where": [
+   "    return os.stat(self, follow_symlinks=follow_symlinks)",
+   "           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+   "FileNotFoundError: [WinError 2] \uc9c0\uc815\ub41c \ud30c\uc77c\uc744 \ucc3e\uc744 \uc218 \uc5c6\uc2b5\ub2c8\ub2e4: 'C:\\\\Users\\\\gangd\\\\AppData\\\\Local\\\\Temp\\\\r21-verify-ui59u6o9\\\\copy\\\\sessions\\\\s\\\\staging\\\\10d27d3cd3f444f7811e921d2859d1aa\\\\blocks.jsonl'"
+  ]
+ },
+ "tolerant/kill": {
+  "outcome": "PASS",
+  "expected": {
+   "mic": [
+    0,
+    1
+   ],
+   "system": [
+    0
+   ]
+  },
+  "skipped": [
+   {
+    "location": "sessions/s/staging/10d27d3cd3f444f7811e921d2859d1aa",
+    "pcm": true,
+    "journal": false,
+    "records": 0
+   }
+  ],
+  "recovered": 3
+ },
+ "tolerant/sync-prefix": {
+  "outcome": "PASS",
+  "expected": {
+   "mic": [
+    0,
+    1
+   ],
+   "system": [
+    0
+   ]
+  },
+  "skipped": [
+   {
+    "location": "sessions/s/staging/10d27d3cd3f444f7811e921d2859d1aa",
+    "pcm": true,
+    "journal": false,
+    "records": 0
+   }
+  ],
+  "recovered": 3
+ },
+ "tolerant/tear": {
+  "outcome": "PASS",
+  "expected": {
+   "mic": [
+    0,
+    1
+   ],
+   "system": [
+    0
+   ]
+  },
+  "skipped": [
+   {
+    "location": "sessions/s/staging/10d27d3cd3f444f7811e921d2859d1aa",
+    "pcm": true,
+    "journal": false,
+    "records": 0
+   }
+  ],
+  "recovered": 2
+ },
+ "negative/kill": {
+  "outcome": "AssertionError",
+  "message": "",
+  "where": [
+   "    assert info[\"records\"] == []  # nothing of it was journaled at the checkpoint",
+   "           ^^^^^^^^^^^^^^^^^^^^^",
+   "AssertionError"
+  ]
+ },
+ "negative/sync-prefix": {
+  "outcome": "AssertionError",
+  "message": "",
+  "where": [
+   "    assert info[\"records\"] == []  # nothing of it was journaled at the checkpoint",
+   "           ^^^^^^^^^^^^^^^^^^^^^",
+   "AssertionError"
+  ]
+ },
+ "negative/tear": {
+  "outcome": "AssertionError",
+  "message": "",
+  "where": [
+   "    assert info[\"records\"] == []  # nothing of it was journaled at the checkpoint",
+   "           ^^^^^^^^^^^^^^^^^^^^^",
+   "AssertionError"
+  ]
+ }
+}

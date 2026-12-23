@@ -1,0 +1,68 @@
+--- ../fix-r21/candidate/tests/unit/test_library_db_lanes.py	2026-12-23 15:46:10.356098500 +0900
++++ candidate/tests/unit/test_library_db_lanes.py	2026-12-23 16:26:05.266817200 +0900
+@@ -7600,6 +7600,56 @@
+     return {"second": second[0][0]}
+ 
+ 
++def _r20_p9(tmp_path, monkeypatch):
++    """P9 (U2P-R-20, FIX-R22): the fresh observation that becomes the memo lost its body
++    read to a transient OSError (journal None, accepted): the next call must not reuse it
++    but verify in full and recover."""
++    with _r20_library(tmp_path)[0] as library:
++        real_read = library._read_journal
++        failed = []
++
++        def read_once():
++            if not failed:
++                failed.append(1)
++                raise OSError("transient journal read")
++            return real_read()
++
++        with monkeypatch.context() as patch:
++            patch.setattr(library, "_read_journal", read_once)
++            first = _r20_health(library, monkeypatch)
++        second = _r20_health(library, monkeypatch)
++    assert failed == [1]
++    assert first[0] == ("StateConflict", ("DELETION_HISTORY_UNAVAILABLE",))
++    assert first[1] == {"prefetch": 1, "read": 1, "list": 1}  # the 2nd listing is skipped
++    assert second[0] == ("PASS", ()) and second[1] == {"prefetch": 1, "read": 1, "list": 2}
++    return {"first": first[1], "second": second[1]}
++
++
++def _r20_p10(tmp_path, monkeypatch):
++    """P10 (U2P-R-20, FIX-R22): the reuse decision's own stamp stat fails once: no reuse
++    and no unclassified OSError; the full preflight runs and answers."""
++    import sys
++
++    with _r20_library(tmp_path)[0] as library:
++        first = _r20_health(library, monkeypatch)
++        real_stamp = library._journal_stamp
++        hits = []
++
++        def stamp():
++            if not hits and sys._getframe(1).f_code.co_name == "_verified_health_index":
++                hits.append(1)
++                raise OSError("transient stamp stat")
++            return real_stamp()
++
++        with monkeypatch.context() as patch:
++            patch.setattr(library, "_journal_stamp", stamp)
++            second = _r20_health(library, monkeypatch)
++    _r20_fresh(first)
++    assert hits == [1]
++    assert second[0] == ("PASS", ()) and second[1] == {"prefetch": 1, "read": 1, "list": 2}
++    return {"first": first[1], "second": second[1]}
++
++
+ R20_ROWS = {
+     "P1": _r20_p1,
+     "P2": _r20_p2,
+@@ -7609,6 +7659,8 @@
+     "P6": _r20_p6,
+     "P7": _r20_p7,
+     "P8": _r20_p8,
++    "P9": _r20_p9,
++    "P10": _r20_p10,
+ }
+ R20_IDS = tuple(f"G04-HU2-R20-{key}" for key in R20_ROWS)
+ 

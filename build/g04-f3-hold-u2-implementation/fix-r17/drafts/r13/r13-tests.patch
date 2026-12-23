@@ -1,0 +1,54 @@
+diff --git a/tests/integration/test_management_commit_isolation.py b/tests/integration/test_management_commit_isolation.py
+--- a/tests/integration/test_management_commit_isolation.py
++++ b/tests/integration/test_management_commit_isolation.py
+@@ -1235,6 +1235,8 @@
+             injection["D_created"] = current.created
+             entered.set()
+             time.sleep(injection["requested_hold"])  # the requested hold stays a lower bound
++            # R17 (U2P-R-13): from here on M1 only waits for the test's own in-hold sample.
++            injection["requested_end"] = time.monotonic()
+             if case != 11:
+                 # ... and the hold also lasts until the in-hold sample is taken. The
+                 # bound only ends a broken run; it is never a positive oracle.
+@@ -1363,6 +1365,7 @@
+             assert injection["sample_inside_hold"] is True
+         # Evidence only (no wall-clock assertion): the requested hold is a sleep lower bound.
+         injection["hold_seconds"] = injection["inject_end"] - injection["inject_start"]
++        injection["test_extension_seconds"] = injection["inject_end"] - injection["requested_end"]
+         assert all(entries[q]["enqueue"] < injection["D_return"] for q in first_two)
+         samples = []
+         for ordinal, entry in sorted(entries.items()):
+@@ -1387,16 +1390,31 @@
+                 and segment[1] <= entry["enqueue"] < segment[2]
+             ]
+             assert len(leading_M) <= 1
+-            delta = leading_M[0][2] - entry["enqueue"] if leading_M else 0.0
++            delta_raw = leading_M[0][2] - entry["enqueue"] if leading_M else 0.0
++            # R17 (U2P-R-13): the hold the test itself adds after the requested hold,
++            # [requested_end, inject_end], is measured on its own. Only its part after
++            # this request's enqueue is removed from the delta judged below; the requested
++            # hold, M1's own commit/return and the handoff stay in it. The event partition
++            # (residual) keeps the raw wait, so the extension never moves into r.
++            extension = 0.0
++            if leading_M and leading_M[0] is active.get(injection["ordinal"]):
++                extension = max(
++                    0.0,
++                    injection["inject_end"] - max(injection["requested_end"], entry["enqueue"]),
++                )
++            assert 0.0 <= extension <= delta_raw
++            delta = delta_raw - extension
+             gamma = sum(segment[2] - max(segment[1], entry["enqueue"]) for segment in ahead)
+             own_service = own[2] - own[1]
+             elapsed = entry["done"] - entry["entry"]
+-            residual = elapsed - delta - gamma - own_service
++            residual = elapsed - delta_raw - gamma - own_service
+             assert residual >= 0, "measured event partition, never clamp"
+             samples.append(
+                 {
+                     **entry,
+                     "delta": delta,
++                    "delta_raw": delta_raw,
++                    "test_hold_extension": extension,
+                     "gamma": gamma,
+                     "s_own": own_service,
+                     "E": elapsed,

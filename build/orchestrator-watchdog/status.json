@@ -1,12 +1,12 @@
 {
-  "observed_at": "2026-12-22T19:25:38.410141+00:00",
+  "observed_at": "2026-12-23T10:37:24.346184+00:00",
   "pid": 37720,
   "root": {
     "pane_id": "w5:pC",
     "name": "rcy-claude04",
     "agent": "claude",
     "agent_status": "working",
-    "state_change_seq": 667,
+    "state_change_seq": 3813,
     "completion_seq": null
   },
   "root_kind": "claude",
@@ -16,97 +16,63 @@
       "pane_id": "w5:p8",
       "name": "rcy-claude-p8",
       "agent": "claude",
-      "agent_status": "done",
-      "state_change_seq": 634,
-      "completion_seq": 634
+      "agent_status": "working",
+      "state_change_seq": 3828,
+      "completion_seq": null
     },
     "w5:p9": {
       "pane_id": "w5:p9",
       "name": "rcy-claude-p9",
       "agent": "claude",
       "agent_status": "done",
-      "state_change_seq": 627,
-      "completion_seq": 627
+      "state_change_seq": 3855,
+      "completion_seq": 3855
     },
     "w5:pA": {
       "pane_id": "w5:pA",
       "name": "rcy-claude-pa",
       "agent": "claude",
-      "agent_status": "done",
-      "state_change_seq": 659,
-      "completion_seq": 659
+      "agent_status": "working",
+      "state_change_seq": 3827,
+      "completion_seq": null
     },
     "w5:pB": {
       "pane_id": "w5:pB",
       "name": "rcy-claude-pb",
       "agent": "claude",
       "agent_status": "done",
-      "state_change_seq": 640,
-      "completion_seq": 640
+      "state_change_seq": 3765,
+      "completion_seq": 3765
     }
   },
   "ci": {
-    "head": "4d7b29756915d7a9b3be243be53d34a90f6e2546",
-    "last_verified_origin_main": "4d7b29756915d7a9b3be243be53d34a90f6e2546",
+    "head": "8a11ecf1c45e804c5082c29add30bee4d969d938",
+    "last_verified_origin_main": "8a11ecf1c45e804c5082c29add30bee4d969d938",
     "queried_heads": [
-      "4d7b29756915d7a9b3be243be53d34a90f6e2546"
+      "8a11ecf1c45e804c5082c29add30bee4d969d938"
     ],
     "runs": [
       {
         "name": "Recoryn offline validation",
-        "status": "in_progress",
-        "conclusion": null,
-        "head_sha": "4d7b29756915d7a9b3be243be53d34a90f6e2546",
-        "url": "https://github.com/gangdonggilstudy/Recoryn/actions/runs/51141948999"
+        "status": "completed",
+        "conclusion": "success",
+        "head_sha": "8a11ecf1c45e804c5082c29add30bee4d969d938",
+        "url": "https://github.com/gangdonggilstudy/Recoryn/actions/runs/51293253063"
       },
       {
         "name": "Recoryn offline validation",
         "status": "completed",
         "conclusion": "success",
-        "head_sha": "4d7b29756915d7a9b3be243be53d34a90f6e2546",
-        "url": "https://github.com/gangdonggilstudy/Recoryn/actions/runs/51125763911"
+        "head_sha": "8a11ecf1c45e804c5082c29add30bee4d969d938",
+        "url": "https://github.com/gangdonggilstudy/Recoryn/actions/runs/51273100658"
       }
     ],
     "jobs": [
       {
-        "name": "optional-runtime",
-        "status": "completed",
-        "conclusion": "success",
-        "started_at": "2026-12-22T18:54:53Z",
-        "active_steps": [],
-        "failed_steps": []
-      },
-      {
-        "name": "core (3.11)",
-        "status": "in_progress",
-        "conclusion": null,
-        "started_at": "2026-12-22T18:54:53Z",
-        "active_steps": [
-          {
-            "name": "Offline core tests",
-            "started_at": "2026-12-22T18:55:39Z"
-          }
-        ],
-        "failed_steps": []
-      },
-      {
-        "name": "core (3.13)",
-        "status": "in_progress",
-        "conclusion": null,
-        "started_at": "2026-12-22T18:54:53Z",
-        "active_steps": [
-          {
-            "name": "Offline core tests",
-            "started_at": "2026-12-22T18:55:53Z"
-          }
-        ],
-        "failed_steps": []
-      },
-      {
         "name": "core (3.13)",
         "status": "completed",
         "conclusion": "success",
-        "started_at": "2026-12-22T17:40:07Z",
+        "started_at": "2026-12-23T09:03:33Z",
         "active_steps": [],
         "failed_steps": []
       },
@@ -114,7 +80,7 @@
         "name": "optional-runtime",
         "status": "completed",
         "conclusion": "success",
-        "started_at": "2026-12-22T17:40:08Z",
+        "started_at": "2026-12-23T09:03:34Z",
         "active_steps": [],
         "failed_steps": []
       },
@@ -122,7 +88,31 @@
         "name": "core (3.11)",
         "status": "completed",
         "conclusion": "success",
-        "started_at": "2026-12-22T17:40:07Z",
+        "started_at": "2026-12-23T09:03:33Z",
+        "active_steps": [],
+        "failed_steps": []
+      },
+      {
+        "name": "optional-runtime",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-23T07:10:10Z",
+        "active_steps": [],
+        "failed_steps": []
+      },
+      {
+        "name": "core (3.11)",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-23T07:10:10Z",
+        "active_steps": [],
+        "failed_steps": []
+      },
+      {
+        "name": "core (3.13)",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-23T07:10:11Z",
         "active_steps": [],
         "failed_steps": []
       }
@@ -130,7 +120,7 @@
     "errors": []
   },
   "action": "working_no_input",
-  "pending_followup": false,
+  "pending_followup": true,
   "poll_seconds": 60,
   "direct_git_product_assignment_writes": false,
   "approval_ui_input": false

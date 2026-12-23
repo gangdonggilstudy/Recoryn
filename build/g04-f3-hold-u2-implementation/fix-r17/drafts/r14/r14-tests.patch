@@ -1,0 +1,279 @@
+diff --git a/tests/integration/test_management_commit_isolation.py b/tests/integration/test_management_commit_isolation.py
+--- a/tests/integration/test_management_commit_isolation.py
++++ b/tests/integration/test_management_commit_isolation.py
+@@ -124,9 +124,126 @@
+         self.recorder.sources_released()
+ 
+ 
+-def proof_deadline_subtrace(tmp_path, patch, cut):
++def _d08_order(library, recorder, order):
++    """R17 (U2P-R-14): pin the order of a real capture fence and the workers' marking.
++
++    The only fence publisher is ``Library._sql_section``'s except branch (a section on
++    "capture" that raised after its COMMIT was attempted). Before the D08 public
++    subtraces the only such sections are the writer thread's health writes
++    (``_consume`` -> ``_checkpoint_health`` -> ``_health_call`` under the try-only
++    ``_sql_bound_scope("health")``): when another thread owns root as the native COMMIT
++    returns, the root reacquisition is refused, ``_HealthDeferred`` propagates and the
++    fence is published. A fence that precedes ``_mark_interrupted`` makes its strict
++    transition wait for a drained ACK that the still-running workers cannot give, and
++    the refusal is swallowed (recording.py:294-299, 785-791, 824-829). Both orders are
++    legitimate schedules, so each is forced and has its own hand expectation:
++
++    - "mark-first": no writer health write runs from the chunk handoff until the
++      workers are joined (the periodic checkpoint is parked until the sealer marked,
++      then its throttle counts as not elapsed), so no fence exists when the sealer
++      marks: INTERRUPTED/2, and the first public fence has stamp 0 -> 1.
++    - "fence-first": once the sealer waits at its proof cut, the writer's next periodic
++      health COMMIT is held after it returned until the test owns root (the production
++      race at the test's root acquisition, forced): the product publishes the fence
++      before any marking, every marking is refused: committed RECORDING/1.
++    """
++    events = {
++        "quiet": threading.Event(),
++        "release": threading.Event(),
++        "marked": threading.Event(),
++        "armed": threading.Event(),
++        "committed": threading.Event(),
++        "taken": threading.Event(),
++    }
++    log = {"order": order, "fences": [], "marks": [], "parked_health_commit": None}
++    order_patch = pytest.MonkeyPatch()
++
++    def who():
++        current = threading.current_thread()
++        if current is recorder._thread:
++            return "writer"
++        return "sealer" if current is recorder._sealer else "other"
++
++    real_add, real_mark = library._sql_fenced.add, recorder._mark_interrupted
++
++    def add(sid):
++        result = real_add(sid)
++        current = getattr(library._sql_current, "value", None)
++        log["fences"].append(
++            {
++                "sid": sid,
++                "stamp": library._sql_fenced.version(sid),
++                "thread": who(),
++                "purpose": current.purpose if current is not None else None,
++                "marks_before": len(log["marks"]),
++            }
++        )
++        return result
++
++    def mark():
++        row = {"thread": who(), "fence_at_entry": library._sql_fenced.version("capture")}
++        try:
++            real_mark()
++            row["outcome"] = "returned"
++        except BaseException as error:
++            row["outcome"] = [type(error).__name__, list(error.args)]
++            raise
++        finally:
++            log["marks"].append(row)
++            if row["thread"] == "sealer":
++                events["marked"].set()
++
++    order_patch.setattr(library._sql_fenced, "add", add)
++    order_patch.setattr(recorder, "_mark_interrupted", mark)
++    if order == "mark-first":
++        real_checkpoint, real_hand_off = recorder._checkpoint_health, recorder._hand_off
++
++        def hand_off(seals, writer):
++            # Writer thread, between two of its own health calls: none is in flight.
++            events["quiet"].set()
++            return real_hand_off(seals, writer)
++
++        def checkpoint(*args, **kwargs):
++            if events["quiet"].is_set() and who() == "writer":
++                # The writer's periodic checkpoint has not run before the sealer marked;
++                # afterwards its one-second throttle counts as not yet elapsed (no-op).
++                wait(events["release"], "sealer marked before the next writer health write")
++                return None
++            return real_checkpoint(*args, **kwargs)
++
++        order_patch.setattr(recorder, "_hand_off", hand_off)
++        order_patch.setattr(recorder, "_checkpoint_health", checkpoint)
++    else:
++        assert order == "fence-first"
++        real_call = library._sql_call
++
++        def call(operation):
++            current = getattr(library._sql_current, "value", None)
++
++            def observed():
++                result = operation()
++                if (
++                    events["armed"].is_set()
++                    and not events["committed"].is_set()
++                    and who() == "writer"
++                    and current is not None
++                    and current.purpose == "_health_authority"
++                    and current.view.commit_returned
++                ):
++                    log["parked_health_commit"] = {"returned": True, "at": time.monotonic()}
++                    events["committed"].set()
++                    wait(events["taken"], "test owns actual root after the writer's COMMIT")
++                return result
++
++            return real_call(observed)
++
++        order_patch.setattr(library, "_sql_call", call)
++    return events, log, order_patch
++
++
++def proof_deadline_subtrace(tmp_path, patch, cut, order=None):
+     """Real owner/run/capability, with another thread holding actual root."""
+-    library = Library(tmp_path / f"proof-{cut}")
++    library = Library(tmp_path / (f"proof-{cut}" + (f"-{order}" if order else "")))
+     recorder = RecordingService(
+         library, {"mic": AudioFormat(48000, 1)}, session_id="capture", source_managed=True
+     )
+@@ -139,6 +256,9 @@
+     entered, root_held, outcome = threading.Event(), threading.Event(), threading.Event()
+     checks, errors, capabilities, native_calls = [], [], [], []
+     observations = {}
++    forced, order_log, order_patch = (
++        _d08_order(library, recorder, order) if order else (None, None, None)
++    )
+ 
+     def checked(*args):
+         checks.append(threading.get_ident())
+@@ -174,7 +294,13 @@
+     try:
+         assert all(ok for _, _, ok in source.feed(range(200)))
+         wait(entered, "real sealer must reach the named proof validator cut")
++        if order == "fence-first":
++            # Armed only now: the sealer waits at its proof cut, as the test takes root.
++            forced["armed"].set()
++            wait(forced["committed"], "writer's periodic health COMMIT returned")
+         with library._mutex:
++            if order == "fence-first":
++                forced["taken"].set()
+             root_held.set()
+             wait(outcome, "original registration deadline must finish while root is held")
+             assert len(errors) == 1
+@@ -191,8 +317,14 @@
+                 assert queue._proofs == {}
+                 assert queue._active is None
+             assert recorder._sealer.is_alive()
++        if order == "mark-first":
++            wait(forced["marked"], "sealer _mark_interrupted returned under the forced order")
++            forced["release"].set()
+         source.acknowledge()
+         recorder.join_writer()
++        if order is not None:
++            order_patch.undo()  # public subtraces observe the product's own add/mark
++            _d08_order_facts(tmp_path, order, order_log)
+         assert not recorder.worker_alive
+         assert recorder.storage_failed
+         assert len(capabilities) == 1
+@@ -205,8 +337,9 @@
+         ]
+         assert [record["metadata"]["sequence"] for record in records] == list(range(200))
+         if cut == 2:
+-            _public_fence_subtraces(tmp_path, patch, library, recorder)
+-            _global_fence_subtraces(tmp_path, patch, library, recorder)
++            _public_fence_subtraces(tmp_path, patch, library, recorder, order)
++            if order == "mark-first":
++                _global_fence_subtraces(tmp_path, patch, library, recorder)
+         assert library.chunks("capture") == []
+         observations.update(
+             cut=cut,
+@@ -217,14 +350,40 @@
+             worker_ack=not recorder.worker_alive,
+             finalized_ack=False,
+         )
+-        (tmp_path / f"proof-{cut}-observation.json").write_text(
++        suffix = f"-{order}" if order else ""
++        (tmp_path / f"proof-{cut}{suffix}-observation.json").write_text(
+             json.dumps(observations, indent=2) + "\n", encoding="utf8"
+         )
+     finally:
+         root_held.set()
++        if forced is not None:
++            forced["release"].set()  # a failed run must not keep the writer parked
++            forced["taken"].set()
+         source.stop()
+         recorder.join_writer()
++        if order_patch is not None:
++            order_patch.undo()
+         library.close()
++
++
++def _d08_order_facts(tmp_path, order, log):
++    """The forced order actually happened (hand facts, not timing)."""
++    save(tmp_path, f"D08-order-{order}", log)
++    sealer = [row for row in log["marks"] if row["thread"] == "sealer"]
++    assert sealer, log  # the sealer's own failure path marks the session
++    capture = [row for row in log["fences"] if row["sid"] == "capture"]
++    if order == "mark-first":
++        assert capture == [], log
++        assert sealer[0] == {"thread": "sealer", "fence_at_entry": 0, "outcome": "returned"}
++    else:
++        # The writer's parked health section published the first fence, before any mark;
++        # every marking then saw a fence and none of them committed.
++        assert log["parked_health_commit"] is not None, log
++        first = capture[0] if capture else {}
++        assert first.get("thread") == "writer", log
++        assert first["purpose"] == "_health_authority" and first["marks_before"] == 0, log
++        assert all(row["fence_at_entry"] > 0 for row in log["marks"]), log
++        assert all(row["outcome"] != "returned" for row in log["marks"]), log
+ 
+ 
+ def _real_health_fence(patch, library, recorder):
+@@ -316,10 +475,14 @@
+     return commits, fence
+ 
+ 
+-def _public_fence_subtraces(tmp_path, patch, library, recorder):
+-    """D08: actual health COMMIT, peer root contention, actual joined ACK, public entries."""
++def _public_fence_subtraces(tmp_path, patch, library, recorder, order):
++    """D08: actual health COMMIT, peer root contention, actual joined ACK, public entries.
++
++    R17 (U2P-R-14): ``order`` is the forced order of _d08_order; its row decides the hand
++    value of the committed session and whether a fence already existed.
++    """
+     observations = []
+-    path = tmp_path / "D08-public-fence-subtraces.json"
++    path = tmp_path / f"D08-public-fence-subtraces-{order}.json"
+     for entry in ("chunks", "get_session", "create_session", "list_sessions"):
+         commits, fence = _real_health_fence(patch, library, recorder)
+         if entry == "chunks":
+@@ -343,7 +506,7 @@
+             assert before_append == library._sql_fenced.version("capture") > 0
+             save(
+                 tmp_path,
+-                "D08-append-fence-fallback",
++                f"D08-append-fence-fallback-{order}",
+                 {
+                     "real_fence": fence,
+                     "R": fallback,
+@@ -384,7 +547,12 @@
+         None,
+     ]
+     assert observations[0]["result"] == []
+-    assert observations[1]["result"] == ["INTERRUPTED", 2]
++    # Hand values per forced order (_d08_order): the sealer marked the session, or its
++    # marking was refused under the writer's earlier fence and RECORDING/1 stays committed.
++    expected = {"mark-first": ["INTERRUPTED", 2], "fence-first": ["RECORDING", 1]}
++    assert observations[1]["result"] == expected[order]
++    earlier = observations[0]["fence"]["stamp_before"]
++    assert earlier == 0 if order == "mark-first" else earlier > 0
+     assert observations[3]["result"] == ["capture"]
+     # R13HAND01(1,2): query-only reads keep the stamp; the strict write clears it.
+     for row in observations:
+@@ -1689,8 +1857,10 @@
+ @pytest.mark.parametrize("case", range(1, 13), ids=[f"G04-HU2-D{i:02d}" for i in range(1, 13)])
+ def test_management_deadline(case, tmp_path, monkeypatch):
+     if case in (1, 8):
+-        with monkeypatch.context() as subpatch:
+-            proof_deadline_subtrace(tmp_path, subpatch, 1 if case == 1 else 2)
++        # R17 (U2P-R-14): D08 runs each forced order of fence vs. marking as its own row.
++        for order in (None,) if case == 1 else ("mark-first", "fence-first"):
++            with monkeypatch.context() as subpatch:
++                proof_deadline_subtrace(tmp_path, subpatch, 1 if case == 1 else 2, order=order)
+     with monkeypatch.context() as patch:
+         registration_case(tmp_path, patch, case)
+     if case == 12:

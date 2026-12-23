@@ -1,0 +1,144 @@
+.F                                                                       [100%]
+================================== FAILURES ===================================
+_ test_repeated_live_refusals_preserve_every_recording_block[G04-F4-LIVE-recover] _
+
+tmp_path = WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/RM04/pytest-temp/test_repeated_live_refusals_pr0')
+operation = 'recover'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001A324E5AFD0>
+
+    @pytest.mark.parametrize(
+        "operation", ["recover", "finalize"], ids=["G04-F4-LIVE-recover", "G04-F4-LIVE-finalize"]
+    )
+    def test_repeated_live_refusals_preserve_every_recording_block(
+        tmp_path: Path, operation: str, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """QUEUE_DROP은 G-P15 seal 지연 측정값이며 claim 거부는 publications·writer_error로 판정한다."""
+        with Library(tmp_path / "library") as library:
+            service = RecordingService(library, {"mic": FMT}, session_id="rec", chunk_frames=480)
+            service.start()
+            control_trace: list[dict[str, Any]] = []
+            checkpoint_control = library._checkpoint_control_health
+    
+            def observed_control(session_id: str, snapshot: dict[str, Any], **kwargs: Any) -> int:
+                entry = {"snapshot": json.loads(json.dumps(snapshot)), "returned": False}
+                control_trace.append(entry)
+                try:
+                    result = checkpoint_control(session_id, snapshot, **kwargs)
+                    entry.update(returned=True, version=result)
+                    return result
+                except BaseException as error:
+                    entry.update(error_type=type(error).__name__, error_args=error.args)
+                    raise
+    
+            monkeypatch.setattr(library, "_checkpoint_control_health", observed_control)
+            claims = ClaimRecorder()
+            library._claims = claims
+            stop = threading.Event()
+            outcomes: dict[str, int] = {}
+            data = b"\x20\x01" * 480
+    
+            def click() -> None:
+                call = (
+                    library.recover_session if operation == "recover" else library.finalize_unfinished
+                )
+                while not stop.is_set():
+                    try:
+                        call("rec")
+                        result = "ACCEPTED"
+                    except StateConflict as error:
+                        result = str(error)
+                    except BaseException as error:
+                        result = type(error).__name__
+                    outcomes[result] = outcomes.get(result, 0) + 1
+    
+            worker = threading.Thread(target=click)
+            worker.start()
+            rejected = 0
+            started = time.perf_counter()
+            try:
+                for index in range(300):
+                    stamp = 1_000_000 + index * 10_000_000
+                    accepted = service.submit(
+                        PCMBlock(
+                            "rec",
+                            "mic",
+                            service.epochs["mic"],
+                            index,
+                            FMT,
+                            480,
+                            data,
+                            stamp,
+                            stamp,
+                            device_frame_position=index * 480,
+                        )
+                    )
+                    rejected += not accepted
+                    delay = started + (index + 1) * 0.01 - time.perf_counter()
+                    if delay > 0:
+                        time.sleep(delay)
+            finally:
+                stop.set()
+                worker.join(30)
+            before_stop = service.health_snapshot()
+            with service._gate:
+                pending_ram_events = [dict(event) for event in service._pending_events]
+                before_deferred = service._health_deferred
+            publications = list(claims.publications)
+            measurement = {
+                "operation": operation,
+                "outcomes": outcomes,
+                "rejected_blocks": rejected,
+                "claim_publications": len(publications),
+                "accepting": before_stop["accepting"],
+                "storage_failed": before_stop["storage_failed"],
+                "writer_error": str(service._writer_error)
+                if service._writer_error is not None
+                else None,
+                "dropped_frames": before_stop["tracks"]["mic"]["dropped_frames"],
+                "pending_ram_events": pending_ram_events,
+                "before_deferred": before_deferred,
+                "control_flush": control_trace,
+            }
+            measurement_path = tmp_path / "live-measurement.json"
+            measurement_path.write_text(json.dumps(measurement), encoding="utf-8")
+            print(json.dumps(measurement))
+            try:
+                assert not worker.is_alive()
+                assert outcomes and "ACCEPTED" not in outcomes
+                assert set(outcomes) <= {"SESSION_LIVE", "Live writer cannot be recovered"}
+                assert publications == [], "a refused live request published a claim"
+                assert before_stop["accepting"] and not before_stop["storage_failed"]
+                assert service._writer_error is None
+                service.stop(timeout=60)
+                track = service.health_snapshot()["tracks"]["mic"]
+                gaps = library.capture_health("rec")["epochs"][0]["tracks"]["mic"]["gaps"]
+                descriptors = library.chunks("rec")
+                audio = b"".join(
+                    (library.root / d.relative_path / "audio.pcm").read_bytes() for d in descriptors
+                )
+                accepted_blocks = 300 - rejected
+                measurement.update(
+                    accepted_blocks=accepted_blocks,
+                    accepted_frames=track["accepted_frames"],
+                    dropped_frames=track["dropped_frames"],
+                    gap_reasons=[gap["reason"] for gap in gaps],
+                    gap_frames=sum(gap["frame_count"] for gap in gaps),
+                    stored_descriptors=len(descriptors),
+                    stored_frames=sum(d.frame_count for d in descriptors),
+                    stored_bytes=len(audio),
+                )
+                measurement_path.write_text(json.dumps(measurement), encoding="utf-8")
+                print(json.dumps(measurement))
+                assert track["dropped_frames"] == rejected * 480
+                assert all(gap["reason"] == "QUEUE_DROP" for gap in gaps)
+>               assert sum(gap["frame_count"] for gap in gaps) == rejected * 480
+E               assert 0 == (10 * 480)
+E                +  where 0 = sum(<generator object test_repeated_live_refusals_preserve_every_recording_block.<locals>.<genexpr> at 0x000001A324F652F0>)
+
+tests\integration\test_unfinished_recovery.py:178: AssertionError
+---------------------------- Captured stdout call -----------------------------
+{"operation": "recover", "outcomes": {"Live writer cannot be recovered": 541}, "rejected_blocks": 10, "claim_publications": 0, "accepting": true, "storage_failed": false, "writer_error": null, "dropped_frames": 4800, "pending_ram_events": [{"session_id": "rec", "capture_run_id": "3b36b5572ea243dcb5d9fb169374a19d", "track_id": "mic", "epoch_id": "65a83194642c416da344bac8dc0bb004", "event_id": "2394a49f835eca81cb13f37ea4fba5a898656e2b9867e2f2f2984b75e6c4dece", "gap_id": "2394a49f835eca81cb13f37ea4fba5a898656e2b9867e2f2f2984b75e6c4dece", "ordinal": 1, "reason": "QUEUE_DROP", "source": "APP_QUEUE", "clock_ref": "source", "start": 138720, "end": 139200, "range_quality": "EXACT_SOURCE", "lost_frames": 480, "count_quality": "EXACT", "open": false, "detail_complete": true, "kind": "OPEN", "observation_bounds": [null, null]}, {"session_id": "rec", "capture_run_id": "3b36b5572ea243dcb5d9fb169374a19d", "track_id": "mic", "epoch_id": "65a83194642c416da344bac8dc0bb004", "event_id": "10ad05b18a3a02154f8b772c14e9c7399cb3e84dcf8d192401b259f50383df14", "gap_id": "10ad05b18a3a02154f8b772c14e9c7399cb3e84dcf8d192401b259f50383df14", "ordinal": 2, "reason": "QUEUE_DROP", "source": "APP_QUEUE", "clock_ref": "source", "start": 139200, "end": 139680, "range_quality": "EXACT_SOURCE", "lost_frames": 480, "count_quality": "EXACT", "open": false, "detail_complete": true, "kind": "OPEN", "observation_bounds": [null, null]}, {"session_id": "rec", "capture_run_id": "3b36b5572ea243dcb5d9fb169374a19d", "track_id": "mic", "epoch_id": "65a83194642c416da344bac8dc0bb004", "event_id": "9564f9ec3e03e1f610922f910a52e0e3d16b741c275ecb6175db84ee0f6339ee", "gap_id": "9564f9ec3e03e1f610922f910a52e0e3d16b741c275ecb6175db84ee0f6339ee", "ordinal": 3, "reason": "QUEUE_DROP", "source": "APP_QUEUE", "clock_ref": "source", "start": 139680, "end": 140160, "range_quality": "EXACT_SOURCE", "lost_frames": 480, "count_quality": "EXACT", "open": false, "detail_complete": true, "kind": "OPEN", "observation_bounds": [null, null]}, {"session_id": "rec", "capture_run_id": "3b36b5572ea243dcb5d9fb169374a19d", "track_id": "mic", "epoch_id": "65a83194642c416da344bac8dc0bb004", "event_id": "f83bc0b25f6ec0a3c6b4d624cac54661bdff694016df5d82aa9294260e5dda21", "gap_id": "f83bc0b25f6ec0a3c6b4d624cac54661bdff694016df5d82aa9294260e5dda21", "ordinal": 4, "reason": "QUEUE_DROP", "source": "APP_QUEUE", "clock_ref": "source", "start": 140640, "end": 141120, "range_quality": "EXACT_SOURCE", "lost_frames": 480, "count_quality": "EXACT", "open": false, "detail_complete": true, "kind": "OPEN", "observation_bounds": [null, null]}, {"session_id": "rec", "capture_run_id": "3b36b5572ea243dcb5d9fb169374a19d", "track_id": "mic", "epoch_id": "65a83194642c416da344bac8dc0bb004", "event_id": "cce9afaecfa982c934afad3c488f56ef5345ddb71ceef36e49e5698275727295", "gap_id": "cce9afaecfa982c934afad3c488f56ef5345ddb71ceef36e49e5698275727295", "ordinal": 5, "reason": "QUEUE_DROP", "source": "APP_QUEUE", "clock_ref": "source", "start": 141120, "end": 141600, "range_quality": "EXACT_SOURCE", "lost_frames": 480, "count_quality": "EXACT", "open": false, "detail_complete": true, "kind": "OPEN", "observation_bounds": [null, null]}, {"session_id": "rec", "capture_run_id": "3b36b5572ea243dcb5d9fb169374a19d", "track_id": "mic", "epoch_id": "65a83194642c416da344bac8dc0bb004", "event_id": "f80fc720f3a49c80b93638343dd4478ce4f49c6486a3de40034382f17fa84605", "gap_id": "f80fc720f3a49c80b93638343dd4478ce4f49c6486a3de40034382f17fa84605", "ordinal": 6, "reason": "QUEUE_DROP", "source": "APP_QUEUE", "clock_ref": "source", "start": 141600, "end": 142080, "range_quality": "EXACT_SOURCE", "lost_frames": 480, "count_quality": "EXACT", "open": false, "detail_complete": true, "kind": "OPEN", "observation_bounds": [null, null]}, {"session_id": "rec", "capture_run_id": "3b36b5572ea243dcb5d9fb169374a19d", "track_id": "mic", "epoch_id": "65a83194642c416da344bac8dc0bb004", "event_id": "3061cc114c3729d9c90a06fd2be8474fb78bd3c6deca16bd310ee104b07c4257", "gap_id": "3061cc114c3729d9c90a06fd2be8474fb78bd3c6deca16bd310ee104b07c4257", "ordinal": 7, "reason": "QUEUE_DROP", "source": "APP_QUEUE", "clock_ref": "source", "start": 142080, "end": 142560, "range_quality": "EXACT_SOURCE", "lost_frames": 480, "count_quality": "EXACT", "open": false, "detail_complete": true, "kind": "OPEN", "observation_bounds": [null, null]}, {"session_id": "rec", "capture_run_id": "3b36b5572ea243dcb5d9fb169374a19d", "track_id": "mic", "epoch_id": "65a83194642c416da344bac8dc0bb004", "event_id": "a86c1c9244798138434bbdb7734cb93a7abbe72f774bf1b8781e7cae01e06ed7", "gap_id": "a86c1c9244798138434bbdb7734cb93a7abbe72f774bf1b8781e7cae01e06ed7", "ordinal": 8, "reason": "QUEUE_DROP", "source": "APP_QUEUE", "clock_ref": "source", "start": 142560, "end": 143040, "range_quality": "EXACT_SOURCE", "lost_frames": 480, "count_quality": "EXACT", "open": false, "detail_complete": true, "kind": "OPEN", "observation_bounds": [null, null]}, {"session_id": "rec", "capture_run_id": "3b36b5572ea243dcb5d9fb169374a19d", "track_id": "mic", "epoch_id": "65a83194642c416da344bac8dc0bb004", "event_id": "5a226f79c1239d2dbf174c0aee1f937f66b4a6cee2d7dae245d2ac3dddc12f28", "gap_id": "5a226f79c1239d2dbf174c0aee1f937f66b4a6cee2d7dae245d2ac3dddc12f28", "ordinal": 9, "reason": "QUEUE_DROP", "source": "APP_QUEUE", "clock_ref": "source", "start": 143040, "end": 143520, "range_quality": "EXACT_SOURCE", "lost_frames": 480, "count_quality": "EXACT", "open": false, "detail_complete": true, "kind": "OPEN", "observation_bounds": [null, null]}, {"session_id": "rec", "capture_run_id": "3b36b5572ea243dcb5d9fb169374a19d", "track_id": "mic", "epoch_id": "65a83194642c416da344bac8dc0bb004", "event_id": "727a3cc052b1a097021df2ee45914b9a4fae11b8f9dbe57267f3615bac0f0be4", "gap_id": "727a3cc052b1a097021df2ee45914b9a4fae11b8f9dbe57267f3615bac0f0be4", "ordinal": 10, "reason": "QUEUE_DROP", "source": "APP_QUEUE", "clock_ref": "source", "start": 143520, "end": 144000, "range_quality": "EXACT_SOURCE", "lost_frames": 480, "count_quality": "EXACT", "open": false, "detail_complete": true, "kind": "OPEN", "observation_bounds": [null, null]}], "before_deferred": true, "control_flush": []}
+{"operation": "recover", "outcomes": {"Live writer cannot be recovered": 541}, "rejected_blocks": 10, "claim_publications": 0, "accepting": true, "storage_failed": false, "writer_error": null, "dropped_frames": 4800, "pending_ram_events": [{"session_id": "rec", "capture_run_id": "3b36b5572ea243dcb5d9fb169374a19d", "track_id": "mic", "epoch_id": "65a83194642c416da344bac8dc0bb004", "event_id": "2394a49f835eca81cb13f37ea4fba5a898656e2b9867e2f2f2984b75e6c4dece", "gap_id": "2394a49f835eca81cb13f37ea4fba5a898656e2b9867e2f2f2984b75e6c4dece", "ordinal": 1, "reason": "QUEUE_DROP", "source": "APP_QUEUE", "clock_ref": "source", "start": 138720, "end": 139200, "range_quality": "EXACT_SOURCE", "lost_frames": 480, "count_quality": "EXACT", "open": false, "detail_complete": true, "kind": "OPEN", "observation_bounds": [null, null]}, {"session_id": "rec", "capture_run_id": "3b36b5572ea243dcb5d9fb169374a19d", "track_id": "mic", "epoch_id": "65a83194642c416da344bac8dc0bb004", "event_id": "10ad05b18a3a02154f8b772c14e9c7399cb3e84dcf8d192401b259f50383df14", "gap_id": "10ad05b18a3a02154f8b772c14e9c7399cb3e84dcf8d192401b259f50383df14", "ordinal": 2, "reason": "QUEUE_DROP", "source": "APP_QUEUE", "clock_ref": "source", "start": 139200, "end": 139680, "range_quality": "EXACT_SOURCE", "lost_frames": 480, "count_quality": "EXACT", "open": false, "detail_complete": true, "kind": "OPEN", "observation_bounds": [null, null]}, {"session_id": "rec", "capture_run_id": "3b36b5572ea243dcb5d9fb169374a19d", "track_id": "mic", "epoch_id": "65a83194642c416da344bac8dc0bb004", "event_id": "9564f9ec3e03e1f610922f910a52e0e3d16b741c275ecb6175db84ee0f6339ee", "gap_id": "9564f9ec3e03e1f610922f910a52e0e3d16b741c275ecb6175db84ee0f6339ee", "ordinal": 3, "reason": "QUEUE_DROP", "source": "APP_QUEUE", "clock_ref": "source", "start": 139680, "end": 140160, "range_quality": "EXACT_SOURCE", "lost_frames": 480, "count_quality": "EXACT", "open": false, "detail_complete": true, "kind": "OPEN", "observation_bounds": [null, null]}, {"session_id": "rec", "capture_run_id": "3b36b5572ea243dcb5d9fb169374a19d", "track_id": "mic", "epoch_id": "65a83194642c416da344bac8dc0bb004", "event_id": "f83bc0b25f6ec0a3c6b4d624cac54661bdff694016df5d82aa9294260e5dda21", "gap_id": "f83bc0b25f6ec0a3c6b4d624cac54661bdff694016df5d82aa9294260e5dda21", "ordinal": 4, "reason": "QUEUE_DROP", "source": "APP_QUEUE", "clock_ref": "source", "start": 140640, "end": 141120, "range_quality": "EXACT_SOURCE", "lost_frames": 480, "count_quality": "EXACT", "open": false, "detail_complete": true, "kind": "OPEN", "observation_bounds": [null, null]}, {"session_id": "rec", "capture_run_id": "3b36b5572ea243dcb5d9fb169374a19d", "track_id": "mic", "epoch_id": "65a83194642c416da344bac8dc0bb004", "event_id": "cce9afaecfa982c934afad3c488f56ef5345ddb71ceef36e49e5698275727295", "gap_id": "cce9afaecfa982c934afad3c488f56ef5345ddb71ceef36e49e5698275727295", "ordinal": 5, "reason": "QUEUE_DROP", "source": "APP_QUEUE", "clock_ref": "source", "start": 141120, "end": 141600, "range_quality": "EXACT_SOURCE", "lost_frames": 480, "count_quality": "EXACT", "open": false, "detail_complete": true, "kind": "OPEN", "observation_bounds": [null, null]}, {"session_id": "rec", "capture_run_id": "3b36b5572ea243dcb5d9fb169374a19d", "track_id": "mic", "epoch_id": "65a83194642c416da344bac8dc0bb004", "event_id": "f80fc720f3a49c80b93638343dd4478ce4f49c6486a3de40034382f17fa84605", "gap_id": "f80fc720f3a49c80b93638343dd4478ce4f49c6486a3de40034382f17fa84605", "ordinal": 6, "reason": "QUEUE_DROP", "source": "APP_QUEUE", "clock_ref": "source", "start": 141600, "end": 142080, "range_quality": "EXACT_SOURCE", "lost_frames": 480, "count_quality": "EXACT", "open": false, "detail_complete": true, "kind": "OPEN", "observation_bounds": [null, null]}, {"session_id": "rec", "capture_run_id": "3b36b5572ea243dcb5d9fb169374a19d", "track_id": "mic", "epoch_id": "65a83194642c416da344bac8dc0bb004", "event_id": "3061cc114c3729d9c90a06fd2be8474fb78bd3c6deca16bd310ee104b07c4257", "gap_id": "3061cc114c3729d9c90a06fd2be8474fb78bd3c6deca16bd310ee104b07c4257", "ordinal": 7, "reason": "QUEUE_DROP", "source": "APP_QUEUE", "clock_ref": "source", "start": 142080, "end": 142560, "range_quality": "EXACT_SOURCE", "lost_frames": 480, "count_quality": "EXACT", "open": false, "detail_complete": true, "kind": "OPEN", "observation_bounds": [null, null]}, {"session_id": "rec", "capture_run_id": "3b36b5572ea243dcb5d9fb169374a19d", "track_id": "mic", "epoch_id": "65a83194642c416da344bac8dc0bb004", "event_id": "a86c1c9244798138434bbdb7734cb93a7abbe72f774bf1b8781e7cae01e06ed7", "gap_id": "a86c1c9244798138434bbdb7734cb93a7abbe72f774bf1b8781e7cae01e06ed7", "ordinal": 8, "reason": "QUEUE_DROP", "source": "APP_QUEUE", "clock_ref": "source", "start": 142560, "end": 143040, "range_quality": "EXACT_SOURCE", "lost_frames": 480, "count_quality": "EXACT", "open": false, "detail_complete": true, "kind": "OPEN", "observation_bounds": [null, null]}, {"session_id": "rec", "capture_run_id": "3b36b5572ea243dcb5d9fb169374a19d", "track_id": "mic", "epoch_id": "65a83194642c416da344bac8dc0bb004", "event_id": "5a226f79c1239d2dbf174c0aee1f937f66b4a6cee2d7dae245d2ac3dddc12f28", "gap_id": "5a226f79c1239d2dbf174c0aee1f937f66b4a6cee2d7dae245d2ac3dddc12f28", "ordinal": 9, "reason": "QUEUE_DROP", "source": "APP_QUEUE", "clock_ref": "source", "start": 143040, "end": 143520, "range_quality": "EXACT_SOURCE", "lost_frames": 480, "count_quality": "EXACT", "open": false, "detail_complete": true, "kind": "OPEN", "observation_bounds": [null, null]}, {"session_id": "rec", "capture_run_id": "3b36b5572ea243dcb5d9fb169374a19d", "track_id": "mic", "epoch_id": "65a83194642c416da344bac8dc0bb004", "event_id": "727a3cc052b1a097021df2ee45914b9a4fae11b8f9dbe57267f3615bac0f0be4", "gap_id": "727a3cc052b1a097021df2ee45914b9a4fae11b8f9dbe57267f3615bac0f0be4", "ordinal": 10, "reason": "QUEUE_DROP", "source": "APP_QUEUE", "clock_ref": "source", "start": 143520, "end": 144000, "range_quality": "EXACT_SOURCE", "lost_frames": 480, "count_quality": "EXACT", "open": false, "detail_complete": true, "kind": "OPEN", "observation_bounds": [null, null]}], "before_deferred": true, "control_flush": [], "accepted_blocks": 290, "accepted_frames": 139200, "gap_reasons": [], "gap_frames": 0, "stored_descriptors": 290, "stored_frames": 139200, "stored_bytes": 278400}
+=========================== short test summary info ===========================
+FAILED tests/integration/test_unfinished_recovery.py::test_repeated_live_refusals_preserve_every_recording_block[G04-F4-LIVE-recover]
+1 failed, 1 passed in 17.49s

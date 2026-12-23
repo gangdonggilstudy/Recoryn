@@ -1,0 +1,14 @@
+{
+  "base": "e76cf5630f30049a5f2cb3e741fb73016c19607a",
+  "applied_lf_sha256": {
+    "src/recoryn/ui/main.py": "89feac975da6085f48f36eaa74f62762777ee135cdc2a41bc71df9c79b4715fd",
+    "tests/ui/test_x1_tick_isolation_ui.py": "1871ed6f0ced86e0a79243045ec0ca8dc1fefdd6ed2eadf8b4879b1779de3630",
+    "docs/testing/gs-p01-x1-tick-cases.md": "0273bf2586334f3cdc4d6392e4eb787237a7e2e4bf7caa52fb46a163a834bbbc",
+    "tests/ui/test_gsp01b_safe_reads_ui.py": "cc50dae26de734351c33184eb6a79f91cc73effe4614c51110c323707bd9a18d",
+    "tests/ui/test_track_health_ui.py": "7517453b116102441bf05603a888791534d09b8089bb48b31967da461836c228",
+    "docs/testing/gs-p01b-safe-reads-cases.md": "b5c14216128de48f6fb97d43d7590f2b8c179aab90d55a04e5d52075f3c57f53",
+    "src/recoryn/ui/content.py": "d7c068a9042e6f5082437ef3f5899d64841377b48996fc6c5f052aa4fde9ff3f",
+    "tests/ui/test_content_deletion_slots_ui.py": "e8dc2ad470f082f98d2d71cd85991af19c9941add39ecd783e54f3db15724ddf",
+    "docs/testing/g12-basis-a11y-cases.md": "e10062a0052fadfddaa6ed0d313e258baae9d788ef219038a756f0b1784d351a"
+  }
+}

@@ -47,7 +47,7 @@
 | GD-16 | 권고 채택 | 단위 b C-R6·C-R9 |
 | GD-17 | 권고 채택(조건) | 단위 b C-R1~C-R1d: `_inventory_pool`(직렬·shutdown 대기)·합치기, 대기 표시, 닫기·파괴 guard, 명시 상세 우선. 근거를 계획 R2-O2 행으로 고침 |
 | GD-18 | 권고 채택 | 단위 b C-R8 |
-| GD-19 | 권고 채택 → **OBS-1 S1 분리로 대체** | Q6 재현은 p8이 수행해 REPRODUCED. root가 S1로 판정하고 GS-P01-OBS1-FIX로 분리. 단위 b에서 OBS-1 경로 행(R1·R1c 20, Q5 2)과 Q6 2행 제외. 귀속은 OBS1-FIX 계약과 root가 정함 |
+| GD-19 | 권고 채택 → **OBS-1 S1 분리로 대체** | Q6 재현은 p8이 수행해 REPRODUCED. root가 S1로 판정하고 GS-P01-OBS1-FIX로 분리. 단위 b에서 OBS-1 경로 행(R1·R1c 20, Q5 2)과 Q6 2행 제외. 귀속은 R2 판정 RV-01 대응표(단위 b b.0)를 따름 |
 | GD-20 | 권고 채택 | 단위 b C16P·C16W, (b)는 `test_recovery_ui.py:432` 대응 |
 | GD-21 | **변경: 3단위** | a privacy(독립), b 안전 읽기, c 경고 slot. 순서 PRIV-QTIMER-S3 → OBS1-FIX → b → c. 경우의 수 문서도 단위별 |
 | GD-22 | **변경: 필수 29** | R2 판정으로 "GS-P01 26 + MG10 + MG11 = 28"(a 6, b 11, c 11)과 "OBS1-FIX 대응 3"(M1→X7, M2→X4/X5, M9→X1/X2)으로 추적한다. 남은 권고 후보 10개(b M17~M24, c MO-12·MLT-1)는 판정 대기 |
@@ -92,7 +92,14 @@ r1과 같다(I1 화면 문구는 권한을 만들지 않음, I2 alert 우선과 
 | b | 112 | 102 | 16(R8 3, R10 6, Q4S 2, Q8 3, L12 1, Q1S 1) | 10(Q1·Q2·Q3·Q7) | 8(C16P) |
 | c | 69 | 67 | 37(O1-K1 14, LT-06 1, G05 12, S1 10) | 2(LT-07·LT-08) | 0 |
 
-b의 Q1S는 r3에서 손상 방식을 바꿔 "직접 요구"로 셌다(단위 b b.3). 조사 원문은 이 행을 "설계 확인"으로 두었다.
+b의 Q1S는 r3에서 손상 방식을 바꿔 "직접 요구"로 셌다(단위 b b.3). 조사 원문은 이 행을 "설계 확인"으로 두었다. 독립 재계산(`r3/recount.md`)이 이 집계를 다시 셌고 모두 일치했다.
+
+창 사용 합계(b 112·c 69)는 구현 선택과 무관하다. 그 안의 나눔(영수증 필요·직접 요구·예외)은 아직 정하지 않은 구현 선택에 따라 달라진다(재계산 A4).
+
+- c의 "직접 요구"는 35~38 범위다. EXPORTED는 health schema 2일 때만 직접 요구이고, LT-03은 성공 경로가 아직 정해지지 않았다.
+- b의 예외는 Q4·Q4S의 실패 행을 실제 이력 손상으로 만들면 최대 12다. 그때 b의 영수증 필요 행은 112 − 12 = 100이다.
+
+구현 계약에서 이 선택을 정할 때 표를 다시 맞춘다.
 
 ## 3. 단위·파일·순서
 
@@ -113,7 +120,11 @@ b의 Q1S는 r3에서 손상 방식을 바꿔 "직접 요구"로 셌다(단위 b 
 - **선행 상태(F6)**
   - PRIV-QTIMER-S3는 r1 작성 때 "미배정"이었고, r2 작성 때는 공개 후보 `4d7b297`이 task 브랜치에 있었다.
   - 지금은 main에 공개됐다(`fb6c500..4d7b297`, 4파일, trailer 0, 후보 CI 51125763911 success3, fleet 2026-12-22T18:55:17Z PUSH 행). 로컬 `main`·`origin/main` = `4d7b297`.
-  - 다음 선행인 GS-P01-OBS1-FIX는 REVIEW_READY(작성자 보고 `48f9a320…`)이고, 비작성자 검토와 HEAVY 실행이 남았다.
+  - 다음 선행인 GS-P01-OBS1-FIX는 다음 단계를 거쳤다.
+    - 작성자 보고 `48f9a320…`가 REVIEW_READY였다.
+    - 비작성자 검토 R1(pA `8b2d7229…`)은 CHANGES_REQUESTED S2 2 / S3 3이다. HEAVY `test_basis_a11y_ui`(1254)는 그 검토에서 PASS였다.
+    - r2(RV1-01~05 처리)가 배정 r15로 p8에게 갔다.
+  - GS-P01b는 OBS1-FIX 공개 뒤에 시작한다.
 
 ## 4. 단위별 현재 사실과 계약
 
@@ -170,15 +181,21 @@ refresh는 HEAD와 같이 오류를 지운다(기준선). r1 초안의 "refresh 
   | M1 | `_update_controls` 읽기 guard 제거 | X7(read model이 ValueError 계열 DHU를 잡지 않음) | KILLED by OB-04·OB-05·RM-03(146행) |
   | M2 | 조회 실패 때 정지까지 비활성 | X4(정지를 확실히 활성일 때만 켬)·X5(알 수 없음을 비활성으로 취급) | KILLED by OB-05·RM-03(143·144행) |
   | M9 | operation 시작 예외 때 busy 복구 누락 | X1(Task 생성 실패 복구 제거)·X2(연결·시작 실패 복구 제거) | KILLED by OB-06(140·141행) |
-  | Q5 | 실패 상태에서 정지 클릭(D∈{A, P}) | OB-01 STOP-TRANSIENT, OB-05 STOP-RESIDUE-HEAL | 58·62행 |
+  | Q5 | 실패 상태에서 정지 클릭(D∈{A, P}) | OB-01 STOP-TRANSIENT, OB-05 STOP-RESIDUE-HEAL(D=A만. D=P 행은 없음) | 58·62행 |
   | Q6 | operation 시작 예외 뒤 정지·닫기 | OB-01(Q6-STOP), OB-02 CLOSE-TRANSIENT(Q6-CLOSE) | 58·59행의 BASE 관측 열이 Q6을 명시 |
 
   - 판정 GD-22의 필수 29는 "GS-P01 26 + MG10 + MG11 = 28"과 "OBS1-FIX 대응 3(M1·M2·M9)"으로 추적한다.
   - **대응이 덮지 않는 부분(기록만, 추가 행 없음):**
-    - Q5-P(일시정지 상태의 정지 클릭): OBS1-FIX의 사례 행은 ACTIVE·ENDED(OB-05는 ACTIVE→STOPPING)에서 시작하고, PAUSED에서 시작하는 정지 행이 없다. PAUSED는 R2 요구(그 문서 16행)·OB-03 결과(60행)·변이 X3 대상에만 나온다.
+    - Q5-P(일시정지 상태의 정지 클릭): OBS1-FIX의 사례 행은 ACTIVE(OB-01~03, OB-05는 ACTIVE→STOPPING, RM-01)·ENDED(OB-04, RM-02)·STOPPING(RM-03)에서 시작하고, PAUSED에서 시작하는 정지 행이 없다. PAUSED는 R2 요구(그 문서 16행)·OB-03 결과(60행)·변이 X3 대상에만 나온다.
     - R1의 예외 종류 축(KeyError·OSError·`sqlite3.Error`): OBS1-FIX 주입은 DHU(ValueError 계열)만 쓴다. read model이 이 종류들을 잡는다는 서술(그 report §2)은 행으로 고정돼 있지 않다.
     - R1c의 다른 호출처 5곳: OBS1-FIX의 OB-07은 `operation()` 안 갱신만 다룬다.
   - 이 셋을 OBS1-FIX에 더할지는 그 단위 검토와 root가 정한다.
+  - **OBS1-FIX 비작성자 검토 R1의 확인(pA, `build/gs-p01-obs1-fix/review-pa-r1/report.md` `8b2d7229…`, CHANGES_REQUESTED S2 2 / S3 3, §1(3)):**
+    - M1→X7, M2→X4·X5, M9→X1·X2는 성립한다. 단 X7은 예외 종류 가운데 DHU 하나만 검출한다. except 목록에서 `sqlite3.Error`·`OSError`·`KeyError`를 각각 뺀 변이 3개가 SURVIVED였다(RV1-03 S3). 위의 "R1 예외 종류 축" 기록과 같다.
+    - Q5는 D=A만 OB-05로 대응하고 D=P 행은 없다(RV1-05 S3). 위의 "Q5-P" 기록과 같다. 검토 권고는 OB-05 P 변형 1행 추가, 또는 제외 근거 기록 뒤 GD-22 추적표 반영이다.
+    - Q6→OB-01·OB-02는 BASE 판별 행으로 성립한다. 후보에서는 일회성 주입의 발화가 시점에 달려 있다. 그래서 변이 검출은 M1·M2·M9 행의 결정적 단언이 맡는다: OB-04(`:305`), OB-05의 `:322` 단언, RM-03(`:425`·`:432`), OB-06(`:354`). OB-05의 비결정 실패는 다른 단언(`:326`, 치유 뒤 닫기)에서 난다(RV1-02).
+    - OBS1-FIX r2(배정 r15, 작성 p8)가 RV1-01~05를 처리한다. RV1-01(DEFERRED 정지 뒤 확정 불가, S2)과 RV1-02(OB-05 비결정, S2)가 막는 항목이고, RV1-03·RV1-05는 위 "대응이 덮지 않는 부분" 가운데 둘(R1 예외 종류 축, Q5-P)이다. 그때 OB-05가 분기별 행으로 나뉘는 등 사례·변이 행이 바뀔 수 있다. 위 표의 인용 행은 OBS1-FIX r1 `case-space.md`(`72ce1eb3…`) 기준이므로, GS-P01b 구현 때 OBS1-FIX 공개판으로 다시 고정한다.
+    - 검토 관측 "`pause_resume`의 operation 밖 직접 읽기(OBS1-FIX 후보 `:600`)가 알 수 없음 상태에서 DHU를 slot 밖으로 낸다"는 GS-P01b가 다룬다. C-R5가 `pause_resume` 읽기 실패를 slot 안에 가두고, T1-R9 8행(X1·X2·X6·X7 × A·P)이 검출한다.
 - **GS-P01b의 전제.** GS-P01b의 행은 OBS1-FIX가 공개된 tree 위에서 `_update_controls`가 예외를 내지 않는다는 것을 전제로 한다.
 
 #### b.1 현재 사실(행은 fb6c500 기준. QTIMER `4d7b297` main 공개 뒤 행 이동은 머리말 대응표)

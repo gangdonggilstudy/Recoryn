@@ -1,0 +1,13 @@
+{
+ "id": "PM-06",
+ "title": "a late answer ignores generation and BROWSING",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "        browse = self._browse\n        if browse is not None:  # the file side only; the shown choice stays\n            if generation == browse.generation:\n                browse.shadow_policy = result.policy\n            browse.shadow_state = result.state\n            self._emit()\n            return\n        if generation != self._generation:\n            self._emit()  # unreachable defence: never shown over a newer choice\n            return\n        self.current = result.policy  # DEFAULT_POLICY unless RESTORED",
+   "        self._browse = None  # PM-06\n        self.current = result.policy  # DEFAULT_POLICY unless RESTORED"
+  ]
+ ],
+ "expect": "RR browse x RESTORED (RR-04, RR-16), KC-01,02",
+ "optional": false
+}

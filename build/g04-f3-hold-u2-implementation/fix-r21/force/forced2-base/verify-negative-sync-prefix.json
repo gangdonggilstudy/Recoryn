@@ -1,0 +1,9 @@
+{
+ "outcome": "AssertionError",
+ "message": "",
+ "where": [
+  "    assert info[\"records\"] == []  # nothing of it was journaled at the checkpoint",
+  "           ^^^^^^^^^^^^^^^^^^^^^",
+  "AssertionError"
+ ]
+}

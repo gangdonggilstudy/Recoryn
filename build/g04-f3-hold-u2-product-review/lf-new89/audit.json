@@ -1,0 +1,2018 @@
+{
+  "exit": 0,
+  "child_wall": 103.41755030001514,
+  "config": {
+    "rootpath": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\lf-new89\\tree",
+    "inipath": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\lf-new89\\tree\\pyproject.toml",
+    "invocation": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\lf-new89\\tree"
+  },
+  "origins": {
+    "recoryn": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\lf-new89\\tree\\src\\recoryn\\__init__.py",
+    "recoryn.domain": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\lf-new89\\tree\\src\\recoryn\\domain\\__init__.py",
+    "recoryn.content.models": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\lf-new89\\tree\\src\\recoryn\\content\\models.py",
+    "recoryn.jobs.failures": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\lf-new89\\tree\\src\\recoryn\\jobs\\failures.py",
+    "recoryn.storage._safe": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\lf-new89\\tree\\src\\recoryn\\storage\\_safe.py",
+    "recoryn.storage._coordination": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\lf-new89\\tree\\src\\recoryn\\storage\\_coordination.py",
+    "recoryn.storage.chunks": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\lf-new89\\tree\\src\\recoryn\\storage\\chunks.py",
+    "recoryn.domain.capture_health": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\lf-new89\\tree\\src\\recoryn\\domain\\capture_health.py",
+    "recoryn.storage._library_db": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\lf-new89\\tree\\src\\recoryn\\storage\\_library_db.py",
+    "recoryn.storage.deletion_history": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\lf-new89\\tree\\src\\recoryn\\storage\\deletion_history.py",
+    "recoryn.storage.library": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\lf-new89\\tree\\src\\recoryn\\storage\\library.py",
+    "recoryn.storage": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\lf-new89\\tree\\src\\recoryn\\storage\\__init__.py",
+    "recoryn.jobs": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\lf-new89\\tree\\src\\recoryn\\jobs\\__init__.py",
+    "recoryn.content.store": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\lf-new89\\tree\\src\\recoryn\\content\\store.py",
+    "recoryn.content": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\lf-new89\\tree\\src\\recoryn\\content\\__init__.py",
+    "recoryn.capture.queue": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\lf-new89\\tree\\src\\recoryn\\capture\\queue.py",
+    "recoryn.capture.synthetic": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\lf-new89\\tree\\src\\recoryn\\capture\\synthetic.py",
+    "recoryn.capture": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\lf-new89\\tree\\src\\recoryn\\capture\\__init__.py",
+    "recoryn.app.recording": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\lf-new89\\tree\\src\\recoryn\\app\\recording.py",
+    "recoryn.app": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\lf-new89\\tree\\src\\recoryn\\app\\__init__.py"
+  },
+  "origin_hashes": {
+    "recoryn": "87f1e817cbbdd290d03d504614415ecda7504cd4c6f951d9638176607af46186",
+    "recoryn.domain": "1fbba261bc49ae45f5c1aa2b9f36d6783d4e18f5207db34ed6358c0ecf329ed5",
+    "recoryn.content.models": "31303a4e8a7602a172e33750efecdb11574bca1d015f40c0e05dacc30d9d3f31",
+    "recoryn.jobs.failures": "2bb39c93137d106f15cf583298eb90c0f551a9c5dd17f924d1b2fbb4edbf8a05",
+    "recoryn.storage._safe": "5f368d98c8f3c86617af4aa44e82d26cdd8cb236a7551b4745228aaaf3761eb0",
+    "recoryn.storage._coordination": "1529b14c23e1510dafbd7f27bd2f90cde7da28dada63bf993a6f561d7eb802d6",
+    "recoryn.storage.chunks": "788472e725625952c17077657ca0f6bb6736419f9d05370647df7ffd9cd9c844",
+    "recoryn.domain.capture_health": "b224c531f47d14db1261f40cc8ede721b452a8fd431e3692cdc09e2b06b18108",
+    "recoryn.storage._library_db": "4562d19df394e6f891a4ef3e030ad108d3019ea2007d2901397190ffec90e5c2",
+    "recoryn.storage.deletion_history": "6a49661843a0fdfa1e509d60c70053403db2eb48a630db4a13ae536ce919abcf",
+    "recoryn.storage.library": "53fcffb6f0bc58a4589598f50f68f67bc14e50110a8e91565aa3c72057b07de9",
+    "recoryn.storage": "d44f1663957c4840a0a7f666f1464adefd8dd83d1da892206c21ed84c031c7c3",
+    "recoryn.jobs": "2487ffa5494adf71e740f81284ad39bdbf097e180296547ce57a4faf2828d5d8",
+    "recoryn.content.store": "2a862aeb69e9dbd51b6976d4038ed0f824872b61bac3ec8c528315aee50c8451",
+    "recoryn.content": "56777a1862467c9cf40a52667500f9756f462fab6a73cbf6d51556728280e9d7",
+    "recoryn.capture.queue": "b73673e3bc9033a6aa9672d20c7c67d7dc241a73c93af30199712153695693d1",
+    "recoryn.capture.synthetic": "e8de84e7ca153d4612f999c0af956e88c77a621c3f689a3fc278530d84012af2",
+    "recoryn.capture": "adfd9314e8580fa89543fc69c2e12e628f20f6237577ec318fb4791009a79353",
+    "recoryn.app.recording": "773a1de7f00f8b742dcd7765ab7661fe23c78cd0bddce6ab061375491911e150",
+    "recoryn.app": "a8a93c03572878d071ee12327b0c9573a060836f774bb7c80116bb8fe3725097"
+  },
+  "files_unchanged": true,
+  "file_count": 473,
+  "nodes": [
+    "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L01]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L02]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L03]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L04]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L05]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L06]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L07]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L08]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L09]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L10]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L11]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L12]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L13]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L14]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L15]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L16]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L17]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L18]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L19]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L20]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L21]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L22]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L23]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L24]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A01]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A02]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A03]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A04]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A05]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A06]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A07]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A08]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A09]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A10]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A11]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A12]",
+    "tests/unit/test_library_db_lanes.py::test_library_db_literal_audit",
+    "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P01]",
+    "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P02]",
+    "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P03]",
+    "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P04]",
+    "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P05]",
+    "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P06]",
+    "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P07]",
+    "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P08]",
+    "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P09]",
+    "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P10]",
+    "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P11]",
+    "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P12]",
+    "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P13]",
+    "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P14]",
+    "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P15]",
+    "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P16]",
+    "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P17]",
+    "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P18]",
+    "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P19]",
+    "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P20]",
+    "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P21]",
+    "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P22]",
+    "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P23]",
+    "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P24]",
+    "tests/integration/test_commit_publish_races.py::test_commit_publish_selection_audit",
+    "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I01]",
+    "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I02]",
+    "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I03]",
+    "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I04]",
+    "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I05]",
+    "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I06]",
+    "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I07]",
+    "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I08]",
+    "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I09]",
+    "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I10]",
+    "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I11]",
+    "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I12]",
+    "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I13]",
+    "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I14]",
+    "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D01]",
+    "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D02]",
+    "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D03]",
+    "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D04]",
+    "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D05]",
+    "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D06]",
+    "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D07]",
+    "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D08]",
+    "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D09]",
+    "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D10]",
+    "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D11]",
+    "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D12]",
+    "tests/integration/test_management_commit_isolation.py::test_management_lane_map_audit"
+  ],
+  "errors": [],
+  "phases": [
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L01]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.010142299986910075,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L01]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.008269199985079467,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L01]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0004932000010740012,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L02]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.006659500009845942,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L02]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.011684800003422424,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L02]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0009423999872524291,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L03]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.005680599977495149,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L03]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.011306400003377348,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L03]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.001116100000217557,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L04]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.005660599999828264,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L04]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0044917999766767025,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L04]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00013329999637790024,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L05]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.006321699998807162,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L05]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0003801999846473336,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L05]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0001280000142287463,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L06]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.006628000002820045,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L06]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0026211999938823283,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L06]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00012779998360201716,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L07]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.005798199999844655,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L07]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0004177000082563609,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L07]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00013039997429586947,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L08]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.005715800012694672,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L08]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0009095999994315207,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L08]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00013520001084543765,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L09]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.006158699980005622,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L09]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0013143000251147896,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L09]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0001340000017080456,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L10]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.00615020000259392,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L10]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.00034830000367946923,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L10]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00013489997945725918,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L11]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0054496999946422875,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L11]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.014552799984812737,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L11]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0018668999837245792,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L12]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.006266899988986552,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L12]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.01254180000978522,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L12]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0014644000038970262,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L13]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.006460300006438047,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L13]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.003417300002183765,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L13]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00013440000475384295,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L14]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.006324499991023913,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L14]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.004510700004175305,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L14]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0004104000108782202,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L15]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.005554599978495389,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L15]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.011945199978072196,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L15]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0010440000041853637,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L16]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.006191799999214709,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L16]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.011419299989938736,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L16]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0011705999786499888,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L17]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.005990700010443106,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L17]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0056139999942388386,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L17]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00014210000517778099,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L18]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.006069800001569092,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L18]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0008238999871537089,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L18]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00012630000128410757,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L19]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.006246199976885691,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L19]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0007173000194597989,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L19]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0001343000039923936,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L20]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.006145499995909631,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L20]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.005242799990810454,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L20]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0001768999791238457,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L21]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.006415499985450879,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L21]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0901573000010103,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L21]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00018640002235770226,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L22]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.006647500005783513,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L22]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.04148909999639727,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L22]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00024389999452978373,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L23]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.005700800014892593,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L23]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.09020440001040697,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L23]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00018599999020807445,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L24]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.006200400006491691,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L24]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0906480000121519,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L24]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0001838000025600195,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A01]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.006330500007607043,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A01]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0015449000056833029,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A01]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0001416000013705343,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A02]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.005842200014740229,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A02]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0017038000223692507,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A02]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00013520001084543765,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A03]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0061335999926086515,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A03]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0014970000192988664,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A03]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00012809998588636518,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A04]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.006055700010620058,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A04]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0015561000036541373,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A04]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00013359999866224825,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A05]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.005747399991378188,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A05]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0020838000054936856,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A05]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00013299999409355223,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A06]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.005691400001524016,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A06]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0027344000118318945,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A06]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00012749998131766915,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A07]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.007489799987524748,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A07]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.002563299989560619,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A07]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0001247999898623675,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A08]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.006149199994979426,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A08]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0015417000104207546,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A08]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0001255999959539622,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A09]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.006103499996243045,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A09]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0014179999998304993,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A09]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00012229999992996454,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A10]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.005799699982162565,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A10]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0017367000109516084,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A10]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00012909999350085855,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A11]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.006329600000753999,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A11]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.004996299976482987,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A11]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0009314000199083239,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A12]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0066451999882701784,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A12]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0015852000215090811,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A12]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00013990001752972603,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_literal_audit",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 9.050001972354949e-05,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_literal_audit",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0001126999850384891,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_literal_audit",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 8.05000017862767e-05,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P01]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0009099000017158687,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P01]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.298867200006498,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P01]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00018209998961538076,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P02]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0009214000019710511,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P02]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.19624289998319,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P02]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00016110000433400273,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P03]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0009992000123020262,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P03]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.142341500002658,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P03]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00015390000771731138,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P04]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0009925999911502004,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P04]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.18805619998602197,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P04]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00015949999215081334,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P05]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0010879999899771065,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P05]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.18138900000485592,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P05]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0001644000003580004,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P06]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0009349999891128391,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P06]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.15047159997629933,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P06]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00016820000018924475,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P07]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0013295999960973859,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P07]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.2586169999849517,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P07]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00018259999342262745,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P08]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.000902600004337728,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P08]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.15217449999181554,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P08]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0001621000119484961,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P09]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0009327000007033348,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P09]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.1516354999912437,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P09]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00017600000137463212,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P10]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0009898999996948987,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P10]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.2286869000236038,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P10]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00016060000052675605,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P11]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.000963500002399087,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P11]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.17665199999464676,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P11]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00015639999764971435,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P12]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0010355999984312803,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P12]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.14944300000206567,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P12]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00016540000797249377,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P13]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.001129300013417378,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P13]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.20106679998571053,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P13]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0001503999810665846,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P14]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0010024000075645745,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P14]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.30276590000721626,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P14]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00016070000128820539,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P15]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0009589999972376972,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P15]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.6335184999916237,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P15]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0002246999938506633,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P16]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0009230000141542405,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P16]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.632529099995736,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P16]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00016579998191446066,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P17]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0010086999973282218,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P17]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.6374387000105344,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P17]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00018090000958181918,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P18]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0009689000144135207,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P18]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.6420632000081241,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P18]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00019109999993816018,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P19]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0010326999763492495,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P19]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.6658093000005465,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P19]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00017590000061318278,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P20]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0009475999977439642,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P20]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.6213754999917,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P20]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00016569998115301132,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P21]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0009383999858982861,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P21]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0918322000070475,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P21]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00016160000814124942,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P22]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0009747000003699213,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P22]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0744006999884732,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P22]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00016220001270994544,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P23]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0009898999996948987,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P23]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.03622469998663291,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P23]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0001776000135578215,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P24]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0009542999905534089,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P24]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.07695459999376908,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P24]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00016789999790489674,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_selection_audit",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0002373000024817884,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_selection_audit",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.00018509998335503042,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_commit_publish_races.py::test_commit_publish_selection_audit",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0001134999911300838,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I01]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0009602000063750893,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I01]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.42788679999648593,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I01]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00021160001051612198,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I02]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0010302999871782959,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I02]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.4315137999947183,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I02]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0001923999807331711,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I03]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0009411000064574182,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I03]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.42451129999244586,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I03]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00019799999427050352,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I04]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0010160999954678118,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I04]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.44783939997432753,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I04]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0002099999983329326,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I05]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0009876000112853944,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I05]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.44038119999459013,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I05]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0003137999738100916,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I06]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.000987800012808293,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I06]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.45165659999474883,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I06]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0002201999886892736,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I07]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0009409000049345195,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I07]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.4666097000008449,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I07]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0002023999986704439,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I08]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.000970599998254329,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I08]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.3823643999930937,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I08]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00021430000197142363,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I09]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0010744000028353184,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I09]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 5.577881299977889,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I09]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00028649999876506627,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I10]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0011952999921049923,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I10]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 7.409151900006691,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I10]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.000298700004350394,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I11]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0010704000014811754,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I11]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 20.211512999987463,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I11]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0003637000045273453,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I12]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0010012999991886318,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I12]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.30110869999043643,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I12]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00019559997599571943,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I13]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.000970900000538677,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I13]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.3016971999895759,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I13]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00017319998005405068,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I14]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0010986000124830753,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I14]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.513340600009542,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I14]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00018569998792372644,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D01]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0010100000072270632,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D01]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 12.346207800001139,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D01]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00016349999350495636,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D02]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0010048999974969774,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D02]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 1.2796678000013344,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D02]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.000166199984960258,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D03]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0010346999915782362,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D03]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 1.1831216999853496,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D03]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0001613000058569014,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D04]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0010134000040125102,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D04]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 6.1807071000221185,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D04]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00015690000145696104,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D05]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0009549999958835542,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D05]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 1.177852199994959,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D05]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00016240001423284411,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D06]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.000971500005107373,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D06]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 6.161646099993959,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D06]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0001517999917268753,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D07]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0009182000067085028,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D07]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 1.1612546000105795,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D07]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00015979999443516135,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D08]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0010272999934386462,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D08]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 12.30242459999863,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D08]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0001571000029798597,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D09]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.001014800014672801,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D09]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 1.179314200009685,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D09]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00016980001237243414,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D10]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0009716000058688223,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D10]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 6.166996300016763,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D10]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0001545000122860074,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D11]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0009507000213488936,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D11]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 1.1843771999992896,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D11]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0001598999951966107,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D12]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0009629999985918403,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D12]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 2.347867300006328,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D12]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00019200000679120421,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_lane_map_audit",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0009498999861534685,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_lane_map_audit",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 1.8560806999739725,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_lane_map_audit",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00027940000290982425,
+      "longrepr": null
+    }
+  ]
+}

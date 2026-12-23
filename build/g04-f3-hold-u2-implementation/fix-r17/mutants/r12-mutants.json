@@ -1,0 +1,233 @@
+[
+ {
+  "id": "MP1",
+  "file": "src/recoryn/storage/_library_db.py",
+  "desc": "body 예외 반환도 retain 시도",
+  "old": "            if not errors and primary is None and self.reusable:\n",
+  "new": "            if not errors and self.reusable:\n",
+  "expect": [
+   "RP-B01"
+  ]
+ },
+ {
+  "id": "MP2",
+  "file": "src/recoryn/storage/_library_db.py",
+  "desc": "재사용 때 _configure 생략",
+  "old": "            self._configure(connection, readonly=True)\n            legacy = self._slots[\"L\"]",
+  "new": "            legacy = self._slots[\"L\"]",
+  "expect": [
+   "RP-C01",
+   "RP-D01"
+  ]
+ },
+ {
+  "id": "MP3",
+  "file": "src/recoryn/storage/_library_db.py",
+  "desc": "대출 진입 identity 확인 생략",
+  "old": "        self.outside()\n        self.identity.check()\n        if lane not in (\"L\", \"M\", \"W\", \"R\"):\n",
+  "new": "        self.outside()\n        if lane not in (\"L\", \"M\", \"W\", \"R\"):\n",
+  "expect": [
+   "RP-D02",
+   "RP-A01"
+  ]
+ },
+ {
+  "id": "MP4",
+  "file": "src/recoryn/storage/_library_db.py",
+  "desc": "재사용 때 trace 재적용 생략",
+  "old": "            connection.set_trace_callback(self.trace_callback)\n            return connection\n        except BaseException as primary:\n            try:\n                connection.close()\n            except BaseException as secondary:\n                self.failed_readers.append(connection)",
+  "new": "            return connection\n        except BaseException as primary:\n            try:\n                connection.close()\n            except BaseException as secondary:\n                self.failed_readers.append(connection)",
+  "expect": [
+   "RP-C03"
+  ]
+ },
+ {
+  "id": "MP5",
+  "file": "src/recoryn/storage/_library_db.py",
+  "desc": "close가 idle 연결을 닫지 않음",
+  "old": "            for connection in idle:\n                try:\n                    connection.close()\n",
+  "new": "            for connection in ():\n                try:\n                    connection.close()\n",
+  "expect": [
+   "RP-E01"
+  ]
+ },
+ {
+  "id": "MP6",
+  "file": "src/recoryn/storage/_library_db.py",
+  "desc": "CLOSING 중 반환도 retain",
+  "old": "            if self.state != \"OPEN\" or len(self._idle_readers) >= self._READ_POOL_LIMIT:\n",
+  "new": "            if len(self._idle_readers) >= self._READ_POOL_LIMIT:\n",
+  "expect": [
+   "RP-B04"
+  ]
+ },
+ {
+  "id": "MP7",
+  "file": "src/recoryn/storage/_library_db.py",
+  "desc": "idle 상한 없음",
+  "old": "            if self.state != \"OPEN\" or len(self._idle_readers) >= self._READ_POOL_LIMIT:\n",
+  "new": "            if self.state != \"OPEN\":\n",
+  "expect": [
+   "RP-A03"
+  ]
+ },
+ {
+  "id": "MP8",
+  "file": "src/recoryn/storage/_library_db.py",
+  "desc": "retain의 트랜잭션 확인 생략(동치 예상: release가 먼저 rollback·오류 처리)",
+  "old": "        if connection.in_transaction:\n            return False\n        connection.set_authorizer(None)\n",
+  "new": "        connection.set_authorizer(None)\n",
+  "expect": [
+   "(동치)"
+  ]
+ },
+ {
+  "id": "MP9",
+  "file": "src/recoryn/storage/_library_db.py",
+  "desc": "재사용 때 row_factory 재적용 생략",
+  "old": "            connection.row_factory = legacy.row_factory if legacy is not None else None\n",
+  "new": "",
+  "expect": [
+   "RP-C02"
+  ]
+ },
+ {
+  "id": "MP10",
+  "file": "src/recoryn/storage/_library_db.py",
+  "desc": "재사용 준비 실패 때 닫지 않음",
+  "old": "        except BaseException as primary:\n            try:\n                connection.close()\n            except BaseException as secondary:\n                self.failed_readers.append(connection)\n                self.cleanup_errors.append(secondary)\n                _notes(primary, [secondary])\n            raise\n\n    def _retain_reader",
+  "new": "        except BaseException as primary:\n            raise\n\n    def _retain_reader",
+  "expect": [
+   "RP-D01",
+   "RP-E03"
+  ]
+ },
+ {
+  "id": "MP11",
+  "file": "src/recoryn/storage/_library_db.py",
+  "desc": "반환 때 authorizer 해제 생략",
+  "old": "        connection.set_authorizer(None)\n        connection.set_trace_callback(None)\n",
+  "new": "        connection.set_trace_callback(None)\n",
+  "expect": [
+   "RP-C04"
+  ]
+ },
+ {
+  "id": "MP12",
+  "file": "src/recoryn/storage/_library_db.py",
+  "desc": "pool 미사용(상한 0)",
+  "old": "    _READ_POOL_LIMIT = 2\n",
+  "new": "    _READ_POOL_LIMIT = 0\n",
+  "expect": [
+   "RP-A01",
+   "RP-N01"
+  ]
+ },
+ {
+  "id": "MP13",
+  "file": "src/recoryn/storage/_library_db.py",
+  "desc": "try_borrow가 모든 새 loan에 덮음 표식을 세움(첫 사용 확인 생략)",
+  "old": "            self._local.current = loan\n            return loan\n",
+  "new": "            self._local.current = loan\n            loan.acquired_checked = True\n            return loan\n",
+  "expect": [
+   "RP-G02",
+   "RP-G03"
+  ]
+ },
+ {
+  "id": "MP15",
+  "file": "src/recoryn/storage/_library_db.py",
+  "desc": "identity check에서 check_path 생략",
+  "old": "        check_path(self.path)\n        stat = self.path.stat()\n",
+  "new": "        stat = self.path.stat()\n",
+  "expect": [
+   "RP-H01"
+  ]
+ },
+ {
+  "id": "MP16",
+  "file": "src/recoryn/storage/_library_db.py",
+  "desc": "R 읽기 view가 덮음 표식을 세우지 않음(P-ACQ 제거, 성능 성질)",
+  "old": "                loan.acquired_checked = True\n                return self.materialize(loan._check(), sql, parameters)\n",
+  "new": "                return self.materialize(loan._check(), sql, parameters)\n",
+  "expect": [
+   "RP-G01",
+   "RP-G02"
+  ]
+ },
+ {
+  "id": "MX14",
+  "file": "src/recoryn/storage/_library_db.py",
+  "desc": "loan 묶음 view의 첫 문장도 덮음 표식 사용(SR17-05)",
+  "old": "                self.loan._note(sql)\n                return self.materialize(self.loan._check(), sql, parameters)\n",
+  "new": "                self.loan._note(sql)\n                self.loan.acquired_checked = True\n                return self.materialize(self.loan._check(), sql, parameters)\n",
+  "expect": [
+   "RP-G03"
+  ]
+ },
+ {
+  "id": "MS1",
+  "file": "src/recoryn/storage/_library_db.py",
+  "desc": "reusable 표식과 무관하게 retain(SR17-02..04)",
+  "old": "            if not errors and primary is None and self.reusable:\n",
+  "new": "            if not errors and primary is None:\n",
+  "expect": [
+   "RP-B05",
+   "RP-B06",
+   "RP-C01",
+   "RP-C05"
+  ]
+ },
+ {
+  "id": "MS2",
+  "file": "src/recoryn/storage/_library_db.py",
+  "desc": "_raw()가 raw 노출을 표시하지 않음(SR17-02/03)",
+  "old": "        self.reusable = False\n        return self._check()\n",
+  "new": "        return self._check()\n",
+  "expect": [
+   "RP-B05",
+   "RP-B06"
+  ]
+ },
+ {
+  "id": "MS3",
+  "file": "src/recoryn/storage/_library_db.py",
+  "desc": "순수 읽기 아닌 문장도 표시하지 않음(SR17-04)",
+  "old": "        if not _plain_read(sql):\n            self.reusable = False\n",
+  "new": "        if not _plain_read(sql):\n            pass\n",
+  "expect": [
+   "RP-C01",
+   "RP-C05"
+  ]
+ },
+ {
+  "id": "MS4",
+  "file": "src/recoryn/storage/_library_db.py",
+  "desc": "close가 idle을 RW slot 뒤에 닫음(SR17-01)",
+  "old": "            for connection in idle:\n                try:\n                    connection.close()\n                except BaseException as error:\n                    errors.append(error)\n                    unclosed.append(connection)\n            for slot in self._slots.values():\n                with slot.mutex:\n                    if slot.connection is not None:\n                        try:\n                            slot.connection.close()\n                            slot.connection = None\n                            slot.native_debt = False\n                        except BaseException as error:\n                            errors.append(error)\n",
+  "new": "            for slot in self._slots.values():\n                with slot.mutex:\n                    if slot.connection is not None:\n                        try:\n                            slot.connection.close()\n                            slot.connection = None\n                            slot.native_debt = False\n                        except BaseException as error:\n                            errors.append(error)\n            for connection in idle:\n                try:\n                    connection.close()\n                except BaseException as error:\n                    errors.append(error)\n                    unclosed.append(connection)\n",
+  "expect": [
+   "RP-E04"
+  ]
+ },
+ {
+  "id": "MS5a",
+  "file": "src/recoryn/content/store.py",
+  "desc": "ContentStore 읽기가 _raw() 대신 _check()(노출 미표시)",
+  "old": "                self._sql_local.connection = loan._raw()\n",
+  "new": "                self._sql_local.connection = loan._check()\n",
+  "expect": [
+   "RP-B06"
+  ]
+ },
+ {
+  "id": "MS5b",
+  "file": "src/recoryn/jobs/__init__.py",
+  "desc": "JobStore 읽기가 _raw() 대신 _check()(노출 미표시)",
+  "old": "                self._sql_local.connection = loan._raw()\n",
+  "new": "                self._sql_local.connection = loan._check()\n",
+  "expect": [
+   "RP-B06"
+  ]
+ }
+]

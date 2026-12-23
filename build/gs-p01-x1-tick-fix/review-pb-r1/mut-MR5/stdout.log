@@ -1,0 +1,59 @@
+......F.................F...                                             [100%]
+================================== FAILURES ===================================
+________ test_unisolated_ai_failure_still_follows_the_recording_facts _________
+
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000002608E0EF130>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002608DEB1310>
+
+    def test_unisolated_ai_failure_still_follows_the_recording_facts(
+        rig: Rig, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """X1-XO-tick: an error outside the safe set is not isolated, but comes last."""
+        start(rig, live=True)
+        inject(rig, residue=False, fault="storage")
+        calls: list[int] = []
+    
+        def failing() -> None:
+            calls.append(1)
+            raise RuntimeError("fixture: unexpected AI failure")
+    
+        monkeypatch.setattr(rig.window.ai_bridge, "tick", failing)
+        marked = rig.tick(sentinels=True)
+        assert calls == [1]
+>       assert marked["error_type"] == "RuntimeError"
+E       AssertionError: assert None == 'RuntimeError'
+
+tests\ui\test_x1_tick_isolation_ui.py:464: AssertionError
+_____________ test_pb_ai_tick_failure_with_pending[RuntimeError] ______________
+
+kind = 'RuntimeError'
+rig = <test_x1_review_pb.Rig object at 0x000002608E6A6950>
+
+    @pytest.mark.parametrize("kind", ["RuntimeError", "KeyError"])
+    def test_pb_ai_tick_failure_with_pending(kind: str, rig: Rig) -> None:
+        """C-R4: the pending-deletion area also refreshes before the AI tick (R6-XO + S9)."""
+        window = rig.window
+        window.live_stt.setChecked(True)
+        assert rig.tick()["error"] is None
+        inject(rig, residue=False, fault="storage")
+        fired: list[str] = []
+    
+        def failing_tick() -> None:
+            fired.append(kind)
+            raise (RuntimeError("pb-xo") if kind == "RuntimeError" else KeyError("pb-xo"))
+    
+        with rig.monkeypatch.context() as patch:
+            patch.setattr(window.ai_bridge, "tick", failing_tick)
+            marked = full_marked(rig)
+        record(f"xo-{kind}", {"marked": marked, "fired": fired})
+        assert fired == [kind]
+        if kind == "RuntimeError":
+>           assert marked["error_type"] == "RuntimeError"  # outside the safe set: not isolated
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: assert None == 'RuntimeError'
+
+test_x1_review_pb.py:648: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_unisolated_ai_failure_still_follows_the_recording_facts
+FAILED test_x1_review_pb.py::test_pb_ai_tick_failure_with_pending[RuntimeError]
+2 failed, 26 passed in 80.49s (0:01:20)

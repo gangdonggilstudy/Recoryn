@@ -1,0 +1,326 @@
+.......FF............F................F..F                               [100%]
+================================== FAILURES ===================================
+_____________________ test_g12c_panel_row[G12C-C2-INTENT] _____________________
+
+row = 'G12C-C2-INTENT'
+world = <tests.ui.test_content_deletion_slots_ui.World object at 0x000002B40C520270>
+app = <PySide6.QtWidgets.QApplication(0x2b409b82900) at 0x000002B40A6CE600>
+
+    @pytest.mark.parametrize("row", PANEL_ROWS)
+    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:
+        path, fault, axis = parse(row)
+        if path == "A":
+            run_a(world, app, fault, axis)
+        elif path == "B":
+            run_b(world, app, fault)
+        elif path == "C1":
+            run_c1(world, app, fault)
+        elif path == "C2":
+>           run_c2(world, app, fault)
+
+tests\ui\test_content_deletion_slots_ui.py:676: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+world = <tests.ui.test_content_deletion_slots_ui.World object at 0x000002B40C520270>
+app = <PySide6.QtWidgets.QApplication(0x2b409b82900) at 0x000002B40A6CE600>
+fault = 'INTENT'
+
+    def run_c2(world: World, app: QApplication, fault: str) -> None:
+        """C2: switching to another session whose read fails (OBS-3 / Q4)."""
+        world.session("o")
+        world.session("t")
+        panel, said = world.panel(Split())
+        panel.load("o")
+        assert view(panel)["session"] == "o" and "o-FIRST" in panel.claims.toPlainText()
+        world.fault(fault if fault != "OUTSIDE" else "NONE", "t")
+        if fault == "OUTSIDE":
+            real_list = world.content.list_revisions
+    
+            def listing(session_id: str, *args: Any, **kwargs: Any) -> Any:
+                if session_id == "t":
+                    raise RuntimeError("G12C outside the read boundary")
+                return real_list(session_id, *args, **kwargs)
+    
+            world.content.list_revisions = listing  # type: ignore[method-assign]
+        world.other.setFocus()
+        app.processEvents()
+        focused, errors, announced = QApplication.focusWidget(), len(world.slot_errors), len(said.seen)
+        snapshot = world.raw()
+        deliver(app, lambda: panel.load("t"))
+        assert QApplication.focusWidget() is focused
+        assert world.raw() == snapshot
+        seen = said.unreadable(announced)
+        if fault == "OUTSIDE":
+            new_errors = world.slot_errors[errors:]
+            assert len(new_errors) == 1 and "RuntimeError" in new_errors[0]
+            # Nothing was assigned before the reads: the id and the shown content still agree.
+            assert panel.session_id == "o"
+            assert panel.revision is not None and panel.revision["session_id"] == "o"
+            assert seen == []
+            return
+        assert world.slot_errors[errors:] == []
+        assert panel.session_id == "t"
+        tokens = expected_tokens("C2", fault)
+        if tokens is None:
+            assert panel.revision is not None and panel.revision["session_id"] == "t"
+            assert_no_fact(panel.status.text(), seen)
+            return
+        # The listed session is held, shown empty: nothing of session o under t's id (Q4, K11).
+        assert panel.revision is None
+        assert panel.table.rowCount() == 0
+>       assert panel.versions.count() == 0
+E       assert 1 == 0
+E        +  where 1 = <built-in method count of PySide6.QtWidgets.QComboBox object at 0x000002B40C3CDBC0>()
+E        +    where <built-in method count of PySide6.QtWidgets.QComboBox object at 0x000002B40C3CDBC0> = <PySide6.QtWidgets.QComboBox(0x2b409e79f60) at 0x000002B40C3CDBC0>.count
+E        +      where <PySide6.QtWidgets.QComboBox(0x2b409e79f60) at 0x000002B40C3CDBC0> = <recoryn.ui.content.ContentPanel(0x2b409a32c40) at 0x000002B40B8F2800>.versions
+
+tests\ui\test_content_deletion_slots_ui.py:568: AssertionError
+____________________ test_g12c_panel_row[G12C-C2-HISTORY] _____________________
+
+row = 'G12C-C2-HISTORY'
+world = <tests.ui.test_content_deletion_slots_ui.World object at 0x000002B40C5206B0>
+app = <PySide6.QtWidgets.QApplication(0x2b409b82900) at 0x000002B40A6CE600>
+
+    @pytest.mark.parametrize("row", PANEL_ROWS)
+    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:
+        path, fault, axis = parse(row)
+        if path == "A":
+            run_a(world, app, fault, axis)
+        elif path == "B":
+            run_b(world, app, fault)
+        elif path == "C1":
+            run_c1(world, app, fault)
+        elif path == "C2":
+>           run_c2(world, app, fault)
+
+tests\ui\test_content_deletion_slots_ui.py:676: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+world = <tests.ui.test_content_deletion_slots_ui.World object at 0x000002B40C5206B0>
+app = <PySide6.QtWidgets.QApplication(0x2b409b82900) at 0x000002B40A6CE600>
+fault = 'HISTORY'
+
+    def run_c2(world: World, app: QApplication, fault: str) -> None:
+        """C2: switching to another session whose read fails (OBS-3 / Q4)."""
+        world.session("o")
+        world.session("t")
+        panel, said = world.panel(Split())
+        panel.load("o")
+        assert view(panel)["session"] == "o" and "o-FIRST" in panel.claims.toPlainText()
+        world.fault(fault if fault != "OUTSIDE" else "NONE", "t")
+        if fault == "OUTSIDE":
+            real_list = world.content.list_revisions
+    
+            def listing(session_id: str, *args: Any, **kwargs: Any) -> Any:
+                if session_id == "t":
+                    raise RuntimeError("G12C outside the read boundary")
+                return real_list(session_id, *args, **kwargs)
+    
+            world.content.list_revisions = listing  # type: ignore[method-assign]
+        world.other.setFocus()
+        app.processEvents()
+        focused, errors, announced = QApplication.focusWidget(), len(world.slot_errors), len(said.seen)
+        snapshot = world.raw()
+        deliver(app, lambda: panel.load("t"))
+        assert QApplication.focusWidget() is focused
+        assert world.raw() == snapshot
+        seen = said.unreadable(announced)
+        if fault == "OUTSIDE":
+            new_errors = world.slot_errors[errors:]
+            assert len(new_errors) == 1 and "RuntimeError" in new_errors[0]
+            # Nothing was assigned before the reads: the id and the shown content still agree.
+            assert panel.session_id == "o"
+            assert panel.revision is not None and panel.revision["session_id"] == "o"
+            assert seen == []
+            return
+        assert world.slot_errors[errors:] == []
+        assert panel.session_id == "t"
+        tokens = expected_tokens("C2", fault)
+        if tokens is None:
+            assert panel.revision is not None and panel.revision["session_id"] == "t"
+            assert_no_fact(panel.status.text(), seen)
+            return
+        # The listed session is held, shown empty: nothing of session o under t's id (Q4, K11).
+        assert panel.revision is None
+        assert panel.table.rowCount() == 0
+>       assert panel.versions.count() == 0
+E       assert 1 == 0
+E        +  where 1 = <built-in method count of PySide6.QtWidgets.QComboBox object at 0x000002B40CB98AC0>()
+E        +    where <built-in method count of PySide6.QtWidgets.QComboBox object at 0x000002B40CB98AC0> = <PySide6.QtWidgets.QComboBox(0x2b409eb4ef0) at 0x000002B40CB98AC0>.count
+E        +      where <PySide6.QtWidgets.QComboBox(0x2b409eb4ef0) at 0x000002B40CB98AC0> = <recoryn.ui.content.ContentPanel(0x2b409ea7080) at 0x000002B40CB994C0>.versions
+
+tests\ui\test_content_deletion_slots_ui.py:568: AssertionError
+______________________ test_g12c_panel_row[G12C-C2-GONE] ______________________
+
+row = 'G12C-C2-GONE'
+world = <tests.ui.test_content_deletion_slots_ui.World object at 0x000002B40C3F68E0>
+app = <PySide6.QtWidgets.QApplication(0x2b409b82900) at 0x000002B40A6CE600>
+
+    @pytest.mark.parametrize("row", PANEL_ROWS)
+    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:
+        path, fault, axis = parse(row)
+        if path == "A":
+            run_a(world, app, fault, axis)
+        elif path == "B":
+            run_b(world, app, fault)
+        elif path == "C1":
+            run_c1(world, app, fault)
+        elif path == "C2":
+>           run_c2(world, app, fault)
+
+tests\ui\test_content_deletion_slots_ui.py:676: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+world = <tests.ui.test_content_deletion_slots_ui.World object at 0x000002B40C3F68E0>
+app = <PySide6.QtWidgets.QApplication(0x2b409b82900) at 0x000002B40A6CE600>
+fault = 'GONE'
+
+    def run_c2(world: World, app: QApplication, fault: str) -> None:
+        """C2: switching to another session whose read fails (OBS-3 / Q4)."""
+        world.session("o")
+        world.session("t")
+        panel, said = world.panel(Split())
+        panel.load("o")
+        assert view(panel)["session"] == "o" and "o-FIRST" in panel.claims.toPlainText()
+        world.fault(fault if fault != "OUTSIDE" else "NONE", "t")
+        if fault == "OUTSIDE":
+            real_list = world.content.list_revisions
+    
+            def listing(session_id: str, *args: Any, **kwargs: Any) -> Any:
+                if session_id == "t":
+                    raise RuntimeError("G12C outside the read boundary")
+                return real_list(session_id, *args, **kwargs)
+    
+            world.content.list_revisions = listing  # type: ignore[method-assign]
+        world.other.setFocus()
+        app.processEvents()
+        focused, errors, announced = QApplication.focusWidget(), len(world.slot_errors), len(said.seen)
+        snapshot = world.raw()
+        deliver(app, lambda: panel.load("t"))
+        assert QApplication.focusWidget() is focused
+        assert world.raw() == snapshot
+        seen = said.unreadable(announced)
+        if fault == "OUTSIDE":
+            new_errors = world.slot_errors[errors:]
+            assert len(new_errors) == 1 and "RuntimeError" in new_errors[0]
+            # Nothing was assigned before the reads: the id and the shown content still agree.
+            assert panel.session_id == "o"
+            assert panel.revision is not None and panel.revision["session_id"] == "o"
+            assert seen == []
+            return
+        assert world.slot_errors[errors:] == []
+        assert panel.session_id == "t"
+        tokens = expected_tokens("C2", fault)
+        if tokens is None:
+            assert panel.revision is not None and panel.revision["session_id"] == "t"
+            assert_no_fact(panel.status.text(), seen)
+            return
+        # The listed session is held, shown empty: nothing of session o under t's id (Q4, K11).
+        assert panel.revision is None
+        assert panel.table.rowCount() == 0
+>       assert panel.versions.count() == 0
+E       assert 1 == 0
+E        +  where 1 = <built-in method count of PySide6.QtWidgets.QComboBox object at 0x000002B40CCAF180>()
+E        +    where <built-in method count of PySide6.QtWidgets.QComboBox object at 0x000002B40CCAF180> = <PySide6.QtWidgets.QComboBox(0x2b409743150) at 0x000002B40CCAF180>.count
+E        +      where <PySide6.QtWidgets.QComboBox(0x2b409743150) at 0x000002B40CCAF180> = <recoryn.ui.content.ContentPanel(0x2b4097111f0) at 0x000002B40CC95040>.versions
+
+tests\ui\test_content_deletion_slots_ui.py:568: AssertionError
+____________________ test_g12c_tick_row[G12C-C3-MISSING-T] ____________________
+
+row = 'G12C-C3-MISSING-T'
+rig_factory = <function rig_factory.<locals>.make at 0x000002B40CD099E0>
+
+    @pytest.mark.parametrize("row", TICK_ROWS)
+    def test_g12c_tick_row(row: str, rig_factory: Callable[..., Rig]) -> None:
+        path, fault, axis = parse(row)
+        assert axis == "T"
+        if path == "C3":
+            rig = rig_factory("o", folder_only=("f",))
+            rig.select("o")
+            rig.tick()  # absorb the selection's key
+            rig.select("f")  # "폴더만 있음": the selection slot disables the panel, loads nothing
+            assert rig.panel.session_id == "o" and not rig.panel.isEnabled()
+            session = "f"
+        else:
+            rig = rig_factory("s")
+            if fault == "HISTORY":
+                rig.reader_job("s")  # a running Job before the residue; its ACK changes the key
+            rig.select("s")
+            rig.tick()
+            session = "s"
+        before = view(rig.panel)
+        warning = rig.window.warning.text()
+        if fault == "INTENT":
+            rig.reader_job("s")
+            assert rig.library.delete_session("s")["state"] == "DELETE_PENDING"
+        elif fault == "HISTORY":
+            rig.residue.write_bytes(b"{")
+            assert not any(e.startswith("load:") for e in rig.tick())  # the key holds: no load
+            job, held = rig.held_jobs.pop()
+            rig.jobs.fail(job.job_id, held.attempt_id, held.fence, "TASK_FAILED")
+        errors, announced = len(rig.slot_errors), len(rig.said.seen)
+        events = rig.tick()
+        assert rig.slot_errors[errors:] == []
+        assert_tick_completed(events, session)
+        assert rig.window.warning.text() == warning  # the notice stays on the panel (GS-P01c)
+        tokens = expected_tokens(path, fault)
+        assert tokens is not None
+        assert_fact(rig.panel.status.text(), tokens, rig.said.unreadable(announced))
+        if path == "C3":
+            assert rig.panel.session_id == "f" and rig.panel.revision is None
+>           assert rig.panel.table.rowCount() == 0 and rig.panel.versions.count() == 0
+E           assert (0 == 0 and 1 == 0)
+E            +  where 0 = <built-in method rowCount of PySide6.QtWidgets.QTableWidget object at 0x000002B40CAD2140>()
+E            +    where <built-in method rowCount of PySide6.QtWidgets.QTableWidget object at 0x000002B40CAD2140> = <PySide6.QtWidgets.QTableWidget(0x2b40b0652e0) at 0x000002B40CAD2140>.rowCount
+E            +      where <PySide6.QtWidgets.QTableWidget(0x2b40b0652e0) at 0x000002B40CAD2140> = <recoryn.ui.content.ContentPanel(0x2b40b03bac0) at 0x000002B40CAD1F80>.table
+E            +        where <recoryn.ui.content.ContentPanel(0x2b40b03bac0) at 0x000002B40CAD1F80> = <tests.ui.test_content_deletion_slots_ui.Rig object at 0x000002B40C4A2A50>.panel
+E            +  and   1 = <built-in method count of PySide6.QtWidgets.QComboBox object at 0x000002B40CAD0340>()
+E            +    where <built-in method count of PySide6.QtWidgets.QComboBox object at 0x000002B40CAD0340> = <PySide6.QtWidgets.QComboBox(0x2b40af12270) at 0x000002B40CAD0340>.count
+E            +      where <PySide6.QtWidgets.QComboBox(0x2b40af12270) at 0x000002B40CAD0340> = <recoryn.ui.content.ContentPanel(0x2b40b03bac0) at 0x000002B40CAD1F80>.versions
+E            +        where <recoryn.ui.content.ContentPanel(0x2b40b03bac0) at 0x000002B40CAD1F80> = <tests.ui.test_content_deletion_slots_ui.Rig object at 0x000002B40C4A2A50>.panel
+
+tests\ui\test_content_deletion_slots_ui.py:953: AssertionError
+________________ test_g12c_combined_row[G12C-C2-INTENT-AP1-T] _________________
+
+row = 'G12C-C2-INTENT-AP1-T'
+rig_factory = <function rig_factory.<locals>.make at 0x000002B40CC84540>
+
+    @pytest.mark.parametrize("row", COMBINED_ROWS)
+    def test_g12c_combined_row(row: str, rig_factory: Callable[..., Rig]) -> None:
+        """P9: both unavailable states keep their own trigger; when both apply, the panel shows
+        nothing of the previous session under any id, stays inert, and the later C2 state names
+        the listed session with its deletion notice once."""
+        path, fault, axis = parse(row)
+        assert (path, fault, axis) == ("C2", "INTENT", "AP1-T")
+        rig = rig_factory("o", "t")
+        rig.select("o")
+        rig.tick()
+        panel = rig.panel
+        assert panel.session_id == "o" and "o-SUM" in panel.claims.toPlainText()
+        rig.reader_job("t")
+        assert rig.library.delete_session("t")["state"] == "DELETE_PENDING"  # t is still listed
+        warning = rig.window.warning.text()
+        errors, announced, mark = len(rig.slot_errors), len(rig.said.seen), len(rig.events)
+        rig.select("t")  # trigger 1: the selection read refuses (main.py guard; GS-P01b AP-1)
+        assert not any(e.startswith("load:") for e in rig.events[mark:])
+        assert rig.slot_errors[errors:] == [] and not panel.isEnabled()
+        events = rig.tick()  # trigger 2: the tick loads t and that read refuses (C2)
+        assert rig.slot_errors[errors:] == []
+        assert_tick_completed(events, "t")
+        # Whatever order the two triggers take: o's content under no id, the panel inert.
+        assert panel.session_id in (None, "t")
+        assert panel.revision is None and panel.table.rowCount() == 0
+>       assert panel.versions.count() == 0 and panel.summary_candidates.count() == 0
+E       assert (1 == 0)
+E        +  where 1 = <built-in method count of PySide6.QtWidgets.QComboBox object at 0x000002B40CDF4780>()
+E        +    where <built-in method count of PySide6.QtWidgets.QComboBox object at 0x000002B40CDF4780> = <PySide6.QtWidgets.QComboBox(0x2b40b5b50f0) at 0x000002B40CDF4780>.count
+E        +      where <PySide6.QtWidgets.QComboBox(0x2b40b5b50f0) at 0x000002B40CDF4780> = <recoryn.ui.content.ContentPanel(0x2b40b5e4910) at 0x000002B40CDF4F00>.versions
+
+tests\ui\test_content_deletion_slots_ui.py:985: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-INTENT]
+FAILED tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-HISTORY]
+FAILED tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-GONE]
+FAILED tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C3-MISSING-T]
+FAILED tests/ui/test_content_deletion_slots_ui.py::test_g12c_combined_row[G12C-C2-INTENT-AP1-T]
+5 failed, 37 passed in 4.99s

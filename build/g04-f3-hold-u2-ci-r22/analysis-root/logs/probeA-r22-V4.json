@@ -1,0 +1,74 @@
+{
+ "tree": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-ci-r22\\analysis-root\\tree-r22",
+ "variant": "V4",
+ "python": "3.13.1",
+ "test": "FAIL",
+ "error_chain": [
+  "builtins.AssertionError('valid packet/control history was rejected',)",
+  "recoryn.app.recording.RecordingError('STORAGE_FAILED_PARTIAL_MEDIA_PRESERVED',)",
+  "recoryn.domain.ValidationError('DELETION_HISTORY_UNAVAILABLE',)",
+  "recoryn.storage._library_db._PermitExpired('PERMIT_EXPIRED',)"
+ ],
+ "traceback_tail": [
+  "    module.test_source_desktop_storage_keeps_whole_packets_and_epoch_boundaries(",
+  "    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^",
+  "        tmp, mp, 2, \"at\", 2, True",
+  "        ^^^^^^^^^^^^^^^^^^^^^^^^^",
+  "    )",
+  "    ^",
+  "  File \"D:\\project\\Recoryn\\build\\g04-f3-hold-u2-ci-r22\\analysis-root\\tree-r22\\tests\\integration\\test_packet_split.py\", line 197, in test_source_desktop_storage_keeps_whole_packets_and_epoch_boundaries",
+  "    completes(desktop.pause)",
+  "    ~~~~~~~~~^^^^^^^^^^^^^^^",
+  "  File \"D:\\project\\Recoryn\\build\\g04-f3-hold-u2-ci-r22\\analysis-root\\tree-r22\\tests\\integration\\test_packet_split.py\", line 66, in completes",
+  "    raise AssertionError(\"valid packet/control history was rejected\") from error",
+  "AssertionError: valid packet/control history was rejected"
+ ],
+ "db": "library.sqlite",
+ "chunk_rows": 1,
+ "sessions": [
+  [
+   "f08445d173884a80befaf4070fc4f87a",
+   "INTERRUPTED"
+  ]
+ ],
+ "published_bundles": 1,
+ "events": [
+  {
+   "root_owned_by_sealer": false,
+   "kind": "sealer_commit_begin",
+   "t": 0.0846,
+   "thread": "recoryn-sealer-f08445d173884a80befaf4070fc4f87a"
+  },
+  {
+   "target": "recoryn.storage.library",
+   "kind": "clock_jump_installed",
+   "t": 0.0846,
+   "thread": "recoryn-sealer-f08445d173884a80befaf4070fc4f87a"
+  },
+  {
+   "ok": true,
+   "kind": "contender_acquired",
+   "t": 0.265,
+   "thread": "contender"
+  },
+  {
+   "kind": "sealer_commit_native_returning",
+   "t": 0.2853,
+   "thread": "recoryn-sealer-f08445d173884a80befaf4070fc4f87a"
+  },
+  {
+   "chain": [
+    "recoryn.domain.ValidationError('DELETION_HISTORY_UNAVAILABLE',)",
+    "recoryn.storage._library_db._PermitExpired('PERMIT_EXPIRED',)"
+   ],
+   "kind": "recording_fail",
+   "t": 0.2865,
+   "thread": "recoryn-sealer-f08445d173884a80befaf4070fc4f87a"
+  },
+  {
+   "kind": "contender_released",
+   "t": 0.3652,
+   "thread": "contender"
+  }
+ ]
+}

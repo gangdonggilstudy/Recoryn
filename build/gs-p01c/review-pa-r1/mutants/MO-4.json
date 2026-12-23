@@ -1,0 +1,14 @@
+{
+ "file": "src/recoryn/ui/main.py",
+ "old": "        if self._alert_text is not None and self.warning.text() == self._alert_text:\n",
+ "new": "        if self._alert_text is not None:\n",
+ "contract_rows": [
+  "GSP01C-O1-K4-A3-F1",
+  "GSP01C-O1-K4-A3-F2",
+  "GSP01C-O1-K4-A3-F3",
+  "GSP01C-O1-K4-A3-F4",
+  "GSP01C-O1-K1-A3-F1",
+  "GSP01C-O1-K1-A3-F3",
+  "GSP01C-O1-K1-A3-F4"
+ ]
+}

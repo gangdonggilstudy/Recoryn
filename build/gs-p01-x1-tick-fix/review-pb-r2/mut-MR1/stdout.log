@@ -1,0 +1,561 @@
+FFFFFFFFFFFFFFF.                                                         [100%]
+================================== FAILURES ===================================
+_____________ test_recording_facts_show_on_the_first_tick[X1-C-D] _____________
+
+case = 'X1-C-D'
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x00000293BB5D27B0>
+
+    @pytest.mark.parametrize("case", sorted(FACT_ROWS))
+    def test_recording_facts_show_on_the_first_tick(case: str, rig: Rig) -> None:
+        residue, live, fault = FACT_ROWS[case]
+        start(rig, live=live)
+        inject(rig, residue=residue, fault=fault)
+        rig.window._started_at = time.monotonic() - 3661
+        ticks = [rig.tick() for _ in range(3)]  # ticks[0] is the very first tick after the fault
+        marked = marked_tick(rig)
+        timer = rig.timer_emit()
+        indicator, warning = expected_texts(fault)
+        for item in ticks + [marked]:
+            assert item["error"] is None, item["error"]
+        for item in ticks:
+            assert item["indicator"] == indicator and item["warning"] == warning
+            assert item["elapsed"].startswith("01:01:0")
+            assert item["control_mode"] == "ACTIVE" and item["source_running"]
+            expected_state = "INTERRUPTED" if fault == "storage" and not residue else "RECORDING"
+            assert item["stored_state"] == expected_state
+            if residue:
+                assert item["captured"] == UNKNOWN_CAPTURED
+            else:
+                assert item["captured"].startswith(CAPTURED_PREFIX)
+>       assert marked["sections"] == ALL_SECTIONS
+E       AssertionError: assert {'S0 elapsed'...h': True, ...} == {'S0 elapsed'...h': True, ...}
+E         
+E         Omitting 7 identical items, use -vv to show
+E         Differing items:
+E         {'S9 before the AI tick': False} != {'S9 before the AI tick': True}
+E         Use -v to get more diff
+
+tests\ui\test_x1_tick_isolation_ui.py:514: AssertionError
+_____________ test_recording_facts_show_on_the_first_tick[X1-C-S] _____________
+
+case = 'X1-C-S'
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x00000293BC64C050>
+
+    @pytest.mark.parametrize("case", sorted(FACT_ROWS))
+    def test_recording_facts_show_on_the_first_tick(case: str, rig: Rig) -> None:
+        residue, live, fault = FACT_ROWS[case]
+        start(rig, live=live)
+        inject(rig, residue=residue, fault=fault)
+        rig.window._started_at = time.monotonic() - 3661
+        ticks = [rig.tick() for _ in range(3)]  # ticks[0] is the very first tick after the fault
+        marked = marked_tick(rig)
+        timer = rig.timer_emit()
+        indicator, warning = expected_texts(fault)
+        for item in ticks + [marked]:
+            assert item["error"] is None, item["error"]
+        for item in ticks:
+            assert item["indicator"] == indicator and item["warning"] == warning
+            assert item["elapsed"].startswith("01:01:0")
+            assert item["control_mode"] == "ACTIVE" and item["source_running"]
+            expected_state = "INTERRUPTED" if fault == "storage" and not residue else "RECORDING"
+            assert item["stored_state"] == expected_state
+            if residue:
+                assert item["captured"] == UNKNOWN_CAPTURED
+            else:
+                assert item["captured"].startswith(CAPTURED_PREFIX)
+>       assert marked["sections"] == ALL_SECTIONS
+E       AssertionError: assert {'S0 elapsed'...h': True, ...} == {'S0 elapsed'...h': True, ...}
+E         
+E         Omitting 7 identical items, use -vv to show
+E         Differing items:
+E         {'S9 before the AI tick': False} != {'S9 before the AI tick': True}
+E         Use -v to get more diff
+
+tests\ui\test_x1_tick_isolation_ui.py:514: AssertionError
+_____________ test_recording_facts_show_on_the_first_tick[X1-R-D] _____________
+
+case = 'X1-R-D'
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x00000293BC64E710>
+
+    @pytest.mark.parametrize("case", sorted(FACT_ROWS))
+    def test_recording_facts_show_on_the_first_tick(case: str, rig: Rig) -> None:
+        residue, live, fault = FACT_ROWS[case]
+        start(rig, live=live)
+        inject(rig, residue=residue, fault=fault)
+        rig.window._started_at = time.monotonic() - 3661
+        ticks = [rig.tick() for _ in range(3)]  # ticks[0] is the very first tick after the fault
+        marked = marked_tick(rig)
+        timer = rig.timer_emit()
+        indicator, warning = expected_texts(fault)
+        for item in ticks + [marked]:
+            assert item["error"] is None, item["error"]
+        for item in ticks:
+            assert item["indicator"] == indicator and item["warning"] == warning
+            assert item["elapsed"].startswith("01:01:0")
+            assert item["control_mode"] == "ACTIVE" and item["source_running"]
+            expected_state = "INTERRUPTED" if fault == "storage" and not residue else "RECORDING"
+            assert item["stored_state"] == expected_state
+            if residue:
+                assert item["captured"] == UNKNOWN_CAPTURED
+            else:
+                assert item["captured"].startswith(CAPTURED_PREFIX)
+>       assert marked["sections"] == ALL_SECTIONS
+E       AssertionError: assert {'S0 elapsed'...h': True, ...} == {'S0 elapsed'...h': True, ...}
+E         
+E         Omitting 7 identical items, use -vv to show
+E         Differing items:
+E         {'S9 before the AI tick': False} != {'S9 before the AI tick': True}
+E         Use -v to get more diff
+
+tests\ui\test_x1_tick_isolation_ui.py:514: AssertionError
+___________ test_recording_facts_show_on_the_first_tick[X1-R-D-off] ___________
+
+case = 'X1-R-D-off'
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x00000293BC7D1220>
+
+    @pytest.mark.parametrize("case", sorted(FACT_ROWS))
+    def test_recording_facts_show_on_the_first_tick(case: str, rig: Rig) -> None:
+        residue, live, fault = FACT_ROWS[case]
+        start(rig, live=live)
+        inject(rig, residue=residue, fault=fault)
+        rig.window._started_at = time.monotonic() - 3661
+        ticks = [rig.tick() for _ in range(3)]  # ticks[0] is the very first tick after the fault
+        marked = marked_tick(rig)
+        timer = rig.timer_emit()
+        indicator, warning = expected_texts(fault)
+        for item in ticks + [marked]:
+            assert item["error"] is None, item["error"]
+        for item in ticks:
+            assert item["indicator"] == indicator and item["warning"] == warning
+            assert item["elapsed"].startswith("01:01:0")
+            assert item["control_mode"] == "ACTIVE" and item["source_running"]
+            expected_state = "INTERRUPTED" if fault == "storage" and not residue else "RECORDING"
+            assert item["stored_state"] == expected_state
+            if residue:
+                assert item["captured"] == UNKNOWN_CAPTURED
+            else:
+                assert item["captured"].startswith(CAPTURED_PREFIX)
+>       assert marked["sections"] == ALL_SECTIONS
+E       AssertionError: assert {'S0 elapsed'...h': True, ...} == {'S0 elapsed'...h': True, ...}
+E         
+E         Omitting 7 identical items, use -vv to show
+E         Differing items:
+E         {'S9 before the AI tick': False} != {'S9 before the AI tick': True}
+E         Use -v to get more diff
+
+tests\ui\test_x1_tick_isolation_ui.py:514: AssertionError
+_____________ test_recording_facts_show_on_the_first_tick[X1-R-S] _____________
+
+case = 'X1-R-S'
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x00000293BC7D28B0>
+
+    @pytest.mark.parametrize("case", sorted(FACT_ROWS))
+    def test_recording_facts_show_on_the_first_tick(case: str, rig: Rig) -> None:
+        residue, live, fault = FACT_ROWS[case]
+        start(rig, live=live)
+        inject(rig, residue=residue, fault=fault)
+        rig.window._started_at = time.monotonic() - 3661
+        ticks = [rig.tick() for _ in range(3)]  # ticks[0] is the very first tick after the fault
+        marked = marked_tick(rig)
+        timer = rig.timer_emit()
+        indicator, warning = expected_texts(fault)
+        for item in ticks + [marked]:
+            assert item["error"] is None, item["error"]
+        for item in ticks:
+            assert item["indicator"] == indicator and item["warning"] == warning
+            assert item["elapsed"].startswith("01:01:0")
+            assert item["control_mode"] == "ACTIVE" and item["source_running"]
+            expected_state = "INTERRUPTED" if fault == "storage" and not residue else "RECORDING"
+            assert item["stored_state"] == expected_state
+            if residue:
+                assert item["captured"] == UNKNOWN_CAPTURED
+            else:
+                assert item["captured"].startswith(CAPTURED_PREFIX)
+>       assert marked["sections"] == ALL_SECTIONS
+E       AssertionError: assert {'S0 elapsed'...h': True, ...} == {'S0 elapsed'...h': True, ...}
+E         
+E         Omitting 7 identical items, use -vv to show
+E         Differing items:
+E         {'S9 before the AI tick': False} != {'S9 before the AI tick': True}
+E         Use -v to get more diff
+
+tests\ui\test_x1_tick_isolation_ui.py:514: AssertionError
+___________ test_recording_facts_show_on_the_first_tick[X1-R-S-off] ___________
+
+case = 'X1-R-S-off'
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x00000293BC76A690>
+
+    @pytest.mark.parametrize("case", sorted(FACT_ROWS))
+    def test_recording_facts_show_on_the_first_tick(case: str, rig: Rig) -> None:
+        residue, live, fault = FACT_ROWS[case]
+        start(rig, live=live)
+        inject(rig, residue=residue, fault=fault)
+        rig.window._started_at = time.monotonic() - 3661
+        ticks = [rig.tick() for _ in range(3)]  # ticks[0] is the very first tick after the fault
+        marked = marked_tick(rig)
+        timer = rig.timer_emit()
+        indicator, warning = expected_texts(fault)
+        for item in ticks + [marked]:
+            assert item["error"] is None, item["error"]
+        for item in ticks:
+            assert item["indicator"] == indicator and item["warning"] == warning
+            assert item["elapsed"].startswith("01:01:0")
+            assert item["control_mode"] == "ACTIVE" and item["source_running"]
+            expected_state = "INTERRUPTED" if fault == "storage" and not residue else "RECORDING"
+            assert item["stored_state"] == expected_state
+            if residue:
+                assert item["captured"] == UNKNOWN_CAPTURED
+            else:
+                assert item["captured"].startswith(CAPTURED_PREFIX)
+>       assert marked["sections"] == ALL_SECTIONS
+E       AssertionError: assert {'S0 elapsed'...h': True, ...} == {'S0 elapsed'...h': True, ...}
+E         
+E         Omitting 7 identical items, use -vv to show
+E         Differing items:
+E         {'S9 before the AI tick': False} != {'S9 before the AI tick': True}
+E         Use -v to get more diff
+
+tests\ui\test_x1_tick_isolation_ui.py:514: AssertionError
+________ test_unisolated_ai_failure_still_follows_the_recording_facts _________
+
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x00000293BC641F20>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000293BCF04050>
+
+    def test_unisolated_ai_failure_still_follows_the_recording_facts(
+        rig: Rig, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """X1-XO-tick: an error outside the safe set is not isolated, but comes last."""
+        start(rig, live=True)
+        inject(rig, residue=False, fault="storage")
+        calls: list[int] = []
+    
+        def failing() -> None:
+            calls.append(1)
+            raise RuntimeError("fixture: unexpected AI failure")
+    
+        monkeypatch.setattr(rig.window.ai_bridge, "tick", failing)
+        marked = marked_tick(rig)
+        assert calls == [1]
+        assert marked["error_type"] == "RuntimeError"
+>       assert marked["sections"] == ALL_SECTIONS
+E       AssertionError: assert {'S0 elapsed'...': False, ...} == {'S0 elapsed'...h': True, ...}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'S9 before the AI tick': False} != {'S9 before the AI tick': True}
+E         {'S7 captured': False} != {'S7 captured': True}
+E         {'S8 meter': False} != {'S8 meter': True}
+E         {'S4 track_health': False} != {'S4 track_health': True}...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests\ui\test_x1_tick_isolation_ui.py:536: AssertionError
+_________________ test_ai_tick_failure_is_isolated[KeyError] __________________
+
+kind = 'KeyError'
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x00000293BC640D10>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000293BCFBB330>
+
+    @pytest.mark.parametrize("kind", sorted(KINDS))
+    def test_ai_tick_failure_is_isolated(kind: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:
+        """X1-TICK-<kind>"""
+        start(rig, live=True)
+        inject(rig, residue=False, fault="storage")
+        calls: list[int] = []
+    
+        def failing() -> None:
+            calls.append(1)
+            raise KINDS[kind]()
+    
+        monkeypatch.setattr(rig.window.ai_bridge, "tick", failing)
+        ticks = [rig.tick() for _ in range(2)]
+        marked = marked_tick(rig)
+        timer = rig.timer_emit()
+        assert len(calls) == 4  # every tick reached the AI tick
+        for item in ticks + [marked]:
+            assert item["error"] is None, item["error"]
+        assert all(item["indicator"] == STORAGE_INDICATOR for item in ticks)
+        assert all(item["captured"].startswith(CAPTURED_PREFIX) for item in ticks)
+>       assert marked["sections"] == ALL_SECTIONS
+E       AssertionError: assert {'S0 elapsed'...h': True, ...} == {'S0 elapsed'...h': True, ...}
+E         
+E         Omitting 7 identical items, use -vv to show
+E         Differing items:
+E         {'S9 before the AI tick': False} != {'S9 before the AI tick': True}
+E         Use -v to get more diff
+
+tests\ui\test_x1_tick_isolation_ui.py:560: AssertionError
+__________________ test_ai_tick_failure_is_isolated[OSError] __________________
+
+kind = 'OSError'
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x00000293BC88C850>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000293BC80D1D0>
+
+    @pytest.mark.parametrize("kind", sorted(KINDS))
+    def test_ai_tick_failure_is_isolated(kind: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:
+        """X1-TICK-<kind>"""
+        start(rig, live=True)
+        inject(rig, residue=False, fault="storage")
+        calls: list[int] = []
+    
+        def failing() -> None:
+            calls.append(1)
+            raise KINDS[kind]()
+    
+        monkeypatch.setattr(rig.window.ai_bridge, "tick", failing)
+        ticks = [rig.tick() for _ in range(2)]
+        marked = marked_tick(rig)
+        timer = rig.timer_emit()
+        assert len(calls) == 4  # every tick reached the AI tick
+        for item in ticks + [marked]:
+            assert item["error"] is None, item["error"]
+        assert all(item["indicator"] == STORAGE_INDICATOR for item in ticks)
+        assert all(item["captured"].startswith(CAPTURED_PREFIX) for item in ticks)
+>       assert marked["sections"] == ALL_SECTIONS
+E       AssertionError: assert {'S0 elapsed'...h': True, ...} == {'S0 elapsed'...h': True, ...}
+E         
+E         Omitting 7 identical items, use -vv to show
+E         Differing items:
+E         {'S9 before the AI tick': False} != {'S9 before the AI tick': True}
+E         Use -v to get more diff
+
+tests\ui\test_x1_tick_isolation_ui.py:560: AssertionError
+_______________ test_ai_tick_failure_is_isolated[StateConflict] _______________
+
+kind = 'StateConflict'
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x00000293BC88F950>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000293BC859B50>
+
+    @pytest.mark.parametrize("kind", sorted(KINDS))
+    def test_ai_tick_failure_is_isolated(kind: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:
+        """X1-TICK-<kind>"""
+        start(rig, live=True)
+        inject(rig, residue=False, fault="storage")
+        calls: list[int] = []
+    
+        def failing() -> None:
+            calls.append(1)
+            raise KINDS[kind]()
+    
+        monkeypatch.setattr(rig.window.ai_bridge, "tick", failing)
+        ticks = [rig.tick() for _ in range(2)]
+        marked = marked_tick(rig)
+        timer = rig.timer_emit()
+        assert len(calls) == 4  # every tick reached the AI tick
+        for item in ticks + [marked]:
+            assert item["error"] is None, item["error"]
+        assert all(item["indicator"] == STORAGE_INDICATOR for item in ticks)
+        assert all(item["captured"].startswith(CAPTURED_PREFIX) for item in ticks)
+>       assert marked["sections"] == ALL_SECTIONS
+E       AssertionError: assert {'S0 elapsed'...h': True, ...} == {'S0 elapsed'...h': True, ...}
+E         
+E         Omitting 7 identical items, use -vv to show
+E         Differing items:
+E         {'S9 before the AI tick': False} != {'S9 before the AI tick': True}
+E         Use -v to get more diff
+
+tests\ui\test_x1_tick_isolation_ui.py:560: AssertionError
+__________________ test_ai_tick_failure_is_isolated[sqlite3] __________________
+
+kind = 'sqlite3'
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x00000293BC9F24E0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000293BC9E22D0>
+
+    @pytest.mark.parametrize("kind", sorted(KINDS))
+    def test_ai_tick_failure_is_isolated(kind: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:
+        """X1-TICK-<kind>"""
+        start(rig, live=True)
+        inject(rig, residue=False, fault="storage")
+        calls: list[int] = []
+    
+        def failing() -> None:
+            calls.append(1)
+            raise KINDS[kind]()
+    
+        monkeypatch.setattr(rig.window.ai_bridge, "tick", failing)
+        ticks = [rig.tick() for _ in range(2)]
+        marked = marked_tick(rig)
+        timer = rig.timer_emit()
+        assert len(calls) == 4  # every tick reached the AI tick
+        for item in ticks + [marked]:
+            assert item["error"] is None, item["error"]
+        assert all(item["indicator"] == STORAGE_INDICATOR for item in ticks)
+        assert all(item["captured"].startswith(CAPTURED_PREFIX) for item in ticks)
+>       assert marked["sections"] == ALL_SECTIONS
+E       AssertionError: assert {'S0 elapsed'...h': True, ...} == {'S0 elapsed'...h': True, ...}
+E         
+E         Omitting 7 identical items, use -vv to show
+E         Differing items:
+E         {'S9 before the AI tick': False} != {'S9 before the AI tick': True}
+E         Use -v to get more diff
+
+tests\ui\test_x1_tick_isolation_ui.py:560: AssertionError
+__________________ test_chunks_failure_is_isolated[KeyError] __________________
+
+kind = 'KeyError'
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x00000293BC9524E0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000293BC9D9E80>
+
+    @pytest.mark.parametrize("kind", sorted(KINDS))
+    def test_chunks_failure_is_isolated(kind: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:
+        """X1-CHUNKS-<kind>: only the tick's own chunks read fails."""
+        start(rig, live=False)
+        inject(rig, residue=False, fault="storage")
+        original = rig.library.chunks
+        fired: list[int] = []
+    
+        def chunks(session_id: str) -> Any:
+            if sys._getframe(1).f_code.co_name == "_tick":
+                fired.append(1)
+                raise KINDS[kind]()
+            return original(session_id)
+    
+        monkeypatch.setattr(rig.library, "chunks", chunks)
+        ticks = [rig.tick() for _ in range(2)]
+        marked = marked_tick(rig)
+        timer = rig.timer_emit()
+        assert len(fired) == 4
+        for item in ticks + [marked]:
+            assert item["error"] is None, item["error"]
+        assert all(item["captured"] == UNKNOWN_CAPTURED for item in ticks)
+        assert all(item["indicator"] == STORAGE_INDICATOR for item in ticks)
+>       assert marked["sections"] == ALL_SECTIONS
+E       AssertionError: assert {'S0 elapsed'...h': True, ...} == {'S0 elapsed'...h': True, ...}
+E         
+E         Omitting 7 identical items, use -vv to show
+E         Differing items:
+E         {'S9 before the AI tick': False} != {'S9 before the AI tick': True}
+E         Use -v to get more diff
+
+tests\ui\test_x1_tick_isolation_ui.py:587: AssertionError
+__________________ test_chunks_failure_is_isolated[OSError] ___________________
+
+kind = 'OSError'
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x00000293BCA16F90>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000293BC9DA6D0>
+
+    @pytest.mark.parametrize("kind", sorted(KINDS))
+    def test_chunks_failure_is_isolated(kind: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:
+        """X1-CHUNKS-<kind>: only the tick's own chunks read fails."""
+        start(rig, live=False)
+        inject(rig, residue=False, fault="storage")
+        original = rig.library.chunks
+        fired: list[int] = []
+    
+        def chunks(session_id: str) -> Any:
+            if sys._getframe(1).f_code.co_name == "_tick":
+                fired.append(1)
+                raise KINDS[kind]()
+            return original(session_id)
+    
+        monkeypatch.setattr(rig.library, "chunks", chunks)
+        ticks = [rig.tick() for _ in range(2)]
+        marked = marked_tick(rig)
+        timer = rig.timer_emit()
+        assert len(fired) == 4
+        for item in ticks + [marked]:
+            assert item["error"] is None, item["error"]
+        assert all(item["captured"] == UNKNOWN_CAPTURED for item in ticks)
+        assert all(item["indicator"] == STORAGE_INDICATOR for item in ticks)
+>       assert marked["sections"] == ALL_SECTIONS
+E       AssertionError: assert {'S0 elapsed'...h': True, ...} == {'S0 elapsed'...h': True, ...}
+E         
+E         Omitting 7 identical items, use -vv to show
+E         Differing items:
+E         {'S9 before the AI tick': False} != {'S9 before the AI tick': True}
+E         Use -v to get more diff
+
+tests\ui\test_x1_tick_isolation_ui.py:587: AssertionError
+_______________ test_chunks_failure_is_isolated[StateConflict] ________________
+
+kind = 'StateConflict'
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x00000293BCBCF070>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000293BCC16D60>
+
+    @pytest.mark.parametrize("kind", sorted(KINDS))
+    def test_chunks_failure_is_isolated(kind: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:
+        """X1-CHUNKS-<kind>: only the tick's own chunks read fails."""
+        start(rig, live=False)
+        inject(rig, residue=False, fault="storage")
+        original = rig.library.chunks
+        fired: list[int] = []
+    
+        def chunks(session_id: str) -> Any:
+            if sys._getframe(1).f_code.co_name == "_tick":
+                fired.append(1)
+                raise KINDS[kind]()
+            return original(session_id)
+    
+        monkeypatch.setattr(rig.library, "chunks", chunks)
+        ticks = [rig.tick() for _ in range(2)]
+        marked = marked_tick(rig)
+        timer = rig.timer_emit()
+        assert len(fired) == 4
+        for item in ticks + [marked]:
+            assert item["error"] is None, item["error"]
+        assert all(item["captured"] == UNKNOWN_CAPTURED for item in ticks)
+        assert all(item["indicator"] == STORAGE_INDICATOR for item in ticks)
+>       assert marked["sections"] == ALL_SECTIONS
+E       AssertionError: assert {'S0 elapsed'...h': True, ...} == {'S0 elapsed'...h': True, ...}
+E         
+E         Omitting 7 identical items, use -vv to show
+E         Differing items:
+E         {'S9 before the AI tick': False} != {'S9 before the AI tick': True}
+E         Use -v to get more diff
+
+tests\ui\test_x1_tick_isolation_ui.py:587: AssertionError
+__________________ test_chunks_failure_is_isolated[sqlite3] ___________________
+
+kind = 'sqlite3'
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x00000293BCBD0FC0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000293BCC15240>
+
+    @pytest.mark.parametrize("kind", sorted(KINDS))
+    def test_chunks_failure_is_isolated(kind: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:
+        """X1-CHUNKS-<kind>: only the tick's own chunks read fails."""
+        start(rig, live=False)
+        inject(rig, residue=False, fault="storage")
+        original = rig.library.chunks
+        fired: list[int] = []
+    
+        def chunks(session_id: str) -> Any:
+            if sys._getframe(1).f_code.co_name == "_tick":
+                fired.append(1)
+                raise KINDS[kind]()
+            return original(session_id)
+    
+        monkeypatch.setattr(rig.library, "chunks", chunks)
+        ticks = [rig.tick() for _ in range(2)]
+        marked = marked_tick(rig)
+        timer = rig.timer_emit()
+        assert len(fired) == 4
+        for item in ticks + [marked]:
+            assert item["error"] is None, item["error"]
+        assert all(item["captured"] == UNKNOWN_CAPTURED for item in ticks)
+        assert all(item["indicator"] == STORAGE_INDICATOR for item in ticks)
+>       assert marked["sections"] == ALL_SECTIONS
+E       AssertionError: assert {'S0 elapsed'...h': True, ...} == {'S0 elapsed'...h': True, ...}
+E         
+E         Omitting 7 identical items, use -vv to show
+E         Differing items:
+E         {'S9 before the AI tick': False} != {'S9 before the AI tick': True}
+E         Use -v to get more diff
+
+tests\ui\test_x1_tick_isolation_ui.py:587: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-D]
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-S]
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D]
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D-off]
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S]
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S-off]
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_unisolated_ai_failure_still_follows_the_recording_facts
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[KeyError]
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[OSError]
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[StateConflict]
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[sqlite3]
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[KeyError]
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[OSError]
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[StateConflict]
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[sqlite3]
+15 failed, 1 passed in 36.19s

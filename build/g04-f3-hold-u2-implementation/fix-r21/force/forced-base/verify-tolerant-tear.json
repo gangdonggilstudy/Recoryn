@@ -1,0 +1,21 @@
+{
+ "outcome": "PASS",
+ "expected": {
+  "mic": [
+   0,
+   1
+  ],
+  "system": [
+   0
+  ]
+ },
+ "skipped": [
+  {
+   "location": "sessions/s/staging/5d72b72fa7d44626984987644abce3eb",
+   "pcm": true,
+   "journal": false,
+   "records": 0
+  }
+ ],
+ "recovered": 2
+}

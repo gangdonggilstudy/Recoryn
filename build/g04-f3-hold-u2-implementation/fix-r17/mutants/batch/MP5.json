@@ -1,0 +1,22 @@
+{
+ "id": "MP5",
+ "desc": "close가 idle 연결을 닫지 않음",
+ "expect": [
+  "RP-E01"
+ ],
+ "verdict": "KILLED",
+ "failed": [
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-A01]",
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-E01]",
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-E02]",
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-E04]"
+ ],
+ "exit": 1,
+ "tail": [
+  "FAILED tests/unit/test_library_db_lanes.py::test_library_db_reader_reuse[G04-HU2-R17-RP-E02]",
+  "FAILED tests/unit/test_library_db_lanes.py::test_library_db_reader_reuse[G04-HU2-R17-RP-E04]",
+  "4 failed, 25 passed, 204 warnings in 40.42s"
+ ],
+ "seconds": 44.5,
+ "runner_stderr_tail": ""
+}

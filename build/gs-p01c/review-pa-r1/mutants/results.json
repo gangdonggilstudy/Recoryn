@@ -1,0 +1,37 @@
+{
+ "MG10": {
+  "mine": 31,
+  "contract_rows_missing": [],
+  "author": 31,
+  "same_as_author": true,
+  "diff_vs_author": []
+ },
+ "MG11": {
+  "mine": 3,
+  "contract_rows_missing": [],
+  "author": 3,
+  "same_as_author": true,
+  "diff_vs_author": []
+ },
+ "MO-4": {
+  "mine": 7,
+  "contract_rows_missing": [],
+  "author": 7,
+  "same_as_author": true,
+  "diff_vs_author": []
+ },
+ "MO-7": {
+  "mine": 8,
+  "contract_rows_missing": [],
+  "author": 8,
+  "same_as_author": true,
+  "diff_vs_author": []
+ },
+ "R05d": {
+  "mine": 2,
+  "contract_rows_missing": [],
+  "author": 2,
+  "same_as_author": true,
+  "diff_vs_author": []
+ }
+}

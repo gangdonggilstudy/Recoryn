@@ -1,0 +1,181 @@
+{
+ "tree": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-ci-r22\\analysis-root\\tree-r22",
+ "python": "3.13.1",
+ "step1": "FAIL",
+ "step1_chain": [
+  "builtins.AssertionError('valid packet/control history was rejected',)",
+  "recoryn.app.recording.RecordingError('STORAGE_FAILED_PARTIAL_MEDIA_PRESERVED',)",
+  "recoryn.domain.ValidationError('DELETION_HISTORY_UNAVAILABLE',)",
+  "recoryn.storage._library_db._PermitExpired('PERMIT_EXPIRED',)"
+ ],
+ "after_step1": {
+  "chunk_rows": 1,
+  "sessions": [
+   [
+    "70007fec72cb45de8153e7afc01f86f9",
+    "INTERRUPTED"
+   ]
+  ]
+ },
+ "staging_entries": [
+  "sessions\\70007fec72cb45de8153e7afc01f86f9\\staging\\1e33c5ceec5d441a9153261ab8601fff",
+  "sessions\\70007fec72cb45de8153e7afc01f86f9\\staging\\55cf9ed670d54d09b23d7517fe7450d7",
+  "sessions\\70007fec72cb45de8153e7afc01f86f9\\staging\\824d97acc53440bfbb7e2d246bb706a9"
+ ],
+ "step2_injected": {
+  "adopted": 0,
+  "recovered": 2,
+  "quarantined": 1,
+  "warnings": [
+   "INVALID_STAGING"
+  ],
+  "state": "INTERRUPTED",
+  "previous_state": "INTERRUPTED",
+  "details": [
+   {
+    "kind": "staging",
+    "source": "1e33c5ceec5d441a9153261ab8601fff",
+    "status": "INVALID",
+    "chunk_id": null,
+    "frames": 0,
+    "tail_bytes": 0
+   },
+   {
+    "kind": "staging",
+    "source": "55cf9ed670d54d09b23d7517fe7450d7",
+    "status": "RECOVERED",
+    "chunk_id": "recovered-902578708568819342dedfb8903cd457454faea9",
+    "frames": 4,
+    "tail_bytes": 0
+   },
+   {
+    "kind": "staging",
+    "source": "824d97acc53440bfbb7e2d246bb706a9",
+    "status": "RECOVERED",
+    "chunk_id": "recovered-17ef8c93b0cc9769b42124e767d9660f1286708a",
+    "frames": 4,
+    "tail_bytes": 0
+   }
+  ]
+ },
+ "step2_injected_db": {
+  "chunk_rows": 3,
+  "sessions": [
+   [
+    "70007fec72cb45de8153e7afc01f86f9",
+    "INTERRUPTED"
+   ]
+  ]
+ },
+ "step3_clean": {
+  "adopted": 1,
+  "recovered": 0,
+  "quarantined": 0,
+  "warnings": [],
+  "state": "INTERRUPTED",
+  "previous_state": "INTERRUPTED",
+  "details": [
+   {
+    "kind": "bundle",
+    "source": "recovered-2ffc0577ed8142e26290af747f841198649ea5f8",
+    "status": "ADOPTED",
+    "chunk_id": "recovered-2ffc0577ed8142e26290af747f841198649ea5f8",
+    "frames": 4,
+    "tail_bytes": 0
+   },
+   {
+    "kind": "staging",
+    "source": "1e33c5ceec5d441a9153261ab8601fff",
+    "status": "ALREADY_RECOVERED",
+    "chunk_id": "recovered-2ffc0577ed8142e26290af747f841198649ea5f8",
+    "frames": 4,
+    "tail_bytes": 0
+   },
+   {
+    "kind": "staging",
+    "source": "55cf9ed670d54d09b23d7517fe7450d7",
+    "status": "ALREADY_RECOVERED",
+    "chunk_id": "recovered-902578708568819342dedfb8903cd457454faea9",
+    "frames": 4,
+    "tail_bytes": 0
+   },
+   {
+    "kind": "staging",
+    "source": "824d97acc53440bfbb7e2d246bb706a9",
+    "status": "ALREADY_RECOVERED",
+    "chunk_id": "recovered-17ef8c93b0cc9769b42124e767d9660f1286708a",
+    "frames": 4,
+    "tail_bytes": 0
+   }
+  ]
+ },
+ "step3_clean_db": {
+  "chunk_rows": 4,
+  "sessions": [
+   [
+    "70007fec72cb45de8153e7afc01f86f9",
+    "INTERRUPTED"
+   ]
+  ]
+ },
+ "events": [
+  {
+   "root_owned_by_sealer": false,
+   "kind": "sealer_commit_begin",
+   "t": 0.0902,
+   "thread": "recoryn-sealer-70007fec72cb45de8153e7afc01f86f9"
+  },
+  {
+   "target": "recoryn.storage.library",
+   "kind": "clock_jump_installed",
+   "t": 0.0902,
+   "thread": "recoryn-sealer-70007fec72cb45de8153e7afc01f86f9"
+  },
+  {
+   "ok": true,
+   "kind": "contender_acquired",
+   "t": 0.2709,
+   "thread": "contender"
+  },
+  {
+   "kind": "sealer_commit_native_returning",
+   "t": 0.2909,
+   "thread": "recoryn-sealer-70007fec72cb45de8153e7afc01f86f9"
+  },
+  {
+   "chain": [
+    "recoryn.domain.ValidationError('DELETION_HISTORY_UNAVAILABLE',)",
+    "recoryn.storage._library_db._PermitExpired('PERMIT_EXPIRED',)"
+   ],
+   "kind": "recording_fail",
+   "t": 0.2919,
+   "thread": "recoryn-sealer-70007fec72cb45de8153e7afc01f86f9"
+  },
+  {
+   "kind": "contender_released",
+   "t": 0.3712,
+   "thread": "contender"
+  },
+  {
+   "kind": "recovery_register_select_begin",
+   "t": 0.4875,
+   "thread": "MainThread"
+  },
+  {
+   "ok": true,
+   "kind": "contender_acquired",
+   "t": 0.4878,
+   "thread": "contender2"
+  },
+  {
+   "kind": "recovery_register_select_returning",
+   "t": 0.5383,
+   "thread": "MainThread"
+  },
+  {
+   "kind": "contender_released",
+   "t": 0.6883,
+   "thread": "contender2"
+  }
+ ]
+}

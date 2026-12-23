@@ -1,0 +1,217 @@
+{
+  "status": "STATIC_DOCUMENT_CHECK_PASS",
+  "assembly_status": "WAITING_RECHECK_RAW_THREE_DOCS_ONLY",
+  "assembled_documents": 3,
+  "missing_documents": [
+    "docs/reviews/g04-f3-hold-review.md"
+  ],
+  "links_checked": 26,
+  "broken_links": 0,
+  "link_checks": [
+    [
+      "docs/implementation/g04-management-commit-boundary.md",
+      "../testing/g04-unfinished-session-cases.md",
+      "docs/testing/g04-unfinished-session-cases.md"
+    ],
+    [
+      "docs/implementation/g04-management-commit-boundary.md",
+      "../testing/g04-unfinished-session-cases.md",
+      "docs/testing/g04-unfinished-session-cases.md"
+    ],
+    [
+      "docs/testing/g04-unfinished-session-cases.md",
+      "../implementation/v1-gap-plan.md",
+      "docs/implementation/v1-gap-plan.md"
+    ],
+    [
+      "docs/testing/g04-unfinished-session-cases.md",
+      "../reviews/g01-gap-recording.md",
+      "docs/reviews/g01-gap-recording.md"
+    ],
+    [
+      "docs/testing/g04-unfinished-session-cases.md",
+      "../reviews/g01-gap-recording-review.md",
+      "docs/reviews/g01-gap-recording-review.md"
+    ],
+    [
+      "docs/testing/g04-unfinished-session-cases.md",
+      "../reviews/g01-gap-ai-security-ui-review.md",
+      "docs/reviews/g01-gap-ai-security-ui-review.md"
+    ],
+    [
+      "docs/testing/g04-unfinished-session-cases.md",
+      "../architecture-v1.md",
+      "docs/architecture-v1.md"
+    ],
+    [
+      "docs/testing/g04-unfinished-session-cases.md",
+      "../architecture-v1.md",
+      "docs/architecture-v1.md"
+    ],
+    [
+      "docs/testing/g04-unfinished-session-cases.md",
+      "../reviews/g04-f3-ci-fix-review.md",
+      "docs/reviews/g04-f3-ci-fix-review.md"
+    ],
+    [
+      "docs/testing/g04-unfinished-session-cases.md",
+      "../implementation/g04-management-commit-boundary.md",
+      "docs/implementation/g04-management-commit-boundary.md"
+    ],
+    [
+      "docs/collaboration/assignments.md",
+      "orchestrator-handoff-d01.md",
+      "docs/collaboration/orchestrator-handoff-d01.md"
+    ],
+    [
+      "docs/collaboration/assignments.md",
+      "../../AGENTS.md",
+      "AGENTS.md"
+    ],
+    [
+      "docs/collaboration/assignments.md",
+      "orchestrator-handoff-h02.md",
+      "docs/collaboration/orchestrator-handoff-h02.md"
+    ],
+    [
+      "docs/collaboration/assignments.md",
+      "orchestrator-handoff.md",
+      "docs/collaboration/orchestrator-handoff.md"
+    ],
+    [
+      "docs/collaboration/assignments.md",
+      "../quality-system.md",
+      "docs/quality-system.md"
+    ],
+    [
+      "docs/collaboration/assignments.md",
+      "../implementation/v1-gap-plan.md",
+      "docs/implementation/v1-gap-plan.md"
+    ],
+    [
+      "docs/collaboration/assignments.md",
+      "../implementation/license-review.md",
+      "docs/implementation/license-review.md"
+    ],
+    [
+      "docs/collaboration/assignments.md",
+      "orchestrator-handoff.md",
+      "docs/collaboration/orchestrator-handoff.md"
+    ],
+    [
+      "docs/collaboration/assignments.md",
+      "../testing/q-core-results.md",
+      "docs/testing/q-core-results.md"
+    ],
+    [
+      "docs/collaboration/assignments.md",
+      "../testing/q-policy-results.md",
+      "docs/testing/q-policy-results.md"
+    ],
+    [
+      "docs/collaboration/assignments.md",
+      "../testing/case-space.md",
+      "docs/testing/case-space.md"
+    ],
+    [
+      "docs/collaboration/assignments.md",
+      "push-units.md",
+      "docs/collaboration/push-units.md"
+    ],
+    [
+      "docs/collaboration/assignments.md",
+      "../implementation/product-contracts.md",
+      "docs/implementation/product-contracts.md"
+    ],
+    [
+      "docs/collaboration/assignments.md",
+      "../reviews/design-signoff.md",
+      "docs/reviews/design-signoff.md"
+    ],
+    [
+      "docs/collaboration/assignments.md",
+      "../implementation/p0-contracts.md",
+      "docs/implementation/p0-contracts.md"
+    ],
+    [
+      "docs/collaboration/assignments.md",
+      "../implementation/p0-results.md",
+      "docs/implementation/p0-results.md"
+    ]
+  ],
+  "ddl_byte_literal_comparison": {
+    "src/recoryn/app/recording.py": {
+      "literal_strings": 0,
+      "source_raw_sha256": "773a1de7f00f8b742dcd7765ab7661fe23c78cd0bddce6ab061375491911e150"
+    },
+    "src/recoryn/content/store.py": {
+      "literal_strings": 1,
+      "source_raw_sha256": "2a862aeb69e9dbd51b6976d4038ed0f824872b61bac3ec8c528315aee50c8451"
+    },
+    "src/recoryn/jobs/__init__.py": {
+      "literal_strings": 2,
+      "source_raw_sha256": "2487ffa5494adf71e740f81284ad39bdbf097e180296547ce57a4faf2828d5d8"
+    },
+    "src/recoryn/storage/_coordination.py": {
+      "literal_strings": 0,
+      "source_raw_sha256": "9512c9d107f50cf6a3f1c1ffc1be81d027595298df077f4ed410aace9d463724"
+    },
+    "src/recoryn/storage/_library_db.py": {
+      "literal_strings": 0,
+      "source_raw_sha256": "4155c7334e435941784b70a1250e6d2d4087adbb5d6460076031b9982b830718"
+    },
+    "src/recoryn/storage/chunks.py": {
+      "literal_strings": 0,
+      "source_raw_sha256": "788472e725625952c17077657ca0f6bb6736419f9d05370647df7ffd9cd9c844"
+    },
+    "src/recoryn/storage/library.py": {
+      "literal_strings": 1,
+      "source_raw_sha256": "53fcffb6f0bc58a4589598f50f68f67bc14e50110a8e91565aa3c72057b07de9"
+    }
+  },
+  "recorded_author_xml": {
+    "lf-new89-r2": {
+      "counts": {
+        "tests": 89,
+        "failure": 0,
+        "error": 0,
+        "skipped": 0
+      },
+      "raw_sha256": "c142e2591f490ab994167f7270d3b20427ec99ea5df3b2fe07c7c9ddf09f60b4"
+    },
+    "lf-regression2338-r2": {
+      "counts": {
+        "tests": 2338,
+        "failure": 36,
+        "error": 0,
+        "skipped": 0
+      },
+      "raw_sha256": "8663855d2934f3a799b28605305117c80c94ab09f18cbe4c9bb3ca8e778da7ad"
+    },
+    "crlf-new89-r2": {
+      "counts": {
+        "tests": 89,
+        "failure": 0,
+        "error": 0,
+        "skipped": 0
+      },
+      "raw_sha256": "ba413e308cad6d6ced7f6ed33cfdc286eb87f8ec62aa405aed70d39f4f349800"
+    },
+    "crlf-regression2338-r2": {
+      "counts": {
+        "tests": 2338,
+        "failure": 36,
+        "error": 0,
+        "skipped": 0
+      },
+      "raw_sha256": "8b54149d70786e2c33425dbe5000435eafb47a875bf3ed034f0bb8d8a638fbd0"
+    }
+  },
+  "selection_overlap": 56,
+  "unique_union": 2371,
+  "message_max_width": 71,
+  "trailer_parse_bytes": 0,
+  "products_imported": false,
+  "tests_rerun": false,
+  "QA_executed": false
+}

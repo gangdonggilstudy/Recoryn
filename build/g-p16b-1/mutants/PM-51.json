@@ -1,0 +1,13 @@
+{
+ "id": "PM-51",
+ "title": "a reset is refused while browsing over a damaged file",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "return self.state == INVALID or (browse is not None and browse.shadow_state == INVALID)",
+   "return self.state == INVALID"
+  ]
+ ],
+ "expect": "KC-19, G16-N reset 12",
+ "optional": false
+}

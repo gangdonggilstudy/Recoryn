@@ -1,0 +1,43 @@
+{
+ "CONTROL": {
+  "exit": 0,
+  "rows": {
+   "test_library_db_reader_reuse[G04-HU2-R17-RP-C05]": "PASSED",
+   "test_library_db_reader_reuse[G04-HU2-R17-RP-E04]": "PASSED",
+   "test_management_lane_map_audit": "PASSED"
+  },
+  "verdict": "CONTROL_PASS"
+ },
+ "MR15": {
+  "exit": 1,
+  "rows": {
+   "test_library_db_reader_reuse[G04-HU2-R17-RP-E04]": "PASSED",
+   "test_management_lane_map_audit": "PASSED",
+   "test_library_db_reader_reuse[G04-HU2-R17-RP-C05]": "FAILED"
+  },
+  "verdict": "KILLED"
+ },
+ "MR16a": {
+  "exit": 1,
+  "rows": {
+   "test_library_db_reader_reuse[G04-HU2-R17-RP-C05]": "PASSED",
+   "test_library_db_reader_reuse[G04-HU2-R17-RP-E04]": "PASSED",
+   "test_management_lane_map_audit": "FAILED"
+  },
+  "verdict": "KILLED"
+ },
+ "MR16b": {
+  "exit": 1,
+  "rows": {
+   "test_library_db_reader_reuse[G04-HU2-R17-RP-C05]": "PASSED",
+   "test_library_db_reader_reuse[G04-HU2-R17-RP-E04]": "FAILED",
+   "test_management_lane_map_audit": "FAILED"
+  },
+  "verdict": "KILLED"
+ },
+ "killing_assertions": {
+  "MR15": "RP-C05: EXPLAIN PRAGMA loan kept idle ([conn] == [])",
+  "MR16a": "lane-audit: operational_closes > 0 (0 > 0)",
+  "MR16b": "lane-audit: idle readers closed (False; count alone 5 >= 1 passes); RP-E04 WAL left"
+ }
+}

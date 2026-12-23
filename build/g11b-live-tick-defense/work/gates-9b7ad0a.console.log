@@ -1,0 +1,5 @@
+{"label": "m9-new-lf", "returncode": 0, "wall_s": 37.4, "tail": [".......................                                                  [100%]"]}
+{"label": "m9-new-crlf", "returncode": 0, "wall_s": 37.5, "tail": [".......................                                                  [100%]"]}
+{"label": "m9-base-lf", "returncode": 1, "wall_s": 37.5, "tail": ["FAILED tests/ui/test_g11b_live_tick_defense_ui.py::test_reproduction_rows_without_x1[G11B-RS-06]"]}
+{"label": "m9-related-lf", "returncode": 0, "wall_s": 280.7, "tail": ["............................                                             [100%]"]}
+{"label": "m9-related-crlf", "returncode": 0, "wall_s": 269.2, "tail": ["............................                                             [100%]"]}

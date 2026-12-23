@@ -1,0 +1,5 @@
+{"label": "v3-edit-base-lf", "returncode": 1, "wall_s": 3.1, "tail": ["FAILED tests/ui/test_secret_lifetime_ui.py::test_settle_privacy_checking_other_kind_cannot_mask_rejected_scope"]}
+{"label": "v3-related-lf", "returncode": 0, "wall_s": 212.2, "tail": [".....................................................................    [100%]"]}
+{"label": "v3-edit-base-crlf", "returncode": 1, "wall_s": 2.4, "tail": ["FAILED tests/ui/test_secret_lifetime_ui.py::test_settle_privacy_checking_other_kind_cannot_mask_rejected_scope"]}
+{"label": "v3-related-crlf", "returncode": 0, "wall_s": 246.0, "tail": [".....................................................................    [100%]"]}
+{"ruff_check": {"returncode": 0, "tail": ["All checks passed!"]}, "ruff_format": {"returncode": 0, "tail": ["3 files already formatted"]}, "mypy": {"returncode": 0, "tail": ["Success: no issues found in 100 source files"]}}

@@ -1,0 +1,34 @@
+{
+  "start_o": true,
+  "delete_pending": "DELETE_PENDING",
+  "select_events": [
+    "load:t",
+    "ai_status",
+    "load-raised"
+  ],
+  "select_loaded": true,
+  "select_slot_errors": 0,
+  "select_panel_enabled": false,
+  "select_session_id": null,
+  "select_status": "전사 결과가 없습니다. 로컬 모델을 설정한 뒤 전체 전사를 실행하세요.",
+  "tick_events": [
+    "tick",
+    "load:t",
+    "ai_status",
+    "load-raised",
+    "tick-raised"
+  ],
+  "slot_errors_total": 0,
+  "session_id": "t",
+  "revision_none": true,
+  "table_rows": 0,
+  "versions": 0,
+  "summaries": 0,
+  "o_sum_shown": false,
+  "panel_enabled": false,
+  "warning_same": true,
+  "status": "전사 결과가 없습니다. 로컬 모델을 설정한 뒤 전체 전사를 실행하세요.",
+  "run_prompt": true,
+  "deleted_token": false,
+  "unreadable_announcements": []
+}

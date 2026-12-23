@@ -1,0 +1,31 @@
+{
+  "branch": "task/g04-f3-hold-u2-r20-gate",
+  "parent": "ddbb909b317856a22ee072577b5ae7ff1dd95aa2",
+  "message_file": "build/g04-f3-hold-u2-implementation/fix-r20/gate/message.txt",
+  "files": {
+    "src/recoryn/app/recording.py": "build/g04-f3-hold-u2-implementation/fix-r20/candidate/src/recoryn/app/recording.py",
+    "src/recoryn/content/store.py": "build/g04-f3-hold-u2-implementation/fix-r20/candidate/src/recoryn/content/store.py",
+    "src/recoryn/jobs/__init__.py": "build/g04-f3-hold-u2-implementation/fix-r20/candidate/src/recoryn/jobs/__init__.py",
+    "src/recoryn/storage/_coordination.py": "build/g04-f3-hold-u2-implementation/fix-r20/candidate/src/recoryn/storage/_coordination.py",
+    "src/recoryn/storage/_library_db.py": "build/g04-f3-hold-u2-implementation/fix-r20/candidate/src/recoryn/storage/_library_db.py",
+    "src/recoryn/storage/chunks.py": "build/g04-f3-hold-u2-implementation/fix-r20/candidate/src/recoryn/storage/chunks.py",
+    "src/recoryn/storage/library.py": "build/g04-f3-hold-u2-implementation/fix-r20/candidate/src/recoryn/storage/library.py",
+    "tests/integration/test_append_fencing.py": "build/g04-f3-hold-u2-implementation/fix-r20/candidate/tests/integration/test_append_fencing.py",
+    "tests/integration/test_commit_publish_races.py": "build/g04-f3-hold-u2-implementation/fix-r20/candidate/tests/integration/test_commit_publish_races.py",
+    "tests/integration/test_management_commit_isolation.py": "build/g04-f3-hold-u2-implementation/fix-r20/candidate/tests/integration/test_management_commit_isolation.py",
+    "tests/integration/test_pending_deletion_restart.py": "build/g04-f3-hold-u2-implementation/fix-r20/candidate/tests/integration/test_pending_deletion_restart.py",
+    "tests/integration/test_unfinished_recovery.py": "build/g04-f3-hold-u2-implementation/fix-r20/candidate/tests/integration/test_unfinished_recovery.py",
+    "tests/unit/test_deletion_history_index.py": "build/g04-f3-hold-u2-implementation/fix-r20/candidate/tests/unit/test_deletion_history_index.py",
+    "tests/unit/test_library_db_lanes.py": "build/g04-f3-hold-u2-implementation/fix-r20/candidate/tests/unit/test_library_db_lanes.py",
+    "tests/unit/test_storage.py": "build/g04-f3-hold-u2-implementation/fix-r20/candidate/tests/unit/test_storage.py",
+    "tests/integration/test_blocked_reason_flow.py": "build/g04-f3-hold-u2-implementation/fix-r20/candidate/tests/integration/test_blocked_reason_flow.py",
+    "tests/property/test_publication_case_space.py": "build/g04-f3-hold-u2-implementation/fix-r20/candidate/tests/property/test_publication_case_space.py",
+    "tests/integration/test_track_health.py": "build/g04-f3-hold-u2-implementation/fix-r20/candidate/tests/integration/test_track_health.py",
+    "tests/integration/test_deletion_history_authority.py": "build/g04-f3-hold-u2-implementation/fix-r20/candidate/tests/integration/test_deletion_history_authority.py",
+    "docs/implementation/g04-management-commit-boundary.md": "build/g04-f3-hold-u2-docs/final/candidate/g04-management-commit-boundary.md",
+    "docs/testing/g04-unfinished-session-cases.md": "build/g04-f3-hold-u2-docs/final/candidate/g04-unfinished-session-cases.md",
+    "docs/reviews/g04-f3-hold-review.md": "build/g04-f3-hold-u2-docs/final/candidate/g04-f3-hold-review.md",
+    "docs/collaboration/assignments.md": "build/g04-f3-hold-u2-docs/final/candidate/assignments.md",
+    "tests/property/test_pending_deletion_case_space.py": "build/g04-f3-hold-u2-implementation/fix-r20/candidate/tests/property/test_pending_deletion_case_space.py"
+  }
+}

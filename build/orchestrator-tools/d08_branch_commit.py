@@ -77,19 +77,30 @@ def main() -> None:
             blob = git("hash-object", "-w", "--no-filters", "--stdin", data=data)
             old = git("ls-files", "-s", "--", rel, env=env)
             if not old or old.split()[1] != blob:
-                added.append((rel, blob, data))
+                old_data = b""
+                if old:
+                    old_data = subprocess.run(["git", "cat-file", "blob", old.split()[1]], cwd=REPO,
+                                              capture_output=True, check=True).stdout
+                added.append((rel, blob, data, old_data))
             git("update-index", "--add", "--cacheinfo", f"100644,{blob},{rel}", env=env)
         assert total <= spec.get("max_bytes", 50 * 1024 * 1024), total
-        hits = []
-        for rel, _blob, data in added:
+        hits, preexisting = [], []
+        for rel, _blob, data, old_data in added:
             for name, pattern in SECRET_PATTERNS:
                 for match in pattern.finditer(data):
-                    hits.append({"path": rel, "kind": name, "offset": match.start(),
-                                 "excerpt": data[max(0, match.start() - 20):match.end() + 10].decode("utf8", "replace")})
+                    entry = {"path": rel, "kind": name, "offset": match.start(),
+                             "excerpt": data[max(0, match.start() - 20):match.end() + 10].decode("utf8", "replace")}
+                    # A match whose exact bytes already exist in the parent's blob of the same path,
+                    # or anywhere in the published main tree, was introduced (and scanned) by an
+                    # earlier commit; only new matches block.
+                    known = match.group(0) in old_data or subprocess.run(
+                        ["git", "grep", "-q", "-F", "-e", match.group(0).decode("ascii", "replace"),
+                         "refs/remotes/origin/main", "--"], cwd=REPO, capture_output=True).returncode == 0
+                    (preexisting if known else hits).append(entry)
         tree = git("write-tree", env=env)
     result = {"branch": branch, "parent": parent, "remote_head_before": remote_head, "tree": tree,
               "files": len(spec["files"]), "changed_blobs": len(added), "bytes": total,
-              "secret_hits": hits, "message_sha_lines": len(message.splitlines())}
+              "secret_hits": hits, "secret_preexisting": preexisting, "message_sha_lines": len(message.splitlines())}
     if hits:
         result["status"] = "BLOCKED_SECRET_SCAN"
     else:

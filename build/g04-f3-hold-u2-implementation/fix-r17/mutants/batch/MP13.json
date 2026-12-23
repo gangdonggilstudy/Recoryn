@@ -1,0 +1,22 @@
+{
+ "id": "MP13",
+ "desc": "try_borrow가 모든 새 loan에 덮음 표식을 세움(첫 사용 확인 생략)",
+ "expect": [
+  "RP-G02",
+  "RP-G03"
+ ],
+ "verdict": "KILLED",
+ "failed": [
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-A01]",
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-G02]",
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-G03]"
+ ],
+ "exit": 1,
+ "tail": [
+  "FAILED tests/unit/test_library_db_lanes.py::test_library_db_reader_reuse[G04-HU2-R17-RP-G02]",
+  "FAILED tests/unit/test_library_db_lanes.py::test_library_db_reader_reuse[G04-HU2-R17-RP-G03]",
+  "3 failed, 26 passed in 43.51s"
+ ],
+ "seconds": 46.7,
+ "runner_stderr_tail": ""
+}

@@ -1,0 +1,21 @@
+{
+ "id": "MP10",
+ "desc": "재사용 준비 실패 때 닫지 않음",
+ "expect": [
+  "RP-D01",
+  "RP-E03"
+ ],
+ "verdict": "KILLED",
+ "failed": [
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-D01]",
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-E03]"
+ ],
+ "exit": 1,
+ "tail": [
+  "FAILED tests/unit/test_library_db_lanes.py::test_library_db_reader_reuse[G04-HU2-R17-RP-D01]",
+  "FAILED tests/unit/test_library_db_lanes.py::test_library_db_reader_reuse[G04-HU2-R17-RP-E03]",
+  "2 failed, 27 passed, 52 warnings in 38.01s"
+ ],
+ "seconds": 41.0,
+ "runner_stderr_tail": ""
+}

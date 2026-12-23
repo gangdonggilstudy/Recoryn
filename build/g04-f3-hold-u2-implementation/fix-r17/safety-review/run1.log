@@ -1,0 +1,125 @@
+...F...............F                                                     [100%]
+================================== FAILURES ===================================
+____________________ test_p01_library_close_leaves_wal[2] _____________________
+
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-pa-r17-safety/bt/test_p01_library_close_leaves_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000021F51EA0950>
+limit = 2
+
+    @pytest.mark.parametrize("limit", [2, 0])
+    def test_p01_library_close_leaves_wal(tmp_path, monkeypatch, limit):
+        from recoryn.storage import Library
+    
+        monkeypatch.setattr(db._DatabaseOwner, "_READ_POOL_LIMIT", limit)
+        root = tmp_path / "lib"
+        library = Library(root)
+        try:
+            library.create_session("s1")
+            library.create_session("s2")
+            listed = len(library.list_sessions())
+            idle = len(library._sql_owner._idle_readers)
+        finally:
+            library.close()
+        path = root / "library.sqlite"
+        facts = {"limit": limit, "listed": listed, "idle_before_close": idle, **_side_files(path)}
+>       facts["main_file_only_sessions"] = _main_file_only(
+            path, tmp_path, "SELECT count(*) FROM sessions"
+        )
+
+test_r17_safety_probes.py:127: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-pa-r17-safety/bt/test_p01_library_close_leaves_0/lib/library.sqlite')
+tmp = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-pa-r17-safety/bt/test_p01_library_close_leaves_0')
+sql = 'SELECT count(*) FROM sessions'
+
+    def _main_file_only(path, tmp, sql):
+        copy = tmp / ("main-only-" + path.name)
+        shutil.copyfile(path, copy)
+        c = sqlite3.connect(copy)
+        try:
+>           return c.execute(sql).fetchone()[0]
+                   ^^^^^^^^^^^^^^
+E           sqlite3.OperationalError: no such table: sessions
+
+test_r17_safety_probes.py:76: OperationalError
+_________________________ test_p07_close_release_race _________________________
+
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-pa-r17-safety/bt/test_p07_close_release_race0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000021F5317C9B0>
+
+    def test_p07_close_release_race(tmp_path, monkeypatch):
+        created = []
+        original_connect = sqlite3.connect
+    
+        def connect(*args, **kwargs):
+            connection = original_connect(*args, **kwargs)
+            if kwargs.get("uri"):
+                created.append(connection)
+            return connection
+    
+        monkeypatch.setattr(db.sqlite3, "connect", connect)
+        summary = []
+        for round_ in range(25):
+            path = _db(tmp_path / f"p07-{round_}")
+            owner = db._DatabaseOwner(db._coordinator_for(path))
+            created.clear()
+            errors, stop = [], threading.Event()
+    
+            def reader():
+                while not stop.is_set():
+                    try:
+                        with owner.borrow("R") as loan:
+                            loan.execute("SELECT n FROM counter").fetchall()
+                    except db._LaneError as error:
+                        if error.args != ("DATABASE_OWNER_CLOSED",):
+                            errors.append(error)
+                        return
+                    except BaseException as error:
+                        errors.append(error)
+                        return
+    
+            threads = [threading.Thread(target=reader) for _ in range(4)]
+            for thread in threads:
+                thread.start()
+            time.sleep(0.002 * (round_ % 5))
+            owner.close()
+            stop.set()
+            for thread in threads:
+                thread.join(10)
+            open_after = 0
+            for connection in created:
+                try:
+                    connection.execute("SELECT 1").close()
+                    open_after += 1
+                except sqlite3.ProgrammingError:
+                    pass
+            summary.append(
+                {
+                    "round": round_,
+                    "connections": len(created),
+                    "open_after_close": open_after,
+                    "idle": len(owner._idle_readers),
+                    "active": owner._active,
+                    "state": owner.state,
+                    "errors": [repr(e) for e in errors],
+                }
+            )
+        _record("p07-race", summary)
+>       assert all(
+            r["open_after_close"] == 0
+            and r["idle"] == 0
+            and r["active"] == 0
+            and r["state"] == "CLOSED"
+            and not r["errors"]
+            for r in summary
+        ), summary
+E       AssertionError: [{'round': 0, 'connections': 1, 'open_after_close': 0, 'idle': 0, ...}, {'round': 1, 'connections': 4, 'open_after_clo... 4, 'open_after_close': 0, 'idle': 0, ...}, {'round': 5, 'connections': 1, 'open_after_close': 0, 'idle': 0, ...}, ...]
+E       assert False
+E        +  where False = all(<generator object test_p07_close_release_race.<locals>.<genexpr> at 0x0000021F51FC1A40>)
+
+test_r17_safety_probes.py:492: AssertionError
+=========================== short test summary info ===========================
+FAILED test_r17_safety_probes.py::test_p01_library_close_leaves_wal[2] - sqli...
+FAILED test_r17_safety_probes.py::test_p07_close_release_race - AssertionErro...
+2 failed, 18 passed in 2.57s

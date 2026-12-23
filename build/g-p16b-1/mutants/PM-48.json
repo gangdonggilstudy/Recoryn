@@ -1,0 +1,13 @@
+{
+ "id": "PM-48",
+ "title": "a queued save reports REVISION instead of the original reason",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "CONFLICT, policy, chain.revision, chain.reason, chain.observed",
+   "CONFLICT, policy, chain.revision, \"REVISION\", chain.observed"
+  ]
+ ],
+ "expect": "UO-14, RR-45",
+ "optional": false
+}

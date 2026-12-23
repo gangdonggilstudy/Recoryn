@@ -1,0 +1,1 @@
+{"file": "src/recoryn/storage/_library_db.py", "old": "            self._configure(connection, readonly=True)\n            legacy = self._slots[\"L\"]", "new": "            legacy = self._slots[\"L\"]"}

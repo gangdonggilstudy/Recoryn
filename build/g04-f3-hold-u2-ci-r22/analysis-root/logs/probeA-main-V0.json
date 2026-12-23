@@ -1,0 +1,16 @@
+{
+ "tree": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-ci-r22\\analysis-root\\tree-main",
+ "variant": "V0",
+ "python": "3.13.1",
+ "test": "PASS",
+ "db": "library.sqlite",
+ "chunk_rows": 8,
+ "sessions": [
+  [
+   "0a0cf2b398f34b4bad7c6e02321d091c",
+   "FINALIZED"
+  ]
+ ],
+ "published_bundles": 8,
+ "events": []
+}

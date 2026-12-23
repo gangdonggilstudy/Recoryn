@@ -1,0 +1,7 @@
+backup: Recoryn orchestration records at the usage warning [skip ci]
+
+Refreshes the orchestration records with every unit active since the
+last backup: the published G-P12c, GS-P03b and G11b packages, the
+pending G-P13b and CI-TIMING-01 publish packages, the U2 R22 diagnosis
+and fix-r23 work in progress, GS-P03a, G-P16b-1, the decisions and the
+orchestrator checkpoint for resuming after a usage stop.

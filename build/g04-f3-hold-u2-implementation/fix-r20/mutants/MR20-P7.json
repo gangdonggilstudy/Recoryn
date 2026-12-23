@@ -1,0 +1,6 @@
+{
+ "file": "src/recoryn/storage/library.py",
+ "old": "                            and verified.journal.get(session_id) == expected\n",
+ "new": "",
+ "expect": "P8"
+}

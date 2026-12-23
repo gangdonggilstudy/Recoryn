@@ -1,0 +1,73 @@
+.F                                                                       [100%]
+================================== FAILURES ===================================
+______________________ test_library_db_lane[G04-HU2-L16] ______________________
+
+case = 16
+model = (WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/RM03/pytest-temp/test_library_db_lane_G04_HU2_L1/... (<object object at 0x00000180C36C1DF0>, <object object at 0x00000180C36C1DA0>, <object object at 0x00000180C36C25D0>))
+tmp_path = WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/RM03/pytest-temp/test_library_db_lane_G04_HU2_L1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000180C74FCE90>
+
+    @pytest.mark.parametrize("case", range(1, 25), ids=L_IDS)
+    def test_library_db_lane(case, model, tmp_path, monkeypatch):
+        path, owner, queue, clock, binding = model
+        if case >= 21:
+            store_case(case, tmp_path / "actual-stores", monkeypatch)
+            return
+        if case in (1, 2, 3, 12, 14, 16):
+            kind = "capture" if case == 3 else "management"
+            lane = "L" if case == 1 else "W" if case == 3 else "M"
+            with grant(queue, binding, kind=kind) as token, owner.borrow(lane, token) as loan:
+                if case == 1:
+                    assert [
+                        loan.execute("PRAGMA " + k).fetchone()[0]
+                        for k in (
+                            "journal_mode",
+                            "synchronous",
+                            "foreign_keys",
+                            "busy_timeout",
+                            "user_version",
+                        )
+                    ] == ["wal", 2, 1, 0, 1]
+                    assert loan.execute("SELECT n FROM counter").fetchone() == (7,)
+                elif case == 14:
+                    original = RuntimeError("body")
+                    with pytest.raises(RuntimeError) as raised, loan.transaction():
+                        loan.execute("UPDATE counter SET n=8")
+                        raise original
+                    assert raised.value is original
+                    assert loan.execute("SELECT n FROM counter").fetchone() == (7,)
+                else:
+                    trace = []
+                    loan._check().set_trace_callback(trace.append)
+                    try:
+                        with loan.transaction():
+                            loan.execute("UPDATE counter SET n=8")
+                            if case == 12:
+                                with owner.borrow("M", token) as inner, inner.transaction():
+                                    assert inner is loan
+                                    assert inner.execute("SELECT n FROM counter").fetchone() == (8,)
+                            if case == 16:
+    
+                                def foreign_rollback():
+                                    with pytest.raises(db._LaneError, match="SQL_LOAN_OWNER_INVALID"):
+                                        loan._command("ROLLBACK")
+    
+>                               joined(actor(foreign_rollback))
+
+tests\unit\test_library_db_lanes.py:242: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+value = (<Thread(Thread-1 (run), stopped 20676)>, [], [DID NOT RAISE _LaneError])
+
+    def joined(value):
+        thread, result, errors = value
+        thread.join(5)
+        assert not thread.is_alive(), "finite cleanup timeout; not a mutation kill oracle"
+>       assert not errors, errors
+E       AssertionError: [DID NOT RAISE _LaneError]
+E       assert not [DID NOT RAISE _LaneError]
+
+tests\unit\test_library_db_lanes.py:95: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L16]
+1 failed, 1 passed in 0.47s

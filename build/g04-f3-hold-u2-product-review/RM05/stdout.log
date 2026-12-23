@@ -1,0 +1,342 @@
+.F                                                                       [100%]
+================================== FAILURES ===================================
+__ test_live_owner_and_reader_keep_deletion_pending_until_end[G05-LIVE-0024] __
+
+self = <recoryn.storage.library.Library object at 0x000002B183609BD0>
+
+    def close(self) -> None:
+        try:
+>           self._close_impl()
+
+src\recoryn\storage\library.py:4723: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\recoryn\storage\library.py:4740: in _close_impl
+    owner.close()
+src\recoryn\storage\_library_db.py:869: in close
+    self.coordinator.owner_closed(self)
+src\recoryn\storage\_library_db.py:407: in owner_closed
+    self.retire()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <recoryn.storage._library_db._WriteCoordinator object at 0x000002B183609E50>
+
+    def retire(self) -> None:
+        """Retire only after the last independently owned connection pool closes."""
+        self.begin_close()
+        with self._retire_mutex:
+            with self._condition:
+                while self._active is not None or self._borrowers:
+                    self._condition.wait()
+                if self._owner_count:
+>                   raise _LaneError("LOWER_LEASE_STILL_HELD")
+E                   recoryn.storage._library_db._LaneError: LOWER_LEASE_STILL_HELD
+
+src\recoryn\storage\_library_db.py:384: _LaneError
+
+The above exception was the direct cause of the following exception:
+
+template = WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/RM05/pytest-temp/g05-integration-template0/library')
+tmp_path = WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/RM05/pytest-temp/test_live_owner_and_reader_kee0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002B183756780>
+blocker = 'reader', source = 'db', phase = 'before'
+
+    @pytest.mark.parametrize(("blocker", "source", "phase"), LIVE_CASES)
+    def test_live_owner_and_reader_keep_deletion_pending_until_end(
+        template: Path,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        blocker: str,
+        source: str,
+        phase: str,
+    ) -> None:
+        root = clone(template, tmp_path / "library")
+        library = Library(root)
+        jobs: JobStore | None = None
+        owner = writer = attempt = job = None  # strong references until the end of the row
+        try:
+            library.create_session("other")  # independent work must never be globally blocked
+            if blocker in ("owner_live", "owner_ended"):
+                owner = Owner(blocker == "owner_live")
+                library.register_live_owner(SID, owner)
+            elif blocker == "writer":
+                writer = ChunkWriter(root, pcm(SID, "e9", 0), chunk_id="live-writer")
+                writer.append(pcm(SID, "e9", 0))
+            elif blocker in ("reader", "remote_unknown"):
+                jobs = JobStore(library.db_path)
+                job = jobs.create("g05-reader", "fixed-input")
+                jobs.bind_session(job.job_id, SID)
+                attempt = jobs.claim(job.job_id, "g05-controlled-reader")
+                jobs.reader_started(attempt)
+                if blocker == "remote_unknown":
+                    jobs.fail(
+                        job.job_id,
+                        attempt.attempt_id,
+                        attempt.fence,
+                        "REMOTE_OUTCOME_UNKNOWN",
+                        outcome_known=False,
+                    )
+            live, active, reason = LIVE_EXPECT[blocker]
+            if blocker in ("owner_live", "writer"):
+                # Before any intent, G-P04's live refusals still apply.
+                for call in (
+                    lambda: library.recover_session(SID),
+                    lambda: library.finalize_unfinished(SID),
+                ):
+                    with pytest.raises(StateConflict) as refused:
+                        call()
+                    assert str(refused.value) in ("SESSION_LIVE", "Live writer cannot be recovered")
+            baseline = media(root)
+            generation = generation_of(library) + 1
+            if source == "both":
+                with monkeypatch.context() as patch:
+                    locked = Remover(patch)
+                    locked.locked = True
+                    first = library.delete_session(SID)  # the initial delete shares the guard
+                assert first["state"] == "DELETE_PENDING" and first["deleted"] is False
+                assert first["reason"] == (reason or "MEDIA_REMOVAL_FAILED")
+                assert locked.calls == (0 if reason else 1)
+            elif source == "db":
+                raw(library, "UPDATE sessions SET generation=? WHERE session_id=?", generation, SID)
+                raw(
+                    library,
+                    "INSERT INTO deleted_sessions VALUES(?,?,'DELETE_PENDING')",
+                    SID,
+                    generation,
+                )
+            else:
+                write_journal(root, journal_intent(generation))
+            if source != "both":
+>               library.close()
+
+tests\integration\test_pending_deletion_restart.py:741: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\recoryn\storage\library.py:4725: in close
+    self._raise_sql_failure(error)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <recoryn.storage.library.Library object at 0x000002B183609BD0>
+error = _LaneError('LOWER_LEASE_STILL_HELD'), initializing = False
+
+    def _raise_sql_failure(self, error: _sql._LaneError, *, initializing: bool = False) -> NoReturn:
+        if not _sql._known_failure(error):
+            raise error
+        if initializing:
+            if error.args == ("DATABASE_VERSION_INVALID",):
+                raise ValidationError("Unsupported library schema") from error
+            raise ValidationError(_HISTORY_UNAVAILABLE) from error
+        if (
+            self._connection is None
+            or self._sql_closing
+            or error.args
+            in {
+                ("COORDINATOR_CLOSED",),
+                ("DATABASE_OWNER_CLOSED",),
+            }
+        ):
+>           raise ValueError("Library is closed") from error
+E           ValueError: Library is closed
+
+src\recoryn\storage\library.py:4797: ValueError
+
+During handling of the above exception, another exception occurred:
+
+self = <recoryn.jobs.JobStore object at 0x000002B18375ECF0>
+
+    @contextmanager
+    def _transaction(self) -> Iterator[None]:
+        try:
+>           with self._transaction_impl() as value:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+
+src\recoryn\jobs\__init__.py:237: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src\recoryn\jobs\__init__.py:252: in _transaction_impl
+    request = supplied if supplied is not None else queue.request("job")
+                                                    ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <recoryn.storage._library_db._WriteCoordinator object at 0x000002B183609E50>
+kind = 'job', deadline = None, proof = None
+
+    def request(
+        self, kind: _Kind, *, deadline: float | None = None, proof: _CaptureProof | None = None
+    ) -> _Request:
+        self._outside()
+        self.identity.check()
+        if kind not in ("management", "job", "content", "capture"):
+            raise _LaneError("REQUEST_CLASS_INVALID")
+        if kind == "capture" and not self._proof_valid(proof):
+            raise _LaneError("CAPTURE_BINDING_INVALID")
+        if kind != "capture" and proof is not None:
+            raise _LaneError("CAPTURE_CLASS_MISMATCH")
+        now = self._clock()
+        with self._condition:
+            if self._closing:
+>               raise _LaneError("COORDINATOR_CLOSED")
+E               recoryn.storage._library_db._LaneError: COORDINATOR_CLOSED
+
+src\recoryn\storage\_library_db.py:206: _LaneError
+
+The above exception was the direct cause of the following exception:
+
+template = WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/RM05/pytest-temp/g05-integration-template0/library')
+tmp_path = WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/RM05/pytest-temp/test_live_owner_and_reader_kee0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002B183756780>
+blocker = 'reader', source = 'db', phase = 'before'
+
+    @pytest.mark.parametrize(("blocker", "source", "phase"), LIVE_CASES)
+    def test_live_owner_and_reader_keep_deletion_pending_until_end(
+        template: Path,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        blocker: str,
+        source: str,
+        phase: str,
+    ) -> None:
+        root = clone(template, tmp_path / "library")
+        library = Library(root)
+        jobs: JobStore | None = None
+        owner = writer = attempt = job = None  # strong references until the end of the row
+        try:
+            library.create_session("other")  # independent work must never be globally blocked
+            if blocker in ("owner_live", "owner_ended"):
+                owner = Owner(blocker == "owner_live")
+                library.register_live_owner(SID, owner)
+            elif blocker == "writer":
+                writer = ChunkWriter(root, pcm(SID, "e9", 0), chunk_id="live-writer")
+                writer.append(pcm(SID, "e9", 0))
+            elif blocker in ("reader", "remote_unknown"):
+                jobs = JobStore(library.db_path)
+                job = jobs.create("g05-reader", "fixed-input")
+                jobs.bind_session(job.job_id, SID)
+                attempt = jobs.claim(job.job_id, "g05-controlled-reader")
+                jobs.reader_started(attempt)
+                if blocker == "remote_unknown":
+                    jobs.fail(
+                        job.job_id,
+                        attempt.attempt_id,
+                        attempt.fence,
+                        "REMOTE_OUTCOME_UNKNOWN",
+                        outcome_known=False,
+                    )
+            live, active, reason = LIVE_EXPECT[blocker]
+            if blocker in ("owner_live", "writer"):
+                # Before any intent, G-P04's live refusals still apply.
+                for call in (
+                    lambda: library.recover_session(SID),
+                    lambda: library.finalize_unfinished(SID),
+                ):
+                    with pytest.raises(StateConflict) as refused:
+                        call()
+                    assert str(refused.value) in ("SESSION_LIVE", "Live writer cannot be recovered")
+            baseline = media(root)
+            generation = generation_of(library) + 1
+            if source == "both":
+                with monkeypatch.context() as patch:
+                    locked = Remover(patch)
+                    locked.locked = True
+                    first = library.delete_session(SID)  # the initial delete shares the guard
+                assert first["state"] == "DELETE_PENDING" and first["deleted"] is False
+                assert first["reason"] == (reason or "MEDIA_REMOVAL_FAILED")
+                assert locked.calls == (0 if reason else 1)
+            elif source == "db":
+                raw(library, "UPDATE sessions SET generation=? WHERE session_id=?", generation, SID)
+                raw(
+                    library,
+                    "INSERT INTO deleted_sessions VALUES(?,?,'DELETE_PENDING')",
+                    SID,
+                    generation,
+                )
+            else:
+                write_journal(root, journal_intent(generation))
+            if source != "both":
+                library.close()
+                library = Library(root)
+                if owner is not None:
+                    library.register_live_owner(SID, owner)
+            assert media(root) == baseline
+            [row] = library.pending_deletions()
+            assert (row["live"], row["active_reader_or_writer"]) == (live, active)
+            idle_reason = "JOURNAL_REPAIR_REQUIRED" if source == "db" else "RETRY_REQUIRED"
+            assert row["reason"] == (reason or idle_reason)
+            # The same session is deletion-first for every other action.
+            report = library.recover_session(SID)
+            assert (report["adopted"], report["state"]) == (0, "DELETE_PENDING")
+            with pytest.raises(StateConflict, match="DELETE_PENDING"):
+                library.finalize_unfinished(SID)
+            with pytest.raises(StateConflict):
+                _export(library, SID, tmp_path / "export")
+            assert not (tmp_path / "export").exists()
+            remover = Remover(monkeypatch)
+            if phase == "after":
+                if owner is not None:
+                    owner.live = False
+                if writer is not None:
+                    writer.abort()
+                if jobs is not None and attempt is not None and job is not None:
+                    jobs.reader_finished(attempt)
+                    if blocker == "reader":
+                        jobs.fail(job.job_id, attempt.attempt_id, attempt.fence, "G05_DONE")
+            result = library.retry_deletion(SID, expected_generation=generation)
+            if phase == "before" and reason is not None:
+                assert result == pending(generation, reason)
+                assert remover.calls == 0 and media(root) == baseline
+                # Both intents were reinforced; no source was stopped and no ACK fabricated.
+                assert deleted_row(library) == (generation, "DELETE_PENDING")
+                assert journal_generation(root) == generation
+                if owner is not None:
+                    assert owner.live is True
+                if writer is not None:
+                    assert writer._pcm is not None
+                if jobs is not None and job is not None:
+                    assert jobs.local_reader_active(job.job_id) is True
+                assert library.delete_session("other")["state"] == "DELETED_LOCAL"
+                return
+            assert result == completed(generation, False)
+            assert_complete(library, root, generation)
+            if blocker == "remote_unknown" and jobs is not None and job is not None:
+                assert jobs.get(job.job_id).blocked_reason == "REMOTE_UNKNOWN"  # not resolved
+            assert library.delete_session("other")["state"] == "DELETED_LOCAL"
+        finally:
+            if writer is not None:
+                writer.abort()
+            if jobs is not None:
+                if attempt is not None:
+>                   jobs.reader_finished(attempt)
+
+tests\integration\test_pending_deletion_restart.py:793: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\recoryn\jobs\__init__.py:488: in reader_finished
+    with self._transaction():
+         ^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src\recoryn\jobs\__init__.py:240: in _transaction
+    self._raise_sql_failure(error)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <recoryn.jobs.JobStore object at 0x000002B18375ECF0>
+error = _LaneError('COORDINATOR_CLOSED'), initializing = False
+
+    def _raise_sql_failure(self, error: _sql._LaneError, *, initializing: bool = False) -> NoReturn:
+        if not _sql._known_failure(error):
+            raise error
+        if initializing:
+            if error.args == ("DATABASE_VERSION_INVALID",):
+                raise ValidationError("unsupported library schema version") from error
+            raise StateConflict("DELETION_HISTORY_UNAVAILABLE") from error
+        if self._closed or (self._sql_owner is not None and self._sql_owner.state != "OPEN"):
+            raise StateConflict("JobStore is closed") from error
+        if error.args == ("DATABASE_VERSION_INVALID",):
+            raise ValidationError("unsupported library schema version") from error
+>       raise StateConflict("DELETION_HISTORY_UNAVAILABLE") from error
+E       recoryn.domain.StateConflict: DELETION_HISTORY_UNAVAILABLE
+
+src\recoryn\jobs\__init__.py:205: StateConflict
+=========================== short test summary info ===========================
+FAILED tests/integration/test_pending_deletion_restart.py::test_live_owner_and_reader_keep_deletion_pending_until_end[G05-LIVE-0024]
+1 failed, 1 passed in 1.02s

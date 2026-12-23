@@ -1,0 +1,13 @@
+{
+  "id": "GS-P01c-DECISIONS-R1",
+  "at": "2026-12-23T07:45:14Z",
+  "by": "rcy-claude04 (root)",
+  "input": "build/gs-p01c/review-pa-r1/report.md 665c7eda48295694 (ACCEPTABLE S3 6, observations 5)",
+  "GSC-R1-01": "S3 (product wording is truthful: RETRY_REQUIRED, previous reason not kept by G05 design); add deletion_status to the K1 facts as a partial assertion (one pending, retry required) plus pending count equal to the store; fix the case-document row expectations to the measured wording family; no literal pin beyond that (U20)",
+  "GSC-R1-02": "LT-07 asserts the HISTORY_UNAVAILABLE family after suspend; LT-08 (resume re-audits, main.py:470-472) asserts READY after resume",
+  "GSC-R1-03": "re-pin the case document to the publish stack (main 8e4e533 + G-P12c dbff6b4 + ...), 34 modules 4363, HEAVY a11y PASS",
+  "GSC-R1-04": "add the c receipt counts (window use 70 / receipt needed 68 / direct-required / exceptions 2) and the missing U15, U19, U21, U23 rows",
+  "GSC-R1-05": "move the four definitions from r4/cases.md into the unit case document",
+  "GSC-R1-06": "use 'first observation after settle' everywhere",
+  "author": "p8 r2 after CI-TIMING-01; tests/doc only, product main.py unchanged; pA recheck"
+}

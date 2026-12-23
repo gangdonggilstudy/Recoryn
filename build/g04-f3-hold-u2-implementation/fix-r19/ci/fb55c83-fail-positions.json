@@ -1,0 +1,15 @@
+{
+ "commit": "fb55c83",
+ "collected": 31364,
+ "positions": {
+  "262": "tests/integration/test_append_durability_crash.py::test_strict_crash_prefix_recovery_and_no_original_overwrite[G17-C-076]",
+  "263": "tests/integration/test_append_durability_crash.py::test_strict_crash_prefix_recovery_and_no_original_overwrite[G17-C-077]",
+  "264": "tests/integration/test_append_durability_crash.py::test_strict_crash_prefix_recovery_and_no_original_overwrite[G17-C-078]",
+  "3750": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I11]",
+  "3766": "tests/integration/test_management_commit_isolation.py::test_management_lane_map_audit",
+  "4538": "tests/integration/test_packet_split.py::test_health_checkpoint_counts_packet_once_and_finishes_at_its_last_fragment[GS06-G-007]",
+  "5318": "tests/integration/test_seal_mutex.py::test_start_failure_leaves_no_worker_and_no_live_session[G15-START-consumer-fails]",
+  "5319": "tests/integration/test_seal_mutex.py::test_start_failure_leaves_no_worker_and_no_live_session[G15-START-sealer-fails]",
+  "19758": "tests/property/test_pending_deletion_case_space.py::test_bounded_command_sequences_follow_the_model[G05-TRACE-depth-4]"
+ }
+}

@@ -1,0 +1,14 @@
+[
+  "test_x1_review_pb.py::test_pb_flipped[R-S]",
+  "test_x1_review_pb.py::test_pb_flipped[R-S-off]",
+  "test_x1_review_pb.py::test_pb_flipped[R-D]",
+  "test_x1_review_pb.py::test_pb_flipped[R-D-off]",
+  "test_x1_review_pb.py::test_pb_flipped[C-S]",
+  "test_x1_review_pb.py::test_pb_flipped[C-D]",
+  "test_x1_review_pb.py::test_pb_flipped_real_timer",
+  "test_x1_review_pb.py::test_pb_heal_after_residue_removed",
+  "test_x1_review_pb.py::test_pb_ai_tick_failure_with_pending[RuntimeError]",
+  "test_x1_review_pb.py::test_pb_ai_tick_failure_with_pending[KeyError]",
+  "test_x1_review_pb.py::test_pb_gp12c_k6[load-ok]",
+  "test_x1_review_pb.py::test_pb_gp12c_k6[load-fails]"
+]

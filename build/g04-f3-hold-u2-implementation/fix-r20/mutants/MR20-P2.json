@@ -1,0 +1,6 @@
+{
+ "file": "src/recoryn/storage/library.py",
+ "old": "            or memo.version != self._history_version\n",
+ "new": "",
+ "expect": "P3"
+}

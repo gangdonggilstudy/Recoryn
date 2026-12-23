@@ -1,0 +1,8 @@
+{
+ "id": "MF2-2",
+ "title": "no safety limit after COMMIT",
+ "file": "src/recoryn/storage/library.py",
+ "old": "            if _publication_clock() - started >= _PUBLICATION_ROOT_LIMIT:\n",
+ "new": "            if False:  # MF2-2\n",
+ "expect": "U23-L1"
+}

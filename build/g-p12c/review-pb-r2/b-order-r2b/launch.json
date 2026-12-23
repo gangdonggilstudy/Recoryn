@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+    "-I",
+    "-B",
+    "-W",
+    "error::ResourceWarning",
+    "-X",
+    "utf8",
+    "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\runner.py",
+    "child",
+    "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-order-r2b\\spec.json"
+  ],
+  "parent_pid": 35980,
+  "parent_python": "D:\\project\\Recoryn\\.venv\\Scripts\\python.exe",
+  "physical_python": "C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+  "physical_python_sha256": "03573716a7fcbd8b7fed8fe0163bbfbd3a852546920d6a666123f307c8dac7d9",
+  "parent_product_imports": [],
+  "parent_find_spec": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-order-r2b\\tree\\src\\recoryn\\__init__.py",
+  "runner_sha256": "41f7ac8af298976febad58d622ea09ddf2459fe51a198275d0f1f27fbd87389f",
+  "spec_sha256": "50d5a467b086dc590ecafde6ba02550df35877fdd01bf811cc58df28ed2b67df",
+  "cwd": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-order-r2b\\tree",
+  "environment": {
+    "PYTHONPATH": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\b-order-r2b\\tree\\src",
+    "QT_QPA_PLATFORM": "offscreen",
+    "TEMP": "C:\\Users\\gangd\\AppData\\Local\\Temp\\recoryn-pb-gp12c-r2\\b-order-r2b\\temp",
+    "TMP": "C:\\Users\\gangd\\AppData\\Local\\Temp\\recoryn-pb-gp12c-r2\\b-order-r2b\\temp",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PIP_NO_INDEX": "1"
+  }
+}

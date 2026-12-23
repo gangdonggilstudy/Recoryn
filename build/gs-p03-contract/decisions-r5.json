@@ -1,0 +1,16 @@
+{
+  "id": "GS-P03-DECISIONS-R5",
+  "at": "2026-12-23T04:47:10Z",
+  "by": "rcy-claude04 (root verdict)",
+  "input": "build/gs-p03-contract/r4-review-root/report.md a2d4e9a0e6eb5983 (ACCEPTABLE S3 5; all r3-recheck items CLOSED; 121 rows verified)",
+  "contract": "GS-P03 contract r4 (build/gs-p03-contract/r4/, contract 3702cc7c, cases ffe6cc40) is the accepted basis for units a/b/c",
+  "S3-R4-1": "unit a implementation contract adds the TV oracle block (status wording, job_status unchanged, directory listing unchanged, TV-02 bytes/mtime, TV-01 library originals) and one code->wording table side assertion in a TV row",
+  "S3-R4-2": "unit a adds a side assertion in one TA row: fresh python -I subprocess with sys.modules[PySide6]=None imports recoryn.app.export_target and loads 0 recoryn.ui modules; plus an optional mutant importing ui.content",
+  "S3-R4-3": "unit a implementation contract fixes the exception -> failure-kind table (every exception to exactly one kind) and callable signatures (read(format)->str, recheck()->None)",
+  "S3-R4-4": "unit a implementation contract scopes C:78 to the revision-based _load path and notes C:76 is unreachable on the export path under FK CASCADE",
+  "S3-R4-5": "cases.md header and a.2 table synced in the unit a implementation contract (or the b case document header where shared)",
+  "unit_b": "may start now on HEAD 9b7ad0a; line numbers re-pinned at implementation; must be published before G-P09b starts (root checks at publish)",
+  "unit_a": "after G-P12c publish, with security review",
+  "unit_c": "after b, before G-P09b",
+  "assign_b": "next free worker that is not the b implementation reviewer; contract authors (pB, p9) may implement, reviewer must be another session"
+}

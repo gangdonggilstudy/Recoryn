@@ -1,0 +1,73 @@
+{
+ "commit_exists": true,
+ "branch": "task/test-codec-order-s3-publish-r2",
+ "branch_rev": "e76cf5630f30049a5f2cb3e741fb73016c19607a",
+ "branch_matches": true,
+ "parent": "ceed8587eba5336e93e78fc9fd47d783c278b065",
+ "lf_tar_sha256": "8b19b680ed5d3506849570979c4dd8862a6cbc1ae7067b462ee851a3e76ea5ce",
+ "lf_pax_comment": "e76cf5630f30049a5f2cb3e741fb73016c19607a",
+ "lf_pax_comment_matches": true,
+ "lf_file_count": 482,
+ "crlf_tar_sha256": "ca0053953f35a141fe891a74bd1784f4c7a726157e946e64e202cbbe47c1a9ee",
+ "crlf_pax_comment": "e76cf5630f30049a5f2cb3e741fb73016c19607a",
+ "crlf_pax_comment_matches": true,
+ "crlf_file_count": 482,
+ "ls_tree_count": 482,
+ "lf_paths_equal_ls_tree": true,
+ "crlf_paths_equal_ls_tree": true,
+ "lf_blob_sha1_mismatch": [],
+ "crlf_converted_count": 418,
+ "crlf_unchanged_count": 64,
+ "crlf_bad": [],
+ "crlf_converted_by_ext": {
+  "<none>": 3,
+  ".yml": 1,
+  ".md": 162,
+  ".json": 6,
+  ".py": 242,
+  ".spec": 1,
+  ".toml": 1,
+  ".txt": 2
+ },
+ "codec_all_lf_match": true,
+ "ok": true
+}
+{
+ "src/recoryn/schema.py": {
+  "manifest_lf_sha256": "5b3696bdb77ee82292f76ec90a3378bba23ef7a2bfe275eeecd33a3ed67e0c9b",
+  "lf_tree_sha256": "5b3696bdb77ee82292f76ec90a3378bba23ef7a2bfe275eeecd33a3ed67e0c9b",
+  "lf_bytes": 148323,
+  "manifest_bytes": 148323,
+  "lf_match": true,
+  "crlf_tree_has_crlf": true,
+  "crlf_tree_lf_normalized_match": true
+ },
+ "tests/fixtures/g09_inventory_native_memory_literals_v1.json": {
+  "manifest_lf_sha256": "ea7d7d143a1c151cd13fd06261c2023952929ec4408a9249e5825087f68873fe",
+  "lf_tree_sha256": "ea7d7d143a1c151cd13fd06261c2023952929ec4408a9249e5825087f68873fe",
+  "lf_bytes": 183259,
+  "manifest_bytes": 183259,
+  "lf_match": true,
+  "crlf_tree_has_crlf": false,
+  "crlf_tree_lf_normalized_match": true
+ },
+ "tests/unit/test_schema_catalog.py": {
+  "manifest_lf_sha256": "4c1081173f1cd4ccc0507e11761d68a9c5dcf790cccaac9dedd7848eabdf8b98",
+  "lf_tree_sha256": "4c1081173f1cd4ccc0507e11761d68a9c5dcf790cccaac9dedd7848eabdf8b98",
+  "lf_bytes": 4399641,
+  "manifest_bytes": 4399641,
+  "lf_match": true,
+  "crlf_tree_has_crlf": true,
+  "crlf_tree_lf_normalized_match": true
+ },
+ "tests/integration/test_management_codec_no_io.py": {
+  "manifest_lf_sha256": "2ca7e0bf8c571cc93044a603b9b3b051dad7645d8119399eaf7c50a696f5178a",
+  "lf_tree_sha256": "2ca7e0bf8c571cc93044a603b9b3b051dad7645d8119399eaf7c50a696f5178a",
+  "lf_bytes": 11134,
+  "manifest_bytes": 11134,
+  "lf_match": true,
+  "crlf_tree_has_crlf": true,
+  "crlf_tree_lf_normalized_match": true
+ }
+}
+unchanged text-like: ['packaging/notices/CTranslate2-LICENSE.txt', 'packaging/notices/GPL-3.0.txt', 'packaging/notices/LGPL-3.0.txt', 'packaging/notices/qt/qtbase/LICENSES/Apache-2.0.txt', 'packaging/notices/qt/qtbase/LICENSES/CC0-1.0.txt', 'packaging/notices/qt/qtbase/LICENSES/LicenseRef-Lcs-Telegraphics.txt', 'packaging/notices/qt/qtbase/LICENSES/LicenseRef-SHA1-Public-Domain.txt', 'packaging/notices/qt/qtbase/LICENSES/Unicode-3.0.txt', 'packaging/notices/qt/qtbase/src/3rdparty/D3D12MemoryAllocator/LICENSE.txt', 'packaging/notices/qt/qtbase/src/3rdparty/VulkanMemoryAllocator/LICENSE.txt', 'packaging/notices/qt/qtbase/src/3rdparty/freetype/BDF-LICENSE.txt', 'packaging/notices/qt/qtbase/src/3rdparty/freetype/LICENSE.txt', 'packaging/notices/qt/qtbase/src/3rdparty/freetype/PCF-LICENSE.txt', 'packaging/notices/qt/qtbase/src/3rdparty/freetype/ZLIB-LICENSE.txt', 'packaging/notices/qt/qtbase/src/3rdparty/icc/LICENSE.txt', 'packaging/notices/qt/qtbase/src/3rdparty/libjpeg/COPYRIGHT.txt', 'packaging/notices/qt/qtbase/src/3rdparty/libjpeg/ijg-license.txt', 'packaging/notices/qt/qtbase/src/3rdparty/libpsl/PSL-LICENSE.txt', 'packaging/notices/qt/qtbase/src/3rdparty/md4c/LICENSE.md', 'packaging/notices/qt/qtbase/src/3rdparty/pcre2/LICENCE.md', 'packaging/notices/qt/qtbase/src/gui/opengl/LICENSE.KHRONOS.txt', 'packaging/notices/qt/qtbase/src/gui/painting/LICENSE.QIMAGETRANSFORM.txt', 'packaging/notices/qt/qtbase/src/gui/painting/LICENSE.XCONSORTIUM.txt', 'packaging/notices/qt/qtbase/src/gui/rhi/LICENSE.MiniEngine.txt', 'packaging/notices/qt/qtbase/src/gui/text/LICENSE.AGLFN.txt', 'packaging/notices/qt/qtbase/src/gui/util/LICENSE.XSVG.txt', 'packaging/notices/qt/qtbase/src/gui/vulkan/LICENSE.txt', 'packaging/notices/qt/qtbase/util/gradientgen/LICENSE.WEBGRADIENTS.txt', 'packaging/notices/qt/qtmultimedia/LICENSES/BSD-3-Clause.txt', 'packaging/notices/qt/qtsvg/LICENSES/HPND-sell-variant.txt', 'packaging/notices/sherpa-onnx-LICENSE.txt', 'packaging/notices/tokenizers-LICENSE.txt', 'tests/fixtures/g09_inventory_native_memory_literals_v1.json', 'tests/fixtures/g09_management_wire_literals_v1.json', 'tests/fixtures/g09_schema_v1.json'] 35

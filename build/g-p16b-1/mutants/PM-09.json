@@ -1,0 +1,13 @@
+{
+ "id": "PM-09",
+ "title": "an unobserved save of a missing file is a CONFLICT too",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "            if current.state != DEFAULT:\n",
+   "            if True:  # PM-09\n"
+  ]
+ ],
+ "expect": "UO-01",
+ "optional": false
+}

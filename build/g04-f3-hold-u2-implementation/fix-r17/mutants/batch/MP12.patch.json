@@ -1,0 +1,1 @@
+{"file": "src/recoryn/storage/_library_db.py", "old": "    _READ_POOL_LIMIT = 2\n", "new": "    _READ_POOL_LIMIT = 0\n"}

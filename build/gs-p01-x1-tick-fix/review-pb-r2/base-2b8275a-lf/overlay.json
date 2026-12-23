@@ -1,0 +1,6 @@
+{
+  "base": "2b8275a46e92039b36b14e98f0fac2970866df61",
+  "applied_lf_sha256": {
+    "tests/ui/test_x1_tick_isolation_ui.py": "1871ed6f0ced86e0a79243045ec0ca8dc1fefdd6ed2eadf8b4879b1779de3630"
+  }
+}

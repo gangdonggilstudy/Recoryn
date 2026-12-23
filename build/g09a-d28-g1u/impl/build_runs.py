@@ -16,7 +16,7 @@ def save(p, v):
         f.write((json.dumps(v, indent=2) + "\n").encode())
 
 
-with tarfile.open(H / "base-fb6c500-blobs.tar") as t:
+with tarfile.open(H / "base-4d7b297-blobs.tar") as t:  # r4: BASE main 4d7b297 (base-rebind.json)
     base = {m.name: t.extractfile(m).read() for m in t.getmembers() if m.isfile()}
 FILES = ["src/recoryn/schema.py", "tests/fixtures/g09_inventory_native_memory_literals_v1.json",
          "tests/unit/test_schema_catalog.py", "tests/property/test_management_wire_case_space.py"]

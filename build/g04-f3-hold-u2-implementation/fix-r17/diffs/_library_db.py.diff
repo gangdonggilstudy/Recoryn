@@ -1,0 +1,232 @@
+--- ../fix-r16/candidate/src/recoryn/storage/_library_db.py	2026-12-22 23:46:38.023594300 +0900
++++ candidate/src/recoryn/storage/_library_db.py	2026-12-23 09:52:23.653844900 +0900
+@@ -92,6 +92,17 @@
+     }
+ 
+ 
++_PLAIN_READ_HEADS = ("SELECT", "WITH", "VALUES", "EXPLAIN", "BEGIN", "COMMIT", "END", "ROLLBACK")
++
++
++def _plain_read(sql: str) -> bool:
++    """A statement that cannot leave connection-local state behind (U2P-R-12)."""
++    head = sql.lstrip().upper()
++    if head.startswith("PRAGMA"):
++        return "=" not in head and "(" not in head
++    return head.startswith(_PLAIN_READ_HEADS)
++
++
+ @dataclass(frozen=True, slots=True)
+ class _DatabaseIdentity:
+     path: Path
+@@ -106,7 +117,14 @@
+         return cls(canonical, stat.st_dev, stat.st_ino)
+ 
+     def check(self) -> None:
+-        if self != self.read(self.path):
++        # U2P-R-12: self.path is the canonical path read() resolved. check_path rejects a
++        # link, reparse point, hard link or special file in every existing component, so
++        # self.path reaches its file without redirection and resolving it again can only
++        # return self.path (WindowsPath equality already ignores case). The replacement
++        # test is the same (device, inode) comparison, without that second path walk.
++        check_path(self.path)
++        stat = self.path.stat()
++        if (stat.st_dev, stat.st_ino) != (self.device, self.inode):
+             raise _LaneError("DATABASE_REPLACED")
+ 
+ 
+@@ -576,6 +594,22 @@
+         self.rollback_only = False
+         self.closed = False
+         self.cursors: list[_CursorLoan] = []
++        # U2P-R-12: set only by _SQLAccess.execute's R read, right after its borrow whose
++        # entry check just ran with no caller code since; the next _check consumes it.
++        self.acquired_checked = False
++        # U2P-R-12 (SR17-02..04): an R connection is kept idle only if every statement
++        # this module ran on it was a plain read and its raw handle never left the
++        # module (ContentStore/JobStore take it through _raw()).
++        self.reusable = True
++
++    def _raw(self) -> sqlite3.Connection:
++        """The raw connection for a caller outside this module; never kept after it."""
++        self.reusable = False
++        return self._check()
++
++    def _note(self, sql: str) -> None:
++        if not _plain_read(sql):
++            self.reusable = False
+ 
+     def _check(self) -> sqlite3.Connection:
+         self.owner.outside()
+@@ -583,7 +617,9 @@
+             raise _LaneError("SQL_LOAN_OWNER_INVALID")
+         if self.tx_depth and self.tx_request is not self.request:
+             raise _LaneError("TRANSACTION_OWNER_MISMATCH")
+-        self.owner.identity.check()
++        covered, self.acquired_checked = self.acquired_checked, False
++        if not covered:
++            self.owner.identity.check()
+         connection = self.slot.connection
+         if connection is None:
+             raise _LaneError("SQL_CONNECTION_MISSING")
+@@ -592,11 +628,13 @@
+     def execute(
+         self, sql: str, parameters: Sequence[object] | dict[str, object] = ()
+     ) -> _CursorLoan:
++        self._note(sql)
+         cursor = _CursorLoan(self, self._check().execute(sql, parameters))
+         self.cursors.append(cursor)
+         return cursor
+ 
+     def executemany(self, sql: str, parameters: Iterable[Sequence[object]]) -> _CursorLoan:
++        self._note(sql)
+         cursor = _CursorLoan(self, self._check().executemany(sql, parameters))
+         self.cursors.append(cursor)
+         return cursor
+@@ -704,11 +742,20 @@
+         except BaseException as error:
+             errors.append(error)
+         if self.lane == "R":
+-            try:
+-                connection.close()
+-            except BaseException as error:
+-                errors.append(error)
+-                self.owner.failed_readers.append(connection)
++            # U2P-R-12: only a cleanly returned reader is kept; any body or cleanup
++            # failure keeps the original close-and-debt path for this connection.
++            retained = False
++            if not errors and primary is None and self.reusable:
++                try:
++                    retained = self.owner._retain_reader(connection)
++                except BaseException as error:
++                    errors.append(error)
++            if not retained:
++                try:
++                    connection.close()
++                except BaseException as error:
++                    errors.append(error)
++                    self.owner.failed_readers.append(connection)
+         if self.request is not None:
+             self.owner.coordinator.pop(self.request, "C", self)
+         self.closed = True
+@@ -728,8 +775,14 @@
+ 
+     This object neither acquires nor releases that OS lock, nor issues history
+     receipts. Stage-2 Library retirement must only follow successful close here.
++
++    U2P-R-12: a cleanly returned R connection may stay idle (at most
++    _READ_POOL_LIMIT) and be lent again. Loans, root release and close waiting
++    are unchanged; a reused reader is reconfigured and revalidated on every loan.
+     """
+ 
++    _READ_POOL_LIMIT = 2
++
+     def __init__(
+         self,
+         coordinator: _WriteCoordinator,
+@@ -758,6 +811,8 @@
+         self.state: Literal["OPEN", "CLOSING", "CLOSED"] = "OPEN"
+         self.cleanup_errors: list[BaseException] = []
+         self.failed_readers: list[sqlite3.Connection] = []
++        # U2P-R-12: idle readonly connections, never loans; guarded by _condition.
++        self._idle_readers: list[sqlite3.Connection] = []
+         self.trace_callback: Callable[[str], object] | None = None
+         if legacy is not None:
+             self.outside()
+@@ -828,6 +883,47 @@
+                 _notes(primary, [secondary])
+             raise
+ 
++    def _idle_reader(self) -> sqlite3.Connection | None:
++        with self._condition:
++            if self.state != "OPEN" or not self._idle_readers:
++                return None
++            return self._idle_readers.pop()
++
++    def _reuse_reader(self, connection: sqlite3.Connection) -> sqlite3.Connection:
++        """The same settings and validation as _open, on the handle bound at its open.
++
++        try_borrow has already checked identity before any statement here. The handle
++        is never reopened by path, so _open's post-open identity check has nothing new
++        to bind; every later statement is still preceded by the loan's own check.
++        """
++        self.outside()
++        try:
++            self._configure(connection, readonly=True)
++            legacy = self._slots["L"].connection
++            connection.row_factory = legacy.row_factory if legacy is not None else None
++            connection.set_trace_callback(self.trace_callback)
++            return connection
++        except BaseException as primary:
++            try:
++                connection.close()
++            except BaseException as secondary:
++                self.failed_readers.append(connection)
++                self.cleanup_errors.append(secondary)
++                _notes(primary, [secondary])
++            raise
++
++    def _retain_reader(self, connection: sqlite3.Connection) -> bool:
++        """Keep a clean, transaction-free reader idle; False means close it now."""
++        if connection.in_transaction:
++            return False
++        connection.set_authorizer(None)
++        connection.set_trace_callback(None)
++        with self._condition:
++            if self.state != "OPEN" or len(self._idle_readers) >= self._READ_POOL_LIMIT:
++                return False
++            self._idle_readers.append(connection)
++            return True
++
+     def try_borrow(
+         self, lane: _Lane, request: _Request | None = None, *, _independent_read: bool = False
+     ) -> _ConnectionLoan | None:
+@@ -875,7 +971,8 @@
+                 self.coordinator.push(request, "C", loan)
+                 pushed = True
+             if slot.connection is None:
+-                slot.connection = self._open(lane)
++                reader = self._idle_reader() if lane == "R" else None
++                slot.connection = self._open(lane) if reader is None else self._reuse_reader(reader)
+             if lane != "R":
+                 # No caller business SQL is exposed before prior debt is settled.
+                 # Always inspect actual native state, even if a previous flag was clear.
+@@ -970,6 +1067,17 @@
+                 if self.state == "CLOSED":
+                     return
+             errors: list[BaseException] = []
++            # SR17-01: idle readonly readers close first, so the last read-write close
++            # can still checkpoint and remove the WAL as it did without idle readers.
++            with self._condition:
++                idle, self._idle_readers = self._idle_readers, []
++            unclosed: list[sqlite3.Connection] = []
++            for connection in idle:
++                try:
++                    connection.close()
++                except BaseException as error:
++                    errors.append(error)
++                    unclosed.append(connection)
+             for slot in self._slots.values():
+                 with slot.mutex:
+                     if slot.connection is not None:
+@@ -985,6 +1093,8 @@
+                     self.failed_readers.remove(connection)
+                 except BaseException as error:
+                     errors.append(error)
++            # Same debt as a failed reader close: retried by the next close().
++            self.failed_readers.extend(unclosed)
+             self.cleanup_errors.extend(errors)
+             if errors:
+                 _notes(errors[0], errors[1:])
+@@ -1092,8 +1202,12 @@
+             if self.loan is not None:
+                 if sql.strip().upper().startswith("BEGIN") and self.loan.request is not None:
+                     self.owner.coordinator.start_transaction(self.loan.request)
++                self.loan._note(sql)
+                 return self.materialize(self.loan._check(), sql, parameters)
+             with self.owner.borrow("R") as loan:
++                # One check per R read: borrow's own check just ran, then this statement.
++                loan._note(sql)
++                loan.acquired_checked = True
+                 return self.materialize(loan._check(), sql, parameters)
+ 
+         result: _RowsCursor = self.run(operation)

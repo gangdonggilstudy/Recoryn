@@ -1,0 +1,356 @@
+{
+ "tree": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-ci-r22\\analysis-root\\tree-main",
+ "python": "3.13.1",
+ "rows": [
+  {
+   "kind": "bare_import",
+   "repeat": 0,
+   "seconds": 0.599
+  },
+  {
+   "kind": "checkpoint_image",
+   "repeat": 0,
+   "tracks": 2,
+   "stage": 13,
+   "status": "READY",
+   "seconds": 0.844,
+   "worker_alive": false
+  },
+  {
+   "kind": "bare_import",
+   "repeat": 1,
+   "seconds": 0.609
+  },
+  {
+   "kind": "checkpoint_image",
+   "repeat": 1,
+   "tracks": 2,
+   "stage": 13,
+   "status": "READY",
+   "seconds": 0.867,
+   "worker_alive": false
+  },
+  {
+   "kind": "bare_import",
+   "repeat": 2,
+   "seconds": 0.673
+  },
+  {
+   "kind": "checkpoint_image",
+   "repeat": 2,
+   "tracks": 2,
+   "stage": 13,
+   "status": "READY",
+   "seconds": 0.857,
+   "worker_alive": false
+  },
+  {
+   "kind": "bare_import",
+   "repeat": 3,
+   "seconds": 0.554
+  },
+  {
+   "kind": "checkpoint_image",
+   "repeat": 3,
+   "tracks": 2,
+   "stage": 13,
+   "status": "READY",
+   "seconds": 1.255,
+   "worker_alive": false
+  },
+  {
+   "kind": "bare_import",
+   "repeat": 4,
+   "seconds": 0.688
+  },
+  {
+   "kind": "checkpoint_image",
+   "repeat": 4,
+   "tracks": 2,
+   "stage": 13,
+   "status": "READY",
+   "seconds": 0.86,
+   "worker_alive": false
+  },
+  {
+   "kind": "bare_import",
+   "repeat": 5,
+   "seconds": 0.725
+  },
+  {
+   "kind": "checkpoint_image",
+   "repeat": 5,
+   "tracks": 2,
+   "stage": 13,
+   "status": "READY",
+   "seconds": 0.785,
+   "worker_alive": false
+  },
+  {
+   "kind": "bare_import",
+   "repeat": 6,
+   "seconds": 0.521
+  },
+  {
+   "kind": "checkpoint_image",
+   "repeat": 6,
+   "tracks": 2,
+   "stage": 13,
+   "status": "READY",
+   "seconds": 0.758,
+   "worker_alive": false
+  },
+  {
+   "kind": "bare_import",
+   "repeat": 7,
+   "seconds": 0.426
+  },
+  {
+   "kind": "checkpoint_image",
+   "repeat": 7,
+   "tracks": 2,
+   "stage": 13,
+   "status": "READY",
+   "seconds": 0.554,
+   "worker_alive": false
+  },
+  {
+   "kind": "bare_import",
+   "repeat": 8,
+   "seconds": 0.358
+  },
+  {
+   "kind": "checkpoint_image",
+   "repeat": 8,
+   "tracks": 2,
+   "stage": 13,
+   "status": "READY",
+   "seconds": 0.556,
+   "worker_alive": false
+  },
+  {
+   "kind": "bare_import",
+   "repeat": 9,
+   "seconds": 0.374
+  },
+  {
+   "kind": "checkpoint_image",
+   "repeat": 9,
+   "tracks": 2,
+   "stage": 13,
+   "status": "READY",
+   "seconds": 0.596,
+   "worker_alive": false
+  },
+  {
+   "kind": "bare_import",
+   "repeat": 10,
+   "seconds": 0.328
+  },
+  {
+   "kind": "checkpoint_image",
+   "repeat": 10,
+   "tracks": 2,
+   "stage": 13,
+   "status": "READY",
+   "seconds": 0.491,
+   "worker_alive": false
+  },
+  {
+   "kind": "bare_import",
+   "repeat": 11,
+   "seconds": 0.334
+  },
+  {
+   "kind": "checkpoint_image",
+   "repeat": 11,
+   "tracks": 2,
+   "stage": 13,
+   "status": "READY",
+   "seconds": 0.536,
+   "worker_alive": false
+  },
+  {
+   "kind": "bare_import",
+   "repeat": 12,
+   "seconds": 0.32
+  },
+  {
+   "kind": "checkpoint_image",
+   "repeat": 12,
+   "tracks": 2,
+   "stage": 13,
+   "status": "READY",
+   "seconds": 0.49,
+   "worker_alive": false
+  },
+  {
+   "kind": "bare_import",
+   "repeat": 13,
+   "seconds": 0.351
+  },
+  {
+   "kind": "checkpoint_image",
+   "repeat": 13,
+   "tracks": 2,
+   "stage": 13,
+   "status": "READY",
+   "seconds": 0.473,
+   "worker_alive": false
+  },
+  {
+   "kind": "bare_import",
+   "repeat": 14,
+   "seconds": 0.314
+  },
+  {
+   "kind": "checkpoint_image",
+   "repeat": 14,
+   "tracks": 2,
+   "stage": 13,
+   "status": "READY",
+   "seconds": 0.494,
+   "worker_alive": false
+  },
+  {
+   "kind": "bare_import",
+   "repeat": 15,
+   "seconds": 0.294
+  },
+  {
+   "kind": "checkpoint_image",
+   "repeat": 15,
+   "tracks": 2,
+   "stage": 13,
+   "status": "READY",
+   "seconds": 0.499,
+   "worker_alive": false
+  },
+  {
+   "kind": "bare_import",
+   "repeat": 16,
+   "seconds": 0.32
+  },
+  {
+   "kind": "checkpoint_image",
+   "repeat": 16,
+   "tracks": 2,
+   "stage": 13,
+   "status": "READY",
+   "seconds": 0.492,
+   "worker_alive": false
+  },
+  {
+   "kind": "bare_import",
+   "repeat": 17,
+   "seconds": 0.346
+  },
+  {
+   "kind": "checkpoint_image",
+   "repeat": 17,
+   "tracks": 2,
+   "stage": 13,
+   "status": "READY",
+   "seconds": 0.484,
+   "worker_alive": false
+  },
+  {
+   "kind": "bare_import",
+   "repeat": 18,
+   "seconds": 0.338
+  },
+  {
+   "kind": "checkpoint_image",
+   "repeat": 18,
+   "tracks": 2,
+   "stage": 13,
+   "status": "READY",
+   "seconds": 0.503,
+   "worker_alive": false
+  },
+  {
+   "kind": "bare_import",
+   "repeat": 19,
+   "seconds": 0.317
+  },
+  {
+   "kind": "checkpoint_image",
+   "repeat": 19,
+   "tracks": 2,
+   "stage": 13,
+   "status": "READY",
+   "seconds": 0.506,
+   "worker_alive": false
+  },
+  {
+   "kind": "bare_import",
+   "repeat": 20,
+   "seconds": 0.317
+  },
+  {
+   "kind": "checkpoint_image",
+   "repeat": 20,
+   "tracks": 2,
+   "stage": 13,
+   "status": "READY",
+   "seconds": 0.505,
+   "worker_alive": false
+  },
+  {
+   "kind": "bare_import",
+   "repeat": 21,
+   "seconds": 0.326
+  },
+  {
+   "kind": "checkpoint_image",
+   "repeat": 21,
+   "tracks": 2,
+   "stage": 13,
+   "status": "READY",
+   "seconds": 0.525,
+   "worker_alive": false
+  },
+  {
+   "kind": "bare_import",
+   "repeat": 22,
+   "seconds": 0.316
+  },
+  {
+   "kind": "checkpoint_image",
+   "repeat": 22,
+   "tracks": 2,
+   "stage": 13,
+   "status": "READY",
+   "seconds": 0.486,
+   "worker_alive": false
+  },
+  {
+   "kind": "bare_import",
+   "repeat": 23,
+   "seconds": 0.304
+  },
+  {
+   "kind": "checkpoint_image",
+   "repeat": 23,
+   "tracks": 2,
+   "stage": 13,
+   "status": "READY",
+   "seconds": 0.503,
+   "worker_alive": false
+  },
+  {
+   "kind": "bare_import",
+   "repeat": 24,
+   "seconds": 0.378
+  },
+  {
+   "kind": "checkpoint_image",
+   "repeat": 24,
+   "tracks": 2,
+   "stage": 13,
+   "status": "READY",
+   "seconds": 0.506,
+   "worker_alive": false
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+fix: keep recording status visible when the AI tick fails
+
+During a recording a leftover deletion-journal entry made the live
+transcription tick raise on every timer tick. The exception escaped the
+main window tick before the storage error indicator, device alerts,
+track health, accepted audio, meters and pending deletions were
+updated, so the window kept showing a healthy recording while capture
+had stopped writing.
+
+Run all recording sections before the AI tick, and isolate the AI tick
+and the chunk read with the safe read error set. A failed chunk read
+shows the accepted audio as unknown and the tick continues. Recording
+and storage paths are unchanged.
+
+Add sixteen rows that flip the reproduction and pin the section order,
+record the cases in docs/testing/gs-p01-x1-tick-cases.md, and the
+independent reviews in docs/reviews/gs-p01-x1-tick-fix-review.md.

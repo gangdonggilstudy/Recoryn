@@ -1,0 +1,5 @@
+backup: Recoryn orchestration records after reboot 2 [skip ci]
+
+Adds the PRIV-QTIMER-S3 candidate, reviews and publish package, the
+GS-P01 contract and decisions, the G1U scope and decisions, the UI
+receipt sweep, the R16 work in progress and the CI evidence.

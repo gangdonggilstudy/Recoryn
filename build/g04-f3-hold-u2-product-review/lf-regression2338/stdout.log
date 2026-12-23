@@ -1,0 +1,3289 @@
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 15%]
+........................................................................ [ 18%]
+........................................................................ [ 21%]
+........................................................................ [ 24%]
+........................................................................ [ 27%]
+........................................................................ [ 30%]
+........................................................................ [ 33%]
+........................................................................ [ 36%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+................................................F.......FFF.......FFFFFF [ 55%]
+FF.............F........................................................ [ 58%]
+........................................................................ [ 61%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+..............................................FFFFFFFFFF................ [ 89%]
+....FF............................F......F.............................. [ 92%]
+..........................FF......................................FF.... [ 95%]
+FF.................................................F...F..F............. [ 98%]
+..................................                                       [100%]
+================================== FAILURES ===================================
+__________________ test_management_wire_types[G09a-X-CAW-01] __________________
+
+row = {'id': 'G09a-X-CAW-01', 'raw_hex': '7b22616e63686f725f6964656e74697479223a7b2266696c655f69645f686578223a22313131313131...03030303030303030303030227d2c2276657273696f6e223a317d', 'kind': 'BINDINGS', 'expected': 'ROUNDTRIP_HAND_B1_FROZEN_IO0'}
+tmp_path = WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/lf-regression2338/pytest-temp/test_management_wire_types_G090')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023E73403930>
+
+    @pytest.mark.parametrize("row", _WIRE_CAW, ids=[row["id"] for row in _WIRE_CAW])
+    def test_management_wire_types(row, tmp_path, monkeypatch):
+        raw = bytes.fromhex(row["raw_hex"])
+        if row["id"] == "G09a-X-CAW-01":
+            caller = tmp_path / "caller-bindings-hand.json"
+            caller.write_bytes(raw)
+            assert caller.read_bytes() == raw
+        digest_events = []
+        if row["id"] == "G09a-X-CAW-12":
+            positive = _WIRE_FIXTURE["hand6"]["PROGRESS"]["raw_utf8"].encode()
+            with _management_no_io([]):
+                good = s.decode_management(positive, kind=s.ManagementObjectKind.PROGRESS)
+                assert s.encode_management(good) == positive
+            real = s._mp_record_digest
+    
+            @functools.wraps(real)
+            def observe(value):
+                digest_events.append(
+                    {
+                        "length": len(value),
+                        "file": real.__code__.co_filename,
+                        "globals_schema": real.__globals__ is vars(s),
+                    }
+                )
+                return real(value)
+    
+            monkeypatch.setattr(s, "_mp_record_digest", observe)
+            assert (
+                len(raw) == 282
+                and hashlib.sha256(raw).hexdigest()
+                == "e5c5016fe2f1fefd627e9341986573fcf5045e98e6924fb3741ab4d2a4ec9ba0"
+            )
+        with _management_no_io([]):
+            document, error = _wire_capture(
+                lambda: s.decode_management(raw, kind=getattr(s.ManagementObjectKind, row["kind"]))
+            )
+            if row["expected"] == "MALFORMED":
+                goal = (
+                    "CAW12_MUST_REJECT_AFTER_ACTUAL_PROGRESS"
+                    if row["id"] == "G09a-X-CAW-12"
+                    else "CANONICAL_RAW_MUST_REJECT_AFTER_ACTUAL_BINDINGS"
+                    if row["id"] in {"G09a-X-CAW-25", "G09a-X-CAW-26"}
+                    else "CAW_HAND_MUST_REJECT_AFTER_ACTUAL_API"
+                )
+                _wire_closed(error, goal)
+                assert error.__cause__ is None and error.__context__ is None
+            else:
+>               assert error is None, "CAW_HAND_NORMAL_MUST_RETURN"
+E               AssertionError: CAW_HAND_NORMAL_MUST_RETURN
+E               assert AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat') is None
+
+tests\unit\test_schema_catalog.py:520: AssertionError
+__________________ test_management_wire_types[G09a-X-CAW-09] __________________
+
+row = {'id': 'G09a-X-CAW-09', 'raw_hex': '7b22616e63686f725f6964656e74697479223a7b2266696c655f69645f686578223a22313131313131...6578223a2230303030303030303030303030303030227d2c2276657273696f6e223a317d', 'kind': 'BINDINGS', 'expected': 'MALFORMED'}
+tmp_path = WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/lf-regression2338/pytest-temp/test_management_wire_types_G098')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023E754606E0>
+
+    @pytest.mark.parametrize("row", _WIRE_CAW, ids=[row["id"] for row in _WIRE_CAW])
+    def test_management_wire_types(row, tmp_path, monkeypatch):
+        raw = bytes.fromhex(row["raw_hex"])
+        if row["id"] == "G09a-X-CAW-01":
+            caller = tmp_path / "caller-bindings-hand.json"
+            caller.write_bytes(raw)
+            assert caller.read_bytes() == raw
+        digest_events = []
+        if row["id"] == "G09a-X-CAW-12":
+            positive = _WIRE_FIXTURE["hand6"]["PROGRESS"]["raw_utf8"].encode()
+            with _management_no_io([]):
+                good = s.decode_management(positive, kind=s.ManagementObjectKind.PROGRESS)
+                assert s.encode_management(good) == positive
+            real = s._mp_record_digest
+    
+            @functools.wraps(real)
+            def observe(value):
+                digest_events.append(
+                    {
+                        "length": len(value),
+                        "file": real.__code__.co_filename,
+                        "globals_schema": real.__globals__ is vars(s),
+                    }
+                )
+                return real(value)
+    
+            monkeypatch.setattr(s, "_mp_record_digest", observe)
+            assert (
+                len(raw) == 282
+                and hashlib.sha256(raw).hexdigest()
+                == "e5c5016fe2f1fefd627e9341986573fcf5045e98e6924fb3741ab4d2a4ec9ba0"
+            )
+        with _management_no_io([]):
+            document, error = _wire_capture(
+                lambda: s.decode_management(raw, kind=getattr(s.ManagementObjectKind, row["kind"]))
+            )
+            if row["expected"] == "MALFORMED":
+                goal = (
+                    "CAW12_MUST_REJECT_AFTER_ACTUAL_PROGRESS"
+                    if row["id"] == "G09a-X-CAW-12"
+                    else "CANONICAL_RAW_MUST_REJECT_AFTER_ACTUAL_BINDINGS"
+                    if row["id"] in {"G09a-X-CAW-25", "G09a-X-CAW-26"}
+                    else "CAW_HAND_MUST_REJECT_AFTER_ACTUAL_API"
+                )
+>               _wire_closed(error, goal)
+
+tests\unit\test_schema_catalog.py:517: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+error = AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat')
+goal = 'CAW_HAND_MUST_REJECT_AFTER_ACTUAL_API', kind = 'MALFORMED'
+
+    def _wire_closed(error, goal="WIRE_EXPECTED_MALFORMED_AFTER_ACTUAL_API", kind="MALFORMED"):
+        assert error is not None, goal
+>       assert type(error) is s.SchemaWireError
+E       AssertionError: assert <class 'AssertionError'> is <class 'recoryn.schema.SchemaWireError'>
+E        +  where <class 'AssertionError'> = type(AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat'))
+E        +  and   <class 'recoryn.schema.SchemaWireError'> = s.SchemaWireError
+
+tests\unit\test_schema_catalog.py:448: AssertionError
+__________________ test_management_wire_types[G09a-X-CAW-10] __________________
+
+row = {'id': 'G09a-X-CAW-10', 'raw_hex': '7b22616e63686f725f6964656e74697479223a7b2266696c655f69645f686578223a22313131313131...6578223a2230303030303030303030303030303030227d2c2276657273696f6e223a317d', 'kind': 'BINDINGS', 'expected': 'MALFORMED'}
+tmp_path = WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/lf-regression2338/pytest-temp/test_management_wire_types_G099')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023E75461240>
+
+    @pytest.mark.parametrize("row", _WIRE_CAW, ids=[row["id"] for row in _WIRE_CAW])
+    def test_management_wire_types(row, tmp_path, monkeypatch):
+        raw = bytes.fromhex(row["raw_hex"])
+        if row["id"] == "G09a-X-CAW-01":
+            caller = tmp_path / "caller-bindings-hand.json"
+            caller.write_bytes(raw)
+            assert caller.read_bytes() == raw
+        digest_events = []
+        if row["id"] == "G09a-X-CAW-12":
+            positive = _WIRE_FIXTURE["hand6"]["PROGRESS"]["raw_utf8"].encode()
+            with _management_no_io([]):
+                good = s.decode_management(positive, kind=s.ManagementObjectKind.PROGRESS)
+                assert s.encode_management(good) == positive
+            real = s._mp_record_digest
+    
+            @functools.wraps(real)
+            def observe(value):
+                digest_events.append(
+                    {
+                        "length": len(value),
+                        "file": real.__code__.co_filename,
+                        "globals_schema": real.__globals__ is vars(s),
+                    }
+                )
+                return real(value)
+    
+            monkeypatch.setattr(s, "_mp_record_digest", observe)
+            assert (
+                len(raw) == 282
+                and hashlib.sha256(raw).hexdigest()
+                == "e5c5016fe2f1fefd627e9341986573fcf5045e98e6924fb3741ab4d2a4ec9ba0"
+            )
+        with _management_no_io([]):
+            document, error = _wire_capture(
+                lambda: s.decode_management(raw, kind=getattr(s.ManagementObjectKind, row["kind"]))
+            )
+            if row["expected"] == "MALFORMED":
+                goal = (
+                    "CAW12_MUST_REJECT_AFTER_ACTUAL_PROGRESS"
+                    if row["id"] == "G09a-X-CAW-12"
+                    else "CANONICAL_RAW_MUST_REJECT_AFTER_ACTUAL_BINDINGS"
+                    if row["id"] in {"G09a-X-CAW-25", "G09a-X-CAW-26"}
+                    else "CAW_HAND_MUST_REJECT_AFTER_ACTUAL_API"
+                )
+>               _wire_closed(error, goal)
+
+tests\unit\test_schema_catalog.py:517: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+error = AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat')
+goal = 'CAW_HAND_MUST_REJECT_AFTER_ACTUAL_API', kind = 'MALFORMED'
+
+    def _wire_closed(error, goal="WIRE_EXPECTED_MALFORMED_AFTER_ACTUAL_API", kind="MALFORMED"):
+        assert error is not None, goal
+>       assert type(error) is s.SchemaWireError
+E       AssertionError: assert <class 'AssertionError'> is <class 'recoryn.schema.SchemaWireError'>
+E        +  where <class 'AssertionError'> = type(AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat'))
+E        +  and   <class 'recoryn.schema.SchemaWireError'> = s.SchemaWireError
+
+tests\unit\test_schema_catalog.py:448: AssertionError
+__________________ test_management_wire_types[G09a-X-CAW-11] __________________
+
+row = {'id': 'G09a-X-CAW-11', 'raw_hex': '7b22616e63686f725f6964656e74697479223a7b2266696c655f69645f686578223a22313131313131...6578223a2230303030303030303030303030303030227d2c2276657273696f6e223a317d', 'kind': 'BINDINGS', 'expected': 'MALFORMED'}
+tmp_path = WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/lf-regression2338/pytest-temp/test_management_wire_types_G0910')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023E75460600>
+
+    @pytest.mark.parametrize("row", _WIRE_CAW, ids=[row["id"] for row in _WIRE_CAW])
+    def test_management_wire_types(row, tmp_path, monkeypatch):
+        raw = bytes.fromhex(row["raw_hex"])
+        if row["id"] == "G09a-X-CAW-01":
+            caller = tmp_path / "caller-bindings-hand.json"
+            caller.write_bytes(raw)
+            assert caller.read_bytes() == raw
+        digest_events = []
+        if row["id"] == "G09a-X-CAW-12":
+            positive = _WIRE_FIXTURE["hand6"]["PROGRESS"]["raw_utf8"].encode()
+            with _management_no_io([]):
+                good = s.decode_management(positive, kind=s.ManagementObjectKind.PROGRESS)
+                assert s.encode_management(good) == positive
+            real = s._mp_record_digest
+    
+            @functools.wraps(real)
+            def observe(value):
+                digest_events.append(
+                    {
+                        "length": len(value),
+                        "file": real.__code__.co_filename,
+                        "globals_schema": real.__globals__ is vars(s),
+                    }
+                )
+                return real(value)
+    
+            monkeypatch.setattr(s, "_mp_record_digest", observe)
+            assert (
+                len(raw) == 282
+                and hashlib.sha256(raw).hexdigest()
+                == "e5c5016fe2f1fefd627e9341986573fcf5045e98e6924fb3741ab4d2a4ec9ba0"
+            )
+        with _management_no_io([]):
+            document, error = _wire_capture(
+                lambda: s.decode_management(raw, kind=getattr(s.ManagementObjectKind, row["kind"]))
+            )
+            if row["expected"] == "MALFORMED":
+                goal = (
+                    "CAW12_MUST_REJECT_AFTER_ACTUAL_PROGRESS"
+                    if row["id"] == "G09a-X-CAW-12"
+                    else "CANONICAL_RAW_MUST_REJECT_AFTER_ACTUAL_BINDINGS"
+                    if row["id"] in {"G09a-X-CAW-25", "G09a-X-CAW-26"}
+                    else "CAW_HAND_MUST_REJECT_AFTER_ACTUAL_API"
+                )
+>               _wire_closed(error, goal)
+
+tests\unit\test_schema_catalog.py:517: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+error = AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat')
+goal = 'CAW_HAND_MUST_REJECT_AFTER_ACTUAL_API', kind = 'MALFORMED'
+
+    def _wire_closed(error, goal="WIRE_EXPECTED_MALFORMED_AFTER_ACTUAL_API", kind="MALFORMED"):
+        assert error is not None, goal
+>       assert type(error) is s.SchemaWireError
+E       AssertionError: assert <class 'AssertionError'> is <class 'recoryn.schema.SchemaWireError'>
+E        +  where <class 'AssertionError'> = type(AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat'))
+E        +  and   <class 'recoryn.schema.SchemaWireError'> = s.SchemaWireError
+
+tests\unit\test_schema_catalog.py:448: AssertionError
+__________________ test_management_wire_types[G09a-X-CAW-19] __________________
+
+row = {'id': 'G09a-X-CAW-19', 'raw_hex': '7b22616e63686f725f6964656e74697479223a7b2266696c655f69645f686578223a22313131313131...6578223a2230303030303030303030303030303030227d2c2276657273696f6e223a317d', 'kind': 'BINDINGS', 'expected': 'MALFORMED'}
+tmp_path = WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/lf-regression2338/pytest-temp/test_management_wire_types_G0918')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023E754629E0>
+
+    @pytest.mark.parametrize("row", _WIRE_CAW, ids=[row["id"] for row in _WIRE_CAW])
+    def test_management_wire_types(row, tmp_path, monkeypatch):
+        raw = bytes.fromhex(row["raw_hex"])
+        if row["id"] == "G09a-X-CAW-01":
+            caller = tmp_path / "caller-bindings-hand.json"
+            caller.write_bytes(raw)
+            assert caller.read_bytes() == raw
+        digest_events = []
+        if row["id"] == "G09a-X-CAW-12":
+            positive = _WIRE_FIXTURE["hand6"]["PROGRESS"]["raw_utf8"].encode()
+            with _management_no_io([]):
+                good = s.decode_management(positive, kind=s.ManagementObjectKind.PROGRESS)
+                assert s.encode_management(good) == positive
+            real = s._mp_record_digest
+    
+            @functools.wraps(real)
+            def observe(value):
+                digest_events.append(
+                    {
+                        "length": len(value),
+                        "file": real.__code__.co_filename,
+                        "globals_schema": real.__globals__ is vars(s),
+                    }
+                )
+                return real(value)
+    
+            monkeypatch.setattr(s, "_mp_record_digest", observe)
+            assert (
+                len(raw) == 282
+                and hashlib.sha256(raw).hexdigest()
+                == "e5c5016fe2f1fefd627e9341986573fcf5045e98e6924fb3741ab4d2a4ec9ba0"
+            )
+        with _management_no_io([]):
+            document, error = _wire_capture(
+                lambda: s.decode_management(raw, kind=getattr(s.ManagementObjectKind, row["kind"]))
+            )
+            if row["expected"] == "MALFORMED":
+                goal = (
+                    "CAW12_MUST_REJECT_AFTER_ACTUAL_PROGRESS"
+                    if row["id"] == "G09a-X-CAW-12"
+                    else "CANONICAL_RAW_MUST_REJECT_AFTER_ACTUAL_BINDINGS"
+                    if row["id"] in {"G09a-X-CAW-25", "G09a-X-CAW-26"}
+                    else "CAW_HAND_MUST_REJECT_AFTER_ACTUAL_API"
+                )
+>               _wire_closed(error, goal)
+
+tests\unit\test_schema_catalog.py:517: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+error = AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat')
+goal = 'CAW_HAND_MUST_REJECT_AFTER_ACTUAL_API', kind = 'MALFORMED'
+
+    def _wire_closed(error, goal="WIRE_EXPECTED_MALFORMED_AFTER_ACTUAL_API", kind="MALFORMED"):
+        assert error is not None, goal
+>       assert type(error) is s.SchemaWireError
+E       AssertionError: assert <class 'AssertionError'> is <class 'recoryn.schema.SchemaWireError'>
+E        +  where <class 'AssertionError'> = type(AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat'))
+E        +  and   <class 'recoryn.schema.SchemaWireError'> = s.SchemaWireError
+
+tests\unit\test_schema_catalog.py:448: AssertionError
+__________________ test_management_wire_types[G09a-X-CAW-20] __________________
+
+row = {'id': 'G09a-X-CAW-20', 'raw_hex': '7b22616e63686f725f6964656e74697479223a7b2266696c655f69645f686578223a22313131313131...6578223a2230303030303030303030303030303030227d2c2276657273696f6e223a317d', 'kind': 'BINDINGS', 'expected': 'MALFORMED'}
+tmp_path = WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/lf-regression2338/pytest-temp/test_management_wire_types_G0919')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023E754610F0>
+
+    @pytest.mark.parametrize("row", _WIRE_CAW, ids=[row["id"] for row in _WIRE_CAW])
+    def test_management_wire_types(row, tmp_path, monkeypatch):
+        raw = bytes.fromhex(row["raw_hex"])
+        if row["id"] == "G09a-X-CAW-01":
+            caller = tmp_path / "caller-bindings-hand.json"
+            caller.write_bytes(raw)
+            assert caller.read_bytes() == raw
+        digest_events = []
+        if row["id"] == "G09a-X-CAW-12":
+            positive = _WIRE_FIXTURE["hand6"]["PROGRESS"]["raw_utf8"].encode()
+            with _management_no_io([]):
+                good = s.decode_management(positive, kind=s.ManagementObjectKind.PROGRESS)
+                assert s.encode_management(good) == positive
+            real = s._mp_record_digest
+    
+            @functools.wraps(real)
+            def observe(value):
+                digest_events.append(
+                    {
+                        "length": len(value),
+                        "file": real.__code__.co_filename,
+                        "globals_schema": real.__globals__ is vars(s),
+                    }
+                )
+                return real(value)
+    
+            monkeypatch.setattr(s, "_mp_record_digest", observe)
+            assert (
+                len(raw) == 282
+                and hashlib.sha256(raw).hexdigest()
+                == "e5c5016fe2f1fefd627e9341986573fcf5045e98e6924fb3741ab4d2a4ec9ba0"
+            )
+        with _management_no_io([]):
+            document, error = _wire_capture(
+                lambda: s.decode_management(raw, kind=getattr(s.ManagementObjectKind, row["kind"]))
+            )
+            if row["expected"] == "MALFORMED":
+                goal = (
+                    "CAW12_MUST_REJECT_AFTER_ACTUAL_PROGRESS"
+                    if row["id"] == "G09a-X-CAW-12"
+                    else "CANONICAL_RAW_MUST_REJECT_AFTER_ACTUAL_BINDINGS"
+                    if row["id"] in {"G09a-X-CAW-25", "G09a-X-CAW-26"}
+                    else "CAW_HAND_MUST_REJECT_AFTER_ACTUAL_API"
+                )
+>               _wire_closed(error, goal)
+
+tests\unit\test_schema_catalog.py:517: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+error = AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat')
+goal = 'CAW_HAND_MUST_REJECT_AFTER_ACTUAL_API', kind = 'MALFORMED'
+
+    def _wire_closed(error, goal="WIRE_EXPECTED_MALFORMED_AFTER_ACTUAL_API", kind="MALFORMED"):
+        assert error is not None, goal
+>       assert type(error) is s.SchemaWireError
+E       AssertionError: assert <class 'AssertionError'> is <class 'recoryn.schema.SchemaWireError'>
+E        +  where <class 'AssertionError'> = type(AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat'))
+E        +  and   <class 'recoryn.schema.SchemaWireError'> = s.SchemaWireError
+
+tests\unit\test_schema_catalog.py:448: AssertionError
+__________________ test_management_wire_types[G09a-X-CAW-21] __________________
+
+row = {'id': 'G09a-X-CAW-21', 'raw_hex': '7b22616e63686f725f6964656e74697479223a7b2266696c655f69645f686578223a22414141414141...6578223a2230303030303030303030303030303030227d2c2276657273696f6e223a317d', 'kind': 'BINDINGS', 'expected': 'MALFORMED'}
+tmp_path = WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/lf-regression2338/pytest-temp/test_management_wire_types_G0920')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023E75461B00>
+
+    @pytest.mark.parametrize("row", _WIRE_CAW, ids=[row["id"] for row in _WIRE_CAW])
+    def test_management_wire_types(row, tmp_path, monkeypatch):
+        raw = bytes.fromhex(row["raw_hex"])
+        if row["id"] == "G09a-X-CAW-01":
+            caller = tmp_path / "caller-bindings-hand.json"
+            caller.write_bytes(raw)
+            assert caller.read_bytes() == raw
+        digest_events = []
+        if row["id"] == "G09a-X-CAW-12":
+            positive = _WIRE_FIXTURE["hand6"]["PROGRESS"]["raw_utf8"].encode()
+            with _management_no_io([]):
+                good = s.decode_management(positive, kind=s.ManagementObjectKind.PROGRESS)
+                assert s.encode_management(good) == positive
+            real = s._mp_record_digest
+    
+            @functools.wraps(real)
+            def observe(value):
+                digest_events.append(
+                    {
+                        "length": len(value),
+                        "file": real.__code__.co_filename,
+                        "globals_schema": real.__globals__ is vars(s),
+                    }
+                )
+                return real(value)
+    
+            monkeypatch.setattr(s, "_mp_record_digest", observe)
+            assert (
+                len(raw) == 282
+                and hashlib.sha256(raw).hexdigest()
+                == "e5c5016fe2f1fefd627e9341986573fcf5045e98e6924fb3741ab4d2a4ec9ba0"
+            )
+        with _management_no_io([]):
+            document, error = _wire_capture(
+                lambda: s.decode_management(raw, kind=getattr(s.ManagementObjectKind, row["kind"]))
+            )
+            if row["expected"] == "MALFORMED":
+                goal = (
+                    "CAW12_MUST_REJECT_AFTER_ACTUAL_PROGRESS"
+                    if row["id"] == "G09a-X-CAW-12"
+                    else "CANONICAL_RAW_MUST_REJECT_AFTER_ACTUAL_BINDINGS"
+                    if row["id"] in {"G09a-X-CAW-25", "G09a-X-CAW-26"}
+                    else "CAW_HAND_MUST_REJECT_AFTER_ACTUAL_API"
+                )
+>               _wire_closed(error, goal)
+
+tests\unit\test_schema_catalog.py:517: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+error = AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat')
+goal = 'CAW_HAND_MUST_REJECT_AFTER_ACTUAL_API', kind = 'MALFORMED'
+
+    def _wire_closed(error, goal="WIRE_EXPECTED_MALFORMED_AFTER_ACTUAL_API", kind="MALFORMED"):
+        assert error is not None, goal
+>       assert type(error) is s.SchemaWireError
+E       AssertionError: assert <class 'AssertionError'> is <class 'recoryn.schema.SchemaWireError'>
+E        +  where <class 'AssertionError'> = type(AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat'))
+E        +  and   <class 'recoryn.schema.SchemaWireError'> = s.SchemaWireError
+
+tests\unit\test_schema_catalog.py:448: AssertionError
+__________________ test_management_wire_types[G09a-X-CAW-22] __________________
+
+row = {'id': 'G09a-X-CAW-22', 'raw_hex': '7b22616e63686f725f6964656e74697479223a7b2266696c655f69645f686578223a22313131313131...6578223a2230303030303030303030303030303030227d2c2276657273696f6e223a317d', 'kind': 'BINDINGS', 'expected': 'MALFORMED'}
+tmp_path = WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/lf-regression2338/pytest-temp/test_management_wire_types_G0921')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023E75461470>
+
+    @pytest.mark.parametrize("row", _WIRE_CAW, ids=[row["id"] for row in _WIRE_CAW])
+    def test_management_wire_types(row, tmp_path, monkeypatch):
+        raw = bytes.fromhex(row["raw_hex"])
+        if row["id"] == "G09a-X-CAW-01":
+            caller = tmp_path / "caller-bindings-hand.json"
+            caller.write_bytes(raw)
+            assert caller.read_bytes() == raw
+        digest_events = []
+        if row["id"] == "G09a-X-CAW-12":
+            positive = _WIRE_FIXTURE["hand6"]["PROGRESS"]["raw_utf8"].encode()
+            with _management_no_io([]):
+                good = s.decode_management(positive, kind=s.ManagementObjectKind.PROGRESS)
+                assert s.encode_management(good) == positive
+            real = s._mp_record_digest
+    
+            @functools.wraps(real)
+            def observe(value):
+                digest_events.append(
+                    {
+                        "length": len(value),
+                        "file": real.__code__.co_filename,
+                        "globals_schema": real.__globals__ is vars(s),
+                    }
+                )
+                return real(value)
+    
+            monkeypatch.setattr(s, "_mp_record_digest", observe)
+            assert (
+                len(raw) == 282
+                and hashlib.sha256(raw).hexdigest()
+                == "e5c5016fe2f1fefd627e9341986573fcf5045e98e6924fb3741ab4d2a4ec9ba0"
+            )
+        with _management_no_io([]):
+            document, error = _wire_capture(
+                lambda: s.decode_management(raw, kind=getattr(s.ManagementObjectKind, row["kind"]))
+            )
+            if row["expected"] == "MALFORMED":
+                goal = (
+                    "CAW12_MUST_REJECT_AFTER_ACTUAL_PROGRESS"
+                    if row["id"] == "G09a-X-CAW-12"
+                    else "CANONICAL_RAW_MUST_REJECT_AFTER_ACTUAL_BINDINGS"
+                    if row["id"] in {"G09a-X-CAW-25", "G09a-X-CAW-26"}
+                    else "CAW_HAND_MUST_REJECT_AFTER_ACTUAL_API"
+                )
+>               _wire_closed(error, goal)
+
+tests\unit\test_schema_catalog.py:517: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+error = AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat')
+goal = 'CAW_HAND_MUST_REJECT_AFTER_ACTUAL_API', kind = 'MALFORMED'
+
+    def _wire_closed(error, goal="WIRE_EXPECTED_MALFORMED_AFTER_ACTUAL_API", kind="MALFORMED"):
+        assert error is not None, goal
+>       assert type(error) is s.SchemaWireError
+E       AssertionError: assert <class 'AssertionError'> is <class 'recoryn.schema.SchemaWireError'>
+E        +  where <class 'AssertionError'> = type(AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat'))
+E        +  and   <class 'recoryn.schema.SchemaWireError'> = s.SchemaWireError
+
+tests\unit\test_schema_catalog.py:448: AssertionError
+__________________ test_management_wire_types[G09a-X-CAW-23] __________________
+
+row = {'id': 'G09a-X-CAW-23', 'raw_hex': '7b22616e63686f725f6964656e74697479223a7b2266696c655f69645f686578223a22313131313131...6578223a2230303030303030303030303030303030227d2c2276657273696f6e223a317d', 'kind': 'BINDINGS', 'expected': 'MALFORMED'}
+tmp_path = WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/lf-regression2338/pytest-temp/test_management_wire_types_G0922')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023E75461CC0>
+
+    @pytest.mark.parametrize("row", _WIRE_CAW, ids=[row["id"] for row in _WIRE_CAW])
+    def test_management_wire_types(row, tmp_path, monkeypatch):
+        raw = bytes.fromhex(row["raw_hex"])
+        if row["id"] == "G09a-X-CAW-01":
+            caller = tmp_path / "caller-bindings-hand.json"
+            caller.write_bytes(raw)
+            assert caller.read_bytes() == raw
+        digest_events = []
+        if row["id"] == "G09a-X-CAW-12":
+            positive = _WIRE_FIXTURE["hand6"]["PROGRESS"]["raw_utf8"].encode()
+            with _management_no_io([]):
+                good = s.decode_management(positive, kind=s.ManagementObjectKind.PROGRESS)
+                assert s.encode_management(good) == positive
+            real = s._mp_record_digest
+    
+            @functools.wraps(real)
+            def observe(value):
+                digest_events.append(
+                    {
+                        "length": len(value),
+                        "file": real.__code__.co_filename,
+                        "globals_schema": real.__globals__ is vars(s),
+                    }
+                )
+                return real(value)
+    
+            monkeypatch.setattr(s, "_mp_record_digest", observe)
+            assert (
+                len(raw) == 282
+                and hashlib.sha256(raw).hexdigest()
+                == "e5c5016fe2f1fefd627e9341986573fcf5045e98e6924fb3741ab4d2a4ec9ba0"
+            )
+        with _management_no_io([]):
+            document, error = _wire_capture(
+                lambda: s.decode_management(raw, kind=getattr(s.ManagementObjectKind, row["kind"]))
+            )
+            if row["expected"] == "MALFORMED":
+                goal = (
+                    "CAW12_MUST_REJECT_AFTER_ACTUAL_PROGRESS"
+                    if row["id"] == "G09a-X-CAW-12"
+                    else "CANONICAL_RAW_MUST_REJECT_AFTER_ACTUAL_BINDINGS"
+                    if row["id"] in {"G09a-X-CAW-25", "G09a-X-CAW-26"}
+                    else "CAW_HAND_MUST_REJECT_AFTER_ACTUAL_API"
+                )
+>               _wire_closed(error, goal)
+
+tests\unit\test_schema_catalog.py:517: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+error = AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat')
+goal = 'CAW_HAND_MUST_REJECT_AFTER_ACTUAL_API', kind = 'MALFORMED'
+
+    def _wire_closed(error, goal="WIRE_EXPECTED_MALFORMED_AFTER_ACTUAL_API", kind="MALFORMED"):
+        assert error is not None, goal
+>       assert type(error) is s.SchemaWireError
+E       AssertionError: assert <class 'AssertionError'> is <class 'recoryn.schema.SchemaWireError'>
+E        +  where <class 'AssertionError'> = type(AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat'))
+E        +  and   <class 'recoryn.schema.SchemaWireError'> = s.SchemaWireError
+
+tests\unit\test_schema_catalog.py:448: AssertionError
+__________________ test_management_wire_types[G09a-X-CAW-24] __________________
+
+row = {'id': 'G09a-X-CAW-24', 'raw_hex': '7b22616e63686f725f6964656e74697479223a7b2266696c655f69645f686578223a22313131313131...6578223a2230303030303030303030303030303030227d2c2276657273696f6e223a317d', 'kind': 'BINDINGS', 'expected': 'MALFORMED'}
+tmp_path = WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/lf-regression2338/pytest-temp/test_management_wire_types_G0923')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023E754638C0>
+
+    @pytest.mark.parametrize("row", _WIRE_CAW, ids=[row["id"] for row in _WIRE_CAW])
+    def test_management_wire_types(row, tmp_path, monkeypatch):
+        raw = bytes.fromhex(row["raw_hex"])
+        if row["id"] == "G09a-X-CAW-01":
+            caller = tmp_path / "caller-bindings-hand.json"
+            caller.write_bytes(raw)
+            assert caller.read_bytes() == raw
+        digest_events = []
+        if row["id"] == "G09a-X-CAW-12":
+            positive = _WIRE_FIXTURE["hand6"]["PROGRESS"]["raw_utf8"].encode()
+            with _management_no_io([]):
+                good = s.decode_management(positive, kind=s.ManagementObjectKind.PROGRESS)
+                assert s.encode_management(good) == positive
+            real = s._mp_record_digest
+    
+            @functools.wraps(real)
+            def observe(value):
+                digest_events.append(
+                    {
+                        "length": len(value),
+                        "file": real.__code__.co_filename,
+                        "globals_schema": real.__globals__ is vars(s),
+                    }
+                )
+                return real(value)
+    
+            monkeypatch.setattr(s, "_mp_record_digest", observe)
+            assert (
+                len(raw) == 282
+                and hashlib.sha256(raw).hexdigest()
+                == "e5c5016fe2f1fefd627e9341986573fcf5045e98e6924fb3741ab4d2a4ec9ba0"
+            )
+        with _management_no_io([]):
+            document, error = _wire_capture(
+                lambda: s.decode_management(raw, kind=getattr(s.ManagementObjectKind, row["kind"]))
+            )
+            if row["expected"] == "MALFORMED":
+                goal = (
+                    "CAW12_MUST_REJECT_AFTER_ACTUAL_PROGRESS"
+                    if row["id"] == "G09a-X-CAW-12"
+                    else "CANONICAL_RAW_MUST_REJECT_AFTER_ACTUAL_BINDINGS"
+                    if row["id"] in {"G09a-X-CAW-25", "G09a-X-CAW-26"}
+                    else "CAW_HAND_MUST_REJECT_AFTER_ACTUAL_API"
+                )
+>               _wire_closed(error, goal)
+
+tests\unit\test_schema_catalog.py:517: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+error = AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat')
+goal = 'CAW_HAND_MUST_REJECT_AFTER_ACTUAL_API', kind = 'MALFORMED'
+
+    def _wire_closed(error, goal="WIRE_EXPECTED_MALFORMED_AFTER_ACTUAL_API", kind="MALFORMED"):
+        assert error is not None, goal
+>       assert type(error) is s.SchemaWireError
+E       AssertionError: assert <class 'AssertionError'> is <class 'recoryn.schema.SchemaWireError'>
+E        +  where <class 'AssertionError'> = type(AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat'))
+E        +  and   <class 'recoryn.schema.SchemaWireError'> = s.SchemaWireError
+
+tests\unit\test_schema_catalog.py:448: AssertionError
+__________________ test_management_wire_types[G09a-X-CAW-25] __________________
+
+row = {'id': 'G09a-X-CAW-25', 'raw_hex': '7b2022616e63686f725f6964656e74697479223a7b2266696c655f69645f686578223a223131313131...6578223a2230303030303030303030303030303030227d2c2276657273696f6e223a317d', 'kind': 'BINDINGS', 'expected': 'MALFORMED'}
+tmp_path = WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/lf-regression2338/pytest-temp/test_management_wire_types_G0924')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023E75463930>
+
+    @pytest.mark.parametrize("row", _WIRE_CAW, ids=[row["id"] for row in _WIRE_CAW])
+    def test_management_wire_types(row, tmp_path, monkeypatch):
+        raw = bytes.fromhex(row["raw_hex"])
+        if row["id"] == "G09a-X-CAW-01":
+            caller = tmp_path / "caller-bindings-hand.json"
+            caller.write_bytes(raw)
+            assert caller.read_bytes() == raw
+        digest_events = []
+        if row["id"] == "G09a-X-CAW-12":
+            positive = _WIRE_FIXTURE["hand6"]["PROGRESS"]["raw_utf8"].encode()
+            with _management_no_io([]):
+                good = s.decode_management(positive, kind=s.ManagementObjectKind.PROGRESS)
+                assert s.encode_management(good) == positive
+            real = s._mp_record_digest
+    
+            @functools.wraps(real)
+            def observe(value):
+                digest_events.append(
+                    {
+                        "length": len(value),
+                        "file": real.__code__.co_filename,
+                        "globals_schema": real.__globals__ is vars(s),
+                    }
+                )
+                return real(value)
+    
+            monkeypatch.setattr(s, "_mp_record_digest", observe)
+            assert (
+                len(raw) == 282
+                and hashlib.sha256(raw).hexdigest()
+                == "e5c5016fe2f1fefd627e9341986573fcf5045e98e6924fb3741ab4d2a4ec9ba0"
+            )
+        with _management_no_io([]):
+            document, error = _wire_capture(
+                lambda: s.decode_management(raw, kind=getattr(s.ManagementObjectKind, row["kind"]))
+            )
+            if row["expected"] == "MALFORMED":
+                goal = (
+                    "CAW12_MUST_REJECT_AFTER_ACTUAL_PROGRESS"
+                    if row["id"] == "G09a-X-CAW-12"
+                    else "CANONICAL_RAW_MUST_REJECT_AFTER_ACTUAL_BINDINGS"
+                    if row["id"] in {"G09a-X-CAW-25", "G09a-X-CAW-26"}
+                    else "CAW_HAND_MUST_REJECT_AFTER_ACTUAL_API"
+                )
+>               _wire_closed(error, goal)
+
+tests\unit\test_schema_catalog.py:517: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+error = AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat')
+goal = 'CANONICAL_RAW_MUST_REJECT_AFTER_ACTUAL_BINDINGS', kind = 'MALFORMED'
+
+    def _wire_closed(error, goal="WIRE_EXPECTED_MALFORMED_AFTER_ACTUAL_API", kind="MALFORMED"):
+        assert error is not None, goal
+>       assert type(error) is s.SchemaWireError
+E       AssertionError: assert <class 'AssertionError'> is <class 'recoryn.schema.SchemaWireError'>
+E        +  where <class 'AssertionError'> = type(AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat'))
+E        +  and   <class 'recoryn.schema.SchemaWireError'> = s.SchemaWireError
+
+tests\unit\test_schema_catalog.py:448: AssertionError
+__________________ test_management_wire_types[G09a-X-CAW-26] __________________
+
+row = {'id': 'G09a-X-CAW-26', 'raw_hex': '7b22636174616c6f675f6964223a223333333333333333333333333333333333333333333333333333...6578223a2230303030303030303030303030303030227d2c2276657273696f6e223a317d', 'kind': 'BINDINGS', 'expected': 'MALFORMED'}
+tmp_path = WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/lf-regression2338/pytest-temp/test_management_wire_types_G0925')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023E75460EC0>
+
+    @pytest.mark.parametrize("row", _WIRE_CAW, ids=[row["id"] for row in _WIRE_CAW])
+    def test_management_wire_types(row, tmp_path, monkeypatch):
+        raw = bytes.fromhex(row["raw_hex"])
+        if row["id"] == "G09a-X-CAW-01":
+            caller = tmp_path / "caller-bindings-hand.json"
+            caller.write_bytes(raw)
+            assert caller.read_bytes() == raw
+        digest_events = []
+        if row["id"] == "G09a-X-CAW-12":
+            positive = _WIRE_FIXTURE["hand6"]["PROGRESS"]["raw_utf8"].encode()
+            with _management_no_io([]):
+                good = s.decode_management(positive, kind=s.ManagementObjectKind.PROGRESS)
+                assert s.encode_management(good) == positive
+            real = s._mp_record_digest
+    
+            @functools.wraps(real)
+            def observe(value):
+                digest_events.append(
+                    {
+                        "length": len(value),
+                        "file": real.__code__.co_filename,
+                        "globals_schema": real.__globals__ is vars(s),
+                    }
+                )
+                return real(value)
+    
+            monkeypatch.setattr(s, "_mp_record_digest", observe)
+            assert (
+                len(raw) == 282
+                and hashlib.sha256(raw).hexdigest()
+                == "e5c5016fe2f1fefd627e9341986573fcf5045e98e6924fb3741ab4d2a4ec9ba0"
+            )
+        with _management_no_io([]):
+            document, error = _wire_capture(
+                lambda: s.decode_management(raw, kind=getattr(s.ManagementObjectKind, row["kind"]))
+            )
+            if row["expected"] == "MALFORMED":
+                goal = (
+                    "CAW12_MUST_REJECT_AFTER_ACTUAL_PROGRESS"
+                    if row["id"] == "G09a-X-CAW-12"
+                    else "CANONICAL_RAW_MUST_REJECT_AFTER_ACTUAL_BINDINGS"
+                    if row["id"] in {"G09a-X-CAW-25", "G09a-X-CAW-26"}
+                    else "CAW_HAND_MUST_REJECT_AFTER_ACTUAL_API"
+                )
+>               _wire_closed(error, goal)
+
+tests\unit\test_schema_catalog.py:517: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+error = AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat')
+goal = 'CANONICAL_RAW_MUST_REJECT_AFTER_ACTUAL_BINDINGS', kind = 'MALFORMED'
+
+    def _wire_closed(error, goal="WIRE_EXPECTED_MALFORMED_AFTER_ACTUAL_API", kind="MALFORMED"):
+        assert error is not None, goal
+>       assert type(error) is s.SchemaWireError
+E       AssertionError: assert <class 'AssertionError'> is <class 'recoryn.schema.SchemaWireError'>
+E        +  where <class 'AssertionError'> = type(AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat'))
+E        +  and   <class 'recoryn.schema.SchemaWireError'> = s.SchemaWireError
+
+tests\unit\test_schema_catalog.py:448: AssertionError
+_________________ test_management_tagged_null[G09a-X-CAN-18] __________________
+
+row = {'id': 'G09a-X-CAN-18', 'kind': 'BINDINGS', 'positive_raw': '{"anchor_identity":{"file_id_hex":"1111111111111111111111...ty":{"file_id_hex":"22222222222222222222222222222222","kind":"DIR","volume_hex":"0000000000000000"},"version":1}', ...}
+
+    @pytest.mark.parametrize("row", _WIRE_CAN, ids=[row["id"] for row in _WIRE_CAN])
+    def test_management_tagged_null(row):
+        positive = row["positive_raw"].encode()
+        raw = row["raw_utf8"].encode()
+        with _management_no_io([]):
+            good, error = _wire_capture(
+                lambda: s.decode_management(positive, kind=getattr(s.ManagementObjectKind, row["kind"]))
+            )
+>           assert error is None, "CAN_COMPLETE_NORMAL_COUNTERPART_MUST_RETURN"
+E           AssertionError: CAN_COMPLETE_NORMAL_COUNTERPART_MUST_RETURN
+E           assert AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat') is None
+
+tests\unit\test_schema_catalog.py:548: AssertionError
+_____________ test_regression_plan_selected_plan_case[P01-normal] _____________
+
+_plan_hand = {'hand_model': {'approval_digest': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'commit_order':...6c1625a0c28e20620ae7', 'derived_candidate_utf8_bytes': 2564, 'error_stage': 'commit_order 정확 순열/target 참조', ...}, ...]}
+index = 0
+
+    @pytest.mark.parametrize("index", range(9), ids=_plan_LABELS)
+    def test_regression_plan_selected_plan_case(_plan_hand: dict[str, Any], index: int) -> None:
+        raw = _plan_hand["hand_canonical_utf8"].encode("utf-8")
+>       document, error = _plan_capture(_plan_LABELS[index] + ":control", lambda: _decode_PLAN(raw))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_management_wire_api.py:540: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\test_management_wire_api.py:485: in _plan_capture
+    result = call()
+             ^^^^^^
+tests\unit\test_management_wire_api.py:540: in <lambda>
+    document, error = _plan_capture(_plan_LABELS[index] + ":control", lambda: _decode_PLAN(raw))
+                                                                              ^^^^^^^^^^^^^^^^^
+tests\unit\test_management_wire_api.py:221: in _decode_PLAN
+    return s.decode_management(raw, kind=s.ManagementObjectKind.PLAN)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\test_schema_catalog.py:386: in observed
+    value = real(*args, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:2336: in decode_management
+    return _mn_decode_plan(raw)
+           ^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1682: in _mn_decode_plan
+    document = _mn_document(value)
+               ^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1639: in _mn_document
+    targets = tuple(
+src\recoryn\schema.py:1640: in <genexpr>
+    _mn_target(item, operation, dataset, kind) for item in _mb_array(obj["targets"])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1560: in _mn_target
+    _mb_name(physical["name"]),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:933: in _mb_name
+    or (len(value.encode("utf-16-le")) > 510)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\encodings\__init__.py:99: in search_function
+    mod = __import__('encodings.' + modname, fromlist=_import_tail,
+shibokensupport/signature/loader.py:72: in feature_imported
+    ???
+shibokensupport/feature.py:148: in feature_imported
+    ???
+shibokensupport/feature.py:159: in _mod_uses_pyside
+    ???
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1256: in getsource
+    lines, lnum = getsourcelines(object)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1238: in getsourcelines
+    lines, lnum = findsource(object)
+                  ^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1074: in findsource
+    lines = linecache.getlines(file, module.__dict__)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:41: in getlines
+    return updatecache(filename, module_globals)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:100: in updatecache
+    stat = os.stat(fullname)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = ('C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\encodings\\utf_16_le.py',)
+kwargs = {}
+
+    def stop(*args, **kwargs):
+        events.append(name)
+>       raise AssertionError("MANAGEMENT_IO_ATTEMPT:" + name)
+E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat
+
+tests\unit\test_schema_catalog.py:299: AssertionError
+_______________ test_regression_plan_selected_plan_case[P02-A] ________________
+
+_plan_hand = {'hand_model': {'approval_digest': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'commit_order':...6c1625a0c28e20620ae7', 'derived_candidate_utf8_bytes': 2564, 'error_stage': 'commit_order 정확 순열/target 참조', ...}, ...]}
+index = 1
+
+    @pytest.mark.parametrize("index", range(9), ids=_plan_LABELS)
+    def test_regression_plan_selected_plan_case(_plan_hand: dict[str, Any], index: int) -> None:
+        raw = _plan_hand["hand_canonical_utf8"].encode("utf-8")
+>       document, error = _plan_capture(_plan_LABELS[index] + ":control", lambda: _decode_PLAN(raw))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_management_wire_api.py:540: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\test_management_wire_api.py:485: in _plan_capture
+    result = call()
+             ^^^^^^
+tests\unit\test_management_wire_api.py:540: in <lambda>
+    document, error = _plan_capture(_plan_LABELS[index] + ":control", lambda: _decode_PLAN(raw))
+                                                                              ^^^^^^^^^^^^^^^^^
+tests\unit\test_management_wire_api.py:221: in _decode_PLAN
+    return s.decode_management(raw, kind=s.ManagementObjectKind.PLAN)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\test_schema_catalog.py:386: in observed
+    value = real(*args, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:2336: in decode_management
+    return _mn_decode_plan(raw)
+           ^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1682: in _mn_decode_plan
+    document = _mn_document(value)
+               ^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1639: in _mn_document
+    targets = tuple(
+src\recoryn\schema.py:1640: in <genexpr>
+    _mn_target(item, operation, dataset, kind) for item in _mb_array(obj["targets"])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1560: in _mn_target
+    _mb_name(physical["name"]),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:933: in _mb_name
+    or (len(value.encode("utf-16-le")) > 510)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\encodings\__init__.py:99: in search_function
+    mod = __import__('encodings.' + modname, fromlist=_import_tail,
+shibokensupport/signature/loader.py:72: in feature_imported
+    ???
+shibokensupport/feature.py:148: in feature_imported
+    ???
+shibokensupport/feature.py:159: in _mod_uses_pyside
+    ???
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1256: in getsource
+    lines, lnum = getsourcelines(object)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1238: in getsourcelines
+    lines, lnum = findsource(object)
+                  ^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1074: in findsource
+    lines = linecache.getlines(file, module.__dict__)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:41: in getlines
+    return updatecache(filename, module_globals)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:100: in updatecache
+    stat = os.stat(fullname)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = ('C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\encodings\\utf_16_le.py',)
+kwargs = {}
+
+    def stop(*args, **kwargs):
+        events.append(name)
+>       raise AssertionError("MANAGEMENT_IO_ATTEMPT:" + name)
+E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat
+
+tests\unit\test_schema_catalog.py:299: AssertionError
+_______________ test_regression_plan_selected_plan_case[P03-B] ________________
+
+_plan_hand = {'hand_model': {'approval_digest': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'commit_order':...6c1625a0c28e20620ae7', 'derived_candidate_utf8_bytes': 2564, 'error_stage': 'commit_order 정확 순열/target 참조', ...}, ...]}
+index = 2
+
+    @pytest.mark.parametrize("index", range(9), ids=_plan_LABELS)
+    def test_regression_plan_selected_plan_case(_plan_hand: dict[str, Any], index: int) -> None:
+        raw = _plan_hand["hand_canonical_utf8"].encode("utf-8")
+>       document, error = _plan_capture(_plan_LABELS[index] + ":control", lambda: _decode_PLAN(raw))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_management_wire_api.py:540: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\test_management_wire_api.py:485: in _plan_capture
+    result = call()
+             ^^^^^^
+tests\unit\test_management_wire_api.py:540: in <lambda>
+    document, error = _plan_capture(_plan_LABELS[index] + ":control", lambda: _decode_PLAN(raw))
+                                                                              ^^^^^^^^^^^^^^^^^
+tests\unit\test_management_wire_api.py:221: in _decode_PLAN
+    return s.decode_management(raw, kind=s.ManagementObjectKind.PLAN)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\test_schema_catalog.py:386: in observed
+    value = real(*args, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:2336: in decode_management
+    return _mn_decode_plan(raw)
+           ^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1682: in _mn_decode_plan
+    document = _mn_document(value)
+               ^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1639: in _mn_document
+    targets = tuple(
+src\recoryn\schema.py:1640: in <genexpr>
+    _mn_target(item, operation, dataset, kind) for item in _mb_array(obj["targets"])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1560: in _mn_target
+    _mb_name(physical["name"]),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:933: in _mb_name
+    or (len(value.encode("utf-16-le")) > 510)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\encodings\__init__.py:99: in search_function
+    mod = __import__('encodings.' + modname, fromlist=_import_tail,
+shibokensupport/signature/loader.py:72: in feature_imported
+    ???
+shibokensupport/feature.py:148: in feature_imported
+    ???
+shibokensupport/feature.py:159: in _mod_uses_pyside
+    ???
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1256: in getsource
+    lines, lnum = getsourcelines(object)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1238: in getsourcelines
+    lines, lnum = findsource(object)
+                  ^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1074: in findsource
+    lines = linecache.getlines(file, module.__dict__)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:41: in getlines
+    return updatecache(filename, module_globals)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:100: in updatecache
+    stat = os.stat(fullname)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = ('C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\encodings\\utf_16_le.py',)
+kwargs = {}
+
+    def stop(*args, **kwargs):
+        events.append(name)
+>       raise AssertionError("MANAGEMENT_IO_ATTEMPT:" + name)
+E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat
+
+tests\unit\test_schema_catalog.py:299: AssertionError
+_______________ test_regression_plan_selected_plan_case[P04-C] ________________
+
+_plan_hand = {'hand_model': {'approval_digest': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'commit_order':...6c1625a0c28e20620ae7', 'derived_candidate_utf8_bytes': 2564, 'error_stage': 'commit_order 정확 순열/target 참조', ...}, ...]}
+index = 3
+
+    @pytest.mark.parametrize("index", range(9), ids=_plan_LABELS)
+    def test_regression_plan_selected_plan_case(_plan_hand: dict[str, Any], index: int) -> None:
+        raw = _plan_hand["hand_canonical_utf8"].encode("utf-8")
+>       document, error = _plan_capture(_plan_LABELS[index] + ":control", lambda: _decode_PLAN(raw))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_management_wire_api.py:540: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\test_management_wire_api.py:485: in _plan_capture
+    result = call()
+             ^^^^^^
+tests\unit\test_management_wire_api.py:540: in <lambda>
+    document, error = _plan_capture(_plan_LABELS[index] + ":control", lambda: _decode_PLAN(raw))
+                                                                              ^^^^^^^^^^^^^^^^^
+tests\unit\test_management_wire_api.py:221: in _decode_PLAN
+    return s.decode_management(raw, kind=s.ManagementObjectKind.PLAN)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\test_schema_catalog.py:386: in observed
+    value = real(*args, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:2336: in decode_management
+    return _mn_decode_plan(raw)
+           ^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1682: in _mn_decode_plan
+    document = _mn_document(value)
+               ^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1639: in _mn_document
+    targets = tuple(
+src\recoryn\schema.py:1640: in <genexpr>
+    _mn_target(item, operation, dataset, kind) for item in _mb_array(obj["targets"])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1560: in _mn_target
+    _mb_name(physical["name"]),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:933: in _mb_name
+    or (len(value.encode("utf-16-le")) > 510)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\encodings\__init__.py:99: in search_function
+    mod = __import__('encodings.' + modname, fromlist=_import_tail,
+shibokensupport/signature/loader.py:72: in feature_imported
+    ???
+shibokensupport/feature.py:148: in feature_imported
+    ???
+shibokensupport/feature.py:159: in _mod_uses_pyside
+    ???
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1256: in getsource
+    lines, lnum = getsourcelines(object)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1238: in getsourcelines
+    lines, lnum = findsource(object)
+                  ^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1074: in findsource
+    lines = linecache.getlines(file, module.__dict__)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:41: in getlines
+    return updatecache(filename, module_globals)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:100: in updatecache
+    stat = os.stat(fullname)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = ('C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\encodings\\utf_16_le.py',)
+kwargs = {}
+
+    def stop(*args, **kwargs):
+        events.append(name)
+>       raise AssertionError("MANAGEMENT_IO_ATTEMPT:" + name)
+E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat
+
+tests\unit\test_schema_catalog.py:299: AssertionError
+_______________ test_regression_plan_selected_plan_case[P05-D] ________________
+
+_plan_hand = {'hand_model': {'approval_digest': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'commit_order':...6c1625a0c28e20620ae7', 'derived_candidate_utf8_bytes': 2564, 'error_stage': 'commit_order 정확 순열/target 참조', ...}, ...]}
+index = 4
+
+    @pytest.mark.parametrize("index", range(9), ids=_plan_LABELS)
+    def test_regression_plan_selected_plan_case(_plan_hand: dict[str, Any], index: int) -> None:
+        raw = _plan_hand["hand_canonical_utf8"].encode("utf-8")
+>       document, error = _plan_capture(_plan_LABELS[index] + ":control", lambda: _decode_PLAN(raw))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_management_wire_api.py:540: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\test_management_wire_api.py:485: in _plan_capture
+    result = call()
+             ^^^^^^
+tests\unit\test_management_wire_api.py:540: in <lambda>
+    document, error = _plan_capture(_plan_LABELS[index] + ":control", lambda: _decode_PLAN(raw))
+                                                                              ^^^^^^^^^^^^^^^^^
+tests\unit\test_management_wire_api.py:221: in _decode_PLAN
+    return s.decode_management(raw, kind=s.ManagementObjectKind.PLAN)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\test_schema_catalog.py:386: in observed
+    value = real(*args, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:2336: in decode_management
+    return _mn_decode_plan(raw)
+           ^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1682: in _mn_decode_plan
+    document = _mn_document(value)
+               ^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1639: in _mn_document
+    targets = tuple(
+src\recoryn\schema.py:1640: in <genexpr>
+    _mn_target(item, operation, dataset, kind) for item in _mb_array(obj["targets"])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1560: in _mn_target
+    _mb_name(physical["name"]),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:933: in _mb_name
+    or (len(value.encode("utf-16-le")) > 510)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\encodings\__init__.py:99: in search_function
+    mod = __import__('encodings.' + modname, fromlist=_import_tail,
+shibokensupport/signature/loader.py:72: in feature_imported
+    ???
+shibokensupport/feature.py:148: in feature_imported
+    ???
+shibokensupport/feature.py:159: in _mod_uses_pyside
+    ???
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1256: in getsource
+    lines, lnum = getsourcelines(object)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1238: in getsourcelines
+    lines, lnum = findsource(object)
+                  ^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1074: in findsource
+    lines = linecache.getlines(file, module.__dict__)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:41: in getlines
+    return updatecache(filename, module_globals)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:100: in updatecache
+    stat = os.stat(fullname)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = ('C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\encodings\\utf_16_le.py',)
+kwargs = {}
+
+    def stop(*args, **kwargs):
+        events.append(name)
+>       raise AssertionError("MANAGEMENT_IO_ATTEMPT:" + name)
+E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat
+
+tests\unit\test_schema_catalog.py:299: AssertionError
+_______________ test_regression_plan_selected_plan_case[P06-E] ________________
+
+_plan_hand = {'hand_model': {'approval_digest': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'commit_order':...6c1625a0c28e20620ae7', 'derived_candidate_utf8_bytes': 2564, 'error_stage': 'commit_order 정확 순열/target 참조', ...}, ...]}
+index = 5
+
+    @pytest.mark.parametrize("index", range(9), ids=_plan_LABELS)
+    def test_regression_plan_selected_plan_case(_plan_hand: dict[str, Any], index: int) -> None:
+        raw = _plan_hand["hand_canonical_utf8"].encode("utf-8")
+>       document, error = _plan_capture(_plan_LABELS[index] + ":control", lambda: _decode_PLAN(raw))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_management_wire_api.py:540: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\test_management_wire_api.py:485: in _plan_capture
+    result = call()
+             ^^^^^^
+tests\unit\test_management_wire_api.py:540: in <lambda>
+    document, error = _plan_capture(_plan_LABELS[index] + ":control", lambda: _decode_PLAN(raw))
+                                                                              ^^^^^^^^^^^^^^^^^
+tests\unit\test_management_wire_api.py:221: in _decode_PLAN
+    return s.decode_management(raw, kind=s.ManagementObjectKind.PLAN)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\test_schema_catalog.py:386: in observed
+    value = real(*args, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:2336: in decode_management
+    return _mn_decode_plan(raw)
+           ^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1682: in _mn_decode_plan
+    document = _mn_document(value)
+               ^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1639: in _mn_document
+    targets = tuple(
+src\recoryn\schema.py:1640: in <genexpr>
+    _mn_target(item, operation, dataset, kind) for item in _mb_array(obj["targets"])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1560: in _mn_target
+    _mb_name(physical["name"]),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:933: in _mb_name
+    or (len(value.encode("utf-16-le")) > 510)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\encodings\__init__.py:99: in search_function
+    mod = __import__('encodings.' + modname, fromlist=_import_tail,
+shibokensupport/signature/loader.py:72: in feature_imported
+    ???
+shibokensupport/feature.py:148: in feature_imported
+    ???
+shibokensupport/feature.py:159: in _mod_uses_pyside
+    ???
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1256: in getsource
+    lines, lnum = getsourcelines(object)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1238: in getsourcelines
+    lines, lnum = findsource(object)
+                  ^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1074: in findsource
+    lines = linecache.getlines(file, module.__dict__)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:41: in getlines
+    return updatecache(filename, module_globals)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:100: in updatecache
+    stat = os.stat(fullname)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = ('C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\encodings\\utf_16_le.py',)
+kwargs = {}
+
+    def stop(*args, **kwargs):
+        events.append(name)
+>       raise AssertionError("MANAGEMENT_IO_ATTEMPT:" + name)
+E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat
+
+tests\unit\test_schema_catalog.py:299: AssertionError
+_______________ test_regression_plan_selected_plan_case[P07-F] ________________
+
+_plan_hand = {'hand_model': {'approval_digest': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'commit_order':...6c1625a0c28e20620ae7', 'derived_candidate_utf8_bytes': 2564, 'error_stage': 'commit_order 정확 순열/target 참조', ...}, ...]}
+index = 6
+
+    @pytest.mark.parametrize("index", range(9), ids=_plan_LABELS)
+    def test_regression_plan_selected_plan_case(_plan_hand: dict[str, Any], index: int) -> None:
+        raw = _plan_hand["hand_canonical_utf8"].encode("utf-8")
+>       document, error = _plan_capture(_plan_LABELS[index] + ":control", lambda: _decode_PLAN(raw))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_management_wire_api.py:540: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\test_management_wire_api.py:485: in _plan_capture
+    result = call()
+             ^^^^^^
+tests\unit\test_management_wire_api.py:540: in <lambda>
+    document, error = _plan_capture(_plan_LABELS[index] + ":control", lambda: _decode_PLAN(raw))
+                                                                              ^^^^^^^^^^^^^^^^^
+tests\unit\test_management_wire_api.py:221: in _decode_PLAN
+    return s.decode_management(raw, kind=s.ManagementObjectKind.PLAN)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\test_schema_catalog.py:386: in observed
+    value = real(*args, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:2336: in decode_management
+    return _mn_decode_plan(raw)
+           ^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1682: in _mn_decode_plan
+    document = _mn_document(value)
+               ^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1639: in _mn_document
+    targets = tuple(
+src\recoryn\schema.py:1640: in <genexpr>
+    _mn_target(item, operation, dataset, kind) for item in _mb_array(obj["targets"])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1560: in _mn_target
+    _mb_name(physical["name"]),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:933: in _mb_name
+    or (len(value.encode("utf-16-le")) > 510)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\encodings\__init__.py:99: in search_function
+    mod = __import__('encodings.' + modname, fromlist=_import_tail,
+shibokensupport/signature/loader.py:72: in feature_imported
+    ???
+shibokensupport/feature.py:148: in feature_imported
+    ???
+shibokensupport/feature.py:159: in _mod_uses_pyside
+    ???
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1256: in getsource
+    lines, lnum = getsourcelines(object)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1238: in getsourcelines
+    lines, lnum = findsource(object)
+                  ^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1074: in findsource
+    lines = linecache.getlines(file, module.__dict__)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:41: in getlines
+    return updatecache(filename, module_globals)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:100: in updatecache
+    stat = os.stat(fullname)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = ('C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\encodings\\utf_16_le.py',)
+kwargs = {}
+
+    def stop(*args, **kwargs):
+        events.append(name)
+>       raise AssertionError("MANAGEMENT_IO_ATTEMPT:" + name)
+E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat
+
+tests\unit\test_schema_catalog.py:299: AssertionError
+_______________ test_regression_plan_selected_plan_case[P08-G] ________________
+
+_plan_hand = {'hand_model': {'approval_digest': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'commit_order':...6c1625a0c28e20620ae7', 'derived_candidate_utf8_bytes': 2564, 'error_stage': 'commit_order 정확 순열/target 참조', ...}, ...]}
+index = 7
+
+    @pytest.mark.parametrize("index", range(9), ids=_plan_LABELS)
+    def test_regression_plan_selected_plan_case(_plan_hand: dict[str, Any], index: int) -> None:
+        raw = _plan_hand["hand_canonical_utf8"].encode("utf-8")
+>       document, error = _plan_capture(_plan_LABELS[index] + ":control", lambda: _decode_PLAN(raw))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_management_wire_api.py:540: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\test_management_wire_api.py:485: in _plan_capture
+    result = call()
+             ^^^^^^
+tests\unit\test_management_wire_api.py:540: in <lambda>
+    document, error = _plan_capture(_plan_LABELS[index] + ":control", lambda: _decode_PLAN(raw))
+                                                                              ^^^^^^^^^^^^^^^^^
+tests\unit\test_management_wire_api.py:221: in _decode_PLAN
+    return s.decode_management(raw, kind=s.ManagementObjectKind.PLAN)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\test_schema_catalog.py:386: in observed
+    value = real(*args, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:2336: in decode_management
+    return _mn_decode_plan(raw)
+           ^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1682: in _mn_decode_plan
+    document = _mn_document(value)
+               ^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1639: in _mn_document
+    targets = tuple(
+src\recoryn\schema.py:1640: in <genexpr>
+    _mn_target(item, operation, dataset, kind) for item in _mb_array(obj["targets"])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1560: in _mn_target
+    _mb_name(physical["name"]),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:933: in _mb_name
+    or (len(value.encode("utf-16-le")) > 510)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\encodings\__init__.py:99: in search_function
+    mod = __import__('encodings.' + modname, fromlist=_import_tail,
+shibokensupport/signature/loader.py:72: in feature_imported
+    ???
+shibokensupport/feature.py:148: in feature_imported
+    ???
+shibokensupport/feature.py:159: in _mod_uses_pyside
+    ???
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1256: in getsource
+    lines, lnum = getsourcelines(object)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1238: in getsourcelines
+    lines, lnum = findsource(object)
+                  ^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1074: in findsource
+    lines = linecache.getlines(file, module.__dict__)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:41: in getlines
+    return updatecache(filename, module_globals)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:100: in updatecache
+    stat = os.stat(fullname)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = ('C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\encodings\\utf_16_le.py',)
+kwargs = {}
+
+    def stop(*args, **kwargs):
+        events.append(name)
+>       raise AssertionError("MANAGEMENT_IO_ATTEMPT:" + name)
+E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat
+
+tests\unit\test_schema_catalog.py:299: AssertionError
+_______________ test_regression_plan_selected_plan_case[P09-H] ________________
+
+_plan_hand = {'hand_model': {'approval_digest': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'commit_order':...6c1625a0c28e20620ae7', 'derived_candidate_utf8_bytes': 2564, 'error_stage': 'commit_order 정확 순열/target 참조', ...}, ...]}
+index = 8
+
+    @pytest.mark.parametrize("index", range(9), ids=_plan_LABELS)
+    def test_regression_plan_selected_plan_case(_plan_hand: dict[str, Any], index: int) -> None:
+        raw = _plan_hand["hand_canonical_utf8"].encode("utf-8")
+>       document, error = _plan_capture(_plan_LABELS[index] + ":control", lambda: _decode_PLAN(raw))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_management_wire_api.py:540: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\test_management_wire_api.py:485: in _plan_capture
+    result = call()
+             ^^^^^^
+tests\unit\test_management_wire_api.py:540: in <lambda>
+    document, error = _plan_capture(_plan_LABELS[index] + ":control", lambda: _decode_PLAN(raw))
+                                                                              ^^^^^^^^^^^^^^^^^
+tests\unit\test_management_wire_api.py:221: in _decode_PLAN
+    return s.decode_management(raw, kind=s.ManagementObjectKind.PLAN)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\test_schema_catalog.py:386: in observed
+    value = real(*args, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:2336: in decode_management
+    return _mn_decode_plan(raw)
+           ^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1682: in _mn_decode_plan
+    document = _mn_document(value)
+               ^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1639: in _mn_document
+    targets = tuple(
+src\recoryn\schema.py:1640: in <genexpr>
+    _mn_target(item, operation, dataset, kind) for item in _mb_array(obj["targets"])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1560: in _mn_target
+    _mb_name(physical["name"]),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:933: in _mb_name
+    or (len(value.encode("utf-16-le")) > 510)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\encodings\__init__.py:99: in search_function
+    mod = __import__('encodings.' + modname, fromlist=_import_tail,
+shibokensupport/signature/loader.py:72: in feature_imported
+    ???
+shibokensupport/feature.py:148: in feature_imported
+    ???
+shibokensupport/feature.py:159: in _mod_uses_pyside
+    ???
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1256: in getsource
+    lines, lnum = getsourcelines(object)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1238: in getsourcelines
+    lines, lnum = findsource(object)
+                  ^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1074: in findsource
+    lines = linecache.getlines(file, module.__dict__)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:41: in getlines
+    return updatecache(filename, module_globals)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:100: in updatecache
+    stat = os.stat(fullname)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = ('C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\encodings\\utf_16_le.py',)
+kwargs = {}
+
+    def stop(*args, **kwargs):
+        events.append(name)
+>       raise AssertionError("MANAGEMENT_IO_ATTEMPT:" + name)
+E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat
+
+tests\unit\test_schema_catalog.py:299: AssertionError
+____________ test_regression_plan_direct_constructor_mutable_alias ____________
+
+_plan_hand = {'hand_model': {'approval_digest': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'commit_order':...6c1625a0c28e20620ae7', 'derived_candidate_utf8_bytes': 2564, 'error_stage': 'commit_order 정확 순열/target 참조', ...}, ...]}
+
+    def test_regression_plan_direct_constructor_mutable_alias(_plan_hand: dict[str, Any]) -> None:
+>       document, error = _plan_capture(
+            "P10:control", lambda: _decode_PLAN(_plan_hand["hand_canonical_utf8"].encode("utf-8"))
+        )
+
+tests\unit\test_management_wire_api.py:565: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\test_management_wire_api.py:485: in _plan_capture
+    result = call()
+             ^^^^^^
+tests\unit\test_management_wire_api.py:566: in <lambda>
+    "P10:control", lambda: _decode_PLAN(_plan_hand["hand_canonical_utf8"].encode("utf-8"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\test_management_wire_api.py:221: in _decode_PLAN
+    return s.decode_management(raw, kind=s.ManagementObjectKind.PLAN)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\test_schema_catalog.py:386: in observed
+    value = real(*args, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:2336: in decode_management
+    return _mn_decode_plan(raw)
+           ^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1682: in _mn_decode_plan
+    document = _mn_document(value)
+               ^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1639: in _mn_document
+    targets = tuple(
+src\recoryn\schema.py:1640: in <genexpr>
+    _mn_target(item, operation, dataset, kind) for item in _mb_array(obj["targets"])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1560: in _mn_target
+    _mb_name(physical["name"]),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:933: in _mb_name
+    or (len(value.encode("utf-16-le")) > 510)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\encodings\__init__.py:99: in search_function
+    mod = __import__('encodings.' + modname, fromlist=_import_tail,
+shibokensupport/signature/loader.py:72: in feature_imported
+    ???
+shibokensupport/feature.py:148: in feature_imported
+    ???
+shibokensupport/feature.py:159: in _mod_uses_pyside
+    ???
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1256: in getsource
+    lines, lnum = getsourcelines(object)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1238: in getsourcelines
+    lines, lnum = findsource(object)
+                  ^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1074: in findsource
+    lines = linecache.getlines(file, module.__dict__)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:41: in getlines
+    return updatecache(filename, module_globals)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:100: in updatecache
+    stat = os.stat(fullname)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = ('C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\encodings\\utf_16_le.py',)
+kwargs = {}
+
+    def stop(*args, **kwargs):
+        events.append(name)
+>       raise AssertionError("MANAGEMENT_IO_ATTEMPT:" + name)
+E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat
+
+tests\unit\test_schema_catalog.py:299: AssertionError
+_______________ test_regression_integer_integer_boundary[XBI01] _______________
+
+row = {'id': 'XBI01', 'bytes': 1726, 'raw_sha256': '83bb6f081d0c9f86854da76644fae5127c22dd733cd64eb1f1c72bdd28c289e6', 'raw_...696e64223a22444952222c22766f6c756d655f686578223a2230303030303030303030303030303030227d2c2276657273696f6e223a317d', ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023E7450E510>
+
+    @pytest.mark.parametrize("row", _integer_HAND, ids=[s["id"] for s in _integer_HAND])
+    def test_regression_integer_integer_boundary(row, monkeypatch):
+        raw = bytes.fromhex(row["raw_hex"])
+        result = error = encoded = None
+        limit = sys.get_int_max_str_digits()
+        depth_exceptions = []
+        original_depth = s._mb_scan_depth
+    
+        def depth(text):
+            try:
+                return original_depth(text)
+            except Exception as caught:
+                depth_exceptions.append(caught)
+                raise
+    
+        monkeypatch.setattr(s, "_mb_scan_depth", depth)
+        with _integer_no_io(monkeypatch):
+            try:
+                result = _decode_BINDINGS(raw)
+                if row["expected"] == "ROUNDTRIP":
+                    encoded = s.encode_management(result)
+            except Exception as caught:
+                error = caught
+        assert sys.get_int_max_str_digits() == limit, "NO_GLOBAL_DIGIT_LIMIT_CHANGE"
+        if row["expected"] == "ROUNDTRIP":
+>           assert error is None, "BINDINGS_HAND_POSITIVE_REQUIRED"
+E           AssertionError: BINDINGS_HAND_POSITIVE_REQUIRED
+E           assert AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat') is None
+
+tests\unit\test_management_wire_api.py:950: AssertionError
+_______________ test_regression_integer_integer_boundary[XBI02] _______________
+
+row = {'id': 'XBI02', 'bytes': 1744, 'raw_sha256': 'b0059ffaa710b19908846b6f640e50a3449dc2dab60e1e9924cac176e24eaf58', 'raw_...696e64223a22444952222c22766f6c756d655f686578223a2230303030303030303030303030303030227d2c2276657273696f6e223a317d', ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023E7381C280>
+
+    @pytest.mark.parametrize("row", _integer_HAND, ids=[s["id"] for s in _integer_HAND])
+    def test_regression_integer_integer_boundary(row, monkeypatch):
+        raw = bytes.fromhex(row["raw_hex"])
+        result = error = encoded = None
+        limit = sys.get_int_max_str_digits()
+        depth_exceptions = []
+        original_depth = s._mb_scan_depth
+    
+        def depth(text):
+            try:
+                return original_depth(text)
+            except Exception as caught:
+                depth_exceptions.append(caught)
+                raise
+    
+        monkeypatch.setattr(s, "_mb_scan_depth", depth)
+        with _integer_no_io(monkeypatch):
+            try:
+                result = _decode_BINDINGS(raw)
+                if row["expected"] == "ROUNDTRIP":
+                    encoded = s.encode_management(result)
+            except Exception as caught:
+                error = caught
+        assert sys.get_int_max_str_digits() == limit, "NO_GLOBAL_DIGIT_LIMIT_CHANGE"
+        if row["expected"] == "ROUNDTRIP":
+>           assert error is None, "BINDINGS_HAND_POSITIVE_REQUIRED"
+E           AssertionError: BINDINGS_HAND_POSITIVE_REQUIRED
+E           assert AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat') is None
+
+tests\unit\test_management_wire_api.py:950: AssertionError
+_______________ test_public_wire_case[MATRIX-BINDINGS_BINDINGS] _______________
+
+row = {'id': 'MATRIX-BINDINGS_BINDINGS', 'family': 'MATRIX', 'primary': 'tests/unit/test_public_wire_candidate.py::test_public_wire_case[MATRIX-BINDINGS_BINDINGS]', 'kind': 'BINDINGS', ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023E732E6F20>
+_s7_body_calls = ['_mb_decode_bindings']
+
+    @pytest.mark.parametrize("row", _s7_DATA["cases"] if _s7_DATA else [], ids=lambda row: row["id"])
+    def test_public_wire_case(row, monkeypatch, _s7_body_calls):
+        family = row["family"]
+        label = row["id"][len(family) + 1 :]
+        _s7_Duck.reads = 0
+        observation = {"id": row["id"], "family": family}
+        try:
+            if family == "MATRIX":
+                document, error = _s7_capture(
+                    lambda: s.decode_management(_s7_raw(row["wire"]), kind=_s7_enum(row["kind"]))
+                )
+                if row["expected"] == "ROUNDTRIP":
+>                   assert error is None, "HAND_FORMAT_KIND_POSITIVE_REQUIRED"
+E                   AssertionError: HAND_FORMAT_KIND_POSITIVE_REQUIRED
+E                   assert AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat') is None
+
+tests\unit\test_management_wire_api.py:1737: AssertionError
+___________________ test_public_wire_case[MATRIX-PLAN_PLAN] ___________________
+
+row = {'id': 'MATRIX-PLAN_PLAN', 'family': 'MATRIX', 'primary': 'tests/unit/test_public_wire_candidate.py::test_public_wire_case[MATRIX-PLAN_PLAN]', 'kind': 'PLAN', ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023E732E5E80>
+_s7_body_calls = ['_mn_decode_plan']
+
+    @pytest.mark.parametrize("row", _s7_DATA["cases"] if _s7_DATA else [], ids=lambda row: row["id"])
+    def test_public_wire_case(row, monkeypatch, _s7_body_calls):
+        family = row["family"]
+        label = row["id"][len(family) + 1 :]
+        _s7_Duck.reads = 0
+        observation = {"id": row["id"], "family": family}
+        try:
+            if family == "MATRIX":
+                document, error = _s7_capture(
+                    lambda: s.decode_management(_s7_raw(row["wire"]), kind=_s7_enum(row["kind"]))
+                )
+                if row["expected"] == "ROUNDTRIP":
+>                   assert error is None, "HAND_FORMAT_KIND_POSITIVE_REQUIRED"
+E                   AssertionError: HAND_FORMAT_KIND_POSITIVE_REQUIRED
+E                   assert AssertionError('MANAGEMENT_IO_ATTEMPT:os.stat') is None
+
+tests\unit\test_management_wire_api.py:1737: AssertionError
+____________________ test_public_wire_case[ROOT-BINDINGS] _____________________
+
+row = {'id': 'ROOT-BINDINGS', 'family': 'ROOT', 'primary': 'tests/unit/test_public_wire_candidate.py::test_public_wire_case[ROOT-BINDINGS]', 'kind': 'BINDINGS', ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023E73611080>
+_s7_body_calls = ['_mb_decode_bindings']
+
+    @pytest.mark.parametrize("row", _s7_DATA["cases"] if _s7_DATA else [], ids=lambda row: row["id"])
+    def test_public_wire_case(row, monkeypatch, _s7_body_calls):
+        family = row["family"]
+        label = row["id"][len(family) + 1 :]
+        _s7_Duck.reads = 0
+        observation = {"id": row["id"], "family": family}
+        try:
+            if family == "MATRIX":
+                document, error = _s7_capture(
+                    lambda: s.decode_management(_s7_raw(row["wire"]), kind=_s7_enum(row["kind"]))
+                )
+                if row["expected"] == "ROUNDTRIP":
+                    assert error is None, "HAND_FORMAT_KIND_POSITIVE_REQUIRED"
+                    assert type(document) is getattr(s, _s7_ROOTS[_s7_KINDS.index(row["kind"])])
+                    assert s.encode_management(document) == _s7_raw(row["wire"]), (
+                        "HAND_MATRIX_EXACT_BYTES"
+                    )
+                else:
+                    _s7_closed(error)
+            elif family == "KIND":
+                if label == "EXTEND_ENUM":
+                    error = None
+                    try:
+    
+                        class Extended(s.ManagementObjectKind):
+                            NEW = "NEW"
+                    except TypeError as caught:
+                        error = caught
+                    assert type(error) is TypeError
+                    assert not _s7_body_calls
+                else:
+                    values = {
+                        "STRING": "BINDINGS",
+                        "NONE": None,
+                        "BOOL": True,
+                        "INT": 0,
+                        "FOREIGN_ENUM": _s7_ForeignKind.BINDINGS,
+                        "SCHEMA_KIND": _s7_SchemaKind.CURRENT,
+                        "DUCK": _s7_Duck(),
+                        "ENUM_CLASS": s.ManagementObjectKind,
+                    }
+                    _, error = _s7_capture(
+                        lambda: s.decode_management(_s7_raw("BINDINGS"), kind=values[label])
+                    )
+                    assert error is not None, "EXACT_KIND_MUST_REJECT_AFTER_ACTUAL_API"
+                    _s7_closed(error)
+                    assert not _s7_body_calls and _s7_Duck.reads == 0
+            elif family == "RAW":
+                values = {
+                    "STR": "{}",
+                    "BYTEARRAY": bytearray(_s7_raw("BINDINGS")),
+                    "MEMORYVIEW": memoryview(_s7_raw("BINDINGS")),
+                    "BYTES_SUBCLASS": _s7_BytesSubclass(_s7_raw("BINDINGS")),
+                    "NONE": None,
+                    "INT": 1,
+                    "DUCK": _s7_Duck(),
+                }
+                _, error = _s7_capture(
+                    lambda: s.decode_management(values[label], kind=_s7_enum("BINDINGS"))
+                )
+                _s7_closed(error)
+                assert not _s7_body_calls and _s7_Duck.reads == 0
+            elif family == "BUDGET":
+                _, error = _s7_capture(
+                    lambda: s.decode_management(b" " * 8388609, kind=_s7_enum(row["kind"]))
+                )
+                _s7_closed(error, "LIMIT_EXCEEDED")
+                assert not _s7_body_calls, "OVERSIZE_MUST_NOT_HANDOFF_BODY"
+            elif family == "PRIORITY":
+                payload = b" " * 8388609 if label == "WRONG_KIND_HUGE" else _s7_Duck()
+                _, error = _s7_capture(lambda: s.decode_management(payload, kind="BINDINGS"))
+                _s7_closed(error)
+                assert _s7_Duck.reads == 0 and (not _s7_body_calls)
+            elif family == "BINDING":
+                actions = {
+                    "MISSING_KIND": lambda: s.decode_management(_s7_raw("BINDINGS")),
+                    "POSITIONAL_KIND": lambda: s.decode_management(
+                        _s7_raw("BINDINGS"), _s7_enum("BINDINGS")
+                    ),
+                    "UNKNOWN_KEYWORD": lambda: s.decode_management(
+                        _s7_raw("BINDINGS"), kind=_s7_enum("BINDINGS"), unknown=True
+                    ),
+                    "ENCODE_MISSING": lambda: s.encode_management(),
+                }
+                _, error = _s7_capture(actions[label])
+                assert type(error) is TypeError and (not _s7_body_calls)
+            elif family == "ROOT":
+>               document = _s7_decode(row["kind"])
+                           ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_management_wire_api.py:1812: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\test_management_wire_api.py:1616: in _s7_decode
+    return s.decode_management(_s7_raw(kind) if payload is None else payload, kind=_s7_enum(kind))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\test_schema_catalog.py:386: in observed
+    value = real(*args, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:2334: in decode_management
+    return _mb_decode_bindings(raw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\test_management_wire_api.py:1717: in observed
+    return real(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1203: in _mb_decode_bindings
+    document = _mb_document(value)
+               ^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1106: in _mb_document
+    entries = tuple(_mb_entry(item) for item in _mb_array(obj["entries"]))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1106: in <genexpr>
+    entries = tuple(_mb_entry(item) for item in _mb_array(obj["entries"]))
+                    ^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1062: in _mb_entry
+    genesis = _mb_genesis(obj["genesis"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1006: in _mb_genesis
+    _mb_name(item["name"]),
+    ^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:933: in _mb_name
+    or (len(value.encode("utf-16-le")) > 510)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\encodings\__init__.py:99: in search_function
+    mod = __import__('encodings.' + modname, fromlist=_import_tail,
+shibokensupport/signature/loader.py:72: in feature_imported
+    ???
+shibokensupport/feature.py:148: in feature_imported
+    ???
+shibokensupport/feature.py:159: in _mod_uses_pyside
+    ???
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1256: in getsource
+    lines, lnum = getsourcelines(object)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1238: in getsourcelines
+    lines, lnum = findsource(object)
+                  ^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1074: in findsource
+    lines = linecache.getlines(file, module.__dict__)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:41: in getlines
+    return updatecache(filename, module_globals)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:100: in updatecache
+    stat = os.stat(fullname)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = ('C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\encodings\\utf_16_le.py',)
+kwargs = {}
+
+    def stop(*args, **kwargs):
+        events.append(name)
+>       raise AssertionError("MANAGEMENT_IO_ATTEMPT:" + name)
+E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat
+
+tests\unit\test_schema_catalog.py:299: AssertionError
+______________________ test_public_wire_case[ROOT-PLAN] _______________________
+
+row = {'id': 'ROOT-PLAN', 'family': 'ROOT', 'primary': 'tests/unit/test_public_wire_candidate.py::test_public_wire_case[ROOT-PLAN]', 'kind': 'PLAN', ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023E732E7150>
+_s7_body_calls = ['_mn_decode_plan']
+
+    @pytest.mark.parametrize("row", _s7_DATA["cases"] if _s7_DATA else [], ids=lambda row: row["id"])
+    def test_public_wire_case(row, monkeypatch, _s7_body_calls):
+        family = row["family"]
+        label = row["id"][len(family) + 1 :]
+        _s7_Duck.reads = 0
+        observation = {"id": row["id"], "family": family}
+        try:
+            if family == "MATRIX":
+                document, error = _s7_capture(
+                    lambda: s.decode_management(_s7_raw(row["wire"]), kind=_s7_enum(row["kind"]))
+                )
+                if row["expected"] == "ROUNDTRIP":
+                    assert error is None, "HAND_FORMAT_KIND_POSITIVE_REQUIRED"
+                    assert type(document) is getattr(s, _s7_ROOTS[_s7_KINDS.index(row["kind"])])
+                    assert s.encode_management(document) == _s7_raw(row["wire"]), (
+                        "HAND_MATRIX_EXACT_BYTES"
+                    )
+                else:
+                    _s7_closed(error)
+            elif family == "KIND":
+                if label == "EXTEND_ENUM":
+                    error = None
+                    try:
+    
+                        class Extended(s.ManagementObjectKind):
+                            NEW = "NEW"
+                    except TypeError as caught:
+                        error = caught
+                    assert type(error) is TypeError
+                    assert not _s7_body_calls
+                else:
+                    values = {
+                        "STRING": "BINDINGS",
+                        "NONE": None,
+                        "BOOL": True,
+                        "INT": 0,
+                        "FOREIGN_ENUM": _s7_ForeignKind.BINDINGS,
+                        "SCHEMA_KIND": _s7_SchemaKind.CURRENT,
+                        "DUCK": _s7_Duck(),
+                        "ENUM_CLASS": s.ManagementObjectKind,
+                    }
+                    _, error = _s7_capture(
+                        lambda: s.decode_management(_s7_raw("BINDINGS"), kind=values[label])
+                    )
+                    assert error is not None, "EXACT_KIND_MUST_REJECT_AFTER_ACTUAL_API"
+                    _s7_closed(error)
+                    assert not _s7_body_calls and _s7_Duck.reads == 0
+            elif family == "RAW":
+                values = {
+                    "STR": "{}",
+                    "BYTEARRAY": bytearray(_s7_raw("BINDINGS")),
+                    "MEMORYVIEW": memoryview(_s7_raw("BINDINGS")),
+                    "BYTES_SUBCLASS": _s7_BytesSubclass(_s7_raw("BINDINGS")),
+                    "NONE": None,
+                    "INT": 1,
+                    "DUCK": _s7_Duck(),
+                }
+                _, error = _s7_capture(
+                    lambda: s.decode_management(values[label], kind=_s7_enum("BINDINGS"))
+                )
+                _s7_closed(error)
+                assert not _s7_body_calls and _s7_Duck.reads == 0
+            elif family == "BUDGET":
+                _, error = _s7_capture(
+                    lambda: s.decode_management(b" " * 8388609, kind=_s7_enum(row["kind"]))
+                )
+                _s7_closed(error, "LIMIT_EXCEEDED")
+                assert not _s7_body_calls, "OVERSIZE_MUST_NOT_HANDOFF_BODY"
+            elif family == "PRIORITY":
+                payload = b" " * 8388609 if label == "WRONG_KIND_HUGE" else _s7_Duck()
+                _, error = _s7_capture(lambda: s.decode_management(payload, kind="BINDINGS"))
+                _s7_closed(error)
+                assert _s7_Duck.reads == 0 and (not _s7_body_calls)
+            elif family == "BINDING":
+                actions = {
+                    "MISSING_KIND": lambda: s.decode_management(_s7_raw("BINDINGS")),
+                    "POSITIONAL_KIND": lambda: s.decode_management(
+                        _s7_raw("BINDINGS"), _s7_enum("BINDINGS")
+                    ),
+                    "UNKNOWN_KEYWORD": lambda: s.decode_management(
+                        _s7_raw("BINDINGS"), kind=_s7_enum("BINDINGS"), unknown=True
+                    ),
+                    "ENCODE_MISSING": lambda: s.encode_management(),
+                }
+                _, error = _s7_capture(actions[label])
+                assert type(error) is TypeError and (not _s7_body_calls)
+            elif family == "ROOT":
+>               document = _s7_decode(row["kind"])
+                           ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_management_wire_api.py:1812: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\test_management_wire_api.py:1616: in _s7_decode
+    return s.decode_management(_s7_raw(kind) if payload is None else payload, kind=_s7_enum(kind))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\test_schema_catalog.py:386: in observed
+    value = real(*args, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:2336: in decode_management
+    return _mn_decode_plan(raw)
+           ^^^^^^^^^^^^^^^^^^^^
+tests\unit\test_management_wire_api.py:1717: in observed
+    return real(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1682: in _mn_decode_plan
+    document = _mn_document(value)
+               ^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1639: in _mn_document
+    targets = tuple(
+src\recoryn\schema.py:1640: in <genexpr>
+    _mn_target(item, operation, dataset, kind) for item in _mb_array(obj["targets"])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1560: in _mn_target
+    _mb_name(physical["name"]),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:933: in _mb_name
+    or (len(value.encode("utf-16-le")) > 510)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\encodings\__init__.py:99: in search_function
+    mod = __import__('encodings.' + modname, fromlist=_import_tail,
+shibokensupport/signature/loader.py:72: in feature_imported
+    ???
+shibokensupport/feature.py:148: in feature_imported
+    ???
+shibokensupport/feature.py:159: in _mod_uses_pyside
+    ???
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1256: in getsource
+    lines, lnum = getsourcelines(object)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1238: in getsourcelines
+    lines, lnum = findsource(object)
+                  ^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1074: in findsource
+    lines = linecache.getlines(file, module.__dict__)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:41: in getlines
+    return updatecache(filename, module_globals)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:100: in updatecache
+    stat = os.stat(fullname)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = ('C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\encodings\\utf_16_le.py',)
+kwargs = {}
+
+    def stop(*args, **kwargs):
+        events.append(name)
+>       raise AssertionError("MANAGEMENT_IO_ATTEMPT:" + name)
+E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat
+
+tests\unit\test_schema_catalog.py:299: AssertionError
+__________________ test_public_wire_case[SUBCLASS-BINDINGS] ___________________
+
+row = {'id': 'SUBCLASS-BINDINGS', 'family': 'SUBCLASS', 'primary': 'tests/unit/test_public_wire_candidate.py::test_public_wire_case[SUBCLASS-BINDINGS]', 'kind': 'BINDINGS', ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023E7381D0F0>
+_s7_body_calls = ['_mb_decode_bindings']
+
+    @pytest.mark.parametrize("row", _s7_DATA["cases"] if _s7_DATA else [], ids=lambda row: row["id"])
+    def test_public_wire_case(row, monkeypatch, _s7_body_calls):
+        family = row["family"]
+        label = row["id"][len(family) + 1 :]
+        _s7_Duck.reads = 0
+        observation = {"id": row["id"], "family": family}
+        try:
+            if family == "MATRIX":
+                document, error = _s7_capture(
+                    lambda: s.decode_management(_s7_raw(row["wire"]), kind=_s7_enum(row["kind"]))
+                )
+                if row["expected"] == "ROUNDTRIP":
+                    assert error is None, "HAND_FORMAT_KIND_POSITIVE_REQUIRED"
+                    assert type(document) is getattr(s, _s7_ROOTS[_s7_KINDS.index(row["kind"])])
+                    assert s.encode_management(document) == _s7_raw(row["wire"]), (
+                        "HAND_MATRIX_EXACT_BYTES"
+                    )
+                else:
+                    _s7_closed(error)
+            elif family == "KIND":
+                if label == "EXTEND_ENUM":
+                    error = None
+                    try:
+    
+                        class Extended(s.ManagementObjectKind):
+                            NEW = "NEW"
+                    except TypeError as caught:
+                        error = caught
+                    assert type(error) is TypeError
+                    assert not _s7_body_calls
+                else:
+                    values = {
+                        "STRING": "BINDINGS",
+                        "NONE": None,
+                        "BOOL": True,
+                        "INT": 0,
+                        "FOREIGN_ENUM": _s7_ForeignKind.BINDINGS,
+                        "SCHEMA_KIND": _s7_SchemaKind.CURRENT,
+                        "DUCK": _s7_Duck(),
+                        "ENUM_CLASS": s.ManagementObjectKind,
+                    }
+                    _, error = _s7_capture(
+                        lambda: s.decode_management(_s7_raw("BINDINGS"), kind=values[label])
+                    )
+                    assert error is not None, "EXACT_KIND_MUST_REJECT_AFTER_ACTUAL_API"
+                    _s7_closed(error)
+                    assert not _s7_body_calls and _s7_Duck.reads == 0
+            elif family == "RAW":
+                values = {
+                    "STR": "{}",
+                    "BYTEARRAY": bytearray(_s7_raw("BINDINGS")),
+                    "MEMORYVIEW": memoryview(_s7_raw("BINDINGS")),
+                    "BYTES_SUBCLASS": _s7_BytesSubclass(_s7_raw("BINDINGS")),
+                    "NONE": None,
+                    "INT": 1,
+                    "DUCK": _s7_Duck(),
+                }
+                _, error = _s7_capture(
+                    lambda: s.decode_management(values[label], kind=_s7_enum("BINDINGS"))
+                )
+                _s7_closed(error)
+                assert not _s7_body_calls and _s7_Duck.reads == 0
+            elif family == "BUDGET":
+                _, error = _s7_capture(
+                    lambda: s.decode_management(b" " * 8388609, kind=_s7_enum(row["kind"]))
+                )
+                _s7_closed(error, "LIMIT_EXCEEDED")
+                assert not _s7_body_calls, "OVERSIZE_MUST_NOT_HANDOFF_BODY"
+            elif family == "PRIORITY":
+                payload = b" " * 8388609 if label == "WRONG_KIND_HUGE" else _s7_Duck()
+                _, error = _s7_capture(lambda: s.decode_management(payload, kind="BINDINGS"))
+                _s7_closed(error)
+                assert _s7_Duck.reads == 0 and (not _s7_body_calls)
+            elif family == "BINDING":
+                actions = {
+                    "MISSING_KIND": lambda: s.decode_management(_s7_raw("BINDINGS")),
+                    "POSITIONAL_KIND": lambda: s.decode_management(
+                        _s7_raw("BINDINGS"), _s7_enum("BINDINGS")
+                    ),
+                    "UNKNOWN_KEYWORD": lambda: s.decode_management(
+                        _s7_raw("BINDINGS"), kind=_s7_enum("BINDINGS"), unknown=True
+                    ),
+                    "ENCODE_MISSING": lambda: s.encode_management(),
+                }
+                _, error = _s7_capture(actions[label])
+                assert type(error) is TypeError and (not _s7_body_calls)
+            elif family == "ROOT":
+                document = _s7_decode(row["kind"])
+                cls = type(document)
+                assert cls.__name__ == row["root"] and cls.__qualname__ == row["root"], (
+                    "CANONICAL_REAL_CLASS_NAME_AFTER_ACTUAL_API"
+                )
+                assert cls.__module__ == "recoryn.schema" and cls is getattr(s, row["root"])
+                assert cls.__dataclass_params__.frozen and (not hasattr(document, "__dict__"))
+                with pytest.raises(dataclasses.FrozenInstanceError):
+                    document.format = document.format
+                assert set(get_args(s.ManagementDocument)) == {getattr(s, n) for n in _s7_ROOTS}
+            elif family == "FIELDS":
+                cls = getattr(s, row["root"])
+                assert (
+                    cls.__name__ == row["root"]
+                    and cls.__qualname__ == row["root"]
+                    and (cls.__module__ == "recoryn.schema")
+                )
+                assert cls.__dataclass_params__.frozen
+                assert [f.name for f in dataclasses.fields(cls)] == [
+                    f["name"] for f in row["expected_fields"]
+                ]
+                hints = get_type_hints(cls)
+                for f in row["expected_fields"]:
+                    assert _s7_actual_type(hints[f["name"]]) == _s7_expected_type(
+                        ast.parse(f["type"], mode="eval").body
+                    )
+            elif family == "SUBCLASS":
+>               document = _s7_decode(row["kind"])
+                           ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_management_wire_api.py:1839: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\test_management_wire_api.py:1616: in _s7_decode
+    return s.decode_management(_s7_raw(kind) if payload is None else payload, kind=_s7_enum(kind))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\test_schema_catalog.py:386: in observed
+    value = real(*args, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:2334: in decode_management
+    return _mb_decode_bindings(raw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\test_management_wire_api.py:1717: in observed
+    return real(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1203: in _mb_decode_bindings
+    document = _mb_document(value)
+               ^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1106: in _mb_document
+    entries = tuple(_mb_entry(item) for item in _mb_array(obj["entries"]))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1106: in <genexpr>
+    entries = tuple(_mb_entry(item) for item in _mb_array(obj["entries"]))
+                    ^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1062: in _mb_entry
+    genesis = _mb_genesis(obj["genesis"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1006: in _mb_genesis
+    _mb_name(item["name"]),
+    ^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:933: in _mb_name
+    or (len(value.encode("utf-16-le")) > 510)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\encodings\__init__.py:99: in search_function
+    mod = __import__('encodings.' + modname, fromlist=_import_tail,
+shibokensupport/signature/loader.py:72: in feature_imported
+    ???
+shibokensupport/feature.py:148: in feature_imported
+    ???
+shibokensupport/feature.py:159: in _mod_uses_pyside
+    ???
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1256: in getsource
+    lines, lnum = getsourcelines(object)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1238: in getsourcelines
+    lines, lnum = findsource(object)
+                  ^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1074: in findsource
+    lines = linecache.getlines(file, module.__dict__)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:41: in getlines
+    return updatecache(filename, module_globals)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:100: in updatecache
+    stat = os.stat(fullname)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = ('C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\encodings\\utf_16_le.py',)
+kwargs = {}
+
+    def stop(*args, **kwargs):
+        events.append(name)
+>       raise AssertionError("MANAGEMENT_IO_ATTEMPT:" + name)
+E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat
+
+tests\unit\test_schema_catalog.py:299: AssertionError
+____________________ test_public_wire_case[SUBCLASS-PLAN] _____________________
+
+row = {'id': 'SUBCLASS-PLAN', 'family': 'SUBCLASS', 'primary': 'tests/unit/test_public_wire_candidate.py::test_public_wire_case[SUBCLASS-PLAN]', 'kind': 'PLAN', ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023E745AC130>
+_s7_body_calls = ['_mn_decode_plan']
+
+    @pytest.mark.parametrize("row", _s7_DATA["cases"] if _s7_DATA else [], ids=lambda row: row["id"])
+    def test_public_wire_case(row, monkeypatch, _s7_body_calls):
+        family = row["family"]
+        label = row["id"][len(family) + 1 :]
+        _s7_Duck.reads = 0
+        observation = {"id": row["id"], "family": family}
+        try:
+            if family == "MATRIX":
+                document, error = _s7_capture(
+                    lambda: s.decode_management(_s7_raw(row["wire"]), kind=_s7_enum(row["kind"]))
+                )
+                if row["expected"] == "ROUNDTRIP":
+                    assert error is None, "HAND_FORMAT_KIND_POSITIVE_REQUIRED"
+                    assert type(document) is getattr(s, _s7_ROOTS[_s7_KINDS.index(row["kind"])])
+                    assert s.encode_management(document) == _s7_raw(row["wire"]), (
+                        "HAND_MATRIX_EXACT_BYTES"
+                    )
+                else:
+                    _s7_closed(error)
+            elif family == "KIND":
+                if label == "EXTEND_ENUM":
+                    error = None
+                    try:
+    
+                        class Extended(s.ManagementObjectKind):
+                            NEW = "NEW"
+                    except TypeError as caught:
+                        error = caught
+                    assert type(error) is TypeError
+                    assert not _s7_body_calls
+                else:
+                    values = {
+                        "STRING": "BINDINGS",
+                        "NONE": None,
+                        "BOOL": True,
+                        "INT": 0,
+                        "FOREIGN_ENUM": _s7_ForeignKind.BINDINGS,
+                        "SCHEMA_KIND": _s7_SchemaKind.CURRENT,
+                        "DUCK": _s7_Duck(),
+                        "ENUM_CLASS": s.ManagementObjectKind,
+                    }
+                    _, error = _s7_capture(
+                        lambda: s.decode_management(_s7_raw("BINDINGS"), kind=values[label])
+                    )
+                    assert error is not None, "EXACT_KIND_MUST_REJECT_AFTER_ACTUAL_API"
+                    _s7_closed(error)
+                    assert not _s7_body_calls and _s7_Duck.reads == 0
+            elif family == "RAW":
+                values = {
+                    "STR": "{}",
+                    "BYTEARRAY": bytearray(_s7_raw("BINDINGS")),
+                    "MEMORYVIEW": memoryview(_s7_raw("BINDINGS")),
+                    "BYTES_SUBCLASS": _s7_BytesSubclass(_s7_raw("BINDINGS")),
+                    "NONE": None,
+                    "INT": 1,
+                    "DUCK": _s7_Duck(),
+                }
+                _, error = _s7_capture(
+                    lambda: s.decode_management(values[label], kind=_s7_enum("BINDINGS"))
+                )
+                _s7_closed(error)
+                assert not _s7_body_calls and _s7_Duck.reads == 0
+            elif family == "BUDGET":
+                _, error = _s7_capture(
+                    lambda: s.decode_management(b" " * 8388609, kind=_s7_enum(row["kind"]))
+                )
+                _s7_closed(error, "LIMIT_EXCEEDED")
+                assert not _s7_body_calls, "OVERSIZE_MUST_NOT_HANDOFF_BODY"
+            elif family == "PRIORITY":
+                payload = b" " * 8388609 if label == "WRONG_KIND_HUGE" else _s7_Duck()
+                _, error = _s7_capture(lambda: s.decode_management(payload, kind="BINDINGS"))
+                _s7_closed(error)
+                assert _s7_Duck.reads == 0 and (not _s7_body_calls)
+            elif family == "BINDING":
+                actions = {
+                    "MISSING_KIND": lambda: s.decode_management(_s7_raw("BINDINGS")),
+                    "POSITIONAL_KIND": lambda: s.decode_management(
+                        _s7_raw("BINDINGS"), _s7_enum("BINDINGS")
+                    ),
+                    "UNKNOWN_KEYWORD": lambda: s.decode_management(
+                        _s7_raw("BINDINGS"), kind=_s7_enum("BINDINGS"), unknown=True
+                    ),
+                    "ENCODE_MISSING": lambda: s.encode_management(),
+                }
+                _, error = _s7_capture(actions[label])
+                assert type(error) is TypeError and (not _s7_body_calls)
+            elif family == "ROOT":
+                document = _s7_decode(row["kind"])
+                cls = type(document)
+                assert cls.__name__ == row["root"] and cls.__qualname__ == row["root"], (
+                    "CANONICAL_REAL_CLASS_NAME_AFTER_ACTUAL_API"
+                )
+                assert cls.__module__ == "recoryn.schema" and cls is getattr(s, row["root"])
+                assert cls.__dataclass_params__.frozen and (not hasattr(document, "__dict__"))
+                with pytest.raises(dataclasses.FrozenInstanceError):
+                    document.format = document.format
+                assert set(get_args(s.ManagementDocument)) == {getattr(s, n) for n in _s7_ROOTS}
+            elif family == "FIELDS":
+                cls = getattr(s, row["root"])
+                assert (
+                    cls.__name__ == row["root"]
+                    and cls.__qualname__ == row["root"]
+                    and (cls.__module__ == "recoryn.schema")
+                )
+                assert cls.__dataclass_params__.frozen
+                assert [f.name for f in dataclasses.fields(cls)] == [
+                    f["name"] for f in row["expected_fields"]
+                ]
+                hints = get_type_hints(cls)
+                for f in row["expected_fields"]:
+                    assert _s7_actual_type(hints[f["name"]]) == _s7_expected_type(
+                        ast.parse(f["type"], mode="eval").body
+                    )
+            elif family == "SUBCLASS":
+>               document = _s7_decode(row["kind"])
+                           ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_management_wire_api.py:1839: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\test_management_wire_api.py:1616: in _s7_decode
+    return s.decode_management(_s7_raw(kind) if payload is None else payload, kind=_s7_enum(kind))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\test_schema_catalog.py:386: in observed
+    value = real(*args, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:2336: in decode_management
+    return _mn_decode_plan(raw)
+           ^^^^^^^^^^^^^^^^^^^^
+tests\unit\test_management_wire_api.py:1717: in observed
+    return real(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1682: in _mn_decode_plan
+    document = _mn_document(value)
+               ^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1639: in _mn_document
+    targets = tuple(
+src\recoryn\schema.py:1640: in <genexpr>
+    _mn_target(item, operation, dataset, kind) for item in _mb_array(obj["targets"])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1560: in _mn_target
+    _mb_name(physical["name"]),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:933: in _mb_name
+    or (len(value.encode("utf-16-le")) > 510)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\encodings\__init__.py:99: in search_function
+    mod = __import__('encodings.' + modname, fromlist=_import_tail,
+shibokensupport/signature/loader.py:72: in feature_imported
+    ???
+shibokensupport/feature.py:148: in feature_imported
+    ???
+shibokensupport/feature.py:159: in _mod_uses_pyside
+    ???
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1256: in getsource
+    lines, lnum = getsourcelines(object)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1238: in getsourcelines
+    lines, lnum = findsource(object)
+                  ^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1074: in findsource
+    lines = linecache.getlines(file, module.__dict__)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:41: in getlines
+    return updatecache(filename, module_globals)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:100: in updatecache
+    stat = os.stat(fullname)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = ('C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\encodings\\utf_16_le.py',)
+kwargs = {}
+
+    def stop(*args, **kwargs):
+        events.append(name)
+>       raise AssertionError("MANAGEMENT_IO_ATTEMPT:" + name)
+E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat
+
+tests\unit\test_schema_catalog.py:299: AssertionError
+___________________ test_public_wire_case[ENCODER-BINDINGS] ___________________
+
+row = {'id': 'ENCODER-BINDINGS', 'family': 'ENCODER', 'primary': 'tests/unit/test_public_wire_candidate.py::test_public_wire_case[ENCODER-BINDINGS]', 'kind': 'BINDINGS', ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023E73400980>
+_s7_body_calls = ['_mb_decode_bindings']
+
+    @pytest.mark.parametrize("row", _s7_DATA["cases"] if _s7_DATA else [], ids=lambda row: row["id"])
+    def test_public_wire_case(row, monkeypatch, _s7_body_calls):
+        family = row["family"]
+        label = row["id"][len(family) + 1 :]
+        _s7_Duck.reads = 0
+        observation = {"id": row["id"], "family": family}
+        try:
+            if family == "MATRIX":
+                document, error = _s7_capture(
+                    lambda: s.decode_management(_s7_raw(row["wire"]), kind=_s7_enum(row["kind"]))
+                )
+                if row["expected"] == "ROUNDTRIP":
+                    assert error is None, "HAND_FORMAT_KIND_POSITIVE_REQUIRED"
+                    assert type(document) is getattr(s, _s7_ROOTS[_s7_KINDS.index(row["kind"])])
+                    assert s.encode_management(document) == _s7_raw(row["wire"]), (
+                        "HAND_MATRIX_EXACT_BYTES"
+                    )
+                else:
+                    _s7_closed(error)
+            elif family == "KIND":
+                if label == "EXTEND_ENUM":
+                    error = None
+                    try:
+    
+                        class Extended(s.ManagementObjectKind):
+                            NEW = "NEW"
+                    except TypeError as caught:
+                        error = caught
+                    assert type(error) is TypeError
+                    assert not _s7_body_calls
+                else:
+                    values = {
+                        "STRING": "BINDINGS",
+                        "NONE": None,
+                        "BOOL": True,
+                        "INT": 0,
+                        "FOREIGN_ENUM": _s7_ForeignKind.BINDINGS,
+                        "SCHEMA_KIND": _s7_SchemaKind.CURRENT,
+                        "DUCK": _s7_Duck(),
+                        "ENUM_CLASS": s.ManagementObjectKind,
+                    }
+                    _, error = _s7_capture(
+                        lambda: s.decode_management(_s7_raw("BINDINGS"), kind=values[label])
+                    )
+                    assert error is not None, "EXACT_KIND_MUST_REJECT_AFTER_ACTUAL_API"
+                    _s7_closed(error)
+                    assert not _s7_body_calls and _s7_Duck.reads == 0
+            elif family == "RAW":
+                values = {
+                    "STR": "{}",
+                    "BYTEARRAY": bytearray(_s7_raw("BINDINGS")),
+                    "MEMORYVIEW": memoryview(_s7_raw("BINDINGS")),
+                    "BYTES_SUBCLASS": _s7_BytesSubclass(_s7_raw("BINDINGS")),
+                    "NONE": None,
+                    "INT": 1,
+                    "DUCK": _s7_Duck(),
+                }
+                _, error = _s7_capture(
+                    lambda: s.decode_management(values[label], kind=_s7_enum("BINDINGS"))
+                )
+                _s7_closed(error)
+                assert not _s7_body_calls and _s7_Duck.reads == 0
+            elif family == "BUDGET":
+                _, error = _s7_capture(
+                    lambda: s.decode_management(b" " * 8388609, kind=_s7_enum(row["kind"]))
+                )
+                _s7_closed(error, "LIMIT_EXCEEDED")
+                assert not _s7_body_calls, "OVERSIZE_MUST_NOT_HANDOFF_BODY"
+            elif family == "PRIORITY":
+                payload = b" " * 8388609 if label == "WRONG_KIND_HUGE" else _s7_Duck()
+                _, error = _s7_capture(lambda: s.decode_management(payload, kind="BINDINGS"))
+                _s7_closed(error)
+                assert _s7_Duck.reads == 0 and (not _s7_body_calls)
+            elif family == "BINDING":
+                actions = {
+                    "MISSING_KIND": lambda: s.decode_management(_s7_raw("BINDINGS")),
+                    "POSITIONAL_KIND": lambda: s.decode_management(
+                        _s7_raw("BINDINGS"), _s7_enum("BINDINGS")
+                    ),
+                    "UNKNOWN_KEYWORD": lambda: s.decode_management(
+                        _s7_raw("BINDINGS"), kind=_s7_enum("BINDINGS"), unknown=True
+                    ),
+                    "ENCODE_MISSING": lambda: s.encode_management(),
+                }
+                _, error = _s7_capture(actions[label])
+                assert type(error) is TypeError and (not _s7_body_calls)
+            elif family == "ROOT":
+                document = _s7_decode(row["kind"])
+                cls = type(document)
+                assert cls.__name__ == row["root"] and cls.__qualname__ == row["root"], (
+                    "CANONICAL_REAL_CLASS_NAME_AFTER_ACTUAL_API"
+                )
+                assert cls.__module__ == "recoryn.schema" and cls is getattr(s, row["root"])
+                assert cls.__dataclass_params__.frozen and (not hasattr(document, "__dict__"))
+                with pytest.raises(dataclasses.FrozenInstanceError):
+                    document.format = document.format
+                assert set(get_args(s.ManagementDocument)) == {getattr(s, n) for n in _s7_ROOTS}
+            elif family == "FIELDS":
+                cls = getattr(s, row["root"])
+                assert (
+                    cls.__name__ == row["root"]
+                    and cls.__qualname__ == row["root"]
+                    and (cls.__module__ == "recoryn.schema")
+                )
+                assert cls.__dataclass_params__.frozen
+                assert [f.name for f in dataclasses.fields(cls)] == [
+                    f["name"] for f in row["expected_fields"]
+                ]
+                hints = get_type_hints(cls)
+                for f in row["expected_fields"]:
+                    assert _s7_actual_type(hints[f["name"]]) == _s7_expected_type(
+                        ast.parse(f["type"], mode="eval").body
+                    )
+            elif family == "SUBCLASS":
+                document = _s7_decode(row["kind"])
+                cls = _s7_SUBS[_s7_KINDS.index(row["kind"])]
+                with _s7_no_io(monkeypatch):
+                    subclass = cls(
+                        **{f.name: getattr(document, f.name) for f in dataclasses.fields(document)}
+                    )
+                _s7_body_calls.clear()
+                _, error = _s7_capture(lambda: s.encode_management(subclass))
+                _s7_closed(error)
+                assert not _s7_body_calls
+            elif family == "ENCODER":
+>               document = _s7_decode(row["kind"])
+                           ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_management_wire_api.py:1850: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\test_management_wire_api.py:1616: in _s7_decode
+    return s.decode_management(_s7_raw(kind) if payload is None else payload, kind=_s7_enum(kind))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\test_schema_catalog.py:386: in observed
+    value = real(*args, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:2334: in decode_management
+    return _mb_decode_bindings(raw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\test_management_wire_api.py:1717: in observed
+    return real(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1203: in _mb_decode_bindings
+    document = _mb_document(value)
+               ^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1106: in _mb_document
+    entries = tuple(_mb_entry(item) for item in _mb_array(obj["entries"]))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1106: in <genexpr>
+    entries = tuple(_mb_entry(item) for item in _mb_array(obj["entries"]))
+                    ^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1062: in _mb_entry
+    genesis = _mb_genesis(obj["genesis"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1006: in _mb_genesis
+    _mb_name(item["name"]),
+    ^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:933: in _mb_name
+    or (len(value.encode("utf-16-le")) > 510)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\encodings\__init__.py:99: in search_function
+    mod = __import__('encodings.' + modname, fromlist=_import_tail,
+shibokensupport/signature/loader.py:72: in feature_imported
+    ???
+shibokensupport/feature.py:148: in feature_imported
+    ???
+shibokensupport/feature.py:159: in _mod_uses_pyside
+    ???
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1256: in getsource
+    lines, lnum = getsourcelines(object)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1238: in getsourcelines
+    lines, lnum = findsource(object)
+                  ^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1074: in findsource
+    lines = linecache.getlines(file, module.__dict__)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:41: in getlines
+    return updatecache(filename, module_globals)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:100: in updatecache
+    stat = os.stat(fullname)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = ('C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\encodings\\utf_16_le.py',)
+kwargs = {}
+
+    def stop(*args, **kwargs):
+        events.append(name)
+>       raise AssertionError("MANAGEMENT_IO_ATTEMPT:" + name)
+E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat
+
+tests\unit\test_schema_catalog.py:299: AssertionError
+_____________________ test_public_wire_case[ENCODER-PLAN] _____________________
+
+row = {'id': 'ENCODER-PLAN', 'family': 'ENCODER', 'primary': 'tests/unit/test_public_wire_candidate.py::test_public_wire_case[ENCODER-PLAN]', 'kind': 'PLAN', ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023E6F3BF7E0>
+_s7_body_calls = ['_mn_decode_plan']
+
+    @pytest.mark.parametrize("row", _s7_DATA["cases"] if _s7_DATA else [], ids=lambda row: row["id"])
+    def test_public_wire_case(row, monkeypatch, _s7_body_calls):
+        family = row["family"]
+        label = row["id"][len(family) + 1 :]
+        _s7_Duck.reads = 0
+        observation = {"id": row["id"], "family": family}
+        try:
+            if family == "MATRIX":
+                document, error = _s7_capture(
+                    lambda: s.decode_management(_s7_raw(row["wire"]), kind=_s7_enum(row["kind"]))
+                )
+                if row["expected"] == "ROUNDTRIP":
+                    assert error is None, "HAND_FORMAT_KIND_POSITIVE_REQUIRED"
+                    assert type(document) is getattr(s, _s7_ROOTS[_s7_KINDS.index(row["kind"])])
+                    assert s.encode_management(document) == _s7_raw(row["wire"]), (
+                        "HAND_MATRIX_EXACT_BYTES"
+                    )
+                else:
+                    _s7_closed(error)
+            elif family == "KIND":
+                if label == "EXTEND_ENUM":
+                    error = None
+                    try:
+    
+                        class Extended(s.ManagementObjectKind):
+                            NEW = "NEW"
+                    except TypeError as caught:
+                        error = caught
+                    assert type(error) is TypeError
+                    assert not _s7_body_calls
+                else:
+                    values = {
+                        "STRING": "BINDINGS",
+                        "NONE": None,
+                        "BOOL": True,
+                        "INT": 0,
+                        "FOREIGN_ENUM": _s7_ForeignKind.BINDINGS,
+                        "SCHEMA_KIND": _s7_SchemaKind.CURRENT,
+                        "DUCK": _s7_Duck(),
+                        "ENUM_CLASS": s.ManagementObjectKind,
+                    }
+                    _, error = _s7_capture(
+                        lambda: s.decode_management(_s7_raw("BINDINGS"), kind=values[label])
+                    )
+                    assert error is not None, "EXACT_KIND_MUST_REJECT_AFTER_ACTUAL_API"
+                    _s7_closed(error)
+                    assert not _s7_body_calls and _s7_Duck.reads == 0
+            elif family == "RAW":
+                values = {
+                    "STR": "{}",
+                    "BYTEARRAY": bytearray(_s7_raw("BINDINGS")),
+                    "MEMORYVIEW": memoryview(_s7_raw("BINDINGS")),
+                    "BYTES_SUBCLASS": _s7_BytesSubclass(_s7_raw("BINDINGS")),
+                    "NONE": None,
+                    "INT": 1,
+                    "DUCK": _s7_Duck(),
+                }
+                _, error = _s7_capture(
+                    lambda: s.decode_management(values[label], kind=_s7_enum("BINDINGS"))
+                )
+                _s7_closed(error)
+                assert not _s7_body_calls and _s7_Duck.reads == 0
+            elif family == "BUDGET":
+                _, error = _s7_capture(
+                    lambda: s.decode_management(b" " * 8388609, kind=_s7_enum(row["kind"]))
+                )
+                _s7_closed(error, "LIMIT_EXCEEDED")
+                assert not _s7_body_calls, "OVERSIZE_MUST_NOT_HANDOFF_BODY"
+            elif family == "PRIORITY":
+                payload = b" " * 8388609 if label == "WRONG_KIND_HUGE" else _s7_Duck()
+                _, error = _s7_capture(lambda: s.decode_management(payload, kind="BINDINGS"))
+                _s7_closed(error)
+                assert _s7_Duck.reads == 0 and (not _s7_body_calls)
+            elif family == "BINDING":
+                actions = {
+                    "MISSING_KIND": lambda: s.decode_management(_s7_raw("BINDINGS")),
+                    "POSITIONAL_KIND": lambda: s.decode_management(
+                        _s7_raw("BINDINGS"), _s7_enum("BINDINGS")
+                    ),
+                    "UNKNOWN_KEYWORD": lambda: s.decode_management(
+                        _s7_raw("BINDINGS"), kind=_s7_enum("BINDINGS"), unknown=True
+                    ),
+                    "ENCODE_MISSING": lambda: s.encode_management(),
+                }
+                _, error = _s7_capture(actions[label])
+                assert type(error) is TypeError and (not _s7_body_calls)
+            elif family == "ROOT":
+                document = _s7_decode(row["kind"])
+                cls = type(document)
+                assert cls.__name__ == row["root"] and cls.__qualname__ == row["root"], (
+                    "CANONICAL_REAL_CLASS_NAME_AFTER_ACTUAL_API"
+                )
+                assert cls.__module__ == "recoryn.schema" and cls is getattr(s, row["root"])
+                assert cls.__dataclass_params__.frozen and (not hasattr(document, "__dict__"))
+                with pytest.raises(dataclasses.FrozenInstanceError):
+                    document.format = document.format
+                assert set(get_args(s.ManagementDocument)) == {getattr(s, n) for n in _s7_ROOTS}
+            elif family == "FIELDS":
+                cls = getattr(s, row["root"])
+                assert (
+                    cls.__name__ == row["root"]
+                    and cls.__qualname__ == row["root"]
+                    and (cls.__module__ == "recoryn.schema")
+                )
+                assert cls.__dataclass_params__.frozen
+                assert [f.name for f in dataclasses.fields(cls)] == [
+                    f["name"] for f in row["expected_fields"]
+                ]
+                hints = get_type_hints(cls)
+                for f in row["expected_fields"]:
+                    assert _s7_actual_type(hints[f["name"]]) == _s7_expected_type(
+                        ast.parse(f["type"], mode="eval").body
+                    )
+            elif family == "SUBCLASS":
+                document = _s7_decode(row["kind"])
+                cls = _s7_SUBS[_s7_KINDS.index(row["kind"])]
+                with _s7_no_io(monkeypatch):
+                    subclass = cls(
+                        **{f.name: getattr(document, f.name) for f in dataclasses.fields(document)}
+                    )
+                _s7_body_calls.clear()
+                _, error = _s7_capture(lambda: s.encode_management(subclass))
+                _s7_closed(error)
+                assert not _s7_body_calls
+            elif family == "ENCODER":
+>               document = _s7_decode(row["kind"])
+                           ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_management_wire_api.py:1850: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\test_management_wire_api.py:1616: in _s7_decode
+    return s.decode_management(_s7_raw(kind) if payload is None else payload, kind=_s7_enum(kind))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\test_schema_catalog.py:386: in observed
+    value = real(*args, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:2336: in decode_management
+    return _mn_decode_plan(raw)
+           ^^^^^^^^^^^^^^^^^^^^
+tests\unit\test_management_wire_api.py:1717: in observed
+    return real(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1682: in _mn_decode_plan
+    document = _mn_document(value)
+               ^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1639: in _mn_document
+    targets = tuple(
+src\recoryn\schema.py:1640: in <genexpr>
+    _mn_target(item, operation, dataset, kind) for item in _mb_array(obj["targets"])
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1560: in _mn_target
+    _mb_name(physical["name"]),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:933: in _mb_name
+    or (len(value.encode("utf-16-le")) > 510)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\encodings\__init__.py:99: in search_function
+    mod = __import__('encodings.' + modname, fromlist=_import_tail,
+shibokensupport/signature/loader.py:72: in feature_imported
+    ???
+shibokensupport/feature.py:148: in feature_imported
+    ???
+shibokensupport/feature.py:159: in _mod_uses_pyside
+    ???
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1256: in getsource
+    lines, lnum = getsourcelines(object)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1238: in getsourcelines
+    lines, lnum = findsource(object)
+                  ^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1074: in findsource
+    lines = linecache.getlines(file, module.__dict__)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:41: in getlines
+    return updatecache(filename, module_globals)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:100: in updatecache
+    stat = os.stat(fullname)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = ('C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\encodings\\utf_16_le.py',)
+kwargs = {}
+
+    def stop(*args, **kwargs):
+        events.append(name)
+>       raise AssertionError("MANAGEMENT_IO_ATTEMPT:" + name)
+E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat
+
+tests\unit\test_schema_catalog.py:299: AssertionError
+____________________ test_independent_public_edge[PW-E20] _____________________
+
+row = {'private_id': 'PW-E20', 'planned_node': 'test_public_wire_review.py::test_public_edge[PW-E20]', 'executed': False, 'label': 'exact root corrupted nested', ...}
+
+    @pytest.mark.parametrize("row", _ind_group("PW-E"), ids=_ind_ids(_ind_group("PW-E")))
+    def test_independent_public_edge(row):
+        with _ind_watch(row) as a:
+            n = int(row["private_id"][4:])
+            counter = {"format": 0, "kind": 0}
+    
+            class OtherKind(Enum):
+                BINDINGS = "BINDINGS"
+    
+            class StrChild(str):
+                pass
+    
+            class BytesChild(bytes):
+                pass
+    
+            class GetterSentinel(Exception):
+                pass
+    
+            class DuckKind:
+                @property
+                def name(self):
+                    counter["kind"] += 1
+                    raise GetterSentinel("PW-KIND-GETTER-CANARY")
+    
+                @property
+                def value(self):
+                    counter["kind"] += 1
+                    raise GetterSentinel("PW-KIND-GETTER-CANARY")
+    
+            class DuckRoot:
+                @property
+                def format(self):
+                    counter["format"] += 1
+                    raise GetterSentinel("PW-FORMAT-GETTER-CANARY")
+    
+            if n <= 7:
+                k = {
+                    1: "BINDINGS",
+                    2: OtherKind.BINDINGS,
+                    3: None,
+                    4: True,
+                    5: 1,
+                    6: DuckKind(),
+                    7: StrChild("BINDINGS"),
+                }[n]
+                _ind_phase(a, "actual decode exact kind")
+                _, error = _ind_capture(lambda: s.decode_management(_ind_raw("BINDINGS"), kind=k))
+            elif n <= 11:
+                b = _ind_raw("BINDINGS")
+                b = {8: b.decode("utf8"), 9: bytearray(b), 10: memoryview(b), 11: BytesChild(b)}[n]
+                _ind_phase(a, "actual decode exact raw")
+                _, error = _ind_capture(lambda: s.decode_management(b, kind=_ind_kind("BINDINGS")))
+            elif n in (12, 13):
+                b = b"x" * 8388609
+                k = "BINDINGS" if n == 12 else _ind_kind("BINDINGS")
+                _ind_phase(a, "kind-before-budget/preparse")
+                _, error = _ind_capture(lambda: s.decode_management(b, kind=k))
+                assert all(a["calls"][name] == 0 for name in _ind_BODY.values()), (
+                    "BUDGET_AND_KIND_PREBODY"
+                )
+            else:
+                model = json.loads(_ind_H["PROGRESS"]["raw_utf8"])
+                if n == 14:
+    
+                    class RootChild(s.ProgressDocument):
+                        pass
+    
+                    document = RootChild(**model)
+                elif n == 15:
+                    document = DuckRoot()
+                elif n == 16:
+                    document = model
+                elif n == 17:
+                    foreign = make_dataclass(
+                        "ForeignProgress",
+                        [
+                            ("format", str),
+                            ("version", int),
+                            ("operation_id", str),
+                            ("plan_digest", str),
+                            ("sequence", int),
+                            ("record_digest", str),
+                        ],
+                        frozen=True,
+                        slots=True,
+                    )
+                    document = foreign(**model)
+                elif n == 18:
+                    document = _ind_OldProgressDocument(**model)
+                elif n == 19:
+                    document = _ind_decode("PROGRESS")
+                    object.__setattr__(document, "format", "unknown")
+                else:
+>                   document = _ind_decode("BINDINGS")
+                               ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_management_wire_api.py:2237: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\test_management_wire_api.py:2137: in _ind_decode
+    return s.decode_management(_ind_raw(name), kind=_ind_kind(name))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\test_schema_catalog.py:386: in observed
+    value = real(*args, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:2334: in decode_management
+    return _mb_decode_bindings(raw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1203: in _mb_decode_bindings
+    document = _mb_document(value)
+               ^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1106: in _mb_document
+    entries = tuple(_mb_entry(item) for item in _mb_array(obj["entries"]))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1106: in <genexpr>
+    entries = tuple(_mb_entry(item) for item in _mb_array(obj["entries"]))
+                    ^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1062: in _mb_entry
+    genesis = _mb_genesis(obj["genesis"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1006: in _mb_genesis
+    _mb_name(item["name"]),
+    ^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:933: in _mb_name
+    or (len(value.encode("utf-16-le")) > 510)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\encodings\__init__.py:99: in search_function
+    mod = __import__('encodings.' + modname, fromlist=_import_tail,
+shibokensupport/signature/loader.py:72: in feature_imported
+    ???
+shibokensupport/feature.py:148: in feature_imported
+    ???
+shibokensupport/feature.py:159: in _mod_uses_pyside
+    ???
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1256: in getsource
+    lines, lnum = getsourcelines(object)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1238: in getsourcelines
+    lines, lnum = findsource(object)
+                  ^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1074: in findsource
+    lines = linecache.getlines(file, module.__dict__)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:41: in getlines
+    return updatecache(filename, module_globals)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:100: in updatecache
+    stat = os.stat(fullname)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = ('C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\encodings\\utf_16_le.py',)
+kwargs = {}
+
+    def stop(*args, **kwargs):
+        events.append(name)
+>       raise AssertionError("MANAGEMENT_IO_ATTEMPT:" + name)
+E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat
+
+tests\unit\test_schema_catalog.py:299: AssertionError
+_________________ test_independent_public_reflection[PW-R02] __________________
+
+row = {'private_id': 'PW-R02', 'planned_node': 'test_public_wire_review.py::test_public_reflection[PW-R02]', 'executed': False, 'label': 'shared nominal classes', ...}
+
+    @pytest.mark.parametrize("row", _ind_group("PW-R"), ids=_ind_ids(_ind_group("PW-R")))
+    def test_independent_public_reflection(row):
+        with _ind_watch(row) as a:
+            ident = row["private_id"]
+            namespace = {
+                "str": str,
+                "int": int,
+                "tuple": tuple,
+                "Literal": typing.Literal,
+                "NoneType": type(None),
+            }
+            namespace.update({x["name"]: getattr(s, x["name"]) for x in _ind_HAND["canonical34"]})
+            namespace.update(
+                WirePointer=s.AbsentPointer | s.FreshPointer | s.CommitPointer,
+                WireOperationKind=typing.Literal["APPLY", "ROLLBACK"],
+                RestoreEffect=typing.Literal[
+                    "NOT_STARTED",
+                    "INTENT_RECORDED",
+                    "BACKUP_RETURNED",
+                    "BACKUP_FAILED",
+                    "NO_COPY_VERIFIED",
+                    "UNKNOWN",
+                    None,
+                ],
+            )
+            if ident == "PW-R01":
+                for expected in _ind_HAND["canonical34"]:
+                    cls = getattr(s, expected["name"])
+                    assert is_dataclass(cls)
+                    assert (
+                        cls.__module__ == "recoryn.schema"
+                        and cls.__name__ == cls.__qualname__ == expected["name"]
+                    )
+                    assert cls.__dataclass_params__.frozen
+                    names = [x["name"] for x in expected["fields"]]
+                    assert [f.name for f in fields(cls)] == names and list(cls.__slots__) == names
+                    hints = typing.get_type_hints(cls)
+                    for f in expected["fields"]:
+                        wanted = (
+                            type(None)
+                            if f["type"] == "None"
+                            else eval(f["type"], {"__builtins__": {}}, namespace)
+                        )
+                        assert hints[f["name"]] == wanted, (expected["name"], f["name"])
+                a["canonical_classes_checked"] = 34
+            elif ident == "PW-R02":
+                docs = {}
+                for k in ["BINDINGS", "PLAN", "RECORD", "OUTPUT"]:
+                    _ind_phase(a, "R02_decode_" + k)
+                    v, error = _ind_capture(lambda k=k: _ind_decode(k))
+                    if error is not None:
+                        a["masked_before_identity"] = type(error) is s.SchemaWireError
+                        a["counterpart_error_class"] = type(error).__name__
+>                       pytest.fail("PW-R02_NORMAL_COUNTERPART_REJECTED_BEFORE_CLASS_IDENTITY")
+E                       Failed: PW-R02_NORMAL_COUNTERPART_REJECTED_BEFORE_CLASS_IDENTITY
+
+tests\unit\test_management_wire_api.py:2329: Failed
+_________________ test_independent_public_reflection[PW-R06] __________________
+
+row = {'private_id': 'PW-R06', 'planned_node': 'test_public_wire_review.py::test_public_reflection[PW-R06]', 'executed': False, 'label': 'constructor exact nested types', ...}
+
+    @pytest.mark.parametrize("row", _ind_group("PW-R"), ids=_ind_ids(_ind_group("PW-R")))
+    def test_independent_public_reflection(row):
+        with _ind_watch(row) as a:
+            ident = row["private_id"]
+            namespace = {
+                "str": str,
+                "int": int,
+                "tuple": tuple,
+                "Literal": typing.Literal,
+                "NoneType": type(None),
+            }
+            namespace.update({x["name"]: getattr(s, x["name"]) for x in _ind_HAND["canonical34"]})
+            namespace.update(
+                WirePointer=s.AbsentPointer | s.FreshPointer | s.CommitPointer,
+                WireOperationKind=typing.Literal["APPLY", "ROLLBACK"],
+                RestoreEffect=typing.Literal[
+                    "NOT_STARTED",
+                    "INTENT_RECORDED",
+                    "BACKUP_RETURNED",
+                    "BACKUP_FAILED",
+                    "NO_COPY_VERIFIED",
+                    "UNKNOWN",
+                    None,
+                ],
+            )
+            if ident == "PW-R01":
+                for expected in _ind_HAND["canonical34"]:
+                    cls = getattr(s, expected["name"])
+                    assert is_dataclass(cls)
+                    assert (
+                        cls.__module__ == "recoryn.schema"
+                        and cls.__name__ == cls.__qualname__ == expected["name"]
+                    )
+                    assert cls.__dataclass_params__.frozen
+                    names = [x["name"] for x in expected["fields"]]
+                    assert [f.name for f in fields(cls)] == names and list(cls.__slots__) == names
+                    hints = typing.get_type_hints(cls)
+                    for f in expected["fields"]:
+                        wanted = (
+                            type(None)
+                            if f["type"] == "None"
+                            else eval(f["type"], {"__builtins__": {}}, namespace)
+                        )
+                        assert hints[f["name"]] == wanted, (expected["name"], f["name"])
+                a["canonical_classes_checked"] = 34
+            elif ident == "PW-R02":
+                docs = {}
+                for k in ["BINDINGS", "PLAN", "RECORD", "OUTPUT"]:
+                    _ind_phase(a, "R02_decode_" + k)
+                    v, error = _ind_capture(lambda k=k: _ind_decode(k))
+                    if error is not None:
+                        a["masked_before_identity"] = type(error) is s.SchemaWireError
+                        a["counterpart_error_class"] = type(error).__name__
+                        pytest.fail("PW-R02_NORMAL_COUNTERPART_REJECTED_BEFORE_CLASS_IDENTITY")
+                    docs[k] = v
+                _ind_phase(a, "R02_actual_class_identity")
+                a["goal_reached"] = True
+                assert (
+                    type(docs["BINDINGS"].anchor_identity)
+                    is type(docs["PLAN"].targets[0].physical_binding.anchor_identity)
+                    is s.ManagementIdentity
+                ), "SHARED_IDENTITY_IS"
+                assert type(docs["PLAN"].targets[0].pre_pointer) is s.FreshPointer, (
+                    "SHARED_FRESH_POINTER_IS"
+                )
+                assert (
+                    type(docs["PLAN"].targets[0].post_contract.pointer)
+                    is type(docs["OUTPUT"].targets[0].source_pointer)
+                    is s.CommitPointer
+                ), "SHARED_COMMIT_POINTER_IS"
+                assert type(docs["RECORD"].targets[0].source_pointer) is s.AbsentPointer, (
+                    "SHARED_ABSENT_POINTER_IS"
+                )
+                for cls in [
+                    s.BindingPrimary,
+                    s.HistoricalBinding,
+                    s.CurrentBinding,
+                    s.FreshBindingTarget,
+                    s.BindingsDocument,
+                    s.PhysicalBinding,
+                    s.LocalBinding,
+                    s.ArtifactRef,
+                    s.BindingLink,
+                    s.SourceSidecar,
+                ]:
+                    for name, hint in typing.get_type_hints(cls).items():
+                        if name == "pre_identity":
+                            expected = next(
+                                x for x in _ind_HAND["canonical34"] if x["name"] == "FreshBindingTarget"
+                            )
+                            assert (
+                                next(x["type"] for x in expected["fields"] if x["name"] == name)
+                                == "None"
+                            )
+                            assert hint is type(None)
+                        elif name.endswith("identity"):
+                            assert hint is s.ManagementIdentity or set(typing.get_args(hint)) == {
+                                s.ManagementIdentity,
+                                type(None),
+                            }
+                for cls, name in [
+                    (s.PlanTarget, "pre_pointer"),
+                    (s.PostContract, "pointer"),
+                    (s.RecordTarget, "source_pointer"),
+                    (s.OutputTarget, "source_pointer"),
+                ]:
+                    args = set(typing.get_args(typing.get_type_hints(cls)[name]))
+                    args.discard(type(None))
+                    assert args == {s.AbsentPointer, s.FreshPointer, s.CommitPointer}
+                assert (
+                    s.ComponentFact is not s.PostComponent
+                    and s.PlannedSlot is not s.SourceSidecar is not s.ArtifactRef
+                )
+            elif ident == "PW-R03":
+                assert typing.get_origin(s.RestoreEffect) is typing.Literal
+                assert typing.get_args(s.RestoreEffect) == tuple(_ind_HAND["RestoreEffect"]["args"])
+                assert typing.get_type_hints(s.RecordTarget)["restore_effect"] is s.RestoreEffect
+                original = _ind_decode("RECORD").targets[0]
+                values = {f.name: getattr(original, f.name) for f in fields(original)}
+                for allowed in _ind_HAND["RestoreEffect"]["args"]:
+                    obj = s.RecordTarget(**dict(values, restore_effect=allowed))
+                    assert obj.restore_effect == allowed
+                for forbidden in [True, "arbitrary"]:
+                    _, error = _ind_capture(
+                        lambda forbidden=forbidden: s.RecordTarget(
+                            **dict(values, restore_effect=forbidden)
+                        )
+                    )
+                    _ind_wire_error(error)
+            elif ident == "PW-R04":
+                assert [(x.name, x.value) for x in s.ManagementObjectKind] == list(
+                    zip(_ind_HAND["kind_literals"], _ind_HAND["kind_literals"], strict=True)
+                )
+                sig = inspect.signature(s.decode_management)
+                assert list(sig.parameters) == ["raw", "kind"]
+                assert (
+                    sig.parameters["kind"].kind is inspect.Parameter.KEYWORD_ONLY
+                    and sig.parameters["kind"].default is inspect.Parameter.empty
+                )
+                hints = typing.get_type_hints(s.decode_management)
+                assert hints["raw"] is bytes and hints["kind"] is s.ManagementObjectKind
+                assert typing.get_args(s.ManagementDocument) == tuple(
+                    getattr(s, n) for n in _ind_HAND["root_literals"]
+                )
+                assert typing.get_type_hints(s.encode_management)["return"] is bytes
+                try:
+    
+                    class IllegalKind(s.ManagementObjectKind):
+                        pass
+                except TypeError as enum_error:
+                    a["Enum_subclass_definition_error"] = type(enum_error).__name__
+                else:
+                    pytest.fail("ENUM_MEMBER_SUBCLASS_MUST_FAIL_AT_CLASS_DEFINITION")
+            elif ident == "PW-R05":
+                _, error = _ind_capture(lambda: s.expected_shape_wire("__unknown__", 1))
+                assert type(error) is ValueError and (not isinstance(error, s.SchemaWireError))
+                a["S1_builtin_ValueError_distinct"] = True
+            else:
+>               obj = _ind_decode("BINDINGS")
+                      ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_management_wire_api.py:2434: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\test_management_wire_api.py:2137: in _ind_decode
+    return s.decode_management(_ind_raw(name), kind=_ind_kind(name))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\test_schema_catalog.py:386: in observed
+    value = real(*args, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:2334: in decode_management
+    return _mb_decode_bindings(raw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1203: in _mb_decode_bindings
+    document = _mb_document(value)
+               ^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1106: in _mb_document
+    entries = tuple(_mb_entry(item) for item in _mb_array(obj["entries"]))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1106: in <genexpr>
+    entries = tuple(_mb_entry(item) for item in _mb_array(obj["entries"]))
+                    ^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1062: in _mb_entry
+    genesis = _mb_genesis(obj["genesis"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:1006: in _mb_genesis
+    _mb_name(item["name"]),
+    ^^^^^^^^^^^^^^^^^^^^^^
+src\recoryn\schema.py:933: in _mb_name
+    or (len(value.encode("utf-16-le")) > 510)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\encodings\__init__.py:99: in search_function
+    mod = __import__('encodings.' + modname, fromlist=_import_tail,
+shibokensupport/signature/loader.py:72: in feature_imported
+    ???
+shibokensupport/feature.py:148: in feature_imported
+    ???
+shibokensupport/feature.py:159: in _mod_uses_pyside
+    ???
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1256: in getsource
+    lines, lnum = getsourcelines(object)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1238: in getsourcelines
+    lines, lnum = findsource(object)
+                  ^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\inspect.py:1074: in findsource
+    lines = linecache.getlines(file, module.__dict__)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:41: in getlines
+    return updatecache(filename, module_globals)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\linecache.py:100: in updatecache
+    stat = os.stat(fullname)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = ('C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\encodings\\utf_16_le.py',)
+kwargs = {}
+
+    def stop(*args, **kwargs):
+        events.append(name)
+>       raise AssertionError("MANAGEMENT_IO_ATTEMPT:" + name)
+E       AssertionError: MANAGEMENT_IO_ATTEMPT:os.stat
+
+tests\unit\test_schema_catalog.py:299: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-01]
+FAILED tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-09]
+FAILED tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-10]
+FAILED tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-11]
+FAILED tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-19]
+FAILED tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-20]
+FAILED tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-21]
+FAILED tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-22]
+FAILED tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-23]
+FAILED tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-24]
+FAILED tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-25]
+FAILED tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-26]
+FAILED tests/unit/test_schema_catalog.py::test_management_tagged_null[G09a-X-CAN-18]
+FAILED tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P01-normal]
+FAILED tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P02-A]
+FAILED tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P03-B]
+FAILED tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P04-C]
+FAILED tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P05-D]
+FAILED tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P06-E]
+FAILED tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P07-F]
+FAILED tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P08-G]
+FAILED tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P09-H]
+FAILED tests/unit/test_management_wire_api.py::test_regression_plan_direct_constructor_mutable_alias
+FAILED tests/unit/test_management_wire_api.py::test_regression_integer_integer_boundary[XBI01]
+FAILED tests/unit/test_management_wire_api.py::test_regression_integer_integer_boundary[XBI02]
+FAILED tests/unit/test_management_wire_api.py::test_public_wire_case[MATRIX-BINDINGS_BINDINGS]
+FAILED tests/unit/test_management_wire_api.py::test_public_wire_case[MATRIX-PLAN_PLAN]
+FAILED tests/unit/test_management_wire_api.py::test_public_wire_case[ROOT-BINDINGS]
+FAILED tests/unit/test_management_wire_api.py::test_public_wire_case[ROOT-PLAN]
+FAILED tests/unit/test_management_wire_api.py::test_public_wire_case[SUBCLASS-BINDINGS]
+FAILED tests/unit/test_management_wire_api.py::test_public_wire_case[SUBCLASS-PLAN]
+FAILED tests/unit/test_management_wire_api.py::test_public_wire_case[ENCODER-BINDINGS]
+FAILED tests/unit/test_management_wire_api.py::test_public_wire_case[ENCODER-PLAN]
+FAILED tests/unit/test_management_wire_api.py::test_independent_public_edge[PW-E20]
+FAILED tests/unit/test_management_wire_api.py::test_independent_public_reflection[PW-R02]
+FAILED tests/unit/test_management_wire_api.py::test_independent_public_reflection[PW-R06]
+36 failed, 2302 passed in 505.24s (0:08:25)

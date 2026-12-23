@@ -1,0 +1,3 @@
+{"label": "g-lf", "returncode": 0, "wall_s": 19.0, "tail": ["....................                                                     [100%]"]}
+{"label": "g-crlf", "returncode": 0, "wall_s": 17.9, "tail": ["....................                                                     [100%]"]}
+{"label": "m-PB-O1", "returncode": 1, "wall_s": 17.7, "tail": ["FAILED tests/ui/test_manual_model_ui.py::test_the_same_tick_counts_the_cleanup_its_release_left[G13B-A-22]"]}

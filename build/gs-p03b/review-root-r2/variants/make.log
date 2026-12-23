@@ -1,0 +1,25 @@
+{
+ "head_cli_sha256": "67e538bb23be6d704ecb2237a5594ee1b437fe293840ed9fbd60195040e732e4",
+ "variants": [
+  {
+   "id": "MB-05m",
+   "sha256": "e08b6f1ebc3fac990f5abcdfc69e2602267a50d283d60f571785e650dd376964"
+  },
+  {
+   "id": "MB-04",
+   "sha256": "abceeff20ca980995f2e2280d701401074c06c27f21a575ab088e397802b7193"
+  },
+  {
+   "id": "MB-07",
+   "sha256": "49fef8a0b8478bb89b134f880342134ea5c7734e44d2c31bf74dddae45de9326"
+  },
+  {
+   "id": "P-PATH",
+   "sha256": "aa890f86fd3d6dd1da54c2a778cc97f2c90f05598274b52a20b3a023eddcfc33"
+  },
+  {
+   "id": "P-ROOT",
+   "sha256": "eeaa15d6a2fe1d80133fc4af3f30df0a4805062a5352add763972130a6a12574"
+  }
+ ]
+}

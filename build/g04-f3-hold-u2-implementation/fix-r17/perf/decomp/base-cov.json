@@ -1,0 +1,2887 @@
+{
+ "meta": {
+  "label": "base-cov",
+  "mode": "full",
+  "tree": "C:\\Users\\gangd\\AppData\\Local\\Temp\\rcy-pa-r17-perf\\base",
+  "recoryn_file": "C:\\Users\\gangd\\AppData\\Local\\Temp\\rcy-pa-r17-perf\\base\\src\\recoryn\\__init__.py",
+  "python": "3.13.1 (tags/v3.13.1:0671451, Dec  3 2024, 19:06:28) [MSC v.1942 64 bit (AMD64)]",
+  "sqlite": "3.45.3",
+  "coverage": {
+   "active": true,
+   "version": "7.17.3",
+   "core": "CTracer",
+   "branch": true,
+   "source": [
+    "recoryn"
+   ]
+  },
+  "stride": 40,
+  "offset": 0,
+  "limit": 0,
+  "traces": 61,
+  "trace_indexes": [
+   400,
+   440,
+   480,
+   520,
+   560,
+   600,
+   640,
+   680,
+   720,
+   760,
+   800,
+   840,
+   880,
+   920,
+   960,
+   1000,
+   1040,
+   1080,
+   1120,
+   1160,
+   1200,
+   1240,
+   1280,
+   1320,
+   1360,
+   1400,
+   1440,
+   1480,
+   1520,
+   1560,
+   1600,
+   1640,
+   1680,
+   1720,
+   1760,
+   1800,
+   1840,
+   1880,
+   1920,
+   1960,
+   2000,
+   2040,
+   2080,
+   2120,
+   2160,
+   2200,
+   2240,
+   2280,
+   2320,
+   2360,
+   2400,
+   2440,
+   2480,
+   2520,
+   2560,
+   2600,
+   2640,
+   2680,
+   2720,
+   2760,
+   2800
+  ],
+  "failures": 0,
+  "failure_samples": [],
+  "template_seconds": 0.142,
+  "worker_main_wall_seconds": 10.076,
+  "example_db_path": "C:\\Users\\gangd\\AppData\\Local\\Temp\\rcy-pa-r17-perf\\tmp\\base-cov\\w\\G05-TRACE-0400\\library\\library.sqlite",
+  "example_db_path_components": 13,
+  "process_seconds": 12.761
+ },
+ "per_trace_wall_seconds": {
+  "mean": 0.16495,
+  "median": 0.13603,
+  "min": 0.04693,
+  "p90": 0.29816,
+  "max": 0.43012,
+  "sum": 10.0619
+ },
+ "decomposition_per_trace_ms": {
+  "R.open.connect": 0.0,
+  "R.open.configure.set_pragmas(foreign_keys,busy_timeout,query_only)": 0.0,
+  "R.open.configure.journal_mode": 0.0,
+  "R.open.configure.user_version": 0.0,
+  "R.open.identity_check(x2)": 0.0,
+  "R.open.other": 0.0,
+  "R.release.close": 0.0,
+  "R.release.other": 0.0,
+  "identity_check.outside_open": 0.0,
+  "check_path.outside_identity": 65.9242,
+  "execute.business.ro(first stmt on fresh R incl. schema load)": 10.4213,
+  "execute.business.rw(L/M/W lanes)": 4.7788,
+  "other_ro_connect(outside _open)": 0.2384,
+  "other_ro_close(outside release)": 0.1046,
+  "rest(python logic, files, clone, etc.)": 83.4816
+ },
+ "decomposition_counts_per_trace": {
+  "R borrows (owner.try_borrow:R)": 0.0,
+  "R opens (owner._open:R)": 0.0,
+  "connect:ro under _open": 0.0,
+  "connect:ro elsewhere": 1.525,
+  "connect:rw": 1.525,
+  "close:ro in release": 0.0,
+  "identity.check under _open": 0.0,
+  "identity.check elsewhere": 0.0,
+  "check_path outside identity": 307.377,
+  "check_path inside identity": 0.0,
+  "Library._db": 147.033,
+  "conn.execute:ro business": 9.148,
+  "conn.execute:ro under _configure (5 per R open)": 0.0,
+  "conn.execute:rw business": 147.475,
+  "sql statements (trace callback)": 199.541
+ },
+ "stats": {
+  "Library.__init__": {
+   "count": 93,
+   "per_trace_count": 1.525,
+   "incl_s": 1.72869,
+   "per_trace_incl_ms": 28.3391,
+   "per_call_incl_us": 18588.01,
+   "self_s": 0.28762
+  },
+  "Library._db": {
+   "count": 8969,
+   "per_trace_count": 147.033,
+   "incl_s": 1.79405,
+   "per_trace_incl_ms": 29.4106,
+   "per_call_incl_us": 200.03,
+   "self_s": 0.05822
+  },
+  "Library.close": {
+   "count": 93,
+   "per_trace_count": 1.525,
+   "incl_s": 0.17482,
+   "per_trace_incl_ms": 2.8659,
+   "per_call_incl_us": 1879.79,
+   "self_s": 0.00827
+  },
+  "Library.delete_session": {
+   "count": 36,
+   "per_trace_count": 0.59,
+   "incl_s": 0.43751,
+   "per_trace_incl_ms": 7.1723,
+   "per_call_incl_us": 12153.11,
+   "self_s": 0.1998
+  },
+  "Library.finalize_unfinished": {
+   "count": 36,
+   "per_trace_count": 0.59,
+   "incl_s": 3.75111,
+   "per_trace_incl_ms": 61.4936,
+   "per_call_incl_us": 104197.41,
+   "self_s": 0.72788
+  },
+  "Library.list_sessions": {
+   "count": 74,
+   "per_trace_count": 1.213,
+   "incl_s": 0.09686,
+   "per_trace_incl_ms": 1.5879,
+   "per_call_incl_us": 1308.97,
+   "self_s": 0.01887
+  },
+  "Library.recover_session": {
+   "count": 62,
+   "per_trace_count": 1.016,
+   "incl_s": 3.68133,
+   "per_trace_incl_ms": 60.3498,
+   "per_call_incl_us": 59376.37,
+   "self_s": 1.47579
+  },
+  "Library.retry_deletion": {
+   "count": 36,
+   "per_trace_count": 0.59,
+   "incl_s": 0.08939,
+   "per_trace_incl_ms": 1.4654,
+   "per_call_incl_us": 2483.1,
+   "self_s": 0.02575
+  },
+  "Library.verify_deletion_history": {
+   "count": 93,
+   "per_trace_count": 1.525,
+   "incl_s": 0.99179,
+   "per_trace_incl_ms": 16.2588,
+   "per_call_incl_us": 10664.39,
+   "self_s": 0.17079
+  },
+  "check_path@storage._safe": {
+   "count": 8010,
+   "per_trace_count": 131.311,
+   "incl_s": 1.8453,
+   "per_trace_incl_ms": 30.2509,
+   "per_call_incl_us": 230.37,
+   "self_s": 1.8453
+  },
+  "check_path@storage.chunks": {
+   "count": 328,
+   "per_trace_count": 5.377,
+   "incl_s": 0.08873,
+   "per_trace_incl_ms": 1.4547,
+   "per_call_incl_us": 270.53,
+   "self_s": 0.08873
+  },
+  "check_path@storage.deletion_history": {
+   "count": 4,
+   "per_trace_count": 0.066,
+   "incl_s": 0.00091,
+   "per_trace_incl_ms": 0.015,
+   "per_call_incl_us": 228.5,
+   "self_s": 0.00091
+  },
+  "check_path@storage.library": {
+   "count": 10408,
+   "per_trace_count": 170.623,
+   "incl_s": 2.08642,
+   "per_trace_incl_ms": 34.2036,
+   "per_call_incl_us": 200.46,
+   "self_s": 2.08642
+  },
+  "cli._export": {
+   "count": 36,
+   "per_trace_count": 0.59,
+   "incl_s": 0.26384,
+   "per_trace_incl_ms": 4.3252,
+   "per_call_incl_us": 7328.84,
+   "self_s": 0.12416
+  },
+  "clone(copytree)": {
+   "count": 61,
+   "per_trace_count": 1.0,
+   "incl_s": 0.74689,
+   "per_trace_incl_ms": 12.2441,
+   "per_call_incl_us": 12244.1,
+   "self_s": 0.74689
+  },
+  "conn.close:ro": {
+   "count": 93,
+   "per_trace_count": 1.525,
+   "incl_s": 0.00638,
+   "per_trace_incl_ms": 0.1046,
+   "per_call_incl_us": 68.61,
+   "self_s": 0.00638
+  },
+  "conn.close:rw": {
+   "count": 93,
+   "per_trace_count": 1.525,
+   "incl_s": 0.16655,
+   "per_trace_incl_ms": 2.7304,
+   "per_call_incl_us": 1790.89,
+   "self_s": 0.16655
+  },
+  "conn.execute:ro": {
+   "count": 558,
+   "per_trace_count": 9.148,
+   "incl_s": 0.6357,
+   "per_trace_incl_ms": 10.4213,
+   "per_call_incl_us": 1139.24,
+   "self_s": 0.6357
+  },
+  "conn.execute:rw": {
+   "count": 8996,
+   "per_trace_count": 147.475,
+   "incl_s": 0.29151,
+   "per_trace_incl_ms": 4.7788,
+   "per_call_incl_us": 32.4,
+   "self_s": 0.29151
+  },
+  "sqlite3.connect:ro": {
+   "count": 93,
+   "per_trace_count": 1.525,
+   "incl_s": 0.01454,
+   "per_trace_incl_ms": 0.2384,
+   "per_call_incl_us": 156.39,
+   "self_s": 0.01454
+  },
+  "sqlite3.connect:rw": {
+   "count": 93,
+   "per_trace_count": 1.525,
+   "incl_s": 0.09035,
+   "per_trace_incl_ms": 1.4812,
+   "per_call_incl_us": 971.55,
+   "self_s": 0.09035
+  }
+ },
+ "contexts": [
+  {
+   "name": "Library.finalize_unfinished",
+   "chain": "-",
+   "count": 36,
+   "per_trace_count": 0.59,
+   "per_trace_incl_ms": 61.4936,
+   "per_call_us": 104197.41
+  },
+  {
+   "name": "Library.recover_session",
+   "chain": "-",
+   "count": 62,
+   "per_trace_count": 1.016,
+   "per_trace_incl_ms": 60.3498,
+   "per_call_us": 59376.37
+  },
+  {
+   "name": "check_path@storage._safe",
+   "chain": "-",
+   "count": 8010,
+   "per_trace_count": 131.311,
+   "per_trace_incl_ms": 30.2509,
+   "per_call_us": 230.37
+  },
+  {
+   "name": "Library._db",
+   "chain": "-",
+   "count": 8969,
+   "per_trace_count": 147.033,
+   "per_trace_incl_ms": 29.4106,
+   "per_call_us": 200.03
+  },
+  {
+   "name": "check_path@storage.library",
+   "chain": "Library._db",
+   "count": 8969,
+   "per_trace_count": 147.033,
+   "per_trace_incl_ms": 28.4561,
+   "per_call_us": 193.54
+  },
+  {
+   "name": "Library.__init__",
+   "chain": "-",
+   "count": 93,
+   "per_trace_count": 1.525,
+   "per_trace_incl_ms": 28.3391,
+   "per_call_us": 18588.01
+  },
+  {
+   "name": "Library.verify_deletion_history",
+   "chain": "-",
+   "count": 93,
+   "per_trace_count": 1.525,
+   "per_trace_incl_ms": 16.2588,
+   "per_call_us": 10664.39
+  },
+  {
+   "name": "clone(copytree)",
+   "chain": "-",
+   "count": 61,
+   "per_trace_count": 1.0,
+   "per_trace_incl_ms": 12.2441,
+   "per_call_us": 12244.1
+  },
+  {
+   "name": "conn.execute:ro",
+   "chain": "-",
+   "count": 558,
+   "per_trace_count": 9.148,
+   "per_trace_incl_ms": 10.4213,
+   "per_call_us": 1139.24
+  },
+  {
+   "name": "Library.delete_session",
+   "chain": "-",
+   "count": 36,
+   "per_trace_count": 0.59,
+   "per_trace_incl_ms": 7.1723,
+   "per_call_us": 12153.11
+  },
+  {
+   "name": "check_path@storage.library",
+   "chain": "-",
+   "count": 1439,
+   "per_trace_count": 23.59,
+   "per_trace_incl_ms": 5.7475,
+   "per_call_us": 243.64
+  },
+  {
+   "name": "conn.execute:rw",
+   "chain": "-",
+   "count": 8996,
+   "per_trace_count": 147.475,
+   "per_trace_incl_ms": 4.7788,
+   "per_call_us": 32.4
+  },
+  {
+   "name": "cli._export",
+   "chain": "-",
+   "count": 36,
+   "per_trace_count": 0.59,
+   "per_trace_incl_ms": 4.3252,
+   "per_call_us": 7328.84
+  },
+  {
+   "name": "Library.close",
+   "chain": "-",
+   "count": 93,
+   "per_trace_count": 1.525,
+   "per_trace_incl_ms": 2.8659,
+   "per_call_us": 1879.79
+  },
+  {
+   "name": "conn.close:rw",
+   "chain": "-",
+   "count": 93,
+   "per_trace_count": 1.525,
+   "per_trace_incl_ms": 2.7304,
+   "per_call_us": 1790.89
+  },
+  {
+   "name": "Library.list_sessions",
+   "chain": "-",
+   "count": 74,
+   "per_trace_count": 1.213,
+   "per_trace_incl_ms": 1.5879,
+   "per_call_us": 1308.97
+  },
+  {
+   "name": "sqlite3.connect:rw",
+   "chain": "-",
+   "count": 93,
+   "per_trace_count": 1.525,
+   "per_trace_incl_ms": 1.4812,
+   "per_call_us": 971.55
+  },
+  {
+   "name": "Library.retry_deletion",
+   "chain": "-",
+   "count": 36,
+   "per_trace_count": 0.59,
+   "per_trace_incl_ms": 1.4654,
+   "per_call_us": 2483.1
+  },
+  {
+   "name": "check_path@storage.chunks",
+   "chain": "-",
+   "count": 328,
+   "per_trace_count": 5.377,
+   "per_trace_incl_ms": 1.4547,
+   "per_call_us": 270.53
+  },
+  {
+   "name": "sqlite3.connect:ro",
+   "chain": "-",
+   "count": 93,
+   "per_trace_count": 1.525,
+   "per_trace_incl_ms": 0.2384,
+   "per_call_us": 156.39
+  },
+  {
+   "name": "conn.close:ro",
+   "chain": "-",
+   "count": 93,
+   "per_trace_count": 1.525,
+   "per_trace_incl_ms": 0.1046,
+   "per_call_us": 68.61
+  },
+  {
+   "name": "check_path@storage.deletion_history",
+   "chain": "-",
+   "count": 4,
+   "per_trace_count": 0.066,
+   "per_trace_incl_ms": 0.015,
+   "per_call_us": 228.5
+  }
+ ],
+ "callers": [
+  {
+   "name": "check_path@storage.library",
+   "caller": "library:_db",
+   "count": 8969,
+   "per_trace_count": 147.033,
+   "per_trace_incl_ms": 28.4561
+  },
+  {
+   "name": "check_path@storage._safe",
+   "caller": "_safe:safe_path",
+   "count": 4105,
+   "per_trace_count": 67.295,
+   "per_trace_incl_ms": 13.5779
+  },
+  {
+   "name": "check_path@storage._safe",
+   "caller": "_safe:open_file",
+   "count": 2412,
+   "per_trace_count": 39.541,
+   "per_trace_incl_ms": 10.6936
+  },
+  {
+   "name": "Library._db",
+   "caller": "library:_check_version",
+   "count": 1960,
+   "per_trace_count": 32.131,
+   "per_trace_incl_ms": 6.4456
+  },
+  {
+   "name": "Library._db",
+   "caller": "library:_writer_intent",
+   "count": 1043,
+   "per_trace_count": 17.098,
+   "per_trace_incl_ms": 3.32
+  },
+  {
+   "name": "check_path@storage.library",
+   "caller": "library:_inspect_media_path",
+   "count": 672,
+   "per_trace_count": 11.016,
+   "per_trace_incl_ms": 2.9589
+  },
+  {
+   "name": "Library._db",
+   "caller": "library:_live",
+   "count": 829,
+   "per_trace_count": 13.59,
+   "per_trace_incl_ms": 2.8354
+  },
+  {
+   "name": "Library._db",
+   "caller": "library:_job_authority_state",
+   "count": 790,
+   "per_trace_count": 12.951,
+   "per_trace_incl_ms": 2.5663
+  },
+  {
+   "name": "Library._db",
+   "caller": "library:_health_input",
+   "count": 724,
+   "per_trace_count": 11.869,
+   "per_trace_incl_ms": 2.3895
+  },
+  {
+   "name": "Library._db",
+   "caller": "test_pending_deletion_case_space:check",
+   "count": 610,
+   "per_trace_count": 10.0,
+   "per_trace_incl_ms": 2.0859
+  },
+  {
+   "name": "Library._db",
+   "caller": "library:get_session",
+   "count": 629,
+   "per_trace_count": 10.311,
+   "per_trace_incl_ms": 2.0247
+  },
+  {
+   "name": "check_path@storage._safe",
+   "caller": "_safe:mkdir",
+   "count": 536,
+   "per_trace_count": 8.787,
+   "per_trace_incl_ms": 1.9606
+  },
+  {
+   "name": "check_path@storage._safe",
+   "caller": "_safe:root_path",
+   "count": 421,
+   "per_trace_count": 6.902,
+   "per_trace_incl_ms": 1.7421
+  },
+  {
+   "name": "sqlite3.connect:rw",
+   "caller": "library:__init__",
+   "count": 93,
+   "per_trace_count": 1.525,
+   "per_trace_incl_ms": 1.4812
+  },
+  {
+   "name": "check_path@storage.chunks",
+   "caller": "chunks:scan_prefix",
+   "count": 328,
+   "per_trace_count": 5.377,
+   "per_trace_incl_ms": 1.4547
+  },
+  {
+   "name": "Library._db",
+   "caller": "library:capture_health",
+   "count": 444,
+   "per_trace_count": 7.279,
+   "per_trace_incl_ms": 1.3941
+  },
+  {
+   "name": "check_path@storage._safe",
+   "caller": "_safe:remove_tree",
+   "count": 290,
+   "per_trace_count": 4.754,
+   "per_trace_incl_ms": 1.2416
+  },
+  {
+   "name": "check_path@storage._safe",
+   "caller": "_safe:atomic_json",
+   "count": 246,
+   "per_trace_count": 4.033,
+   "per_trace_incl_ms": 1.0351
+  },
+  {
+   "name": "Library._db",
+   "caller": "library:capture_health_details",
+   "count": 295,
+   "per_trace_count": 4.836,
+   "per_trace_incl_ms": 0.9247
+  },
+  {
+   "name": "check_path@storage.library",
+   "caller": "library:_bundle_paths",
+   "count": 216,
+   "per_trace_count": 3.541,
+   "per_trace_incl_ms": 0.9198
+  },
+  {
+   "name": "check_path@storage.library",
+   "caller": "library:_inventory_item",
+   "count": 168,
+   "per_trace_count": 2.754,
+   "per_trace_incl_ms": 0.6756
+  },
+  {
+   "name": "Library._db",
+   "caller": "library:_chunk_rows",
+   "count": 197,
+   "per_trace_count": 3.23,
+   "per_trace_incl_ms": 0.6334
+  },
+  {
+   "name": "Library._db",
+   "caller": "library:_transaction",
+   "count": 201,
+   "per_trace_count": 3.295,
+   "per_trace_incl_ms": 0.6324
+  },
+  {
+   "name": "Library._db",
+   "caller": "library:_manifest_current",
+   "count": 188,
+   "per_trace_count": 3.082,
+   "per_trace_incl_ms": 0.6101
+  },
+  {
+   "name": "Library._db",
+   "caller": "library:_store_health",
+   "count": 165,
+   "per_trace_count": 2.705,
+   "per_trace_incl_ms": 0.5805
+  },
+  {
+   "name": "check_path@storage.library",
+   "caller": "library:_list_journal",
+   "count": 209,
+   "per_trace_count": 3.426,
+   "per_trace_incl_ms": 0.5793
+  },
+  {
+   "name": "Library._db",
+   "caller": "library:sessions_page",
+   "count": 148,
+   "per_trace_count": 2.426,
+   "per_trace_incl_ms": 0.4523
+  },
+  {
+   "name": "Library._db",
+   "caller": "library:_progress_deletion",
+   "count": 112,
+   "per_trace_count": 1.836,
+   "per_trace_incl_ms": 0.3605
+  },
+  {
+   "name": "Library._db",
+   "caller": "library:_admit_session",
+   "count": 108,
+   "per_trace_count": 1.77,
+   "per_trace_incl_ms": 0.3549
+  },
+  {
+   "name": "Library._db",
+   "caller": "library:_manifest",
+   "count": 106,
+   "per_trace_count": 1.738,
+   "per_trace_incl_ms": 0.3386
+  },
+  {
+   "name": "check_path@storage.library",
+   "caller": "library:_acquire_lock",
+   "count": 93,
+   "per_trace_count": 1.525,
+   "per_trace_incl_ms": 0.3137
+  },
+  {
+   "name": "Library._db",
+   "caller": "library:_active_jobs",
+   "count": 80,
+   "per_trace_count": 1.311,
+   "per_trace_incl_ms": 0.2722
+  },
+  {
+   "name": "sqlite3.connect:ro",
+   "caller": "library:verify_deletion_history",
+   "count": 93,
+   "per_trace_count": 1.525,
+   "per_trace_incl_ms": 0.2384
+  },
+  {
+   "name": "Library._db",
+   "caller": "library:_deletion_record",
+   "count": 72,
+   "per_trace_count": 1.18,
+   "per_trace_incl_ms": 0.2307
+  },
+  {
+   "name": "check_path@storage.library",
+   "caller": "library:_publish_intent",
+   "count": 54,
+   "per_trace_count": 0.885,
+   "per_trace_incl_ms": 0.1754
+  },
+  {
+   "name": "Library._db",
+   "caller": "library:_recover_capture_health",
+   "count": 54,
+   "per_trace_count": 0.885,
+   "per_trace_incl_ms": 0.1715
+  },
+  {
+   "name": "Library._db",
+   "caller": "library:_project_intent",
+   "count": 27,
+   "per_trace_count": 0.443,
+   "per_trace_incl_ms": 0.145
+  },
+  {
+   "name": "Library._db",
+   "caller": "library:_deletion_complete",
+   "count": 40,
+   "per_trace_count": 0.656,
+   "per_trace_incl_ms": 0.1397
+  },
+  {
+   "name": "check_path@storage.library",
+   "caller": "library:_prepare_intent",
+   "count": 27,
+   "per_trace_count": 0.443,
+   "per_trace_incl_ms": 0.1247
+  },
+  {
+   "name": "Library._db",
+   "caller": "library:finalize_unfinished",
+   "count": 36,
+   "per_trace_count": 0.59,
+   "per_trace_incl_ms": 0.1203
+  },
+  {
+   "name": "Library._db",
+   "caller": "library:_stage_intent",
+   "count": 27,
+   "per_trace_count": 0.443,
+   "per_trace_incl_ms": 0.1086
+  },
+  {
+   "name": "Library._db",
+   "caller": "library:_health_transaction",
+   "count": 33,
+   "per_trace_count": 0.541,
+   "per_trace_incl_ms": 0.1075
+  },
+  {
+   "name": "Library._db",
+   "caller": "library:_project_intent_retry",
+   "count": 27,
+   "per_trace_count": 0.443,
+   "per_trace_incl_ms": 0.0917
+  },
+  {
+   "name": "Library._db",
+   "caller": "library:_finalize_session",
+   "count": 24,
+   "per_trace_count": 0.393,
+   "per_trace_incl_ms": 0.0745
+  },
+  {
+   "name": "check_path@storage.deletion_history",
+   "caller": "deletion_history:read_format_one",
+   "count": 4,
+   "per_trace_count": 0.066,
+   "per_trace_incl_ms": 0.015
+  }
+ ],
+ "sql_per_trace": {
+  "conn:ro": 10.672,
+  "conn:rw": 188.869,
+  "kind:BEGIN": 6.344,
+  "kind:COMMIT": 3.295,
+  "kind:COMMIT;": 1.525,
+  "kind:CREATE": 25.918,
+  "kind:DELETE": 1.934,
+  "kind:INSERT": 5.705,
+  "kind:PRAGMA busy_timeout": 2.508,
+  "kind:PRAGMA foreign_keys": 1.525,
+  "kind:PRAGMA journal_mode": 1.525,
+  "kind:PRAGMA synchronous": 1.525,
+  "kind:PRAGMA user_version": 35.18,
+  "kind:ROLLBACK": 1.525,
+  "kind:SELECT": 104.197,
+  "kind:UPDATE": 6.836,
+  "kind@ro:BEGIN": 1.525,
+  "kind@ro:PRAGMA user_version": 1.525,
+  "kind@ro:ROLLBACK": 1.525,
+  "kind@ro:SELECT": 6.098,
+  "kind@rw:BEGIN": 4.82,
+  "kind@rw:COMMIT": 3.295,
+  "kind@rw:COMMIT;": 1.525,
+  "kind@rw:CREATE": 25.918,
+  "kind@rw:DELETE": 1.934,
+  "kind@rw:INSERT": 5.705,
+  "kind@rw:PRAGMA busy_timeout": 2.508,
+  "kind@rw:PRAGMA foreign_keys": 1.525,
+  "kind@rw:PRAGMA journal_mode": 1.525,
+  "kind@rw:PRAGMA synchronous": 1.525,
+  "kind@rw:PRAGMA user_version": 33.656,
+  "kind@rw:SELECT": 98.098,
+  "kind@rw:UPDATE": 6.836,
+  "total": 199.541
+ },
+ "instrumentation": {
+  "installed": [
+   "Library._db",
+   "Library.__init__",
+   "Library.close",
+   "Library.delete_session",
+   "Library.retry_deletion",
+   "Library.recover_session",
+   "Library.finalize_unfinished",
+   "Library.list_sessions",
+   "Library.verify_deletion_history"
+  ],
+  "absent_in_this_tree(counted_as_0)": [
+   "_DatabaseOwner._open",
+   "_DatabaseOwner._configure",
+   "_DatabaseOwner._scalar",
+   "_DatabaseOwner.try_borrow",
+   "_DatabaseIdentity.check",
+   "_DatabaseIdentity.read",
+   "_ConnectionLoan.release",
+   "_ConnectionLoan._check",
+   "_CursorLoan._check",
+   "_SQLAccess.execute",
+   "_SQLAccess.materialize",
+   "Library._sql_call"
+  ],
+  "check_path_wrapped_modules": [
+   {
+    "module": "recoryn.storage._coordination",
+    "defined_in": "recoryn.storage._safe"
+   },
+   {
+    "module": "recoryn.storage._safe",
+    "defined_in": "recoryn.storage._safe"
+   },
+   {
+    "module": "recoryn.storage.chunks",
+    "defined_in": "recoryn.storage._safe"
+   },
+   {
+    "module": "recoryn.storage.deletion_history",
+    "defined_in": "recoryn.storage._safe"
+   },
+   {
+    "module": "recoryn.storage.library",
+    "defined_in": "recoryn.storage._safe"
+   }
+  ],
+  "check_path_unwrapped_late_imports": [],
+  "threads_seen": 1,
+  "wrapper_overhead_ns_per_call": 2002.9,
+  "wrapper_overhead_with_caller_ns_per_call": 3173.8,
+  "wrapped_calls_per_trace": 627.3,
+  "estimated_wrapper_overhead_ms_per_trace": 1.991,
+  "note": "sqlite3 trace callback and Connection subclass overhead not in the estimate"
+ },
+ "micro_us": {
+  "fresh.connect": {
+   "median": 107.5,
+   "mean": 119.22,
+   "p90": 162.4
+  },
+  "fresh.set_pragmas": {
+   "median": 43.5,
+   "mean": 50.23,
+   "p90": 68.2
+  },
+  "fresh.journal_mode+user_version": {
+   "median": 355.1,
+   "mean": 372.18,
+   "p90": 475.5
+  },
+  "fresh.first_select(schema load)": {
+   "median": 16.45,
+   "mean": 18.59,
+   "p90": 25.4
+  },
+  "fresh.close": {
+   "median": 39.55,
+   "mean": 42.97,
+   "p90": 55.7
+  },
+  "fresh.total": {
+   "median": 571.55,
+   "mean": 603.19,
+   "p90": 771.0
+  },
+  "pooled.journal_mode+user_version": {
+   "median": 12.35,
+   "mean": 14.11,
+   "p90": 20.8
+  },
+  "pooled.select": {
+   "median": 6.2,
+   "mean": 7.49,
+   "p90": 9.8
+  },
+  "pooled.total": {
+   "median": 18.85,
+   "mean": 21.6,
+   "p90": 30.3
+  },
+  "check_path(db)": {
+   "median": 208.7,
+   "mean": 225.26,
+   "p90": 290.3
+  },
+  "resolve(strict)": {
+   "median": 172.45,
+   "mean": 188.78,
+   "p90": 255.0
+  },
+  "stat": {
+   "median": 29.2,
+   "mean": 33.19,
+   "p90": 47.3
+  },
+  "one lstat": {
+   "median": 9.05,
+   "mean": 11.15,
+   "p90": 16.4
+  }
+ },
+ "micro_meta": {
+  "iterations": 300,
+  "db": "C:\\Users\\gangd\\AppData\\Local\\Temp\\rcy-pa-r17-perf\\tmp\\base-cov\\micro\\library\\library.sqlite",
+  "db_path_components": 12,
+  "select": "SELECT generation,status FROM deleted_sessions WHERE session_id=?",
+  "note": "interleaved fresh/pooled; raw sqlite3 (no trace callback, no subclass)"
+ },
+ "per_trace": [
+  {
+   "id": "G05-TRACE-0400",
+   "commands": [
+    "delete",
+    "delete",
+    "delete",
+    "delete"
+   ],
+   "seconds": 0.0812,
+   "failure": null,
+   "sql": 97,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 41,
+    "check_path@storage.library": 61,
+    "sqlite3.connect:rw": 1,
+    "Library._db": 56,
+    "conn.execute:rw": 63,
+    "sqlite3.connect:ro": 1,
+    "conn.execute:ro": 6,
+    "conn.close:ro": 1,
+    "Library.verify_deletion_history": 1,
+    "Library.__init__": 1,
+    "Library.delete_session": 4,
+    "Library.list_sessions": 4,
+    "conn.close:rw": 1,
+    "Library.close": 1
+   },
+   "check_path_ms_incl_all": 23.759
+  },
+  {
+   "id": "G05-TRACE-0440",
+   "commands": [
+    "delete",
+    "delete",
+    "finalize",
+    "finalize"
+   ],
+   "seconds": 0.07142,
+   "failure": null,
+   "sql": 85,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 39,
+    "check_path@storage.library": 51,
+    "sqlite3.connect:rw": 1,
+    "Library._db": 46,
+    "conn.execute:rw": 51,
+    "sqlite3.connect:ro": 1,
+    "conn.execute:ro": 6,
+    "conn.close:ro": 1,
+    "Library.verify_deletion_history": 1,
+    "Library.__init__": 1,
+    "Library.delete_session": 2,
+    "Library.list_sessions": 4,
+    "conn.close:rw": 1,
+    "Library.close": 1,
+    "Library.finalize_unfinished": 2
+   },
+   "check_path_ms_incl_all": 17.978
+  },
+  {
+   "id": "G05-TRACE-0480",
+   "commands": [
+    "delete",
+    "retry",
+    "recover",
+    "unlock"
+   ],
+   "seconds": 0.07042,
+   "failure": null,
+   "sql": 85,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 39,
+    "check_path@storage.library": 51,
+    "sqlite3.connect:rw": 1,
+    "Library._db": 46,
+    "conn.execute:rw": 51,
+    "sqlite3.connect:ro": 1,
+    "conn.execute:ro": 6,
+    "conn.close:ro": 1,
+    "Library.verify_deletion_history": 1,
+    "Library.__init__": 1,
+    "Library.delete_session": 1,
+    "Library.list_sessions": 4,
+    "conn.close:rw": 1,
+    "Library.close": 1,
+    "Library.retry_deletion": 1,
+    "Library.recover_session": 1
+   },
+   "check_path_ms_incl_all": 17.475
+  },
+  {
+   "id": "G05-TRACE-0520",
+   "commands": [
+    "delete",
+    "reopen",
+    "unlock",
+    "retry"
+   ],
+   "seconds": 0.10664,
+   "failure": null,
+   "sql": 130,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 87,
+    "check_path@storage.library": 52,
+    "sqlite3.connect:rw": 2,
+    "Library._db": 45,
+    "conn.execute:rw": 61,
+    "sqlite3.connect:ro": 2,
+    "conn.execute:ro": 12,
+    "conn.close:ro": 2,
+    "Library.verify_deletion_history": 2,
+    "Library.__init__": 2,
+    "Library.delete_session": 1,
+    "Library.list_sessions": 4,
+    "conn.close:rw": 2,
+    "Library.close": 2,
+    "Library.retry_deletion": 1,
+    "check_path@storage.deletion_history": 1
+   },
+   "check_path_ms_incl_all": 31.86
+  },
+  {
+   "id": "G05-TRACE-0560",
+   "commands": [
+    "delete",
+    "unlock",
+    "retry",
+    "export"
+   ],
+   "seconds": 0.09102,
+   "failure": null,
+   "sql": 98,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 67,
+    "check_path@storage.library": 52,
+    "sqlite3.connect:rw": 1,
+    "Library._db": 47,
+    "conn.execute:rw": 57,
+    "sqlite3.connect:ro": 1,
+    "conn.execute:ro": 6,
+    "conn.close:ro": 1,
+    "Library.verify_deletion_history": 1,
+    "Library.__init__": 1,
+    "Library.delete_session": 1,
+    "Library.list_sessions": 4,
+    "conn.close:rw": 1,
+    "Library.close": 1,
+    "Library.retry_deletion": 1,
+    "cli._export": 1
+   },
+   "check_path_ms_incl_all": 29.67
+  },
+  {
+   "id": "G05-TRACE-0600",
+   "commands": [
+    "delete",
+    "recover",
+    "delete",
+    "recover"
+   ],
+   "seconds": 0.07404,
+   "failure": null,
+   "sql": 87,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 41,
+    "check_path@storage.library": 55,
+    "sqlite3.connect:rw": 1,
+    "Library._db": 50,
+    "conn.execute:rw": 53,
+    "sqlite3.connect:ro": 1,
+    "conn.execute:ro": 6,
+    "conn.close:ro": 1,
+    "Library.verify_deletion_history": 1,
+    "Library.__init__": 1,
+    "Library.delete_session": 2,
+    "Library.list_sessions": 4,
+    "conn.close:rw": 1,
+    "Library.close": 1,
+    "Library.recover_session": 2
+   },
+   "check_path_ms_incl_all": 18.926
+  },
+  {
+   "id": "G05-TRACE-0640",
+   "commands": [
+    "delete",
+    "recover",
+    "export",
+    "reopen"
+   ],
+   "seconds": 0.09788,
+   "failure": null,
+   "sql": 112,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 57,
+    "check_path@storage.library": 50,
+    "sqlite3.connect:rw": 2,
+    "Library._db": 43,
+    "conn.execute:rw": 50,
+    "sqlite3.connect:ro": 2,
+    "conn.execute:ro": 12,
+    "conn.close:ro": 2,
+    "Library.verify_deletion_history": 2,
+    "Library.__init__": 2,
+    "Library.delete_session": 1,
+    "Library.list_sessions": 4,
+    "conn.close:rw": 2,
+    "Library.close": 2,
+    "Library.recover_session": 1,
+    "check_path@storage.deletion_history": 1,
+    "cli._export": 1
+   },
+   "check_path_ms_incl_all": 22.744
+  },
+  {
+   "id": "G05-TRACE-0680",
+   "commands": [
+    "delete",
+    "finalize",
+    "finalize",
+    "delete"
+   ],
+   "seconds": 0.06829,
+   "failure": null,
+   "sql": 85,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 39,
+    "check_path@storage.library": 51,
+    "sqlite3.connect:rw": 1,
+    "Library._db": 46,
+    "conn.execute:rw": 51,
+    "sqlite3.connect:ro": 1,
+    "conn.execute:ro": 6,
+    "conn.close:ro": 1,
+    "Library.verify_deletion_history": 1,
+    "Library.__init__": 1,
+    "Library.delete_session": 2,
+    "Library.list_sessions": 4,
+    "conn.close:rw": 1,
+    "Library.close": 1,
+    "Library.finalize_unfinished": 2
+   },
+   "check_path_ms_incl_all": 17.146
+  },
+  {
+   "id": "G05-TRACE-0720",
+   "commands": [
+    "delete",
+    "export",
+    "unlock",
+    "finalize"
+   ],
+   "seconds": 0.07078,
+   "failure": null,
+   "sql": 78,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 36,
+    "check_path@storage.library": 45,
+    "sqlite3.connect:rw": 1,
+    "Library._db": 40,
+    "conn.execute:rw": 44,
+    "sqlite3.connect:ro": 1,
+    "conn.execute:ro": 6,
+    "conn.close:ro": 1,
+    "Library.verify_deletion_history": 1,
+    "Library.__init__": 1,
+    "Library.delete_session": 1,
+    "Library.list_sessions": 4,
+    "conn.close:rw": 1,
+    "Library.close": 1,
+    "Library.finalize_unfinished": 1,
+    "cli._export": 1
+   },
+   "check_path_ms_incl_all": 16.648
+  },
+  {
+   "id": "G05-TRACE-0760",
+   "commands": [
+    "retry",
+    "delete",
+    "reopen",
+    "unlock"
+   ],
+   "seconds": 0.09599,
+   "failure": null,
+   "sql": 109,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 54,
+    "check_path@storage.library": 43,
+    "sqlite3.connect:rw": 2,
+    "Library._db": 36,
+    "conn.execute:rw": 47,
+    "sqlite3.connect:ro": 2,
+    "conn.execute:ro": 12,
+    "conn.close:ro": 2,
+    "Library.verify_deletion_history": 2,
+    "Library.__init__": 2,
+    "Library.delete_session": 1,
+    "Library.list_sessions": 3,
+    "conn.close:rw": 2,
+    "Library.close": 2,
+    "Library.retry_deletion": 1,
+    "check_path@storage.deletion_history": 1
+   },
+   "check_path_ms_incl_all": 23.084
+  },
+  {
+   "id": "G05-TRACE-0800",
+   "commands": [
+    "retry",
+    "retry",
+    "retry",
+    "retry"
+   ],
+   "seconds": 0.05472,
+   "failure": null,
+   "sql": 55,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 22,
+    "check_path@storage.library": 25,
+    "sqlite3.connect:rw": 1,
+    "Library._db": 23,
+    "conn.execute:rw": 27,
+    "sqlite3.connect:ro": 1,
+    "conn.execute:ro": 6,
+    "conn.close:ro": 1,
+    "Library.verify_deletion_history": 1,
+    "Library.__init__": 1,
+    "conn.close:rw": 1,
+    "Library.close": 1,
+    "Library.retry_deletion": 4
+   },
+   "check_path_ms_incl_all": 9.599
+  },
+  {
+   "id": "G05-TRACE-0840",
+   "commands": [
+    "retry",
+    "retry",
+    "export",
+    "export"
+   ],
+   "seconds": 0.05181,
+   "failure": null,
+   "sql": 55,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 24,
+    "check_path@storage.library": 29,
+    "sqlite3.connect:rw": 1,
+    "Library._db": 25,
+    "conn.execute:rw": 27,
+    "sqlite3.connect:ro": 1,
+    "conn.execute:ro": 6,
+    "conn.close:ro": 1,
+    "Library.verify_deletion_history": 1,
+    "Library.__init__": 1,
+    "conn.close:rw": 1,
+    "Library.close": 1,
+    "Library.retry_deletion": 2,
+    "cli._export": 2
+   },
+   "check_path_ms_incl_all": 9.58
+  },
+  {
+   "id": "G05-TRACE-0880",
+   "commands": [
+    "retry",
+    "reopen",
+    "finalize",
+    "recover"
+   ],
+   "seconds": 0.29816,
+   "failure": null,
+   "sql": 340,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 268,
+    "check_path@storage.library": 358,
+    "sqlite3.connect:rw": 2,
+    "Library._db": 280,
+    "conn.execute:rw": 272,
+    "sqlite3.connect:ro": 2,
+    "conn.execute:ro": 12,
+    "conn.close:ro": 2,
+    "Library.verify_deletion_history": 2,
+    "Library.__init__": 2,
+    "conn.close:rw": 2,
+    "Library.close": 2,
+    "Library.finalize_unfinished": 1,
+    "Library.retry_deletion": 1,
+    "Library.recover_session": 2,
+    "check_path@storage.chunks": 12
+   },
+   "check_path_ms_incl_all": 133.415
+  },
+  {
+   "id": "G05-TRACE-0920",
+   "commands": [
+    "retry",
+    "unlock",
+    "recover",
+    "reopen"
+   ],
+   "seconds": 0.13461,
+   "failure": null,
+   "sql": 183,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 113,
+    "check_path@storage.library": 148,
+    "sqlite3.connect:rw": 2,
+    "Library._db": 118,
+    "conn.execute:rw": 123,
+    "sqlite3.connect:ro": 2,
+    "conn.execute:ro": 12,
+    "conn.close:ro": 2,
+    "Library.verify_deletion_history": 2,
+    "Library.__init__": 2,
+    "conn.close:rw": 2,
+    "Library.close": 2,
+    "Library.retry_deletion": 1,
+    "Library.recover_session": 1,
+    "check_path@storage.chunks": 4
+   },
+   "check_path_ms_incl_all": 50.511
+  },
+  {
+   "id": "G05-TRACE-0960",
+   "commands": [
+    "retry",
+    "recover",
+    "unlock",
+    "delete"
+   ],
+   "seconds": 0.13662,
+   "failure": null,
+   "sql": 190,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 137,
+    "check_path@storage.library": 165,
+    "sqlite3.connect:rw": 1,
+    "Library._db": 134,
+    "conn.execute:rw": 143,
+    "sqlite3.connect:ro": 1,
+    "conn.execute:ro": 6,
+    "conn.close:ro": 1,
+    "Library.verify_deletion_history": 1,
+    "Library.__init__": 1,
+    "Library.delete_session": 1,
+    "Library.list_sessions": 1,
+    "conn.close:rw": 1,
+    "Library.close": 1,
+    "Library.retry_deletion": 1,
+    "Library.recover_session": 1,
+    "check_path@storage.chunks": 4
+   },
+   "check_path_ms_incl_all": 58.661
+  },
+  {
+   "id": "G05-TRACE-1000",
+   "commands": [
+    "retry",
+    "finalize",
+    "retry",
+    "finalize"
+   ],
+   "seconds": 0.26074,
+   "failure": null,
+   "sql": 319,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 262,
+    "check_path@storage.library": 381,
+    "sqlite3.connect:rw": 1,
+    "Library._db": 292,
+    "conn.execute:rw": 279,
+    "sqlite3.connect:ro": 1,
+    "conn.execute:ro": 6,
+    "conn.close:ro": 1,
+    "Library.verify_deletion_history": 1,
+    "Library.__init__": 1,
+    "conn.close:rw": 1,
+    "Library.close": 1,
+    "Library.finalize_unfinished": 2,
+    "Library.retry_deletion": 2,
+    "Library.recover_session": 2,
+    "check_path@storage.chunks": 12
+   },
+   "check_path_ms_incl_all": 127.905
+  },
+  {
+   "id": "G05-TRACE-1040",
+   "commands": [
+    "retry",
+    "export",
+    "delete",
+    "unlock"
+   ],
+   "seconds": 0.06103,
+   "failure": null,
+   "sql": 76,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 34,
+    "check_path@storage.library": 42,
+    "sqlite3.connect:rw": 1,
+    "Library._db": 36,
+    "conn.execute:rw": 42,
+    "sqlite3.connect:ro": 1,
+    "conn.execute:ro": 6,
+    "conn.close:ro": 1,
+    "Library.verify_deletion_history": 1,
+    "Library.__init__": 1,
+    "Library.delete_session": 1,
+    "Library.list_sessions": 2,
+    "conn.close:rw": 1,
+    "Library.close": 1,
+    "Library.retry_deletion": 1,
+    "cli._export": 1
+   },
+   "check_path_ms_incl_all": 13.597
+  },
+  {
+   "id": "G05-TRACE-1080",
+   "commands": [
+    "retry",
+    "export",
+    "export",
+    "retry"
+   ],
+   "seconds": 0.04693,
+   "failure": null,
+   "sql": 55,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 24,
+    "check_path@storage.library": 29,
+    "sqlite3.connect:rw": 1,
+    "Library._db": 25,
+    "conn.execute:rw": 27,
+    "sqlite3.connect:ro": 1,
+    "conn.execute:ro": 6,
+    "conn.close:ro": 1,
+    "Library.verify_deletion_history": 1,
+    "Library.__init__": 1,
+    "conn.close:rw": 1,
+    "Library.close": 1,
+    "Library.retry_deletion": 2,
+    "cli._export": 2
+   },
+   "check_path_ms_incl_all": 8.98
+  },
+  {
+   "id": "G05-TRACE-1120",
+   "commands": [
+    "reopen",
+    "delete",
+    "recover",
+    "export"
+   ],
+   "seconds": 0.08057,
+   "failure": null,
+   "sql": 109,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 53,
+    "check_path@storage.library": 47,
+    "sqlite3.connect:rw": 2,
+    "Library._db": 40,
+    "conn.execute:rw": 47,
+    "sqlite3.connect:ro": 2,
+    "conn.execute:ro": 12,
+    "conn.close:ro": 2,
+    "Library.verify_deletion_history": 2,
+    "Library.__init__": 2,
+    "Library.delete_session": 1,
+    "Library.list_sessions": 3,
+    "conn.close:rw": 2,
+    "Library.close": 2,
+    "Library.recover_session": 1,
+    "cli._export": 1
+   },
+   "check_path_ms_incl_all": 19.058
+  },
+  {
+   "id": "G05-TRACE-1160",
+   "commands": [
+    "reopen",
+    "retry",
+    "unlock",
+    "recover"
+   ],
+   "seconds": 0.13801,
+   "failure": null,
+   "sql": 183,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 113,
+    "check_path@storage.library": 148,
+    "sqlite3.connect:rw": 2,
+    "Library._db": 118,
+    "conn.execute:rw": 123,
+    "sqlite3.connect:ro": 2,
+    "conn.execute:ro": 12,
+    "conn.close:ro": 2,
+    "Library.verify_deletion_history": 2,
+    "Library.__init__": 2,
+    "conn.close:rw": 2,
+    "Library.close": 2,
+    "Library.retry_deletion": 1,
+    "Library.recover_session": 1,
+    "check_path@storage.chunks": 4
+   },
+   "check_path_ms_incl_all": 51.941
+  },
+  {
+   "id": "G05-TRACE-1200",
+   "commands": [
+    "reopen",
+    "reopen",
+    "reopen",
+    "reopen"
+   ],
+   "seconds": 0.13603,
+   "failure": null,
+   "sql": 175,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 90,
+    "check_path@storage.library": 25,
+    "sqlite3.connect:rw": 5,
+    "Library._db": 15,
+    "conn.execute:rw": 35,
+    "sqlite3.connect:ro": 5,
+    "conn.execute:ro": 30,
+    "conn.close:ro": 5,
+    "Library.verify_deletion_history": 5,
+    "Library.__init__": 5,
+    "conn.close:rw": 5,
+    "Library.close": 5
+   },
+   "check_path_ms_incl_all": 25.11
+  },
+  {
+   "id": "G05-TRACE-1240",
+   "commands": [
+    "reopen",
+    "unlock",
+    "retry",
+    "delete"
+   ],
+   "seconds": 0.11018,
+   "failure": null,
+   "sql": 117,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 78,
+    "check_path@storage.library": 39,
+    "sqlite3.connect:rw": 2,
+    "Library._db": 32,
+    "conn.execute:rw": 48,
+    "sqlite3.connect:ro": 2,
+    "conn.execute:ro": 12,
+    "conn.close:ro": 2,
+    "Library.verify_deletion_history": 2,
+    "Library.__init__": 2,
+    "Library.delete_session": 1,
+    "Library.list_sessions": 1,
+    "conn.close:rw": 2,
+    "Library.close": 2,
+    "Library.retry_deletion": 1
+   },
+   "check_path_ms_incl_all": 23.792
+  },
+  {
+   "id": "G05-TRACE-1280",
+   "commands": [
+    "reopen",
+    "unlock",
+    "export",
+    "finalize"
+   ],
+   "seconds": 0.27697,
+   "failure": null,
+   "sql": 269,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 170,
+    "check_path@storage.library": 231,
+    "sqlite3.connect:rw": 2,
+    "Library._db": 203,
+    "conn.execute:rw": 202,
+    "sqlite3.connect:ro": 2,
+    "conn.execute:ro": 12,
+    "conn.close:ro": 2,
+    "Library.verify_deletion_history": 2,
+    "Library.__init__": 2,
+    "conn.close:rw": 2,
+    "Library.close": 2,
+    "Library.finalize_unfinished": 1,
+    "Library.recover_session": 1,
+    "cli._export": 1,
+    "check_path@storage.chunks": 8
+   },
+   "check_path_ms_incl_all": 96.457
+  },
+  {
+   "id": "G05-TRACE-1320",
+   "commands": [
+    "reopen",
+    "recover",
+    "finalize",
+    "unlock"
+   ],
+   "seconds": 0.3015,
+   "failure": null,
+   "sql": 337,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 233,
+    "check_path@storage.library": 319,
+    "sqlite3.connect:rw": 2,
+    "Library._db": 277,
+    "conn.execute:rw": 269,
+    "sqlite3.connect:ro": 2,
+    "conn.execute:ro": 12,
+    "conn.close:ro": 2,
+    "Library.verify_deletion_history": 2,
+    "Library.__init__": 2,
+    "conn.close:rw": 2,
+    "Library.close": 2,
+    "Library.finalize_unfinished": 1,
+    "Library.recover_session": 2,
+    "check_path@storage.chunks": 12
+   },
+   "check_path_ms_incl_all": 134.712
+  },
+  {
+   "id": "G05-TRACE-1360",
+   "commands": [
+    "reopen",
+    "finalize",
+    "recover",
+    "retry"
+   ],
+   "seconds": 0.27351,
+   "failure": null,
+   "sql": 340,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 234,
+    "check_path@storage.library": 322,
+    "sqlite3.connect:rw": 2,
+    "Library._db": 280,
+    "conn.execute:rw": 272,
+    "sqlite3.connect:ro": 2,
+    "conn.execute:ro": 12,
+    "conn.close:ro": 2,
+    "Library.verify_deletion_history": 2,
+    "Library.__init__": 2,
+    "conn.close:rw": 2,
+    "Library.close": 2,
+    "Library.finalize_unfinished": 1,
+    "Library.retry_deletion": 1,
+    "Library.recover_session": 2,
+    "check_path@storage.chunks": 12
+   },
+   "check_path_ms_incl_all": 122.397
+  },
+  {
+   "id": "G05-TRACE-1400",
+   "commands": [
+    "reopen",
+    "export",
+    "reopen",
+    "export"
+   ],
+   "seconds": 0.09777,
+   "failure": null,
+   "sql": 115,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 59,
+    "check_path@storage.library": 27,
+    "sqlite3.connect:rw": 3,
+    "Library._db": 21,
+    "conn.execute:rw": 31,
+    "sqlite3.connect:ro": 3,
+    "conn.execute:ro": 18,
+    "conn.close:ro": 3,
+    "Library.verify_deletion_history": 3,
+    "Library.__init__": 3,
+    "conn.close:rw": 3,
+    "Library.close": 3,
+    "cli._export": 2
+   },
+   "check_path_ms_incl_all": 19.801
+  },
+  {
+   "id": "G05-TRACE-1440",
+   "commands": [
+    "unlock",
+    "delete",
+    "retry",
+    "recover"
+   ],
+   "seconds": 0.07615,
+   "failure": null,
+   "sql": 92,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 68,
+    "check_path@storage.library": 46,
+    "sqlite3.connect:rw": 1,
+    "Library._db": 41,
+    "conn.execute:rw": 51,
+    "sqlite3.connect:ro": 1,
+    "conn.execute:ro": 6,
+    "conn.close:ro": 1,
+    "Library.verify_deletion_history": 1,
+    "Library.__init__": 1,
+    "Library.delete_session": 1,
+    "Library.list_sessions": 3,
+    "conn.close:rw": 1,
+    "Library.close": 1,
+    "Library.retry_deletion": 1,
+    "Library.recover_session": 1
+   },
+   "check_path_ms_incl_all": 26.132
+  },
+  {
+   "id": "G05-TRACE-1480",
+   "commands": [
+    "unlock",
+    "retry",
+    "delete",
+    "reopen"
+   ],
+   "seconds": 0.08426,
+   "failure": null,
+   "sql": 120,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 84,
+    "check_path@storage.library": 42,
+    "sqlite3.connect:rw": 2,
+    "Library._db": 35,
+    "conn.execute:rw": 51,
+    "sqlite3.connect:ro": 2,
+    "conn.execute:ro": 12,
+    "conn.close:ro": 2,
+    "Library.verify_deletion_history": 2,
+    "Library.__init__": 2,
+    "Library.delete_session": 1,
+    "Library.list_sessions": 2,
+    "conn.close:rw": 2,
+    "Library.close": 2,
+    "Library.retry_deletion": 1,
+    "check_path@storage.deletion_history": 1
+   },
+   "check_path_ms_incl_all": 23.698
+  },
+  {
+   "id": "G05-TRACE-1520",
+   "commands": [
+    "unlock",
+    "retry",
+    "export",
+    "delete"
+   ],
+   "seconds": 0.06729,
+   "failure": null,
+   "sql": 87,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 62,
+    "check_path@storage.library": 40,
+    "sqlite3.connect:rw": 1,
+    "Library._db": 35,
+    "conn.execute:rw": 46,
+    "sqlite3.connect:ro": 1,
+    "conn.execute:ro": 6,
+    "conn.close:ro": 1,
+    "Library.verify_deletion_history": 1,
+    "Library.__init__": 1,
+    "Library.delete_session": 1,
+    "Library.list_sessions": 1,
+    "conn.close:rw": 1,
+    "Library.close": 1,
+    "Library.retry_deletion": 1,
+    "cli._export": 1
+   },
+   "check_path_ms_incl_all": 19.469
+  },
+  {
+   "id": "G05-TRACE-1560",
+   "commands": [
+    "unlock",
+    "reopen",
+    "recover",
+    "finalize"
+   ],
+   "seconds": 0.26933,
+   "failure": null,
+   "sql": 337,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 233,
+    "check_path@storage.library": 319,
+    "sqlite3.connect:rw": 2,
+    "Library._db": 277,
+    "conn.execute:rw": 269,
+    "sqlite3.connect:ro": 2,
+    "conn.execute:ro": 12,
+    "conn.close:ro": 2,
+    "Library.verify_deletion_history": 2,
+    "Library.__init__": 2,
+    "conn.close:rw": 2,
+    "Library.close": 2,
+    "Library.finalize_unfinished": 1,
+    "Library.recover_session": 2,
+    "check_path@storage.chunks": 12
+   },
+   "check_path_ms_incl_all": 123.388
+  },
+  {
+   "id": "G05-TRACE-1600",
+   "commands": [
+    "unlock",
+    "unlock",
+    "unlock",
+    "unlock"
+   ],
+   "seconds": 0.06619,
+   "failure": null,
+   "sql": 43,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 19,
+    "check_path@storage.library": 13,
+    "sqlite3.connect:rw": 1,
+    "Library._db": 11,
+    "conn.execute:rw": 15,
+    "sqlite3.connect:ro": 1,
+    "conn.execute:ro": 6,
+    "conn.close:ro": 1,
+    "Library.verify_deletion_history": 1,
+    "Library.__init__": 1,
+    "conn.close:rw": 1,
+    "Library.close": 1
+   },
+   "check_path_ms_incl_all": 9.625
+  },
+  {
+   "id": "G05-TRACE-1640",
+   "commands": [
+    "unlock",
+    "recover",
+    "reopen",
+    "retry"
+   ],
+   "seconds": 0.14355,
+   "failure": null,
+   "sql": 183,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 103,
+    "check_path@storage.library": 136,
+    "sqlite3.connect:rw": 2,
+    "Library._db": 118,
+    "conn.execute:rw": 123,
+    "sqlite3.connect:ro": 2,
+    "conn.execute:ro": 12,
+    "conn.close:ro": 2,
+    "Library.verify_deletion_history": 2,
+    "Library.__init__": 2,
+    "conn.close:rw": 2,
+    "Library.close": 2,
+    "Library.retry_deletion": 1,
+    "Library.recover_session": 1,
+    "check_path@storage.chunks": 4
+   },
+   "check_path_ms_incl_all": 52.809
+  },
+  {
+   "id": "G05-TRACE-1680",
+   "commands": [
+    "unlock",
+    "finalize",
+    "delete",
+    "export"
+   ],
+   "seconds": 0.21838,
+   "failure": null,
+   "sql": 277,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 194,
+    "check_path@storage.library": 250,
+    "sqlite3.connect:rw": 1,
+    "Library._db": 221,
+    "conn.execute:rw": 223,
+    "sqlite3.connect:ro": 1,
+    "conn.execute:ro": 6,
+    "conn.close:ro": 1,
+    "Library.verify_deletion_history": 1,
+    "Library.__init__": 1,
+    "Library.delete_session": 1,
+    "Library.list_sessions": 2,
+    "conn.close:rw": 1,
+    "Library.close": 1,
+    "Library.finalize_unfinished": 1,
+    "Library.recover_session": 1,
+    "cli._export": 1,
+    "check_path@storage.chunks": 8
+   },
+   "check_path_ms_incl_all": 99.831
+  },
+  {
+   "id": "G05-TRACE-1720",
+   "commands": [
+    "unlock",
+    "finalize",
+    "export",
+    "recover"
+   ],
+   "seconds": 0.32312,
+   "failure": null,
+   "sql": 356,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 266,
+    "check_path@storage.library": 374,
+    "sqlite3.connect:rw": 1,
+    "Library._db": 334,
+    "conn.execute:rw": 315,
+    "sqlite3.connect:ro": 1,
+    "conn.execute:ro": 6,
+    "conn.close:ro": 1,
+    "Library.verify_deletion_history": 1,
+    "Library.__init__": 1,
+    "conn.close:rw": 1,
+    "Library.close": 1,
+    "Library.finalize_unfinished": 1,
+    "Library.recover_session": 2,
+    "cli._export": 1,
+    "check_path@storage.chunks": 16
+   },
+   "check_path_ms_incl_all": 151.675
+  },
+  {
+   "id": "G05-TRACE-1760",
+   "commands": [
+    "unlock",
+    "export",
+    "finalize",
+    "reopen"
+   ],
+   "seconds": 0.2037,
+   "failure": null,
+   "sql": 269,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 170,
+    "check_path@storage.library": 231,
+    "sqlite3.connect:rw": 2,
+    "Library._db": 203,
+    "conn.execute:rw": 202,
+    "sqlite3.connect:ro": 2,
+    "conn.execute:ro": 12,
+    "conn.close:ro": 2,
+    "Library.verify_deletion_history": 2,
+    "Library.__init__": 2,
+    "conn.close:rw": 2,
+    "Library.close": 2,
+    "Library.finalize_unfinished": 1,
+    "Library.recover_session": 1,
+    "cli._export": 1,
+    "check_path@storage.chunks": 8
+   },
+   "check_path_ms_incl_all": 83.31
+  },
+  {
+   "id": "G05-TRACE-1800",
+   "commands": [
+    "recover",
+    "delete",
+    "recover",
+    "delete"
+   ],
+   "seconds": 0.16324,
+   "failure": null,
+   "sql": 186,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 102,
+    "check_path@storage.library": 165,
+    "sqlite3.connect:rw": 1,
+    "Library._db": 146,
+    "conn.execute:rw": 148,
+    "sqlite3.connect:ro": 1,
+    "conn.execute:ro": 6,
+    "conn.close:ro": 1,
+    "Library.verify_deletion_history": 1,
+    "Library.__init__": 1,
+    "Library.delete_session": 2,
+    "Library.list_sessions": 3,
+    "conn.close:rw": 1,
+    "Library.close": 1,
+    "Library.recover_session": 2,
+    "check_path@storage.chunks": 4
+   },
+   "check_path_ms_incl_all": 66.417
+  },
+  {
+   "id": "G05-TRACE-1840",
+   "commands": [
+    "recover",
+    "retry",
+    "reopen",
+    "finalize"
+   ],
+   "seconds": 0.26589,
+   "failure": null,
+   "sql": 340,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 234,
+    "check_path@storage.library": 322,
+    "sqlite3.connect:rw": 2,
+    "Library._db": 280,
+    "conn.execute:rw": 272,
+    "sqlite3.connect:ro": 2,
+    "conn.execute:ro": 12,
+    "conn.close:ro": 2,
+    "Library.verify_deletion_history": 2,
+    "Library.__init__": 2,
+    "conn.close:rw": 2,
+    "Library.close": 2,
+    "Library.finalize_unfinished": 1,
+    "Library.retry_deletion": 1,
+    "Library.recover_session": 2,
+    "check_path@storage.chunks": 12
+   },
+   "check_path_ms_incl_all": 118.941
+  },
+  {
+   "id": "G05-TRACE-1880",
+   "commands": [
+    "recover",
+    "reopen",
+    "retry",
+    "unlock"
+   ],
+   "seconds": 0.12816,
+   "failure": null,
+   "sql": 183,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 103,
+    "check_path@storage.library": 136,
+    "sqlite3.connect:rw": 2,
+    "Library._db": 118,
+    "conn.execute:rw": 123,
+    "sqlite3.connect:ro": 2,
+    "conn.execute:ro": 12,
+    "conn.close:ro": 2,
+    "Library.verify_deletion_history": 2,
+    "Library.__init__": 2,
+    "conn.close:rw": 2,
+    "Library.close": 2,
+    "Library.retry_deletion": 1,
+    "Library.recover_session": 1,
+    "check_path@storage.chunks": 4
+   },
+   "check_path_ms_incl_all": 45.712
+  },
+  {
+   "id": "G05-TRACE-1920",
+   "commands": [
+    "recover",
+    "unlock",
+    "delete",
+    "retry"
+   ],
+   "seconds": 0.13396,
+   "failure": null,
+   "sql": 193,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 129,
+    "check_path@storage.library": 156,
+    "sqlite3.connect:rw": 1,
+    "Library._db": 137,
+    "conn.execute:rw": 146,
+    "sqlite3.connect:ro": 1,
+    "conn.execute:ro": 6,
+    "conn.close:ro": 1,
+    "Library.verify_deletion_history": 1,
+    "Library.__init__": 1,
+    "Library.delete_session": 1,
+    "Library.list_sessions": 2,
+    "conn.close:rw": 1,
+    "Library.close": 1,
+    "Library.retry_deletion": 1,
+    "Library.recover_session": 1,
+    "check_path@storage.chunks": 4
+   },
+   "check_path_ms_incl_all": 56.164
+  },
+  {
+   "id": "G05-TRACE-1960",
+   "commands": [
+    "recover",
+    "unlock",
+    "finalize",
+    "export"
+   ],
+   "seconds": 0.30414,
+   "failure": null,
+   "sql": 356,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 266,
+    "check_path@storage.library": 374,
+    "sqlite3.connect:rw": 1,
+    "Library._db": 334,
+    "conn.execute:rw": 315,
+    "sqlite3.connect:ro": 1,
+    "conn.execute:ro": 6,
+    "conn.close:ro": 1,
+    "Library.verify_deletion_history": 1,
+    "Library.__init__": 1,
+    "conn.close:rw": 1,
+    "Library.close": 1,
+    "Library.finalize_unfinished": 1,
+    "Library.recover_session": 2,
+    "cli._export": 1,
+    "check_path@storage.chunks": 16
+   },
+   "check_path_ms_incl_all": 142.471
+  },
+  {
+   "id": "G05-TRACE-2000",
+   "commands": [
+    "recover",
+    "recover",
+    "recover",
+    "recover"
+   ],
+   "seconds": 0.30264,
+   "failure": null,
+   "sql": 360,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 275,
+    "check_path@storage.library": 406,
+    "sqlite3.connect:rw": 1,
+    "Library._db": 348,
+    "conn.execute:rw": 325,
+    "sqlite3.connect:ro": 1,
+    "conn.execute:ro": 6,
+    "conn.close:ro": 1,
+    "Library.verify_deletion_history": 1,
+    "Library.__init__": 1,
+    "conn.close:rw": 1,
+    "Library.close": 1,
+    "Library.recover_session": 4,
+    "check_path@storage.chunks": 16
+   },
+   "check_path_ms_incl_all": 143.018
+  },
+  {
+   "id": "G05-TRACE-2040",
+   "commands": [
+    "recover",
+    "finalize",
+    "unlock",
+    "reopen"
+   ],
+   "seconds": 0.25247,
+   "failure": null,
+   "sql": 337,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 233,
+    "check_path@storage.library": 319,
+    "sqlite3.connect:rw": 2,
+    "Library._db": 277,
+    "conn.execute:rw": 269,
+    "sqlite3.connect:ro": 2,
+    "conn.execute:ro": 12,
+    "conn.close:ro": 2,
+    "Library.verify_deletion_history": 2,
+    "Library.__init__": 2,
+    "conn.close:rw": 2,
+    "Library.close": 2,
+    "Library.finalize_unfinished": 1,
+    "Library.recover_session": 2,
+    "check_path@storage.chunks": 12
+   },
+   "check_path_ms_incl_all": 113.634
+  },
+  {
+   "id": "G05-TRACE-2080",
+   "commands": [
+    "recover",
+    "export",
+    "reopen",
+    "delete"
+   ],
+   "seconds": 0.14617,
+   "failure": null,
+   "sql": 207,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 114,
+    "check_path@storage.library": 155,
+    "sqlite3.connect:rw": 2,
+    "Library._db": 134,
+    "conn.execute:rw": 141,
+    "sqlite3.connect:ro": 2,
+    "conn.execute:ro": 12,
+    "conn.close:ro": 2,
+    "Library.verify_deletion_history": 2,
+    "Library.__init__": 2,
+    "Library.delete_session": 1,
+    "Library.list_sessions": 1,
+    "conn.close:rw": 2,
+    "Library.close": 2,
+    "Library.recover_session": 1,
+    "cli._export": 1,
+    "check_path@storage.chunks": 4
+   },
+   "check_path_ms_incl_all": 53.352
+  },
+  {
+   "id": "G05-TRACE-2120",
+   "commands": [
+    "finalize",
+    "delete",
+    "delete",
+    "finalize"
+   ],
+   "seconds": 0.19599,
+   "failure": null,
+   "sql": 271,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 168,
+    "check_path@storage.library": 257,
+    "sqlite3.connect:rw": 1,
+    "Library._db": 228,
+    "conn.execute:rw": 226,
+    "sqlite3.connect:ro": 1,
+    "conn.execute:ro": 6,
+    "conn.close:ro": 1,
+    "Library.verify_deletion_history": 1,
+    "Library.__init__": 1,
+    "Library.delete_session": 2,
+    "Library.list_sessions": 3,
+    "conn.close:rw": 1,
+    "Library.close": 1,
+    "Library.finalize_unfinished": 2,
+    "Library.recover_session": 1,
+    "check_path@storage.chunks": 8
+   },
+   "check_path_ms_incl_all": 87.564
+  },
+  {
+   "id": "G05-TRACE-2160",
+   "commands": [
+    "finalize",
+    "delete",
+    "export",
+    "unlock"
+   ],
+   "seconds": 0.19494,
+   "failure": null,
+   "sql": 264,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 165,
+    "check_path@storage.library": 251,
+    "sqlite3.connect:rw": 1,
+    "Library._db": 222,
+    "conn.execute:rw": 219,
+    "sqlite3.connect:ro": 1,
+    "conn.execute:ro": 6,
+    "conn.close:ro": 1,
+    "Library.verify_deletion_history": 1,
+    "Library.__init__": 1,
+    "Library.delete_session": 1,
+    "Library.list_sessions": 3,
+    "conn.close:rw": 1,
+    "Library.close": 1,
+    "Library.finalize_unfinished": 1,
+    "Library.recover_session": 1,
+    "cli._export": 1,
+    "check_path@storage.chunks": 8
+   },
+   "check_path_ms_incl_all": 86.317
+  },
+  {
+   "id": "G05-TRACE-2200",
+   "commands": [
+    "finalize",
+    "retry",
+    "finalize",
+    "retry"
+   ],
+   "seconds": 0.25714,
+   "failure": null,
+   "sql": 319,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 224,
+    "check_path@storage.library": 342,
+    "sqlite3.connect:rw": 1,
+    "Library._db": 292,
+    "conn.execute:rw": 279,
+    "sqlite3.connect:ro": 1,
+    "conn.execute:ro": 6,
+    "conn.close:ro": 1,
+    "Library.verify_deletion_history": 1,
+    "Library.__init__": 1,
+    "conn.close:rw": 1,
+    "Library.close": 1,
+    "Library.finalize_unfinished": 2,
+    "Library.retry_deletion": 2,
+    "Library.recover_session": 2,
+    "check_path@storage.chunks": 12
+   },
+   "check_path_ms_incl_all": 122.078
+  },
+  {
+   "id": "G05-TRACE-2240",
+   "commands": [
+    "finalize",
+    "reopen",
+    "unlock",
+    "export"
+   ],
+   "seconds": 0.27673,
+   "failure": null,
+   "sql": 318,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 221,
+    "check_path@storage.library": 285,
+    "sqlite3.connect:rw": 2,
+    "Library._db": 257,
+    "conn.execute:rw": 250,
+    "sqlite3.connect:ro": 2,
+    "conn.execute:ro": 12,
+    "conn.close:ro": 2,
+    "Library.verify_deletion_history": 2,
+    "Library.__init__": 2,
+    "conn.close:rw": 2,
+    "Library.close": 2,
+    "Library.finalize_unfinished": 1,
+    "Library.recover_session": 1,
+    "cli._export": 1,
+    "check_path@storage.chunks": 12
+   },
+   "check_path_ms_incl_all": 120.108
+  },
+  {
+   "id": "G05-TRACE-2280",
+   "commands": [
+    "finalize",
+    "unlock",
+    "reopen",
+    "recover"
+   ],
+   "seconds": 0.29776,
+   "failure": null,
+   "sql": 337,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 233,
+    "check_path@storage.library": 319,
+    "sqlite3.connect:rw": 2,
+    "Library._db": 277,
+    "conn.execute:rw": 269,
+    "sqlite3.connect:ro": 2,
+    "conn.execute:ro": 12,
+    "conn.close:ro": 2,
+    "Library.verify_deletion_history": 2,
+    "Library.__init__": 2,
+    "conn.close:rw": 2,
+    "Library.close": 2,
+    "Library.finalize_unfinished": 1,
+    "Library.recover_session": 2,
+    "check_path@storage.chunks": 12
+   },
+   "check_path_ms_incl_all": 132.989
+  },
+  {
+   "id": "G05-TRACE-2320",
+   "commands": [
+    "finalize",
+    "recover",
+    "retry",
+    "reopen"
+   ],
+   "seconds": 0.26191,
+   "failure": null,
+   "sql": 340,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 234,
+    "check_path@storage.library": 322,
+    "sqlite3.connect:rw": 2,
+    "Library._db": 280,
+    "conn.execute:rw": 272,
+    "sqlite3.connect:ro": 2,
+    "conn.execute:ro": 12,
+    "conn.close:ro": 2,
+    "Library.verify_deletion_history": 2,
+    "Library.__init__": 2,
+    "conn.close:rw": 2,
+    "Library.close": 2,
+    "Library.finalize_unfinished": 1,
+    "Library.retry_deletion": 1,
+    "Library.recover_session": 2,
+    "check_path@storage.chunks": 12
+   },
+   "check_path_ms_incl_all": 116.224
+  },
+  {
+   "id": "G05-TRACE-2360",
+   "commands": [
+    "finalize",
+    "finalize",
+    "delete",
+    "delete"
+   ],
+   "seconds": 0.25628,
+   "failure": null,
+   "sql": 347,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 237,
+    "check_path@storage.library": 364,
+    "sqlite3.connect:rw": 1,
+    "Library._db": 311,
+    "conn.execute:rw": 301,
+    "sqlite3.connect:ro": 1,
+    "conn.execute:ro": 6,
+    "conn.close:ro": 1,
+    "Library.verify_deletion_history": 1,
+    "Library.__init__": 1,
+    "Library.delete_session": 2,
+    "Library.list_sessions": 2,
+    "conn.close:rw": 1,
+    "Library.close": 1,
+    "Library.finalize_unfinished": 2,
+    "Library.recover_session": 2,
+    "check_path@storage.chunks": 12
+   },
+   "check_path_ms_incl_all": 115.511
+  },
+  {
+   "id": "G05-TRACE-2400",
+   "commands": [
+    "finalize",
+    "finalize",
+    "finalize",
+    "finalize"
+   ],
+   "seconds": 0.43012,
+   "failure": null,
+   "sql": 473,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 366,
+    "check_path@storage.library": 560,
+    "sqlite3.connect:rw": 1,
+    "Library._db": 462,
+    "conn.execute:rw": 431,
+    "sqlite3.connect:ro": 1,
+    "conn.execute:ro": 6,
+    "conn.close:ro": 1,
+    "Library.verify_deletion_history": 1,
+    "Library.__init__": 1,
+    "conn.close:rw": 1,
+    "Library.close": 1,
+    "Library.finalize_unfinished": 4,
+    "Library.recover_session": 4,
+    "check_path@storage.chunks": 20
+   },
+   "check_path_ms_incl_all": 222.284
+  },
+  {
+   "id": "G05-TRACE-2440",
+   "commands": [
+    "finalize",
+    "export",
+    "recover",
+    "unlock"
+   ],
+   "seconds": 0.31887,
+   "failure": null,
+   "sql": 356,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 266,
+    "check_path@storage.library": 374,
+    "sqlite3.connect:rw": 1,
+    "Library._db": 334,
+    "conn.execute:rw": 315,
+    "sqlite3.connect:ro": 1,
+    "conn.execute:ro": 6,
+    "conn.close:ro": 1,
+    "Library.verify_deletion_history": 1,
+    "Library.__init__": 1,
+    "conn.close:rw": 1,
+    "Library.close": 1,
+    "Library.finalize_unfinished": 1,
+    "Library.recover_session": 2,
+    "cli._export": 1,
+    "check_path@storage.chunks": 16
+   },
+   "check_path_ms_incl_all": 150.334
+  },
+  {
+   "id": "G05-TRACE-2480",
+   "commands": [
+    "export",
+    "delete",
+    "unlock",
+    "retry"
+   ],
+   "seconds": 0.09617,
+   "failure": null,
+   "sql": 97,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 67,
+    "check_path@storage.library": 50,
+    "sqlite3.connect:rw": 1,
+    "Library._db": 45,
+    "conn.execute:rw": 56,
+    "sqlite3.connect:ro": 1,
+    "conn.execute:ro": 6,
+    "conn.close:ro": 1,
+    "Library.verify_deletion_history": 1,
+    "Library.__init__": 1,
+    "Library.delete_session": 1,
+    "Library.list_sessions": 3,
+    "conn.close:rw": 1,
+    "Library.close": 1,
+    "Library.retry_deletion": 1,
+    "cli._export": 1
+   },
+   "check_path_ms_incl_all": 22.62
+  },
+  {
+   "id": "G05-TRACE-2520",
+   "commands": [
+    "export",
+    "retry",
+    "retry",
+    "export"
+   ],
+   "seconds": 0.05226,
+   "failure": null,
+   "sql": 55,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 23,
+    "check_path@storage.library": 27,
+    "sqlite3.connect:rw": 1,
+    "Library._db": 25,
+    "conn.execute:rw": 27,
+    "sqlite3.connect:ro": 1,
+    "conn.execute:ro": 6,
+    "conn.close:ro": 1,
+    "Library.verify_deletion_history": 1,
+    "Library.__init__": 1,
+    "conn.close:rw": 1,
+    "Library.close": 1,
+    "Library.retry_deletion": 2,
+    "cli._export": 2
+   },
+   "check_path_ms_incl_all": 9.168
+  },
+  {
+   "id": "G05-TRACE-2560",
+   "commands": [
+    "export",
+    "reopen",
+    "delete",
+    "recover"
+   ],
+   "seconds": 0.08688,
+   "failure": null,
+   "sql": 108,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 54,
+    "check_path@storage.library": 45,
+    "sqlite3.connect:rw": 2,
+    "Library._db": 38,
+    "conn.execute:rw": 46,
+    "sqlite3.connect:ro": 2,
+    "conn.execute:ro": 12,
+    "conn.close:ro": 2,
+    "Library.verify_deletion_history": 2,
+    "Library.__init__": 2,
+    "Library.delete_session": 1,
+    "Library.list_sessions": 2,
+    "conn.close:rw": 2,
+    "Library.close": 2,
+    "Library.recover_session": 1,
+    "cli._export": 1
+   },
+   "check_path_ms_incl_all": 19.25
+  },
+  {
+   "id": "G05-TRACE-2600",
+   "commands": [
+    "export",
+    "reopen",
+    "export",
+    "reopen"
+   ],
+   "seconds": 0.09217,
+   "failure": null,
+   "sql": 115,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 59,
+    "check_path@storage.library": 27,
+    "sqlite3.connect:rw": 3,
+    "Library._db": 21,
+    "conn.execute:rw": 31,
+    "sqlite3.connect:ro": 3,
+    "conn.execute:ro": 18,
+    "conn.close:ro": 3,
+    "Library.verify_deletion_history": 3,
+    "Library.__init__": 3,
+    "conn.close:rw": 3,
+    "Library.close": 3,
+    "cli._export": 2
+   },
+   "check_path_ms_incl_all": 17.812
+  },
+  {
+   "id": "G05-TRACE-2640",
+   "commands": [
+    "export",
+    "unlock",
+    "finalize",
+    "delete"
+   ],
+   "seconds": 0.22384,
+   "failure": null,
+   "sql": 276,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 193,
+    "check_path@storage.library": 248,
+    "sqlite3.connect:rw": 1,
+    "Library._db": 219,
+    "conn.execute:rw": 222,
+    "sqlite3.connect:ro": 1,
+    "conn.execute:ro": 6,
+    "conn.close:ro": 1,
+    "Library.verify_deletion_history": 1,
+    "Library.__init__": 1,
+    "Library.delete_session": 1,
+    "Library.list_sessions": 1,
+    "conn.close:rw": 1,
+    "Library.close": 1,
+    "Library.finalize_unfinished": 1,
+    "Library.recover_session": 1,
+    "cli._export": 1,
+    "check_path@storage.chunks": 8
+   },
+   "check_path_ms_incl_all": 103.911
+  },
+  {
+   "id": "G05-TRACE-2680",
+   "commands": [
+    "export",
+    "recover",
+    "unlock",
+    "finalize"
+   ],
+   "seconds": 0.28412,
+   "failure": null,
+   "sql": 307,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 215,
+    "check_path@storage.library": 320,
+    "sqlite3.connect:rw": 1,
+    "Library._db": 280,
+    "conn.execute:rw": 267,
+    "sqlite3.connect:ro": 1,
+    "conn.execute:ro": 6,
+    "conn.close:ro": 1,
+    "Library.verify_deletion_history": 1,
+    "Library.__init__": 1,
+    "conn.close:rw": 1,
+    "Library.close": 1,
+    "Library.finalize_unfinished": 1,
+    "Library.recover_session": 2,
+    "cli._export": 1,
+    "check_path@storage.chunks": 12
+   },
+   "check_path_ms_incl_all": 137.938
+  },
+  {
+   "id": "G05-TRACE-2720",
+   "commands": [
+    "export",
+    "finalize",
+    "reopen",
+    "unlock"
+   ],
+   "seconds": 0.20351,
+   "failure": null,
+   "sql": 269,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 170,
+    "check_path@storage.library": 231,
+    "sqlite3.connect:rw": 2,
+    "Library._db": 203,
+    "conn.execute:rw": 202,
+    "sqlite3.connect:ro": 2,
+    "conn.execute:ro": 12,
+    "conn.close:ro": 2,
+    "Library.verify_deletion_history": 2,
+    "Library.__init__": 2,
+    "conn.close:rw": 2,
+    "Library.close": 2,
+    "Library.finalize_unfinished": 1,
+    "Library.recover_session": 1,
+    "cli._export": 1,
+    "check_path@storage.chunks": 8
+   },
+   "check_path_ms_incl_all": 85.05
+  },
+  {
+   "id": "G05-TRACE-2760",
+   "commands": [
+    "export",
+    "export",
+    "retry",
+    "retry"
+   ],
+   "seconds": 0.04783,
+   "failure": null,
+   "sql": 55,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 23,
+    "check_path@storage.library": 27,
+    "sqlite3.connect:rw": 1,
+    "Library._db": 25,
+    "conn.execute:rw": 27,
+    "sqlite3.connect:ro": 1,
+    "conn.execute:ro": 6,
+    "conn.close:ro": 1,
+    "Library.verify_deletion_history": 1,
+    "Library.__init__": 1,
+    "conn.close:rw": 1,
+    "Library.close": 1,
+    "Library.retry_deletion": 2,
+    "cli._export": 2
+   },
+   "check_path_ms_incl_all": 8.906
+  },
+  {
+   "id": "G05-TRACE-2800",
+   "commands": [
+    "export",
+    "export",
+    "export",
+    "export"
+   ],
+   "seconds": 0.04988,
+   "failure": null,
+   "sql": 55,
+   "counts": {
+    "clone(copytree)": 1,
+    "check_path@storage._safe": 23,
+    "check_path@storage.library": 29,
+    "sqlite3.connect:rw": 1,
+    "Library._db": 27,
+    "conn.execute:rw": 27,
+    "sqlite3.connect:ro": 1,
+    "conn.execute:ro": 6,
+    "conn.close:ro": 1,
+    "Library.verify_deletion_history": 1,
+    "Library.__init__": 1,
+    "conn.close:rw": 1,
+    "Library.close": 1,
+    "cli._export": 4
+   },
+   "check_path_ms_incl_all": 8.857
+  }
+ ]
+}

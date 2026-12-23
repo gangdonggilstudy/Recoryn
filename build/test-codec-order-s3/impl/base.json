@@ -1,0 +1,10 @@
+{
+  "rev": "b1ad8f3facc060e37ecac454305e6602db9f2235",
+  "blobs": 477,
+  "tar_sha256": "8d309d51967b20546a03fa155d6bd308f82a0db7bf3b71deb38cb857a0d225da",
+  "pins": {
+    "src/recoryn/schema.py": "da01c7a722fa89091b27c32595ded08e29a26dbc8a603a3ac37f7841921005fb",
+    "tests/fixtures/g09_inventory_native_memory_literals_v1.json": "0d16599b65ae1521ef47d717531f076ba391aa9a02d5f0b7f3434afd56e35b34",
+    "tests/unit/test_schema_catalog.py": "d2604d087159f75e96bc9b181b4691a392fd26c3fc133c1c4df01d8b41f4b9d3"
+  }
+}

@@ -1,0 +1,91 @@
+--- privacy.py
++++ privacy.py
+@@ -89,6 +89,9 @@
+     return f"{Decimal(value) / 1_000_000:.6f}"
+ 
+ 
++_PENDING_STATUS = "선택 갱신 중 — 실행 준비 시 대상·권한을 확인합니다"
++
++
+ def _local_expiry(value: object) -> str:
+     return datetime.fromtimestamp(float(str(value)), UTC).astimezone().isoformat(timespec="seconds")
+ 
+@@ -908,9 +911,9 @@
+             controls.provider.currentIndexChanged.connect(lambda index, k=kind: self._changed(k))
+             controls.endpoint.textChanged.connect(lambda text, k=kind: self._changed(k))
+             controls.model.textChanged.connect(lambda text, k=kind: self._changed(k))
+-            controls.scope.currentIndexChanged.connect(lambda index, k=kind: self._show_scope(k))
++            controls.scope.currentIndexChanged.connect(lambda index, k=kind: self._scope_changed(k))
+             controls.data_type.currentIndexChanged.connect(
+-                lambda index, k=kind: self._show_scope(k)
++                lambda index, k=kind: self._scope_changed(k)
+             )
+             for setting in (
+                 controls.context_window,
+@@ -1024,18 +1027,28 @@
+             controls.ensurePolished()
+ 
+     def select_session(self, session_id: str | None) -> None:
+-        previous = self._selection_origin if self._selection_pending else self._selected_session
++        was_pending = self._selection_pending
++        previous = self._selection_origin if was_pending else self._selected_session
+         changed = session_id != previous
+         if changed:
+             self._selection_generation += 1
+             self._views.clear()
++            # G02B-01: an error belongs to the context it was raised in (C-G3).
++            self._status_errors.clear()
+         self._selected_session = session_id
+         self._selection_pending = False
+         for kind, control in self.controls.items():
+             if changed:
+                 self.provider_facts[kind].invalidate()
++                # A selection change resets the scope itself; it is not a user T/D
++                # (GD-23 A), so a confirmed command keeps its nonce (G12-F).
++                blocked = control.scope.blockSignals(True)
+                 control.scope.setCurrentIndex(0)
+-            self._show_scope(kind)
++                control.scope.blockSignals(blocked)
++            rendered = self._show_scope(kind)
++            if changed or was_pending:
++                # Never leave the previous context's fact or the pending wording behind.
++                control.status.setText(self._status_errors.get(kind) or rendered)
+             self.refresh_provider_facts(kind)
+ 
+     def selection_pending(self) -> None:
+@@ -1048,6 +1061,7 @@
+             control.allow.setEnabled(False)
+             control.revoke.setEnabled(False)
+             control.scope_info.setText("선택 갱신 중 — 전송 불가")
++            control.status.setText(_PENDING_STATUS)
+ 
+     def _retry_scope_views(self) -> None:
+         for kind in self.controls:
+@@ -1073,7 +1087,7 @@
+     def _render_scope(self, kind: str) -> str:
+         control = self._controls(kind)
+         if self._selection_pending:
+-            return "선택 갱신 중 — 실행 준비 시 대상·권한을 확인합니다"
++            return _PENDING_STATUS
+         control.setEnabled(True)
+         library = control.scope.currentData() == "library"
+         enabled = library or self._selected_session is not None
+@@ -1511,6 +1525,18 @@
+         self._request_view(kind)
+         return self._render_scope(kind)
+ 
++    def _scope_changed(self, kind: str) -> None:
++        """Scope/data-type change: new context for this kind, grants untouched (G02B-01).
++
++        A reply to a command sent for the previous context is dropped (GD-23 A), the
++        previous context's error and cached view are not shown for the new one, and
++        unlike _changed() nothing is invalidated or revoked.
++        """
++        self._command_nonces[kind] = uuid.uuid4().hex
++        self._status_errors.pop(kind, None)
++        self._views.pop(kind, None)
++        self._controls(kind).status.setText(self._show_scope(kind))
++
+     def _refresh(self, kind: str) -> None:
+         self._request_view(kind)
+ 

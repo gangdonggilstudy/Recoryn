@@ -1,0 +1,13 @@
+--- r2b/candidate/docs/testing/g11-resource-policy-cases.md	2026-12-23 13:51:19.726404200 +0900
++++ r2c/g11-resource-policy-cases.md	2026-12-23 14:11:21.474328500 +0900
+@@ -1022,8 +1022,8 @@
+     - 모든 tick에서 ai_bridge frame은 0이다.
+     - 잔여 행의 tick 예외는 None이거나(X1이 있음), `ValidationError(DHU)`이면서 frame이 `main.py _tick` → `library.py chunks` 순서다(X1 없음, R-S-off 모양).
+     - timer 1회의 excepthook 보고는 0개 또는 1개이고, ai_bridge frame은 0이다.
+-    - RS-03(live 끔)에서 X1 유무와 무관하게 판별하는 단언은 ai_bridge frame 0, 안내 0, 저장 오류 표시다. 그 밖에 잔여 행 공통의 예외 불변식과 C-L6 녹음 경로 단언(writer 거부 1건, 세션 RECORDING)도 함께 본다. R-S-off의 BASE 동작(`chunks` 예외) 자체는 단언하지 않는다.
+-    - **X1이 있을 때의 판별력(R2-02).** X1이 있으면 tick 예외가 0이라 frame 단언은 판별하지 못한다. 그때 RS-01·02·06은 안내·provider 단언이 판별하고, "`_live_tick` 밖 예외 0"은 LA·LN·LI가 맡는다.
++    - RS-03(live 끔)에서 X1 유무와 무관하게 무조건 성립을 요구하는 단언은 ai_bridge frame 0, 안내 0, 저장 오류 표시다(X1이 있으면 이 중 판별은 안내 0이 맡는다). 그 밖에 잔여 행 공통의 예외 불변식과 C-L6 녹음 경로 단언(writer 거부 1건, 세션 RECORDING)도 함께 본다. R-S-off의 BASE 동작(`chunks` 예외) 자체는 단언하지 않는다.
++    - **X1이 있을 때의 판별력(R2-02).** X1이 있으면 안전 집합 예외를 X1이 삼키므로 frame 단언은 판별하지 못한다. 그때 RS-01·02·06은 안내·provider 단언이 판별하고, "`_live_tick` 밖 예외 0"은 LA·LN·LI가 맡는다.
+   - 저장 오류·장치 indicator와 alert는 X1 유무와 무관하게 보인다.
+   - provider 호출은 0이고, 안내 H는 1회다.
+   - 대조 행에서는 예외가 0이다.

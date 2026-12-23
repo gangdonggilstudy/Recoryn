@@ -1,0 +1,122 @@
+.FF                                                                      [100%]
+================================== FAILURES ===================================
+____________________ test_g12c_tick_row[G12C-C1-INTENT-T] _____________________
+
+row = 'G12C-C1-INTENT-T'
+rig_factory = <function rig_factory.<locals>.make at 0x000001F097DF2480>
+
+    @pytest.mark.parametrize("row", TICK_ROWS)
+    def test_g12c_tick_row(row: str, rig_factory: Callable[..., Rig]) -> None:
+        path, fault, axis = parse(row)
+        assert axis == "T"
+        if path == "C3":
+            rig = rig_factory("o", folder_only=("f",))
+            rig.select("o")
+            rig.tick()  # absorb the selection's key
+            rig.select("f")  # "폴더만 있음": the selection slot disables the panel, loads nothing
+            assert rig.panel.session_id == "o" and not rig.panel.isEnabled()
+            session = "f"
+        else:
+            rig = rig_factory("s")
+            if fault == "HISTORY":
+                rig.reader_job("s")  # a running Job before the residue; its ACK changes the key
+            rig.select("s")
+            rig.tick()
+            session = "s"
+        before = view(rig.panel)
+        warning = rig.window.warning.text()
+        if fault == "INTENT":
+            rig.reader_job("s")
+            assert rig.library.delete_session("s")["state"] == "DELETE_PENDING"
+        elif fault == "HISTORY":
+            rig.residue.write_bytes(b"{")
+            assert not any(e.startswith("load:") for e in rig.tick())  # the key holds: no load
+            job, held = rig.held_jobs.pop()
+            rig.jobs.fail(job.job_id, held.attempt_id, held.fence, "TASK_FAILED")
+        errors, announced = len(rig.slot_errors), len(rig.said.seen)
+        events = rig.tick()
+        assert rig.slot_errors[errors:] == []
+        assert_tick_completed(events, session)
+        assert rig.window.warning.text() == warning  # the notice stays on the panel (GS-P01c)
+        tokens = expected_tokens(path, fault)
+        assert tokens is not None
+        assert_fact(rig.panel.status.text(), tokens, rig.said.unreadable(announced))
+        if path == "C3":
+            assert rig.panel.session_id == "f" and rig.panel.revision is None
+            assert rig.panel.table.rowCount() == 0 and rig.panel.versions.count() == 0
+        else:
+>           assert view(rig.panel) == before  # the same session's view is kept (K5)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: assert {'session': '...ons': [], ...} == {'session': '...632d1')], ...}
+E             
+E             Omitting 1 identical items, use -vv to show
+E             Differing items:
+E             {'version_index': -1} != {'version_index': 0}
+E             {'rows': 0} != {'rows': 1}
+E             {'revision': None} != {'revision': '4028f8ae9c4a4eebba773d35e65632d1'}
+E             {'versions': []} != {'versions': [('corrected · 4028f8ae9c · 선택됨', '4028f8ae9c4a4eebba773d35e65632d1')]}
+E             Use -v to get more diff
+
+tests\ui\test_content_deletion_slots_ui.py:969: AssertionError
+____________________ test_g12c_tick_row[G12C-C1-HISTORY-T] ____________________
+
+row = 'G12C-C1-HISTORY-T'
+rig_factory = <function rig_factory.<locals>.make at 0x000001F097DB1120>
+
+    @pytest.mark.parametrize("row", TICK_ROWS)
+    def test_g12c_tick_row(row: str, rig_factory: Callable[..., Rig]) -> None:
+        path, fault, axis = parse(row)
+        assert axis == "T"
+        if path == "C3":
+            rig = rig_factory("o", folder_only=("f",))
+            rig.select("o")
+            rig.tick()  # absorb the selection's key
+            rig.select("f")  # "폴더만 있음": the selection slot disables the panel, loads nothing
+            assert rig.panel.session_id == "o" and not rig.panel.isEnabled()
+            session = "f"
+        else:
+            rig = rig_factory("s")
+            if fault == "HISTORY":
+                rig.reader_job("s")  # a running Job before the residue; its ACK changes the key
+            rig.select("s")
+            rig.tick()
+            session = "s"
+        before = view(rig.panel)
+        warning = rig.window.warning.text()
+        if fault == "INTENT":
+            rig.reader_job("s")
+            assert rig.library.delete_session("s")["state"] == "DELETE_PENDING"
+        elif fault == "HISTORY":
+            rig.residue.write_bytes(b"{")
+            assert not any(e.startswith("load:") for e in rig.tick())  # the key holds: no load
+            job, held = rig.held_jobs.pop()
+            rig.jobs.fail(job.job_id, held.attempt_id, held.fence, "TASK_FAILED")
+        errors, announced = len(rig.slot_errors), len(rig.said.seen)
+        events = rig.tick()
+        assert rig.slot_errors[errors:] == []
+        assert_tick_completed(events, session)
+        assert rig.window.warning.text() == warning  # the notice stays on the panel (GS-P01c)
+        tokens = expected_tokens(path, fault)
+        assert tokens is not None
+        assert_fact(rig.panel.status.text(), tokens, rig.said.unreadable(announced))
+        if path == "C3":
+            assert rig.panel.session_id == "f" and rig.panel.revision is None
+            assert rig.panel.table.rowCount() == 0 and rig.panel.versions.count() == 0
+        else:
+>           assert view(rig.panel) == before  # the same session's view is kept (K5)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: assert {'session': '...ons': [], ...} == {'session': '...1e90c')], ...}
+E             
+E             Omitting 1 identical items, use -vv to show
+E             Differing items:
+E             {'version_index': -1} != {'version_index': 0}
+E             {'rows': 0} != {'rows': 1}
+E             {'revision': None} != {'revision': 'e0ec9767c2434765952e0ae95971e90c'}
+E             {'versions': []} != {'versions': [('corrected · e0ec9767c2 · 선택됨', 'e0ec9767c2434765952e0ae95971e90c')]}
+E             Use -v to get more diff
+
+tests\ui\test_content_deletion_slots_ui.py:969: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C1-INTENT-T]
+FAILED tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C1-HISTORY-T]
+2 failed, 1 passed in 1.65s

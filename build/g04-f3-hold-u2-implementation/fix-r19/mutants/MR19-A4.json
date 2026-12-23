@@ -1,0 +1,6 @@
+{
+ "file": "src/recoryn/storage/_library_db.py",
+ "old": "        check_path(self.identity.path)\n        self.identity.check()\n        readonly = lane == \"R\"\n        connection = sqlite3.connect(\n            self.identity.path.as_uri() + \"?mode=ro\" if readonly else self.identity.path,\n            uri=readonly,\n            timeout=0 if readonly else self.native_timeout_ms / 1000,\n            check_same_thread=False,\n            isolation_level=None,\n        )\n        try:\n            self._configure(connection, readonly=readonly)\n            check_path(self.identity.path)\n            self.identity.check()\n",
+ "new": "        self.identity.check()\n        readonly = lane == \"R\"\n        connection = sqlite3.connect(\n            self.identity.path.as_uri() + \"?mode=ro\" if readonly else self.identity.path,\n            uri=readonly,\n            timeout=0 if readonly else self.native_timeout_ms / 1000,\n            check_same_thread=False,\n            isolation_level=None,\n        )\n        try:\n            self._configure(connection, readonly=readonly)\n            self.identity.check()\n",
+ "expect": "R19-ID03 cold open through an ancestor junction"
+}

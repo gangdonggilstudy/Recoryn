@@ -1,0 +1,11 @@
+{
+  "branch": "task/gs-p03b-publish-r2",
+  "parent": "dbff6b44263122ac81375e1c7e83154fba619f8d",
+  "message_file": "build/gs-p03b/publish/message.txt",
+  "files": {
+    "tests/e2e/test_gsp03b_cli_output.py": "build/gs-p03b/r2/candidate/tests/e2e/test_gsp03b_cli_output.py",
+    "tests/ui/test_gsp03b_output_ui.py": "build/gs-p03b/r2/candidate/tests/ui/test_gsp03b_output_ui.py",
+    "docs/testing/gs-p03b-cli-output-cases.md": "build/gs-p03b/r2/candidate/docs/testing/gs-p03b-cli-output-cases.md",
+    "docs/reviews/gs-p03b-cli-output-review.md": "build/gs-p03b/publish/candidate/docs/reviews/gs-p03b-cli-output-review.md"
+  }
+}

@@ -1,0 +1,25 @@
+{
+ "r2_sha256": "801729ebe2d62b6fb97382396152fbf7dd5157fe9ebd852b59804a09c85a707e",
+ "r2b_sha256": "9e8efd523ef2c7e82d4d3ceab6ce94b95c6ddd82675577fb348277f10caa25ab",
+ "full_ast_equal": false,
+ "stripped_ast_equal": true,
+ "stripped_dump_sha256": [
+  "499cd282d0a24d5c5c79ea871c092e4e9dd45847bc1c145ad759a0c5acaec7eb",
+  "499cd282d0a24d5c5c79ea871c092e4e9dd45847bc1c145ad759a0c5acaec7eb"
+ ],
+ "docstrings_r2_r2b": [
+  9,
+  9
+ ],
+ "changed_docstrings": {
+  "main_tick@277": {
+   "r2": "One MainWindow._tick() on BASE main.py; the escaped error and its recoryn frames.",
+   "r2b": "One MainWindow._tick() (with or without X1); the escaped error and its recoryn frames."
+  }
+ },
+ "comments_equal": true,
+ "comment_count": [
+  46,
+  46
+ ]
+}

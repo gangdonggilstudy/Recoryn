@@ -1,0 +1,59 @@
+--- a/tests/unit/test_schema_catalog.py
++++ b/tests/unit/test_schema_catalog.py
+@@ -5578,7 +5578,7 @@
+     assert len(raw) == 183259
+     assert (
+         hashlib.sha256(raw).hexdigest()
+-        == "0d16599b65ae1521ef47d717531f076ba391aa9a02d5f0b7f3434afd56e35b34"
++        == "ea7d7d143a1c151cd13fd06261c2023952929ec4408a9249e5825087f68873fe"
+     )
+     data = json.loads(raw)
+     assert set(data) == {"format", "literals", "observability", "selection", "source_metadata"}
+@@ -5614,9 +5614,9 @@
+     }
+     assert rebinding == {
+         "format": "recoryn.inventory-native-source-rebinding.v1",
+-        "prior_fixture_sha256": "de7490be20520ac5cf7356abb99a28884c18dcd85eb84e512700f90f4a283d15",
+-        "prior_source_sha256": "ceaab4a3c982cee82851f1d19443bff151faa1958d0b0a4061068492f7c9b578",
+-        "current_source_sha256": "da01c7a722fa89091b27c32595ded08e29a26dbc8a603a3ac37f7841921005fb",
++        "prior_fixture_sha256": "0d16599b65ae1521ef47d717531f076ba391aa9a02d5f0b7f3434afd56e35b34",
++        "prior_source_sha256": "da01c7a722fa89091b27c32595ded08e29a26dbc8a603a3ac37f7841921005fb",
++        "current_source_sha256": "5b3696bdb77ee82292f76ec90a3378bba23ef7a2bfe275eeecd33a3ed67e0c9b",
+         "coordinates": [
+             {
+                 "pointer": "/literals/cases/1/calls/0/product_query_program/3/failure_prefix/current_source_raise_line",
+@@ -5661,7 +5661,7 @@
+         == "6df581cd6a587f72e11eb206feb11f7de447d80d6ef42f6513e85bf73fb8448f"
+     )
+     assert data["literals"]["source_binding"] == {
+-        "current_source_SHA256": "da01c7a722fa89091b27c32595ded08e29a26dbc8a603a3ac37f7841921005fb",
++        "current_source_SHA256": "5b3696bdb77ee82292f76ec90a3378bba23ef7a2bfe275eeecd33a3ed67e0c9b",
+         "locations_for_future_rebinding_only": {
+             "read_rows": [3261, 3309],
+             "stamp": [3312, 3316],
+@@ -5729,6 +5729,25 @@
+                 hashlib.sha256(raw_call).hexdigest()
+                 == prior_effective[call["descriptive_call_key"]]
+             )
++    # TEST-CODEC-ORDER-S3: restore the G1U fixture (schema.py:933 codec-free length) first.
++    g1u_fixture = json.loads(json.dumps(data))
++    g1u_fixture["source_metadata"]["rebinding"] = {
++        "format": "recoryn.inventory-native-source-rebinding.v1",
++        "prior_fixture_sha256": "de7490be20520ac5cf7356abb99a28884c18dcd85eb84e512700f90f4a283d15",
++        "prior_source_sha256": "ceaab4a3c982cee82851f1d19443bff151faa1958d0b0a4061068492f7c9b578",
++        "current_source_sha256": "da01c7a722fa89091b27c32595ded08e29a26dbc8a603a3ac37f7841921005fb",
++        "coordinates": rebinding["coordinates"],
++        "effective_call_canonical_sha256": rebinding["effective_call_canonical_sha256"],
++    }
++    g1u_fixture["literals"]["source_binding"]["current_source_SHA256"] = (
++        "da01c7a722fa89091b27c32595ded08e29a26dbc8a603a3ac37f7841921005fb"
++    )
++    g1u_raw = (json.dumps(g1u_fixture, ensure_ascii=False, indent=2) + "\n").encode("utf8")
++    assert len(g1u_raw) == 183259
++    assert (
++        hashlib.sha256(g1u_raw).hexdigest()
++        == "0d16599b65ae1521ef47d717531f076ba391aa9a02d5f0b7f3434afd56e35b34"
++    )
+     d27_fixture = json.loads(json.dumps(data))
+     d27_fixture["source_metadata"]["rebinding"] = {
+         "format": "recoryn.inventory-native-source-rebinding.v1",

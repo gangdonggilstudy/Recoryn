@@ -1,0 +1,11 @@
+--- ../candidate/src/recoryn/ui/main.py	2026-12-23 10:50:39.763986500 +0900
++++ mut-MR5/tree/src/recoryn/ui/main.py	2026-12-23 12:06:16.739327000 +0900
+@@ -1493,7 +1493,7 @@
+             self._show_pending_deletions()
+         try:
+             self.ai_bridge.tick()
+-        except _SAFE_READ_ERRORS:
++        except Exception:
+             pass  # isolated: the AI status keeps its last text; recording facts are shown
+ 
+     def _alert(self, text: str) -> None:

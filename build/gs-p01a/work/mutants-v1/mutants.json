@@ -1,0 +1,65 @@
+[
+ {
+  "id": "MG1",
+  "required": true,
+  "definition": "select_session의 새 status 갱신 제거",
+  "sha256": "32f0e567fc2cac73c47b43edd6616e2b54c421f208668fc3ea91ed5c59df396e",
+  "delta_bytes": -210
+ },
+ {
+  "id": "MG2",
+  "required": true,
+  "definition": "selection_pending의 status 갱신 제거",
+  "sha256": "682d043fc89807efabd88b84c458a366a1fbdd568d5897ec99f15ab1a05f6100",
+  "delta_bytes": -52
+ },
+ {
+  "id": "MG3",
+  "required": true,
+  "definition": "세대 변경 때 _status_errors를 지우지 않음",
+  "sha256": "16e777814fc73d86a9023b43f9424ac849e60c2c0be2699d5d2af36212100a1b",
+  "delta_bytes": -120
+ },
+ {
+  "id": "MG4",
+  "required": true,
+  "definition": "T·D 때 캐시 view 무효화(_views.pop) 생략",
+  "sha256": "31629abe47a998cb532a5ae347bf1591a480e99a042516c0944c034855dbc02f",
+  "delta_bytes": -36
+ },
+ {
+  "id": "MG6",
+  "required": true,
+  "definition": "select_session의 status 쓰기가 오류 우선을 무시",
+  "sha256": "0da1944ba4959c557129dfcd7363c0c10dc769c3d5ab7d2d31220156cdaa2db1",
+  "delta_bytes": -33
+ },
+ {
+  "id": "MG7",
+  "required": true,
+  "definition": "T(범위 콤보)의 handler가 _changed",
+  "sha256": "0322e200fea49d5ea36db786b2aad3c79c17ea0302ee6cafe5aa6d340eda3053",
+  "delta_bytes": -6
+ },
+ {
+  "id": "MG5",
+  "required": false,
+  "definition": "같은 선택 재선택(P→origin)에서도 오류를 지움",
+  "sha256": "0519780044d75e7c86babfb7e83a5f13c2a86f0fa31ee9dfad8012db928df3c0",
+  "delta_bytes": 64
+ },
+ {
+  "id": "MG8",
+  "required": false,
+  "definition": "CHECKING 문구에 \"전송 불가\"를 붙임",
+  "sha256": "9ba38d557cb33ca34f879ce0bf889865e7d8a8bc95c6733e16a15acbab80d971",
+  "delta_bytes": 18
+ },
+ {
+  "id": "MG9",
+  "required": false,
+  "definition": "T·D 때 명령 nonce 교체 제거(GD-23 A)",
+  "sha256": "2a1954d239e6590d7f68e5a56ee12f4601ac15905d442a7ac2631108620a0a1f",
+  "delta_bytes": -54
+ }
+]

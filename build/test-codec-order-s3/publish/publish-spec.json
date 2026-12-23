@@ -1,0 +1,13 @@
+{
+  "branch": "task/test-codec-order-s3-publish-r2",
+  "parent": "ceed8587eba5336e93e78fc9fd47d783c278b065",
+  "message_file": "build/test-codec-order-s3/publish/message.txt",
+  "files": {
+    "src/recoryn/schema.py": "build/test-codec-order-s3/impl/candidate/src/recoryn/schema.py",
+    "tests/fixtures/g09_inventory_native_memory_literals_v1.json": "build/test-codec-order-s3/impl/candidate/tests/fixtures/g09_inventory_native_memory_literals_v1.json",
+    "tests/unit/test_schema_catalog.py": "build/test-codec-order-s3/impl/candidate/tests/unit/test_schema_catalog.py",
+    "tests/integration/test_management_codec_no_io.py": "build/test-codec-order-s3/impl/candidate/tests/integration/test_management_codec_no_io.py",
+    "docs/reviews/test-codec-order-s3-review.md": "build/test-codec-order-s3/publish/candidate/docs/reviews/test-codec-order-s3-review.md"
+  },
+  "max_bytes": 6000000
+}

@@ -1,0 +1,145 @@
+.FE                                                                      [100%]
+=================================== ERRORS ====================================
+__________ ERROR at teardown of test_library_db_arbiter[G04-HU2-A09] __________
+
+tmp_path = WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/RM02/pytest-temp/test_library_db_arbiter_G04_HU0')
+
+    @pytest.fixture
+    def model(tmp_path):
+        path = tmp_path / "library.sqlite"
+        connection = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
+        connection.execute("PRAGMA journal_mode=WAL").close()
+        connection.execute("PRAGMA user_version=1").close()
+        connection.execute("CREATE TABLE counter(n INTEGER NOT NULL)").close()
+        connection.execute("INSERT INTO counter VALUES(7)").close()
+        connection.execute("CREATE TABLE deleted_sessions(session_id TEXT,generation INTEGER)").close()
+        connection.close()
+        identity = db._DatabaseIdentity.read(path)
+        owner_key, run, cap = object(), object(), object()
+    
+        def genuine(owner, actual_run, capability):
+            return owner is owner_key and actual_run is run and capability is cap
+    
+        clock = Clock()
+        queue = db._WriteCoordinator(identity, capture_check=genuine, clock=clock)
+        owner = db._DatabaseOwner(queue, authority_owner=True)
+        yield path, owner, queue, clock, (owner_key, run, cap)
+        # Test actors must explicitly return requests before this owner drain.
+>       assert not queue.snapshot(), "a test left a pending/granted request"
+E       AssertionError: a test left a pending/granted request
+E       assert not ((2, 'management', 'PENDING'), (3, 'capture', 'GRANTED'))
+E        +  where ((2, 'management', 'PENDING'), (3, 'capture', 'GRANTED')) = snapshot()
+E        +    where snapshot = <recoryn.storage._library_db._WriteCoordinator object at 0x000002B43A033ED0>.snapshot
+
+tests\unit\test_library_db_lanes.py:51: AssertionError
+================================== FAILURES ===================================
+____________________ test_library_db_arbiter[G04-HU2-A09] _____________________
+
+case = 9
+model = (WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/RM02/pytest-temp/test_library_db_arbiter_G04_HU0/... (<object object at 0x000002B436041DF0>, <object object at 0x000002B436041DA0>, <object object at 0x000002B4360425D0>))
+
+    @pytest.mark.parametrize("case", range(1, 13), ids=A_IDS)
+    def test_library_db_arbiter(case, model):
+        _path, owner, queue, clock, binding = model
+        first = request(queue, binding)
+        queue.acquire(first)
+        late = request(
+            queue, binding, kind="content" if case == 4 else "job" if case == 3 else "management"
+        )
+        proof = queue.capture_proof(*binding)
+        capture = queue.request("capture", proof=proof, deadline=105)
+        trace = ["M1"]
+        if case == 2:
+            queue.cancel(late)
+            late = request(queue, binding)
+        if case in (1, 2, 3, 4, 5, 6):
+            extra = None
+            if case in (5, 6):
+                owner2, run2, cap2 = object(), object(), object()
+                genuine = queue._capture_check
+                queue._capture_check = lambda o, r, c: (
+                    genuine(o, r, c) or (o is owner2 and r is run2 and c is cap2)
+                )
+                extra = request(queue, (owner2, run2, cap2), kind="capture")
+            queue.finish(first)
+            assert not queue.try_acquire(late)
+            queue.acquire(capture)
+            trace.append("W0")
+            queue.finish(capture)
+            if extra is not None:
+                follow = request(queue, binding, kind="capture") if case == 6 else None
+                if follow is not None:
+                    assert not queue.try_acquire(follow)
+                queue.acquire(extra)
+                trace.append("W1")
+                queue.finish(extra)
+                if follow is not None:
+                    queue.acquire(follow)
+                    trace.append("W0next")
+                    queue.finish(follow)
+            queue.acquire(late)
+            trace.append("M2")
+            queue.finish(late)
+            assert trace == (
+                {5: ["M1", "W0", "W1", "M2"], 6: ["M1", "W0", "W1", "W0next", "M2"]}.get(
+                    case, ["M1", "W0", "M2"]
+                )
+            )
+            return
+        queue.finish(first)
+        if case == 7:
+            h, k = db._RankGate(queue, "H"), db._RankGate(queue, "K")
+            snapshots = []
+            for failed in ("H", "K", "C"):
+                queue.acquire(capture)
+                before = (capture.ordinal, capture.created, capture.deadline)
+                acquired = []
+                failed_gate = h if failed == "H" else k if failed == "K" else None
+                if failed_gate is not None:
+                    failed_gate._mutex.acquire()
+                else:
+                    owner._slots["W"] = db._Slot()
+                    owner._slots["W"].mutex.acquire()
+                try:
+                    for gate in (h, k):
+                        if not gate.try_acquire(capture):
+                            break
+                        acquired.append(gate)
+                    else:
+                        assert owner.try_borrow("W", capture) is None
+                    held = [rank for rank, _resource in capture.held]
+                    assert held == {"H": ["D"], "K": ["D", "H"], "C": ["D", "H", "K"]}[failed]
+                finally:
+                    if failed_gate is not None:
+                        failed_gate._mutex.release()
+                    else:
+                        owner._slots["W"].mutex.release()
+                    for gate in reversed(acquired):
+                        gate.release(capture)
+                    queue.yield_permit(capture)
+                assert capture.held == []
+                assert (capture.ordinal, capture.created, capture.deadline) == before
+                assert not queue.try_acquire(late)
+                snapshots.append(capture.state)
+            assert snapshots == ["PENDING", "PENDING", "PENDING"]
+            queue.acquire(capture)
+            queue.finish(capture)
+        elif case == 8:
+            queue.cancel(capture)
+            assert capture.state == "CANCELLED"
+        elif case in (9, 10):
+            if case == 10:
+                for _ in range(3):
+                    with queue._condition:
+                        queue._condition.notify_all()
+                    assert capture.created == 100 and capture.deadline == 105
+            clock.now = 105
+>           with pytest.raises(db._PermitExpired, match="PERMIT_EXPIRED"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE _PermitExpired
+
+tests\unit\test_library_db_lanes.py:505: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A09]
+ERROR tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A09]
+1 failed, 1 passed, 1 error in 0.58s

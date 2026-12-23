@@ -1,0 +1,7 @@
+{
+ "id": "MV3",
+ "desc": "lazy import of a module not loaded yet",
+ "file": "src/recoryn/schema.py",
+ "old": "def _mb_name(value: Any) -> str:\n    value = _mb_text(value)\n",
+ "new": "def _mb_name(value: Any) -> str:\n    value = _mb_text(value)\n    import colorsys  # noqa: F401\n"
+}

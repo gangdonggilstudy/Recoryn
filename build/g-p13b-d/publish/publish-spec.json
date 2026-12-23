@@ -1,0 +1,10 @@
+{
+  "branch": "task/g-p13b-d-publish-r2",
+  "parent": "8a11ecf1c45e804c5082c29add30bee4d969d938",
+  "message_file": "build/g-p13b-d/publish/message.txt",
+  "files": {
+    "src/recoryn/models/artifacts.py": "build/g-p13b-d/candidate/src/recoryn/models/artifacts.py",
+    "docs/testing/g13-manual-model-cases.md": "build/g-p13b-d/candidate/docs/testing/g13-manual-model-cases.md",
+    "docs/reviews/g-p13b-d-review.md": "build/g-p13b-d/publish/candidate/docs/reviews/g-p13b-d-review.md"
+  }
+}

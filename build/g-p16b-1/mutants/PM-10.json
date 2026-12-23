@@ -1,0 +1,13 @@
+{
+ "id": "PM-10",
+ "title": "an unobserved save of the same policy is skipped as idempotent",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "            if current.state != DEFAULT:\n",
+   "            if current.state != DEFAULT and not (\n                current.state == RESTORED and current.policy == policy\n            ):\n"
+  ]
+ ],
+ "expect": "UO-03",
+ "optional": false
+}

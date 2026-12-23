@@ -1,0 +1,25 @@
+{
+ "id": "MS1",
+ "desc": "reusable 표식과 무관하게 retain(SR17-02..04)",
+ "expect": [
+  "RP-B05",
+  "RP-B06",
+  "RP-C01",
+  "RP-C05"
+ ],
+ "verdict": "KILLED",
+ "failed": [
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-B05]",
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-B06]",
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-C01]",
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-C05]"
+ ],
+ "exit": 1,
+ "tail": [
+  "FAILED tests/unit/test_library_db_lanes.py::test_library_db_reader_reuse[G04-HU2-R17-RP-C01]",
+  "FAILED tests/unit/test_library_db_lanes.py::test_library_db_reader_reuse[G04-HU2-R17-RP-C05]",
+  "4 failed, 25 passed in 42.88s"
+ ],
+ "seconds": 46.0,
+ "runner_stderr_tail": ""
+}

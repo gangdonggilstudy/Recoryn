@@ -1,0 +1,104 @@
+{
+  "exit": 1,
+  "child_wall": 9.196335400018143,
+  "config": {
+    "rootpath": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM09\\tree",
+    "inipath": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM09\\tree\\pyproject.toml",
+    "invocation": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM09\\tree"
+  },
+  "origins": {
+    "recoryn": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM09\\tree\\src\\recoryn\\__init__.py",
+    "recoryn.domain": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM09\\tree\\src\\recoryn\\domain\\__init__.py",
+    "recoryn.content.models": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM09\\tree\\src\\recoryn\\content\\models.py",
+    "recoryn.jobs.failures": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM09\\tree\\src\\recoryn\\jobs\\failures.py",
+    "recoryn.storage._safe": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM09\\tree\\src\\recoryn\\storage\\_safe.py",
+    "recoryn.storage._coordination": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM09\\tree\\src\\recoryn\\storage\\_coordination.py",
+    "recoryn.storage.chunks": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM09\\tree\\src\\recoryn\\storage\\chunks.py",
+    "recoryn.domain.capture_health": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM09\\tree\\src\\recoryn\\domain\\capture_health.py",
+    "recoryn.storage._library_db": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM09\\tree\\src\\recoryn\\storage\\_library_db.py",
+    "recoryn.storage.deletion_history": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM09\\tree\\src\\recoryn\\storage\\deletion_history.py",
+    "recoryn.storage.library": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM09\\tree\\src\\recoryn\\storage\\library.py",
+    "recoryn.storage": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM09\\tree\\src\\recoryn\\storage\\__init__.py",
+    "recoryn.jobs": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM09\\tree\\src\\recoryn\\jobs\\__init__.py",
+    "recoryn.content.store": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM09\\tree\\src\\recoryn\\content\\store.py",
+    "recoryn.content": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM09\\tree\\src\\recoryn\\content\\__init__.py",
+    "recoryn.capture.queue": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM09\\tree\\src\\recoryn\\capture\\queue.py",
+    "recoryn.capture.synthetic": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM09\\tree\\src\\recoryn\\capture\\synthetic.py",
+    "recoryn.capture": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM09\\tree\\src\\recoryn\\capture\\__init__.py",
+    "recoryn.app.recording": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM09\\tree\\src\\recoryn\\app\\recording.py",
+    "recoryn.app": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM09\\tree\\src\\recoryn\\app\\__init__.py"
+  },
+  "origin_hashes": {
+    "recoryn": "87f1e817cbbdd290d03d504614415ecda7504cd4c6f951d9638176607af46186",
+    "recoryn.domain": "1fbba261bc49ae45f5c1aa2b9f36d6783d4e18f5207db34ed6358c0ecf329ed5",
+    "recoryn.content.models": "31303a4e8a7602a172e33750efecdb11574bca1d015f40c0e05dacc30d9d3f31",
+    "recoryn.jobs.failures": "2bb39c93137d106f15cf583298eb90c0f551a9c5dd17f924d1b2fbb4edbf8a05",
+    "recoryn.storage._safe": "5f368d98c8f3c86617af4aa44e82d26cdd8cb236a7551b4745228aaaf3761eb0",
+    "recoryn.storage._coordination": "1529b14c23e1510dafbd7f27bd2f90cde7da28dada63bf993a6f561d7eb802d6",
+    "recoryn.storage.chunks": "788472e725625952c17077657ca0f6bb6736419f9d05370647df7ffd9cd9c844",
+    "recoryn.domain.capture_health": "b224c531f47d14db1261f40cc8ede721b452a8fd431e3692cdc09e2b06b18108",
+    "recoryn.storage._library_db": "4562d19df394e6f891a4ef3e030ad108d3019ea2007d2901397190ffec90e5c2",
+    "recoryn.storage.deletion_history": "6a49661843a0fdfa1e509d60c70053403db2eb48a630db4a13ae536ce919abcf",
+    "recoryn.storage.library": "6a05b481ac17b943874a48034ebc21d067fa4a7ac9246bd6cc214b1ece5ba4dc",
+    "recoryn.storage": "d44f1663957c4840a0a7f666f1464adefd8dd83d1da892206c21ed84c031c7c3",
+    "recoryn.jobs": "2487ffa5494adf71e740f81284ad39bdbf097e180296547ce57a4faf2828d5d8",
+    "recoryn.content.store": "2a862aeb69e9dbd51b6976d4038ed0f824872b61bac3ec8c528315aee50c8451",
+    "recoryn.content": "56777a1862467c9cf40a52667500f9756f462fab6a73cbf6d51556728280e9d7",
+    "recoryn.capture.queue": "b73673e3bc9033a6aa9672d20c7c67d7dc241a73c93af30199712153695693d1",
+    "recoryn.capture.synthetic": "e8de84e7ca153d4612f999c0af956e88c77a621c3f689a3fc278530d84012af2",
+    "recoryn.capture": "adfd9314e8580fa89543fc69c2e12e628f20f6237577ec318fb4791009a79353",
+    "recoryn.app.recording": "773a1de7f00f8b742dcd7765ab7661fe23c78cd0bddce6ab061375491911e150",
+    "recoryn.app": "a8a93c03572878d071ee12327b0c9573a060836f774bb7c80116bb8fe3725097"
+  },
+  "files_unchanged": true,
+  "file_count": 473,
+  "nodes": [
+    "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L01]",
+    "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D10]"
+  ],
+  "errors": [],
+  "phases": [
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L01]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.007771299977321178,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L01]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.007801100000506267,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L01]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0005005999992135912,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D10]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0009925000194925815,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D10]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 6.15510939998785,
+      "longrepr": "case = 10\ntmp_path = WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/RM09/pytest-temp/test_management_deadline_G04_H0')\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000141CF58AFD0>\n\n    @pytest.mark.parametrize(\"case\", range(1, 13), ids=[f\"G04-HU2-D{i:02d}\" for i in range(1, 13)])\n    def test_management_deadline(case, tmp_path, monkeypatch):\n        if case in (1, 8):\n            with monkeypatch.context() as subpatch:\n                proof_deadline_subtrace(tmp_path, subpatch, 1 if case == 1 else 2)\n        with monkeypatch.context() as patch:\n>           registration_case(tmp_path, patch, case)\n\ntests\\integration\\test_management_commit_isolation.py:1302: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\ntmp_path = WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/RM09/pytest-temp/test_management_deadline_G04_H0')\npatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000141CF9671D0>\ncase = 10, timeout_ms = 5000\n\n    def registration_case(tmp_path, patch, case, *, timeout_ms=5000):\n        root = tmp_path / f\"deadline-{case}-{timeout_ms}\"\n        # D12 alone changes the original connection policy, before the actual owner\n        # reads it. This is not a fake clock or a mutation of the borrowed timeout.\n        with patch.context() as setup:\n            native_connect = sqlite3.connect\n    \n            def connect(database, *args, **kwargs):\n                connection = native_connect(database, *args, **kwargs)\n                if str(database) == str(root / \"library.sqlite\") and not kwargs.get(\"uri\"):\n                    connection.execute(f\"PRAGMA busy_timeout={timeout_ms}\").close()\n                return connection\n    \n            setup.setattr(sqlite3, \"connect\", connect)\n            library = Library(root)\n        library.create_session(\"blocker\")\n        recorder = RecordingService(\n            library, {\"mic\": AudioFormat(48000, 1)}, session_id=\"capture\", source_managed=True\n        )\n        source = SyntheticSource(recorder)\n        recorder.start()\n        owner, queue = library._sql_owner, library._sql_owner.coordinator\n        assert owner.original_timeout_ms == timeout_ms\n        entered, done, pending, busy = (threading.Event() for _ in range(4))\n        requests, errors, capabilities = [], [], []\n        state = {\"case\": case, \"sql\": [], \"native_errors\": [], \"injected\": [], \"busy\": busy}\n        if case in (6, 7):\n            fault = sqlite3.OperationalError(\n                \"database table is locked\" if case == 6 else \"disk I/O error\"\n            )\n            fault.sqlite_errorcode = 262 if case == 6 else 10\n            fault.sqlite_errorname = \"SQLITE_LOCKED_SHAREDCACHE\" if case == 6 else \"SQLITE_IOERR\"\n            state[\"fault\"] = fault\n        original_request, original_register = queue.request, library.register_chunk\n        original_native, original_wait = lanes._ConnectionLoan._check, library_module._registration_wait\n        stamps, lease_cuts = {}, []\n        signals, resumes = [threading.Event() for _ in range(4)], [threading.Event() for _ in range(4)]\n        retry_index = [0]\n    \n        def request(*args, **kwargs):\n            result = original_request(*args, **kwargs)\n            if result.kind == \"capture\":\n                requests.append(result)\n                stamps[\"enqueue\"] = time.monotonic()\n                pending.set()\n            return result\n    \n        def register(capability):\n            capabilities.append(capability)\n            stamps[\"entry\"] = time.monotonic()\n            entered.set()\n            try:\n                result = original_register(capability)\n                stamps[\"success\"] = time.monotonic()\n                return result\n            except BaseException as error:\n                errors.append(error)\n                stamps[\"failure\"] = time.monotonic()\n                raise\n            finally:\n                done.set()\n    \n        def native(loan):\n            result = original_native(loan)\n            if loan.owner is owner and loan.request is not None and loan.request.kind == \"capture\":\n                return RegistrationNative(result, state)\n            return result\n    \n        def retry(delay):\n            if case == 11 and threading.current_thread() is recorder._sealer and state[\"native_errors\"]:\n                index = retry_index[0]\n                if index < 4:\n                    retry_index[0] += 1\n                    actual = requests[0]\n                    lease_cuts.append(\n                        {\n                            \"held\": [name for name, _ in actual.held],\n                            \"ordinal\": actual.ordinal,\n                            \"created\": actual.created,\n                            \"deadline\": actual.deadline,\n                            \"state\": actual.state,\n                        }\n                    )\n                    signals[index].set()\n                    wait(resumes[index], \"next actual lower-lease cut\")\n            return original_wait(delay)\n    \n        patch.setattr(queue, \"request\", request)\n        patch.setattr(lanes._ConnectionLoan, \"_check\", native)\n        patch.setattr(library, \"register_chunk\", register)\n        patch.setattr(library_module, \"_registration_wait\", retry)\n        peer, close_actor = None, None\n        held_raw = []\n        try:\n            if case in (3, 4, 5, 8, 11):\n                peer = sqlite3.connect(\n                    library.db_path, timeout=5, check_same_thread=False, isolation_level=None\n                )\n                assert peer.execute(\"PRAGMA journal_mode\").fetchone()[0].lower() == \"wal\"\n                peer.execute(\"PRAGMA foreign_keys=ON\").close()\n                peer.execute(\"PRAGMA synchronous=FULL\").close()\n                peer.execute(\"BEGIN IMMEDIATE\").close()\n                peer.execute(\n                    \"UPDATE sessions SET manifest_sync_pending=manifest_sync_pending WHERE session_id='blocker'\"\n                ).close()\n    \n            def feed():\n                assert all(ok for _, _, ok in source.feed(range(200)))\n                wait(pending, \"one genuine capture request\")\n    \n            if case in (1, 2, 8, 9, 10):\n                with manager_held(library):\n                    feed()\n                    if case in (1, 10):\n                        wait(done, \"permit expiry while original M remains active\")\n                        assert state[\"sql\"] == []\n                        assert requests[0].state == \"EXPIRED\"\n                    elif case in (2, 8):\n                        time.sleep(0.1)  # D delay is measured and belongs to the original deadline.\n                        assert not done.is_set()\n                    else:\n                        close_actor = _actor(library.close)\n                        wait(done, \"queued register must observe closing before permit expiry\")\n                        assert type(errors[0]) is ValueError\n                        assert errors[0].args == (\"Library is closed\",)\n                        assert state[\"sql\"] == []\n            else:\n                feed()\n            if case in (3, 4, 5, 8, 11):\n                wait(busy, \"actual production BEGIN must return native BUSY\")\n                assert {error.sqlite_errorcode & 255 for error in state[\"native_errors\"]} == {5}\n                assert not any(error.sqlite_errorcode & 255 == 6 for error in state[\"native_errors\"])\n                if case in (3, 5):\n                    peer.rollback()\n                elif case == 11:\n                    resources = [\n                        library._sql_h._mutex,\n                        library._sql_gate(\"capture\")._mutex,\n                        owner._slots[\"W\"].mutex,\n                    ]\n                    for index in range(4):\n                        wait(signals[index], \"native BUSY then H/K/C retry\")\n                        assert lease_cuts[-1][\"held\"] == []\n                        assert lease_cuts[-1][\"state\"] == \"PENDING\"\n                        if held_raw:\n                            held_raw.pop().release()\n                        if index < 3:\n                            assert resources[index].acquire(blocking=False)\n                            held_raw.append(resources[index])\n                        if index == 0:\n                            peer.rollback()\n                        resumes[index].set()\n            wait(done, \"actual registration outcome\")\n            if case in (1, 4, 6, 8, 10):\n                assert len(errors) == 1\n                assert type(errors[0]) is sqlite3.OperationalError\n                if case in (4, 8):\n                    assert errors[0] is state[\"native_errors\"][-1]\n                elif case == 6:\n                    assert errors[0] is state[\"fault\"]\n                    assert errors[0].args == (\"database table is locked\",)\n                    assert errors[0].sqlite_errorcode == 262\n                    assert state[\"native_errors\"] == []\n                else:\n                    assert errors[0].args == (\"database is locked\",)\n>                   assert errors[0].sqlite_errorcode == 5\nE                   AssertionError: assert 6 == 5\nE                    +  where 6 = OperationalError('database is locked').sqlite_errorcode\n\ntests\\integration\\test_management_commit_isolation.py:418: AssertionError"
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D10]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0004178000090178102,
+      "longrepr": null
+    }
+  ]
+}

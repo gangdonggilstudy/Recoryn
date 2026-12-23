@@ -1,0 +1,6 @@
+{
+ "file": "src/recoryn/ui/content.py",
+ "old": "            if not same_session:\n                self._show_unavailable(session_id)\n            self._unreadable(error, self.status)  # after show_transcript(None) (Q4 a)\n",
+ "new": "            self._unreadable(error, self.status)\n            if not same_session:\n                self._show_unavailable(session_id)\n",
+ "expect": "C2 INTENT/HISTORY/GONE, C3, text table (status must not end on the prompt)"
+}

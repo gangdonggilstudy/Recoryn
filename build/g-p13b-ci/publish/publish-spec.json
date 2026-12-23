@@ -1,0 +1,10 @@
+{
+  "branch": "task/g-p13b-ci-publish-r2",
+  "parent": "7da7e675067eb9321e8421f6489cc4cbf6cb6c04",
+  "message_file": "build/g-p13b-ci/publish/message.txt",
+  "files": {
+    "tests/unit/test_g13b_guard_identity.py": "build/g-p13b-ci/candidate/tests/unit/test_g13b_guard_identity.py",
+    "docs/testing/g13-manual-model-cases.md": "build/g-p13b-ci/publish/compose/g13-manual-model-cases.md",
+    "docs/reviews/g-p13b-ci-review.md": "build/g-p13b-ci/publish/candidate/docs/reviews/g-p13b-ci-review.md"
+  }
+}

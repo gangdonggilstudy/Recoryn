@@ -1,0 +1,9 @@
+{
+ "scalars": 1112064,
+ "single_mismatch": 0,
+ "mixed": 40000,
+ "mixed_mismatch": 0,
+ "accept_flips_at_510": 0,
+ "boundary_pairs_near_510": 639,
+ "boundary_mismatch": 0
+}

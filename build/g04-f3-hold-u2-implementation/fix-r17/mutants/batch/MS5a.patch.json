@@ -1,0 +1,1 @@
+{"file": "src/recoryn/content/store.py", "old": "                self._sql_local.connection = loan._raw()\n", "new": "                self._sql_local.connection = loan._check()\n"}

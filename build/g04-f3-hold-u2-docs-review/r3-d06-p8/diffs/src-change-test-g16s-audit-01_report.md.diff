@@ -1,0 +1,14 @@
+--- /tmp/old_test-g16s-audit-01_report.md	2026-12-22 23:48:48.941039100 +0900
++++ build/test-g16s-audit-01/report.md	2026-12-22 23:44:28.232869900 +0900
+@@ -1 +1 @@
+-**REVIEW_READY — TEST-G16S-AUDIT-01 / 작성자 게이트 통과(정확 code tree CRLF 전체 31239 PASS·0 FAIL, coverage 7종·정적 3종·wheel PASS). 비작성자 검토 대기(D06: 작성자가 아닌 Claude 세션)**
++**REVIEW_READY r2 — TEST-G16S-AUDIT-01 / pA 검토 R1(CHANGES_REQUESTED, S3 3건: 문서·보고 문구만) 정정 반영, 재확인 대기. 시험 code는 r1과 같다. 이전 첫 줄: 작성자 게이트 통과(정확 code tree CRLF 전체 31239 PASS·0 FAIL, coverage 7종·정적 3종·wheel PASS). 비작성자 검토 대기(D06: 작성자가 아닌 Claude 세션)**
+@@ -7 +7 @@
+-`tests/ui/test_device_policy_ui.py`의 모듈 범위 S fixture(`senv`)는 결정적 tick을 위해 `window.timer.stop()`을 한다. 그런데 그 타이머의 tick은 창의 `HistoryAuditCoordinator`에 5초 주기(REQUEST_INTERVAL_NS) 삭제 이력 감사를 요청하는 일도 한다. 그래서 fixture 안에서는 초기화 때 만든 영수증(LIFETIME_NS 30 s) 하나만 남는다. S 구간이 30초를 넘기면 Job 전이(block_pending, fail, claim, 명시 계속)가 실행 시간만으로 HISTORY_UNAVAILABLE로 거부된다. 이 결함은 BASE부터 있었고, 느린 실행(U2, 부하)에서 드러났다.
++`tests/ui/test_device_policy_ui.py`의 모듈 범위 S fixture(`senv`)는 결정적 tick을 위해 `window.timer.stop()`을 한다. 그런데 그 타이머의 tick은 창의 `HistoryAuditCoordinator`에 5초 주기(REQUEST_INTERVAL_NS) 삭제 이력 감사를 요청하는 일도 한다. 그래서 fixture 안에서는 초기화 때 만든 영수증(LIFETIME_NS 30 s) 하나만 남는다. S 구간이 영수증 시작 후 30초를 넘기면 Job 전이(claim, block_pending, 명시 계속)가 실행 시간만으로 HISTORY_UNAVAILABLE로 거부된다(fail은 acknowledgement 경로라 거부되지 않는다. AUD-R1-01 정정). 이 결함은 BASE부터 있었고, 느린 실행(U2, 부하)에서 드러났다.
+@@ -14 +14 @@
+-|`docs/testing/g16-device-policy-cases.md`|46015|`22119b83f1b90213b4a7e2231104281a51f9822c6f14ac85cb559c04763a1c43`|+1(§10.4 fixture 해석 항목)|
++|`docs/testing/g16-device-policy-cases.md`|46217|`c80c0f733919aea5da5dd3ad69ebc7b73fb45f57a9d9b5ab93cddbaaed31ca39`|+1(§10.4 fixture 해석 항목, r2 정정판. r1은 46015/22119b83…)|
+@@ -31 +31 @@
+-|mech-base-old-8s / trace-base-old-8s|8 s|BASE|원본|180 PASS(구간 8.8 s, 경계 밖)|VALID 164|초기화 1|
++|mech-base-old-8s / trace-base-old-8s|8 s|BASE|원본|180 PASS(junit S 합 7.71/8.14 s. 마지막 권한 행 시점의 영수증 나이가 8 s 미만이었다고 보지만 직접 측정은 없다. AUD-R1-03 정정)|VALID 164|초기화 1|

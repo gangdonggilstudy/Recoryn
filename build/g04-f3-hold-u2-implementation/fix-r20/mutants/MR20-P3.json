@@ -1,0 +1,6 @@
+{
+ "file": "src/recoryn/storage/library.py",
+ "old": "            or not memo.settled\n",
+ "new": "",
+ "expect": "P4"
+}

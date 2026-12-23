@@ -1,0 +1,13 @@
+B007 Loop control variable `objects` not used within loop body
+     --> tests\unit\test_schema_catalog.py:57185:28
+      |
+57183 |     }
+57184 |     assert hand == _D28_HAND["legacy_wires"]
+57185 |     for name, version, fp, objects in _D28_HAND["components_legacy"]:
+      |                            ^^^^^^^
+57186 |         wire = hand[name].encode("utf8")
+57187 |         assert fp == "recoryn-shape-v1:" + hashlib.sha256(wire).hexdigest()
+      |
+help: Rename unused `objects` to `_objects`
+
+Found 1 error.

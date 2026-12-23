@@ -1,0 +1,62 @@
+[
+ {
+  "id": "ML-01",
+  "required": true,
+  "definition": "_live_tick 방어 제거",
+  "sha256": "052950a8e20920411d59c3c10a6edb350acdc776c38aad89ae9f2e41f87eb2d8"
+ },
+ {
+  "id": "ML-02",
+  "required": true,
+  "definition": "잡는 예외를 ValidationError만으로 좁힘",
+  "sha256": "1d60fec27c357c6c8ad08276ca68705aaa5c5c8c4a17be462b8c34205764c649"
+ },
+ {
+  "id": "ML-03",
+  "required": true,
+  "definition": "잡는 예외를 Exception으로 넓힘",
+  "sha256": "4a724ee2bea7d8e9e8699f9659bbe8fc4f55b4f8e9cc81c4129e4aa766bd1837"
+ },
+ {
+  "id": "ML-04",
+  "required": true,
+  "definition": "안내를 tick마다 씀",
+  "sha256": "2543d93e301d45c1aaa0b5d1bd21c324b7ebb89506cfdfd3725f8ffe35fc4230"
+ },
+ {
+  "id": "ML-05",
+  "required": true,
+  "definition": "성공 tick에 상태를 지우지 않음",
+  "sha256": "0d97d4b8a06680c95479fbefdc6e275e39b8dff717f196eaa7bc05cce62d3f95"
+ },
+ {
+  "id": "ML-06",
+  "required": true,
+  "definition": "보류 대신 _live_blocked에 넣음(영구 차단)",
+  "sha256": "1ec87824c2cdeafcf9f2bd3e6854b2709708ed393c9c783cd5dfba790c377c36"
+ },
+ {
+  "id": "ML-07",
+  "required": true,
+  "definition": "tick의 finally 제거(앞 구간 예외 때 live 건너뜀)",
+  "sha256": "4c4390cd6ce804425fc3e18979004087b1ad28f2cafbcdce4f633e11b4d646b8"
+ },
+ {
+  "id": "ML-08",
+  "required": true,
+  "definition": "앞 구간 예외까지 삼킴(try/except)",
+  "sha256": "1e32d96b134b0131ea6c2947eb5e722b830bd6eabfdeb916cd2a3ad1768219e1"
+ },
+ {
+  "id": "ML-09",
+  "required": false,
+  "definition": "모든 거부를 H 문구로",
+  "sha256": "d899654b99d8993ad751ba70efb3e51f61fed61099dca43e24ee356628e3e9ac"
+ },
+ {
+  "id": "ML-10",
+  "required": false,
+  "definition": "안내에 str(error) 포함",
+  "sha256": "46bff0040b6bc026e798451de4a6a166ec7940d93c701436889b7e7234859310"
+ }
+]

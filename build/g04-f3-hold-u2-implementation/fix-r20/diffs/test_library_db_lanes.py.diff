@@ -1,0 +1,203 @@
+--- ../fix-r19/candidate/tests/unit/test_library_db_lanes.py	2026-12-23 13:58:10.463657600 +0900
++++ candidate/tests/unit/test_library_db_lanes.py	2026-12-23 14:44:38.231586800 +0900
+@@ -7423,3 +7423,200 @@
+     (tmp_path / f"R19-{case}.json").write_text(
+         json.dumps(record, indent=2, sort_keys=True), encoding="utf8"
+     )
++
++
++# --- FIX-R20: management preflight reuse (decision-r20 2_P, fix-r20/case-space.md 9) --------
++
++
++def _r20_library(tmp_path, *, settled=True):
++    import os
++    import time
++
++    library = Library(tmp_path / "lib")
++    library.create_session("s")
++    journal = library.root / "deletion-journal"
++    if settled:
++        old = time.time_ns() - 10_000_000_000
++        os.utime(journal, ns=(old, old))
++        # A changed stamp invalidates the authority (_observe_history_stamp); verify the
++        # history again, as a restarted Library would, before measuring.
++        assert library.verify_deletion_history(fresh=True)["status"] != "UNAVAILABLE"
++    return library, journal
++
++
++def _r20_health(library, monkeypatch, *, during=None):
++    """One non-capture management health read: (outcome, prefetches, body reads, lists)."""
++    counts = {"prefetch": 0, "read": 0, "list": 0}
++    real_prefetch, real_read = library._journal_prefetch, library._read_journal
++    real_list, real_check = library._list_journal, library._check_version
++
++    def prefetch(*args, **kwargs):
++        counts["prefetch"] += 1
++        return real_prefetch(*args, **kwargs)
++
++    def read():
++        counts["read"] += 1
++        return real_read()
++
++    def listing(stamp):
++        counts["list"] += 1
++        return real_list(stamp)
++
++    def check_version():
++        if during is not None:
++            during()
++        return real_check()
++
++    result = {}
++    with monkeypatch.context() as patch:
++        patch.setattr(library, "_journal_prefetch", prefetch)
++        patch.setattr(library, "_read_journal", read)
++        patch.setattr(library, "_list_journal", listing)
++        patch.setattr(library, "_check_version", check_version)
++        outcome = _r19_outcome(lambda: result.setdefault("value", library._health_input("s")))
++    return outcome, counts, result.get("value")
++
++
++def _r20_case(tmp_path, monkeypatch, stale=None, *, settled=True, during=None):
++    with _r20_library(tmp_path, settled=settled)[0] as library:
++        first = _r20_health(library, monkeypatch)
++        if stale is not None:
++            stale(library)
++        second = _r20_health(library, monkeypatch, during=during)
++        return first, second
++
++
++def _r20_fresh(first):
++    assert first[0] == ("PASS", ()) and first[1] == {"prefetch": 1, "read": 1, "list": 2}
++
++
++def _r20_p1(tmp_path, monkeypatch):
++    """P1: the verified index is current: no preflight, no body read, same answer."""
++    first, second = _r20_case(tmp_path, monkeypatch)
++    _r20_fresh(first)
++    assert second[0] == ("PASS", ()) and second[1] == {"prefetch": 0, "read": 0, "list": 0}
++    assert second[2] == first[2]
++    return {"first": first[1], "second": second[1]}
++
++
++def _r20_full_again(first, second):
++    _r20_fresh(first)
++    assert second[0] == ("PASS", ()) and second[1] == {"prefetch": 1, "read": 1, "list": 2}
++    return {"first": first[1], "second": second[1]}
++
++
++def _r20_p2(tmp_path, monkeypatch):
++    """P2: the journal directory's stamp changed (an entry change, a replaced or
++    redirected directory all change (dev, ino, mtime)): the full preflight runs again;
++    the changed stamp also invalidated the authority, so the answer is refused."""
++    import os
++
++    def bump(library):
++        stamp = library._journal_stamp()
++        os.utime(library.root / "deletion-journal", ns=(stamp[2] - 10**9, stamp[2] - 10**9))
++        assert library._journal_stamp() != stamp
++
++    first, second = _r20_case(tmp_path, monkeypatch, bump)
++    _r20_fresh(first)
++    assert second[0] == ("StateConflict", ("DELETION_HISTORY_UNAVAILABLE",))
++    assert second[1] == {"prefetch": 1, "read": 1, "list": 2}
++    return {"first": first[1], "second": second[1]}
++
++
++def _r20_p3(tmp_path, monkeypatch):
++    """P3: a new history generation: full preflight again."""
++
++    def advance(library):
++        with library._mutex:
++            library._history_version += 1
++
++    return _r20_full_again(*_r20_case(tmp_path, monkeypatch, advance))
++
++
++def _r20_p4(tmp_path, monkeypatch):
++    """P4: the first observation was not settled (fresh mtime): full preflight again."""
++    first, second = _r20_case(tmp_path, monkeypatch, settled=False)
++    assert first[0] == ("PASS", ()) and first[1]["prefetch"] == 1
++    assert second[0] == ("PASS", ()) and second[1]["prefetch"] == 1 and second[1]["read"] == 1
++    return {"first": first[1], "second": second[1]}
++
++
++def _r20_p5(tmp_path, monkeypatch):
++    """P5: another observation was published since (a real index refresh): full again."""
++
++    def refresh(library):
++        with library._mutex:
++            library._refresh_intent_index()
++
++    return _r20_full_again(*_r20_case(tmp_path, monkeypatch, refresh))
++
++
++def _r20_p6(tmp_path, monkeypatch):
++    """P6: the index object was replaced (same contents, another object): full again."""
++
++    def replace_index(library):
++        with library._mutex:
++            library._intent_journal = dict(library._intent_journal)
++
++    return _r20_full_again(*_r20_case(tmp_path, monkeypatch, replace_index))
++
++
++def _r20_p7(tmp_path, monkeypatch):
++    """P7: the index is replaced between the reuse decision and the authority decision
++    (stamp and authority unchanged): the reused index fails closed, as a refused fresh
++    observation does; the next call verifies in full."""
++    holder = {}
++
++    def replace_once():
++        library = holder["library"]
++        if not holder.get("done"):
++            holder["done"] = True
++            library._intent_journal = dict(library._intent_journal)
++
++    with _r20_library(tmp_path)[0] as library:
++        holder["library"] = library
++        first = _r20_health(library, monkeypatch)
++        second = _r20_health(library, monkeypatch, during=replace_once)
++        third = _r20_health(library, monkeypatch)
++    _r20_fresh(first)
++    assert second[0] == ("StateConflict", ("DELETION_HISTORY_UNAVAILABLE",))
++    assert second[1] == {"prefetch": 0, "read": 0, "list": 0}
++    assert third[0] == ("PASS", ()) and third[1] == {"prefetch": 1, "read": 1, "list": 2}
++    return {"second": second[0][0], "third": third[1]}
++
++
++def _r20_p8(tmp_path, monkeypatch):
++    """P8: the reused index disagrees with the authority for this session: fail closed,
++    the same comparison a fresh observation gets."""
++
++    def disagree(library):
++        with library._mutex:
++            library._intent_journal["s"] = 99  # same object: still the verified index
++
++    first, second = _r20_case(tmp_path, monkeypatch, disagree)
++    _r20_fresh(first)
++    assert second[0] == ("StateConflict", ("DELETION_HISTORY_UNAVAILABLE",))
++    assert second[1] == {"prefetch": 0, "read": 0, "list": 0}
++    return {"second": second[0][0]}
++
++
++R20_ROWS = {
++    "P1": _r20_p1,
++    "P2": _r20_p2,
++    "P3": _r20_p3,
++    "P4": _r20_p4,
++    "P5": _r20_p5,
++    "P6": _r20_p6,
++    "P7": _r20_p7,
++    "P8": _r20_p8,
++}
++R20_IDS = tuple(f"G04-HU2-R20-{key}" for key in R20_ROWS)
++
++
++@pytest.mark.parametrize("case", tuple(R20_ROWS), ids=R20_IDS)
++def test_management_preflight_reuse(case, tmp_path, monkeypatch):
++    """FIX-R20: a verified current index is reused; a stale or replaced one is re-read."""
++    record = R20_ROWS[case](tmp_path, monkeypatch)
++    (tmp_path / f"R20-{case}.json").write_text(
++        json.dumps(record, indent=2, sort_keys=True), encoding="utf8"
++    )

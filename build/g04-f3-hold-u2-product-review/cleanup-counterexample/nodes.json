@@ -1,0 +1,4 @@
+[
+  "test_review_cleanup.py::test_native_fetch_error_control",
+  "test_review_cleanup.py::test_native_fetch_error_survives_close_fault"
+]

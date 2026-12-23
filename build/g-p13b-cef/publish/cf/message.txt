@@ -1,0 +1,12 @@
+test: pin live transcription after a model confirmation update
+
+Add two rows for live transcription after the model confirmation is
+renewed during recording. When only the model's license terms change
+(a LICENSE file is added), the next draft keeps the result key and
+continues from the first draft.
+When the model bytes change, it gets a new key and transcribes from
+the start again. In both cases the tick holds until the model is
+confirmed again and resumes through retry. No product code changes.
+
+Record the cases in docs/testing/g13-manual-model-cases.md and the
+independent reviews in docs/reviews/g-p13b-cf-review.md.

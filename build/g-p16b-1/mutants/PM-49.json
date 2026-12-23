@@ -1,0 +1,13 @@
+{
+ "id": "PM-49",
+ "title": "the first request keeps an unshown re-query adoption",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "                if chain.requeried and not self._requery_shown:\n                    chain.revision = None  # adopted by a re-query the user has not seen",
+   "                pass  # PM-49"
+  ]
+ ],
+ "expect": "RR-41,44",
+ "optional": false
+}

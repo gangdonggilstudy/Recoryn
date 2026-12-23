@@ -1,0 +1,11 @@
+{
+  "id": "GS-P03-DECISIONS-R3",
+  "at": "2026-12-23T03:54:17Z",
+  "by": "rcy-claude04 (root)",
+  "input": "build/gs-p03-contract/r3/report.md 9a72e191 section 2",
+  "rows": "accept 119 rows including TF-15 (closes S3-5 unknown-filter mutant)",
+  "GS-P03c": "separate unit published before G-P09b starts (order b -> c -> G-P09b); no change to the approved G-P09b 15-file set",
+  "assignments_row": "GS-P03 a/b/c rows are written by root in the U2 docs commit (U2 owns assignments.md), like earlier small units",
+  "DEF-P03-1": "held as a recorded deferral (empty LOCALAPPDATA in the GUI path); owner root, to be scheduled as its own unit after GS-P03b",
+  "review": "root subagent non-author (not pB, not p9) on r3"
+}

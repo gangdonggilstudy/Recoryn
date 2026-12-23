@@ -1,0 +1,3 @@
+last = self._owner_count == 0
+--- REPLACE WITH ---
+last = True

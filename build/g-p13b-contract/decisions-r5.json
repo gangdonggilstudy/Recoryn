@@ -1,0 +1,10 @@
+{
+  "id": "G-P13B-DECISIONS-R5",
+  "at": "2026-12-23T09:34:00Z",
+  "by": "rcy-claude04 (root verdict)",
+  "input": "build/g-p13b-a/r2-recheck-root/report.md (RECHECK_PASS on 8a11ecf; GPA-PB-01 CLOSED; new S3 GPA-RC-01)",
+  "GPA-PB-01": "CLOSED by G13B-A-22 (PB-O1 and RC-NOPEND killed only by A-22)",
+  "GPA-RC-01": "accepted as a carried S3 test gap (product correct): owner p9; add the proposed row (pending cleanup present + low-volume idle copy -> tick closes the idle copy) as the first row of unit G-P13b-b, which writes the same _artifact_io.py, tests and case document; deadline: before G-P13b-b publish; RC-SKIP must be killed by that row",
+  "observation unit comment": "tests/unit/test_manual_models.py:1370 'A-01..19' comment refresh also goes to G-P13b-b (unit file kept at the CI-gated r1 bytes)",
+  "publish": "G-P13b-a r2 on top of c-f 82cfdec; review document carries pB R1 and the root r2 recheck verbatim"
+}

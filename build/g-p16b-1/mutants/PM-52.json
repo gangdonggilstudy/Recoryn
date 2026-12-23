@@ -1,0 +1,13 @@
+{
+ "id": "PM-52",
+ "title": "BROWSING over a damaged or newer file promises a save",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "        if read_state == INVALID:\n            tail = \"선택 중 · 저장 안 됨 · 설정 파일 손상\"\n        elif read_state == FUTURE_VERSION:\n            tail = \"선택 중 · 저장 안 됨 · 다른(새) 버전의 설정을 보존\"\n        elif source == \"program\":",
+   "        if source == \"program\":"
+  ]
+ ],
+ "expect": "TX-09,10, RR browse x {INVALID, FUTURE}",
+ "optional": false
+}

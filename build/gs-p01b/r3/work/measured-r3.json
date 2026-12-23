@@ -1,0 +1,133 @@
+{
+ "MC-1": {
+  "failed": [
+   "GSP01B-C16P-sf0-ack0-fail0",
+   "GSP01B-C16W-after-pause",
+   "GSP01B-C16W-next-tick"
+  ]
+ },
+ "MC-2": {
+  "failed": [
+   "GSP01B-C16P-sf0-ack0-fail1",
+   "GSP01B-C16P-sf0-ack1-fail0",
+   "GSP01B-C16P-sf0-ack1-fail1",
+   "GSP01B-C16P-sf1-ack0-fail0",
+   "GSP01B-C16P-sf1-ack0-fail1",
+   "GSP01B-C16P-sf1-ack1-fail0",
+   "GSP01B-C16P-sf1-ack1-fail1"
+  ]
+ },
+ "M3": {
+  "failed": [
+   "GSP01B-Q1S-same-selection-failure",
+   "GSP01B-T1-R2-X1-A",
+   "GSP01B-T1-R2-X1-E",
+   "GSP01B-T1-R2-X1-N",
+   "GSP01B-T1-R2-X2-A",
+   "GSP01B-T1-R2-X2-E",
+   "GSP01B-T1-R2-X2-N",
+   "GSP01B-T1-R2-X3-A",
+   "GSP01B-T1-R2-X3-E",
+   "GSP01B-T1-R2-X3-N",
+   "GSP01B-T1-R2-X6-A",
+   "GSP01B-T1-R2-X6-E",
+   "GSP01B-T1-R2-X6-N",
+   "GSP01B-T1-R2-X7-A",
+   "GSP01B-T1-R2-X7-E",
+   "GSP01B-T1-R2-X7-N",
+   "GSP01B-T1-R3-X1-N",
+   "GSP01B-T1-R3-X2-N",
+   "GSP01B-T1-R3-X3-N",
+   "GSP01B-T1-R3-X4-N",
+   "GSP01B-T1-R3-X6-N",
+   "GSP01B-T1-R3-X7-N",
+   "GSP01B-T1-R5-X1-N",
+   "GSP01B-T1-R5-X2-N",
+   "GSP01B-T1-R5-X3-N",
+   "GSP01B-T1-R5-X4-N",
+   "GSP01B-T1-R5-X6-N",
+   "GSP01B-T1-R5-X7-N"
+  ]
+ },
+ "M4": {
+  "failed": [
+   "GSP01B-Q1-A",
+   "GSP01B-Q1-E",
+   "GSP01B-Q1-N",
+   "GSP01B-Q2-A",
+   "GSP01B-Q2-E",
+   "GSP01B-Q2-N",
+   "GSP01B-T1-R4-X1-N",
+   "GSP01B-T1-R4-X2-N",
+   "GSP01B-T1-R4-X5-N",
+   "GSP01B-T1-R4-X7-N"
+  ]
+ },
+ "M5": {
+  "failed": [
+   "GSP01B-T1-R4-X7-N",
+   "GSP01B-T1-R8-X7-N",
+   "GSP01B-T1-R9-X7-A",
+   "GSP01B-T1-R9-X7-P"
+  ]
+ },
+ "M8": {
+  "failed": [
+   "GSP01B-Q10-superseded-same-selection-failure",
+   "GSP01B-Q4-resB-resC-late-fail",
+   "GSP01B-Q4-resB-resC-late-ok",
+   "GSP01B-Q4S-directory-only-late-fail",
+   "GSP01B-Q4S-directory-only-late-ok"
+  ]
+ },
+ "M10": {
+  "failed": [
+   "GSP01B-Q1S-same-selection-failure",
+   "GSP01B-T1-R2-X1-A",
+   "GSP01B-T1-R2-X1-E",
+   "GSP01B-T1-R2-X1-N",
+   "GSP01B-T1-R2-X2-A",
+   "GSP01B-T1-R2-X2-E",
+   "GSP01B-T1-R2-X2-N",
+   "GSP01B-T1-R2-X3-A",
+   "GSP01B-T1-R2-X3-E",
+   "GSP01B-T1-R2-X3-N",
+   "GSP01B-T1-R2-X6-A",
+   "GSP01B-T1-R2-X6-E",
+   "GSP01B-T1-R2-X6-N",
+   "GSP01B-T1-R2-X7-A",
+   "GSP01B-T1-R2-X7-E",
+   "GSP01B-T1-R2-X7-N",
+   "GSP01B-T1-R3-X1-N",
+   "GSP01B-T1-R3-X2-N",
+   "GSP01B-T1-R3-X3-N",
+   "GSP01B-T1-R3-X4-N",
+   "GSP01B-T1-R3-X6-N",
+   "GSP01B-T1-R3-X7-N",
+   "GSP01B-T1-R5-X1-N",
+   "GSP01B-T1-R5-X2-N",
+   "GSP01B-T1-R5-X3-N",
+   "GSP01B-T1-R5-X4-N",
+   "GSP01B-T1-R5-X6-N",
+   "GSP01B-T1-R5-X7-N"
+  ]
+ },
+ "M11": {
+  "failed": [
+   "GSP01B-L05",
+   "GSP01B-L06",
+   "GSP01B-L07",
+   "GSP01B-L11"
+  ]
+ },
+ "M15": {
+  "failed": [
+   "GSP01B-L08"
+  ]
+ },
+ "M22": {
+  "failed": [
+   "GSP01B-Q10-superseded-same-selection-failure"
+  ]
+ }
+}

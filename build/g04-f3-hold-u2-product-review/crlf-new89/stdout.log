@@ -1,0 +1,19 @@
+
+=================================== ERRORS ====================================
+___ ERROR collecting tests/integration/test_management_commit_isolation.py ____
+tests\integration\test_management_commit_isolation.py:58: in <module>
+    publish = _load_publish_hand()
+              ^^^^^^^^^^^^^^^^^^^^
+tests\integration\test_management_commit_isolation.py:37: in _load_publish_hand
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == (
+E   assert 'd8a4b7e083ef0761bc6bf2842a5ce9503928fa0cd5cf55494ba3ff3c1bbf652f' == 'd810bd64a3b9d129df4c920ee6bd7745d2ee7536b925bec384c8d21cc7364432'
+E    +  where 'd8a4b7e083ef0761bc6bf2842a5ce9503928fa0cd5cf55494ba3ff3c1bbf652f' = <built-in method hexdigest of _hashlib.HASH object at 0x00000232A458A8D0>()
+E    +    where <built-in method hexdigest of _hashlib.HASH object at 0x00000232A458A8D0> = <sha256 _hashlib.HASH object @ 0x00000232A458A8D0>.hexdigest
+E    +      where <sha256 _hashlib.HASH object @ 0x00000232A458A8D0> = <built-in function openssl_sha256>(b'"""U2 P hand programs: real SQL, supplied connections, and bounded crash cuts."""\r\n\r\nfrom __future__ import anno..., 24), ("A", 12), ("D", 12), ("I", 14), ("P", 24), ("AUD", 3)]\r\n    }\r\n    assert sum(declared.values()) == 89\r\n')
+E    +        where <built-in function openssl_sha256> = hashlib.sha256
+E    +        and   b'"""U2 P hand programs: real SQL, supplied connections, and bounded crash cuts."""\r\n\r\nfrom __future__ import anno..., 24), ("A", 12), ("D", 12), ("I", 14), ("P", 24), ("AUD", 3)]\r\n    }\r\n    assert sum(declared.values()) == 89\r\n' = read_bytes()
+E    +          where read_bytes = WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/crlf-new89/tree/tests/integration/test_commit_publish_races.py').read_bytes
+=========================== short test summary info ===========================
+ERROR tests/integration/test_management_commit_isolation.py - assert 'd8a4b7e...
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.73s

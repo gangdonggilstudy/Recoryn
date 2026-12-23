@@ -1,0 +1,3 @@
+selected = min(capture or pending, key=lambda r: r.ordinal)
+--- REPLACE WITH ---
+selected = min(pending, key=lambda r: r.ordinal)

@@ -1,0 +1,13 @@
+fix: hold the live transcription tick when its reads are refused
+
+When the live transcription tick could not read the recording session,
+for example while the deletion history could not be verified, it raised
+out of the AI tick on every timer tick. It now holds that tick's interim
+transcription, raises nothing outward, and announces the deletion
+history hold once per session and code. The selected-session section
+and the live section run independently. Recording, storage, STT calls
+and consent handling are unchanged.
+
+Add 25 rows that hold with and without the main window tick isolation,
+record the cases in docs/testing/g11-resource-policy-cases.md, and the
+independent reviews in docs/reviews/g11b-live-tick-defense-review.md.

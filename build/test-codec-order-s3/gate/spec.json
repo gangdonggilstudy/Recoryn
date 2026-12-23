@@ -1,0 +1,11 @@
+{
+  "branch": "task/test-codec-order-s3-gate",
+  "parent": "b1ad8f3facc060e37ecac454305e6602db9f2235",
+  "message_file": "build/test-codec-order-s3/gate/message.txt",
+  "files": {
+    "tests/fixtures/g09_inventory_native_memory_literals_v1.json": "build/test-codec-order-s3/impl/candidate/tests/fixtures/g09_inventory_native_memory_literals_v1.json",
+    "tests/integration/test_management_codec_no_io.py": "build/test-codec-order-s3/impl/candidate/tests/integration/test_management_codec_no_io.py",
+    "tests/unit/test_schema_catalog.py": "build/test-codec-order-s3/impl/candidate/tests/unit/test_schema_catalog.py",
+    "src/recoryn/schema.py": "build/test-codec-order-s3/impl/candidate/src/recoryn/schema.py"
+  }
+}

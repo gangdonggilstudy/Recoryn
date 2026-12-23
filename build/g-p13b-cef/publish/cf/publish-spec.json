@@ -1,0 +1,10 @@
+{
+  "branch": "task/g-p13b-cf-publish-r2",
+  "parent": "49f257c5aa318aba55dbe730f485ea91b43b18b6",
+  "message_file": "build/g-p13b-cef/publish/cf/message.txt",
+  "files": {
+    "tests/ui/test_g13b_live_terms_ui.py": "build/g-p13b-cf/candidate/tests/ui/test_g13b_live_terms_ui.py",
+    "docs/testing/g13-manual-model-cases.md": "build/g-p13b-cf/r2/g13-manual-model-cases.md",
+    "docs/reviews/g-p13b-cf-review.md": "build/g-p13b-cef/publish/cf/candidate/docs/reviews/g-p13b-cf-review.md"
+  }
+}

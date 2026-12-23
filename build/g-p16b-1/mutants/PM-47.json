@@ -1,0 +1,13 @@
+{
+ "id": "PM-47",
+ "title": "a program BROWSING says the user sentence",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "        elif source == \"program\":\n",
+   "        elif source == \"PM-47\":\n"
+  ]
+ ],
+ "expect": "TX-08, KC-16",
+ "optional": true
+}

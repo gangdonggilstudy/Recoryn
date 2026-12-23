@@ -1,0 +1,23 @@
+# 체크포인트: G-P12c 비작성자 검토 R1(rcy-claude-pb, root 배정 r42)
+
+- 대상: `impl/`(report `939b41f9…` REVIEW_READY, 작성자 pA, 범위 작성자 p8)
+- 기준: scope-draft `a18a1ef4…`, decisions-r1 `20793aeb…`, decisions-r2 `cf3113ab…`, eval `1ce32260…`
+- BASE: ddbb909. main은 9b7ad0a다.
+- 진행:
+  - [x] 보고·판정 읽기
+  - [x] 하위 에이전트 1(사례 문서 산술·ID·손 oracle·문구 바이트 → `doc-check-sub.md`) 시작
+  - [ ] content.py diff 정적 검토 (1)(2)(3)
+  - [ ] 실행: BASE FAIL 수, 후보 LF·CRLF, 반복(결정성), 변이 표본 3개 이상, 결합(9b7ad0a, + X1 후보)
+  - [ ] report.md
+- [x] 정적: 분류는 code 정확 일치(args[0])다. 실제 raise는 모두 인자 1개다. 새 경계 밖 GUI store 읽기는 BASE guard가 있다. E의 CAS 손실 시 status 덮어쓰기는 관찰 후보다
+- [ ] run(15): base, cand×3+crlf, main, x1, x1-base, stack(X1+GS-P01b r3), stack-base, 변이 PM-1~5
+- [x] run 15 + soft 4
+  - base 35F/7P
+  - cand LF×3·CRLF 42/42, main 42/42, x1 58/58, x1-base 35F
+  - stack 1F(결합 977), stack-base 35F/160P
+  - 변이: PM-1·2·4·5 KILLED, PM-3 동치
+- [x] 하위 `doc-check-sub.md` `c6cd219b…` 확인(변이 열, T 사건열, 공통 oracle, 주석)
+- [x] ruff(최종 2파일) PASS
+- [x] report.md `f1d1c867f4074dd6d73e62511356f7f5adf035ef4281e4e77be2004d315246be`
+  - 첫 줄: ACCEPTABLE, OPEN S3 2(GP12C-PB-01 결합 상태, GP12C-PB-02 서술)
+- 사본·TEMP 정리 완료. 다음: root 다음 배정 대기(R-12는 FIX-R19 뒤)

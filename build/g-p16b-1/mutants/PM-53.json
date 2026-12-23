@@ -1,0 +1,13 @@
+{
+ "id": "PM-53",
+ "title": "every request takes the marker lock",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "        if not chain.requested:  # only the GUI writes the marker, once",
+   "        if True:  # PM-53"
+  ]
+ ],
+ "expect": "RR-45",
+ "optional": false
+}

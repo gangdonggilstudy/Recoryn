@@ -1,0 +1,21 @@
+{
+ "id": "MP16",
+ "desc": "R 읽기 view가 덮음 표식을 세우지 않음(P-ACQ 제거, 성능 성질)",
+ "expect": [
+  "RP-G01",
+  "RP-G02"
+ ],
+ "verdict": "KILLED",
+ "failed": [
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-G01]",
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-G02]"
+ ],
+ "exit": 1,
+ "tail": [
+  "FAILED tests/unit/test_library_db_lanes.py::test_library_db_reader_reuse[G04-HU2-R17-RP-G01]",
+  "FAILED tests/unit/test_library_db_lanes.py::test_library_db_reader_reuse[G04-HU2-R17-RP-G02]",
+  "2 failed, 27 passed in 43.75s"
+ ],
+ "seconds": 46.8,
+ "runner_stderr_tail": ""
+}

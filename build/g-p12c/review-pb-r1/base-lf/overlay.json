@@ -1,0 +1,6 @@
+{
+  "base": "ddbb909b317856a22ee072577b5ae7ff1dd95aa2",
+  "applied_lf_sha256": {
+    "tests/ui/test_content_deletion_slots_ui.py": "2dc8eaace1cedc7d54a96f1cc1ab7ca7a9e93a5e54fdd89e98d659d292cb494c"
+  }
+}

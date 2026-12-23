@@ -1,0 +1,47 @@
+self total per trace: A 153.6 ms  B 244.7 ms  diff +91.1
+file:function                                                   A n    A ms      B n    B ms     dms
+~:<built-in method nt.stat>                                  4257.4   31.25   8655.8   57.56  +26.31
+_safe.py:check_path                                           308.2    6.20    649.3   12.06   +5.85
+_local.py:__init__                                           9700.9    6.32  18678.7   11.83   +5.51
+~:<method 'execute' of 'sqlite3.Connection' objects>          156.6   12.33    535.1   15.81   +3.47
+_local.py:__getitem__                                        4004.0    3.27   7818.9    6.13   +2.86
+~:<built-in method builtins.len>                            17992.9    2.61  35203.7    4.98   +2.36
+_abc.py:with_segments                                        4245.9    2.70   8128.5    5.02   +2.33
+_local.py:_from_parsed_parts                                 4035.5    1.89   7850.3    3.58   +1.69
+~:<built-in method builtins.getattr>                         4347.8    0.58  12136.1    2.11   +1.53
+_local.py:_parse_path                                         552.6    2.14   1024.6    3.61   +1.47
+_local.py:_format_parsed_parts                               4523.5    1.65   8810.3    3.11   +1.46
+_local.py:__fspath__                                         4729.4    1.48   9544.9    2.94   +1.46
+~:<built-in method builtins.isinstance>                     15393.8    1.59  28181.7    2.83   +1.25
+_local.py:__str__                                            5119.9    1.36  10072.7    2.60   +1.24
+_local.py:__len__                                            8316.1    1.31  16287.0    2.46   +1.15
+<frozen _collections_abc>:__reversed__                       4103.3    1.12   8196.0    2.17   +1.05
+_local.py:__new__                                            4634.1    1.14   8920.9    2.13   +0.99
+_abc.py:lstat                                                4123.8    1.02   8216.5    1.98   +0.96
+library.py:_sql_section                                         0.0    0.00    187.8    0.96   +0.96
+_local.py:_from_parsed_string                                4113.8    1.12   7928.7    2.08   +0.95
+~:<built-in method nt.scandir>                                 77.5    3.16     96.6    4.10   +0.94
+_local.py:stat                                               4211.7    0.93   8564.6    1.84   +0.91
+~:<method 'join' of 'str' objects>                           4546.4    1.00   8833.2    1.84   +0.85
+contextlib.py:__init__                                         23.8    0.04    952.5    0.86   +0.82
+~:<built-in method builtins.next>                              44.3    0.04   1887.8    0.85   +0.82
+~:<built-in method _stat.S_ISREG>                            8253.9    0.74  16439.5    1.46   +0.72
+_library_db.py:try_borrow                                       0.0    0.00     96.1    0.69   +0.69
+~:<built-in method sys.intern>                               6186.3    1.19  10746.1    1.87   +0.68
+~:<built-in method __new__ of type object at 0x00007FFE34D   4638.7    0.78   8930.0    1.46   +0.68
+~:<built-in method nt._getfinalpathname>                        0.4    0.02      9.5    0.69   +0.67
+_local.py:drive                                              1088.7    0.96   2091.2    1.62   +0.67
+~:<method 'append' of 'list' objects>                        4605.0    0.64   9050.6    1.26   +0.62
+library.py:_sql_root_owned                                      0.0    0.00   1302.1    0.61   +0.61
+library.py:_sql_call                                            0.0    0.00    144.3    0.50   +0.50
+~:<built-in method nt.fspath>                                4819.8    0.57   9172.4    1.06   +0.49
+contextlib.py:__exit__                                         23.8    0.03    977.3    0.50   +0.47
+contextlib.py:helper                                           22.2    0.03    886.2    0.48   +0.45
+library.py:_without_root                                        0.0    0.00    500.9    0.45   +0.45
+_library_db.py:operation                                        0.0    0.00    144.3    0.42   +0.42
+~:<built-in method _stat.S_ISLNK>                            4093.5    0.43   8186.3    0.84   +0.41
+~:<built-in method _sqlite3.connect>                            3.0    1.72      5.2    2.12   +0.40
+_library_db.py:release                                          0.0    0.00    141.2    0.39   +0.39
+_library_db.py:materialize                                      0.0    0.00    141.0    0.39   +0.39
+_library_db.py:_configure                                       0.0    0.00     74.9    0.36   +0.36
+~:<built-in method _stat.S_ISDIR>                            3907.8    0.37   7743.4    0.72   +0.35

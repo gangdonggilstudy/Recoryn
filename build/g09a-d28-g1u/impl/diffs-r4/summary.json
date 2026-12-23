@@ -1,0 +1,42 @@
+{
+  "src/recoryn/schema.py": {
+    "base_lines": 3921,
+    "cand_lines": 3988,
+    "plus": 70,
+    "minus": 3,
+    "cand_bytes": 148299,
+    "cand_lf_sha256": "da01c7a722fa89091b27c32595ded08e29a26dbc8a603a3ac37f7841921005fb",
+    "base_sha256": "ceaab4a3c982cee82851f1d19443bff151faa1958d0b0a4061068492f7c9b578",
+    "diff_sha256": "1a328a863d7f2010c24b1e89499c6395ab5f69c73094e143d4821f7b19fa42b0"
+  },
+  "tests/fixtures/g09_inventory_native_memory_literals_v1.json": {
+    "base_lines": 4936,
+    "cand_lines": 4936,
+    "plus": 4,
+    "minus": 4,
+    "cand_bytes": 183259,
+    "cand_lf_sha256": "0d16599b65ae1521ef47d717531f076ba391aa9a02d5f0b7f3434afd56e35b34",
+    "base_sha256": "de7490be20520ac5cf7356abb99a28884c18dcd85eb84e512700f90f4a283d15",
+    "diff_sha256": "39b7971b0be42dc706f12d6da26af530801cecdf8db5dedb47fb7bd50bbf30e1"
+  },
+  "tests/unit/test_schema_catalog.py": {
+    "base_lines": 52694,
+    "cand_lines": 57271,
+    "plus": 4588,
+    "minus": 11,
+    "cand_bytes": 4398030,
+    "cand_lf_sha256": "18068429863053b8227729b46f9c0a06cca34d7e39d857cfd2d6020f69dce32a",
+    "base_sha256": "a373765fefc43990743b9570263c14d230630ba17de5959070fa99236a8ba08a",
+    "diff_sha256": "637d0c1623d84c0ceb8010fc3eec94675bec53b6ad796ba856358db6949217c7"
+  },
+  "tests/property/test_management_wire_case_space.py": {
+    "base_lines": 440,
+    "cand_lines": 448,
+    "plus": 8,
+    "minus": 0,
+    "cand_bytes": 15055,
+    "cand_lf_sha256": "2697734ffe3aad974ba71a6af749a70b2b8fadf7b31947cd8fda824950883c83",
+    "base_sha256": "b9aa53a1f01a0d747738a31e6a8def10ffca44d42cb717440e23009fc881ee0a",
+    "diff_sha256": "1f9ed0c47e3e0302854f60863cc513bd02db8dda8b9b77e75a102ec5987c2ffb"
+  }
+}

@@ -1,0 +1,507 @@
+[
+ {
+  "run": "b-r16test-d20-lf",
+  "iteration": 1,
+  "eol": "lf",
+  "env": [
+   "I10_SAMPLE_DELAY_S=2.0"
+  ],
+  "patches": [],
+  "replacements": [],
+  "exit": 1,
+  "hold": 2.4,
+  "extension": null,
+  "delta": [
+   2.025,
+   2.016,
+   0.0
+  ],
+  "delta_raw": null,
+  "s_own": [
+   0.007,
+   0.006,
+   0.008
+  ],
+  "r": [
+   0.373,
+   0.38,
+   0.387
+  ],
+  "F_required": 4,
+  "delta_ok": false,
+  "assert": [
+   "E               AssertionError: PERFORMANCE_DELTA_EXCEEDS_1_5; no r reassignment",
+   "E               assert False"
+  ]
+ },
+ {
+  "run": "d-draft-d00-crlf",
+  "iteration": 1,
+  "eol": "crlf",
+  "env": [
+   "I10_SAMPLE_DELAY_S=0"
+  ],
+  "patches": [
+   "r13-tests.patch"
+  ],
+  "replacements": [],
+  "exit": 0,
+  "hold": 1.0,
+  "extension": 0.0,
+  "delta": [
+   0.472,
+   0.457,
+   0.0
+  ],
+  "delta_raw": [
+   0.472,
+   0.457,
+   0.0
+  ],
+  "s_own": [
+   0.01,
+   0.01,
+   0.009
+  ],
+  "r": [
+   0.517,
+   0.541,
+   0.344
+  ],
+  "F_required": 5,
+  "delta_ok": true,
+  "assert": []
+ },
+ {
+  "run": "d-draft-d00-lf",
+  "iteration": 1,
+  "eol": "lf",
+  "env": [
+   "I10_SAMPLE_DELAY_S=0"
+  ],
+  "patches": [
+   "r13-tests.patch"
+  ],
+  "replacements": [],
+  "exit": 0,
+  "hold": 1.0,
+  "extension": 0.0,
+  "delta": [
+   0.597,
+   0.578,
+   0.0
+  ],
+  "delta_raw": [
+   0.597,
+   0.578,
+   0.0
+  ],
+  "s_own": [
+   0.007,
+   0.01,
+   0.01
+  ],
+  "r": [
+   0.4,
+   0.401,
+   0.412
+  ],
+  "F_required": 4,
+  "delta_ok": true,
+  "assert": []
+ },
+ {
+  "run": "d-draft-d06-crlf",
+  "iteration": 1,
+  "eol": "crlf",
+  "env": [
+   "I10_SAMPLE_DELAY_S=0.6"
+  ],
+  "patches": [
+   "r13-tests.patch"
+  ],
+  "replacements": [],
+  "exit": 0,
+  "hold": 1.141,
+  "extension": 0.141,
+  "delta": [
+   0.486,
+   0.482,
+   0.0
+  ],
+  "delta_raw": [
+   0.626,
+   0.623,
+   0.0
+  ],
+  "s_own": [
+   0.014,
+   0.01,
+   0.009
+  ],
+  "r": [
+   0.51,
+   0.518,
+   0.333
+  ],
+  "F_required": 5,
+  "delta_ok": true,
+  "assert": []
+ },
+ {
+  "run": "d-draft-d06-lf",
+  "iteration": 1,
+  "eol": "lf",
+  "env": [
+   "I10_SAMPLE_DELAY_S=0.6"
+  ],
+  "patches": [
+   "r13-tests.patch"
+  ],
+  "replacements": [],
+  "exit": 0,
+  "hold": 1.0,
+  "extension": 0.0,
+  "delta": [
+   0.637,
+   0.629,
+   0.0
+  ],
+  "delta_raw": [
+   0.637,
+   0.629,
+   0.0
+  ],
+  "s_own": [
+   0.008,
+   0.012,
+   0.006
+  ],
+  "r": [
+   0.36,
+   0.369,
+   0.302
+  ],
+  "F_required": 4,
+  "delta_ok": true,
+  "assert": []
+ },
+ {
+  "run": "d-draft-d20-crlf",
+  "iteration": 1,
+  "eol": "crlf",
+  "env": [
+   "I10_SAMPLE_DELAY_S=2.0"
+  ],
+  "patches": [
+   "r13-tests.patch"
+  ],
+  "replacements": [],
+  "exit": 0,
+  "hold": 2.541,
+  "extension": 1.541,
+  "delta": [
+   0.491,
+   0.48,
+   0.0
+  ],
+  "delta_raw": [
+   2.031,
+   2.021,
+   0.0
+  ],
+  "s_own": [
+   0.019,
+   0.009,
+   0.009
+  ],
+  "r": [
+   0.502,
+   0.516,
+   0.333
+  ],
+  "F_required": 5,
+  "delta_ok": true,
+  "assert": []
+ },
+ {
+  "run": "d-draft-d20-lf",
+  "iteration": 1,
+  "eol": "lf",
+  "env": [
+   "I10_SAMPLE_DELAY_S=2.0"
+  ],
+  "patches": [
+   "r13-tests.patch"
+  ],
+  "replacements": [],
+  "exit": 0,
+  "hold": 2.392,
+  "extension": 1.392,
+  "delta": [
+   0.62,
+   0.618,
+   0.0
+  ],
+  "delta_raw": [
+   2.012,
+   2.01,
+   0.0
+  ],
+  "s_own": [
+   0.007,
+   0.008,
+   0.008
+  ],
+  "r": [
+   0.372,
+   0.385,
+   0.29
+  ],
+  "F_required": 4,
+  "delta_ok": true,
+  "assert": []
+ },
+ {
+  "run": "d-draft-d30-lf",
+  "iteration": 1,
+  "eol": "lf",
+  "env": [
+   "I10_SAMPLE_DELAY_S=3.0"
+  ],
+  "patches": [
+   "r13-tests.patch"
+  ],
+  "replacements": [],
+  "exit": 0,
+  "hold": 3.387,
+  "extension": 2.387,
+  "delta": [
+   0.635,
+   0.624,
+   0.0
+  ],
+  "delta_raw": [
+   3.021,
+   3.011,
+   0.0
+  ],
+  "s_own": [
+   0.009,
+   0.005,
+   0.007
+  ],
+  "r": [
+   0.366,
+   0.366,
+   0.296
+  ],
+  "F_required": 4,
+  "delta_ok": true,
+  "assert": []
+ },
+ {
+  "run": "p-mslow15-d00-lf",
+  "iteration": 1,
+  "eol": "lf",
+  "env": [
+   "I10_SAMPLE_DELAY_S=0",
+   "R17_POST_COMMIT_M=1.5"
+  ],
+  "patches": [
+   "r13-tests.patch"
+  ],
+  "replacements": [
+   "r13/injections/slow-commit.json"
+  ],
+  "exit": 1,
+  "hold": 1.0,
+  "extension": 0.0,
+  "delta": [
+   2.016,
+   2.002,
+   1.224
+  ],
+  "delta_raw": [
+   2.016,
+   2.002,
+   1.224
+  ],
+  "s_own": [
+   0.008,
+   0.006,
+   0.008
+  ],
+  "r": [
+   0.478,
+   0.49,
+   0.291
+  ],
+  "F_required": 5,
+  "delta_ok": false,
+  "assert": [
+   "E               AssertionError: PERFORMANCE_DELTA_EXCEEDS_1_5; no r reassignment",
+   "E               assert False"
+  ]
+ },
+ {
+  "run": "p-mslow15-d20-lf",
+  "iteration": 1,
+  "eol": "lf",
+  "env": [
+   "I10_SAMPLE_DELAY_S=2.0",
+   "R17_POST_COMMIT_M=1.5"
+  ],
+  "patches": [
+   "r13-tests.patch"
+  ],
+  "replacements": [
+   "r13/injections/slow-commit.json"
+  ],
+  "exit": 1,
+  "hold": 2.561,
+  "extension": 1.561,
+  "delta": [
+   1.973,
+   1.955,
+   1.211
+  ],
+  "delta_raw": [
+   3.535,
+   3.516,
+   1.211
+  ],
+  "s_own": [
+   0.011,
+   0.006,
+   0.006
+  ],
+  "r": [
+   0.52,
+   0.542,
+   0.306
+  ],
+  "F_required": 5,
+  "delta_ok": false,
+  "assert": [
+   "E               AssertionError: PERFORMANCE_DELTA_EXCEEDS_1_5; no r reassignment",
+   "E               assert False"
+  ]
+ },
+ {
+  "run": "p-wslow15-d00-lf",
+  "iteration": 1,
+  "eol": "lf",
+  "env": [
+   "I10_SAMPLE_DELAY_S=0",
+   "R17_POST_COMMIT_W=1.5"
+  ],
+  "patches": [
+   "r13-tests.patch"
+  ],
+  "replacements": [
+   "r13/injections/slow-commit.json"
+  ],
+  "exit": 1,
+  "hold": 1.001,
+  "extension": 0.0,
+  "delta": [
+   0.56,
+   0.54,
+   0.0
+  ],
+  "delta_raw": [
+   0.56,
+   0.54,
+   0.0
+  ],
+  "s_own": [
+   1.509,
+   1.51,
+   1.507
+  ],
+  "r": [
+   0.436,
+   0.434,
+   0.294
+  ],
+  "F_required": 7,
+  "delta_ok": true,
+  "assert": [
+   "E               AssertionError: PERFORMANCE_FIFO_INSUFFICIENT",
+   "E               assert 7 <= 5"
+  ]
+ },
+ {
+  "run": "reg-i09-i11-crlf",
+  "iteration": 1,
+  "eol": "crlf",
+  "env": [],
+  "patches": [
+   "r13-tests.patch"
+  ],
+  "replacements": [],
+  "exit": 0,
+  "hold": 1.0,
+  "extension": 0.0,
+  "delta": [
+   0.61,
+   0.607,
+   0.0
+  ],
+  "delta_raw": [
+   0.61,
+   0.607,
+   0.0
+  ],
+  "s_own": [
+   0.009,
+   0.013,
+   0.009
+  ],
+  "r": [
+   0.384,
+   0.391,
+   0.307
+  ],
+  "F_required": 4,
+  "delta_ok": true,
+  "assert": []
+ },
+ {
+  "run": "reg-i09-i11-lf",
+  "iteration": 1,
+  "eol": "lf",
+  "env": [],
+  "patches": [
+   "r13-tests.patch"
+  ],
+  "replacements": [],
+  "exit": 0,
+  "hold": 1.001,
+  "extension": 0.0,
+  "delta": [
+   0.459,
+   0.443,
+   0.0
+  ],
+  "delta_raw": [
+   0.459,
+   0.443,
+   0.0
+  ],
+  "s_own": [
+   0.011,
+   0.012,
+   0.01
+  ],
+  "r": [
+   0.537,
+   0.551,
+   0.337
+  ],
+  "F_required": 5,
+  "delta_ok": true,
+  "assert": []
+ }
+]

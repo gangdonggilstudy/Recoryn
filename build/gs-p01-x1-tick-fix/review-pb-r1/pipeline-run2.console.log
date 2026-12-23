@@ -1,0 +1,5 @@
+{"label": "pb-base-lf", "exit": 1, "wall": 52.6}
+{"label": "pb-cand-lf", "exit": 1, "wall": 54.028}
+{"label": "pb-cand-crlf", "exit": 1, "wall": 52.282}
+{"label": "both-cand-lf", "exit": 1, "wall": 89.653}
+{"pipeline_codes": [1, 1, 1, 1]}

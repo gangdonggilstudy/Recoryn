@@ -1,0 +1,15 @@
+{"label": "rep-ctl-cand-1", "returncode": 0, "wall_s": 2.3, "tail": [".                                                                        [100%]"]}
+{"label": "rep-a1b-cand-1", "returncode": 1, "wall_s": 2.3, "tail": ["FAILED tests/ui/test_secret_lifetime_ui.py::test_settle_privacy_checking_other_kind_cannot_mask_refreshed_stale_view"]}
+{"label": "rep-ctl-cand-2", "returncode": 0, "wall_s": 2.3, "tail": [".                                                                        [100%]"]}
+{"label": "rep-a1b-cand-2", "returncode": 1, "wall_s": 2.3, "tail": ["FAILED tests/ui/test_secret_lifetime_ui.py::test_settle_privacy_checking_other_kind_cannot_mask_refreshed_stale_view"]}
+{"label": "rep-ctl-cand-3", "returncode": 0, "wall_s": 2.5, "tail": [".                                                                        [100%]"]}
+{"label": "rep-a1b-cand-3", "returncode": 1, "wall_s": 2.5, "tail": ["FAILED tests/ui/test_secret_lifetime_ui.py::test_settle_privacy_checking_other_kind_cannot_mask_refreshed_stale_view"]}
+{"label": "rep-ctl-cand-4", "returncode": 0, "wall_s": 2.6, "tail": [".                                                                        [100%]"]}
+{"label": "rep-a1b-cand-4", "returncode": 1, "wall_s": 2.5, "tail": ["FAILED tests/ui/test_secret_lifetime_ui.py::test_settle_privacy_checking_other_kind_cannot_mask_refreshed_stale_view"]}
+{"label": "rep-ctl-cand-5", "returncode": 0, "wall_s": 2.4, "tail": [".                                                                        [100%]"]}
+{"label": "rep-a1b-cand-5", "returncode": 1, "wall_s": 2.3, "tail": ["FAILED tests/ui/test_secret_lifetime_ui.py::test_settle_privacy_checking_other_kind_cannot_mask_refreshed_stale_view"]}
+{"label": "g-related-lf", "returncode": 0, "wall_s": 243.3, "tail": ["......................................................................   [100%]"]}
+{"label": "g-new-lf", "returncode": 0, "wall_s": 76.6, "tail": [".............................................................            [100%]"]}
+{"label": "g-related-crlf", "returncode": 0, "wall_s": 226.3, "tail": ["......................................................................   [100%]"]}
+{"label": "g-new-crlf", "returncode": 0, "wall_s": 78.5, "tail": [".............................................................            [100%]"]}
+{"ruff_check": {"returncode": 0, "tail": ["All checks passed!"]}, "ruff_format": {"returncode": 0, "tail": ["3 files already formatted"]}, "mypy": {"returncode": 0, "tail": ["Success: no issues found in 100 source files"]}}

@@ -1,0 +1,1 @@
+{"file": "src/recoryn/storage/_library_db.py", "old": "            connection.row_factory = legacy.row_factory if legacy is not None else None\n", "new": ""}

@@ -1,0 +1,90 @@
+{
+ "sha": {
+  "head": "b5eaee9195279e7cb96edb85ed88ed42e569e4cf6f620ee3f504c276a50b168d",
+  "cand": "fba63e5223b1501be5d9017f0456b62f3d84fd31569b6e8ecb2bf7594f69914d"
+ },
+ "cr": [
+  0,
+  0
+ ],
+ "newlines": [
+  383,
+  383
+ ],
+ "changed_lines": [
+  37,
+  38,
+  39
+ ],
+ "changed_all_comments": true,
+ "ast_equal": true,
+ "bytecode_equal": true,
+ "tokens_equal_without_comments": true,
+ "comment_count": [
+  24,
+  24
+ ],
+ "comment_diff": [
+  [
+   "# G13R-01: the pinned faster-whisper 1.2.1 fetches its own models with \"vocabulary.*\"",
+   "# G13R-01: the pinned faster-whisper 1.2.1 fetches \"vocabulary.*\" (utils.py download_model"
+  ],
+  [
+   "# (faster_whisper/utils.py download_model allow_patterns), so both vocabulary forms are",
+   "# allow_patterns), so either form is optional. With both, CTranslate2 uses json, ignores txt;"
+  ],
+  [
+   "# optional loader inputs; a folder holding both is ambiguous and refused.",
+   "# G13 refuses both by policy: an unused file never enters the digest (G13R1-04)."
+  ]
+ ],
+ "negative_order_detected": {
+  "ast": true,
+  "bytecode": true,
+  "tokens": true
+ },
+ "doc": {
+  "head_sha": "daf3f2d2c6ad997dbdf35d0c106b1af5ffb74538470b53f0cc81ca97917b2905",
+  "cand_sha": "c23482a7d236dd619e4a33150feb9f146e9dcd07fce7ea98ba11c76300c2549f",
+  "head_is_prefix": true,
+  "tail_equals_section": true,
+  "tail_first_bytes": "\n## §G-P13b-d (G13R",
+  "cr": [
+   0,
+   0
+  ]
+ },
+ "cited_doc_lines": {
+  "351": "상태: **구현 완료 — G13 IMPLEMENTATION_READY, 독립 검토·C00 통합 대기**. 구현 Claude(C00 배정 G-P13). 위의 승인 원문과 §개정 요청은 바이트 단위로 그대로 두고 이 절만 추가했다. 실제 weights 로드·files API 실호환·Whisper 품질·GPU/대형 메모리·디스크 복제 성능·공식 출처/라이선스·서명 검증은 계속 NOT_RUN/외부 게이트다.",
+  "475": "상태: **G13 FIX1_READY — 같은 검토자의 재확인 대기**. 구현 Claude(C00 배정 G-P13 FIX1). 근거 검토는 `docs/reviews/g13-manual-model-review.md`(LF sha256 `f6ff6938145cbd88…`)다. 위의 승인 원문·§개정 요청·§구현 결과는 그대로 두고 이 절만 추가했다. 이 절이 §구현 결과와 다르면 이 절이 현재 상태다.",
+  "483": "| G13R-01 | S1 | `vocabulary.txt`를 `vocabulary.json`과 같은 **선택 load 입력**으로 옮겼다. 있음/없음을 digest 행에 넣고 bundle 복제·`files` 매핑으로 child에 준다. 둘 다 있으면 `CAPABILITY_UNSUPPORTED/VOCABULARY_AMBIGUOUS`로 거부한다. 지원 안 되는 load 입력은 `shared_vocabulary.json`·`shared_vocabulary.txt`만 남았다. B `new_metadata`는 `shared_vocabulary.json`으로 바꿨다 | X-07(수동·관리 수락, child에 bytes 전달), X-08(둘 다 → 거부), B 손 oracle |",
+  "506": "**계약 §4.1 정정(G13R-01)**: 원문 §4.1이 Whisper 선택 load 입력을 `vocabulary.json` 하나로 열거한 것은 고정 SDK와 다르다. 고정 faster-whisper 1.2.1은 자기 모델을 받을 때 `faster_whisper/utils.py:91-97`의 `allow_patterns`로 `config.json`·`preprocessor_config.json`·`model.bin`·`tokenizer.json`·`vocabulary.*`를 읽는다. `files` 매핑을 받으면 `transcribe.py:674-696`에서 `tokenizer.json`·`preprocessor_config.json`만 꺼내고 나머지(`config.json`·`model.bin`·voca",
+  "679": "- 외부 게이트(NOT_RUN)는 §구현 결과 §8과 같다. 추가로 실제 CTranslate2의 `vocabulary.txt` `files` 읽기, 수 GB 모델 재사용 사본의 실행 내내 TEMP 점유, 실장비 녹음+실시간 전사+대형 모델 동시 게이트가 있다."
+ },
+ "cited_review_lines": {
+  "256": "  - 실제 SDK 확인(probe_ct2_vocab): 저장소 `scripts/compare_ctranslate2_builds.py`의 **무작위 가중치 합성 Whisper**(실모델 아님, CPU, CT2 4.9.0+recoryn.cpu1)로 시험했다.",
+  "257": "    - `vocabulary.txt`만 있으면 폴더 로드도, `files` 매핑(bytes와 model.bin reader)도 그 어휘로 로드된다.",
+  "258": "    - 따라서 §FIX1 F1의 \"실제 CTranslate2가 files의 vocabulary.txt를 읽는지는 NOT_RUN\"은 합성 가중치 수준에서 실행됐다. 실가중치는 여전히 외부 게이트다.",
+  "295": "- probe_ct2_vocab 실측 결과는 다음과 같다.",
+  "296": "  - CT2는 두 파일이 다 있으면 `vocabulary.json`을 쓰고 `vocabulary.txt`는 무시한다. txt를 깨뜨려도 로드되고 생성 토큰은 json 쪽이다. 폴더 로드와 `files` 매핑 모두 같다.",
+  "297": "  - json만 깨뜨리면 로드가 실패한다(`ValueError: vector too long`). txt로 fallback하지 않는다.",
+  "298": "- 판정: FIX1의 `VOCABULARY_AMBIGUOUS` 거부는 **SDK 동작과 같지 않고 더 엄격한 G13 정책**이다. 다만 SDK가 쓰지 않는 파일을 확인 digest에 넣지 않으려는 안전 측 선택이라 결함은 아니다. 문서 근거 문구만 고친다(G13R1-04)."
+ },
+ "artifact_io_322": "        raise ArtifactError(\"CAPABILITY_UNSUPPORTED\", \"VOCABULARY_AMBIGUOUS\")",
+ "test_1070_1076": [
+  "@x(\"G13-X-08\")",
+  "def test_two_vocabulary_forms_are_ambiguous(case_id: str, tmp_path: Path) -> None:",
+  "    folder = write(tmp_path / \"model\", dict(FILES, **{\"vocabulary.txt\": VOCAB_TXT}))",
+  "    (folder / \"vocabulary.json\").write_bytes(b'[\"a\"]')",
+  "    with pytest.raises(ProviderError, match=\"CAPABILITY_UNSUPPORTED\") as raised:",
+  "        whisper_snapshot(folder)",
+  "    assert getattr(raised.value, \"detail\", None) == \"VOCABULARY_AMBIGUOUS\""
+ ],
+ "gs04_36": "| 확인 registry의 메모리 수명·기록 조건 | `src/recoryn/models/artifacts.py:289~355`; `tests/property/test_manual_model_case_space.py::test_a_confirmation_lives_only_in_its_run_generation` (`:161~193`) | 모델 실행 확인은 원래 registry가 권위다. provider 관측 cache와 저장소·타입을 합치지 않는다. |",
+ "vocabulary_ambiguous_grep": [
+  "e76cf56:docs/reviews/g13-manual-model-review.md:298:- 판정: FIX1의 `VOCABULARY_AMBIGUOUS` 거부는 **SDK 동작과 같지 않고 더 엄격한 G13 정책**이다. 다만 SDK가 쓰지 않는 파일을 확인 digest에 넣지 않으려는 안전 측 선택이라 결함은 아니다. 문서 근거 문구만 고친다(G13R1-04).",
+  "e76cf56:docs/testing/g13-manual-model-cases.md:483:| G13R-01 | S1 | `vocabulary.txt`를 `vocabulary.json`과 같은 **선택 load 입력**으로 옮겼다. 있음/없음을 digest 행에 넣고 bundle 복제·`files` 매핑으로 child에 준다. 둘 다 있으면 `CAPABILITY_UNSUPPORTED/VOCABULARY_AMBIGUOUS`로 거부한다. 지원 안 되는 load 입력은 `shared_vocabulary.json`·`shared_vocabulary.txt`만 남았다. B `new_metadata`는 `shared_vocabulary.json`으로 바꿨다 | X-07(수동·관리 수락, child에 bytes 전달), X-08(둘 다 → 거부), B 손 oracle |",
+  "e76cf56:src/recoryn/models/_artifact_io.py:322:        raise ArtifactError(\"CAPABILITY_UNSUPPORTED\", \"VOCABULARY_AMBIGUOUS\")",
+  "e76cf56:tests/unit/test_manual_models.py:1076:    assert getattr(raised.value, \"detail\", None) == \"VOCABULARY_AMBIGUOUS\""
+ ]
+}

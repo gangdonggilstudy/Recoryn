@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+    "-I",
+    "-B",
+    "-W",
+    "error::ResourceWarning",
+    "-X",
+    "utf8",
+    "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\review_runner.py",
+    "child",
+    "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\lf-new89\\spec.json"
+  ],
+  "parent_pid": 33180,
+  "parent_python": "D:\\project\\Recoryn\\.venv\\Scripts\\python.exe",
+  "parent_python_sha256": "cd15f17b5382c676fe857fd9e7effe0b787f95611538f4193c60a65f2637dd79",
+  "physical_python": "C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+  "physical_python_sha256": "03573716a7fcbd8b7fed8fe0163bbfbd3a852546920d6a666123f307c8dac7d9",
+  "parent_product_imports": [],
+  "parent_find_spec": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\lf-new89\\tree\\src\\recoryn\\__init__.py",
+  "runner_sha256": "2013d71d7a094475150460b31882c9897c529a5f3a884ee0a935ce7961084c36",
+  "spec_sha256": "87e7180b4648d7cc700ea7cbfe170218a7ceb40dc0de23b3275c8856a909ac7c",
+  "cwd": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\lf-new89\\tree",
+  "environment": {
+    "PYTHONPATH": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\lf-new89\\tree\\src",
+    "QT_QPA_PLATFORM": "offscreen",
+    "TEMP": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\lf-new89\\temp",
+    "TMP": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\lf-new89\\temp",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PIP_NO_INDEX": "1"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "label": "RM09",
+  "path": "src/recoryn/storage/library.py",
+  "class": "Library",
+  "function": "_register_chunk",
+  "old": "                    permit_error.sqlite_errorcode = sqlite3.SQLITE_BUSY\n",
+  "new": "                    permit_error.sqlite_errorcode = sqlite3.SQLITE_LOCKED\n",
+  "control": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L01]",
+  "target": "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D10]",
+  "expected_goal": "register permit-only exact BUSY code5, not native LOCKED6",
+  "old_source_sha256": "53fcffb6f0bc58a4589598f50f68f67bc14e50110a8e91565aa3c72057b07de9",
+  "mutant_source_sha256": "6a05b481ac17b943874a48034ebc21d067fa4a7ac9246bd6cc214b1ece5ba4dc",
+  "span_start_char": 93667,
+  "span_old_length": 72,
+  "span_new_length": 74,
+  "reverse_restores_original": true,
+  "executed": false
+}

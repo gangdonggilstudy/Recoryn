@@ -1,0 +1,29 @@
+{
+ "R1-M1-order": {
+  "sha256": "9b25c8b81a9af86209ddafdd8ac8a1b3d6e4c0263fabe48c99cd8cff891279f3",
+  "edits": [
+   [
+    "        try:\n            self._selected_tick()\n        finally:\n            self._live_tick()\n",
+    "        self._live_tick()\n        self._selected_tick()\n"
+   ]
+  ]
+ },
+ "R1-M2-code-only-key": {
+  "sha256": "90d75918b7dfe3dc41e684b390ab524420dc76dcca04b2ac8fc6f952a61141a9",
+  "edits": [
+   [
+    "            if self._live_hold != (session, code):\n",
+    "            if self._live_hold is None or self._live_hold[1] != code:\n"
+   ]
+  ]
+ },
+ "R1-M3-typeerror": {
+  "sha256": "995e8952d72be23ad025423581065a47e058d925fb00a39494abf7dcd3795e02",
+  "edits": [
+   [
+    "_LIVE_READ_ERRORS = (ValueError, KeyError, OSError, sqlite3.Error)\n",
+    "_LIVE_READ_ERRORS = (ValueError, KeyError, OSError, sqlite3.Error, TypeError)\n"
+   ]
+  ]
+ }
+}

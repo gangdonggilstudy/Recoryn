@@ -1,0 +1,72 @@
+[
+ {
+  "id": "MG1",
+  "required": true,
+  "definition": "select_session의 새 status 갱신 제거",
+  "sha256": "f429d64f721ecdbdff067efe7345776668a1bb940ba05342ef6e3aaebe5caab8",
+  "delta_bytes": -210
+ },
+ {
+  "id": "MG2",
+  "required": true,
+  "definition": "selection_pending의 status 갱신 제거",
+  "sha256": "17e567d06a1deb412aeab3512969278270a35ae1db17865770d6362827116128",
+  "delta_bytes": -52
+ },
+ {
+  "id": "MG3",
+  "required": true,
+  "definition": "세대 변경 때 _status_errors를 지우지 않음",
+  "sha256": "3b9fce29d87854898f348eaf286194162c482f999b8ce54bc44b3e4910348f5c",
+  "delta_bytes": -120
+ },
+ {
+  "id": "MG4",
+  "required": true,
+  "definition": "T·D 때 캐시 view 무효화(_views.pop) 생략",
+  "sha256": "263237d4e1282371129ed6346f02360300b1a9fdd75e55781c5284e0a6ca1a8d",
+  "delta_bytes": -36
+ },
+ {
+  "id": "MG6",
+  "required": true,
+  "definition": "select_session의 status 쓰기가 오류 우선을 무시",
+  "sha256": "014638a44a8798580575d57c3e1cad81188e407986761933093304dc393aa08e",
+  "delta_bytes": -33
+ },
+ {
+  "id": "MG7",
+  "required": true,
+  "definition": "T(범위 콤보)의 handler가 _changed",
+  "sha256": "b001fc8bdcee2dac598e3c3296aa6662136ce68660f1e335654b7633de856b5d",
+  "delta_bytes": -6
+ },
+ {
+  "id": "MG5",
+  "required": false,
+  "definition": "같은 선택 재선택(P→origin)에서도 오류를 지움",
+  "sha256": "435cfcd32af0921d292fface2f5fc20f413fcdfa020b69833c003072f3732d39",
+  "delta_bytes": 64
+ },
+ {
+  "id": "MG8",
+  "required": false,
+  "definition": "CHECKING 문구에 \"전송 불가\"를 붙임",
+  "sha256": "2927312d2ade507a7b394eb4ea4a7c12bcb6fe2005531f3918606726a0928c67",
+  "delta_bytes": 18
+ },
+ {
+  "id": "MSB",
+  "required": false,
+  "definition": "select_session의 범위 되돌리기 신호 차단 제거(BASE의 setCurrentIndex 한 줄로)",
+  "sha256": "4411805c37c602b95262ab2ef451f1f285c0b7539ce221f495fb99afc2d92620",
+  "delta_bytes": -111
+ },
+ {
+  "id": "MG9",
+  "required": false,
+  "definition": "T·D 때 명령 nonce 교체 제거(GD-23 A)",
+  "sha256": "f65d04cf31e521de6122b19f9ae34d90bcb88f0bd7e7eca3a7e352990a4f71fc",
+  "delta_bytes": -54
+ }
+]

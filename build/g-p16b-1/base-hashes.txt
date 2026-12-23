@@ -1,0 +1,5 @@
+c80c0f733919aea5*build/g-p16b-1/candidate/docs/testing/g16-device-policy-cases.md
+5d0921c9b50b6447*build/g-p16b-1/candidate/src/recoryn/app/device_policy.py
+fdfa86eb4218bbb8*build/g-p16b-1/candidate/tests/integration/test_device_policy.py
+910a06e04819f207*build/g-p16b-1/candidate/tests/ui/test_device_policy_ui.py
+30d132948f4ebb9a*build/g-p16b-1/candidate/tests/unit/test_device_policy.py

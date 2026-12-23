@@ -1,0 +1,13 @@
+{
+ "id": "PM-38",
+ "title": "a CONFLICT arriving while browsing is adopted at once",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "            if result.state == CONFLICT:\n                browse.conflict, browse.reason = observed, result.reason",
+   "            if result.state == CONFLICT:\n                self._chain.adopt(observed.revision)\n                browse.conflict, browse.reason = observed, result.reason"
+  ]
+ ],
+ "expect": "KC-05",
+ "optional": false
+}

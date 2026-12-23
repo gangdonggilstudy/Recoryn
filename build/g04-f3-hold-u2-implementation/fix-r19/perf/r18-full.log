@@ -1,0 +1,69 @@
+{
+ "label": "r18",
+ "mode": "full",
+ "coverage": false,
+ "traces": 61,
+ "failures": 0,
+ "worker_main_wall": 13.599,
+ "per_trace": {
+  "mean": 0.22279,
+  "median": 0.19,
+  "min": 0.05206,
+  "p90": 0.41164,
+  "max": 0.64731,
+  "sum": 13.5902
+ },
+ "buckets_ms": {
+  "R.open.connect": 0.258,
+  "R.open.configure.set_pragmas(foreign_keys,busy_timeout,query_only)": -1.7938,
+  "R.open.configure.journal_mode": 1.4412,
+  "R.open.configure.user_version": 1.1826,
+  "R.open.identity_check(x2)": 0.5282,
+  "R.open.other": 0.0723,
+  "R.release.close": 0.0,
+  "R.release.other": 0.5482,
+  "identity_check.outside_open": 39.4175,
+  "check_path.outside_identity": 66.6195,
+  "execute.business.ro(first stmt on fresh R incl. schema load)": 1.9994,
+  "execute.business.rw(L/M/W lanes)": 3.6971,
+  "other_ro_connect(outside _open)": 0.0,
+  "other_ro_close(outside release)": 0.1692,
+  "rest(python logic, files, clone, etc.)": 108.6506
+ },
+ "counts": {
+  "R borrows (owner.try_borrow:R)": 71.213,
+  "R opens (owner._open:R)": 1.525,
+  "connect:ro under _open": 1.525,
+  "connect:ro elsewhere": 0.0,
+  "connect:rw": 3.639,
+  "close:ro in release": 0.0,
+  "identity.check under _open": 3.049,
+  "identity.check elsewhere": 246.033,
+  "check_path outside identity": 404.246,
+  "check_path inside identity": 249.082,
+  "Library._db": 158.607,
+  "conn.execute:ro business": 78.836,
+  "conn.execute:ro under _configure (5 per R open)": 356.066,
+  "conn.execute:rw business": 82.016,
+  "sql statements (trace callback)": 159.902
+ },
+ "overhead": {
+  "wrapper_overhead_with_caller_ns_per_call": 1511.1,
+  "wrapped_calls_per_trace": 2639.7,
+  "estimated_wrapper_overhead_ms_per_trace": 3.989,
+  "threads_seen": 1,
+  "check_path_unwrapped_late_imports": []
+ },
+ "context_ms": {
+  "clone(copytree)": 10.8255,
+  "Library.__init__": 36.4332,
+  "Library.close": 3.2934,
+  "cli._export": 6.2602,
+  "Library._sql_call": 39.1367,
+  "sqlaccess.execute": 36.8864,
+  "Library._db": 24.7806,
+  "Library.list_sessions": 2.1636,
+  "Library.delete_session": 8.546
+ },
+ "micro_us_median": {}
+}

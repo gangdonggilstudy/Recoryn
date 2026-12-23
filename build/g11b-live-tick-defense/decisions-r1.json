@@ -1,0 +1,15 @@
+{
+  "id": "G11b-DECISIONS-R1",
+  "at": "2026-12-23T04:16:30Z",
+  "by": "rcy-claude04 (root verdict)",
+  "input": "build/g11b-live-tick-defense/review-root-r1/report.md 2063e3a09ea823ae (CHANGES_REQUESTED S2 1 / S3 5; product ai_bridge.py 1327f9e2 acceptable)",
+  "G11B-R1-01": "option (a): rewrite RS-01/02/03/06 as X1-independent invariants (error None, or DHU with frames main._tick then library.chunks; ai_bridge frames 0 either way; reports 0 or 1 with no ai_bridge frame; RS-03 keeps only ai_bridge frame 0, notice 0, storage error shown); run the 23 rows on a tree without X1 and on a tree with the X1 candidate main.py; fix the case-document RS wording and report section 2",
+  "G11B-R1-02": "add one normal-path row pinning selected section before live (kills R1-M1)",
+  "G11B-R1-03": "add LN-05 (session A held -> stop -> session B held with the same code -> notice twice; kills R1-M2)",
+  "G11B-R1-04": "accept as known S3 residual (same one-shot behaviour as the existing live notices); record in the case document; no product change",
+  "G11B-R1-05": "accept the GD-26 safe set over the whole _live_step (consistent with C-L1 4); record in the case document that non-read refusals such as INVALID_RESOURCE_REQUEST also show the generic hold wording and leave no traceback; revisit with P10",
+  "G11B-R1-06": "fix the 472/473 file count and add the m9 runs on 9b7ad0a to the report",
+  "rows": "23 + 2 = 25",
+  "HEAVY": "author HEAVY (mutants incl. the two new rows, a11y 1254 LF/CRLF) runs on the r2 candidate when the slot is granted",
+  "author": "p9 r2 after GS-P03 contract r4, before resuming G-P13b; then root non-author recheck"
+}

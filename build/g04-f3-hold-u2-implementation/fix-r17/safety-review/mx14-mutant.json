@@ -1,0 +1,4 @@
+{"id": "MX14", "file": "src/recoryn/storage/_library_db.py",
+ "desc": "P-ACQ over-extension: a loan-bound view's statement also uses the acquisition cover",
+ "old": "                return self.materialize(self.loan._check(), sql, parameters)\n",
+ "new": "                return self.materialize(self.loan._check(acquisition=True), sql, parameters)\n"}

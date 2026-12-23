@@ -1,0 +1,110 @@
+--- ../fix-r19/candidate/src/recoryn/storage/library.py	2026-12-23 13:51:38.759507300 +0900
++++ candidate/src/recoryn/storage/library.py	2026-12-23 14:41:42.109931500 +0900
+@@ -275,6 +275,9 @@
+         # Bumped under root_mutex before this Library writes a deletion journal,
+         # so a journal read outside the mutex can be validated cheaply.
+         self._history_version = 0
++        # FIX-R20: the management preflight's last accepted observation (reused only
++        # while _verified_health_index() still finds it current).
++        self._health_verified: _JournalObservation | None = None
+         # Loose SQL can change DB facts without publishing the capture index.
+         # This uncertainty never revokes or renews management's history receipt.
+         self._capture_index_version = 0
+@@ -3163,6 +3166,7 @@
+                     self._validate_capture_control(session_id, context)
+                     capture = True
+         observed = None
++        verified = None
+         if (
+             not capture
+             and getattr(self._sql_bounds, "current", None) is None
+@@ -3170,8 +3174,14 @@
+         ):
+             # Management validates actual journal content before taking D/C.
+             # The capture/try-only path never performs this unbounded preflight.
+-            with self._without_root():
+-                observed = self._journal_prefetch(fresh=True)
++            # FIX-R20 (decision-r20 2_P): an index this preflight verified is reused
++            # while it is still the current one of the same generation (BASE's body
++            # verification frequency); a stale or replaced index is fully re-read.
++            with self._mutex:
++                verified = self._verified_health_index()
++            if verified is None:
++                with self._without_root():
++                    observed = self._journal_prefetch(fresh=True)
+         with self._sql_section(
+             session_id,
+             write=True,
+@@ -3198,12 +3208,25 @@
+                     stamp = self._journal_stamp()
+                     self._observe_history_stamp(stamp)
+                     known = self._authority.known(session_id)
+-                    observation_valid = observed is None or (
+-                        self._accept_observation(observed)
+-                        and observed.journal is not None
+-                        and observed.journal.get(session_id)
+-                        == (known.journal_generation if known is not None else None)
+-                    )
++                    expected = known.journal_generation if known is not None else None
++                    if verified is not None:
++                        # The reused index must still be current at decision time.
++                        observation_valid = (
++                            self._verified_health_index() is verified
++                            and verified.journal is not None
++                            and verified.journal.get(session_id) == expected
++                        )
++                    elif observed is None:
++                        observation_valid = True
++                    else:
++                        observation_valid = self._accept_observation(observed)
++                        if observation_valid:
++                            self._health_verified = observed
++                        observation_valid = (
++                            observation_valid
++                            and observed.journal is not None
++                            and observed.journal.get(session_id) == expected
++                        )
+                     state = (
+                         self._job_authority_state(session_id)
+                         if observation_valid
+@@ -3218,6 +3241,40 @@
+             with self._without_root():
+                 yield state
+ 
++    def _verified_health_index(self) -> _JournalObservation | None:
++        """Root held: the management preflight's last accepted observation, only while a
++        fresh preflight now could re-read nothing but the same verified index.
++
++        Same generation (_history_version), no observation published since (epoch), the
++        same index object, a settled stamp still current, and no memoized content
++        failure. Any journal entry change, replaced or redirected directory, new
++        generation, other publication or failure makes it stale: None, so the full
++        preflight runs (FIX-R20, decision-r20 2_P). In-place body rewrites that change
++        no stamp stay outside, as in BASE's index (_index_current).
++        """
++        memo = self._health_verified
++        if (
++            memo is None
++            or self._connection is None
++            or self._missing_deletion_history
++            or not memo.settled
++            or memo.content_failure
++            or memo.journal is None
++            or self._intent_failure is not None
++            or memo.version != self._history_version
++            or memo.epoch != self._published_observation
++            or memo.journal is not self._intent_journal
++            or memo.stamp is None
++            or memo.stamp != self._intent_stamp
++        ):
++            return None
++        try:
++            if memo.stamp != self._journal_stamp():
++                return None
++        except (ValueError, OSError):
++            return None
++        return memo
++
+     def _health_commit_guard(self, session_id: str, capture: bool) -> None:
+         with self._sql_root():
+             self._check_claim(session_id)

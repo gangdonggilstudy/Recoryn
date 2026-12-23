@@ -1,0 +1,4 @@
+                    permit_error.sqlite_errorcode = sqlite3.SQLITE_BUSY
+
+--- REPLACE WITH ---
+                    permit_error.sqlite_errorcode = sqlite3.SQLITE_LOCKED

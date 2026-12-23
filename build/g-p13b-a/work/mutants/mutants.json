@@ -1,0 +1,220 @@
+[
+ {
+  "id": "MY8",
+  "required": true,
+  "file": "src/recoryn/models/_artifact_io.py",
+  "definition": "_sweep: users == 0 removed",
+  "rows": [
+   "G13B-A-01",
+   "G13B-A-02"
+  ],
+  "sha256": "f3953a85945eee43ac9a5af9b465ab0a5b5b9e49d3e2e7271ed33e2c9c069056"
+ },
+ {
+  "id": "MY1",
+  "required": true,
+  "file": "src/recoryn/models/_artifact_io.py",
+  "definition": "_sweep: users == 0 and replaced",
+  "rows": [
+   "G13B-A-03"
+  ],
+  "sha256": "2e95ab032fef0c8ca0e55e395691239f68a651db18cbe32367974560c067f873"
+ },
+ {
+  "id": "MLA-1",
+  "required": true,
+  "file": "src/recoryn/models/_artifact_io.py",
+  "definition": "reuse: no listing check",
+  "rows": [
+   "G13B-A-05",
+   "G13B-A-08",
+   "G13B-A-09"
+  ],
+  "sha256": "f99a74d06326a3f62242c9de4df4fb4fcbfd008538f2a4ead694f03af109093e"
+ },
+ {
+  "id": "MLA-2",
+  "required": true,
+  "file": "src/recoryn/models/_artifact_io.py",
+  "definition": "reuse: retire even when the listing is the same",
+  "rows": [
+   "G13B-A-06"
+  ],
+  "sha256": "d30bb92c46f19db28fcddad873842e336db1c8614a616545bb4d56db17790464"
+ },
+ {
+  "id": "MLA-3",
+  "required": true,
+  "file": "src/recoryn/models/_artifact_io.py",
+  "definition": "release: free <= threshold",
+  "rows": [
+   "G13B-A-10",
+   "G13B-A-12"
+  ],
+  "sha256": "7e4f12b128bef08495965eff2fa7700331f9bae2479a23b7a9e0699e03fd6160"
+ },
+ {
+  "id": "MLA-4",
+  "required": true,
+  "file": "src/recoryn/models/_artifact_io.py",
+  "definition": "release: closes nothing",
+  "rows": [
+   "G13B-A-11",
+   "G13B-A-13",
+   "G13B-A-20"
+  ],
+  "sha256": "9c5781d0da6a1aebb6fca1ad3fd763562c6e79edd1ddca6271efe79b10c60b59"
+ },
+ {
+  "id": "MLA-5",
+  "required": true,
+  "file": "src/recoryn/models/_artifact_io.py",
+  "definition": "release: closes copies in use too",
+  "rows": [
+   "G13B-A-14"
+  ],
+  "sha256": "9d95d493a9fa20450c24623928094a31b3c06c5f315ab2700446c081f0fbd217"
+ },
+ {
+  "id": "MLA-6",
+  "required": true,
+  "file": "src/recoryn/models/_artifact_io.py",
+  "definition": "release: keeps on a query OSError",
+  "rows": [
+   "G13B-A-15",
+   "G13B-A-21"
+  ],
+  "sha256": "96045f6307d72c40b0a95048bda9b14348c9e2408fe676444250a153124ed896"
+ },
+ {
+  "id": "MLA-7",
+  "required": true,
+  "file": "src/recoryn/models/_artifact_io.py",
+  "definition": "release: no margin (free < reserve)",
+  "rows": [
+   "G13B-A-10",
+   "G13B-A-12"
+  ],
+  "sha256": "3b6442c9d22e698c5bad8dc890982e38b0f7d449443b8d21e5347f037fef15c2"
+ },
+ {
+  "id": "MLA-8",
+  "required": true,
+  "file": "src/recoryn/ui/models.py",
+  "definition": "refresh_cleanup does not call the release",
+  "rows": [
+   "G13B-A-20"
+  ],
+  "sha256": "14bf66c7f44973dda1ac93d0908cc478e3a2516a78f9d8e5734944af77b6ebc2"
+ },
+ {
+  "id": "MLA-9",
+  "required": true,
+  "file": "src/recoryn/models/_artifact_io.py",
+  "definition": "release: the query OSError escapes",
+  "rows": [
+   "G13B-A-15",
+   "G13B-A-21"
+  ],
+  "sha256": "dfdfe3d106c963396c5403b49eed7f4fd9672610229a71db23f60f5dd07fe667"
+ },
+ {
+  "id": "MLA-10",
+  "required": true,
+  "file": "src/recoryn/models/_artifact_io.py",
+  "definition": "release: take-off without re-checking users and identity",
+  "rows": [
+   "G13B-A-17"
+  ],
+  "sha256": "bdcf32775b9f80b40352b7c2ec92b923e6e97cf8501be0a8d950f6dd6b271120"
+ },
+ {
+  "id": "MLA-11",
+  "required": true,
+  "file": "src/recoryn/models/_artifact_io.py",
+  "definition": "reuse: an in-use mismatch shares the old copy",
+  "rows": [
+   "G13B-A-07"
+  ],
+  "sha256": "001975086ed4460cd24922de4efa6a3784a720ee9490ff3cc255c2337a58f21c"
+ },
+ {
+  "id": "MLA-12",
+  "required": true,
+  "file": "src/recoryn/models/_artifact_io.py",
+  "definition": "reuse: an in-use mismatch copies anew",
+  "rows": [
+   "G13B-A-07"
+  ],
+  "sha256": "85158d17030d0bcaaf16c46702ef5f08528375c004060cb4f8772712daafd950"
+ },
+ {
+  "id": "MLA-13",
+  "required": true,
+  "file": "src/recoryn/models/_artifact_io.py",
+  "definition": "release threshold from RESERVE_MINIMUM only",
+  "rows": [
+   "G13B-A-13"
+  ],
+  "sha256": "ab81bf1da55636a1cecf87cb704e5498d018ae0cd527565fe8f7ebe2a5ba789f"
+ },
+ {
+  "id": "MLA-14",
+  "required": true,
+  "file": "src/recoryn/models/_artifact_io.py",
+  "definition": "release threshold from the fraction only",
+  "rows": [
+   "G13B-A-11"
+  ],
+  "sha256": "ba18d32d2fbaa60b7389d33e7ee6118e30fdf07646233cf57cb9312170d961e3"
+ },
+ {
+  "id": "MLA-15",
+  "required": true,
+  "file": "src/recoryn/models/_artifact_io.py",
+  "definition": "release: one copy per call",
+  "rows": [
+   "G13B-A-16"
+  ],
+  "sha256": "29cf6561acc41c6952bbb08491ff02fdfcaf21ca1535f0270903ef341d1c1d35"
+ },
+ {
+  "id": "MLA-16",
+  "required": true,
+  "file": "src/recoryn/models/_artifact_io.py",
+  "definition": "release: queries the parent (TEMP) instead of the copy folder",
+  "rows": [
+   "G13B-A-11",
+   "G13B-A-13"
+  ],
+  "sha256": "a18df3c2f3d6eb07ec6ae5d57e0961279f6c9b2faadf38b88e9e3979582bcb22"
+ },
+ {
+  "id": "MLA-17",
+  "required": true,
+  "file": "src/recoryn/models/_artifact_io.py",
+  "definition": "release: closes without taking the record off the table",
+  "rows": [
+   "G13B-A-18"
+  ],
+  "sha256": "8435d6127c94ba095316d0e74399bc160476112c2ac71130b6d0715b4c8d81c4"
+ },
+ {
+  "id": "MLA-10b",
+  "required": false,
+  "file": "src/recoryn/models/_artifact_io.py",
+  "definition": "release: take-off re-checks users but not identity (O-3)",
+  "rows": [],
+  "sha256": "edaab7e90bfbfb9b09f71e57fbe6beebfbf23da55752df6587b5a8a27b8dbf4d"
+ },
+ {
+  "id": "MLA-19",
+  "required": false,
+  "file": "src/recoryn/models/_artifact_io.py",
+  "definition": "_sweep: same_place removed",
+  "rows": [
+   "G13B-A-04"
+  ],
+  "sha256": "afa268867cf5818c9bc72c751f657527b0236b93c3f022b207b5ff9218464115"
+ }
+]

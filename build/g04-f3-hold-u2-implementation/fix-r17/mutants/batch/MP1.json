@@ -1,0 +1,20 @@
+{
+ "id": "MP1",
+ "desc": "body 예외 반환도 retain 시도",
+ "expect": [
+  "RP-B01"
+ ],
+ "verdict": "KILLED",
+ "failed": [
+  "test_library_db_lane[G04-HU2-L21]",
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-B01]"
+ ],
+ "exit": 1,
+ "tail": [
+  "FAILED tests/unit/test_library_db_lanes.py::test_library_db_reader_reuse[G04-HU2-R17-RP-B01]",
+  "FAILED tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L21]",
+  "2 failed, 27 passed in 48.05s"
+ ],
+ "seconds": 52.9,
+ "runner_stderr_tail": ""
+}

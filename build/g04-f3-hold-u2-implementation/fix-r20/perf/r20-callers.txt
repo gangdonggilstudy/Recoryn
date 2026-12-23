@@ -1,0 +1,205 @@
+# tree C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20
+# traces 61 failures 0
+# per-trace mean 0.2486 s (profiled)
+
+## callers of check_path
+   Ordered by: cumulative time
+   List reduced from 610 to 1 due to restriction <'\\bcheck_path\\b'>
+
+Function                                                                                            was called by...
+                                                                                                        ncalls  tottime  cumtime
+C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\_safe.py:114(check_path)  <-     279    0.008    0.091  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\_library_db.py:118(read)
+                                                                                                           444    0.012    0.141  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\_library_db.py:878(_open)
+                                                                                                           421    0.013    0.155  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\_safe.py:95(root_path)
+                                                                                                          5275    0.131    1.533  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\_safe.py:134(safe_path)
+                                                                                                           536    0.014    0.163  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\_safe.py:149(mkdir)
+                                                                                                          2412    0.080    0.955  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\_safe.py:155(open_file)
+                                                                                                           246    0.007    0.087  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\_safe.py:192(atomic_json)
+                                                                                                           290    0.009    0.109  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\_safe.py:220(remove_tree)
+                                                                                                           328    0.011    0.128  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\chunks.py:187(scan_prefix)
+                                                                                                             4    0.000    0.001  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\deletion_history.py:143(read_format_one)
+                                                                                                            93    0.002    0.027  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:905(_acquire_lock)
+                                                                                                          9675    0.235    2.719  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:928(_db)
+                                                                                                           216    0.007    0.085  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:4362(_bundle_paths)
+                                                                                                           168    0.005    0.059  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:4652(_inventory_item)
+                                                                                                           672    0.022    0.271  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:4693(_inspect_media_path)
+                                                                                                            27    0.001    0.010  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:5169(_prepare_intent)
+                                                                                                            54    0.001    0.016  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:5204(_publish_intent)
+
+
+
+## callers of safe_path
+   Ordered by: cumulative time
+   List reduced from 610 to 1 due to restriction <'\\bsafe_path\\b'>
+
+Function                                                                                           was called by...
+                                                                                                       ncalls  tottime  cumtime
+C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\_safe.py:134(safe_path)  <-     154    0.001    0.053  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\deletion_history.py:143(read_format_one)
+                                                                                                          465    0.003    0.174  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:232(__init__)
+                                                                                                           93    0.001    0.035  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:494(_verify_deletion_history_impl)
+                                                                                                           93    0.000    0.032  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:905(_acquire_lock)
+                                                                                                         3328    0.019    1.198  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:1112(_journal_stamp)
+                                                                                                          342    0.002    0.120  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:1126(_list_journal)
+                                                                                                          212    0.001    0.120  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:4136(_manifest)
+                                                                                                           82    0.001    0.041  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:4168(write_manifest)
+                                                                                                           54    0.000    0.024  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:4362(_bundle_paths)
+                                                                                                           54    0.000    0.026  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:4487(_recover_session)
+                                                                                                          252    0.001    0.099  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:4652(_inventory_item)
+                                                                                                           14    0.000    0.006  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:5081(_media_present)
+                                                                                                           27    0.000    0.011  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:5204(_publish_intent)
+                                                                                                           54    0.000    0.020  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:5259(_stage_intent)
+                                                                                                           11    0.000    0.005  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:5319(_journal_generation)
+                                                                                                           40    0.000    0.016  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:5517(_remove_and_seal)
+
+
+
+## callers of _list_journal
+   Ordered by: cumulative time
+   List reduced from 610 to 1 due to restriction <'\\b_list_journal\\b'>
+
+Function                                                                                                  was called by...
+                                                                                                              ncalls  tottime  cumtime
+C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:1126(_list_journal)  <-      93    0.001    0.071  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:494(_verify_deletion_history_impl)
+                                                                                                                 122    0.001    0.078  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:1007(_journal_prefetch)
+                                                                                                                 127    0.001    0.058  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:1267(_writer_names)
+
+
+
+## callers of _db
+   Ordered by: cumulative time
+   List reduced from 610 to 1 due to restriction <'\\b_db\\b'>
+
+Function                                                                                       was called by...
+                                                                                                   ncalls  tottime  cumtime
+C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:928(_db)  <-     790    0.001    0.218  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:869(_job_authority_state)
+                                                                                                     1984    0.003    0.552  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:938(_check_version)
+                                                                                                      201    0.000    0.056  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:963(_transaction)
+                                                                                                     1067    0.002    0.295  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:1205(_writer_intent)
+                                                                                                      853    0.002    0.254  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:1579(_live)
+                                                                                                      629    0.001    0.177  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:2342(_get_session_query)
+                                                                                                      148    0.000    0.043  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:2428(sessions_page)
+                                                                                                      108    0.000    0.030  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:2571(_admit_session)
+                                                                                                      188    0.000    0.051  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:2693(_manifest_current)
+                                                                                                      197    0.000    0.056  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:2977(_chunk_rows)
+                                                                                                       33    0.000    0.009  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:3048(_health_transaction)
+                                                                                                      444    0.001    0.128  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:3127(capture_health)
+                                                                                                      724    0.001    0.204  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:3287(_health_input)
+                                                                                                      165    0.000    0.046  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:3385(_store_health)
+                                                                                                       54    0.000    0.015  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:3772(_recover_capture_health)
+                                                                                                      295    0.000    0.085  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:3960(capture_health_details)
+                                                                                                      106    0.000    0.031  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:4136(_manifest)
+                                                                                                       24    0.000    0.007  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:4271(_finalize_session)
+                                                                                                       36    0.000    0.010  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:4775(finalize_unfinished)
+                                                                                                       72    0.000    0.021  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:4934(_deletion_record)
+                                                                                                       27    0.000    0.008  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:5259(_stage_intent)
+                                                                                                       40    0.000    0.012  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:5308(_deletion_complete)
+                                                                                                       27    0.000    0.010  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:5366(_project_intent)
+                                                                                                       27    0.000    0.008  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:5385(_project_intent_retry)
+                                                                                                      112    0.000    0.033  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:5413(_progress_deletion)
+                                                                                                       80    0.000    0.024  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:5570(_active_jobs)
+                                                                                                       24    0.000    0.006  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:6106(_metadata_commit_guard)
+                                                                                                      610    0.001    0.171  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:6442(execute)
+                                                                                                      610    0.002    0.181  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\tests\property\test_pending_deletion_case_space.py:145(check)
+
+
+
+## callers of stat
+   Ordered by: cumulative time
+   List reduced from 610 to 3 due to restriction <'\\bstat\\b'>
+
+Function                                                                                was called by...
+                                                                                            ncalls  tottime  cumtime
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:510(stat)  <-  279617    0.079    3.121  C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\pathlib\_abc.py:432(lstat)
+                                                                                              1206    0.001    0.042  C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\pathlib\_abc.py:442(exists)
+                                                                                              1263    0.000    0.014  C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\pathlib\_abc.py:460(is_dir)
+                                                                                              2958    0.001    0.060  C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\pathlib\_abc.py:476(is_file)
+                                                                                               279    0.000    0.011  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\_library_db.py:118(read)
+{built-in method nt.stat}                                                               <-  285323    2.887    3.166  C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:510(stat)
+                                                                                                61    0.001    0.002  C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\shutil.py:348(copystat)
+                                                                                              3328    0.028    0.030  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:1112(_journal_stamp)
+                                                                                              1039    0.017    0.040  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:1116(_journal_restamp)
+                                                                                               465    0.008    0.009  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:5110(_stage_root_stamp)
+{method 'stat' of 'nt.DirEntry' objects}                                                <-     549    0.002    0.002  C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\shutil.py:348(copystat)
+
+
+
+## callers of lstat
+   Ordered by: cumulative time
+   List reduced from 610 to 2 due to restriction <'\\blstat\\b'>
+
+Function                                                                               was called by...
+                                                                                           ncalls  tottime  cumtime
+C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\pathlib\_abc.py:432(lstat)  <-      44    0.000    0.001  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\cli.py:192(_output_directory)
+                                                                                           278367    0.091    3.198  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\_safe.py:114(check_path)
+                                                                                             1206    0.000    0.014  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\_safe.py:155(open_file)
+{built-in method nt.lstat}                                                             <-   15194    0.181    0.191  C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\_library_db.py:125(check)
+
+
+         13425688 function calls (12752219 primitive calls) in 15.130 seconds
+
+   Ordered by: cumulative time
+   List reduced from 610 to 60 due to restriction <60>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       61    0.004    0.000   15.163    0.249 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\tests\property\test_pending_deletion_case_space.py:171(run_trace)
+      244    0.002    0.000   10.801    0.044 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\tests\property\test_pending_deletion_case_space.py:91(observe)
+    21140    0.559    0.000    6.551    0.000 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\_safe.py:114(check_path)
+       62    0.001    0.000    6.062    0.098 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:4481(recover_session)
+       62    0.006    0.000    6.058    0.098 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:4487(_recover_session)
+       36    0.002    0.000    6.011    0.167 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:4775(finalize_unfinished)
+114492/51503    0.067    0.000    3.918    0.000 {built-in method builtins.next}
+53726/25181    0.029    0.000    3.377    0.000 C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\contextlib.py:136(__enter__)
+   285323    0.082    0.000    3.248    0.000 C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:510(stat)
+   290216    2.942    0.000    3.246    0.000 {built-in method nt.stat}
+   279617    0.091    0.000    3.212    0.000 C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\pathlib\_abc.py:432(lstat)
+       82    0.004    0.000    3.143    0.038 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:4168(write_manifest)
+     9675    0.018    0.000    2.742    0.000 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:928(_db)
+       93    0.010    0.000    2.508    0.027 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:232(__init__)
+      106    0.004    0.000    2.373    0.022 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:4136(_manifest)
+      328    0.002    0.000    2.334    0.007 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\chunks.py:278(verify_bundle)
+      328    0.006    0.000    2.189    0.007 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\chunks.py:283(_verified)
+       54    0.004    0.000    2.187    0.041 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:3772(_recover_capture_health)
+       24    0.001    0.000    2.165    0.090 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:4220(finalize_session)
+       24    0.002    0.000    2.163    0.090 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:4271(_finalize_session)
+   271118    0.297    0.000    2.080    0.000 C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:44(__getitem__)
+   278367    0.104    0.000    2.071    0.000 <frozen _collections_abc>:1043(__reversed__)
+     5275    0.030    0.000    1.978    0.000 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\_safe.py:134(safe_path)
+      305    0.006    0.000    1.836    0.006 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\tests\property\test_pending_deletion_case_space.py:145(check)
+      328    0.024    0.000    1.772    0.005 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\chunks.py:187(scan_prefix)
+     1067    0.013    0.000    1.515    0.001 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:1205(_writer_intent)
+      853    0.004    0.000    1.502    0.002 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:1579(_live)
+      635    0.004    0.000    1.464    0.002 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:2315(get_session)
+     5861    0.054    0.000    1.456    0.000 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\_library_db.py:951(try_borrow)
+      635    0.008    0.000    1.454    0.002 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:2342(_get_session_query)
+   273038    0.171    0.000    1.449    0.000 C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:245(_from_parsed_parts)
+      362    0.006    0.000    1.433    0.004 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:3287(_health_input)
+       93    0.001    0.000    1.433    0.015 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:446(verify_deletion_history)
+       93    0.009    0.000    1.432    0.015 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:494(_verify_deletion_history_impl)
+    11456    0.076    0.000    1.412    0.000 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:6001(_sql_section)
+     8804    0.040    0.000    1.361    0.000 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:5813(_sql_call)
+    32642    1.238    0.000    1.238    0.000 {method 'execute' of 'sqlite3.Connection' objects}
+     3328    0.008    0.000    1.235    0.000 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:1112(_journal_stamp)
+     3034    0.005    0.000    1.190    0.000 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:5861(_sql_reservation)
+     1206    0.011    0.000    1.181    0.001 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\_safe.py:155(open_file)
+     3034    0.021    0.000    1.177    0.000 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:5891(_sql_reservation_impl)
+      790    0.009    0.000    1.175    0.001 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:3160(_health_authority)
+     8603    0.010    0.000    1.148    0.000 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\_library_db.py:1224(execute)
+     1525    0.003    0.000    1.112    0.001 C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\contextlib.py:515(enter_context)
+   277818    0.098    0.000    1.100    0.000 C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:252(_from_parsed_string)
+      288    0.017    0.000    1.088    0.004 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\tests\property\test_pending_deletion_case_space.py:134(originals)
+   288336    0.248    0.000    1.061    0.000 C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\pathlib\_abc.py:130(with_segments)
+     4566    0.029    0.000    1.029    0.000 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\_library_db.py:857(_configure)
+      222    0.003    0.000    0.994    0.004 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\_library_db.py:878(_open)
+     8603    0.031    0.000    0.981    0.000 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\_library_db.py:1225(operation)
+     1984    0.007    0.000    0.866    0.000 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:938(_check_version)
+      984    0.861    0.001    0.861    0.001 {method 'readline' of '_io._IOBase' objects}
+       82    0.005    0.000    0.760    0.009 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:3960(capture_health_details)
+   315500    0.243    0.000    0.753    0.000 C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:498(__init__)
+      222    0.004    0.000    0.743    0.003 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:3127(capture_health)
+       61    0.000    0.000    0.741    0.012 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\tests\unit\test_pending_deletions.py:71(clone)
+   610/61    0.026    0.000    0.741    0.012 C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\shutil.py:550(copytree)
+       72    0.003    0.000    0.740    0.010 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\library.py:5413(_progress_deletion)
+   610/61    0.010    0.000    0.732    0.012 C:\Users\gangd\AppData\Local\Programs\Python\Python313\Lib\shutil.py:484(_copytree)
+      441    0.009    0.000    0.637    0.001 C:\Users\gangd\AppData\Local\Temp\recoryn-pa-r20m\r20\src\recoryn\storage\_safe.py:173(read_json)
+
+

@@ -41,11 +41,13 @@ def run(specpath):
         m = _Mem()
         m.dwLength = ctypes.sizeof(_Mem)
         assert ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))
-        if m.ap / 2**30 >= 3.0:
+        if m.ap / 2**30 >= 8.0 and m.af / 2**30 >= 3.0:  # r4: root memory rule L34
             break
-        print(json.dumps({"label": ev.name, "memory_wait_gb": round(m.ap / 2**30, 2)}), flush=True)
+        print(json.dumps({"label": ev.name, "memory_wait_gb": round(m.ap / 2**30, 2),
+                          "commit_free_gb": round(m.af / 2**30, 2)}), flush=True)
         time.sleep(30)
-    (ev / "memory-gate.json").write_text(json.dumps({"avail_phys_gb": round(m.ap / 2**30, 2)}), "utf8")
+    (ev / "memory-gate.json").write_text(json.dumps({"avail_phys_gb": round(m.ap / 2**30, 2),
+                                                     "commit_free_gb": round(m.af / 2**30, 2)}), "utf8")
     assert not any(n == "recoryn" or n.startswith("recoryn.") for n in sys.modules)
     found = importlib.machinery.PathFinder.find_spec("recoryn", [str(tree / "src")])
     command = [sys._base_executable, "-I", "-B", "-W", "error::ResourceWarning", "-X", "utf8",

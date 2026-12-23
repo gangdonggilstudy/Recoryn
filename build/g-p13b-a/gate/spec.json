@@ -1,0 +1,11 @@
+{
+  "branch": "task/g-p13b-a-gate",
+  "parent": "8e4e533843b2192cd8ea23929fdb7eaf43b037a7",
+  "message_file": "build/g-p13b-a/gate/message.txt",
+  "files": {
+    "src/recoryn/models/_artifact_io.py": "build/g-p13b-a/candidate/src/recoryn/models/_artifact_io.py",
+    "src/recoryn/ui/models.py": "build/g-p13b-a/candidate/src/recoryn/ui/models.py",
+    "tests/ui/test_manual_model_ui.py": "build/g-p13b-a/candidate/tests/ui/test_manual_model_ui.py",
+    "tests/unit/test_manual_models.py": "build/g-p13b-a/candidate/tests/unit/test_manual_models.py"
+  }
+}

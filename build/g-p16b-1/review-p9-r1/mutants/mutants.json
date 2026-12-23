@@ -1,0 +1,38 @@
+[
+ {
+  "id": "MP9-1",
+  "title": "R3-I1 removed: the first request keeps an unshown re-query adoption (rewrite of PM-49)",
+  "expect": "RR-41, RR-44",
+  "sha256": "479997454dffeb5370dff62294c17768059f985d086fbb961885b424180996a5"
+ },
+ {
+  "id": "MP9-2",
+  "title": "R3-02 removed: a non-browse explicit commit saves while LOADING (rewrite of PM-50)",
+  "expect": "KC-18",
+  "sha256": "5bbeb002e8a04e9292419de7867eeede2c1d875ea4f9d138a6f284547a088d95"
+ },
+ {
+  "id": "MP9-3",
+  "title": "R3-03 removed: reset only when the shown state is INVALID (rewrite of PM-51)",
+  "expect": "KC-19, G16-N reset 12",
+  "sha256": "813a3fc11efe2735609f1f34c4e8281403d94ad74f23b77ded138a81d8157e81"
+ },
+ {
+  "id": "MP9-4",
+  "title": "own: a re-query answer that arrives while browsing is announced (R3-04 says announce=False)",
+  "expect": "RR-44 (announced)",
+  "sha256": "f931eb38d8913ab4b87d14483cbf77f51ca8d140c4aa4ee81dc87835b9862527"
+ },
+ {
+  "id": "MP9-5",
+  "title": "own: an adopting re-query seen only in the browsing shadow counts as shown (N1 hole)",
+  "expect": "RR-44",
+  "sha256": "1f147e67965ceabb684fb58b9e4d26b40802531085798e1d8189fefc77e13a72"
+ },
+ {
+  "id": "MP9-6",
+  "title": "own: a reset keeps the unshown re-query adoption (R3-I1 skipped on the reset path only)",
+  "expect": "none expected (GP16B1-P9-01 gap)",
+  "sha256": "083811cdf87895b02f67b47e1cbc5b5f455d2cc6df8ceeec314b9853ef661eba"
+ }
+]

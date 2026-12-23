@@ -1,0 +1,12 @@
+{
+  "id": "G-P12c-DECISIONS-R3",
+  "at": "2026-12-23T05:02:43Z",
+  "by": "rcy-claude04 (root verdict)",
+  "input": "build/g-p12c/review-pb-r1/report.md f1d1c867 (ACCEPTABLE S3 2; GP12C-PB-01 combined state on the publish-order stack)",
+  "GP12C-PB-01": "the failed-selection reset (GS-P01b AP-1/P-b, session_id None) must never show the empty-transcript advice '전사 결과가 없습니다. 로컬 모델을 설정한 뒤 전체 전사를 실행하세요.'; with no session the panel status shows a neutral wording that does not assert anything false and mentions that the session may be being deleted or changed (reuse the C-R2 safe wording family); in the combined case (deletion refusal absorbed by load, then the AP-1 reset) the final status must not lose the deletion fact: either keep the deletion notice or use the neutral wording that names deletion as possible; the advice stays only for a live session that truly has no revision. G-P12c r2 owns this in content.py; if a main.py call-site change is unavoidable it is limited to the reset call and recorded as a root-approved file-set extension (G-P12c publishes after GS-P01b and before GS-P01c)",
+  "GS-P01b": "published without this fix; the advice-after-reset wording is recorded as known S3 residual DEF-GS01-AP1W in the GS-P01b publish review header with owner G-P12c r2 and deadline the G-P12c publish (next unit)",
+  "combined_row": "rewrite G12C-C2-INTENT-AP1-T premise (977-978) and case-document 1001-1003 for the publish-order stack 9b7ad0a/e76cf56 -> X1 r2 -> GS-P01b r3c -> G-P12c, and assert the final wording rule above",
+  "GP12C-PB-02": "fix the four wording-precision items (mutant expectation column, etc.)",
+  "author": "p8 takes over G-P12c r2 (scope author; pA is on U2 FIX-R19); reviewer pB (not author of either G-P12c part)",
+  "BASE": "main e76cf56 + X1 r2 candidate + GS-P01b r3c candidate"
+}

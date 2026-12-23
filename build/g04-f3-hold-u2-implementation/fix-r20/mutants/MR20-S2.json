@@ -1,0 +1,6 @@
+{
+ "file": "tests/property/test_pending_deletion_case_space.py",
+ "old": "    return indexes if shard is None else indexes[shard::DEPTH4_SHARDS]\n",
+ "new": "    return indexes if shard is None else indexes[shard::5]\n",
+ "expect": "partition census (a trace left out)"
+}

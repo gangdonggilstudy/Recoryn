@@ -1,0 +1,1 @@
+{"file": "src/recoryn/storage/_library_db.py", "old": "                self.loan._note(sql)\n                return self.materialize(self.loan._check(), sql, parameters)\n", "new": "                self.loan._note(sql)\n                self.loan.acquired_checked = True\n                return self.materialize(self.loan._check(), sql, parameters)\n"}

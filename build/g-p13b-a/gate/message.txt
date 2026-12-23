@@ -1,0 +1,4 @@
+test: exact G-P13b-a tree gate
+
+Gate-only commit on a task branch to run the full core suite with coverage
+on Python 3.11 and 3.13 for G-P13b unit a (author request B). Not for main.

@@ -1,0 +1,15 @@
+## G09a D28: 유형 지정 G1U S family4와 후속 순서 대체
+
+main `fb6c500b7e314ba69c5c583af98741c73f3930ba`(tree `ed86588e…`)를 BASE로 삼는다. D27 공개 `cf1e561f8972f19c72f1417590fca8e69cdb6cde` 뒤의 시험 commit 1개이며 D28 대상 7파일과 golden은 두 commit에서 같다. U2가 먼저 공개되면 그 commit으로 다시 고정한다. <!-- BASE CI TBD --> private legacy 표22행에 유형 지정 G1U의 standalone S family4를 더해 26행으로 만든다. C04 관측 형태(consent 세 표+열 type이 지정된 `security_grants`)와 그 CONS2·CONS2+V1·CONS2+V1+V2 결합이며 모두 physical0/1이다. 관측 physical은0, physical1은 caller 합성이다. CONS2 결합 3형은 규범 명명+코드 추론이며 관측0이다. 무타입 G1U·L 계열16·C05(consent 세 표+유형 지정+V1)는 None이다. KNOWN_LEGACY는 schema 사실이며 이행·owner/ACK·동의/금융/삭제 권위·old grant 승계를 부여하지 않는다.
+
+**G1U-ORDER-01이 D27 절 마지막 문단의 후속 순서를 대체했다.** D27 절은 "public `inspect_schema(path)` 설계/격리 입증→G1U 투영 확장이라는 후속 순서"를 root의 V1-NEXT-SURVEY 결정으로 적었다. root는 G1U-ORDER-01(2026-12-22T15:30:09Z)에서 G1U 투영 확장을 보류 중인 public inspector(P1)보다 먼저 진행할 수 있다고 판정했다. G1U 투영 확장은 D16 private inventory 투영이라 public inspector 동작에 의존하지 않기 때문이다. 둘 다 `src/recoryn/schema.py`를 바꾸므로 직렬이며, P1은 D28 뒤 재기준한다. D27 절 원문은 당시 결정 이력으로 보존하고 고치지 않는다. D28 공개가 U2를 기다리는 것은 배정표 행뿐이며 code 파일은 U2와 겹치지 않는다. 배정표의 D28 행과 V1-NEXT-SURVEY 행의 같은 순서 문구는 U2 공개 뒤 별도 문서 commit에서 다룬다.
+
+root는 범위 r1을 G09a-D28-DECISIONS-R1(2026-12-22T17:54:09Z)로 판정해 Q1~Q6를 권고대로 채택했다. 조건은 append 전용 개정 AM0의 hash 봉인, golden 불변과 AM0의 손 고정(변형 key, component 이름·version·FP, profile_id4), consent 세 표 component 확정, D18 native 좌표 불변이다. 범위 r2 `e08938ee…`는 이 조건과 독립 평가 `2d97cf08…`의 사실 정정6건, 기능2행 보완을 반영했다. 비작성자 r2 재검토는 범위 본문을 수용하고 AM0 문구 정정과 단독 봉인 파일을 요구했다(CHANGES_REQUESTED, S2 1/S3 9). 봉인 AM0의 raw SHA256은 <!-- AM0 sha256 TBD -->이며 code는 봉인 뒤에 쓴다. 새 component는 `security.grants_legacy` v1의 유형 지정 FP 변형(690B `33ae4fbb…`)과 `security.consent.legacy` v1(1047B `3510b4e7…`)이다. 둘 다 golden 손 모델에서 손으로 도출했고 catalog·current·target·공개 S1 component가 아니다. S1 등록 식별자 증분은 `security_grants` 하나다.
+
+신규25=기능 PASS8/VERSION2/SHAPE3/MATCH7/QUOTA4+감사1, N24/P0, formal 증분0이다. B1087+25=1112, 계열148+25=173은 서로 다른 선택 집합이며 설계 수다. 새 기능 중 GU013은 혼합 profile의 legacy FP 비교 생략을, GU020은 유효 current `F2_S_CONS`+유형 지정 `security_grants`의 CURRENT 오분류를 잡는다. GU001/GU015는 30703fe consent/ledger 생성자 SQL을 commit·blob 출처와 함께 동결 literal로 재생한다. **D28-AM1은 D26 LS016(u-only, physical0)의 과거 None 기대를 `LEGACY_SECURITY_G1U_TYPED_ONLY` KNOWN_LEGACY로 대체한다.** 같은 ID/입력과 원 None literal·`_D26_HAND` hash는 보존한다. **D28-AM2는 D27 감사의 제품표 전체22 비교 한 곳만 `[:22]`로 적응한다.** LS017(u-cost1, physical0)은 CONS2 없는 G1U+cost 미지원이므로 None을 유지한다.
+
+D23~D27과 달리 legacy helper body(legacy 루프의 component 조회와 legacy shape wire 생성) 변경을 Q5가 허용했다. 대신 D18 좌표 범위 앞은 S1 등록 식별자 식의 줄 수 보존 편집 하나만 둔다. `known`과 투영 문법·type 집합은 불변이고 version 판정 블록은 byte 동일이다. 목표는 native fixture metadata4값만 재결속하는 것이다. 불가능하면 code를 멈추고 root가 다시 결정한다. 역할은 <!-- ROLES TBD -->다.
+
+<!-- RESULTS TBD -->
+
+정확7 tree/full·coverage7·wheel·실3.11·새CI/공개는 문서 작성 시점에 별도 gate다. C05 지원은 별도 규범 결정 대상이며 D28 뒤에도 None이다. 보류된 P1의 G1U UNSUPPORTED 문구는 D28 뒤 재기준한다. 무타입 G1U·L 계열 G1U·CONS2 local3·cost-only·Library/security 동거·readonly-WAL/public inspector·운영 연결/권위·실사용자 업그레이드/자료·전체 G09a/v1·실장비 완료를 이 증분으로 선언하지 않는다.

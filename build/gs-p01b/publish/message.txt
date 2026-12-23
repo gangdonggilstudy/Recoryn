@@ -1,0 +1,15 @@
+fix: read the selected session safely in the main window
+
+A failed read of the selected session could leave the previous
+session's details and AI content on screen, and a superseded read could
+still be applied. A failed read now shows the exact safe status wording,
+disables the AI panel and clears the previous transcript, summary and
+versions. Every selection render bumps a generation so superseded
+results are dropped, explicit details are kept, and the accepted audio
+label follows the unknown rule. Recording and storage paths are
+unchanged.
+
+Add 94 rows, adjust one wait in the track health test with a success
+assertion, record the cases and known residue in
+docs/testing/gs-p01b-safe-reads-cases.md, and the independent reviews
+in docs/reviews/gs-p01b-safe-reads-review.md.

@@ -1,0 +1,4 @@
+case-space.md sha256 9c6bd5250273a2fad9a498f64f76bbc56bc30cf13e3e3e2876ca3df4a977bbe4
+sealed 2026-12-23T06:44:00Z
+candidate doc absent at seal: True
+candidate artifacts.py comment written a few minutes before the seal (no test files in this unit)

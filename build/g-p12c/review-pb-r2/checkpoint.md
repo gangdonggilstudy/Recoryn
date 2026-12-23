@@ -1,0 +1,30 @@
+# 체크포인트: G-P12c r2 비작성자 재확인(rcy-claude-pb, root 대기 입력·우선)
+
+- 대상: `r2/`(report `b5d8b82b…` REVIEW_READY, 작성자 p8). content `3cd3ef3e…`, 시험 `e8dc2ad4…`, 문서 `5b444d55…`
+- 기준: 내 R1 `f1d1c867…`, decisions-r3 `52b508c3…`
+- 진행:
+  - [x] 보고 읽기
+  - [ ] response·case-space·diff(r1→r2) 읽기, main.py 89feac97 확인
+  - [ ] 실행(시험 프로세스는 한 번에 1개): stack(e76cf56 + X1 r2 + GS-P01b r3c + r2) LF·CRLF, BASE FAIL 수, 결합·무세션 행, 기록형 변형, 정상 빈 전사 회귀
+  - [ ] report.md
+- [x] run 16(프로세스 1개씩)
+  - stack-all(G-P12c 47 + X1 16 + GS-P01b 137) LF·CRLF 200/200
+  - G-P12c 47 반복: LF 5회 + CRLF 1회 중 1회(lf-2)에서 C1-HISTORY-T FAIL(969행, 같은 세션 표시 빔 = 작성자 보고·decisions-r4의 알려진 순서 의존)
+  - BASE 39F/8P
+  - r1 content + r2 시험: 결합 2·N-GUARD·N-DELETE·N-PANEL 5 FAIL(권유 문구)
+  - 변이: MQ-1 14 / MQ-2 2 / MQ-3 2, 모두 KILLED
+  - tick-delay 0.8 s: 3/3 PASS. 시간 지연만으로는 순서를 강제하지 못했다(결정적 재현은 작성자 probe)
+  - soft 자연 순서 3/3: 최종 session None, 무세션 문구, 권유 0, 알림 1
+- [x] 정적: GP12C-PB-02 네 곳 정정 확인(문서 1006·986·1045~1062, 시험 7·94·700행). main.py는 GS-P01b r3 89feac97(r2는 main.py를 바꾸지 않음)
+- [ ] r2b report 대기 → 차이 판정 → report.md(한 보고서)
+- [x] r2b 차이 확인
+  - stack LF·CRLF 200/200
+  - BASE 39F, r2와 행별 동일
+  - 순서 probe: r2 2 FAIL, r2b 3/3
+  - tick 10회 모두 PASS
+- [x] 작성자 HEAVY junit 직접 집계: a11y 1254×2 실패 0, CONTROL 47, MG 14/14
+- [x] report.md `b2696ac5125e81b769991242fbb30063a0d8c67349896d96f892a72d5c37c2da`
+  - 첫 줄: ACCEPTABLE(r2 + r2b), OPEN 0, PB-01·02 CLOSED
+- 사본·TEMP 정리 완료. 다음: G-P16b 재개(build/g-p16b-contract/checkpoint.md 갱신 2)
+- [x] G-P12c-PUBLISH-DOCS-R1 `g-p12c/publish/docs-review-pb-r1.md` `e53cfb10b1b6e749eb64427dcbb6a251737c976a8e8efc7e2012e28c2c8bd67e`
+  - ACCEPTABLE S3 0

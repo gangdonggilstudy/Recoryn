@@ -1,0 +1,13 @@
+{
+ "id": "PM-02b",
+ "title": "ValidationError is retried too",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "            except PermissionError:\n                now = self._monotonic()",
+   "            except (PermissionError, ValidationError):\n                now = self._monotonic()"
+  ]
+ ],
+ "expect": "RB-15",
+ "optional": false
+}

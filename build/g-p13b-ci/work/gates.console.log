@@ -1,0 +1,4 @@
+{"label": "g-lf", "returncode": 0, "wall_s": 11.1, "tail": ["............................                                             [100%]"]}
+{"label": "g-crlf", "returncode": 0, "wall_s": 10.9, "tail": ["............................                                             [100%]"]}
+{"label": "m-MX1", "returncode": 1, "wall_s": 2.1, "tail": ["FAILED tests/unit/test_g13b_guard_identity.py::test_a_bundle_folder_replaced_by_a_junction_is_refused[G13B-I-02]"]}
+{"ruff_check": {"returncode": 0, "tail": ["All checks passed!"]}, "ruff_format": {"returncode": 0, "tail": ["1 file already formatted"]}}

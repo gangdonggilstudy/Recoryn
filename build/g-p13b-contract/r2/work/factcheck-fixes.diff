@@ -1,0 +1,99 @@
+--- contract-pre-factcheck.md
++++ contract.md
+@@ -30,11 +30,11 @@
+ | 항목 | 판정 | 현재 사실(file:line) |
+ | --- | --- | --- |
+ | **G13R1-01** 대기 사본이 공간과 무관하게 남음 | OPEN | `release`(`models/_artifact_io.py:836-845`)는 `users`만 줄인다. 대기 사본을 닫는 경로는 `_sweep`(`:729-741`)·`_retire`(`:768-773`)·`release_idle`(`:848-860`)뿐이다. `DesktopAI.tick`(`ui/ai_bridge.py:1354-1445`)에는 공간 검사가 없고, 매 tick `model_panel.refresh_cleanup()`(`:1357-1359` → `ui/models.py:770-777`)을 부른다. 예비량 식은 `_reserve`(`_artifact_io.py:628-636`) 안에만 있다 |
+-| **G13R1-02** 재사용 때 사본 이름 목록을 안 봄 | OPEN | 재사용 경로 `:812-822`는 `_recheck_source`와 `sealed` 플래그만 본다. `_retire`는 `users != 0`이면 아무것도 하지 않는다(`:768-771`). 그래서 다른 Job이 쓰는 중에 이름 목록 검사를 넣으면 `freeze` 뒤 `:824-833`이 새 사본을 닫고 옛 사본을 공유로 돌려준다(검토 R1-03). 획득 쪽 이름 목록 거부 code는 `_exact_listing`의 `MODEL_CHECKSUM_MISMATCH/BUNDLE_CHANGED`(`:617-625`)다. 화자 child도 이름 목록에서는 같은 code를 쓴다(`:932`, 시험 `tests/unit/test_manual_models.py:1239-1240`). 화자 hash 불일치만 `DIARIZATION_MODEL_CHECKSUM`(`:937`)이다 |
++| **G13R1-02** 재사용 때 사본 이름 목록을 안 봄 | OPEN | 재사용 경로 `:812-822`는 `_recheck_source`와 `sealed` 플래그만 본다. `_retire`는 `users != 0`이면 아무것도 하지 않는다(`:768-771`). 그래서 다른 Job이 쓰는 중에 이름 목록 검사를 넣으면 `freeze` 뒤 `:824-833`이 새 사본을 닫고 옛 사본을 공유로 돌려준다(검토 R1-03). 획득 쪽 이름 목록 거부 code는 `_exact_listing`의 `MODEL_CHECKSUM_MISMATCH/BUNDLE_CHANGED`(`:617-625`)다. 화자 child도 이름 목록에서는 같은 code를 쓴다(`_artifact_io.py:932`, 시험 `tests/unit/test_manual_models.py:1239-1240`). 화자 hash 불일치만 `DIARIZATION_MODEL_CHECKSUM`(`_artifact_io.py:937`)이다 |
+ | **G13R1-03** MY8·MY1 생존 | OPEN | `_sweep` 판정 줄 `:738`. X-15(`tests/unit/test_manual_models.py:1178-1213`)에는 "사용 중이면서 교체·무효"인 record가 없다 |
+ | **G13R-09 (e)** 실제 모달 Esc·세션 변경 | OPEN | `tests/ui/test_manual_model_ui.py:131-137`이 `QMessageBox.question`을 fake로 바꾼다. `:276`의 세 답이 모두 `Key_Return`이다. 세션 변경은 `processEvents()`(`:272-273`)뿐이다. 확인 모달 호출은 `ui/models.py:731-737`(`a11y.confirm`)이고, 기록 뒤 버튼 끄기는 `:752`다. 세션 선택 처리기는 `ui/main.py:772`(`_session_selected`)다 |
+-| **G13R-09 (f)** T27 공개 경로 | OPEN | T27(`tests/unit/test_manual_models.py:968-985`)은 순수 함수 `local_result_key`(`ui/ai_bridge.py:281-285`)와 registry만 본다. live 호출부는 `:834`(`digest = snapshot.artifact_digest`)와 `:858`(`key = local_result_key(digest, device)`)이다. base 선택과 checkpoint는 `app/ai.py:381`(scope)·`:388-400`(`seen`)이다 |
+-| **G13R-09 (g)** 화자 응답 digest 결속 | OPEN | 응답은 config 값을 되돌린다(`diarization/backend.py:201-206`). `diarization_files`(`_artifact_io.py:926-939`)는 `_description_entries`(`:869-879`)가 계산한 digest를 버린다(`:929`). 부모 `diarize()`(`diarization/process.py:167-249`)는 `_decode`(`:64-98`)를 `:225-231`에서 부른다. `_decode`는 모든 오류를 `:97-98`에서 `DIARIZATION_RESULT_INVALID`로 바꾸고, config 결속은 `complete`일 때만 본다(`:82-95`). `diarize()`의 `except ProviderError`(`:240-241`)는 code를 보존하고, child 정리는 `finally`(`:244-249`)다 |
++| **G13R-09 (f)** T27 공개 경로 | OPEN | T27(`tests/unit/test_manual_models.py:968-985`)은 순수 함수 `local_result_key`(`ui/ai_bridge.py:281-285`)와 registry만 본다. 순수 함수 밖 호출부는 `_transcribe`(`ui/ai_bridge.py:743-909`) 안의 `:834`(`digest = snapshot.artifact_digest`)와 `:858`(`key = local_result_key(digest, device)`)이다. 이 함수는 일괄 전사와 live(`provisional=True`)가 함께 쓴다. base 선택과 checkpoint는 `app/ai.py:381`(scope)·`:388-400`(`seen`)이다 |
++| **G13R-09 (g)** 화자 응답 digest 결속 | OPEN | 응답은 config 값을 되돌린다(`diarization/backend.py:201-206`). `diarization_files`(`_artifact_io.py:926-939`)는 `_description_entries`(`:869-879`)가 계산한 digest를 버린다(`:929`). 부모 `diarize()`(`diarization/process.py:167-249`)는 `_decode`(`:64-98`)를 `:225-231`에서 부른다. `_decode`는 다섯 예외 종류(`ProviderError`·`ValidationError`·`TypeError`·`ValueError`·`KeyError`)를 `:97-98`에서 `DIARIZATION_RESULT_INVALID`로 바꾸고, config 결속은 `complete`일 때만 본다(`:82-95`). `diarize()`의 `except ProviderError`(`:240-241`)는 code를 보존하고, child 정리는 `finally`(`:244-249`)다 |
+ | **G13R-09 (i)** MX1 생존 | OPEN | guard 대조 `_artifact_io.py:196`·`:200-206`. X-20은 bytes만, X-22는 새 이름만 바꾼다 |
+ | **G13R1-04** 문서 정정 | OPEN | 사례 문서 `docs/testing/g13-manual-model-cases.md:506`·`:679`에 정정 절이 없다. 코드 주석 `models/artifacts.py:37-39`도 같다 |
+ 
+@@ -75,7 +75,7 @@
+     - 새 해제 함수(이름은 구현 계약, 예 `release_low_space()`)
+     - 재사용 경로의 이름 목록 검사
+   - `src/recoryn/ui/models.py`: `refresh_cleanup`(`:770-777`)에서 새 해제 함수를 부른다
+-  - `tests/unit/test_manual_models.py`: 새 행(기존 `Disk`·`Count`·`by_hand` helper를 쓴다)
++  - `tests/unit/test_manual_models.py`: 새 행. 모듈 수준 helper `by_hand`(`:62`)·`Disk`(`:1148-1153`)·`manifest`(`:136-143`)를 쓴다. 경로 선택형 Disk(기존 `Disk`는 경로를 보지 않음)와 복제 수 io(X-15의 지역 클래스 `Count` `:1183-1188` 선례)는 새로 만든다
+   - `tests/ui/test_manual_model_ui.py`: tick 결선 행(기존 X `world` fixture, 가짜 vault `:460-472`)
+   - `docs/testing/g13-manual-model-cases.md`: 새 절 `§G-P13b-a`
+ - **`ui/ai_bridge.py`는 바꾸지 않는다.** tick이 이미 `refresh_cleanup`을 부르기 때문이다.
+@@ -209,15 +209,15 @@
+ | ID | 결정 | 선택지 | 권고 |
+ | --- | --- | --- | --- |
+ | D13 | `models/artifacts.py:37-39` 주석 정정 | **A d에 포함**(주석만) / B 고치지 않음(사례 문서 정정 절이 인용해 바로잡음) | **A.** 같은 오해를 한 단위에서 함께 고친다. 동작 변경은 0이다 |
+-| D14 | (가) 거부 code의 구체값 | **A 두 역할 모두 `MODEL_CHECKSUM_MISMATCH/BUNDLE_CHANGED`**(`_exact_listing`의 기존 code) / B 화자만 `DIARIZATION_MODEL_CHECKSUM/BUNDLE_CHANGED` | **A.** 같은 함수의 같은 code다. 화자 child의 이름 목록 거부도 이미 이 code다(`:932`, `test_manual_models.py:1240`). A에서는 code가 역할과 무관해 화자 사용 중 행을 줄였다(cases a.2 A-L). B이면 화자 사용 중 불일치 행 1개를 더한다(A +1) |
+-| D16 | (g) 대조 범위 | **A `complete` 응답만** / B 모든 응답 | **A.** B는 child 오류 응답(digest `""`)의 code를 모두 checksum으로 덮는다. A는 `_decode`의 config 결속(`:82`)과 범위가 같다. G-07이 둘을 가른다 |
++| D14 | (가) 거부 code의 구체값 | **A 두 역할 모두 `MODEL_CHECKSUM_MISMATCH/BUNDLE_CHANGED`**(`_exact_listing`의 기존 code) / B 화자만 `DIARIZATION_MODEL_CHECKSUM/BUNDLE_CHANGED` | **A.** 같은 함수의 같은 code다. 화자 child의 이름 목록 거부도 이미 이 code다(`_artifact_io.py:932`, `test_manual_models.py:1240`). A에서는 code가 역할과 무관해 화자 사용 중 행을 줄였다(cases a.2 A-L). B이면 화자 사용 중 불일치 행 1개를 더한다(A +1) |
++| D16 | (g) 대조 범위 | **A `complete` 응답만** / B 모든 응답 | **A.** B는 child 오류 응답(digest `""`)의 code를 모두 checksum으로 덮는다. A는 `_decode`의 config 결속(`process.py:82`)과 범위가 같다. G-07이 둘을 가른다 |
+ 
+ (D15는 쓰지 않는다. hysteresis 폭 256 MiB는 판정 (다)가 정했다.)
+ 
+ ## 6. 범위 밖 관찰
+ 
+ - **OBS-13b-1.** `ui/models.py`의 `delete_selected`(`:639-658`)는 확인 모달 **전**에만 `can_modify()`를 본다. 모델 삭제(L 가족) 범위의 후보다.
+-- **OBS-13b-2.** C 가족 144행 중 실제로 다른 동작은 48행이다(검토 G13R-09 (e)). c-e의 E 행이 실제 구분을 더한다. 기존 분모는 바꾸지 않는다.
++- **OBS-13b-2.** C 가족 144행 중 실제로 다른 동작은 48행이다. 이 수는 검토 G13R-09 (e)(`g13-manual-model-review.md:159`)의 지적에서 작성자가 계산했다: 역할 2 × event 4 × 실효 답 2(fake Esc와 No가 같은 `Key_Return`, `test_manual_model_ui.py:276`) × generation 3. 세션 축(keep/change)은 동작에 영향이 없다. c-e의 E 행이 실제 구분을 더한다. 기존 분모는 바꾸지 않는다.
+ - **OBS-13b-3.** (g)의 D9(manifest 교차 검사).
+ - **OBS-13b-4.** TEMP와 라이브러리가 다른 볼륨이면 해제해도 녹음 공간은 늘지 않는다(D2).
+ - **OBS-13b-5.** `CLEANUP_PENDING` 사본의 tick 재시도는 없다(§0 범위 밖).
+--- cases-pre-factcheck.md
++++ cases.md
+@@ -52,8 +52,8 @@
+ 
+ | 부분 가족 | 축 | Ω | F | E | 축약 근거 |
+ | --- | --- | ---: | ---: | ---: | --- |
+-| A-S `_sweep` 수명 | 상태 2 × evidence 2 × 트리거 3 | 12 | 10 | 4 | 불가능 2: 무효 evidence 자신의 같은 record 획득은 `_sweep` 전에 거부된다(`:801-802`, 상태 2개). 기존 덮음 3: 대기·유효·같은 record(재사용), 사용 중·유효·같은 record(users 2), 대기·유효·같은 root 다른 확인(교체로 닫힘)은 X-15(`test_manual_models.py:1178-1213`)가 본다. 판별 불가 2: 대기·무효·같은 root 다른 확인은 교체 갈래와 무효 갈래가 함께 참이라 MY1을 가르지 못한다. 사용 중·유효·다른 root는 어느 필수 변이에서도 유지된다. 동작 중복 1: 사용 중·무효·같은 root 다른 확인은 A-01·A-02와 같은 항(`users == 0`)으로만 갈린다 |
+-| A-L 재사용 이름 목록 | 상태 2 × 이름 목록 4 × 역할 2 | 16 | 12 | 5 | 불가능 4: 소유 이름 누락(상태 2 × 역할 2)은 실제 NTFS에서 guard(share-delete 거부)가 막는다. `_exact_listing`의 부분집합 갈래는 child·verify 경로(`:610`·`:932`)에서 이미 쓰인다. 역할 무관 5: 판정은 `_exact_listing`과 `users` 확인뿐이고 역할을 보지 않는다(D14 A). 그래서 화자는 대기·추가(A-08)만 두고 대기·같음, 사용 중·같음, 사용 중·추가, 대기·OSError, 사용 중·OSError를 줄인다. 같은 예외 1: 사용 중·OSError(Whisper)는 사용 중·추가(A-07)와 같은 예외 갈래다(`:622-623` → 같은 code). 같은 갈래 1: 사용 중·같음(Whisper)은 목록이 같으면 `users`를 보지 않으므로 A-06과 같은 재사용 갈래다(X-15도 users 2 재사용을 본다) |
++| A-S `_sweep` 수명 | 상태 2 × evidence 2 × 트리거 3 | 12 | 10 | 4 | 불가능 2: 무효 evidence 자신의 같은 record 획득은 `_sweep` 전에 거부된다(`_artifact_io.py:801-802`, 상태 2개). 기존 덮음 3: 대기·유효·같은 record(재사용), 사용 중·유효·같은 record(users 2), 대기·유효·같은 root 다른 확인(교체로 닫힘)은 X-15(`test_manual_models.py:1178-1213`)가 본다. 판별 불가 2: 대기·무효·같은 root 다른 확인은 교체 갈래와 무효 갈래가 함께 참이라 MY1을 가르지 못한다. 사용 중·유효·다른 root는 어느 필수 변이에서도 유지된다. 동작 중복 1: 사용 중·무효·같은 root 다른 확인은 A-01·A-02와 같은 항(`users == 0`)으로만 갈린다 |
++| A-L 재사용 이름 목록 | 상태 2 × 이름 목록 4 × 역할 2 | 16 | 12 | 5 | 불가능 4: 소유 이름 누락(상태 2 × 역할 2)은 실제 NTFS에서 guard(share-delete 거부)가 막는다. `_exact_listing`의 부분집합 갈래는 child·verify 경로(`_artifact_io.py:610`·`:932`)에서 이미 쓰인다. 역할 무관 5: 판정은 `_exact_listing`과 `users` 확인뿐이고 역할을 보지 않는다(D14 A). 그래서 화자는 대기·추가(A-08)만 두고 대기·같음, 사용 중·같음, 사용 중·추가, 대기·OSError, 사용 중·OSError를 줄인다. 같은 예외 1: 사용 중·OSError(Whisper)는 사용 중·추가(A-07)와 같은 예외 갈래다(`_artifact_io.py:622-623` → 같은 code). 같은 갈래 1: 사용 중·같음(Whisper)은 목록이 같으면 `users`를 보지 않으므로 A-06과 같은 재사용 갈래다(X-15도 users 2 재사용을 본다) |
+ | A-R1 해제 판정 | 상태 2 × free 4 × 등급 2 | 16 | 16 | 6 | 사용 중 7: ①이 사용 중 사본을 조회하지 않으므로 free·등급과 무관하다. 그래서 가장 해제를 부르는 값(free 0, 최소 등급) 1행(A-14)만 둔다. 같은 갈래 2: 대기·free 0은 같은 등급의 "1 byte 적음"(A-11·A-13)과 같은 갈래다. 등급 무관 1: 대기·OSError는 usage 값이 없어 등급을 쓰지 않는다(A-15 1행) |
+ | A-R2 같은 볼륨 사본 수 | 사본 수 2(1 / 2) | 2 | 2 | 1 | 사본 1은 A-R1이 덮는다. 사본 2는 최소 등급·낮은 free 1조합(A-16)만 둔다. 사본별 판정은 A-R1과 같은 식이다 |
+ | A-R3 경쟁 | 순서 3(없음 / 조회 중 획득 / 표에서 뺀 뒤 획득) | 3 | 3 | 2 | 없음은 A-R1이 덮는다. 두 순서는 최소 등급·낮은 free 대기 1사본에서 둔다(A-17·A-18) |
+@@ -68,7 +68,7 @@
+ | G13B-A-02 | A-S: 사용 중 + `new_generation()` + 다른 root 확인 획득 | unit | 옛 사본 sealed(무효 갈래만 참) | MY8 |
+ | G13B-A-03 | A-S: 대기 + `new_generation()` + 다른 root 확인 획득 | unit | 옛 대기 사본 CLOSED, 폴더 없음, `cleanup_pending() == 0` | MY1 |
+ | G13B-A-04 | A-S 대조: 대기 + 유효 + 다른 root 확인 획득 | unit | 옛 사본 sealed(같은 곳이 아니면 교체가 아님) | MLA-19(선택) |
+-| G13B-A-05 | A-L: 대기 Whisper 사본에 `stray.tmp` 추가 → 같은 확인 재획득 | unit | 새 사본(`is not` 옛 것), sealed, `whisper_files` 성공, 복제 1(`Count`). 옛 사본 `CLEANUP_PENDING`, stray 보존, 옛 소유 이름 삭제. 정리 뒤 `release_idle() == 0` | MLA-1 |
++| G13B-A-05 | A-L: 대기 Whisper 사본에 `stray.tmp` 추가 → 같은 확인 재획득 | unit | 새 사본(`is not` 옛 것), sealed, `whisper_files` 성공, 복제 1(복제 수 io, X-15 `Count` 선례). 옛 사본 `CLEANUP_PENDING`, stray 보존, 옛 소유 이름 삭제. 정리 뒤 `release_idle() == 0` | MLA-1 |
+ | G13B-A-06 | A-L 대조: 이름 목록 그대로 → 같은 확인 재획득 | unit | 같은 사본(`is`), 복제 0 | MLA-2 |
+ | G13B-A-07 | A-L: 사용 중 Whisper 사본(holder 1)에 stray 추가 → 같은 확인 재획득 → holder release → 다시 획득 | unit | 첫 재획득은 `MODEL_CHECKSUM_MISMATCH/BUNDLE_CHANGED`이고 복제 0이다. holder 사본은 sealed이고 users 1이다. release 뒤 획득은 A-05와 같다(새 사본, 옛 사본 `CLEANUP_PENDING`, stray 보존) | MLA-11, MLA-12 |
+ | G13B-A-08 | A-L: 대기 화자 사본에 stray 추가 → 같은 확인 재획득(`data=` 검증 bytes) | unit | 새 사본, sealed, `diarization_files` 성공, 복제 1. 옛 사본 `CLEANUP_PENDING`, stray 보존 | MLA-1 |
+@@ -89,7 +89,7 @@
+ - **층.** unit 19는 `tests/unit/test_manual_models.py`이고, ui 2(A-20·21)는 `tests/ui/test_manual_model_ui.py`다(X-21 `:693-706`처럼 `world.bridge.tick()` 구동, 가짜 vault `:460-472`).
+ - **함정(계약 §1).** A-02·A-03의 트리거는 다른 root다. A-03에서 무효 evidence 자신으로 획득하면 `_sweep` 전에 거부되어 트리거가 되지 않는다.
+ - **A-16 hook.** 첫 사본을 닫은 뒤 다시 조회하는 결함이면 둘째 사본이 남는다. 조회를 모두 먼저 하는 정상본은 둘 다 닫는다.
+-- **A-18 hook 위치.** 첫 guard의 `release`가 `held`를 바꾸기 직전이다. 이때 `sealed`는 아직 참이다. 표에서 빼지 않고 닫는 결함이면 획득이 닫히는 사본을 돌려받는다.
++- **A-18 hook 위치.** 시험 io의 `guard()`가 돌려주는 감싼 Guard의 `release` 진입이다. 원래 `release`를 부르기 전에 hook을 돈다. 제품 `Guard.release`(`_artifact_io.py:89-92`)는 들어오자마자 `_release`를 None으로 바꾸므로, hook은 감싼 쪽에만 건다. 이때 `sealed`는 아직 참이다. 표에서 빼지 않고 닫는 결함이면 획득이 닫히는 사본을 돌려받는다.
+ 
+ ### a.4 경계값 손 계산(GiB = 2³⁰, MiB = 2²⁰)
+ 
+@@ -217,16 +217,18 @@
+ 
+ | ID | 결함(span) | 검출 행 |
+ | --- | --- | --- |
+-| MX1 | guard identity·reparse·link 대조(`_artifact_io.py:201-204`) 제거 | I-01, I-02 |
++| MX1 | guard identity·reparse·link 대조(`_artifact_io.py:200-206`: 대조 조건 네 항 `:201-204`와 거부 `:206`) 제거 | I-01, I-02 |
+ | ME-1 | `ui/models.py:731-737`의 `a11y.confirm` 호출을 `QMessageBox.question(self, 제목, 본문, Yes \| No, Yes)`로 바꾸고 `accepted = answer == Yes`(지역 변이, 기본 버튼 Yes) | E-04, E-05, E-06, E-13, E-14, E-15 |
+-| ME-2 | 같은 span을 `QMessageBox.question(self, 제목, 본문, Yes \| Cancel, Cancel)`과 `accepted = answer != No`로 | E-07, E-08, E-09, E-16, E-17, E-18 |
++| ME-2 | 같은 span을 `QMessageBox.question(self, 제목, 본문, Yes \| Cancel, Cancel)`과 `accepted = answer != No`로 | E-04, E-05, E-06, E-07, E-08, E-09, E-13, E-14, E-15, E-16, E-17, E-18 |
+ | ME3 | `ui/main.py:772` `_session_selected` 첫 줄에 `self.model_panel._confirm_token += 1`(세션 변경 때 열린 확인을 폐기) | E-02, E-11 |
+ | ME4 | `ui/models.py:752` 뒤에 `self.attestationChanged.emit(None)`(기록이 privacy `_changed("summary")`를 부름) | E-01, E-02, E-03, E-10, E-11, E-12 |
+-| MF-1 | `ui/ai_bridge.py:858`을 `local_result_key(digest + snapshot.terms_digest, device)`로(live 호출부만 terms를 섞음) | F-01 |
++| MF-1 | `ui/ai_bridge.py:858`을 `local_result_key(digest + snapshot.terms_digest, device)`로(순수 함수 밖 호출부만 terms를 섞음. `_transcribe`는 일괄·live 공용이라 일괄 key도 바뀐다) | F-01 |
+ | MF-4 | `app/ai.py:400`을 `seen = set()`으로(재개가 checkpoint의 `processed_chunk_ids`를 버림. checkpoint 쪽 절반만 남김) | F-01 |
+ | MF-5 | `ui/ai_bridge.py:858`을 `local_result_key(str(Path(model).absolute()), device)`로(digest 대신 경로로 결과 key) | F-02 |
+ 
+-- **ME-2의 No 행.** ME-2 아래에서는 No 버튼이 없어 Enter가 Cancel이 되고 승인된다. 그래서 No 6행도 ME-2를 죽인다. 표의 검출 행은 Esc 6행만 적었다.
++- **ME-2의 No 행.** ME-2 아래에서는 No 버튼이 없어 Enter가 Cancel이 되고 승인된다. 그래서 No 6행도 Esc 6행과 함께 ME-2를 죽인다.
++- **검출 행의 뜻.** 표의 검출 행은 답의 효과(기록 여부·부수효과)로 죽이는 행이다. 모든 E 행의 공통 단언 "실제 모달의 기본 버튼은 No"는 ME-1(Yes)·ME-2(Cancel)에서 18행 모두 실패하므로, 실제 검출은 표보다 넓다. `Modals`식 Yes 구동의 Tab 도달 단언(`tests/ui/test_basis_a11y_ui.py:157-158`)을 쓰면 ME-1에서 Yes 행도 실패할 수 있다(미실행 추정). 공통 단언을 빼더라도 표의 행이 남아 두 변이를 죽인다.
++- **변이 이름.** 출처 이름을 그대로 쓴다. MY·MX는 검토 문서, ME3~ME7은 research(판정 R1-06도 이 이름), ME-1·ME-2·MF-·MLA-·MGb-는 계약이 붙였다.
+ - **제외.** MF-4의 `_live_snapshots` 절반은 등가다(`retry_live`가 `ai_bridge.py:1032`에서 이미 지움, R1-07).
+ - **선택.** MF-2(재개 nonce를 scope에 섞음 `app/ai.py:381` → F-01), MF-3(G13 모델 식별자를 원격 `_execution_key`에 섞음 → F-01의 원격 key 단언), ME5(모달 뒤 초점 복원 제거), ME7(`refresh_cleanup`이 `_confirm_token`을 올림 → E-03·E-12).
+ - **span 재고정.** ME3·MF-1·MF-5의 줄 번호는 공개 시점 HEAD(X1·G11b 뒤)에서 다시 고정한다(계약 §4).

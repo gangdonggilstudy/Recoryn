@@ -1,0 +1,434 @@
+{
+  "exit": 1,
+  "child_wall": 40.42994710000494,
+  "config": {
+    "rootpath": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree",
+    "inipath": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\pyproject.toml",
+    "invocation": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree"
+  },
+  "origins": {
+    "recoryn": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\__init__.py",
+    "recoryn.domain": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\domain\\__init__.py",
+    "recoryn.capture.queue": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\capture\\queue.py",
+    "recoryn.capture.synthetic": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\capture\\synthetic.py",
+    "recoryn.capture": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\capture\\__init__.py",
+    "recoryn.domain.capture_health": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\domain\\capture_health.py",
+    "recoryn.storage._safe": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\storage\\_safe.py",
+    "recoryn.storage._coordination": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\storage\\_coordination.py",
+    "recoryn.storage.chunks": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\storage\\chunks.py",
+    "recoryn.storage.deletion_history": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\storage\\deletion_history.py",
+    "recoryn.storage.library": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\storage\\library.py",
+    "recoryn.storage": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\storage\\__init__.py",
+    "recoryn.app.recording": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\app\\recording.py",
+    "recoryn.app": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\app\\__init__.py",
+    "recoryn.models.manager": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\models\\manager.py",
+    "recoryn.models.resource_catalog": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\models\\resource_catalog.py",
+    "recoryn.models.resources": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\models\\resources.py",
+    "recoryn.models": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\models\\__init__.py",
+    "recoryn.app.device_policy": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\app\\device_policy.py",
+    "recoryn.jobs.failures": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\jobs\\failures.py",
+    "recoryn.jobs": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\jobs\\__init__.py",
+    "recoryn.app.status": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\app\\status.py",
+    "recoryn.app.desktop": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\app\\desktop.py",
+    "recoryn.security._core": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\security\\_core.py",
+    "recoryn.security.consent": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\security\\consent.py",
+    "recoryn.security.cost": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\security\\cost.py",
+    "recoryn.security._secrets": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\security\\_secrets.py",
+    "recoryn.security.vault": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\security\\vault.py",
+    "recoryn.security.credentials": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\security\\credentials.py",
+    "recoryn.security.cost_catalog": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\security\\cost_catalog.py",
+    "recoryn.security.ledger": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\security\\ledger.py",
+    "recoryn.security.transport": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\security\\transport.py",
+    "recoryn.security.gateway": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\security\\gateway.py",
+    "recoryn.security": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\security\\__init__.py",
+    "recoryn.providers.contracts": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\providers\\contracts.py",
+    "recoryn.providers.facts": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\providers\\facts.py",
+    "recoryn.providers": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\providers\\__init__.py",
+    "recoryn.ui": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\ui\\__init__.py",
+    "recoryn.audio.alignment": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\audio\\alignment.py",
+    "recoryn.audio.processing": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\audio\\processing.py",
+    "recoryn.audio": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\audio\\__init__.py",
+    "recoryn.app.media": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\app\\media.py",
+    "recoryn.content.models": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\content\\models.py",
+    "recoryn.content.store": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\content\\store.py",
+    "recoryn.content": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\content\\__init__.py",
+    "recoryn.app.ai": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\app\\ai.py",
+    "recoryn.app.inference": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\app\\inference.py",
+    "recoryn.models.gpu_inventory": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\models\\gpu_inventory.py",
+    "recoryn.ui.a11y": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\ui\\a11y.py",
+    "recoryn.ui.content": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\ui\\content.py",
+    "recoryn.ui.pcm_playback": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\ui\\pcm_playback.py",
+    "recoryn.ui.tasks": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\ui\\tasks.py",
+    "recoryn.ui.ai_bridge": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\ui\\ai_bridge.py",
+    "recoryn.app.history": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\app\\history.py",
+    "recoryn.app.power": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\app\\power.py",
+    "recoryn.app.recovery": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\app\\recovery.py",
+    "recoryn.ui.main": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\ui\\main.py",
+    "recoryn.ui.privacy": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\ui\\privacy.py",
+    "recoryn.models.artifacts": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\models\\artifacts.py",
+    "recoryn.models._artifact_io": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\models\\_artifact_io.py",
+    "recoryn.models.gpu_runtime": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\models\\gpu_runtime.py",
+    "recoryn.ui.models": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\ui\\models.py",
+    "recoryn.ui.power": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\ui\\power.py",
+    "recoryn.ui.meter": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\base-2b8275a-lf\\tree\\src\\recoryn\\ui\\meter.py"
+  },
+  "files_unchanged": true,
+  "file_count": 477,
+  "nodes": [
+    "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-D]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-S]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D-off]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S-off]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_unisolated_ai_failure_still_follows_the_recording_facts",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[KeyError]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[OSError]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[StateConflict]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[sqlite3]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[KeyError]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[OSError]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[StateConflict]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[sqlite3]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_real_timer_shows_the_storage_failure"
+  ],
+  "errors": [],
+  "phases": [
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-D]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.2769789000012679,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-D]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.06253229999856558,
+      "longrepr": "case = 'X1-C-D'\nrig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x0000017669E5A7B0>\n\n    @pytest.mark.parametrize(\"case\", sorted(FACT_ROWS))\n    def test_recording_facts_show_on_the_first_tick(case: str, rig: Rig) -> None:\n        residue, live, fault = FACT_ROWS[case]\n        start(rig, live=live)\n        inject(rig, residue=residue, fault=fault)\n        rig.window._started_at = time.monotonic() - 3661\n        ticks = [rig.tick() for _ in range(3)]  # ticks[0] is the very first tick after the fault\n        marked = marked_tick(rig)\n        timer = rig.timer_emit()\n        indicator, warning = expected_texts(fault)\n        for item in ticks + [marked]:\n            assert item[\"error\"] is None, item[\"error\"]\n        for item in ticks:\n            assert item[\"indicator\"] == indicator and item[\"warning\"] == warning\n            assert item[\"elapsed\"].startswith(\"01:01:0\")\n            assert item[\"control_mode\"] == \"ACTIVE\" and item[\"source_running\"]\n            expected_state = \"INTERRUPTED\" if fault == \"storage\" and not residue else \"RECORDING\"\n            assert item[\"stored_state\"] == expected_state\n            if residue:\n                assert item[\"captured\"] == UNKNOWN_CAPTURED\n            else:\n                assert item[\"captured\"].startswith(CAPTURED_PREFIX)\n>       assert marked[\"sections\"] == ALL_SECTIONS\nE       AssertionError: assert {'S0 elapsed'...h': True, ...} == {'S0 elapsed'...h': True, ...}\nE         \nE         Omitting 7 identical items, use -vv to show\nE         Differing items:\nE         {'S9 before the AI tick': False} != {'S9 before the AI tick': True}\nE         Use -v to get more diff\n\ntests\\ui\\test_x1_tick_isolation_ui.py:514: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-D]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.11490719999710564,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-S]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.1463642999951844,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-S]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.06902719999925466,
+      "longrepr": "case = 'X1-C-S'\nrig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001766ADF8050>\n\n    @pytest.mark.parametrize(\"case\", sorted(FACT_ROWS))\n    def test_recording_facts_show_on_the_first_tick(case: str, rig: Rig) -> None:\n        residue, live, fault = FACT_ROWS[case]\n        start(rig, live=live)\n        inject(rig, residue=residue, fault=fault)\n        rig.window._started_at = time.monotonic() - 3661\n        ticks = [rig.tick() for _ in range(3)]  # ticks[0] is the very first tick after the fault\n        marked = marked_tick(rig)\n        timer = rig.timer_emit()\n        indicator, warning = expected_texts(fault)\n        for item in ticks + [marked]:\n            assert item[\"error\"] is None, item[\"error\"]\n        for item in ticks:\n            assert item[\"indicator\"] == indicator and item[\"warning\"] == warning\n            assert item[\"elapsed\"].startswith(\"01:01:0\")\n            assert item[\"control_mode\"] == \"ACTIVE\" and item[\"source_running\"]\n            expected_state = \"INTERRUPTED\" if fault == \"storage\" and not residue else \"RECORDING\"\n            assert item[\"stored_state\"] == expected_state\n            if residue:\n                assert item[\"captured\"] == UNKNOWN_CAPTURED\n            else:\n                assert item[\"captured\"].startswith(CAPTURED_PREFIX)\n>       assert marked[\"sections\"] == ALL_SECTIONS\nE       AssertionError: assert {'S0 elapsed'...h': True, ...} == {'S0 elapsed'...h': True, ...}\nE         \nE         Omitting 7 identical items, use -vv to show\nE         Differing items:\nE         {'S9 before the AI tick': False} != {'S9 before the AI tick': True}\nE         Use -v to get more diff\n\ntests\\ui\\test_x1_tick_isolation_ui.py:514: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-S]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.01698469999973895,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.1733749999984866,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.04194599999755155,
+      "longrepr": "case = 'X1-R-D'\nrig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001766ADFA710>\n\n    @pytest.mark.parametrize(\"case\", sorted(FACT_ROWS))\n    def test_recording_facts_show_on_the_first_tick(case: str, rig: Rig) -> None:\n        residue, live, fault = FACT_ROWS[case]\n        start(rig, live=live)\n        inject(rig, residue=residue, fault=fault)\n        rig.window._started_at = time.monotonic() - 3661\n        ticks = [rig.tick() for _ in range(3)]  # ticks[0] is the very first tick after the fault\n        marked = marked_tick(rig)\n        timer = rig.timer_emit()\n        indicator, warning = expected_texts(fault)\n        for item in ticks + [marked]:\n>           assert item[\"error\"] is None, item[\"error\"]\nE           AssertionError: ValidationError('DELETION_HISTORY_UNAVAILABLE')\nE           assert \"ValidationError('DELETION_HISTORY_UNAVAILABLE')\" is None\n\ntests\\ui\\test_x1_tick_isolation_ui.py:503: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.11613219999708235,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D-off]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.1336719000028097,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D-off]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.043222400003287476,
+      "longrepr": "case = 'X1-R-D-off'\nrig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001766AF89A70>\n\n    @pytest.mark.parametrize(\"case\", sorted(FACT_ROWS))\n    def test_recording_facts_show_on_the_first_tick(case: str, rig: Rig) -> None:\n        residue, live, fault = FACT_ROWS[case]\n        start(rig, live=live)\n        inject(rig, residue=residue, fault=fault)\n        rig.window._started_at = time.monotonic() - 3661\n        ticks = [rig.tick() for _ in range(3)]  # ticks[0] is the very first tick after the fault\n        marked = marked_tick(rig)\n        timer = rig.timer_emit()\n        indicator, warning = expected_texts(fault)\n        for item in ticks + [marked]:\n>           assert item[\"error\"] is None, item[\"error\"]\nE           AssertionError: ValidationError('DELETION_HISTORY_UNAVAILABLE')\nE           assert \"ValidationError('DELETION_HISTORY_UNAVAILABLE')\" is None\n\ntests\\ui\\test_x1_tick_isolation_ui.py:503: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D-off]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.11348120000184281,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.142531899997266,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.043268900000839494,
+      "longrepr": "case = 'X1-R-S'\nrig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001766AF8A9E0>\n\n    @pytest.mark.parametrize(\"case\", sorted(FACT_ROWS))\n    def test_recording_facts_show_on_the_first_tick(case: str, rig: Rig) -> None:\n        residue, live, fault = FACT_ROWS[case]\n        start(rig, live=live)\n        inject(rig, residue=residue, fault=fault)\n        rig.window._started_at = time.monotonic() - 3661\n        ticks = [rig.tick() for _ in range(3)]  # ticks[0] is the very first tick after the fault\n        marked = marked_tick(rig)\n        timer = rig.timer_emit()\n        indicator, warning = expected_texts(fault)\n        for item in ticks + [marked]:\n>           assert item[\"error\"] is None, item[\"error\"]\nE           AssertionError: ValidationError('DELETION_HISTORY_UNAVAILABLE')\nE           assert \"ValidationError('DELETION_HISTORY_UNAVAILABLE')\" is None\n\ntests\\ui\\test_x1_tick_isolation_ui.py:503: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 10.020212900002662,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S-off]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.12894070000038482,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S-off]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.04226309999648947,
+      "longrepr": "case = 'X1-R-S-off'\nrig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001766AF1D910>\n\n    @pytest.mark.parametrize(\"case\", sorted(FACT_ROWS))\n    def test_recording_facts_show_on_the_first_tick(case: str, rig: Rig) -> None:\n        residue, live, fault = FACT_ROWS[case]\n        start(rig, live=live)\n        inject(rig, residue=residue, fault=fault)\n        rig.window._started_at = time.monotonic() - 3661\n        ticks = [rig.tick() for _ in range(3)]  # ticks[0] is the very first tick after the fault\n        marked = marked_tick(rig)\n        timer = rig.timer_emit()\n        indicator, warning = expected_texts(fault)\n        for item in ticks + [marked]:\n>           assert item[\"error\"] is None, item[\"error\"]\nE           AssertionError: ValidationError('DELETION_HISTORY_UNAVAILABLE')\nE           assert \"ValidationError('DELETION_HISTORY_UNAVAILABLE')\" is None\n\ntests\\ui\\test_x1_tick_isolation_ui.py:503: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S-off]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 10.018767500005197,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_unisolated_ai_failure_still_follows_the_recording_facts",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.13729099999909522,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_unisolated_ai_failure_still_follows_the_recording_facts",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.04863910000131,
+      "longrepr": "rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001766AF01040>\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001766AEACE90>\n\n    def test_unisolated_ai_failure_still_follows_the_recording_facts(\n        rig: Rig, monkeypatch: pytest.MonkeyPatch\n    ) -> None:\n        \"\"\"X1-XO-tick: an error outside the safe set is not isolated, but comes last.\"\"\"\n        start(rig, live=True)\n        inject(rig, residue=False, fault=\"storage\")\n        calls: list[int] = []\n    \n        def failing() -> None:\n            calls.append(1)\n            raise RuntimeError(\"fixture: unexpected AI failure\")\n    \n        monkeypatch.setattr(rig.window.ai_bridge, \"tick\", failing)\n        marked = marked_tick(rig)\n        assert calls == [1]\n        assert marked[\"error_type\"] == \"RuntimeError\"\n>       assert marked[\"sections\"] == ALL_SECTIONS\nE       AssertionError: assert {'S0 elapsed'...': False, ...} == {'S0 elapsed'...h': True, ...}\nE         \nE         Omitting 1 identical items, use -vv to show\nE         Differing items:\nE         {'S9 pending deletions': False} != {'S9 pending deletions': True}\nE         {'S2/S3/S5 indicator': False} != {'S2/S3/S5 indicator': True}\nE         {'S8 meter': False} != {'S8 meter': True}\nE         {'S9 before the AI tick': False} != {'S9 before the AI tick': True}...\nE         \nE         ...Full output truncated, use '-vv' to show\n\ntests\\ui\\test_x1_tick_isolation_ui.py:536: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_unisolated_ai_failure_still_follows_the_recording_facts",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.01849620000575669,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[KeyError]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.1411134999943897,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[KeyError]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.048175000003539026,
+      "longrepr": "kind = 'KeyError'\nrig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001766AF038A0>\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001766B77B800>\n\n    @pytest.mark.parametrize(\"kind\", sorted(KINDS))\n    def test_ai_tick_failure_is_isolated(kind: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:\n        \"\"\"X1-TICK-<kind>\"\"\"\n        start(rig, live=True)\n        inject(rig, residue=False, fault=\"storage\")\n        calls: list[int] = []\n    \n        def failing() -> None:\n            calls.append(1)\n            raise KINDS[kind]()\n    \n        monkeypatch.setattr(rig.window.ai_bridge, \"tick\", failing)\n        ticks = [rig.tick() for _ in range(2)]\n        marked = marked_tick(rig)\n        timer = rig.timer_emit()\n        assert len(calls) == 4  # every tick reached the AI tick\n        for item in ticks + [marked]:\n>           assert item[\"error\"] is None, item[\"error\"]\nE           AssertionError: KeyError('x1-fixture')\nE           assert \"KeyError('x1-fixture')\" is None\n\ntests\\ui\\test_x1_tick_isolation_ui.py:557: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[KeyError]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.01848319999407977,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[OSError]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.14269590000185417,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[OSError]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.04724540000461275,
+      "longrepr": "kind = 'OSError'\nrig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001766B080450>\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001766B00A990>\n\n    @pytest.mark.parametrize(\"kind\", sorted(KINDS))\n    def test_ai_tick_failure_is_isolated(kind: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:\n        \"\"\"X1-TICK-<kind>\"\"\"\n        start(rig, live=True)\n        inject(rig, residue=False, fault=\"storage\")\n        calls: list[int] = []\n    \n        def failing() -> None:\n            calls.append(1)\n            raise KINDS[kind]()\n    \n        monkeypatch.setattr(rig.window.ai_bridge, \"tick\", failing)\n        ticks = [rig.tick() for _ in range(2)]\n        marked = marked_tick(rig)\n        timer = rig.timer_emit()\n        assert len(calls) == 4  # every tick reached the AI tick\n        for item in ticks + [marked]:\n>           assert item[\"error\"] is None, item[\"error\"]\nE           AssertionError: OSError('fixture: storage read failed')\nE           assert \"OSError('fixture: storage read failed')\" is None\n\ntests\\ui\\test_x1_tick_isolation_ui.py:557: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[OSError]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.016803999998955987,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[StateConflict]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.130945699995209,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[StateConflict]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.052808400003414135,
+      "longrepr": "kind = 'StateConflict'\nrig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001766B083750>\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001766B6A80E0>\n\n    @pytest.mark.parametrize(\"kind\", sorted(KINDS))\n    def test_ai_tick_failure_is_isolated(kind: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:\n        \"\"\"X1-TICK-<kind>\"\"\"\n        start(rig, live=True)\n        inject(rig, residue=False, fault=\"storage\")\n        calls: list[int] = []\n    \n        def failing() -> None:\n            calls.append(1)\n            raise KINDS[kind]()\n    \n        monkeypatch.setattr(rig.window.ai_bridge, \"tick\", failing)\n        ticks = [rig.tick() for _ in range(2)]\n        marked = marked_tick(rig)\n        timer = rig.timer_emit()\n        assert len(calls) == 4  # every tick reached the AI tick\n        for item in ticks + [marked]:\n>           assert item[\"error\"] is None, item[\"error\"]\nE           AssertionError: StateConflict('X1_FIXTURE_CONFLICT')\nE           assert \"StateConflict('X1_FIXTURE_CONFLICT')\" is None\n\ntests\\ui\\test_x1_tick_isolation_ui.py:557: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[StateConflict]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.01477819999854546,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[sqlite3]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.14689099999668542,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[sqlite3]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.044626299997617025,
+      "longrepr": "kind = 'sqlite3'\nrig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001766B0FE990>\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001766B342A50>\n\n    @pytest.mark.parametrize(\"kind\", sorted(KINDS))\n    def test_ai_tick_failure_is_isolated(kind: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:\n        \"\"\"X1-TICK-<kind>\"\"\"\n        start(rig, live=True)\n        inject(rig, residue=False, fault=\"storage\")\n        calls: list[int] = []\n    \n        def failing() -> None:\n            calls.append(1)\n            raise KINDS[kind]()\n    \n        monkeypatch.setattr(rig.window.ai_bridge, \"tick\", failing)\n        ticks = [rig.tick() for _ in range(2)]\n        marked = marked_tick(rig)\n        timer = rig.timer_emit()\n        assert len(calls) == 4  # every tick reached the AI tick\n        for item in ticks + [marked]:\n>           assert item[\"error\"] is None, item[\"error\"]\nE           AssertionError: OperationalError('fixture: database is locked')\nE           assert \"OperationalError('fixture: database is locked')\" is None\n\ntests\\ui\\test_x1_tick_isolation_ui.py:557: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[sqlite3]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.017396900002495386,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[KeyError]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.13281099999585422,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[KeyError]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.046833000000333413,
+      "longrepr": "kind = 'KeyError'\nrig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001766B3828A0>\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001766B0F5010>\n\n    @pytest.mark.parametrize(\"kind\", sorted(KINDS))\n    def test_chunks_failure_is_isolated(kind: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:\n        \"\"\"X1-CHUNKS-<kind>: only the tick's own chunks read fails.\"\"\"\n        start(rig, live=False)\n        inject(rig, residue=False, fault=\"storage\")\n        original = rig.library.chunks\n        fired: list[int] = []\n    \n        def chunks(session_id: str) -> Any:\n            if sys._getframe(1).f_code.co_name == \"_tick\":\n                fired.append(1)\n                raise KINDS[kind]()\n            return original(session_id)\n    \n        monkeypatch.setattr(rig.library, \"chunks\", chunks)\n        ticks = [rig.tick() for _ in range(2)]\n        marked = marked_tick(rig)\n        timer = rig.timer_emit()\n        assert len(fired) == 4\n        for item in ticks + [marked]:\n>           assert item[\"error\"] is None, item[\"error\"]\nE           AssertionError: KeyError('x1-fixture')\nE           assert \"KeyError('x1-fixture')\" is None\n\ntests\\ui\\test_x1_tick_isolation_ui.py:584: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[KeyError]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.017000799998641014,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[OSError]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.14462449999700766,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[OSError]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.05174000000261003,
+      "longrepr": "kind = 'OSError'\nrig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001766B2F7850>\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001766B0F70E0>\n\n    @pytest.mark.parametrize(\"kind\", sorted(KINDS))\n    def test_chunks_failure_is_isolated(kind: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:\n        \"\"\"X1-CHUNKS-<kind>: only the tick's own chunks read fails.\"\"\"\n        start(rig, live=False)\n        inject(rig, residue=False, fault=\"storage\")\n        original = rig.library.chunks\n        fired: list[int] = []\n    \n        def chunks(session_id: str) -> Any:\n            if sys._getframe(1).f_code.co_name == \"_tick\":\n                fired.append(1)\n                raise KINDS[kind]()\n            return original(session_id)\n    \n        monkeypatch.setattr(rig.library, \"chunks\", chunks)\n        ticks = [rig.tick() for _ in range(2)]\n        marked = marked_tick(rig)\n        timer = rig.timer_emit()\n        assert len(fired) == 4\n        for item in ticks + [marked]:\n>           assert item[\"error\"] is None, item[\"error\"]\nE           AssertionError: OSError('fixture: storage read failed')\nE           assert \"OSError('fixture: storage read failed')\" is None\n\ntests\\ui\\test_x1_tick_isolation_ui.py:584: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[OSError]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.01704500000050757,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[StateConflict]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.13767689999804134,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[StateConflict]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.048734799995145295,
+      "longrepr": "kind = 'StateConflict'\nrig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001766B2E75B0>\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001766B2F0050>\n\n    @pytest.mark.parametrize(\"kind\", sorted(KINDS))\n    def test_chunks_failure_is_isolated(kind: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:\n        \"\"\"X1-CHUNKS-<kind>: only the tick's own chunks read fails.\"\"\"\n        start(rig, live=False)\n        inject(rig, residue=False, fault=\"storage\")\n        original = rig.library.chunks\n        fired: list[int] = []\n    \n        def chunks(session_id: str) -> Any:\n            if sys._getframe(1).f_code.co_name == \"_tick\":\n                fired.append(1)\n                raise KINDS[kind]()\n            return original(session_id)\n    \n        monkeypatch.setattr(rig.library, \"chunks\", chunks)\n        ticks = [rig.tick() for _ in range(2)]\n        marked = marked_tick(rig)\n        timer = rig.timer_emit()\n        assert len(fired) == 4\n        for item in ticks + [marked]:\n>           assert item[\"error\"] is None, item[\"error\"]\nE           AssertionError: StateConflict('X1_FIXTURE_CONFLICT')\nE           assert \"StateConflict('X1_FIXTURE_CONFLICT')\" is None\n\ntests\\ui\\test_x1_tick_isolation_ui.py:584: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[StateConflict]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.015025699998659547,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[sqlite3]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.1348223999957554,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[sqlite3]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.04230380000080913,
+      "longrepr": "kind = 'sqlite3'\nrig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001766B441640>\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001766B2F1F60>\n\n    @pytest.mark.parametrize(\"kind\", sorted(KINDS))\n    def test_chunks_failure_is_isolated(kind: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:\n        \"\"\"X1-CHUNKS-<kind>: only the tick's own chunks read fails.\"\"\"\n        start(rig, live=False)\n        inject(rig, residue=False, fault=\"storage\")\n        original = rig.library.chunks\n        fired: list[int] = []\n    \n        def chunks(session_id: str) -> Any:\n            if sys._getframe(1).f_code.co_name == \"_tick\":\n                fired.append(1)\n                raise KINDS[kind]()\n            return original(session_id)\n    \n        monkeypatch.setattr(rig.library, \"chunks\", chunks)\n        ticks = [rig.tick() for _ in range(2)]\n        marked = marked_tick(rig)\n        timer = rig.timer_emit()\n        assert len(fired) == 4\n        for item in ticks + [marked]:\n>           assert item[\"error\"] is None, item[\"error\"]\nE           AssertionError: OperationalError('fixture: database is locked')\nE           assert \"OperationalError('fixture: database is locked')\" is None\n\ntests\\ui\\test_x1_tick_isolation_ui.py:584: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[sqlite3]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.017234400002053007,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_real_timer_shows_the_storage_failure",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.1393949999983306,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_real_timer_shows_the_storage_failure",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 1.268977100000484,
+      "longrepr": "rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001766AEAF350>\n\n    def test_real_timer_shows_the_storage_failure(rig: Rig) -> None:\n        \"\"\"X1-TIMER-R-S (wall clock, lenient): the real 250 ms timer, residue + live STT.\"\"\"\n        start(rig, live=True)\n        inject(rig, residue=True, fault=\"storage\")\n        seen: list[str] = []\n        with rig.monkeypatch.context() as patch:\n            patch.setattr(sys, \"excepthook\", lambda kind, value, tb: seen.append(repr(value)))\n            rig.window.timer.start(250)\n            started = time.monotonic()\n            try:\n                wait(rig.app, lambda: time.monotonic() - started >= 1.2, timeout=3)\n            finally:\n                rig.window.timer.stop()\n        facts = rig.facts()\n>       assert seen == []\nE       assert [\"ValidationE...NAVAILABLE')\"] == []\nE         \nE         Left contains 4 more items, first extra item: \"ValidationError('DELETION_HISTORY_UNAVAILABLE')\"\nE         Use -v to get more diff\n\ntests\\ui\\test_x1_tick_isolation_ui.py:605: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_real_timer_shows_the_storage_failure",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 10.027735600000597,
+      "longrepr": null
+    }
+  ]
+}

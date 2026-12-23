@@ -1,0 +1,41 @@
+{
+ "input": {
+  "path": "build/g04-f3-hold-u2-docs/r4-d06/candidate/assignments.md",
+  "bytes": 378943,
+  "sha256": "620de366a5ce33b8fdaa699005fc6f5e2c377f60d05f15afec648bbca8542c7a"
+ },
+ "output": {
+  "path": "build/g04-f3-hold-u2-docs/r4b-d06/candidate/assignments.md",
+  "bytes": 385960,
+  "sha256": "07e6a2d830e866bf05d9e01cfbca9ae9a8213b00a147926f58af52aa8609349e"
+ },
+ "rows_file_sha256": "35851afc557acc481bbbe5c62aa94c2ad9a6a22a0b8981aefec52a837cc00da7",
+ "added_after": "TEST-G16S-AUDIT-01",
+ "added_row_ids": [
+  "PRIV-QTIMER-S3-PUBLISH",
+  "TEST-UI-RECEIPT-02",
+  "GS-P01-OBS1-FIX",
+  "G09a-D28-G1U",
+  "GS-P01"
+ ],
+ "status_cell": {
+  "id": "PRIV-QTIMER-S3",
+  "before": "| PRIV-QTIMER-S3 | 미배정 후속 관측 | — | PRIV-FLAKY-02 작성자·검토자 보고 | OPEN_S3_OBSERVATION — ui/main.py 468행에서 1482행으로 이어지는 종료 callback이 삭제된 QTimer에 접근해 RuntimeError를 stderr에 남긴다. 단언 실패는 아니다. HEAD helper에서도 나는 기존 현상이며 원인은 미정이다 |\n",
+  "after": "| PRIV-QTIMER-S3 | 미배정 후속 관측 | — | PRIV-FLAKY-02 작성자·검토자 보고 | FIX_PUBLISH_CANDIDATE — 관측 원문: ui/main.py 468행에서 1482행으로 이어지는 종료 callback이 삭제된 QTimer에 접근해 RuntimeError를 stderr에 남긴다. 단언 실패는 아니다. HEAD helper에서도 나는 기존 현상이며 원인은 미정이다. 이후 root 진단 a1d0a758이 원인(지연 삭제가 queued 종료 완료보다 먼저 처리됨)을 정했고, 수정은 PRIV-QTIMER-S3-PUBLISH 행의 공개 후보 4d7b297에서 공개를 기다린다. main 공개·같은 SHA CI 성공 전에는 CLOSED가 아니다 |\n"
+ },
+ "inverse_recovers_r4_candidate": true,
+ "line_delta": 5,
+ "placeholders": {
+  "[CI 결과 대기]": 1,
+  "[공개 대기]": 5,
+  "[검토 대기]": 5,
+  "[HEAVY 결과 대기]": 1,
+  "[봉인 대기]": 1,
+  "[구현 결과 대기]": 1,
+  "[판정 대기]": 1
+ },
+ "placeholders_in_r4_candidate_unchanged": {
+  "[R16 결과 대기]": 6,
+  "[r8 판정 대기]": 5
+ }
+}

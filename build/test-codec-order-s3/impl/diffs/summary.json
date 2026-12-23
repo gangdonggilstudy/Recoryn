@@ -1,0 +1,50 @@
+{
+  "src/recoryn/schema.py": {
+    "bytes": 148323,
+    "lf_sha256": "5b3696bdb77ee82292f76ec90a3378bba23ef7a2bfe275eeecd33a3ed67e0c9b",
+    "new_file": false,
+    "plus": 1,
+    "minus": 1,
+    "lines": [
+      3988,
+      3988
+    ],
+    "CR": 0
+  },
+  "tests/fixtures/g09_inventory_native_memory_literals_v1.json": {
+    "bytes": 183259,
+    "lf_sha256": "ea7d7d143a1c151cd13fd06261c2023952929ec4408a9249e5825087f68873fe",
+    "new_file": false,
+    "plus": 4,
+    "minus": 4,
+    "lines": [
+      4936,
+      4936
+    ],
+    "CR": 0
+  },
+  "tests/unit/test_schema_catalog.py": {
+    "bytes": 4399641,
+    "lf_sha256": "4c1081173f1cd4ccc0507e11761d68a9c5dcf790cccaac9dedd7848eabdf8b98",
+    "new_file": false,
+    "plus": 24,
+    "minus": 5,
+    "lines": [
+      57282,
+      57301
+    ],
+    "CR": 0
+  },
+  "tests/integration/test_management_codec_no_io.py": {
+    "bytes": 11134,
+    "lf_sha256": "2ca7e0bf8c571cc93044a603b9b3b051dad7645d8119399eaf7c50a696f5178a",
+    "new_file": true,
+    "plus": 267,
+    "minus": 0,
+    "lines": [
+      0,
+      267
+    ],
+    "CR": 0
+  }
+}

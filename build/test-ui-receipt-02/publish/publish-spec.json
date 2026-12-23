@@ -1,5 +1,5 @@
 {
-  "branch": "task/test-ui-receipt-02-publish",
+  "branch": "task/test-ui-receipt-02-publish-r2",
   "parent": "4d7b29756915d7a9b3be243be53d34a90f6e2546",
   "message_file": "build/test-ui-receipt-02/publish/message.txt",
   "files": {

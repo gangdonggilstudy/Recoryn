@@ -1,0 +1,13 @@
+{
+ "id": "PM-45",
+ "title": "a non-browse revert returns to an origin",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "        if self.closed or browse is None:\n            return\n        self._browse = None\n        self.current = browse.shadow_policy",
+   "        if self.closed:\n            return\n        if browse is None:\n            self.current, self._generation = DEFAULT_POLICY, self._generation + 1\n            self._emit()\n            return\n        self._browse = None\n        self.current = browse.shadow_policy"
+  ]
+ ],
+ "expect": "KC-17",
+ "optional": true
+}

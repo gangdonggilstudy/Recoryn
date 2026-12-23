@@ -1,0 +1,19 @@
+{
+ "id": "MP4",
+ "desc": "재사용 때 trace 재적용 생략",
+ "expect": [
+  "RP-C03"
+ ],
+ "verdict": "KILLED",
+ "failed": [
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-C03]"
+ ],
+ "exit": 1,
+ "tail": [
+  "=========================== short test summary info ===========================",
+  "FAILED tests/unit/test_library_db_lanes.py::test_library_db_reader_reuse[G04-HU2-R17-RP-C03]",
+  "1 failed, 28 passed in 44.24s"
+ ],
+ "seconds": 48.4,
+ "runner_stderr_tail": ""
+}

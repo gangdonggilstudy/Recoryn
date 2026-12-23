@@ -1,0 +1,14 @@
+{
+ "id": "CONTROL",
+ "desc": null,
+ "expect": null,
+ "verdict": "CONTROL-PASS",
+ "failed": [],
+ "exit": 0,
+ "tail": [
+  ".............................                                            [100%]",
+  "29 passed in 42.66s"
+ ],
+ "seconds": 47.6,
+ "runner_stderr_tail": ""
+}

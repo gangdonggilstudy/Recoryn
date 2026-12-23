@@ -1,0 +1,8 @@
+{
+ "id": "MF2-4",
+ "title": "the publication wait is not recorded",
+ "file": "src/recoryn/storage/library.py",
+ "old": "        self._publication_waits.append(\n            {\"kind\": state.kind, \"seconds\": waited, \"outcome\": outcome, \"past_deadline\": past}\n        )\n",
+ "new": "        pass  # MF2-4\n",
+ "expect": "U23-V4a, U23-L1"
+}

@@ -1,0 +1,471 @@
+FFFFFFFFFFFFFFFF                                                         [100%]
+================================== FAILURES ===================================
+_____________ test_recording_facts_show_on_the_first_tick[X1-C-D] _____________
+
+case = 'X1-C-D'
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x0000017669E5A7B0>
+
+    @pytest.mark.parametrize("case", sorted(FACT_ROWS))
+    def test_recording_facts_show_on_the_first_tick(case: str, rig: Rig) -> None:
+        residue, live, fault = FACT_ROWS[case]
+        start(rig, live=live)
+        inject(rig, residue=residue, fault=fault)
+        rig.window._started_at = time.monotonic() - 3661
+        ticks = [rig.tick() for _ in range(3)]  # ticks[0] is the very first tick after the fault
+        marked = marked_tick(rig)
+        timer = rig.timer_emit()
+        indicator, warning = expected_texts(fault)
+        for item in ticks + [marked]:
+            assert item["error"] is None, item["error"]
+        for item in ticks:
+            assert item["indicator"] == indicator and item["warning"] == warning
+            assert item["elapsed"].startswith("01:01:0")
+            assert item["control_mode"] == "ACTIVE" and item["source_running"]
+            expected_state = "INTERRUPTED" if fault == "storage" and not residue else "RECORDING"
+            assert item["stored_state"] == expected_state
+            if residue:
+                assert item["captured"] == UNKNOWN_CAPTURED
+            else:
+                assert item["captured"].startswith(CAPTURED_PREFIX)
+>       assert marked["sections"] == ALL_SECTIONS
+E       AssertionError: assert {'S0 elapsed'...h': True, ...} == {'S0 elapsed'...h': True, ...}
+E         
+E         Omitting 7 identical items, use -vv to show
+E         Differing items:
+E         {'S9 before the AI tick': False} != {'S9 before the AI tick': True}
+E         Use -v to get more diff
+
+tests\ui\test_x1_tick_isolation_ui.py:514: AssertionError
+_____________ test_recording_facts_show_on_the_first_tick[X1-C-S] _____________
+
+case = 'X1-C-S'
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001766ADF8050>
+
+    @pytest.mark.parametrize("case", sorted(FACT_ROWS))
+    def test_recording_facts_show_on_the_first_tick(case: str, rig: Rig) -> None:
+        residue, live, fault = FACT_ROWS[case]
+        start(rig, live=live)
+        inject(rig, residue=residue, fault=fault)
+        rig.window._started_at = time.monotonic() - 3661
+        ticks = [rig.tick() for _ in range(3)]  # ticks[0] is the very first tick after the fault
+        marked = marked_tick(rig)
+        timer = rig.timer_emit()
+        indicator, warning = expected_texts(fault)
+        for item in ticks + [marked]:
+            assert item["error"] is None, item["error"]
+        for item in ticks:
+            assert item["indicator"] == indicator and item["warning"] == warning
+            assert item["elapsed"].startswith("01:01:0")
+            assert item["control_mode"] == "ACTIVE" and item["source_running"]
+            expected_state = "INTERRUPTED" if fault == "storage" and not residue else "RECORDING"
+            assert item["stored_state"] == expected_state
+            if residue:
+                assert item["captured"] == UNKNOWN_CAPTURED
+            else:
+                assert item["captured"].startswith(CAPTURED_PREFIX)
+>       assert marked["sections"] == ALL_SECTIONS
+E       AssertionError: assert {'S0 elapsed'...h': True, ...} == {'S0 elapsed'...h': True, ...}
+E         
+E         Omitting 7 identical items, use -vv to show
+E         Differing items:
+E         {'S9 before the AI tick': False} != {'S9 before the AI tick': True}
+E         Use -v to get more diff
+
+tests\ui\test_x1_tick_isolation_ui.py:514: AssertionError
+_____________ test_recording_facts_show_on_the_first_tick[X1-R-D] _____________
+
+case = 'X1-R-D'
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001766ADFA710>
+
+    @pytest.mark.parametrize("case", sorted(FACT_ROWS))
+    def test_recording_facts_show_on_the_first_tick(case: str, rig: Rig) -> None:
+        residue, live, fault = FACT_ROWS[case]
+        start(rig, live=live)
+        inject(rig, residue=residue, fault=fault)
+        rig.window._started_at = time.monotonic() - 3661
+        ticks = [rig.tick() for _ in range(3)]  # ticks[0] is the very first tick after the fault
+        marked = marked_tick(rig)
+        timer = rig.timer_emit()
+        indicator, warning = expected_texts(fault)
+        for item in ticks + [marked]:
+>           assert item["error"] is None, item["error"]
+E           AssertionError: ValidationError('DELETION_HISTORY_UNAVAILABLE')
+E           assert "ValidationError('DELETION_HISTORY_UNAVAILABLE')" is None
+
+tests\ui\test_x1_tick_isolation_ui.py:503: AssertionError
+___________ test_recording_facts_show_on_the_first_tick[X1-R-D-off] ___________
+
+case = 'X1-R-D-off'
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001766AF89A70>
+
+    @pytest.mark.parametrize("case", sorted(FACT_ROWS))
+    def test_recording_facts_show_on_the_first_tick(case: str, rig: Rig) -> None:
+        residue, live, fault = FACT_ROWS[case]
+        start(rig, live=live)
+        inject(rig, residue=residue, fault=fault)
+        rig.window._started_at = time.monotonic() - 3661
+        ticks = [rig.tick() for _ in range(3)]  # ticks[0] is the very first tick after the fault
+        marked = marked_tick(rig)
+        timer = rig.timer_emit()
+        indicator, warning = expected_texts(fault)
+        for item in ticks + [marked]:
+>           assert item["error"] is None, item["error"]
+E           AssertionError: ValidationError('DELETION_HISTORY_UNAVAILABLE')
+E           assert "ValidationError('DELETION_HISTORY_UNAVAILABLE')" is None
+
+tests\ui\test_x1_tick_isolation_ui.py:503: AssertionError
+_____________ test_recording_facts_show_on_the_first_tick[X1-R-S] _____________
+
+case = 'X1-R-S'
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001766AF8A9E0>
+
+    @pytest.mark.parametrize("case", sorted(FACT_ROWS))
+    def test_recording_facts_show_on_the_first_tick(case: str, rig: Rig) -> None:
+        residue, live, fault = FACT_ROWS[case]
+        start(rig, live=live)
+        inject(rig, residue=residue, fault=fault)
+        rig.window._started_at = time.monotonic() - 3661
+        ticks = [rig.tick() for _ in range(3)]  # ticks[0] is the very first tick after the fault
+        marked = marked_tick(rig)
+        timer = rig.timer_emit()
+        indicator, warning = expected_texts(fault)
+        for item in ticks + [marked]:
+>           assert item["error"] is None, item["error"]
+E           AssertionError: ValidationError('DELETION_HISTORY_UNAVAILABLE')
+E           assert "ValidationError('DELETION_HISTORY_UNAVAILABLE')" is None
+
+tests\ui\test_x1_tick_isolation_ui.py:503: AssertionError
+___________ test_recording_facts_show_on_the_first_tick[X1-R-S-off] ___________
+
+case = 'X1-R-S-off'
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001766AF1D910>
+
+    @pytest.mark.parametrize("case", sorted(FACT_ROWS))
+    def test_recording_facts_show_on_the_first_tick(case: str, rig: Rig) -> None:
+        residue, live, fault = FACT_ROWS[case]
+        start(rig, live=live)
+        inject(rig, residue=residue, fault=fault)
+        rig.window._started_at = time.monotonic() - 3661
+        ticks = [rig.tick() for _ in range(3)]  # ticks[0] is the very first tick after the fault
+        marked = marked_tick(rig)
+        timer = rig.timer_emit()
+        indicator, warning = expected_texts(fault)
+        for item in ticks + [marked]:
+>           assert item["error"] is None, item["error"]
+E           AssertionError: ValidationError('DELETION_HISTORY_UNAVAILABLE')
+E           assert "ValidationError('DELETION_HISTORY_UNAVAILABLE')" is None
+
+tests\ui\test_x1_tick_isolation_ui.py:503: AssertionError
+________ test_unisolated_ai_failure_still_follows_the_recording_facts _________
+
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001766AF01040>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001766AEACE90>
+
+    def test_unisolated_ai_failure_still_follows_the_recording_facts(
+        rig: Rig, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """X1-XO-tick: an error outside the safe set is not isolated, but comes last."""
+        start(rig, live=True)
+        inject(rig, residue=False, fault="storage")
+        calls: list[int] = []
+    
+        def failing() -> None:
+            calls.append(1)
+            raise RuntimeError("fixture: unexpected AI failure")
+    
+        monkeypatch.setattr(rig.window.ai_bridge, "tick", failing)
+        marked = marked_tick(rig)
+        assert calls == [1]
+        assert marked["error_type"] == "RuntimeError"
+>       assert marked["sections"] == ALL_SECTIONS
+E       AssertionError: assert {'S0 elapsed'...': False, ...} == {'S0 elapsed'...h': True, ...}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'S9 pending deletions': False} != {'S9 pending deletions': True}
+E         {'S2/S3/S5 indicator': False} != {'S2/S3/S5 indicator': True}
+E         {'S8 meter': False} != {'S8 meter': True}
+E         {'S9 before the AI tick': False} != {'S9 before the AI tick': True}...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests\ui\test_x1_tick_isolation_ui.py:536: AssertionError
+_________________ test_ai_tick_failure_is_isolated[KeyError] __________________
+
+kind = 'KeyError'
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001766AF038A0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001766B77B800>
+
+    @pytest.mark.parametrize("kind", sorted(KINDS))
+    def test_ai_tick_failure_is_isolated(kind: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:
+        """X1-TICK-<kind>"""
+        start(rig, live=True)
+        inject(rig, residue=False, fault="storage")
+        calls: list[int] = []
+    
+        def failing() -> None:
+            calls.append(1)
+            raise KINDS[kind]()
+    
+        monkeypatch.setattr(rig.window.ai_bridge, "tick", failing)
+        ticks = [rig.tick() for _ in range(2)]
+        marked = marked_tick(rig)
+        timer = rig.timer_emit()
+        assert len(calls) == 4  # every tick reached the AI tick
+        for item in ticks + [marked]:
+>           assert item["error"] is None, item["error"]
+E           AssertionError: KeyError('x1-fixture')
+E           assert "KeyError('x1-fixture')" is None
+
+tests\ui\test_x1_tick_isolation_ui.py:557: AssertionError
+__________________ test_ai_tick_failure_is_isolated[OSError] __________________
+
+kind = 'OSError'
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001766B080450>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001766B00A990>
+
+    @pytest.mark.parametrize("kind", sorted(KINDS))
+    def test_ai_tick_failure_is_isolated(kind: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:
+        """X1-TICK-<kind>"""
+        start(rig, live=True)
+        inject(rig, residue=False, fault="storage")
+        calls: list[int] = []
+    
+        def failing() -> None:
+            calls.append(1)
+            raise KINDS[kind]()
+    
+        monkeypatch.setattr(rig.window.ai_bridge, "tick", failing)
+        ticks = [rig.tick() for _ in range(2)]
+        marked = marked_tick(rig)
+        timer = rig.timer_emit()
+        assert len(calls) == 4  # every tick reached the AI tick
+        for item in ticks + [marked]:
+>           assert item["error"] is None, item["error"]
+E           AssertionError: OSError('fixture: storage read failed')
+E           assert "OSError('fixture: storage read failed')" is None
+
+tests\ui\test_x1_tick_isolation_ui.py:557: AssertionError
+_______________ test_ai_tick_failure_is_isolated[StateConflict] _______________
+
+kind = 'StateConflict'
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001766B083750>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001766B6A80E0>
+
+    @pytest.mark.parametrize("kind", sorted(KINDS))
+    def test_ai_tick_failure_is_isolated(kind: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:
+        """X1-TICK-<kind>"""
+        start(rig, live=True)
+        inject(rig, residue=False, fault="storage")
+        calls: list[int] = []
+    
+        def failing() -> None:
+            calls.append(1)
+            raise KINDS[kind]()
+    
+        monkeypatch.setattr(rig.window.ai_bridge, "tick", failing)
+        ticks = [rig.tick() for _ in range(2)]
+        marked = marked_tick(rig)
+        timer = rig.timer_emit()
+        assert len(calls) == 4  # every tick reached the AI tick
+        for item in ticks + [marked]:
+>           assert item["error"] is None, item["error"]
+E           AssertionError: StateConflict('X1_FIXTURE_CONFLICT')
+E           assert "StateConflict('X1_FIXTURE_CONFLICT')" is None
+
+tests\ui\test_x1_tick_isolation_ui.py:557: AssertionError
+__________________ test_ai_tick_failure_is_isolated[sqlite3] __________________
+
+kind = 'sqlite3'
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001766B0FE990>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001766B342A50>
+
+    @pytest.mark.parametrize("kind", sorted(KINDS))
+    def test_ai_tick_failure_is_isolated(kind: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:
+        """X1-TICK-<kind>"""
+        start(rig, live=True)
+        inject(rig, residue=False, fault="storage")
+        calls: list[int] = []
+    
+        def failing() -> None:
+            calls.append(1)
+            raise KINDS[kind]()
+    
+        monkeypatch.setattr(rig.window.ai_bridge, "tick", failing)
+        ticks = [rig.tick() for _ in range(2)]
+        marked = marked_tick(rig)
+        timer = rig.timer_emit()
+        assert len(calls) == 4  # every tick reached the AI tick
+        for item in ticks + [marked]:
+>           assert item["error"] is None, item["error"]
+E           AssertionError: OperationalError('fixture: database is locked')
+E           assert "OperationalError('fixture: database is locked')" is None
+
+tests\ui\test_x1_tick_isolation_ui.py:557: AssertionError
+__________________ test_chunks_failure_is_isolated[KeyError] __________________
+
+kind = 'KeyError'
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001766B3828A0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001766B0F5010>
+
+    @pytest.mark.parametrize("kind", sorted(KINDS))
+    def test_chunks_failure_is_isolated(kind: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:
+        """X1-CHUNKS-<kind>: only the tick's own chunks read fails."""
+        start(rig, live=False)
+        inject(rig, residue=False, fault="storage")
+        original = rig.library.chunks
+        fired: list[int] = []
+    
+        def chunks(session_id: str) -> Any:
+            if sys._getframe(1).f_code.co_name == "_tick":
+                fired.append(1)
+                raise KINDS[kind]()
+            return original(session_id)
+    
+        monkeypatch.setattr(rig.library, "chunks", chunks)
+        ticks = [rig.tick() for _ in range(2)]
+        marked = marked_tick(rig)
+        timer = rig.timer_emit()
+        assert len(fired) == 4
+        for item in ticks + [marked]:
+>           assert item["error"] is None, item["error"]
+E           AssertionError: KeyError('x1-fixture')
+E           assert "KeyError('x1-fixture')" is None
+
+tests\ui\test_x1_tick_isolation_ui.py:584: AssertionError
+__________________ test_chunks_failure_is_isolated[OSError] ___________________
+
+kind = 'OSError'
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001766B2F7850>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001766B0F70E0>
+
+    @pytest.mark.parametrize("kind", sorted(KINDS))
+    def test_chunks_failure_is_isolated(kind: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:
+        """X1-CHUNKS-<kind>: only the tick's own chunks read fails."""
+        start(rig, live=False)
+        inject(rig, residue=False, fault="storage")
+        original = rig.library.chunks
+        fired: list[int] = []
+    
+        def chunks(session_id: str) -> Any:
+            if sys._getframe(1).f_code.co_name == "_tick":
+                fired.append(1)
+                raise KINDS[kind]()
+            return original(session_id)
+    
+        monkeypatch.setattr(rig.library, "chunks", chunks)
+        ticks = [rig.tick() for _ in range(2)]
+        marked = marked_tick(rig)
+        timer = rig.timer_emit()
+        assert len(fired) == 4
+        for item in ticks + [marked]:
+>           assert item["error"] is None, item["error"]
+E           AssertionError: OSError('fixture: storage read failed')
+E           assert "OSError('fixture: storage read failed')" is None
+
+tests\ui\test_x1_tick_isolation_ui.py:584: AssertionError
+_______________ test_chunks_failure_is_isolated[StateConflict] ________________
+
+kind = 'StateConflict'
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001766B2E75B0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001766B2F0050>
+
+    @pytest.mark.parametrize("kind", sorted(KINDS))
+    def test_chunks_failure_is_isolated(kind: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:
+        """X1-CHUNKS-<kind>: only the tick's own chunks read fails."""
+        start(rig, live=False)
+        inject(rig, residue=False, fault="storage")
+        original = rig.library.chunks
+        fired: list[int] = []
+    
+        def chunks(session_id: str) -> Any:
+            if sys._getframe(1).f_code.co_name == "_tick":
+                fired.append(1)
+                raise KINDS[kind]()
+            return original(session_id)
+    
+        monkeypatch.setattr(rig.library, "chunks", chunks)
+        ticks = [rig.tick() for _ in range(2)]
+        marked = marked_tick(rig)
+        timer = rig.timer_emit()
+        assert len(fired) == 4
+        for item in ticks + [marked]:
+>           assert item["error"] is None, item["error"]
+E           AssertionError: StateConflict('X1_FIXTURE_CONFLICT')
+E           assert "StateConflict('X1_FIXTURE_CONFLICT')" is None
+
+tests\ui\test_x1_tick_isolation_ui.py:584: AssertionError
+__________________ test_chunks_failure_is_isolated[sqlite3] ___________________
+
+kind = 'sqlite3'
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001766B441640>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001766B2F1F60>
+
+    @pytest.mark.parametrize("kind", sorted(KINDS))
+    def test_chunks_failure_is_isolated(kind: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:
+        """X1-CHUNKS-<kind>: only the tick's own chunks read fails."""
+        start(rig, live=False)
+        inject(rig, residue=False, fault="storage")
+        original = rig.library.chunks
+        fired: list[int] = []
+    
+        def chunks(session_id: str) -> Any:
+            if sys._getframe(1).f_code.co_name == "_tick":
+                fired.append(1)
+                raise KINDS[kind]()
+            return original(session_id)
+    
+        monkeypatch.setattr(rig.library, "chunks", chunks)
+        ticks = [rig.tick() for _ in range(2)]
+        marked = marked_tick(rig)
+        timer = rig.timer_emit()
+        assert len(fired) == 4
+        for item in ticks + [marked]:
+>           assert item["error"] is None, item["error"]
+E           AssertionError: OperationalError('fixture: database is locked')
+E           assert "OperationalError('fixture: database is locked')" is None
+
+tests\ui\test_x1_tick_isolation_ui.py:584: AssertionError
+__________________ test_real_timer_shows_the_storage_failure __________________
+
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001766AEAF350>
+
+    def test_real_timer_shows_the_storage_failure(rig: Rig) -> None:
+        """X1-TIMER-R-S (wall clock, lenient): the real 250 ms timer, residue + live STT."""
+        start(rig, live=True)
+        inject(rig, residue=True, fault="storage")
+        seen: list[str] = []
+        with rig.monkeypatch.context() as patch:
+            patch.setattr(sys, "excepthook", lambda kind, value, tb: seen.append(repr(value)))
+            rig.window.timer.start(250)
+            started = time.monotonic()
+            try:
+                wait(rig.app, lambda: time.monotonic() - started >= 1.2, timeout=3)
+            finally:
+                rig.window.timer.stop()
+        facts = rig.facts()
+>       assert seen == []
+E       assert ["ValidationE...NAVAILABLE')"] == []
+E         
+E         Left contains 4 more items, first extra item: "ValidationError('DELETION_HISTORY_UNAVAILABLE')"
+E         Use -v to get more diff
+
+tests\ui\test_x1_tick_isolation_ui.py:605: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-D]
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-S]
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D]
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D-off]
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S]
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S-off]
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_unisolated_ai_failure_still_follows_the_recording_facts
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[KeyError]
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[OSError]
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[StateConflict]
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[sqlite3]
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[KeyError]
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[OSError]
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[StateConflict]
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[sqlite3]
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_real_timer_shows_the_storage_failure
+16 failed in 36.27s

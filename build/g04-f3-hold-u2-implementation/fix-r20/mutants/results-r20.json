@@ -1,0 +1,73 @@
+{
+ "CONTROL": {
+  "failed": [],
+  "verdict": "CONTROL_PASS"
+ },
+ "MR20-P1": {
+  "failed": [
+   "R20-P2",
+   "R20-P3",
+   "R20-P4",
+   "R20-P5",
+   "R20-P6",
+   "R20-P7"
+  ],
+  "verdict": "KILLED"
+ },
+ "MR20-P2": {
+  "failed": [
+   "R20-P3"
+  ],
+  "verdict": "KILLED"
+ },
+ "MR20-P3": {
+  "failed": [
+   "R20-P4"
+  ],
+  "verdict": "KILLED"
+ },
+ "MR20-P4": {
+  "failed": [],
+  "verdict": "SURVIVED",
+  "equivalence": "every write of _published_observation (library.py 740, 1104, 5227, 5658) comes with a new _intent_journal object (740, 1106, 5656) or a journal write in deletion-journal that changes the directory stamp and _intent_stamp (5227): the identity or stamp condition already rejects"
+ },
+ "MR20-P5": {
+  "failed": [
+   "R20-P6",
+   "R20-P7"
+  ],
+  "verdict": "KILLED"
+ },
+ "MR20-P6": {
+  "failed": [
+   "R20-P7"
+  ],
+  "verdict": "KILLED"
+ },
+ "MR20-P7": {
+  "failed": [
+   "R20-P8"
+  ],
+  "verdict": "KILLED"
+ },
+ "MR20-P8": {
+  "failed": [
+   "R20-P1",
+   "R20-P7",
+   "R20-P8"
+  ],
+  "verdict": "KILLED"
+ },
+ "MR20-S1": {
+  "failed": [
+   "test_depth4_shards_partition_the_depth"
+  ],
+  "verdict": "KILLED"
+ },
+ "MR20-S2": {
+  "failed": [
+   "test_depth4_shards_partition_the_depth"
+  ],
+  "verdict": "KILLED"
+ }
+}

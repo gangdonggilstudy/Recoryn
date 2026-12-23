@@ -1,0 +1,125 @@
+{
+ "counts": {
+  "a": 12,
+  "b": 5,
+  "c": 16,
+  "total": 33
+ },
+ "layers": {
+  "a": {
+   "unit": 10,
+   "ui": 2
+  },
+  "b": {
+   "unit": 4,
+   "integration": 1
+  },
+  "c": {
+   "ui": 14,
+   "unit": 2
+  }
+ },
+ "e_rows": {
+  "G13B-E-01": [
+   "whisper",
+   "Yes",
+   "none"
+  ],
+  "G13B-E-02": [
+   "whisper",
+   "Yes",
+   "session"
+  ],
+  "G13B-E-03": [
+   "whisper",
+   "No",
+   "none"
+  ],
+  "G13B-E-04": [
+   "whisper",
+   "No",
+   "session"
+  ],
+  "G13B-E-05": [
+   "whisper",
+   "Esc",
+   "none"
+  ],
+  "G13B-E-06": [
+   "whisper",
+   "Esc",
+   "session"
+  ],
+  "G13B-E-07": [
+   "diarization",
+   "Yes",
+   "none"
+  ],
+  "G13B-E-08": [
+   "diarization",
+   "Yes",
+   "session"
+  ],
+  "G13B-E-09": [
+   "diarization",
+   "No",
+   "none"
+  ],
+  "G13B-E-10": [
+   "diarization",
+   "No",
+   "session"
+  ],
+  "G13B-E-11": [
+   "diarization",
+   "Esc",
+   "none"
+  ],
+  "G13B-E-12": [
+   "diarization",
+   "Esc",
+   "session"
+  ]
+ },
+ "ids": {
+  "a": [
+   "G13B-A-01",
+   "G13B-A-02",
+   "G13B-A-03",
+   "G13B-A-04",
+   "G13B-A-05",
+   "G13B-A-06",
+   "G13B-A-07",
+   "G13B-A-08",
+   "G13B-A-09",
+   "G13B-A-10",
+   "G13B-A-11",
+   "G13B-A-12"
+  ],
+  "b": [
+   "G13B-G-01",
+   "G13B-G-02",
+   "G13B-G-03",
+   "G13B-G-04",
+   "G13B-G-05"
+  ],
+  "c": [
+   "G13B-E-01",
+   "G13B-E-02",
+   "G13B-E-03",
+   "G13B-E-04",
+   "G13B-E-05",
+   "G13B-E-06",
+   "G13B-E-07",
+   "G13B-E-08",
+   "G13B-E-09",
+   "G13B-E-10",
+   "G13B-E-11",
+   "G13B-E-12",
+   "G13B-F-01",
+   "G13B-F-02",
+   "G13B-I-01",
+   "G13B-I-02"
+  ]
+ }
+}

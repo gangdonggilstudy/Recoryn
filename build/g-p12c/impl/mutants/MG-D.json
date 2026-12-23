@@ -1,0 +1,6 @@
+{
+ "file": "src/recoryn/ui/content.py",
+ "old": "            active = self.store.active_transcript(self.session_id)\n        except _UNREADABLE_ERRORS as error:\n",
+ "new": "            active = self.store.active_transcript(self.session_id)\n        except () as error:\n",
+ "expect": "D INTENT/HISTORY"
+}

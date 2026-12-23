@@ -1,0 +1,6 @@
+{
+ "file": "src/recoryn/storage/library.py",
+ "old": "        journal = safe_path(self.root, \"deletion-journal\")  # safe_path ends with check_path\n",
+ "new": "        journal = safe_path(self.root, \"deletion-journal\")  # safe_path ends with check_path\n        check_path(journal)\n",
+ "expect": "R19-E1 (one more walk per listing)"
+}

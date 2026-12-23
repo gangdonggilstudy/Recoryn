@@ -1,0 +1,7 @@
+{
+ "id": "MV2",
+ "desc": "supplementary-plane term removed (author MX-2)",
+ "file": "src/recoryn/schema.py",
+ "old": "        or (2 * (len(value) + sum(ord(c) > 0xFFFF for c in value)) > 510)\n",
+ "new": "        or (2 * len(value) > 510)\n"
+}

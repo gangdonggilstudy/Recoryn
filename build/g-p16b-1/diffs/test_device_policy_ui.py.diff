@@ -1,0 +1,12 @@
+--- /c/Users/gangd/AppData/Local/Temp/claude/e47d15555ed7cfa9/bc6f0863-aa71-4766-a04d-beca6103dbe0/scratchpad/gp16b1/base.tmp	2026-12-23 18:20:54.140570400 +0900
++++ candidate/tests/ui/test_device_policy_ui.py	2026-12-23 17:36:48.169809100 +0900
+@@ -697,7 +697,8 @@
+         spin(env.app, lambda: store.calls == ["load", "save"])
+     elif state in ("SAVED", "SAVE_FAILED", "CONFLICT"):
+         if state == "CONFLICT":  # another app writes after this window read the file
+-            assert DevicePolicyStore(path).save(FALLBACK, observed_revision=None).state == "SAVED"
++            other = DevicePolicyStore(path)  # G-P16b: it read the file before saving
++            assert other.save(FALLBACK, observed_revision=other.load().revision).state == "SAVED"
+         select(env.app, env.window, CPU)
+     return store, path
+ 

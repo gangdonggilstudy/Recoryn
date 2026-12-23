@@ -1,0 +1,4 @@
+                    self._sql_fenced.add(session_id)
+
+--- REPLACE WITH ---
+                    pass  # mutant: lose uncertainty fence

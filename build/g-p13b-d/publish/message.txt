@@ -1,0 +1,10 @@
+docs: correct the reason for refusing both vocabulary files
+
+The case document and the artifacts module comment said a folder
+holding both vocabulary forms is ambiguous, as if the SDK required one.
+Correct the reason: either form is optional and, with both, CTranslate2
+uses vocabulary.json and ignores vocabulary.txt. G13 still refuses both
+by policy so an unused file never enters the digest; behavior is
+unchanged. The comment stays on the same three lines and the module's
+syntax tree is unchanged. Record the independent review in
+docs/reviews/g-p13b-d-review.md.

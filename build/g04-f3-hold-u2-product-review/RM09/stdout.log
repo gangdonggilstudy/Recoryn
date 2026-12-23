@@ -1,0 +1,196 @@
+.F                                                                       [100%]
+================================== FAILURES ===================================
+____________________ test_management_deadline[G04-HU2-D10] ____________________
+
+case = 10
+tmp_path = WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/RM09/pytest-temp/test_management_deadline_G04_H0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000141CF58AFD0>
+
+    @pytest.mark.parametrize("case", range(1, 13), ids=[f"G04-HU2-D{i:02d}" for i in range(1, 13)])
+    def test_management_deadline(case, tmp_path, monkeypatch):
+        if case in (1, 8):
+            with monkeypatch.context() as subpatch:
+                proof_deadline_subtrace(tmp_path, subpatch, 1 if case == 1 else 2)
+        with monkeypatch.context() as patch:
+>           registration_case(tmp_path, patch, case)
+
+tests\integration\test_management_commit_isolation.py:1302: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+tmp_path = WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/RM09/pytest-temp/test_management_deadline_G04_H0')
+patch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000141CF9671D0>
+case = 10, timeout_ms = 5000
+
+    def registration_case(tmp_path, patch, case, *, timeout_ms=5000):
+        root = tmp_path / f"deadline-{case}-{timeout_ms}"
+        # D12 alone changes the original connection policy, before the actual owner
+        # reads it. This is not a fake clock or a mutation of the borrowed timeout.
+        with patch.context() as setup:
+            native_connect = sqlite3.connect
+    
+            def connect(database, *args, **kwargs):
+                connection = native_connect(database, *args, **kwargs)
+                if str(database) == str(root / "library.sqlite") and not kwargs.get("uri"):
+                    connection.execute(f"PRAGMA busy_timeout={timeout_ms}").close()
+                return connection
+    
+            setup.setattr(sqlite3, "connect", connect)
+            library = Library(root)
+        library.create_session("blocker")
+        recorder = RecordingService(
+            library, {"mic": AudioFormat(48000, 1)}, session_id="capture", source_managed=True
+        )
+        source = SyntheticSource(recorder)
+        recorder.start()
+        owner, queue = library._sql_owner, library._sql_owner.coordinator
+        assert owner.original_timeout_ms == timeout_ms
+        entered, done, pending, busy = (threading.Event() for _ in range(4))
+        requests, errors, capabilities = [], [], []
+        state = {"case": case, "sql": [], "native_errors": [], "injected": [], "busy": busy}
+        if case in (6, 7):
+            fault = sqlite3.OperationalError(
+                "database table is locked" if case == 6 else "disk I/O error"
+            )
+            fault.sqlite_errorcode = 262 if case == 6 else 10
+            fault.sqlite_errorname = "SQLITE_LOCKED_SHAREDCACHE" if case == 6 else "SQLITE_IOERR"
+            state["fault"] = fault
+        original_request, original_register = queue.request, library.register_chunk
+        original_native, original_wait = lanes._ConnectionLoan._check, library_module._registration_wait
+        stamps, lease_cuts = {}, []
+        signals, resumes = [threading.Event() for _ in range(4)], [threading.Event() for _ in range(4)]
+        retry_index = [0]
+    
+        def request(*args, **kwargs):
+            result = original_request(*args, **kwargs)
+            if result.kind == "capture":
+                requests.append(result)
+                stamps["enqueue"] = time.monotonic()
+                pending.set()
+            return result
+    
+        def register(capability):
+            capabilities.append(capability)
+            stamps["entry"] = time.monotonic()
+            entered.set()
+            try:
+                result = original_register(capability)
+                stamps["success"] = time.monotonic()
+                return result
+            except BaseException as error:
+                errors.append(error)
+                stamps["failure"] = time.monotonic()
+                raise
+            finally:
+                done.set()
+    
+        def native(loan):
+            result = original_native(loan)
+            if loan.owner is owner and loan.request is not None and loan.request.kind == "capture":
+                return RegistrationNative(result, state)
+            return result
+    
+        def retry(delay):
+            if case == 11 and threading.current_thread() is recorder._sealer and state["native_errors"]:
+                index = retry_index[0]
+                if index < 4:
+                    retry_index[0] += 1
+                    actual = requests[0]
+                    lease_cuts.append(
+                        {
+                            "held": [name for name, _ in actual.held],
+                            "ordinal": actual.ordinal,
+                            "created": actual.created,
+                            "deadline": actual.deadline,
+                            "state": actual.state,
+                        }
+                    )
+                    signals[index].set()
+                    wait(resumes[index], "next actual lower-lease cut")
+            return original_wait(delay)
+    
+        patch.setattr(queue, "request", request)
+        patch.setattr(lanes._ConnectionLoan, "_check", native)
+        patch.setattr(library, "register_chunk", register)
+        patch.setattr(library_module, "_registration_wait", retry)
+        peer, close_actor = None, None
+        held_raw = []
+        try:
+            if case in (3, 4, 5, 8, 11):
+                peer = sqlite3.connect(
+                    library.db_path, timeout=5, check_same_thread=False, isolation_level=None
+                )
+                assert peer.execute("PRAGMA journal_mode").fetchone()[0].lower() == "wal"
+                peer.execute("PRAGMA foreign_keys=ON").close()
+                peer.execute("PRAGMA synchronous=FULL").close()
+                peer.execute("BEGIN IMMEDIATE").close()
+                peer.execute(
+                    "UPDATE sessions SET manifest_sync_pending=manifest_sync_pending WHERE session_id='blocker'"
+                ).close()
+    
+            def feed():
+                assert all(ok for _, _, ok in source.feed(range(200)))
+                wait(pending, "one genuine capture request")
+    
+            if case in (1, 2, 8, 9, 10):
+                with manager_held(library):
+                    feed()
+                    if case in (1, 10):
+                        wait(done, "permit expiry while original M remains active")
+                        assert state["sql"] == []
+                        assert requests[0].state == "EXPIRED"
+                    elif case in (2, 8):
+                        time.sleep(0.1)  # D delay is measured and belongs to the original deadline.
+                        assert not done.is_set()
+                    else:
+                        close_actor = _actor(library.close)
+                        wait(done, "queued register must observe closing before permit expiry")
+                        assert type(errors[0]) is ValueError
+                        assert errors[0].args == ("Library is closed",)
+                        assert state["sql"] == []
+            else:
+                feed()
+            if case in (3, 4, 5, 8, 11):
+                wait(busy, "actual production BEGIN must return native BUSY")
+                assert {error.sqlite_errorcode & 255 for error in state["native_errors"]} == {5}
+                assert not any(error.sqlite_errorcode & 255 == 6 for error in state["native_errors"])
+                if case in (3, 5):
+                    peer.rollback()
+                elif case == 11:
+                    resources = [
+                        library._sql_h._mutex,
+                        library._sql_gate("capture")._mutex,
+                        owner._slots["W"].mutex,
+                    ]
+                    for index in range(4):
+                        wait(signals[index], "native BUSY then H/K/C retry")
+                        assert lease_cuts[-1]["held"] == []
+                        assert lease_cuts[-1]["state"] == "PENDING"
+                        if held_raw:
+                            held_raw.pop().release()
+                        if index < 3:
+                            assert resources[index].acquire(blocking=False)
+                            held_raw.append(resources[index])
+                        if index == 0:
+                            peer.rollback()
+                        resumes[index].set()
+            wait(done, "actual registration outcome")
+            if case in (1, 4, 6, 8, 10):
+                assert len(errors) == 1
+                assert type(errors[0]) is sqlite3.OperationalError
+                if case in (4, 8):
+                    assert errors[0] is state["native_errors"][-1]
+                elif case == 6:
+                    assert errors[0] is state["fault"]
+                    assert errors[0].args == ("database table is locked",)
+                    assert errors[0].sqlite_errorcode == 262
+                    assert state["native_errors"] == []
+                else:
+                    assert errors[0].args == ("database is locked",)
+>                   assert errors[0].sqlite_errorcode == 5
+E                   AssertionError: assert 6 == 5
+E                    +  where 6 = OperationalError('database is locked').sqlite_errorcode
+
+tests\integration\test_management_commit_isolation.py:418: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D10]
+1 failed, 1 passed in 6.77s

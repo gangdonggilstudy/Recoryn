@@ -1,0 +1,24 @@
+{
+  "pid": 10160,
+  "ppid": 27516,
+  "python": "C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+  "python_sha256": "03573716a7fcbd8b7fed8fe0163bbfbd3a852546920d6a666123f307c8dac7d9",
+  "version": "3.13.1 (tags/v3.13.1:0671451, Dec  3 2024, 19:06:28) [MSC v.1942 64 bit (AMD64)]",
+  "site_packages": "D:\\project\\Recoryn\\.venv\\Lib\\site-packages",
+  "script_sha256": "758049d51d0e3ee4954ece32017e8630be48390da641d0a1e2b2173c05b55acd",
+  "cwd": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r1\\soft-stack-base-lf\\tree",
+  "PYTHONPATH": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r1\\soft-stack-base-lf\\tree\\src",
+  "TEMP": "C:\\Users\\gangd\\AppData\\Local\\Temp\\recoryn-pb-gp12c\\soft-stack-base-lf\\temp",
+  "flags": [
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-W",
+    "error::ResourceWarning",
+    "--basetemp=C:\\Users\\gangd\\AppData\\Local\\Temp\\recoryn-pb-gp12c\\soft-stack-base-lf\\basetemp",
+    "--junitxml=D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r1\\soft-stack-base-lf\\results.xml"
+  ],
+  "selection": [
+    "tests/ui/test_pb_gp12c_combined_variant.py::test_pb_combined_soft"
+  ]
+}

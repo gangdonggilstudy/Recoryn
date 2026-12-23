@@ -1,0 +1,10 @@
+{
+  "id": "G-P16b-DECISIONS-R2",
+  "at": "2026-12-23T07:16:56Z",
+  "by": "rcy-claude04 (root)",
+  "input": "build/g-p16b-contract/r2/report.md 80d4dab5bafa0824",
+  "R2-I1": "accept: non-restore programmatic selection is BROWSING (production has none outside the restore guard); X-02 expectation RESTORED -> BROWSING",
+  "R2-I2": "accept: revert announcements urgent ASSERTIVE 1, hidden RESTORED POLITE 1, SAVED 0",
+  "R2-I3": "accept: revert target is the state that would show without browsing; load or re-query RESTORED during browsing replaces origin; save responses do not change origin",
+  "review": "root subagent non-author recheck r2"
+}

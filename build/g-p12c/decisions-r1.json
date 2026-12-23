@@ -1,0 +1,15 @@
+{
+  "id": "G-P12c-DECISIONS-R1",
+  "at": "2026-12-23T01:27:31Z",
+  "by": "rcy-claude04 (root verdict)",
+  "inputs": {
+    "report": "build/g-p12c/report.md dfac1d5b",
+    "scope": "build/g-p12c/scope-draft.md",
+    "root_eval": "build/g-p12c/root-eval/eval.md 1ce32260cbedc9d1"
+  },
+  "severity": "S3 kept: the MainWindow._tick skip happens for one tick per key change (_last_snapshot assigned before load, no Job heartbeat); skipped alerts/indicators/meters are state values redrawn next tick; recording thread unaffected",
+  "decisions": "adopt all 8 recommendations with conditions: separate the KeyError (missing/folder-only, C3) message from the deleted-session message (no false deletion notice); add the select_version completion path (content.py:686, F7); grow the case space to 32 rows and 11 mutants so finally-restore vs read-before-assign and the KeyError message are distinguishable; add a T axis to IDs so real _tick rows do not collide with C1/C2; fix the section 7 row counts (F3) and the other factual items F1-F7",
+  "coupling": "no file overlap with GS-P01b, but align R4/R6 injection points, C-R4 ordering vs T-row oracles, and the panel unavailable-state definition with GS-P01b; GS-P03a/GS-P09 serial after G-P12c (same content.py)",
+  "X-1": "out of scope: possible repeated _live_tick failure during recording with a .tmp- residue and live transcription on, hiding storage-error display every tick; reproduce one row now (root subagent) to grade (S2 candidate, S1 review if confirmed); decision GD-26 (_tick order/isolation) after the repro",
+  "next": "p8 scope r2 after GS-P01b (author); implementation later by a non-p8 session"
+}

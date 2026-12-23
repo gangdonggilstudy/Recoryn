@@ -1,0 +1,6 @@
+{
+ "file": "src/recoryn/storage/_library_db.py",
+ "old": "        self.reusable = False\n        return self._check()\n",
+ "new": "        return self._check()\n",
+ "expect": "lane-audit operational R close (a _raw() reader kept idle)"
+}

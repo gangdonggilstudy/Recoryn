@@ -1,0 +1,25 @@
+{
+ "module": "tests/ui/test_basis_a11y_ui.py",
+ "tree": "4d7b297 + candidate 3 files, LF",
+ "module_sha256": "11f16d0c847ea1064c0c29a0ecdd426f11066b1998964612385cda30336ee7a5",
+ "memory_before": "RAM 11.1 GB, commit 7.3 GB",
+ "started": "2026-12-22T19:12:09+00:00",
+ "seconds": 63.6,
+ "ended": "2026-12-22T19:13:13+00:00",
+ "memory_after": "RAM 12.7 GB, commit 9.2 GB",
+ "exit": 0,
+ "tail": [
+  "........................................................................ [ 97%]",
+  "..............................                                           [100%]",
+  "1254 passed in 62.26s (0:01:02)"
+ ],
+ "junit": {
+  "tests": "1254",
+  "failures": "0",
+  "errors": "0",
+  "skipped": "0",
+  "time": "61.974"
+ },
+ "not_passed": [],
+ "temp_removed": true
+}

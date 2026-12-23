@@ -1,0 +1,1116 @@
+{
+  "exit": 1,
+  "child_wall": 11.273881599998276,
+  "config": {
+    "rootpath": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree",
+    "inipath": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\pyproject.toml",
+    "invocation": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree"
+  },
+  "origins": {
+    "recoryn": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\__init__.py",
+    "recoryn.domain": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\domain\\__init__.py",
+    "recoryn.capture.queue": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\capture\\queue.py",
+    "recoryn.capture.synthetic": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\capture\\synthetic.py",
+    "recoryn.capture": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\capture\\__init__.py",
+    "recoryn.domain.capture_health": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\domain\\capture_health.py",
+    "recoryn.storage._safe": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\storage\\_safe.py",
+    "recoryn.storage._coordination": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\storage\\_coordination.py",
+    "recoryn.storage.chunks": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\storage\\chunks.py",
+    "recoryn.storage.deletion_history": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\storage\\deletion_history.py",
+    "recoryn.storage.library": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\storage\\library.py",
+    "recoryn.storage": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\storage\\__init__.py",
+    "recoryn.app.recording": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\app\\recording.py",
+    "recoryn.app": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\app\\__init__.py",
+    "recoryn.models.manager": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\models\\manager.py",
+    "recoryn.models.resource_catalog": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\models\\resource_catalog.py",
+    "recoryn.models.resources": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\models\\resources.py",
+    "recoryn.models": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\models\\__init__.py",
+    "recoryn.app.device_policy": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\app\\device_policy.py",
+    "recoryn.jobs.failures": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\jobs\\failures.py",
+    "recoryn.jobs": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\jobs\\__init__.py",
+    "recoryn.app.status": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\app\\status.py",
+    "recoryn.app.desktop": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\app\\desktop.py",
+    "recoryn.content.models": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\content\\models.py",
+    "recoryn.content.store": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\content\\store.py",
+    "recoryn.content": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\content\\__init__.py",
+    "recoryn.ui": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\ui\\__init__.py",
+    "recoryn.ui.a11y": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\ui\\a11y.py",
+    "recoryn.audio.alignment": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\audio\\alignment.py",
+    "recoryn.audio.processing": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\audio\\processing.py",
+    "recoryn.audio": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\audio\\__init__.py",
+    "recoryn.app.media": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\app\\media.py",
+    "recoryn.security._core": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\security\\_core.py",
+    "recoryn.security.consent": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\security\\consent.py",
+    "recoryn.security.cost": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\security\\cost.py",
+    "recoryn.security._secrets": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\security\\_secrets.py",
+    "recoryn.security.vault": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\security\\vault.py",
+    "recoryn.security.credentials": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\security\\credentials.py",
+    "recoryn.security.cost_catalog": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\security\\cost_catalog.py",
+    "recoryn.security.ledger": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\security\\ledger.py",
+    "recoryn.security.transport": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\security\\transport.py",
+    "recoryn.security.gateway": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\security\\gateway.py",
+    "recoryn.security": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\security\\__init__.py",
+    "recoryn.providers.contracts": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\providers\\contracts.py",
+    "recoryn.providers.facts": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\providers\\facts.py",
+    "recoryn.providers": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\providers\\__init__.py",
+    "recoryn.app.ai": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\app\\ai.py",
+    "recoryn.app.inference": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\app\\inference.py",
+    "recoryn.models.gpu_inventory": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\models\\gpu_inventory.py",
+    "recoryn.ui.content": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\ui\\content.py",
+    "recoryn.ui.pcm_playback": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\ui\\pcm_playback.py",
+    "recoryn.ui.tasks": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\ui\\tasks.py",
+    "recoryn.ui.ai_bridge": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\ui\\ai_bridge.py",
+    "recoryn.app.history": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\app\\history.py",
+    "recoryn.app.power": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\app\\power.py",
+    "recoryn.app.recovery": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\app\\recovery.py",
+    "recoryn.ui.main": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\ui\\main.py",
+    "recoryn.ui.privacy": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\ui\\privacy.py",
+    "recoryn.models.artifacts": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\models\\artifacts.py",
+    "recoryn.models._artifact_io": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\models\\_artifact_io.py",
+    "recoryn.models.gpu_runtime": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\models\\gpu_runtime.py",
+    "recoryn.ui.models": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\ui\\models.py",
+    "recoryn.ui.power": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\ui\\power.py",
+    "recoryn.ui.meter": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\stack-base-lf\\tree\\src\\recoryn\\ui\\meter.py"
+  },
+  "files_unchanged": true,
+  "file_count": 487,
+  "nodes": [
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_census",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-INTENT]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-HISTORY]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-INTENT]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-HISTORY]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-INTENT]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-HISTORY]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-INTENT]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-HISTORY]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-INTENT]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-HISTORY]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-NONE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-NONE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-NONE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-NONE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-NONE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-NONE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-GONE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-GONE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-GONE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-GONE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT-REAL]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY-REAL]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT-U-MOVED]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY-U-MOVED]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-OUTSIDE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-OUTSIDE]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D2-INTENT]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('Session has a deletion intent')]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_SESSION_DELETED')]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('DELETION_HISTORY_UNAVAILABLE')]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[ValidationError('DELETION_HISTORY_UNAVAILABLE')]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[KeyError('vanished')]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_SESSION_MISSING')]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[ValidationError('CONTENT_REVISION_INTEGRITY')]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_STORE_CLOSED')]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C3-MISSING-T]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C1-INTENT-T]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C1-HISTORY-T]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_combined_row[G12C-C2-INTENT-AP1-T]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_combined_row[G12C-C2-INTENT-T-AP1]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-GUARD-T]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-DELETE-T]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-EMPTY-T]",
+    "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_panel[G12C-N-PANEL]"
+  ],
+  "errors": [],
+  "phases": [
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_census",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0036925000022165477,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_census",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.00028870000096503645,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_census",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00016769999638199806,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.04237980000470998,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.07717039999988629,
+      "longrepr": "row = 'G12C-A-INTENT'\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E4C32510>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\n\n    @pytest.mark.parametrize(\"row\", PANEL_ROWS)\n    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:\n        path, fault, axis = parse(row)\n        if path == \"A\":\n>           run_a(world, app, fault, axis)\n\ntests\\ui\\test_content_deletion_slots_ui.py:684: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E4C32510>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\nfault = 'INTENT', axis = None\n\n    def run_a(world: World, app: QApplication, fault: str, axis: str | None) -> None:\n        \"\"\"A: select_candidate -> (worker commit) -> done -> _refresh_candidates; focus restore.\"\"\"\n        ids = world.session(\"a\", candidate=True)\n        world.window.session = \"a\"\n        bridge = None\n        written, go = threading.Event(), threading.Event()\n        workers: list[str] = []\n        if axis == \"REAL\":\n            bridge = bridge_for(world)\n            panel, said = world.panel(bridge.operation)\n            bridge.panel = panel\n            real_select = world.content.select_summary_candidate\n    \n            def held_select(*args: Any, **kwargs: Any) -> Any:\n                value = real_select(*args, **kwargs)  # the write commits on the worker thread\n                workers.append(threading.current_thread().name)\n                written.set()\n                assert go.wait(10), \"the GUI never released the worker\"\n                return value\n    \n            world.content.select_summary_candidate = held_select  # type: ignore[method-assign]\n            split = None\n        else:\n            split = Split()\n            panel, said = world.panel(split)\n        panel.load(\"a\")\n        panel.summary_candidates.setCurrentIndex(panel.summary_candidates.findData(ids[\"cand\"]))\n        panel.select_summary_button.setFocus()\n        app.processEvents()\n        assert QApplication.focusWidget() is panel.select_summary_button\n        restores, errors, announced = len(world.restores), len(world.slot_errors), len(said.seen)\n        panel.select_candidate()\n        if bridge is not None:\n            assert pump(app, written.is_set)  # committed on the worker, completion not yet run\n        else:\n            assert split is not None and len(split.held) == 1  # committed, completion held\n        world.fault(fault if fault != \"OUTSIDE\" else \"NONE\", \"a\")\n        if fault == \"OUTSIDE\":\n    \n            def outside(session_id: str) -> Any:\n                raise RuntimeError(\"G12C outside the read boundary\")\n    \n            world.content.selection_state = outside  # type: ignore[method-assign]\n        if axis == \"U-MOVED\":\n            world.other.setFocus()  # the user moved on after confirming\n            app.processEvents()\n            assert QApplication.focusWidget() is world.other\n        snapshot = world.raw()\n        if bridge is not None:\n            go.set()\n            pump(\n                app,\n                lambda: (\n                    not bridge.busy\n                    and (len(world.restores) > restores or len(world.slot_errors) > errors)\n                ),\n            )\n            bridge.pool.waitForDone(5000)\n            app.processEvents()\n            assert workers and workers[0] != threading.main_thread().name\n            assert bridge.busy is False\n        else:\n            assert split is not None\n            done, value = split.held.pop()\n            deliver(app, lambda: done(value))\n        new_errors = world.slot_errors[errors:]\n        if fault == \"OUTSIDE\":\n            assert len(new_errors) == 1 and \"RuntimeError\" in new_errors[0]  # outside: still leaves\n        else:\n>           assert new_errors == []\nE           assert [\"StateConfli...ion intent')\"] == []\nE             \nE             Left contains one more item: \"StateConflict('Session has a deletion intent')\"\nE             Use -v to get more diff\n\ntests\\ui\\test_content_deletion_slots_ui.py:455: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.006385199994838331,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.03472869999677641,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.05063689999951748,
+      "longrepr": "row = 'G12C-A-HISTORY'\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E4BEAC10>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\n\n    @pytest.mark.parametrize(\"row\", PANEL_ROWS)\n    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:\n        path, fault, axis = parse(row)\n        if path == \"A\":\n>           run_a(world, app, fault, axis)\n\ntests\\ui\\test_content_deletion_slots_ui.py:684: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E4BEAC10>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\nfault = 'HISTORY', axis = None\n\n    def run_a(world: World, app: QApplication, fault: str, axis: str | None) -> None:\n        \"\"\"A: select_candidate -> (worker commit) -> done -> _refresh_candidates; focus restore.\"\"\"\n        ids = world.session(\"a\", candidate=True)\n        world.window.session = \"a\"\n        bridge = None\n        written, go = threading.Event(), threading.Event()\n        workers: list[str] = []\n        if axis == \"REAL\":\n            bridge = bridge_for(world)\n            panel, said = world.panel(bridge.operation)\n            bridge.panel = panel\n            real_select = world.content.select_summary_candidate\n    \n            def held_select(*args: Any, **kwargs: Any) -> Any:\n                value = real_select(*args, **kwargs)  # the write commits on the worker thread\n                workers.append(threading.current_thread().name)\n                written.set()\n                assert go.wait(10), \"the GUI never released the worker\"\n                return value\n    \n            world.content.select_summary_candidate = held_select  # type: ignore[method-assign]\n            split = None\n        else:\n            split = Split()\n            panel, said = world.panel(split)\n        panel.load(\"a\")\n        panel.summary_candidates.setCurrentIndex(panel.summary_candidates.findData(ids[\"cand\"]))\n        panel.select_summary_button.setFocus()\n        app.processEvents()\n        assert QApplication.focusWidget() is panel.select_summary_button\n        restores, errors, announced = len(world.restores), len(world.slot_errors), len(said.seen)\n        panel.select_candidate()\n        if bridge is not None:\n            assert pump(app, written.is_set)  # committed on the worker, completion not yet run\n        else:\n            assert split is not None and len(split.held) == 1  # committed, completion held\n        world.fault(fault if fault != \"OUTSIDE\" else \"NONE\", \"a\")\n        if fault == \"OUTSIDE\":\n    \n            def outside(session_id: str) -> Any:\n                raise RuntimeError(\"G12C outside the read boundary\")\n    \n            world.content.selection_state = outside  # type: ignore[method-assign]\n        if axis == \"U-MOVED\":\n            world.other.setFocus()  # the user moved on after confirming\n            app.processEvents()\n            assert QApplication.focusWidget() is world.other\n        snapshot = world.raw()\n        if bridge is not None:\n            go.set()\n            pump(\n                app,\n                lambda: (\n                    not bridge.busy\n                    and (len(world.restores) > restores or len(world.slot_errors) > errors)\n                ),\n            )\n            bridge.pool.waitForDone(5000)\n            app.processEvents()\n            assert workers and workers[0] != threading.main_thread().name\n            assert bridge.busy is False\n        else:\n            assert split is not None\n            done, value = split.held.pop()\n            deliver(app, lambda: done(value))\n        new_errors = world.slot_errors[errors:]\n        if fault == \"OUTSIDE\":\n            assert len(new_errors) == 1 and \"RuntimeError\" in new_errors[0]  # outside: still leaves\n        else:\n>           assert new_errors == []\nE           assert [\"ValidationE...NAVAILABLE')\"] == []\nE             \nE             Left contains one more item: \"ValidationError('DELETION_HISTORY_UNAVAILABLE')\"\nE             Use -v to get more diff\n\ntests\\ui\\test_content_deletion_slots_ui.py:455: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.004234099993482232,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-INTENT]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.03364520000468474,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-INTENT]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.05709770000248682,
+      "longrepr": "row = 'G12C-B-INTENT'\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E4BEBD90>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\n\n    @pytest.mark.parametrize(\"row\", PANEL_ROWS)\n    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:\n        path, fault, axis = parse(row)\n        if path == \"A\":\n            run_a(world, app, fault, axis)\n        elif path == \"B\":\n>           run_b(world, app, fault)\n\ntests\\ui\\test_content_deletion_slots_ui.py:686: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E4BEBD90>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\nfault = 'INTENT'\n\n    def run_b(world: World, app: QApplication, fault: str) -> None:\n        \"\"\"B: the version combo -> _version_changed -> store.transcript.\"\"\"\n        world.session(\"b\", versions=2)\n        panel, said = world.panel(Split())\n        panel.load(\"b\")\n        assert panel.versions.count() == 2\n        shown, shown_index = view(panel)[\"revision\"], panel.versions.currentIndex()\n        other_index = 1 - shown_index\n        other = panel.versions.itemData(other_index)\n        world.fault(fault, \"b\")\n        world.other.setFocus()\n        app.processEvents()\n        focused, errors, announced = QApplication.focusWidget(), len(world.slot_errors), len(said.seen)\n        snapshot = world.raw()\n        deliver(app, lambda: panel.versions.setCurrentIndex(other_index))\n>       assert world.slot_errors[errors:] == []\nE       assert [\"StateConfli...ion intent')\"] == []\nE         \nE         Left contains one more item: \"StateConflict('Session has a deletion intent')\"\nE         Use -v to get more diff\n\ntests\\ui\\test_content_deletion_slots_ui.py:496: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-INTENT]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00752249999641208,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-HISTORY]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.101551699997799,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-HISTORY]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.07797679999930551,
+      "longrepr": "row = 'G12C-B-HISTORY'\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E56A09D0>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\n\n    @pytest.mark.parametrize(\"row\", PANEL_ROWS)\n    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:\n        path, fault, axis = parse(row)\n        if path == \"A\":\n            run_a(world, app, fault, axis)\n        elif path == \"B\":\n>           run_b(world, app, fault)\n\ntests\\ui\\test_content_deletion_slots_ui.py:686: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E56A09D0>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\nfault = 'HISTORY'\n\n    def run_b(world: World, app: QApplication, fault: str) -> None:\n        \"\"\"B: the version combo -> _version_changed -> store.transcript.\"\"\"\n        world.session(\"b\", versions=2)\n        panel, said = world.panel(Split())\n        panel.load(\"b\")\n        assert panel.versions.count() == 2\n        shown, shown_index = view(panel)[\"revision\"], panel.versions.currentIndex()\n        other_index = 1 - shown_index\n        other = panel.versions.itemData(other_index)\n        world.fault(fault, \"b\")\n        world.other.setFocus()\n        app.processEvents()\n        focused, errors, announced = QApplication.focusWidget(), len(world.slot_errors), len(said.seen)\n        snapshot = world.raw()\n        deliver(app, lambda: panel.versions.setCurrentIndex(other_index))\n>       assert world.slot_errors[errors:] == []\nE       assert [\"ValidationE...NAVAILABLE')\"] == []\nE         \nE         Left contains one more item: \"ValidationError('DELETION_HISTORY_UNAVAILABLE')\"\nE         Use -v to get more diff\n\ntests\\ui\\test_content_deletion_slots_ui.py:496: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-HISTORY]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.005006400002457667,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-INTENT]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0331404999960796,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-INTENT]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.053398800002469216,
+      "longrepr": "row = 'G12C-C1-INTENT'\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E56A16E0>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\n\n    @pytest.mark.parametrize(\"row\", PANEL_ROWS)\n    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:\n        path, fault, axis = parse(row)\n        if path == \"A\":\n            run_a(world, app, fault, axis)\n        elif path == \"B\":\n            run_b(world, app, fault)\n        elif path == \"C1\":\n>           run_c1(world, app, fault)\n\ntests\\ui\\test_content_deletion_slots_ui.py:688: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E56A16E0>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\nfault = 'INTENT'\n\n    def run_c1(world: World, app: QApplication, fault: str) -> None:\n        \"\"\"C1: the same session's poll load (the tick shape, driven by a public call).\"\"\"\n        world.session(\"c\", versions=2)\n        panel, said = world.panel(Split())\n        panel.load(\"c\")\n        before = view(panel)\n        world.fault(fault, \"c\")\n        world.other.setFocus()\n        app.processEvents()\n        focused, errors, announced = QApplication.focusWidget(), len(world.slot_errors), len(said.seen)\n        snapshot = world.raw()\n        deliver(app, lambda: panel.load(\"c\"))\n>       assert world.slot_errors[errors:] == []\nE       assert [\"StateConfli...ion intent')\"] == []\nE         \nE         Left contains one more item: \"StateConflict('Session has a deletion intent')\"\nE         Use -v to get more diff\n\ntests\\ui\\test_content_deletion_slots_ui.py:523: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-INTENT]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.005171199998585507,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-HISTORY]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.030326400003104936,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-HISTORY]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.03596580000157701,
+      "longrepr": "row = 'G12C-C1-HISTORY'\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E5CD8050>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\n\n    @pytest.mark.parametrize(\"row\", PANEL_ROWS)\n    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:\n        path, fault, axis = parse(row)\n        if path == \"A\":\n            run_a(world, app, fault, axis)\n        elif path == \"B\":\n            run_b(world, app, fault)\n        elif path == \"C1\":\n>           run_c1(world, app, fault)\n\ntests\\ui\\test_content_deletion_slots_ui.py:688: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E5CD8050>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\nfault = 'HISTORY'\n\n    def run_c1(world: World, app: QApplication, fault: str) -> None:\n        \"\"\"C1: the same session's poll load (the tick shape, driven by a public call).\"\"\"\n        world.session(\"c\", versions=2)\n        panel, said = world.panel(Split())\n        panel.load(\"c\")\n        before = view(panel)\n        world.fault(fault, \"c\")\n        world.other.setFocus()\n        app.processEvents()\n        focused, errors, announced = QApplication.focusWidget(), len(world.slot_errors), len(said.seen)\n        snapshot = world.raw()\n        deliver(app, lambda: panel.load(\"c\"))\n>       assert world.slot_errors[errors:] == []\nE       assert [\"ValidationE...NAVAILABLE')\"] == []\nE         \nE         Left contains one more item: \"ValidationError('DELETION_HISTORY_UNAVAILABLE')\"\nE         Use -v to get more diff\n\ntests\\ui\\test_content_deletion_slots_ui.py:523: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-HISTORY]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.003785799999604933,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-INTENT]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.033053699997253716,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-INTENT]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.057031599993933924,
+      "longrepr": "row = 'G12C-C2-INTENT'\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E56B8E20>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\n\n    @pytest.mark.parametrize(\"row\", PANEL_ROWS)\n    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:\n        path, fault, axis = parse(row)\n        if path == \"A\":\n            run_a(world, app, fault, axis)\n        elif path == \"B\":\n            run_b(world, app, fault)\n        elif path == \"C1\":\n            run_c1(world, app, fault)\n        elif path == \"C2\":\n>           run_c2(world, app, fault)\n\ntests\\ui\\test_content_deletion_slots_ui.py:690: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E56B8E20>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\nfault = 'INTENT'\n\n    def run_c2(world: World, app: QApplication, fault: str) -> None:\n        \"\"\"C2: switching to another session whose read fails (OBS-3 / Q4).\"\"\"\n        world.session(\"o\")\n        world.session(\"t\")\n        panel, said = world.panel(Split())\n        panel.load(\"o\")\n        assert view(panel)[\"session\"] == \"o\" and \"o-FIRST\" in panel.claims.toPlainText()\n        world.fault(fault if fault != \"OUTSIDE\" else \"NONE\", \"t\")\n        if fault == \"OUTSIDE\":\n            real_list = world.content.list_revisions\n    \n            def listing(session_id: str, *args: Any, **kwargs: Any) -> Any:\n                if session_id == \"t\":\n                    raise RuntimeError(\"G12C outside the read boundary\")\n                return real_list(session_id, *args, **kwargs)\n    \n            world.content.list_revisions = listing  # type: ignore[method-assign]\n        world.other.setFocus()\n        app.processEvents()\n        focused, errors, announced = QApplication.focusWidget(), len(world.slot_errors), len(said.seen)\n        snapshot = world.raw()\n        deliver(app, lambda: panel.load(\"t\"))\n        assert QApplication.focusWidget() is focused\n        assert world.raw() == snapshot\n        seen = said.unreadable(announced)\n        if fault == \"OUTSIDE\":\n            new_errors = world.slot_errors[errors:]\n            assert len(new_errors) == 1 and \"RuntimeError\" in new_errors[0]\n            # Nothing was assigned before the reads: the id and the shown content still agree.\n            assert panel.session_id == \"o\"\n            assert panel.revision is not None and panel.revision[\"session_id\"] == \"o\"\n            assert seen == []\n            return\n>       assert world.slot_errors[errors:] == []\nE       assert [\"StateConfli...ion intent')\"] == []\nE         \nE         Left contains one more item: \"StateConflict('Session has a deletion intent')\"\nE         Use -v to get more diff\n\ntests\\ui\\test_content_deletion_slots_ui.py:572: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-INTENT]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.005866399995284155,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-HISTORY]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.032269800001813564,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-HISTORY]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.048419400001876056,
+      "longrepr": "row = 'G12C-C2-HISTORY'\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E56B9370>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\n\n    @pytest.mark.parametrize(\"row\", PANEL_ROWS)\n    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:\n        path, fault, axis = parse(row)\n        if path == \"A\":\n            run_a(world, app, fault, axis)\n        elif path == \"B\":\n            run_b(world, app, fault)\n        elif path == \"C1\":\n            run_c1(world, app, fault)\n        elif path == \"C2\":\n>           run_c2(world, app, fault)\n\ntests\\ui\\test_content_deletion_slots_ui.py:690: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E56B9370>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\nfault = 'HISTORY'\n\n    def run_c2(world: World, app: QApplication, fault: str) -> None:\n        \"\"\"C2: switching to another session whose read fails (OBS-3 / Q4).\"\"\"\n        world.session(\"o\")\n        world.session(\"t\")\n        panel, said = world.panel(Split())\n        panel.load(\"o\")\n        assert view(panel)[\"session\"] == \"o\" and \"o-FIRST\" in panel.claims.toPlainText()\n        world.fault(fault if fault != \"OUTSIDE\" else \"NONE\", \"t\")\n        if fault == \"OUTSIDE\":\n            real_list = world.content.list_revisions\n    \n            def listing(session_id: str, *args: Any, **kwargs: Any) -> Any:\n                if session_id == \"t\":\n                    raise RuntimeError(\"G12C outside the read boundary\")\n                return real_list(session_id, *args, **kwargs)\n    \n            world.content.list_revisions = listing  # type: ignore[method-assign]\n        world.other.setFocus()\n        app.processEvents()\n        focused, errors, announced = QApplication.focusWidget(), len(world.slot_errors), len(said.seen)\n        snapshot = world.raw()\n        deliver(app, lambda: panel.load(\"t\"))\n        assert QApplication.focusWidget() is focused\n        assert world.raw() == snapshot\n        seen = said.unreadable(announced)\n        if fault == \"OUTSIDE\":\n            new_errors = world.slot_errors[errors:]\n            assert len(new_errors) == 1 and \"RuntimeError\" in new_errors[0]\n            # Nothing was assigned before the reads: the id and the shown content still agree.\n            assert panel.session_id == \"o\"\n            assert panel.revision is not None and panel.revision[\"session_id\"] == \"o\"\n            assert seen == []\n            return\n>       assert world.slot_errors[errors:] == []\nE       assert [\"ValidationE...NAVAILABLE')\"] == []\nE         \nE         Left contains one more item: \"ValidationError('DELETION_HISTORY_UNAVAILABLE')\"\nE         Use -v to get more diff\n\ntests\\ui\\test_content_deletion_slots_ui.py:572: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-HISTORY]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00470629999472294,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-INTENT]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.036058500001672655,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-INTENT]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.051241000001027714,
+      "longrepr": "row = 'G12C-D-INTENT'\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E4976950>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\n\n    @pytest.mark.parametrize(\"row\", PANEL_ROWS)\n    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:\n        path, fault, axis = parse(row)\n        if path == \"A\":\n            run_a(world, app, fault, axis)\n        elif path == \"B\":\n            run_b(world, app, fault)\n        elif path == \"C1\":\n            run_c1(world, app, fault)\n        elif path == \"C2\":\n            run_c2(world, app, fault)\n        elif path == \"D\":\n>           run_d(world, app, fault)\n\ntests\\ui\\test_content_deletion_slots_ui.py:692: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E4976950>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\nfault = 'INTENT'\n\n    def run_d(world: World, app: QApplication, fault: str) -> None:\n        \"\"\"D: the select-version button reads the active transcript before its operation.\"\"\"\n        world.session(\"d\", versions=2)\n        split = Split()\n        panel, said = world.panel(split)\n        panel.load(\"d\")\n        assert panel.select_button.isEnabled()\n        world.fault(fault, \"d\")\n        world.other.setFocus()\n        app.processEvents()\n        focused, errors, announced = QApplication.focusWidget(), len(world.slot_errors), len(said.seen)\n        snapshot = world.raw()\n        deliver(app, panel.select_button.click)\n>       assert world.slot_errors[errors:] == []\nE       assert [\"StateConfli...ion intent')\"] == []\nE         \nE         Left contains one more item: \"StateConflict('Session has a deletion intent')\"\nE         Use -v to get more diff\n\ntests\\ui\\test_content_deletion_slots_ui.py:602: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-INTENT]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.005639099996187724,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-HISTORY]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.031253699999069795,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-HISTORY]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.03768390000186628,
+      "longrepr": "row = 'G12C-D-HISTORY'\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E4977850>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\n\n    @pytest.mark.parametrize(\"row\", PANEL_ROWS)\n    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:\n        path, fault, axis = parse(row)\n        if path == \"A\":\n            run_a(world, app, fault, axis)\n        elif path == \"B\":\n            run_b(world, app, fault)\n        elif path == \"C1\":\n            run_c1(world, app, fault)\n        elif path == \"C2\":\n            run_c2(world, app, fault)\n        elif path == \"D\":\n>           run_d(world, app, fault)\n\ntests\\ui\\test_content_deletion_slots_ui.py:692: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E4977850>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\nfault = 'HISTORY'\n\n    def run_d(world: World, app: QApplication, fault: str) -> None:\n        \"\"\"D: the select-version button reads the active transcript before its operation.\"\"\"\n        world.session(\"d\", versions=2)\n        split = Split()\n        panel, said = world.panel(split)\n        panel.load(\"d\")\n        assert panel.select_button.isEnabled()\n        world.fault(fault, \"d\")\n        world.other.setFocus()\n        app.processEvents()\n        focused, errors, announced = QApplication.focusWidget(), len(world.slot_errors), len(said.seen)\n        snapshot = world.raw()\n        deliver(app, panel.select_button.click)\n>       assert world.slot_errors[errors:] == []\nE       assert [\"ValidationE...NAVAILABLE')\"] == []\nE         \nE         Left contains one more item: \"ValidationError('DELETION_HISTORY_UNAVAILABLE')\"\nE         Use -v to get more diff\n\ntests\\ui\\test_content_deletion_slots_ui.py:602: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-HISTORY]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.003250000001571607,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-INTENT]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.03113869999651797,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-INTENT]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.051422899996396154,
+      "longrepr": "row = 'G12C-E-INTENT'\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E569B7A0>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\n\n    @pytest.mark.parametrize(\"row\", PANEL_ROWS)\n    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:\n        path, fault, axis = parse(row)\n        if path == \"A\":\n            run_a(world, app, fault, axis)\n        elif path == \"B\":\n            run_b(world, app, fault)\n        elif path == \"C1\":\n            run_c1(world, app, fault)\n        elif path == \"C2\":\n            run_c2(world, app, fault)\n        elif path == \"D\":\n            run_d(world, app, fault)\n        elif path == \"D2\":\n            run_d2(world, app, fault)\n        else:\n            assert path == \"E\", row\n>           run_e(world, app, fault)\n\ntests\\ui\\test_content_deletion_slots_ui.py:697: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E569B7A0>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\nfault = 'INTENT'\n\n    def run_e(world: World, app: QApplication, fault: str) -> None:\n        \"\"\"E: the edit's saved callback re-reads the edited and the active transcript.\"\"\"\n        world.session(\"e\")\n        split = Split()\n        panel, said = world.panel(split)\n        panel.load(\"e\")\n        item = panel.table.item(0, 1)\n        assert item is not None\n        item.setText(\"edited\")  # itemChanged -> _edited -> operation(edit_segment, saved)\n        app.processEvents()\n        assert len(split.held) == 1\n        world.fault(fault, \"e\")\n        world.other.setFocus()\n        app.processEvents()\n        focused, errors, announced = QApplication.focusWidget(), len(world.slot_errors), len(said.seen)\n        snapshot = world.raw()\n        saved, value = split.held.pop()\n        deliver(app, lambda: saved(value))\n>       assert world.slot_errors[errors:] == []\nE       assert [\"StateConfli...ion intent')\"] == []\nE         \nE         Left contains one more item: \"StateConflict('Session has a deletion intent')\"\nE         Use -v to get more diff\n\ntests\\ui\\test_content_deletion_slots_ui.py:665: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-INTENT]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.005204399996728171,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-HISTORY]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.03475089999847114,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-HISTORY]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.04274910000094678,
+      "longrepr": "row = 'G12C-E-HISTORY'\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E569B110>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\n\n    @pytest.mark.parametrize(\"row\", PANEL_ROWS)\n    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:\n        path, fault, axis = parse(row)\n        if path == \"A\":\n            run_a(world, app, fault, axis)\n        elif path == \"B\":\n            run_b(world, app, fault)\n        elif path == \"C1\":\n            run_c1(world, app, fault)\n        elif path == \"C2\":\n            run_c2(world, app, fault)\n        elif path == \"D\":\n            run_d(world, app, fault)\n        elif path == \"D2\":\n            run_d2(world, app, fault)\n        else:\n            assert path == \"E\", row\n>           run_e(world, app, fault)\n\ntests\\ui\\test_content_deletion_slots_ui.py:697: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E569B110>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\nfault = 'HISTORY'\n\n    def run_e(world: World, app: QApplication, fault: str) -> None:\n        \"\"\"E: the edit's saved callback re-reads the edited and the active transcript.\"\"\"\n        world.session(\"e\")\n        split = Split()\n        panel, said = world.panel(split)\n        panel.load(\"e\")\n        item = panel.table.item(0, 1)\n        assert item is not None\n        item.setText(\"edited\")  # itemChanged -> _edited -> operation(edit_segment, saved)\n        app.processEvents()\n        assert len(split.held) == 1\n        world.fault(fault, \"e\")\n        world.other.setFocus()\n        app.processEvents()\n        focused, errors, announced = QApplication.focusWidget(), len(world.slot_errors), len(said.seen)\n        snapshot = world.raw()\n        saved, value = split.held.pop()\n        deliver(app, lambda: saved(value))\n>       assert world.slot_errors[errors:] == []\nE       assert [\"ValidationE...NAVAILABLE')\"] == []\nE         \nE         Left contains one more item: \"ValidationError('DELETION_HISTORY_UNAVAILABLE')\"\nE         Use -v to get more diff\n\ntests\\ui\\test_content_deletion_slots_ui.py:665: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-HISTORY]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0033885999946505763,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-NONE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.04106000000319909,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-NONE]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.05817200000456069,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-NONE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.003960099995310884,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-NONE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.03279349999502301,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-NONE]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.04346049999730894,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-NONE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0026079999952344224,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-NONE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.029654699996171985,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-NONE]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.03909900000144262,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C1-NONE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.004267999996955041,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-NONE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.032216300001891796,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-NONE]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.04893669999728445,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-NONE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.002608899994811509,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-NONE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.029496300005121157,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-NONE]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.04440539999632165,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D-NONE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0031126000030781142,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-NONE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.034890399998403154,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-NONE]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0587429000006523,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-NONE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0028328000043984503,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-GONE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.029351000004680827,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-GONE]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.05451119999634102,
+      "longrepr": "row = 'G12C-A-GONE'\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E4B662B0>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\n\n    @pytest.mark.parametrize(\"row\", PANEL_ROWS)\n    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:\n        path, fault, axis = parse(row)\n        if path == \"A\":\n>           run_a(world, app, fault, axis)\n\ntests\\ui\\test_content_deletion_slots_ui.py:684: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E4B662B0>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\nfault = 'GONE', axis = None\n\n    def run_a(world: World, app: QApplication, fault: str, axis: str | None) -> None:\n        \"\"\"A: select_candidate -> (worker commit) -> done -> _refresh_candidates; focus restore.\"\"\"\n        ids = world.session(\"a\", candidate=True)\n        world.window.session = \"a\"\n        bridge = None\n        written, go = threading.Event(), threading.Event()\n        workers: list[str] = []\n        if axis == \"REAL\":\n            bridge = bridge_for(world)\n            panel, said = world.panel(bridge.operation)\n            bridge.panel = panel\n            real_select = world.content.select_summary_candidate\n    \n            def held_select(*args: Any, **kwargs: Any) -> Any:\n                value = real_select(*args, **kwargs)  # the write commits on the worker thread\n                workers.append(threading.current_thread().name)\n                written.set()\n                assert go.wait(10), \"the GUI never released the worker\"\n                return value\n    \n            world.content.select_summary_candidate = held_select  # type: ignore[method-assign]\n            split = None\n        else:\n            split = Split()\n            panel, said = world.panel(split)\n        panel.load(\"a\")\n        panel.summary_candidates.setCurrentIndex(panel.summary_candidates.findData(ids[\"cand\"]))\n        panel.select_summary_button.setFocus()\n        app.processEvents()\n        assert QApplication.focusWidget() is panel.select_summary_button\n        restores, errors, announced = len(world.restores), len(world.slot_errors), len(said.seen)\n        panel.select_candidate()\n        if bridge is not None:\n            assert pump(app, written.is_set)  # committed on the worker, completion not yet run\n        else:\n            assert split is not None and len(split.held) == 1  # committed, completion held\n        world.fault(fault if fault != \"OUTSIDE\" else \"NONE\", \"a\")\n        if fault == \"OUTSIDE\":\n    \n            def outside(session_id: str) -> Any:\n                raise RuntimeError(\"G12C outside the read boundary\")\n    \n            world.content.selection_state = outside  # type: ignore[method-assign]\n        if axis == \"U-MOVED\":\n            world.other.setFocus()  # the user moved on after confirming\n            app.processEvents()\n            assert QApplication.focusWidget() is world.other\n        snapshot = world.raw()\n        if bridge is not None:\n            go.set()\n            pump(\n                app,\n                lambda: (\n                    not bridge.busy\n                    and (len(world.restores) > restores or len(world.slot_errors) > errors)\n                ),\n            )\n            bridge.pool.waitForDone(5000)\n            app.processEvents()\n            assert workers and workers[0] != threading.main_thread().name\n            assert bridge.busy is False\n        else:\n            assert split is not None\n            done, value = split.held.pop()\n            deliver(app, lambda: done(value))\n        new_errors = world.slot_errors[errors:]\n        if fault == \"OUTSIDE\":\n            assert len(new_errors) == 1 and \"RuntimeError\" in new_errors[0]  # outside: still leaves\n        else:\n>           assert new_errors == []\nE           assert [\"StateConfli...ion intent')\"] == []\nE             \nE             Left contains one more item: \"StateConflict('Session has a deletion intent')\"\nE             Use -v to get more diff\n\ntests\\ui\\test_content_deletion_slots_ui.py:455: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-GONE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0033180000027641654,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-GONE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.03515260000131093,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-GONE]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.0507586999956402,
+      "longrepr": "row = 'G12C-B-GONE'\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E4B67540>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\n\n    @pytest.mark.parametrize(\"row\", PANEL_ROWS)\n    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:\n        path, fault, axis = parse(row)\n        if path == \"A\":\n            run_a(world, app, fault, axis)\n        elif path == \"B\":\n>           run_b(world, app, fault)\n\ntests\\ui\\test_content_deletion_slots_ui.py:686: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E4B67540>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\nfault = 'GONE'\n\n    def run_b(world: World, app: QApplication, fault: str) -> None:\n        \"\"\"B: the version combo -> _version_changed -> store.transcript.\"\"\"\n        world.session(\"b\", versions=2)\n        panel, said = world.panel(Split())\n        panel.load(\"b\")\n        assert panel.versions.count() == 2\n        shown, shown_index = view(panel)[\"revision\"], panel.versions.currentIndex()\n        other_index = 1 - shown_index\n        other = panel.versions.itemData(other_index)\n        world.fault(fault, \"b\")\n        world.other.setFocus()\n        app.processEvents()\n        focused, errors, announced = QApplication.focusWidget(), len(world.slot_errors), len(said.seen)\n        snapshot = world.raw()\n        deliver(app, lambda: panel.versions.setCurrentIndex(other_index))\n>       assert world.slot_errors[errors:] == []\nE       assert [\"KeyError('6...61d2da3f9a')\"] == []\nE         \nE         Left contains one more item: \"KeyError('68d2acdec71f492885750861d2da3f9a')\"\nE         Use -v to get more diff\n\ntests\\ui\\test_content_deletion_slots_ui.py:496: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-B-GONE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.004007800002000295,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-GONE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.03302209999674233,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-GONE]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.05949900000268826,
+      "longrepr": "row = 'G12C-C2-GONE'\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E5D34680>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\n\n    @pytest.mark.parametrize(\"row\", PANEL_ROWS)\n    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:\n        path, fault, axis = parse(row)\n        if path == \"A\":\n            run_a(world, app, fault, axis)\n        elif path == \"B\":\n            run_b(world, app, fault)\n        elif path == \"C1\":\n            run_c1(world, app, fault)\n        elif path == \"C2\":\n>           run_c2(world, app, fault)\n\ntests\\ui\\test_content_deletion_slots_ui.py:690: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E5D34680>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\nfault = 'GONE'\n\n    def run_c2(world: World, app: QApplication, fault: str) -> None:\n        \"\"\"C2: switching to another session whose read fails (OBS-3 / Q4).\"\"\"\n        world.session(\"o\")\n        world.session(\"t\")\n        panel, said = world.panel(Split())\n        panel.load(\"o\")\n        assert view(panel)[\"session\"] == \"o\" and \"o-FIRST\" in panel.claims.toPlainText()\n        world.fault(fault if fault != \"OUTSIDE\" else \"NONE\", \"t\")\n        if fault == \"OUTSIDE\":\n            real_list = world.content.list_revisions\n    \n            def listing(session_id: str, *args: Any, **kwargs: Any) -> Any:\n                if session_id == \"t\":\n                    raise RuntimeError(\"G12C outside the read boundary\")\n                return real_list(session_id, *args, **kwargs)\n    \n            world.content.list_revisions = listing  # type: ignore[method-assign]\n        world.other.setFocus()\n        app.processEvents()\n        focused, errors, announced = QApplication.focusWidget(), len(world.slot_errors), len(said.seen)\n        snapshot = world.raw()\n        deliver(app, lambda: panel.load(\"t\"))\n        assert QApplication.focusWidget() is focused\n        assert world.raw() == snapshot\n        seen = said.unreadable(announced)\n        if fault == \"OUTSIDE\":\n            new_errors = world.slot_errors[errors:]\n            assert len(new_errors) == 1 and \"RuntimeError\" in new_errors[0]\n            # Nothing was assigned before the reads: the id and the shown content still agree.\n            assert panel.session_id == \"o\"\n            assert panel.revision is not None and panel.revision[\"session_id\"] == \"o\"\n            assert seen == []\n            return\n>       assert world.slot_errors[errors:] == []\nE       assert [\"StateConfli...ion intent')\"] == []\nE         \nE         Left contains one more item: \"StateConflict('Session has a deletion intent')\"\nE         Use -v to get more diff\n\ntests\\ui\\test_content_deletion_slots_ui.py:572: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-GONE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.003610100000514649,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-GONE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.03469970000151079,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-GONE]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.059227700003248174,
+      "longrepr": "row = 'G12C-E-GONE'\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E5D34B50>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\n\n    @pytest.mark.parametrize(\"row\", PANEL_ROWS)\n    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:\n        path, fault, axis = parse(row)\n        if path == \"A\":\n            run_a(world, app, fault, axis)\n        elif path == \"B\":\n            run_b(world, app, fault)\n        elif path == \"C1\":\n            run_c1(world, app, fault)\n        elif path == \"C2\":\n            run_c2(world, app, fault)\n        elif path == \"D\":\n            run_d(world, app, fault)\n        elif path == \"D2\":\n            run_d2(world, app, fault)\n        else:\n            assert path == \"E\", row\n>           run_e(world, app, fault)\n\ntests\\ui\\test_content_deletion_slots_ui.py:697: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E5D34B50>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\nfault = 'GONE'\n\n    def run_e(world: World, app: QApplication, fault: str) -> None:\n        \"\"\"E: the edit's saved callback re-reads the edited and the active transcript.\"\"\"\n        world.session(\"e\")\n        split = Split()\n        panel, said = world.panel(split)\n        panel.load(\"e\")\n        item = panel.table.item(0, 1)\n        assert item is not None\n        item.setText(\"edited\")  # itemChanged -> _edited -> operation(edit_segment, saved)\n        app.processEvents()\n        assert len(split.held) == 1\n        world.fault(fault, \"e\")\n        world.other.setFocus()\n        app.processEvents()\n        focused, errors, announced = QApplication.focusWidget(), len(world.slot_errors), len(said.seen)\n        snapshot = world.raw()\n        saved, value = split.held.pop()\n        deliver(app, lambda: saved(value))\n>       assert world.slot_errors[errors:] == []\nE       assert [\"StateConfli...ion intent')\"] == []\nE         \nE         Left contains one more item: \"StateConflict('Session has a deletion intent')\"\nE         Use -v to get more diff\n\ntests\\ui\\test_content_deletion_slots_ui.py:665: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-GONE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0035758000012720004,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT-REAL]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.039547899999888614,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT-REAL]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.07348619999538641,
+      "longrepr": "row = 'G12C-A-INTENT-REAL'\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E5D35020>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\n\n    @pytest.mark.parametrize(\"row\", PANEL_ROWS)\n    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:\n        path, fault, axis = parse(row)\n        if path == \"A\":\n>           run_a(world, app, fault, axis)\n\ntests\\ui\\test_content_deletion_slots_ui.py:684: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E5D35020>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\nfault = 'INTENT', axis = 'REAL'\n\n    def run_a(world: World, app: QApplication, fault: str, axis: str | None) -> None:\n        \"\"\"A: select_candidate -> (worker commit) -> done -> _refresh_candidates; focus restore.\"\"\"\n        ids = world.session(\"a\", candidate=True)\n        world.window.session = \"a\"\n        bridge = None\n        written, go = threading.Event(), threading.Event()\n        workers: list[str] = []\n        if axis == \"REAL\":\n            bridge = bridge_for(world)\n            panel, said = world.panel(bridge.operation)\n            bridge.panel = panel\n            real_select = world.content.select_summary_candidate\n    \n            def held_select(*args: Any, **kwargs: Any) -> Any:\n                value = real_select(*args, **kwargs)  # the write commits on the worker thread\n                workers.append(threading.current_thread().name)\n                written.set()\n                assert go.wait(10), \"the GUI never released the worker\"\n                return value\n    \n            world.content.select_summary_candidate = held_select  # type: ignore[method-assign]\n            split = None\n        else:\n            split = Split()\n            panel, said = world.panel(split)\n        panel.load(\"a\")\n        panel.summary_candidates.setCurrentIndex(panel.summary_candidates.findData(ids[\"cand\"]))\n        panel.select_summary_button.setFocus()\n        app.processEvents()\n        assert QApplication.focusWidget() is panel.select_summary_button\n        restores, errors, announced = len(world.restores), len(world.slot_errors), len(said.seen)\n        panel.select_candidate()\n        if bridge is not None:\n            assert pump(app, written.is_set)  # committed on the worker, completion not yet run\n        else:\n            assert split is not None and len(split.held) == 1  # committed, completion held\n        world.fault(fault if fault != \"OUTSIDE\" else \"NONE\", \"a\")\n        if fault == \"OUTSIDE\":\n    \n            def outside(session_id: str) -> Any:\n                raise RuntimeError(\"G12C outside the read boundary\")\n    \n            world.content.selection_state = outside  # type: ignore[method-assign]\n        if axis == \"U-MOVED\":\n            world.other.setFocus()  # the user moved on after confirming\n            app.processEvents()\n            assert QApplication.focusWidget() is world.other\n        snapshot = world.raw()\n        if bridge is not None:\n            go.set()\n            pump(\n                app,\n                lambda: (\n                    not bridge.busy\n                    and (len(world.restores) > restores or len(world.slot_errors) > errors)\n                ),\n            )\n            bridge.pool.waitForDone(5000)\n            app.processEvents()\n            assert workers and workers[0] != threading.main_thread().name\n            assert bridge.busy is False\n        else:\n            assert split is not None\n            done, value = split.held.pop()\n            deliver(app, lambda: done(value))\n        new_errors = world.slot_errors[errors:]\n        if fault == \"OUTSIDE\":\n            assert len(new_errors) == 1 and \"RuntimeError\" in new_errors[0]  # outside: still leaves\n        else:\n>           assert new_errors == []\nE           assert [\"StateConfli...ion intent')\"] == []\nE             \nE             Left contains one more item: \"StateConflict('Session has a deletion intent')\"\nE             Use -v to get more diff\n\ntests\\ui\\test_content_deletion_slots_ui.py:455: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT-REAL]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.006402999999409076,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY-REAL]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.03479679999873042,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY-REAL]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.05723170000419486,
+      "longrepr": "row = 'G12C-A-HISTORY-REAL'\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E5D35440>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\n\n    @pytest.mark.parametrize(\"row\", PANEL_ROWS)\n    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:\n        path, fault, axis = parse(row)\n        if path == \"A\":\n>           run_a(world, app, fault, axis)\n\ntests\\ui\\test_content_deletion_slots_ui.py:684: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E5D35440>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\nfault = 'HISTORY', axis = 'REAL'\n\n    def run_a(world: World, app: QApplication, fault: str, axis: str | None) -> None:\n        \"\"\"A: select_candidate -> (worker commit) -> done -> _refresh_candidates; focus restore.\"\"\"\n        ids = world.session(\"a\", candidate=True)\n        world.window.session = \"a\"\n        bridge = None\n        written, go = threading.Event(), threading.Event()\n        workers: list[str] = []\n        if axis == \"REAL\":\n            bridge = bridge_for(world)\n            panel, said = world.panel(bridge.operation)\n            bridge.panel = panel\n            real_select = world.content.select_summary_candidate\n    \n            def held_select(*args: Any, **kwargs: Any) -> Any:\n                value = real_select(*args, **kwargs)  # the write commits on the worker thread\n                workers.append(threading.current_thread().name)\n                written.set()\n                assert go.wait(10), \"the GUI never released the worker\"\n                return value\n    \n            world.content.select_summary_candidate = held_select  # type: ignore[method-assign]\n            split = None\n        else:\n            split = Split()\n            panel, said = world.panel(split)\n        panel.load(\"a\")\n        panel.summary_candidates.setCurrentIndex(panel.summary_candidates.findData(ids[\"cand\"]))\n        panel.select_summary_button.setFocus()\n        app.processEvents()\n        assert QApplication.focusWidget() is panel.select_summary_button\n        restores, errors, announced = len(world.restores), len(world.slot_errors), len(said.seen)\n        panel.select_candidate()\n        if bridge is not None:\n            assert pump(app, written.is_set)  # committed on the worker, completion not yet run\n        else:\n            assert split is not None and len(split.held) == 1  # committed, completion held\n        world.fault(fault if fault != \"OUTSIDE\" else \"NONE\", \"a\")\n        if fault == \"OUTSIDE\":\n    \n            def outside(session_id: str) -> Any:\n                raise RuntimeError(\"G12C outside the read boundary\")\n    \n            world.content.selection_state = outside  # type: ignore[method-assign]\n        if axis == \"U-MOVED\":\n            world.other.setFocus()  # the user moved on after confirming\n            app.processEvents()\n            assert QApplication.focusWidget() is world.other\n        snapshot = world.raw()\n        if bridge is not None:\n            go.set()\n            pump(\n                app,\n                lambda: (\n                    not bridge.busy\n                    and (len(world.restores) > restores or len(world.slot_errors) > errors)\n                ),\n            )\n            bridge.pool.waitForDone(5000)\n            app.processEvents()\n            assert workers and workers[0] != threading.main_thread().name\n            assert bridge.busy is False\n        else:\n            assert split is not None\n            done, value = split.held.pop()\n            deliver(app, lambda: done(value))\n        new_errors = world.slot_errors[errors:]\n        if fault == \"OUTSIDE\":\n            assert len(new_errors) == 1 and \"RuntimeError\" in new_errors[0]  # outside: still leaves\n        else:\n>           assert new_errors == []\nE           assert [\"ValidationE...NAVAILABLE')\"] == []\nE             \nE             Left contains one more item: \"ValidationError('DELETION_HISTORY_UNAVAILABLE')\"\nE             Use -v to get more diff\n\ntests\\ui\\test_content_deletion_slots_ui.py:455: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY-REAL]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0034651000023586676,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT-U-MOVED]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.03408060000219848,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT-U-MOVED]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.057865999995556194,
+      "longrepr": "row = 'G12C-A-INTENT-U-MOVED'\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E5D35860>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\n\n    @pytest.mark.parametrize(\"row\", PANEL_ROWS)\n    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:\n        path, fault, axis = parse(row)\n        if path == \"A\":\n>           run_a(world, app, fault, axis)\n\ntests\\ui\\test_content_deletion_slots_ui.py:684: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E5D35860>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\nfault = 'INTENT', axis = 'U-MOVED'\n\n    def run_a(world: World, app: QApplication, fault: str, axis: str | None) -> None:\n        \"\"\"A: select_candidate -> (worker commit) -> done -> _refresh_candidates; focus restore.\"\"\"\n        ids = world.session(\"a\", candidate=True)\n        world.window.session = \"a\"\n        bridge = None\n        written, go = threading.Event(), threading.Event()\n        workers: list[str] = []\n        if axis == \"REAL\":\n            bridge = bridge_for(world)\n            panel, said = world.panel(bridge.operation)\n            bridge.panel = panel\n            real_select = world.content.select_summary_candidate\n    \n            def held_select(*args: Any, **kwargs: Any) -> Any:\n                value = real_select(*args, **kwargs)  # the write commits on the worker thread\n                workers.append(threading.current_thread().name)\n                written.set()\n                assert go.wait(10), \"the GUI never released the worker\"\n                return value\n    \n            world.content.select_summary_candidate = held_select  # type: ignore[method-assign]\n            split = None\n        else:\n            split = Split()\n            panel, said = world.panel(split)\n        panel.load(\"a\")\n        panel.summary_candidates.setCurrentIndex(panel.summary_candidates.findData(ids[\"cand\"]))\n        panel.select_summary_button.setFocus()\n        app.processEvents()\n        assert QApplication.focusWidget() is panel.select_summary_button\n        restores, errors, announced = len(world.restores), len(world.slot_errors), len(said.seen)\n        panel.select_candidate()\n        if bridge is not None:\n            assert pump(app, written.is_set)  # committed on the worker, completion not yet run\n        else:\n            assert split is not None and len(split.held) == 1  # committed, completion held\n        world.fault(fault if fault != \"OUTSIDE\" else \"NONE\", \"a\")\n        if fault == \"OUTSIDE\":\n    \n            def outside(session_id: str) -> Any:\n                raise RuntimeError(\"G12C outside the read boundary\")\n    \n            world.content.selection_state = outside  # type: ignore[method-assign]\n        if axis == \"U-MOVED\":\n            world.other.setFocus()  # the user moved on after confirming\n            app.processEvents()\n            assert QApplication.focusWidget() is world.other\n        snapshot = world.raw()\n        if bridge is not None:\n            go.set()\n            pump(\n                app,\n                lambda: (\n                    not bridge.busy\n                    and (len(world.restores) > restores or len(world.slot_errors) > errors)\n                ),\n            )\n            bridge.pool.waitForDone(5000)\n            app.processEvents()\n            assert workers and workers[0] != threading.main_thread().name\n            assert bridge.busy is False\n        else:\n            assert split is not None\n            done, value = split.held.pop()\n            deliver(app, lambda: done(value))\n        new_errors = world.slot_errors[errors:]\n        if fault == \"OUTSIDE\":\n            assert len(new_errors) == 1 and \"RuntimeError\" in new_errors[0]  # outside: still leaves\n        else:\n>           assert new_errors == []\nE           assert [\"StateConfli...ion intent')\"] == []\nE             \nE             Left contains one more item: \"StateConflict('Session has a deletion intent')\"\nE             Use -v to get more diff\n\ntests\\ui\\test_content_deletion_slots_ui.py:455: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-INTENT-U-MOVED]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0056603999983053654,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY-U-MOVED]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.03666510000039125,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY-U-MOVED]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.06589209999947343,
+      "longrepr": "row = 'G12C-A-HISTORY-U-MOVED'\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E5D35E90>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\n\n    @pytest.mark.parametrize(\"row\", PANEL_ROWS)\n    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:\n        path, fault, axis = parse(row)\n        if path == \"A\":\n>           run_a(world, app, fault, axis)\n\ntests\\ui\\test_content_deletion_slots_ui.py:684: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E5D35E90>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\nfault = 'HISTORY', axis = 'U-MOVED'\n\n    def run_a(world: World, app: QApplication, fault: str, axis: str | None) -> None:\n        \"\"\"A: select_candidate -> (worker commit) -> done -> _refresh_candidates; focus restore.\"\"\"\n        ids = world.session(\"a\", candidate=True)\n        world.window.session = \"a\"\n        bridge = None\n        written, go = threading.Event(), threading.Event()\n        workers: list[str] = []\n        if axis == \"REAL\":\n            bridge = bridge_for(world)\n            panel, said = world.panel(bridge.operation)\n            bridge.panel = panel\n            real_select = world.content.select_summary_candidate\n    \n            def held_select(*args: Any, **kwargs: Any) -> Any:\n                value = real_select(*args, **kwargs)  # the write commits on the worker thread\n                workers.append(threading.current_thread().name)\n                written.set()\n                assert go.wait(10), \"the GUI never released the worker\"\n                return value\n    \n            world.content.select_summary_candidate = held_select  # type: ignore[method-assign]\n            split = None\n        else:\n            split = Split()\n            panel, said = world.panel(split)\n        panel.load(\"a\")\n        panel.summary_candidates.setCurrentIndex(panel.summary_candidates.findData(ids[\"cand\"]))\n        panel.select_summary_button.setFocus()\n        app.processEvents()\n        assert QApplication.focusWidget() is panel.select_summary_button\n        restores, errors, announced = len(world.restores), len(world.slot_errors), len(said.seen)\n        panel.select_candidate()\n        if bridge is not None:\n            assert pump(app, written.is_set)  # committed on the worker, completion not yet run\n        else:\n            assert split is not None and len(split.held) == 1  # committed, completion held\n        world.fault(fault if fault != \"OUTSIDE\" else \"NONE\", \"a\")\n        if fault == \"OUTSIDE\":\n    \n            def outside(session_id: str) -> Any:\n                raise RuntimeError(\"G12C outside the read boundary\")\n    \n            world.content.selection_state = outside  # type: ignore[method-assign]\n        if axis == \"U-MOVED\":\n            world.other.setFocus()  # the user moved on after confirming\n            app.processEvents()\n            assert QApplication.focusWidget() is world.other\n        snapshot = world.raw()\n        if bridge is not None:\n            go.set()\n            pump(\n                app,\n                lambda: (\n                    not bridge.busy\n                    and (len(world.restores) > restores or len(world.slot_errors) > errors)\n                ),\n            )\n            bridge.pool.waitForDone(5000)\n            app.processEvents()\n            assert workers and workers[0] != threading.main_thread().name\n            assert bridge.busy is False\n        else:\n            assert split is not None\n            done, value = split.held.pop()\n            deliver(app, lambda: done(value))\n        new_errors = world.slot_errors[errors:]\n        if fault == \"OUTSIDE\":\n            assert len(new_errors) == 1 and \"RuntimeError\" in new_errors[0]  # outside: still leaves\n        else:\n>           assert new_errors == []\nE           assert [\"ValidationE...NAVAILABLE')\"] == []\nE             \nE             Left contains one more item: \"ValidationError('DELETION_HISTORY_UNAVAILABLE')\"\nE             Use -v to get more diff\n\ntests\\ui\\test_content_deletion_slots_ui.py:455: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-HISTORY-U-MOVED]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0041885000027832575,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-OUTSIDE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.047171300000627525,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-OUTSIDE]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.0663429999985965,
+      "longrepr": "row = 'G12C-A-OUTSIDE'\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E5D364C0>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\n\n    @pytest.mark.parametrize(\"row\", PANEL_ROWS)\n    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:\n        path, fault, axis = parse(row)\n        if path == \"A\":\n>           run_a(world, app, fault, axis)\n\ntests\\ui\\test_content_deletion_slots_ui.py:684: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E5D364C0>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\nfault = 'OUTSIDE', axis = None\n\n    def run_a(world: World, app: QApplication, fault: str, axis: str | None) -> None:\n        \"\"\"A: select_candidate -> (worker commit) -> done -> _refresh_candidates; focus restore.\"\"\"\n        ids = world.session(\"a\", candidate=True)\n        world.window.session = \"a\"\n        bridge = None\n        written, go = threading.Event(), threading.Event()\n        workers: list[str] = []\n        if axis == \"REAL\":\n            bridge = bridge_for(world)\n            panel, said = world.panel(bridge.operation)\n            bridge.panel = panel\n            real_select = world.content.select_summary_candidate\n    \n            def held_select(*args: Any, **kwargs: Any) -> Any:\n                value = real_select(*args, **kwargs)  # the write commits on the worker thread\n                workers.append(threading.current_thread().name)\n                written.set()\n                assert go.wait(10), \"the GUI never released the worker\"\n                return value\n    \n            world.content.select_summary_candidate = held_select  # type: ignore[method-assign]\n            split = None\n        else:\n            split = Split()\n            panel, said = world.panel(split)\n        panel.load(\"a\")\n        panel.summary_candidates.setCurrentIndex(panel.summary_candidates.findData(ids[\"cand\"]))\n        panel.select_summary_button.setFocus()\n        app.processEvents()\n        assert QApplication.focusWidget() is panel.select_summary_button\n        restores, errors, announced = len(world.restores), len(world.slot_errors), len(said.seen)\n        panel.select_candidate()\n        if bridge is not None:\n            assert pump(app, written.is_set)  # committed on the worker, completion not yet run\n        else:\n            assert split is not None and len(split.held) == 1  # committed, completion held\n        world.fault(fault if fault != \"OUTSIDE\" else \"NONE\", \"a\")\n        if fault == \"OUTSIDE\":\n    \n            def outside(session_id: str) -> Any:\n                raise RuntimeError(\"G12C outside the read boundary\")\n    \n            world.content.selection_state = outside  # type: ignore[method-assign]\n        if axis == \"U-MOVED\":\n            world.other.setFocus()  # the user moved on after confirming\n            app.processEvents()\n            assert QApplication.focusWidget() is world.other\n        snapshot = world.raw()\n        if bridge is not None:\n            go.set()\n            pump(\n                app,\n                lambda: (\n                    not bridge.busy\n                    and (len(world.restores) > restores or len(world.slot_errors) > errors)\n                ),\n            )\n            bridge.pool.waitForDone(5000)\n            app.processEvents()\n            assert workers and workers[0] != threading.main_thread().name\n            assert bridge.busy is False\n        else:\n            assert split is not None\n            done, value = split.held.pop()\n            deliver(app, lambda: done(value))\n        new_errors = world.slot_errors[errors:]\n        if fault == \"OUTSIDE\":\n            assert len(new_errors) == 1 and \"RuntimeError\" in new_errors[0]  # outside: still leaves\n        else:\n            assert new_errors == []\n>       assert len(world.restores) - restores == 1  # exactly once, even when the refresh fails (K1)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       assert (0 - 0) == 1\nE        +  where 0 = len([])\nE        +    where [] = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E5D364C0>.restores\n\ntests\\ui\\test_content_deletion_slots_ui.py:456: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-A-OUTSIDE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0037422000023070723,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-OUTSIDE]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.041192600001522806,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-OUTSIDE]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.06056999999418622,
+      "longrepr": "row = 'G12C-C2-OUTSIDE'\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E5D36BA0>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\n\n    @pytest.mark.parametrize(\"row\", PANEL_ROWS)\n    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:\n        path, fault, axis = parse(row)\n        if path == \"A\":\n            run_a(world, app, fault, axis)\n        elif path == \"B\":\n            run_b(world, app, fault)\n        elif path == \"C1\":\n            run_c1(world, app, fault)\n        elif path == \"C2\":\n>           run_c2(world, app, fault)\n\ntests\\ui\\test_content_deletion_slots_ui.py:690: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E5D36BA0>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\nfault = 'OUTSIDE'\n\n    def run_c2(world: World, app: QApplication, fault: str) -> None:\n        \"\"\"C2: switching to another session whose read fails (OBS-3 / Q4).\"\"\"\n        world.session(\"o\")\n        world.session(\"t\")\n        panel, said = world.panel(Split())\n        panel.load(\"o\")\n        assert view(panel)[\"session\"] == \"o\" and \"o-FIRST\" in panel.claims.toPlainText()\n        world.fault(fault if fault != \"OUTSIDE\" else \"NONE\", \"t\")\n        if fault == \"OUTSIDE\":\n            real_list = world.content.list_revisions\n    \n            def listing(session_id: str, *args: Any, **kwargs: Any) -> Any:\n                if session_id == \"t\":\n                    raise RuntimeError(\"G12C outside the read boundary\")\n                return real_list(session_id, *args, **kwargs)\n    \n            world.content.list_revisions = listing  # type: ignore[method-assign]\n        world.other.setFocus()\n        app.processEvents()\n        focused, errors, announced = QApplication.focusWidget(), len(world.slot_errors), len(said.seen)\n        snapshot = world.raw()\n        deliver(app, lambda: panel.load(\"t\"))\n        assert QApplication.focusWidget() is focused\n        assert world.raw() == snapshot\n        seen = said.unreadable(announced)\n        if fault == \"OUTSIDE\":\n            new_errors = world.slot_errors[errors:]\n            assert len(new_errors) == 1 and \"RuntimeError\" in new_errors[0]\n            # Nothing was assigned before the reads: the id and the shown content still agree.\n>           assert panel.session_id == \"o\"\nE           AssertionError: assert 't' == 'o'\nE             \nE             - o\nE             + t\n\ntests\\ui\\test_content_deletion_slots_ui.py:568: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-C2-OUTSIDE]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.013956800001324154,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D2-INTENT]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.051577099999121856,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D2-INTENT]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.06313709999813,
+      "longrepr": "row = 'G12C-D2-INTENT'\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E5D371D0>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\n\n    @pytest.mark.parametrize(\"row\", PANEL_ROWS)\n    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:\n        path, fault, axis = parse(row)\n        if path == \"A\":\n            run_a(world, app, fault, axis)\n        elif path == \"B\":\n            run_b(world, app, fault)\n        elif path == \"C1\":\n            run_c1(world, app, fault)\n        elif path == \"C2\":\n            run_c2(world, app, fault)\n        elif path == \"D\":\n            run_d(world, app, fault)\n        elif path == \"D2\":\n>           run_d2(world, app, fault)\n\ntests\\ui\\test_content_deletion_slots_ui.py:694: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E5D371D0>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\nfault = 'INTENT'\n\n    def run_d2(world: World, app: QApplication, fault: str) -> None:\n        \"\"\"D2: select_version's completion callback reloads the session (content.py:686, F7).\"\"\"\n        world.session(\"v\", versions=2)\n        split = Split()\n        panel, said = world.panel(split)\n        panel.load(\"v\")\n        other_index = 1 - panel.versions.currentIndex()\n        other = panel.versions.itemData(other_index)\n        panel.versions.setCurrentIndex(other_index)\n        app.processEvents()\n        assert view(panel)[\"revision\"] == other\n        panel.select_button.click()\n        app.processEvents()\n        assert len(split.held) == 1  # committed: the older version is now the active one\n        world.fault(fault, \"v\")\n        before = view(panel)\n        world.other.setFocus()\n        app.processEvents()\n        focused, errors, announced = QApplication.focusWidget(), len(world.slot_errors), len(said.seen)\n        snapshot = world.raw()\n        assert [row[1] for row in snapshot[\"selections\"] if row[0] == \"v\"] == [other]\n        done, value = split.held.pop()\n        deliver(app, lambda: done(value))\n>       assert world.slot_errors[errors:] == []\nE       assert [\"StateConfli...ion intent')\"] == []\nE         \nE         Left contains one more item: \"StateConflict('Session has a deletion intent')\"\nE         Use -v to get more diff\n\ntests\\ui\\test_content_deletion_slots_ui.py:638: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-D2-INTENT]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.008236699999542907,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('Session has a deletion intent')]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0007381000032182783,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('Session has a deletion intent')]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.00564460000168765,
+      "longrepr": "error = StateConflict('Session has a deletion intent')\ntokens = ('\uc0ad\uc81c\ub410\uac70\ub098 \uc0ad\uc81c\uac00 \uc9c4\ud589 \uc911',)\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\n\n    @pytest.mark.parametrize(\n        (\"error\", \"tokens\"), TEXT_TABLE, ids=[repr(error) for error, _ in TEXT_TABLE]\n    )\n    def test_g12c_text_follows_code(\n        error: BaseException, tokens: tuple[str, ...], app: QApplication\n    ) -> None:\n        panel = ContentPanel(Refusing(error), Split())  # type: ignore[arg-type]\n        said = Announcements(panel)\n        try:\n>           panel.load(\"x\")  # a switch whose first read refuses\n            ^^^^^^^^^^^^^^^\n\ntests\\ui\\test_content_deletion_slots_ui.py:733: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\nsrc\\recoryn\\ui\\content.py:312: in load\n    active = self.store.active_transcript(session_id)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <tests.ui.test_content_deletion_slots_ui.Refusing object at 0x00000131E4C32BA0>\nsession_id = 'x'\n\n    def active_transcript(self, session_id: str) -> Any:\n>       raise self.error\nE       recoryn.domain.StateConflict: Session has a deletion intent\n\ntests\\ui\\test_content_deletion_slots_ui.py:721: StateConflict"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('Session has a deletion intent')]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0003941999966627918,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_SESSION_DELETED')]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0005657000001519918,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_SESSION_DELETED')]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.0049010000002454035,
+      "longrepr": "error = StateConflict('CONTENT_SESSION_DELETED'), tokens = ('\uc0ad\uc81c\ub410\uac70\ub098 \uc0ad\uc81c\uac00 \uc9c4\ud589 \uc911',)\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\n\n    @pytest.mark.parametrize(\n        (\"error\", \"tokens\"), TEXT_TABLE, ids=[repr(error) for error, _ in TEXT_TABLE]\n    )\n    def test_g12c_text_follows_code(\n        error: BaseException, tokens: tuple[str, ...], app: QApplication\n    ) -> None:\n        panel = ContentPanel(Refusing(error), Split())  # type: ignore[arg-type]\n        said = Announcements(panel)\n        try:\n>           panel.load(\"x\")  # a switch whose first read refuses\n            ^^^^^^^^^^^^^^^\n\ntests\\ui\\test_content_deletion_slots_ui.py:733: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\nsrc\\recoryn\\ui\\content.py:312: in load\n    active = self.store.active_transcript(session_id)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <tests.ui.test_content_deletion_slots_ui.Refusing object at 0x00000131E4BEBB10>\nsession_id = 'x'\n\n    def active_transcript(self, session_id: str) -> Any:\n>       raise self.error\nE       recoryn.domain.StateConflict: CONTENT_SESSION_DELETED\n\ntests\\ui\\test_content_deletion_slots_ui.py:721: StateConflict"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_SESSION_DELETED')]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00023489999875891954,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('DELETION_HISTORY_UNAVAILABLE')]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.00035460000071907416,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('DELETION_HISTORY_UNAVAILABLE')]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.0034177999987150542,
+      "longrepr": "error = StateConflict('DELETION_HISTORY_UNAVAILABLE')\ntokens = ('\uc0ad\uc81c \uc774\ub825\uc744 \ud655\uc778\ud560 \uc218 \uc5c6\uc5b4',)\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\n\n    @pytest.mark.parametrize(\n        (\"error\", \"tokens\"), TEXT_TABLE, ids=[repr(error) for error, _ in TEXT_TABLE]\n    )\n    def test_g12c_text_follows_code(\n        error: BaseException, tokens: tuple[str, ...], app: QApplication\n    ) -> None:\n        panel = ContentPanel(Refusing(error), Split())  # type: ignore[arg-type]\n        said = Announcements(panel)\n        try:\n>           panel.load(\"x\")  # a switch whose first read refuses\n            ^^^^^^^^^^^^^^^\n\ntests\\ui\\test_content_deletion_slots_ui.py:733: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\nsrc\\recoryn\\ui\\content.py:312: in load\n    active = self.store.active_transcript(session_id)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <tests.ui.test_content_deletion_slots_ui.Refusing object at 0x00000131E56B0910>\nsession_id = 'x'\n\n    def active_transcript(self, session_id: str) -> Any:\n>       raise self.error\nE       recoryn.domain.StateConflict: DELETION_HISTORY_UNAVAILABLE\n\ntests\\ui\\test_content_deletion_slots_ui.py:721: StateConflict"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('DELETION_HISTORY_UNAVAILABLE')]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00023640000290470198,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[ValidationError('DELETION_HISTORY_UNAVAILABLE')]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.00035940000088885427,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[ValidationError('DELETION_HISTORY_UNAVAILABLE')]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.003114400002232287,
+      "longrepr": "error = ValidationError('DELETION_HISTORY_UNAVAILABLE')\ntokens = ('\uc0ad\uc81c \uc774\ub825\uc744 \ud655\uc778\ud560 \uc218 \uc5c6\uc5b4',)\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\n\n    @pytest.mark.parametrize(\n        (\"error\", \"tokens\"), TEXT_TABLE, ids=[repr(error) for error, _ in TEXT_TABLE]\n    )\n    def test_g12c_text_follows_code(\n        error: BaseException, tokens: tuple[str, ...], app: QApplication\n    ) -> None:\n        panel = ContentPanel(Refusing(error), Split())  # type: ignore[arg-type]\n        said = Announcements(panel)\n        try:\n>           panel.load(\"x\")  # a switch whose first read refuses\n            ^^^^^^^^^^^^^^^\n\ntests\\ui\\test_content_deletion_slots_ui.py:733: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\nsrc\\recoryn\\ui\\content.py:312: in load\n    active = self.store.active_transcript(session_id)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <tests.ui.test_content_deletion_slots_ui.Refusing object at 0x00000131E56A15B0>\nsession_id = 'x'\n\n    def active_transcript(self, session_id: str) -> Any:\n>       raise self.error\nE       recoryn.domain.ValidationError: DELETION_HISTORY_UNAVAILABLE\n\ntests\\ui\\test_content_deletion_slots_ui.py:721: ValidationError"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[ValidationError('DELETION_HISTORY_UNAVAILABLE')]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0003695999985211529,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[KeyError('vanished')]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0006772000051569194,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[KeyError('vanished')]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.004883699999481905,
+      "longrepr": "error = KeyError('vanished'), tokens = ('\ucc3e\uc744 \uc218 \uc5c6\uc2b5\ub2c8\ub2e4', '\ubaa9\ub85d\uc774 \ubc14\ub00c\uc5c8\uc744 \uc218 \uc788\uc2b5\ub2c8\ub2e4')\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\n\n    @pytest.mark.parametrize(\n        (\"error\", \"tokens\"), TEXT_TABLE, ids=[repr(error) for error, _ in TEXT_TABLE]\n    )\n    def test_g12c_text_follows_code(\n        error: BaseException, tokens: tuple[str, ...], app: QApplication\n    ) -> None:\n        panel = ContentPanel(Refusing(error), Split())  # type: ignore[arg-type]\n        said = Announcements(panel)\n        try:\n>           panel.load(\"x\")  # a switch whose first read refuses\n            ^^^^^^^^^^^^^^^\n\ntests\\ui\\test_content_deletion_slots_ui.py:733: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\nsrc\\recoryn\\ui\\content.py:312: in load\n    active = self.store.active_transcript(session_id)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <tests.ui.test_content_deletion_slots_ui.Refusing object at 0x00000131E56A1810>\nsession_id = 'x'\n\n    def active_transcript(self, session_id: str) -> Any:\n>       raise self.error\nE       KeyError: 'vanished'\n\ntests\\ui\\test_content_deletion_slots_ui.py:721: KeyError"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[KeyError('vanished')]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0004182999982731417,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_SESSION_MISSING')]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0005397999993874691,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_SESSION_MISSING')]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.0038991000037640333,
+      "longrepr": "error = StateConflict('CONTENT_SESSION_MISSING')\ntokens = ('\ucc3e\uc744 \uc218 \uc5c6\uc2b5\ub2c8\ub2e4', '\ubaa9\ub85d\uc774 \ubc14\ub00c\uc5c8\uc744 \uc218 \uc788\uc2b5\ub2c8\ub2e4')\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\n\n    @pytest.mark.parametrize(\n        (\"error\", \"tokens\"), TEXT_TABLE, ids=[repr(error) for error, _ in TEXT_TABLE]\n    )\n    def test_g12c_text_follows_code(\n        error: BaseException, tokens: tuple[str, ...], app: QApplication\n    ) -> None:\n        panel = ContentPanel(Refusing(error), Split())  # type: ignore[arg-type]\n        said = Announcements(panel)\n        try:\n>           panel.load(\"x\")  # a switch whose first read refuses\n            ^^^^^^^^^^^^^^^\n\ntests\\ui\\test_content_deletion_slots_ui.py:733: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\nsrc\\recoryn\\ui\\content.py:312: in load\n    active = self.store.active_transcript(session_id)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <tests.ui.test_content_deletion_slots_ui.Refusing object at 0x00000131E5CDA570>\nsession_id = 'x'\n\n    def active_transcript(self, session_id: str) -> Any:\n>       raise self.error\nE       recoryn.domain.StateConflict: CONTENT_SESSION_MISSING\n\ntests\\ui\\test_content_deletion_slots_ui.py:721: StateConflict"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_SESSION_MISSING')]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00032250000367639586,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[ValidationError('CONTENT_REVISION_INTEGRITY')]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0005289000037009828,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[ValidationError('CONTENT_REVISION_INTEGRITY')]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.004496499997912906,
+      "longrepr": "error = ValidationError('CONTENT_REVISION_INTEGRITY')\ntokens = ('\uc9c0\uae08 \uc774 \ub0b4\uc6a9\uc744 \uc77d\uc744 \uc218 \uc5c6\uc5b4',)\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\n\n    @pytest.mark.parametrize(\n        (\"error\", \"tokens\"), TEXT_TABLE, ids=[repr(error) for error, _ in TEXT_TABLE]\n    )\n    def test_g12c_text_follows_code(\n        error: BaseException, tokens: tuple[str, ...], app: QApplication\n    ) -> None:\n        panel = ContentPanel(Refusing(error), Split())  # type: ignore[arg-type]\n        said = Announcements(panel)\n        try:\n>           panel.load(\"x\")  # a switch whose first read refuses\n            ^^^^^^^^^^^^^^^\n\ntests\\ui\\test_content_deletion_slots_ui.py:733: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\nsrc\\recoryn\\ui\\content.py:312: in load\n    active = self.store.active_transcript(session_id)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <tests.ui.test_content_deletion_slots_ui.Refusing object at 0x00000131E56B8F30>\nsession_id = 'x'\n\n    def active_transcript(self, session_id: str) -> Any:\n>       raise self.error\nE       recoryn.domain.ValidationError: CONTENT_REVISION_INTEGRITY\n\ntests\\ui\\test_content_deletion_slots_ui.py:721: ValidationError"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[ValidationError('CONTENT_REVISION_INTEGRITY')]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00032080000528367236,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_STORE_CLOSED')]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.00037399999564513564,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_STORE_CLOSED')]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.0036392000038176775,
+      "longrepr": "error = StateConflict('CONTENT_STORE_CLOSED'), tokens = ('\uc9c0\uae08 \uc774 \ub0b4\uc6a9\uc744 \uc77d\uc744 \uc218 \uc5c6\uc5b4',)\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\n\n    @pytest.mark.parametrize(\n        (\"error\", \"tokens\"), TEXT_TABLE, ids=[repr(error) for error, _ in TEXT_TABLE]\n    )\n    def test_g12c_text_follows_code(\n        error: BaseException, tokens: tuple[str, ...], app: QApplication\n    ) -> None:\n        panel = ContentPanel(Refusing(error), Split())  # type: ignore[arg-type]\n        said = Announcements(panel)\n        try:\n>           panel.load(\"x\")  # a switch whose first read refuses\n            ^^^^^^^^^^^^^^^\n\ntests\\ui\\test_content_deletion_slots_ui.py:733: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\nsrc\\recoryn\\ui\\content.py:312: in load\n    active = self.store.active_transcript(session_id)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <tests.ui.test_content_deletion_slots_ui.Refusing object at 0x00000131E56B99D0>\nsession_id = 'x'\n\n    def active_transcript(self, session_id: str) -> Any:\n>       raise self.error\nE       recoryn.domain.StateConflict: CONTENT_STORE_CLOSED\n\ntests\\ui\\test_content_deletion_slots_ui.py:721: StateConflict"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('CONTENT_STORE_CLOSED')]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0002435000060359016,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C3-MISSING-T]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0016786999985924922,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C3-MISSING-T]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.36372109999501845,
+      "longrepr": "row = 'G12C-C3-MISSING-T'\nrig_factory = <function rig_factory.<locals>.make at 0x00000131E4956C00>\n\n    @pytest.mark.parametrize(\"row\", TICK_ROWS)\n    def test_g12c_tick_row(row: str, rig_factory: Callable[..., Rig]) -> None:\n        path, fault, axis = parse(row)\n        assert axis == \"T\"\n        if path == \"C3\":\n            rig = rig_factory(\"o\", folder_only=(\"f\",))\n            rig.select(\"o\")\n            rig.tick()  # absorb the selection's key\n            rig.select(\"f\")  # \"\ud3f4\ub354\ub9cc \uc788\uc74c\": the selection slot disables the panel, loads nothing\n            assert rig.panel.session_id == \"o\" and not rig.panel.isEnabled()\n            session = \"f\"\n        else:\n            rig = rig_factory(\"s\")\n            if fault == \"HISTORY\":\n                rig.reader_job(\"s\")  # a running Job before the residue; its ACK changes the key\n            rig.select(\"s\")\n            rig.tick()\n            session = \"s\"\n        before = view(rig.panel)\n        warning = rig.window.warning.text()\n        if fault == \"INTENT\":\n            rig.reader_job(\"s\")\n            assert rig.library.delete_session(\"s\")[\"state\"] == \"DELETE_PENDING\"\n        elif fault == \"HISTORY\":\n            rig.residue.write_bytes(b\"{\")\n            assert not any(e.startswith(\"load:\") for e in rig.tick())  # the key holds: no load\n            job, held = rig.held_jobs.pop()\n            rig.jobs.fail(job.job_id, held.attempt_id, held.fence, \"TASK_FAILED\")\n        errors, announced = len(rig.slot_errors), len(rig.said.seen)\n        events = rig.tick()\n        assert rig.slot_errors[errors:] == []\n>       assert_tick_completed(events, session)\n\ntests\\ui\\test_content_deletion_slots_ui.py:960: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nevents = ['tick', 'load:f', 'ai_status', 'load-raised', 'tick-raised']\nloaded = 'f'\n\n    def assert_tick_completed(events: list[str], loaded: str) -> None:\n        \"\"\"K6: the oracle sits inside DesktopAI.tick, so a reordered or isolated MainWindow._tick\n        (X1-TICK-FIX, GS-P01b C-R4) cannot make these rows pass without the panel boundary.\"\"\"\n        assert events.count(\"load:\" + loaded) == 1\n>       assert \"load-raised\" not in events and \"tick-raised\" not in events\nE       AssertionError: assert ('load-raised' not in ['tick', 'load:f', 'ai_status', 'load-raised', 'tick-raised'])\n\ntests\\ui\\test_content_deletion_slots_ui.py:923: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C3-MISSING-T]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.01742240000021411,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C1-INTENT-T]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0023285999996005557,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C1-INTENT-T]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.16688060000160476,
+      "longrepr": "row = 'G12C-C1-INTENT-T'\nrig_factory = <function rig_factory.<locals>.make at 0x00000131E5DD8400>\n\n    @pytest.mark.parametrize(\"row\", TICK_ROWS)\n    def test_g12c_tick_row(row: str, rig_factory: Callable[..., Rig]) -> None:\n        path, fault, axis = parse(row)\n        assert axis == \"T\"\n        if path == \"C3\":\n            rig = rig_factory(\"o\", folder_only=(\"f\",))\n            rig.select(\"o\")\n            rig.tick()  # absorb the selection's key\n            rig.select(\"f\")  # \"\ud3f4\ub354\ub9cc \uc788\uc74c\": the selection slot disables the panel, loads nothing\n            assert rig.panel.session_id == \"o\" and not rig.panel.isEnabled()\n            session = \"f\"\n        else:\n            rig = rig_factory(\"s\")\n            if fault == \"HISTORY\":\n                rig.reader_job(\"s\")  # a running Job before the residue; its ACK changes the key\n            rig.select(\"s\")\n            rig.tick()\n            session = \"s\"\n        before = view(rig.panel)\n        warning = rig.window.warning.text()\n        if fault == \"INTENT\":\n            rig.reader_job(\"s\")\n            assert rig.library.delete_session(\"s\")[\"state\"] == \"DELETE_PENDING\"\n        elif fault == \"HISTORY\":\n            rig.residue.write_bytes(b\"{\")\n            assert not any(e.startswith(\"load:\") for e in rig.tick())  # the key holds: no load\n            job, held = rig.held_jobs.pop()\n            rig.jobs.fail(job.job_id, held.attempt_id, held.fence, \"TASK_FAILED\")\n        errors, announced = len(rig.slot_errors), len(rig.said.seen)\n        events = rig.tick()\n        assert rig.slot_errors[errors:] == []\n>       assert_tick_completed(events, session)\n\ntests\\ui\\test_content_deletion_slots_ui.py:960: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nevents = ['tick', 'load:s', 'load-raised', 'tick-raised'], loaded = 's'\n\n    def assert_tick_completed(events: list[str], loaded: str) -> None:\n        \"\"\"K6: the oracle sits inside DesktopAI.tick, so a reordered or isolated MainWindow._tick\n        (X1-TICK-FIX, GS-P01b C-R4) cannot make these rows pass without the panel boundary.\"\"\"\n        assert events.count(\"load:\" + loaded) == 1\n>       assert \"load-raised\" not in events and \"tick-raised\" not in events\nE       AssertionError: assert ('load-raised' not in ['tick', 'load:s', 'load-raised', 'tick-raised'])\n\ntests\\ui\\test_content_deletion_slots_ui.py:923: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C1-INTENT-T]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.022405799994885456,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C1-HISTORY-T]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0026434999963385053,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C1-HISTORY-T]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.14380959999834886,
+      "longrepr": "row = 'G12C-C1-HISTORY-T'\nrig_factory = <function rig_factory.<locals>.make at 0x00000131E5C5EAC0>\n\n    @pytest.mark.parametrize(\"row\", TICK_ROWS)\n    def test_g12c_tick_row(row: str, rig_factory: Callable[..., Rig]) -> None:\n        path, fault, axis = parse(row)\n        assert axis == \"T\"\n        if path == \"C3\":\n            rig = rig_factory(\"o\", folder_only=(\"f\",))\n            rig.select(\"o\")\n            rig.tick()  # absorb the selection's key\n            rig.select(\"f\")  # \"\ud3f4\ub354\ub9cc \uc788\uc74c\": the selection slot disables the panel, loads nothing\n            assert rig.panel.session_id == \"o\" and not rig.panel.isEnabled()\n            session = \"f\"\n        else:\n            rig = rig_factory(\"s\")\n            if fault == \"HISTORY\":\n                rig.reader_job(\"s\")  # a running Job before the residue; its ACK changes the key\n            rig.select(\"s\")\n            rig.tick()\n            session = \"s\"\n        before = view(rig.panel)\n        warning = rig.window.warning.text()\n        if fault == \"INTENT\":\n            rig.reader_job(\"s\")\n            assert rig.library.delete_session(\"s\")[\"state\"] == \"DELETE_PENDING\"\n        elif fault == \"HISTORY\":\n            rig.residue.write_bytes(b\"{\")\n            assert not any(e.startswith(\"load:\") for e in rig.tick())  # the key holds: no load\n            job, held = rig.held_jobs.pop()\n            rig.jobs.fail(job.job_id, held.attempt_id, held.fence, \"TASK_FAILED\")\n        errors, announced = len(rig.slot_errors), len(rig.said.seen)\n        events = rig.tick()\n        assert rig.slot_errors[errors:] == []\n>       assert_tick_completed(events, session)\n\ntests\\ui\\test_content_deletion_slots_ui.py:960: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nevents = ['tick', 'load:s', 'load-raised', 'tick-raised'], loaded = 's'\n\n    def assert_tick_completed(events: list[str], loaded: str) -> None:\n        \"\"\"K6: the oracle sits inside DesktopAI.tick, so a reordered or isolated MainWindow._tick\n        (X1-TICK-FIX, GS-P01b C-R4) cannot make these rows pass without the panel boundary.\"\"\"\n        assert events.count(\"load:\" + loaded) == 1\n>       assert \"load-raised\" not in events and \"tick-raised\" not in events\nE       AssertionError: assert ('load-raised' not in ['tick', 'load:s', 'load-raised', 'tick-raised'])\n\ntests\\ui\\test_content_deletion_slots_ui.py:923: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_tick_row[G12C-C1-HISTORY-T]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.017694599999231286,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_combined_row[G12C-C2-INTENT-AP1-T]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.002418500000203494,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_combined_row[G12C-C2-INTENT-AP1-T]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.14528680000512395,
+      "longrepr": "row = 'G12C-C2-INTENT-AP1-T'\nrig_factory = <function rig_factory.<locals>.make at 0x00000131E5C37740>\n\n    @pytest.mark.parametrize(\"row\", COMBINED_ROWS)\n    def test_g12c_combined_row(row: str, rig_factory: Callable[..., Rig]) -> None:\n        \"\"\"decisions-r3 on the publish-order stack (main -> X1 -> GS-P01b -> G-P12c): selecting t\n        loads it and the load absorbs the deletion refusal (C2), so the main.py guard stays quiet;\n        GS-P01b's selection read of t then refuses and resets the panel (AP-1, session None). The\n        worker is held so that each order is one row: AP1-T (the reset first, the tick's load of t\n        last: C2's notice is final) and T-AP1 (the tick's load first, the reset last: the neutral\n        no-session text is final). Neither order may show the empty transcript's run prompt, and\n        the final status keeps the deletion fact.\"\"\"\n        path, fault, axis = parse(row)\n        assert (path, fault) == (\"C2\", \"INTENT\") and axis in (\"AP1-T\", \"T-AP1\")\n        rig = rig_factory(\"o\", \"t\")\n        window, panel = rig.window, rig.panel\n        rig.select(\"o\")\n        rig.tick()\n        assert pump(rig.app, lambda: selection_idle(window))\n        assert panel.session_id == \"o\" and \"o-SUM\" in panel.claims.toPlainText()\n        rig.reader_job(\"t\")\n        assert rig.library.delete_session(\"t\")[\"state\"] == \"DELETE_PENDING\"  # t is still listed\n        warning = window.warning.text()\n        errors, announced, mark = len(rig.slot_errors), len(rig.said.seen), len(rig.events)\n        gate = threading.Event()\n        reads: list[str] = []\n        real_read = window._read_selection\n    \n        def held_read(session_id: str) -> Any:\n            reads.append(session_id)\n            assert gate.wait(10), \"the held selection read was never released\"\n            return real_read(session_id)\n    \n        window._read_selection = held_read  # type: ignore[method-assign]\n        try:\n            rig.select(\"t\")\n            selected = rig.events[mark:]\n            # The load ran and absorbed the refusal: C2 with t's deletion notice, once.\n>           assert selected.count(\"load:t\") == 1 and \"load-end\" in selected, selected\nE           AssertionError: ['load:t', 'ai_status', 'load-raised']\nE           assert (1 == 1 and 'load-end' in ['load:t', 'ai_status', 'load-raised'])\nE            +  where 1 = <built-in method count of list object at 0x00000131E5D3C9C0>('load:t')\nE            +    where <built-in method count of list object at 0x00000131E5D3C9C0> = ['load:t', 'ai_status', 'load-raised'].count\n\ntests\\ui\\test_content_deletion_slots_ui.py:1021: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_combined_row[G12C-C2-INTENT-AP1-T]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.017580400002771057,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_combined_row[G12C-C2-INTENT-T-AP1]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0019878000020980835,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_combined_row[G12C-C2-INTENT-T-AP1]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.14715820000128588,
+      "longrepr": "row = 'G12C-C2-INTENT-T-AP1'\nrig_factory = <function rig_factory.<locals>.make at 0x00000131E5A38CC0>\n\n    @pytest.mark.parametrize(\"row\", COMBINED_ROWS)\n    def test_g12c_combined_row(row: str, rig_factory: Callable[..., Rig]) -> None:\n        \"\"\"decisions-r3 on the publish-order stack (main -> X1 -> GS-P01b -> G-P12c): selecting t\n        loads it and the load absorbs the deletion refusal (C2), so the main.py guard stays quiet;\n        GS-P01b's selection read of t then refuses and resets the panel (AP-1, session None). The\n        worker is held so that each order is one row: AP1-T (the reset first, the tick's load of t\n        last: C2's notice is final) and T-AP1 (the tick's load first, the reset last: the neutral\n        no-session text is final). Neither order may show the empty transcript's run prompt, and\n        the final status keeps the deletion fact.\"\"\"\n        path, fault, axis = parse(row)\n        assert (path, fault) == (\"C2\", \"INTENT\") and axis in (\"AP1-T\", \"T-AP1\")\n        rig = rig_factory(\"o\", \"t\")\n        window, panel = rig.window, rig.panel\n        rig.select(\"o\")\n        rig.tick()\n        assert pump(rig.app, lambda: selection_idle(window))\n        assert panel.session_id == \"o\" and \"o-SUM\" in panel.claims.toPlainText()\n        rig.reader_job(\"t\")\n        assert rig.library.delete_session(\"t\")[\"state\"] == \"DELETE_PENDING\"  # t is still listed\n        warning = window.warning.text()\n        errors, announced, mark = len(rig.slot_errors), len(rig.said.seen), len(rig.events)\n        gate = threading.Event()\n        reads: list[str] = []\n        real_read = window._read_selection\n    \n        def held_read(session_id: str) -> Any:\n            reads.append(session_id)\n            assert gate.wait(10), \"the held selection read was never released\"\n            return real_read(session_id)\n    \n        window._read_selection = held_read  # type: ignore[method-assign]\n        try:\n            rig.select(\"t\")\n            selected = rig.events[mark:]\n            # The load ran and absorbed the refusal: C2 with t's deletion notice, once.\n>           assert selected.count(\"load:t\") == 1 and \"load-end\" in selected, selected\nE           AssertionError: ['load:t', 'ai_status', 'load-raised']\nE           assert (1 == 1 and 'load-end' in ['load:t', 'ai_status', 'load-raised'])\nE            +  where 1 = <built-in method count of list object at 0x00000131E6891B80>('load:t')\nE            +    where <built-in method count of list object at 0x00000131E6891B80> = ['load:t', 'ai_status', 'load-raised'].count\n\ntests\\ui\\test_content_deletion_slots_ui.py:1021: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_combined_row[G12C-C2-INTENT-T-AP1]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.01692860000184737,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-GUARD-T]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0015800000037415884,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-GUARD-T]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.13394699999480508,
+      "longrepr": "row = 'G12C-N-GUARD-T'\nrig_factory = <function rig_factory.<locals>.make at 0x00000131E5A64F40>\n\n    @pytest.mark.parametrize(\"row\", [row for row in NO_SESSION_ROWS if row.endswith(\"-T\")])\n    def test_g12c_no_session_row(row: str, rig_factory: Callable[..., Rig]) -> None:\n        path, fault, axis = parse(row)\n        assert (path, axis) == (\"N\", \"T\")\n        if fault == \"GUARD\":\n>           run_n_guard(rig_factory(\"o\", \"t\"))\n\ntests\\ui\\test_content_deletion_slots_ui.py:1148: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nrig = <tests.ui.test_content_deletion_slots_ui.Rig object at 0x00000131E5C80CB0>\n\n    def run_n_guard(rig: Rig) -> None:\n        \"\"\"P2: the load of t raises outside the panel's set (sqlite3); the main.py selection guard\n        resets the panel (GS-P01b AP-1). The tick's load of t fails again, isolated by X1.\"\"\"\n        window, panel = rig.window, rig.panel\n        rig.select(\"o\")\n        rig.tick()\n        assert pump(rig.app, lambda: selection_idle(window))\n        store = panel.store\n        real = store.active_transcript\n        hits: list[str] = []\n    \n        def refusing(session_id: str, *args: Any, **kwargs: Any) -> Any:\n            if session_id == \"t\":\n                hits.append(session_id)\n                raise sqlite3.OperationalError(\"database is locked\")\n            return real(session_id, *args, **kwargs)\n    \n        store.active_transcript = refusing  # type: ignore[method-assign]\n        errors, announced, mark = len(rig.slot_errors), len(rig.said.seen), len(rig.events)\n        rig.select(\"t\")\n        assert pump(rig.app, lambda: selection_idle(window))\n        assert \"load-raised\" in rig.events[mark:]  # the guard, not the panel, caught it\n        assert panel.session_id is None and not panel.isEnabled()\n>       assert panel.status.text() == NEUTRAL\nE       AssertionError: assert '\uc804\uc0ac \uacb0\uacfc\uac00 \uc5c6\uc2b5\ub2c8\ub2e4....\uc804\uccb4 \uc804\uc0ac\ub97c \uc2e4\ud589\ud558\uc138\uc694.' == '\uc138\uc158 \uc0c1\ud0dc \ud655\uc778 \ud544\uc694 ...\uc2b5\ub2c8\ub2e4. \uc0c8\ub85c\uace0\uce68\ud558\uc138\uc694.'\nE         \nE         - \uc138\uc158 \uc0c1\ud0dc \ud655\uc778 \ud544\uc694 \u00b7 \uc0ad\uc81c \uc911\uc774\uac70\ub098 \ubaa9\ub85d\uc774 \ubc14\ub00c\uc5c8\uc744 \uc218 \uc788\uc2b5\ub2c8\ub2e4. \uc0c8\ub85c\uace0\uce68\ud558\uc138\uc694.\nE         + \uc804\uc0ac \uacb0\uacfc\uac00 \uc5c6\uc2b5\ub2c8\ub2e4. \ub85c\uceec \ubaa8\ub378\uc744 \uc124\uc815\ud55c \ub4a4 \uc804\uccb4 \uc804\uc0ac\ub97c \uc2e4\ud589\ud558\uc138\uc694.\n\ntests\\ui\\test_content_deletion_slots_ui.py:1092: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-GUARD-T]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.01675779999641236,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-DELETE-T]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0015490000005229376,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-DELETE-T]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.16820810000353958,
+      "longrepr": "row = 'G12C-N-DELETE-T'\nrig_factory = <function rig_factory.<locals>.make at 0x00000131E5B15440>\n\n    @pytest.mark.parametrize(\"row\", [row for row in NO_SESSION_ROWS if row.endswith(\"-T\")])\n    def test_g12c_no_session_row(row: str, rig_factory: Callable[..., Rig]) -> None:\n        path, fault, axis = parse(row)\n        assert (path, axis) == (\"N\", \"T\")\n        if fault == \"GUARD\":\n            run_n_guard(rig_factory(\"o\", \"t\"))\n        elif fault == \"DELETE\":\n>           run_n_delete(rig_factory(\"o\", \"s\"))\n\ntests\\ui\\test_content_deletion_slots_ui.py:1150: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nrig = <tests.ui.test_content_deletion_slots_ui.Rig object at 0x00000131E56BBF00>\n\n    def run_n_delete(rig: Rig) -> None:\n        \"\"\"P3: the selected session is deleted; main.py _delete_result resets the panel.\"\"\"\n        window, panel = rig.window, rig.panel\n        rig.select(\"s\")\n        rig.tick()\n        assert pump(rig.app, lambda: selection_idle(window))\n        assert panel.session_id == \"s\"\n        errors, announced = len(rig.slot_errors), len(rig.said.seen)\n        window.delete_selected()  # QMessageBox.question answers Yes (Rig)\n        assert rig.settle(15)\n        assert pump(rig.app, lambda: selection_idle(window))\n        rig.tick()\n        listed = [\n            window.sessions.item(index).data(Qt.ItemDataRole.UserRole)\n            for index in range(window.sessions.count())\n        ]\n        assert listed == [\"o\"] and window.selected_session() is None\n        assert window.warning.text() == DELETE_DONE\n        assert panel.session_id is None\n>       assert panel.status.text() == NEUTRAL\nE       AssertionError: assert '\uc804\uc0ac \uacb0\uacfc\uac00 \uc5c6\uc2b5\ub2c8\ub2e4....\uc804\uccb4 \uc804\uc0ac\ub97c \uc2e4\ud589\ud558\uc138\uc694.' == '\uc138\uc158 \uc0c1\ud0dc \ud655\uc778 \ud544\uc694 ...\uc2b5\ub2c8\ub2e4. \uc0c8\ub85c\uace0\uce68\ud558\uc138\uc694.'\nE         \nE         - \uc138\uc158 \uc0c1\ud0dc \ud655\uc778 \ud544\uc694 \u00b7 \uc0ad\uc81c \uc911\uc774\uac70\ub098 \ubaa9\ub85d\uc774 \ubc14\ub00c\uc5c8\uc744 \uc218 \uc788\uc2b5\ub2c8\ub2e4. \uc0c8\ub85c\uace0\uce68\ud558\uc138\uc694.\nE         + \uc804\uc0ac \uacb0\uacfc\uac00 \uc5c6\uc2b5\ub2c8\ub2e4. \ub85c\uceec \ubaa8\ub378\uc744 \uc124\uc815\ud55c \ub4a4 \uc804\uccb4 \uc804\uc0ac\ub97c \uc2e4\ud589\ud558\uc138\uc694.\n\ntests\\ui\\test_content_deletion_slots_ui.py:1121: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-DELETE-T]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0170501000029617,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-EMPTY-T]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0017025000051944517,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-EMPTY-T]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.20430489999853307,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_row[G12C-N-EMPTY-T]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.014981399996031541,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_panel[G12C-N-PANEL]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.03209409999544732,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_panel[G12C-N-PANEL]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.032149099999514874,
+      "longrepr": "row = 'G12C-N-PANEL'\nworld = <tests.ui.test_content_deletion_slots_ui.World object at 0x00000131E5D36F10>\napp = <PySide6.QtWidgets.QApplication(0x131e1f26cf0) at 0x00000131E37DF680>\n\n    @pytest.mark.parametrize(\"row\", [row for row in NO_SESSION_ROWS if not row.endswith(\"-T\")])\n    def test_g12c_no_session_panel(row: str, world: World, app: QApplication) -> None:\n        \"\"\"G12C-N-PANEL (P4): the rule itself, as main.py's resets drive the panel members.\"\"\"\n        assert parse(row) == (\"N\", \"PANEL\", None)\n        world.session(\"a\")\n        panel, said = world.panel(Split())\n        panel.load(\"a\")\n        errors = len(world.slot_errors)\n        panel.session_id = None  # what _disable_panel / _delete_result do before show_transcript\n        panel.show_transcript(None)\n>       assert panel.status.text() == NEUTRAL\nE       AssertionError: assert '\uc804\uc0ac \uacb0\uacfc\uac00 \uc5c6\uc2b5\ub2c8\ub2e4....\uc804\uccb4 \uc804\uc0ac\ub97c \uc2e4\ud589\ud558\uc138\uc694.' == '\uc138\uc158 \uc0c1\ud0dc \ud655\uc778 \ud544\uc694 ...\uc2b5\ub2c8\ub2e4. \uc0c8\ub85c\uace0\uce68\ud558\uc138\uc694.'\nE         \nE         - \uc138\uc158 \uc0c1\ud0dc \ud655\uc778 \ud544\uc694 \u00b7 \uc0ad\uc81c \uc911\uc774\uac70\ub098 \ubaa9\ub85d\uc774 \ubc14\ub00c\uc5c8\uc744 \uc218 \uc788\uc2b5\ub2c8\ub2e4. \uc0c8\ub85c\uace0\uce68\ud558\uc138\uc694.\nE         + \uc804\uc0ac \uacb0\uacfc\uac00 \uc5c6\uc2b5\ub2c8\ub2e4. \ub85c\uceec \ubaa8\ub378\uc744 \uc124\uc815\ud55c \ub4a4 \uc804\uccb4 \uc804\uc0ac\ub97c \uc2e4\ud589\ud558\uc138\uc694.\n\ntests\\ui\\test_content_deletion_slots_ui.py:1166: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_content_deletion_slots_ui.py::test_g12c_no_session_panel[G12C-N-PANEL]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.005354599998099729,
+      "longrepr": null
+    }
+  ]
+}

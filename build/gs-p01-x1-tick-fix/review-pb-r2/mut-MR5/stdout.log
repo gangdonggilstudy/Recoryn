@@ -1,0 +1,29 @@
+......F.........                                                         [100%]
+================================== FAILURES ===================================
+________ test_unisolated_ai_failure_still_follows_the_recording_facts _________
+
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x0000024E4BE8EAD0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000024E4C690110>
+
+    def test_unisolated_ai_failure_still_follows_the_recording_facts(
+        rig: Rig, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """X1-XO-tick: an error outside the safe set is not isolated, but comes last."""
+        start(rig, live=True)
+        inject(rig, residue=False, fault="storage")
+        calls: list[int] = []
+    
+        def failing() -> None:
+            calls.append(1)
+            raise RuntimeError("fixture: unexpected AI failure")
+    
+        monkeypatch.setattr(rig.window.ai_bridge, "tick", failing)
+        marked = marked_tick(rig)
+        assert calls == [1]
+>       assert marked["error_type"] == "RuntimeError"
+E       AssertionError: assert None == 'RuntimeError'
+
+tests\ui\test_x1_tick_isolation_ui.py:535: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_unisolated_ai_failure_still_follows_the_recording_facts
+1 failed, 15 passed in 35.83s

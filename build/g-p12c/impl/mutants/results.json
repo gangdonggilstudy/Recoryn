@@ -1,0 +1,266 @@
+{
+ "CONTROL": {
+  "verdict": "CONTROL_PASS",
+  "tail": "42 passed in 4.13s"
+ },
+ "MG-A": {
+  "verdict": "KILLED",
+  "failed": [
+   "A-GONE",
+   "A-HISTORY",
+   "A-HISTORY-REAL",
+   "A-HISTORY-U-MOVED",
+   "A-INTENT",
+   "A-INTENT-REAL",
+   "A-INTENT-U-MOVED"
+  ],
+  "matches_expectation": true,
+  "missing_expected": [],
+  "unexpected": [],
+  "mutant_sha256": "3f7644c885cecd45",
+  "tail": "7 failed, 35 passed in 4.52s"
+ },
+ "MG-B": {
+  "verdict": "KILLED",
+  "failed": [
+   "B-GONE",
+   "B-HISTORY",
+   "B-INTENT"
+  ],
+  "matches_expectation": true,
+  "missing_expected": [],
+  "unexpected": [],
+  "mutant_sha256": "f8dcd5bb43620585",
+  "tail": "3 failed, 39 passed in 5.83s"
+ },
+ "MG-C": {
+  "verdict": "KILLED",
+  "failed": [
+   "C1-HISTORY",
+   "C1-HISTORY-T",
+   "C1-INTENT",
+   "C1-INTENT-T",
+   "C2-GONE",
+   "C2-HISTORY",
+   "C2-INTENT",
+   "C2-INTENT-AP1-T",
+   "C3-MISSING-T",
+   "D2-INTENT",
+   "T:closed",
+   "T:deleted",
+   "T:dhu-sc",
+   "T:dhu-ve",
+   "T:integrity",
+   "T:intent",
+   "T:key",
+   "T:missing"
+  ],
+  "matches_expectation": true,
+  "missing_expected": [],
+  "unexpected": [],
+  "mutant_sha256": "181f84e835e921b1",
+  "tail": "18 failed, 24 passed in 4.87s"
+ },
+ "MG-D": {
+  "verdict": "KILLED",
+  "failed": [
+   "D-HISTORY",
+   "D-INTENT"
+  ],
+  "matches_expectation": true,
+  "missing_expected": [],
+  "unexpected": [],
+  "mutant_sha256": "ed9187b38668d4ec",
+  "tail": "2 failed, 40 passed in 4.54s"
+ },
+ "MG-E": {
+  "verdict": "KILLED",
+  "failed": [
+   "E-GONE",
+   "E-HISTORY",
+   "E-INTENT"
+  ],
+  "matches_expectation": true,
+  "missing_expected": [],
+  "unexpected": [],
+  "mutant_sha256": "a330ba52ea67c169",
+  "tail": "3 failed, 39 passed in 4.55s"
+ },
+ "MG-F": {
+  "verdict": "KILLED",
+  "failed": [
+   "A-OUTSIDE"
+  ],
+  "matches_expectation": true,
+  "missing_expected": [],
+  "unexpected": [],
+  "mutant_sha256": "0a95cb2467763162",
+  "tail": "1 failed, 41 passed in 4.46s"
+ },
+ "MG-R": {
+  "verdict": "KILLED",
+  "failed": [
+   "C2-OUTSIDE"
+  ],
+  "matches_expectation": true,
+  "missing_expected": [],
+  "unexpected": [],
+  "mutant_sha256": "d2578bba25395255",
+  "tail": "1 failed, 41 passed in 4.44s"
+ },
+ "MG-V": {
+  "verdict": "KILLED",
+  "failed": [
+   "B-GONE",
+   "B-HISTORY",
+   "B-INTENT"
+  ],
+  "matches_expectation": true,
+  "missing_expected": [],
+  "unexpected": [],
+  "mutant_sha256": "b5c8ed65da81854a",
+  "tail": "3 failed, 39 passed in 4.46s"
+ },
+ "MG-SC": {
+  "verdict": "KILLED",
+  "failed": [
+   "A-GONE",
+   "A-INTENT",
+   "A-INTENT-REAL",
+   "A-INTENT-U-MOVED",
+   "B-INTENT",
+   "C1-INTENT",
+   "C1-INTENT-T",
+   "C2-GONE",
+   "C2-INTENT",
+   "C2-INTENT-AP1-T",
+   "D-INTENT",
+   "D2-INTENT",
+   "E-GONE",
+   "E-INTENT",
+   "T:closed",
+   "T:deleted",
+   "T:dhu-sc",
+   "T:intent",
+   "T:missing"
+  ],
+  "matches_expectation": true,
+  "missing_expected": [],
+  "unexpected": [],
+  "mutant_sha256": "e837cf187357a1cd",
+  "tail": "19 failed, 23 passed in 4.87s"
+ },
+ "MG-VE": {
+  "verdict": "KILLED",
+  "failed": [
+   "A-HISTORY",
+   "A-HISTORY-REAL",
+   "A-HISTORY-U-MOVED",
+   "B-HISTORY",
+   "C1-HISTORY",
+   "C1-HISTORY-T",
+   "C2-HISTORY",
+   "D-HISTORY",
+   "E-HISTORY",
+   "T:dhu-ve",
+   "T:integrity"
+  ],
+  "matches_expectation": true,
+  "missing_expected": [],
+  "unexpected": [],
+  "mutant_sha256": "cc868bf32de5784a",
+  "tail": "11 failed, 31 passed in 4.61s"
+ },
+ "MG-KE": {
+  "verdict": "KILLED",
+  "failed": [
+   "B-GONE",
+   "C3-MISSING-T",
+   "T:key"
+  ],
+  "matches_expectation": true,
+  "missing_expected": [],
+  "unexpected": [],
+  "mutant_sha256": "db4f8e1382bf04b9",
+  "tail": "3 failed, 39 passed in 4.29s"
+ },
+ "MG-AN": {
+  "verdict": "KILLED",
+  "failed": [
+   "A-GONE",
+   "A-HISTORY",
+   "A-HISTORY-REAL",
+   "A-HISTORY-U-MOVED",
+   "A-INTENT",
+   "A-INTENT-REAL",
+   "A-INTENT-U-MOVED",
+   "B-GONE",
+   "B-HISTORY",
+   "B-INTENT",
+   "C1-HISTORY",
+   "C1-HISTORY-T",
+   "C1-INTENT",
+   "C1-INTENT-T",
+   "C2-GONE",
+   "C2-HISTORY",
+   "C2-INTENT",
+   "C2-INTENT-AP1-T",
+   "C3-MISSING-T",
+   "D-HISTORY",
+   "D-INTENT",
+   "D2-INTENT",
+   "E-GONE",
+   "E-HISTORY",
+   "E-INTENT",
+   "T:closed",
+   "T:deleted",
+   "T:dhu-sc",
+   "T:dhu-ve",
+   "T:integrity",
+   "T:intent",
+   "T:key",
+   "T:missing"
+  ],
+  "matches_expectation": true,
+  "missing_expected": [],
+  "unexpected": [],
+  "mutant_sha256": "f5bde9028f9f58d8",
+  "tail": "33 failed, 9 passed in 5.10s"
+ },
+ "MG-KM": {
+  "verdict": "KILLED",
+  "failed": [
+   "B-GONE",
+   "C3-MISSING-T",
+   "T:key"
+  ],
+  "matches_expectation": true,
+  "missing_expected": [],
+  "unexpected": [],
+  "mutant_sha256": "b06b72e286afa141",
+  "tail": "3 failed, 39 passed in 4.66s"
+ },
+ "MG-Q4": {
+  "verdict": "KILLED",
+  "failed": [
+   "C2-GONE",
+   "C2-HISTORY",
+   "C2-INTENT",
+   "C2-INTENT-AP1-T",
+   "C3-MISSING-T",
+   "T:closed",
+   "T:deleted",
+   "T:dhu-sc",
+   "T:dhu-ve",
+   "T:integrity",
+   "T:intent",
+   "T:key",
+   "T:missing"
+  ],
+  "matches_expectation": true,
+  "missing_expected": [],
+  "unexpected": [],
+  "mutant_sha256": "e612569d2e75eb10",
+  "tail": "13 failed, 29 passed in 4.39s"
+ }
+}

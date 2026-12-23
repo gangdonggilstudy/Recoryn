@@ -1,0 +1,151 @@
+...........FF.........F...................                               [100%]
+================================== FAILURES ===================================
+_____________________ test_g12c_panel_row[G12C-E-INTENT] ______________________
+
+row = 'G12C-E-INTENT'
+world = <tests.ui.test_content_deletion_slots_ui.World object at 0x0000026B872E6210>
+app = <PySide6.QtWidgets.QApplication(0x26b865a6810) at 0x0000026B861EE000>
+
+    @pytest.mark.parametrize("row", PANEL_ROWS)
+    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:
+        path, fault, axis = parse(row)
+        if path == "A":
+            run_a(world, app, fault, axis)
+        elif path == "B":
+            run_b(world, app, fault)
+        elif path == "C1":
+            run_c1(world, app, fault)
+        elif path == "C2":
+            run_c2(world, app, fault)
+        elif path == "D":
+            run_d(world, app, fault)
+        elif path == "D2":
+            run_d2(world, app, fault)
+        else:
+            assert path == "E", row
+>           run_e(world, app, fault)
+
+tests\ui\test_content_deletion_slots_ui.py:683: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\ui\test_content_deletion_slots_ui.py:661: in run_e
+    assert_fact(panel.status.text(), tokens, seen, prefix=EDIT_SAVED)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+text = '이 세션은 삭제됐거나 삭제가 진행 중이라 내용을 다시 표시하지 못했습니다.', tokens = ('삭제됐거나 삭제가 진행 중',)
+seen = ['이 세션은 삭제됐거나 삭제가 진행 중이라 내용을 다시 표시하지 못했습니다.'], prefix = '편집은 저장됐습니다'
+
+    def assert_fact(
+        text: str, tokens: tuple[str, ...], seen: list[str], *, prefix: str | None = None
+    ) -> None:
+        """The area holds the hand tokens of exactly this fault, announced exactly once."""
+        assert all(token in text for token in tokens), text
+        assert not any(token in text for token in TOKENS if token not in tokens), text
+        if tokens == MISSING:
+            assert "삭제" not in text, text  # a vanished row is no deletion notice (F6)
+        if prefix is not None:
+>           assert prefix in text, text
+E           AssertionError: 이 세션은 삭제됐거나 삭제가 진행 중이라 내용을 다시 표시하지 못했습니다.
+E           assert '편집은 저장됐습니다' in '이 세션은 삭제됐거나 삭제가 진행 중이라 내용을 다시 표시하지 못했습니다.'
+
+tests\ui\test_content_deletion_slots_ui.py:360: AssertionError
+_____________________ test_g12c_panel_row[G12C-E-HISTORY] _____________________
+
+row = 'G12C-E-HISTORY'
+world = <tests.ui.test_content_deletion_slots_ui.World object at 0x0000026B87D1E7B0>
+app = <PySide6.QtWidgets.QApplication(0x26b865a6810) at 0x0000026B861EE000>
+
+    @pytest.mark.parametrize("row", PANEL_ROWS)
+    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:
+        path, fault, axis = parse(row)
+        if path == "A":
+            run_a(world, app, fault, axis)
+        elif path == "B":
+            run_b(world, app, fault)
+        elif path == "C1":
+            run_c1(world, app, fault)
+        elif path == "C2":
+            run_c2(world, app, fault)
+        elif path == "D":
+            run_d(world, app, fault)
+        elif path == "D2":
+            run_d2(world, app, fault)
+        else:
+            assert path == "E", row
+>           run_e(world, app, fault)
+
+tests\ui\test_content_deletion_slots_ui.py:683: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\ui\test_content_deletion_slots_ui.py:661: in run_e
+    assert_fact(panel.status.text(), tokens, seen, prefix=EDIT_SAVED)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+text = '삭제 이력을 확인할 수 없어 내용을 다시 표시하지 못했습니다.', tokens = ('삭제 이력을 확인할 수 없어',)
+seen = ['삭제 이력을 확인할 수 없어 내용을 다시 표시하지 못했습니다.'], prefix = '편집은 저장됐습니다'
+
+    def assert_fact(
+        text: str, tokens: tuple[str, ...], seen: list[str], *, prefix: str | None = None
+    ) -> None:
+        """The area holds the hand tokens of exactly this fault, announced exactly once."""
+        assert all(token in text for token in tokens), text
+        assert not any(token in text for token in TOKENS if token not in tokens), text
+        if tokens == MISSING:
+            assert "삭제" not in text, text  # a vanished row is no deletion notice (F6)
+        if prefix is not None:
+>           assert prefix in text, text
+E           AssertionError: 삭제 이력을 확인할 수 없어 내용을 다시 표시하지 못했습니다.
+E           assert '편집은 저장됐습니다' in '삭제 이력을 확인할 수 없어 내용을 다시 표시하지 못했습니다.'
+
+tests\ui\test_content_deletion_slots_ui.py:360: AssertionError
+______________________ test_g12c_panel_row[G12C-E-GONE] _______________________
+
+row = 'G12C-E-GONE'
+world = <tests.ui.test_content_deletion_slots_ui.World object at 0x0000026B87E8AA40>
+app = <PySide6.QtWidgets.QApplication(0x26b865a6810) at 0x0000026B861EE000>
+
+    @pytest.mark.parametrize("row", PANEL_ROWS)
+    def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:
+        path, fault, axis = parse(row)
+        if path == "A":
+            run_a(world, app, fault, axis)
+        elif path == "B":
+            run_b(world, app, fault)
+        elif path == "C1":
+            run_c1(world, app, fault)
+        elif path == "C2":
+            run_c2(world, app, fault)
+        elif path == "D":
+            run_d(world, app, fault)
+        elif path == "D2":
+            run_d2(world, app, fault)
+        else:
+            assert path == "E", row
+>           run_e(world, app, fault)
+
+tests\ui\test_content_deletion_slots_ui.py:683: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\ui\test_content_deletion_slots_ui.py:661: in run_e
+    assert_fact(panel.status.text(), tokens, seen, prefix=EDIT_SAVED)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+text = '이 세션은 삭제됐거나 삭제가 진행 중이라 내용을 다시 표시하지 못했습니다.', tokens = ('삭제됐거나 삭제가 진행 중',)
+seen = ['이 세션은 삭제됐거나 삭제가 진행 중이라 내용을 다시 표시하지 못했습니다.'], prefix = '편집은 저장됐습니다'
+
+    def assert_fact(
+        text: str, tokens: tuple[str, ...], seen: list[str], *, prefix: str | None = None
+    ) -> None:
+        """The area holds the hand tokens of exactly this fault, announced exactly once."""
+        assert all(token in text for token in tokens), text
+        assert not any(token in text for token in TOKENS if token not in tokens), text
+        if tokens == MISSING:
+            assert "삭제" not in text, text  # a vanished row is no deletion notice (F6)
+        if prefix is not None:
+>           assert prefix in text, text
+E           AssertionError: 이 세션은 삭제됐거나 삭제가 진행 중이라 내용을 다시 표시하지 못했습니다.
+E           assert '편집은 저장됐습니다' in '이 세션은 삭제됐거나 삭제가 진행 중이라 내용을 다시 표시하지 못했습니다.'
+
+tests\ui\test_content_deletion_slots_ui.py:360: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-INTENT]
+FAILED tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-HISTORY]
+FAILED tests/ui/test_content_deletion_slots_ui.py::test_g12c_panel_row[G12C-E-GONE]
+3 failed, 39 passed in 4.68s

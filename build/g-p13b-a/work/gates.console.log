@@ -1,0 +1,4 @@
+{"label": "g-lf", "returncode": 0, "wall_s": 22.1, "tail": ["...................                                                      [100%]"]}
+{"label": "g-crlf", "returncode": 0, "wall_s": 23.4, "tail": ["...................                                                      [100%]"]}
+{"label": "g-related-lf", "returncode": 0, "wall_s": 41.4, "tail": ["......................                                                   [100%]"]}
+{"label": "g-related-crlf", "returncode": 0, "wall_s": 36.7, "tail": ["......................                                                   [100%]"]}

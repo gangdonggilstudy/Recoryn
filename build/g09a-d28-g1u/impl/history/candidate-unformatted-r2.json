@@ -1,0 +1,23 @@
+{
+  "src/recoryn/schema.py": {
+    "base_sha256": "ceaab4a3c982cee82851f1d19443bff151faa1958d0b0a4061068492f7c9b578",
+    "candidate_unformatted_sha256": "da01c7a722fa89091b27c32595ded08e29a26dbc8a603a3ac37f7841921005fb",
+    "bytes": 148299
+  },
+  "tests/fixtures/g09_inventory_native_memory_literals_v1.json": {
+    "base_sha256": "de7490be20520ac5cf7356abb99a28884c18dcd85eb84e512700f90f4a283d15",
+    "candidate_unformatted_sha256": "0d16599b65ae1521ef47d717531f076ba391aa9a02d5f0b7f3434afd56e35b34",
+    "bytes": 183259
+  },
+  "tests/unit/test_schema_catalog.py": {
+    "base_sha256": "a373765fefc43990743b9570263c14d230630ba17de5959070fa99236a8ba08a",
+    "candidate_unformatted_sha256": "413a3638eb5b64281d61ecb1529127a85e283ec1ee5d823853cb456ed75532c4",
+    "bytes": 4396943
+  },
+  "tests/property/test_management_wire_case_space.py": {
+    "base_sha256": "b9aa53a1f01a0d747738a31e6a8def10ffca44d42cb717440e23009fc881ee0a",
+    "candidate_unformatted_sha256": "2697734ffe3aad974ba71a6af749a70b2b8fadf7b31947cd8fda824950883c83",
+    "bytes": 15055
+  },
+  "_D28_HAND_SHA256": "51ec8942edb20eea36cf6ef2b5e7861d12db30f055ef6bcb8a8a271146aa8c18"
+}

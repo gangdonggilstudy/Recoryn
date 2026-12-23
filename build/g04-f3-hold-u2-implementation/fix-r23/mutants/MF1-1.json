@@ -1,0 +1,8 @@
+{
+ "id": "MF1-1",
+ "title": "_sql_call converts a register _PermitExpired again (F1 removed)",
+ "file": "src/recoryn/storage/library.py",
+ "old": "            if (\n                isinstance(error, _sql._PermitExpired)\n                and bound is not None\n                and bound.kind == \"register\"\n            ):\n                # F1: an expired registration budget is the register boundary's to map\n                # (SQLite BUSY, origin=permit), never a deletion-history failure.\n                raise\n",
+ "new": "",
+ "expect": "U23-S1, U23-R2"
+}

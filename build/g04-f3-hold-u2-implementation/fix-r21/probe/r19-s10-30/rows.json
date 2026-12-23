@@ -1,0 +1,2234 @@
+[
+ {
+  "run": 0,
+  "ready": true,
+  "partial": [],
+  "writers": [
+   {
+    "track": "mic",
+    "sequence": 0,
+    "location": "ae41f7645d044152bc109844adad2266/5d30330d",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 0,
+    "location": "35f98a97a7ec4611b1aff7690f5bbb1d/1c329bcd",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "mic",
+    "sequence": 1,
+    "location": "staging/397d2fb7",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 1,
+    "location": "staging/7392ebdf",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": false,
+    "records": 0
+   }
+  ],
+  "opens_after_checkpoint": [
+   {
+    "ev": "open-start",
+    "name": "audio.pcm",
+    "dir": "7392ebdf",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 4.016
+   },
+   {
+    "ev": "open-end",
+    "name": "audio.pcm",
+    "dir": "7392ebdf",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 5.121
+   },
+   {
+    "ev": "open-start",
+    "name": "blocks.jsonl",
+    "dir": "7392ebdf",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 5.186
+   },
+   {
+    "ev": "open-end",
+    "name": "blocks.jsonl",
+    "dir": "7392ebdf",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 5.952
+   }
+  ],
+  "last_open": [
+   {
+    "t": 51095095958300,
+    "ev": "open-end",
+    "th": "recoryn-writer-s",
+    "name": "blocks.jsonl",
+    "dir": "7392ebdf7f43421d97c2f982a315fa28"
+   }
+  ]
+ },
+ {
+  "run": 1,
+  "ready": true,
+  "partial": [],
+  "writers": [
+   {
+    "track": "mic",
+    "sequence": 0,
+    "location": "7285d6e4150545d7a28742c2627854f8/3f893e54",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 0,
+    "location": "180749da29d646b4a906fe1a59a31809/2d2ae78d",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "mic",
+    "sequence": 1,
+    "location": "staging/a57b2427",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 1,
+    "location": "staging/af04c9f6",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": false,
+    "records": 0
+   }
+  ],
+  "opens_after_checkpoint": [],
+  "last_open": [
+   {
+    "t": 51095837967000,
+    "ev": "open-end",
+    "th": "recoryn-sealer-s",
+    "name": "descriptor.json",
+    "dir": "a57b242779914690b22cf5028ad6e342"
+   }
+  ]
+ },
+ {
+  "run": 2,
+  "ready": true,
+  "partial": [],
+  "writers": [
+   {
+    "track": "mic",
+    "sequence": 0,
+    "location": "71225d7ede65458bb7c7bec66e6e5043/e08e49e9",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 0,
+    "location": "a2e8d7db9ecd4be186de8ea0e10b8b5d/15271eef",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "mic",
+    "sequence": 1,
+    "location": "staging/c1644880",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 1,
+    "location": "staging/7f1b10a8",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": false,
+    "records": 0
+   }
+  ],
+  "opens_after_checkpoint": [
+   {
+    "ev": "open-start",
+    "name": "audio.pcm",
+    "dir": "7f1b10a8",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 2.796
+   },
+   {
+    "ev": "open-end",
+    "name": "audio.pcm",
+    "dir": "7f1b10a8",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 3.491
+   },
+   {
+    "ev": "open-start",
+    "name": "blocks.jsonl",
+    "dir": "7f1b10a8",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 3.553
+   },
+   {
+    "ev": "open-end",
+    "name": "blocks.jsonl",
+    "dir": "7f1b10a8",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 4.275
+   }
+  ],
+  "last_open": [
+   {
+    "t": 51096594045000,
+    "ev": "open-end",
+    "th": "recoryn-writer-s",
+    "name": "blocks.jsonl",
+    "dir": "7f1b10a8a1e14aef960a4aebbb47094a"
+   }
+  ]
+ },
+ {
+  "run": 3,
+  "ready": true,
+  "partial": [],
+  "writers": [
+   {
+    "track": "mic",
+    "sequence": 0,
+    "location": "6939461abe784997b696431e1757f915/ea7bf06d",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 0,
+    "location": "8a7433dd6b644b70b5e13c8b8441be86/9d09ad55",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "mic",
+    "sequence": 1,
+    "location": "staging/e9d0ba4b",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 1,
+    "location": "staging/eb42021f",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": false,
+    "records": 0
+   }
+  ],
+  "opens_after_checkpoint": [
+   {
+    "ev": "open-start",
+    "name": "audio.pcm",
+    "dir": "eb42021f",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 4.207
+   },
+   {
+    "ev": "open-end",
+    "name": "audio.pcm",
+    "dir": "eb42021f",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 5.399
+   },
+   {
+    "ev": "open-start",
+    "name": "blocks.jsonl",
+    "dir": "eb42021f",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 5.486
+   },
+   {
+    "ev": "open-end",
+    "name": "blocks.jsonl",
+    "dir": "eb42021f",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 6.362
+   }
+  ],
+  "last_open": [
+   {
+    "t": 51097366569100,
+    "ev": "open-end",
+    "th": "recoryn-writer-s",
+    "name": "blocks.jsonl",
+    "dir": "eb42021f41614ee5b09af1e8a94e470c"
+   }
+  ]
+ },
+ {
+  "run": 4,
+  "ready": true,
+  "partial": [],
+  "writers": [
+   {
+    "track": "mic",
+    "sequence": 0,
+    "location": "0f0368ad0fd34c99aabeffda0980b7de/d4b70c16",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 0,
+    "location": "b88df8ada2204e2cbfffa57b7d431931/6c5d49e5",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "mic",
+    "sequence": 1,
+    "location": "staging/d6b1523d",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 1,
+    "location": "staging/06752edf",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": false,
+    "records": 0
+   }
+  ],
+  "opens_after_checkpoint": [
+   {
+    "ev": "open-start",
+    "name": "audio.pcm",
+    "dir": "06752edf",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 3.134
+   },
+   {
+    "ev": "open-end",
+    "name": "audio.pcm",
+    "dir": "06752edf",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 4.037
+   },
+   {
+    "ev": "open-start",
+    "name": "blocks.jsonl",
+    "dir": "06752edf",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 4.087
+   },
+   {
+    "ev": "open-end",
+    "name": "blocks.jsonl",
+    "dir": "06752edf",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 4.651
+   }
+  ],
+  "last_open": [
+   {
+    "t": 51098131489700,
+    "ev": "open-end",
+    "th": "recoryn-writer-s",
+    "name": "blocks.jsonl",
+    "dir": "06752edf3a9e4b63b92cd640ccf9db7f"
+   }
+  ]
+ },
+ {
+  "run": 5,
+  "ready": true,
+  "partial": [],
+  "writers": [
+   {
+    "track": "mic",
+    "sequence": 0,
+    "location": "526add5f9e0149fd853a5dc7aa753c1f/07af1647",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 0,
+    "location": "8eb3bca3ce3047eaa0bc0ad2b0863589/d67d6cb9",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "mic",
+    "sequence": 1,
+    "location": "staging/2f6772f6",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 1,
+    "location": "staging/4000da71",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": false,
+    "records": 0
+   }
+  ],
+  "opens_after_checkpoint": [],
+  "last_open": [
+   {
+    "t": 51098870766100,
+    "ev": "open-end",
+    "th": "recoryn-sealer-s",
+    "name": "descriptor.json",
+    "dir": "2f6772f6dbee4cf8919adb0160185c4a"
+   }
+  ]
+ },
+ {
+  "run": 6,
+  "ready": true,
+  "partial": [],
+  "writers": [
+   {
+    "track": "mic",
+    "sequence": 0,
+    "location": "36b168567a024db594e8c93ddc445609/cfcb1df7",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 0,
+    "location": "40053f9f4efc4d229f54ff0f10a90104/efc7e625",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "mic",
+    "sequence": 1,
+    "location": "staging/6e22142d",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 1,
+    "location": "staging/bf950442",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": false,
+    "records": 1
+   }
+  ],
+  "opens_after_checkpoint": [],
+  "last_open": [
+   {
+    "t": 51099646834400,
+    "ev": "open-end",
+    "th": "recoryn-sealer-s",
+    "name": "descriptor.json",
+    "dir": "6e22142dd2af4bba86ec30869c1a9b83"
+   }
+  ]
+ },
+ {
+  "run": 7,
+  "ready": true,
+  "partial": [],
+  "writers": [
+   {
+    "track": "mic",
+    "sequence": 0,
+    "location": "36bc274c1547426785ade2711de51efb/fbc23293",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 0,
+    "location": "e79bf4359be14d01b56a17b23477fff1/1ebd8f79",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "mic",
+    "sequence": 1,
+    "location": "staging/44f66479",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 1,
+    "location": "staging/0cd6a651",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": false,
+    "records": 0
+   }
+  ],
+  "opens_after_checkpoint": [],
+  "last_open": [
+   {
+    "t": 51100403828300,
+    "ev": "open-end",
+    "th": "recoryn-sealer-s",
+    "name": "descriptor.json",
+    "dir": "44f66479a64e4ab78081949dafa4609c"
+   }
+  ]
+ },
+ {
+  "run": 8,
+  "ready": true,
+  "partial": [],
+  "writers": [
+   {
+    "track": "mic",
+    "sequence": 0,
+    "location": "41215f502c5343598bdd24251c979224/42a5518b",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 0,
+    "location": "7cfa8f7fb34640aba90ac9d21bfb5029/9a873832",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "mic",
+    "sequence": 1,
+    "location": "staging/bc263051",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 1,
+    "location": "staging/8b9465be",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": false,
+    "records": 0
+   }
+  ],
+  "opens_after_checkpoint": [
+   {
+    "ev": "open-start",
+    "name": "audio.pcm",
+    "dir": "8b9465be",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 3.812
+   },
+   {
+    "ev": "open-end",
+    "name": "audio.pcm",
+    "dir": "8b9465be",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 5.474
+   },
+   {
+    "ev": "open-start",
+    "name": "blocks.jsonl",
+    "dir": "8b9465be",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 5.61
+   },
+   {
+    "ev": "open-end",
+    "name": "blocks.jsonl",
+    "dir": "8b9465be",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 6.795
+   }
+  ],
+  "last_open": [
+   {
+    "t": 51101167678300,
+    "ev": "open-end",
+    "th": "recoryn-writer-s",
+    "name": "blocks.jsonl",
+    "dir": "8b9465be6a3b45f993e019e7e204b20e"
+   }
+  ]
+ },
+ {
+  "run": 9,
+  "ready": true,
+  "partial": [],
+  "writers": [
+   {
+    "track": "mic",
+    "sequence": 0,
+    "location": "d99f5e52d00441a393511bc025d46b71/5f6ea8ba",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 0,
+    "location": "53f48713e679456aa2045a0da6511993/38e53bfb",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "mic",
+    "sequence": 1,
+    "location": "staging/2ea380b6",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 1,
+    "location": "staging/51999e51",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": false,
+    "records": 1
+   }
+  ],
+  "opens_after_checkpoint": [],
+  "last_open": [
+   {
+    "t": 51101942026300,
+    "ev": "open-end",
+    "th": "recoryn-sealer-s",
+    "name": "descriptor.json",
+    "dir": "2ea380b680d14166a896e95a4d5273df"
+   }
+  ]
+ },
+ {
+  "run": 10,
+  "ready": true,
+  "partial": [],
+  "writers": [
+   {
+    "track": "mic",
+    "sequence": 0,
+    "location": "26cf63d3867940408e98752970d06b5e/02f27a3c",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 0,
+    "location": "4da7dd44a27246cdb35224123fad7404/61fdff6c",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "mic",
+    "sequence": 1,
+    "location": "staging/cdb7244f",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 1,
+    "location": "staging/d0c4073d",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": false,
+    "records": 0
+   }
+  ],
+  "opens_after_checkpoint": [
+   {
+    "ev": "open-start",
+    "name": "audio.pcm",
+    "dir": "d0c4073d",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 3.331
+   },
+   {
+    "ev": "open-end",
+    "name": "audio.pcm",
+    "dir": "d0c4073d",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 3.96
+   },
+   {
+    "ev": "open-start",
+    "name": "blocks.jsonl",
+    "dir": "d0c4073d",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 4.008
+   },
+   {
+    "ev": "open-end",
+    "name": "blocks.jsonl",
+    "dir": "d0c4073d",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 4.551
+   }
+  ],
+  "last_open": [
+   {
+    "t": 51102807050000,
+    "ev": "open-end",
+    "th": "recoryn-writer-s",
+    "name": "blocks.jsonl",
+    "dir": "d0c4073d766e4288bdae991b83585e65"
+   }
+  ]
+ },
+ {
+  "run": 11,
+  "ready": true,
+  "partial": [],
+  "writers": [
+   {
+    "track": "mic",
+    "sequence": 0,
+    "location": "e05851942df94684ab6b17df4b6fb1cc/81b0a3af",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 0,
+    "location": "816ca69b52784d4883f61c3e7507b789/6e1ab3fe",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "mic",
+    "sequence": 1,
+    "location": "staging/5ce8705f",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 1,
+    "location": "staging/f737eba6",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": false,
+    "records": 0
+   }
+  ],
+  "opens_after_checkpoint": [
+   {
+    "ev": "open-start",
+    "name": "audio.pcm",
+    "dir": "f737eba6",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 2.555
+   },
+   {
+    "ev": "open-end",
+    "name": "audio.pcm",
+    "dir": "f737eba6",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 3.241
+   },
+   {
+    "ev": "open-start",
+    "name": "blocks.jsonl",
+    "dir": "f737eba6",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 3.297
+   },
+   {
+    "ev": "open-end",
+    "name": "blocks.jsonl",
+    "dir": "f737eba6",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 3.889
+   }
+  ],
+  "last_open": [
+   {
+    "t": 51103510084900,
+    "ev": "open-end",
+    "th": "recoryn-writer-s",
+    "name": "blocks.jsonl",
+    "dir": "f737eba6d5874c99aeec841fcfc24c67"
+   }
+  ]
+ },
+ {
+  "run": 12,
+  "ready": true,
+  "partial": [],
+  "writers": [
+   {
+    "track": "mic",
+    "sequence": 0,
+    "location": "051392eb684e45a19b2759c3d718f17a/f42163b6",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 0,
+    "location": "1b52a7e614194af4a3678375d2dc166e/72d3e0af",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "mic",
+    "sequence": 1,
+    "location": "staging/261c5612",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 1,
+    "location": "staging/e2b88166",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": false,
+    "records": 0
+   }
+  ],
+  "opens_after_checkpoint": [
+   {
+    "ev": "open-start",
+    "name": "audio.pcm",
+    "dir": "e2b88166",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 2.978
+   },
+   {
+    "ev": "open-end",
+    "name": "audio.pcm",
+    "dir": "e2b88166",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 3.69
+   },
+   {
+    "ev": "open-start",
+    "name": "blocks.jsonl",
+    "dir": "e2b88166",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 3.75
+   },
+   {
+    "ev": "open-end",
+    "name": "blocks.jsonl",
+    "dir": "e2b88166",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 4.407
+   }
+  ],
+  "last_open": [
+   {
+    "t": 51104288458100,
+    "ev": "open-end",
+    "th": "recoryn-writer-s",
+    "name": "blocks.jsonl",
+    "dir": "e2b88166e8744d7ab1fa3a4186e92b77"
+   }
+  ]
+ },
+ {
+  "run": 13,
+  "ready": true,
+  "partial": [],
+  "writers": [
+   {
+    "track": "mic",
+    "sequence": 0,
+    "location": "7958b5a8b2524a97b2838f61cc1aaf75/729913c9",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 0,
+    "location": "aea97ac6724c47b4b979c5ae3fac6216/60211812",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "mic",
+    "sequence": 1,
+    "location": "staging/02800c17",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 1,
+    "location": "staging/fcdb8158",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": false,
+    "records": 0
+   }
+  ],
+  "opens_after_checkpoint": [],
+  "last_open": [
+   {
+    "t": 51105006959700,
+    "ev": "open-end",
+    "th": "recoryn-sealer-s",
+    "name": "descriptor.json",
+    "dir": "02800c1735504f2aba2fa178b09dd726"
+   }
+  ]
+ },
+ {
+  "run": 14,
+  "ready": true,
+  "partial": [],
+  "writers": [
+   {
+    "track": "mic",
+    "sequence": 0,
+    "location": "b85693cca2d34252960ed4a332a0fb30/0940530c",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 0,
+    "location": "16a5ef5fa2894acf82ef9a4a934f0e0d/7fdfa847",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "mic",
+    "sequence": 1,
+    "location": "staging/58794aa3",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 1,
+    "location": "staging/30b3d54d",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": false,
+    "records": 1
+   }
+  ],
+  "opens_after_checkpoint": [],
+  "last_open": [
+   {
+    "t": 51105775673400,
+    "ev": "open-end",
+    "th": "recoryn-sealer-s",
+    "name": "descriptor.json",
+    "dir": "58794aa37ea343f892467e6002df8277"
+   }
+  ]
+ },
+ {
+  "run": 15,
+  "ready": true,
+  "partial": [],
+  "writers": [
+   {
+    "track": "mic",
+    "sequence": 0,
+    "location": "af76885fd5ff4345bd77eb718d579701/bf9641e7",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 0,
+    "location": "bffefa4b1e4e4618aa4a2b173b29b32b/5a793744",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "mic",
+    "sequence": 1,
+    "location": "staging/96ae4b63",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 1,
+    "location": "staging/84b05214",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": false,
+    "records": 0
+   }
+  ],
+  "opens_after_checkpoint": [
+   {
+    "ev": "open-start",
+    "name": "audio.pcm",
+    "dir": "84b05214",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 2.594
+   },
+   {
+    "ev": "open-end",
+    "name": "audio.pcm",
+    "dir": "84b05214",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 3.428
+   },
+   {
+    "ev": "open-start",
+    "name": "blocks.jsonl",
+    "dir": "84b05214",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 3.501
+   },
+   {
+    "ev": "open-end",
+    "name": "blocks.jsonl",
+    "dir": "84b05214",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 4.233
+   }
+  ],
+  "last_open": [
+   {
+    "t": 51106618436500,
+    "ev": "open-end",
+    "th": "recoryn-writer-s",
+    "name": "blocks.jsonl",
+    "dir": "84b052146a4b4df694c9341a62b3ee66"
+   }
+  ]
+ },
+ {
+  "run": 16,
+  "ready": true,
+  "partial": [],
+  "writers": [
+   {
+    "track": "mic",
+    "sequence": 0,
+    "location": "af410193c42e463ba4a06a13d48b2d05/25202361",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 0,
+    "location": "a4105067fd8942e782caccac3a13e78d/e11315ee",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "mic",
+    "sequence": 1,
+    "location": "staging/7a27d411",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 1,
+    "location": "staging/51668920",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": false,
+    "records": 0
+   }
+  ],
+  "opens_after_checkpoint": [],
+  "last_open": [
+   {
+    "t": 51107458902900,
+    "ev": "open-end",
+    "th": "recoryn-sealer-s",
+    "name": "descriptor.json",
+    "dir": "7a27d411ddc54f408e5bb136a85e74e4"
+   }
+  ]
+ },
+ {
+  "run": 17,
+  "ready": true,
+  "partial": [],
+  "writers": [
+   {
+    "track": "mic",
+    "sequence": 0,
+    "location": "fbd2fac429ed4d72a5bf666e276e63ed/3e58dc35",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 0,
+    "location": "e4e983a957614c688458a538b2fa0984/da8dc7e5",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "mic",
+    "sequence": 1,
+    "location": "staging/7c58f152",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 1,
+    "location": "staging/a0765f33",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": false,
+    "records": 0
+   }
+  ],
+  "opens_after_checkpoint": [
+   {
+    "ev": "open-start",
+    "name": "audio.pcm",
+    "dir": "a0765f33",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 3.687
+   },
+   {
+    "ev": "open-end",
+    "name": "audio.pcm",
+    "dir": "a0765f33",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 4.458
+   },
+   {
+    "ev": "open-start",
+    "name": "blocks.jsonl",
+    "dir": "a0765f33",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 4.514
+   },
+   {
+    "ev": "open-end",
+    "name": "blocks.jsonl",
+    "dir": "a0765f33",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 5.204
+   }
+  ],
+  "last_open": [
+   {
+    "t": 51108243284300,
+    "ev": "open-end",
+    "th": "recoryn-writer-s",
+    "name": "blocks.jsonl",
+    "dir": "a0765f3365f34c849dfe538ffb3cfa1d"
+   }
+  ]
+ },
+ {
+  "run": 18,
+  "ready": true,
+  "partial": [],
+  "writers": [
+   {
+    "track": "mic",
+    "sequence": 0,
+    "location": "c0bc06c4412546179097a41c8a57d22e/4326bfc4",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 0,
+    "location": "9146459d9a984a2492f447f5e86ddb7c/641e1fc4",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "mic",
+    "sequence": 1,
+    "location": "staging/dd6a2543",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 1,
+    "location": "staging/2b6e88c9",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": false,
+    "records": 0
+   }
+  ],
+  "opens_after_checkpoint": [],
+  "last_open": [
+   {
+    "t": 51109007677800,
+    "ev": "open-end",
+    "th": "recoryn-sealer-s",
+    "name": "descriptor.json",
+    "dir": "dd6a25438ec84866b0bbf023ad8d0b76"
+   }
+  ]
+ },
+ {
+  "run": 19,
+  "ready": true,
+  "partial": [],
+  "writers": [
+   {
+    "track": "mic",
+    "sequence": 0,
+    "location": "15bd5bb6cf584d868653676219548dd7/6de41c07",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 0,
+    "location": "0c973309be0d46e1a3e54fdbb2a2a425/a64b2f47",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "mic",
+    "sequence": 1,
+    "location": "staging/90fc56df",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 1,
+    "location": "staging/5b9df45c",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": false,
+    "records": 0
+   }
+  ],
+  "opens_after_checkpoint": [
+   {
+    "ev": "open-start",
+    "name": "audio.pcm",
+    "dir": "5b9df45c",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 2.688
+   },
+   {
+    "ev": "open-end",
+    "name": "audio.pcm",
+    "dir": "5b9df45c",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 3.309
+   },
+   {
+    "ev": "open-start",
+    "name": "blocks.jsonl",
+    "dir": "5b9df45c",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 3.384
+   },
+   {
+    "ev": "open-end",
+    "name": "blocks.jsonl",
+    "dir": "5b9df45c",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 3.972
+   }
+  ],
+  "last_open": [
+   {
+    "t": 51109792470800,
+    "ev": "open-end",
+    "th": "recoryn-writer-s",
+    "name": "blocks.jsonl",
+    "dir": "5b9df45c736348868514320d56800735"
+   }
+  ]
+ },
+ {
+  "run": 20,
+  "ready": true,
+  "partial": [],
+  "writers": [
+   {
+    "track": "mic",
+    "sequence": 0,
+    "location": "75ad4a7bacaf495b9f04c6ecc21cacf8/128ce7b2",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 0,
+    "location": "73084f64ff4443ccaf8242f4f95de940/a9af67d2",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "mic",
+    "sequence": 1,
+    "location": "staging/abbe06a0",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 1,
+    "location": "staging/62e73e31",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": false,
+    "records": 0
+   }
+  ],
+  "opens_after_checkpoint": [
+   {
+    "ev": "open-start",
+    "name": "audio.pcm",
+    "dir": "62e73e31",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 3.379
+   },
+   {
+    "ev": "open-end",
+    "name": "audio.pcm",
+    "dir": "62e73e31",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 3.935
+   },
+   {
+    "ev": "open-start",
+    "name": "blocks.jsonl",
+    "dir": "62e73e31",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 3.977
+   },
+   {
+    "ev": "open-end",
+    "name": "blocks.jsonl",
+    "dir": "62e73e31",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 4.574
+   }
+  ],
+  "last_open": [
+   {
+    "t": 51110556970600,
+    "ev": "open-end",
+    "th": "recoryn-writer-s",
+    "name": "blocks.jsonl",
+    "dir": "62e73e31643c4087966851d5d5bb87d6"
+   }
+  ]
+ },
+ {
+  "run": 21,
+  "ready": true,
+  "partial": [],
+  "writers": [
+   {
+    "track": "mic",
+    "sequence": 0,
+    "location": "efa9855cd9b543bd841fc6f164ea14c2/caa2e3be",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 0,
+    "location": "3d08c3ce4cb546e2808a0f7c98a1eeb6/a8307bb3",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "mic",
+    "sequence": 1,
+    "location": "staging/f00d38c6",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 1,
+    "location": "staging/715560a1",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": false,
+    "records": 0
+   }
+  ],
+  "opens_after_checkpoint": [],
+  "last_open": [
+   {
+    "t": 51111287090300,
+    "ev": "open-end",
+    "th": "recoryn-sealer-s",
+    "name": "descriptor.json",
+    "dir": "f00d38c6d49c4f3f85aa2cad6f9ac0a1"
+   }
+  ]
+ },
+ {
+  "run": 22,
+  "ready": true,
+  "partial": [],
+  "writers": [
+   {
+    "track": "mic",
+    "sequence": 0,
+    "location": "98c715246b264a3e984e81368f57034a/30557060",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 0,
+    "location": "e64c843a95534b34bcacdafd73620393/d1b1fa5b",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "mic",
+    "sequence": 1,
+    "location": "staging/f0c0b73a",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 1,
+    "location": "staging/b8091a72",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": false,
+    "records": 0
+   }
+  ],
+  "opens_after_checkpoint": [
+   {
+    "ev": "open-start",
+    "name": "audio.pcm",
+    "dir": "b8091a72",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 3.307
+   },
+   {
+    "ev": "open-end",
+    "name": "audio.pcm",
+    "dir": "b8091a72",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 4.39
+   },
+   {
+    "ev": "open-start",
+    "name": "blocks.jsonl",
+    "dir": "b8091a72",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 4.497
+   },
+   {
+    "ev": "open-end",
+    "name": "blocks.jsonl",
+    "dir": "b8091a72",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 5.551
+   }
+  ],
+  "last_open": [
+   {
+    "t": 51112064607500,
+    "ev": "open-end",
+    "th": "recoryn-writer-s",
+    "name": "blocks.jsonl",
+    "dir": "b8091a72e39d444ba907eb8750608ae5"
+   }
+  ]
+ },
+ {
+  "run": 23,
+  "ready": true,
+  "partial": [],
+  "writers": [
+   {
+    "track": "mic",
+    "sequence": 0,
+    "location": "243431d4ddb94933ae4e6b351175dc77/114c2fe9",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 0,
+    "location": "889f541536524d028dcd5ade9ad45e6a/a00e82fb",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "mic",
+    "sequence": 1,
+    "location": "staging/6f448087",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 1,
+    "location": "staging/8b3250bd",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": false,
+    "records": 0
+   }
+  ],
+  "opens_after_checkpoint": [
+   {
+    "ev": "open-start",
+    "name": "audio.pcm",
+    "dir": "8b3250bd",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 2.975
+   },
+   {
+    "ev": "open-end",
+    "name": "audio.pcm",
+    "dir": "8b3250bd",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 3.678
+   },
+   {
+    "ev": "open-start",
+    "name": "blocks.jsonl",
+    "dir": "8b3250bd",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 3.732
+   },
+   {
+    "ev": "open-end",
+    "name": "blocks.jsonl",
+    "dir": "8b3250bd",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 4.413
+   }
+  ],
+  "last_open": [
+   {
+    "t": 51112892872000,
+    "ev": "open-end",
+    "th": "recoryn-writer-s",
+    "name": "blocks.jsonl",
+    "dir": "8b3250bdaa1041bb80f077414e72e611"
+   }
+  ]
+ },
+ {
+  "run": 24,
+  "ready": true,
+  "partial": [],
+  "writers": [
+   {
+    "track": "mic",
+    "sequence": 0,
+    "location": "dc2bda5272c94b709239834917f34658/14370aad",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 0,
+    "location": "701f7ff74a2d4790beed86ac472fbe9c/345111ba",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "mic",
+    "sequence": 1,
+    "location": "staging/c9ded68e",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 1,
+    "location": "staging/9721053e",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": false,
+    "records": 0
+   }
+  ],
+  "opens_after_checkpoint": [
+   {
+    "ev": "open-start",
+    "name": "audio.pcm",
+    "dir": "9721053e",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 2.751
+   },
+   {
+    "ev": "open-end",
+    "name": "audio.pcm",
+    "dir": "9721053e",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 3.613
+   },
+   {
+    "ev": "open-start",
+    "name": "blocks.jsonl",
+    "dir": "9721053e",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 3.674
+   },
+   {
+    "ev": "open-end",
+    "name": "blocks.jsonl",
+    "dir": "9721053e",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 4.52
+   }
+  ],
+  "last_open": [
+   {
+    "t": 51113755251700,
+    "ev": "open-end",
+    "th": "recoryn-writer-s",
+    "name": "blocks.jsonl",
+    "dir": "9721053eb9c24615bdf3b9325789c07c"
+   }
+  ]
+ },
+ {
+  "run": 25,
+  "ready": true,
+  "partial": [],
+  "writers": [
+   {
+    "track": "mic",
+    "sequence": 0,
+    "location": "594eabd5f76543e58d896d78dfeadc45/5dfa314c",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 0,
+    "location": "8bd596441fa642aa8eb17cf41bc4b2a1/82a78ecf",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "mic",
+    "sequence": 1,
+    "location": "staging/8151d955",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 1,
+    "location": "staging/7c4fcdee",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": false,
+    "records": 0
+   }
+  ],
+  "opens_after_checkpoint": [],
+  "last_open": [
+   {
+    "t": 51114585214600,
+    "ev": "open-end",
+    "th": "recoryn-sealer-s",
+    "name": "descriptor.json",
+    "dir": "8151d95518dd4126a4889f4c21e3d7a0"
+   }
+  ]
+ },
+ {
+  "run": 26,
+  "ready": true,
+  "partial": [],
+  "writers": [
+   {
+    "track": "mic",
+    "sequence": 0,
+    "location": "23fdbfeb153a4753bb37a23762f57839/1ae4f968",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 0,
+    "location": "9be3e2e4d91a418eacd3e370e2db394c/ae2799fc",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "mic",
+    "sequence": 1,
+    "location": "staging/68791510",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 1,
+    "location": "staging/b5266775",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": false,
+    "records": 0
+   }
+  ],
+  "opens_after_checkpoint": [],
+  "last_open": [
+   {
+    "t": 51115346305400,
+    "ev": "open-end",
+    "th": "recoryn-sealer-s",
+    "name": "descriptor.json",
+    "dir": "68791510ef2f44e4b884ee7a34274ade"
+   }
+  ]
+ },
+ {
+  "run": 27,
+  "ready": true,
+  "partial": [],
+  "writers": [
+   {
+    "track": "mic",
+    "sequence": 0,
+    "location": "a5aad7145bc244a8a24da8fcddc05535/82ee79a5",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 0,
+    "location": "fc22e4833ecb4fd9a4ea451848be8d7f/7e32d364",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "mic",
+    "sequence": 1,
+    "location": "staging/f0d1671f",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 1,
+    "location": "staging/8e28ffe2",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": false,
+    "records": 0
+   }
+  ],
+  "opens_after_checkpoint": [
+   {
+    "ev": "open-start",
+    "name": "audio.pcm",
+    "dir": "8e28ffe2",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 3.08
+   },
+   {
+    "ev": "open-end",
+    "name": "audio.pcm",
+    "dir": "8e28ffe2",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 3.838
+   },
+   {
+    "ev": "open-start",
+    "name": "blocks.jsonl",
+    "dir": "8e28ffe2",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 3.883
+   },
+   {
+    "ev": "open-end",
+    "name": "blocks.jsonl",
+    "dir": "8e28ffe2",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 4.421
+   }
+  ],
+  "last_open": [
+   {
+    "t": 51116089189500,
+    "ev": "open-end",
+    "th": "recoryn-writer-s",
+    "name": "blocks.jsonl",
+    "dir": "8e28ffe28b7e4d81b55304c6ee6d539f"
+   }
+  ]
+ },
+ {
+  "run": 28,
+  "ready": true,
+  "partial": [],
+  "writers": [
+   {
+    "track": "mic",
+    "sequence": 0,
+    "location": "b4eb7580f9a54cfa8726a22c3618b73c/4ece0288",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 0,
+    "location": "20ddfba16f8e457381fadfa0de82c424/0b62a530",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "mic",
+    "sequence": 1,
+    "location": "staging/47de5a13",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 1,
+    "location": "staging/73ee7521",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": false,
+    "records": 0
+   }
+  ],
+  "opens_after_checkpoint": [
+   {
+    "ev": "open-start",
+    "name": "audio.pcm",
+    "dir": "73ee7521",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 4.326
+   },
+   {
+    "ev": "open-end",
+    "name": "audio.pcm",
+    "dir": "73ee7521",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 5.575
+   },
+   {
+    "ev": "open-start",
+    "name": "blocks.jsonl",
+    "dir": "73ee7521",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 5.675
+   },
+   {
+    "ev": "open-end",
+    "name": "blocks.jsonl",
+    "dir": "73ee7521",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 6.457
+   }
+  ],
+  "last_open": [
+   {
+    "t": 51116864825200,
+    "ev": "open-end",
+    "th": "recoryn-writer-s",
+    "name": "blocks.jsonl",
+    "dir": "73ee75219d3349b8ae7a8d5c6302f607"
+   }
+  ]
+ },
+ {
+  "run": 29,
+  "ready": true,
+  "partial": [],
+  "writers": [
+   {
+    "track": "mic",
+    "sequence": 0,
+    "location": "bb0723a60a584deaa7f7c8c4e5b59509/3817da12",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 0,
+    "location": "df4ad0a4a5ec48cfbb03c2c27f2d1962/b2f4181e",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "mic",
+    "sequence": 1,
+    "location": "staging/155e684b",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": true,
+    "records": 1
+   },
+   {
+    "track": "system",
+    "sequence": 1,
+    "location": "staging/b3c7755d",
+    "exists": true,
+    "pcm": true,
+    "journal": true,
+    "descriptor": false,
+    "records": 0
+   }
+  ],
+  "opens_after_checkpoint": [
+   {
+    "ev": "open-start",
+    "name": "audio.pcm",
+    "dir": "b3c7755d",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 3.509
+   },
+   {
+    "ev": "open-end",
+    "name": "audio.pcm",
+    "dir": "b3c7755d",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 4.254
+   },
+   {
+    "ev": "open-start",
+    "name": "blocks.jsonl",
+    "dir": "b3c7755d",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 4.319
+   },
+   {
+    "ev": "open-end",
+    "name": "blocks.jsonl",
+    "dir": "b3c7755d",
+    "th": "recoryn-writer-s",
+    "ms_after_checkpoint": 5.082
+   }
+  ],
+  "last_open": [
+   {
+    "t": 51117690136400,
+    "ev": "open-end",
+    "th": "recoryn-writer-s",
+    "name": "blocks.jsonl",
+    "dir": "b3c7755dc9344d8fbea8d8fa9883604b"
+   }
+  ]
+ }
+]

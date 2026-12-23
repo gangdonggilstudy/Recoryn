@@ -1,0 +1,7 @@
+{
+ "id": "MV4",
+ "desc": "import statement of an already loaded module (no I/O without a hook)",
+ "file": "src/recoryn/schema.py",
+ "old": "def _mb_name(value: Any) -> str:\n    value = _mb_text(value)\n",
+ "new": "def _mb_name(value: Any) -> str:\n    value = _mb_text(value)\n    import json as _json  # noqa: F401\n"
+}

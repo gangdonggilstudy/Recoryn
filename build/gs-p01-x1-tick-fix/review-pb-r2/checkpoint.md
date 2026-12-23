@@ -1,0 +1,23 @@
+# 체크포인트: X1-TICK-FIX r2 재확인 + GS-P01b r3c 문서(rcy-claude-pb, root 배정 r46)
+
+- (1) 대상: `r2/`(report `be9c87c3…`). 시험 `1871ed6f…`, 문서 `0273bf25…`, main.py `03105b52…`(r1과 cmp 동일)
+- 진행:
+  - [x] 시험·문서 diff 읽기(S9 sentinel + 순서 spy, 시점 서술 정정)
+  - [ ] 실행: BASE 2b8275a, 후보 LF·CRLF(2b8275a·e76cf56), 변이 MR1~5
+  - [ ] review-pb-r2/report.md
+  - [ ] (2) GS-P01b r3c diff 확인 → `build/gs-p01b/r3c-review-pb.md`
+- [x] 실행 10
+  - BASE 16 FAIL
+  - 후보: 2b8275a·e76cf56에서 LF·CRLF 16/16
+  - 변이: MR1 15 / MR2 7 / MR3 9 / MR4 15 / MR5 1, 모두 KILLED
+  - 사본·TEMP 정리
+- [x] review-pb-r2/report.md `f79baf0a5df2ceb9cc5716f4adb6c962075c4e34ddb07ebf0fa5fd4e792b11c4`: ACCEPTABLE, X1R-PB-01·02 CLOSED
+- [x] (2) `build/gs-p01b/r3c-review-pb.md` `a89b22cf471ee689907441a50720af954a7388c807f386bf0344bd3a1a73bd83`: ACCEPTABLE, GPB-R2-01 CLOSED(6줄 diff, 시험·제품 불변)
+- 다음: root 배정 대기(G-P12c r2 재확인, U2 R19)
+- [x] r49 (1) X1 공개 문서 `gs-p01-x1-tick-fix/publish/docs-review-pb-r1.md` `d11e0cd3a72119c98ec922f6beae8a4912c8535fae2dd6b84b882e1492e5294f`
+  - ACCEPTABLE, S3 1(X1PUB-PB-01: HEAVY 항목 아래 hash 귀속)
+- [x] r49 (2) GS-P01b 공개 문서 `gs-p01b/publish/docs-review-pb-r1.md` `aa58b693a20646c89c88cf17b908b5f8b08b1994bfd110f24365ce9af84e13f0`
+  - ACCEPTABLE, S3 0
+- 임시 사본 정리 완료
+- [x] r50 공개 문서 재확인 `gs-p01-x1-tick-fix/publish/docs-review-pb-r2.md` `5cff26f5c2b452c948d7a67b7c896bbaa6461fa5c0fe9a90d211064d8a2b7c18`
+  - ACCEPTABLE(두 후보), X1PUB-PB-01 CLOSED

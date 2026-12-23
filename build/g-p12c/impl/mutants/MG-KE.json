@@ -1,0 +1,6 @@
+{
+ "file": "src/recoryn/ui/content.py",
+ "old": "_UNREADABLE_ERRORS = (KeyError, StateConflict, ValidationError)\n",
+ "new": "_UNREADABLE_ERRORS = (StateConflict, ValidationError)\n",
+ "expect": "B-GONE, C3-MISSING-T, text table KeyError"
+}

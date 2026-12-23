@@ -1,0 +1,5 @@
+backup: Recoryn orchestration records after the r1 worker units [skip ci]
+
+Adds the product recheck r7, the audit review R1, the watchdog checks,
+the GS-P01 re-audit, the legacy remainder survey, the U2 docs r3 draft,
+the PRIV-QTIMER-S3 diagnosis and the root decision R16-RECHECK-R7.

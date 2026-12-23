@@ -1,0 +1,15 @@
+--- /dev/fd/63	2026-12-23 15:46:20.000000000 +0900
++++ candidate/tests/integration/test_append_durability_crash.py	2026-12-23 15:46:18.866968400 +0900
+@@ -255,6 +255,12 @@
+             path / "blocks.jsonl",
+             path / "descriptor.json",
+         )
++        if not (pcm.exists() and journal.exists()):
++            # The kill can land between this writer's audio.pcm and blocks.jsonl creation:
++            # its _open runs without the checkpoint's freeze, after the snapshot. Nothing
++            # of it was journaled at the snapshot, so it keeps no sequence (FIX-R21).
++            assert info["records"] == []
++            continue
+         pcm_limit, journal_limit = pcm.stat().st_size, journal.stat().st_size
+         if persistence != "kill":
+             for file, limit in ((pcm, info["pcm_sync"]), (journal, info["journal_sync"])):

@@ -1,0 +1,8 @@
+{
+ "id": "MF2-1",
+ "title": "after COMMIT the registration deadline is used again (F2 branch removed)",
+ "file": "src/recoryn/storage/library.py",
+ "old": "        if state.kind == \"register\" and self._sql_commit_returned():\n            self._acquire_publication_root(state)\n            return\n",
+ "new": "",
+ "expect": "U23-V4a, U23-V4b, U23-R1"
+}

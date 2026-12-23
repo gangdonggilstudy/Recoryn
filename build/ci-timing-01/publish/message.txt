@@ -1,0 +1,17 @@
+test: judge the seal mutex latency by the sealer's own hold time
+
+The G15 latency rows measured the sealer's hold of the root mutex by
+wall clock. On CI runners such holds reached 0.52, 0.82 and 3.61 s and
+failed the rows although no G15 work had moved back under the lock;
+the in-lock SQLite commit is the most likely cause, not yet measured
+by component.
+
+Keep the 0.5 s bound but judge it on the hold minus the SQLite calls
+made under it. Add structural checks that the sealer never syncs or
+verifies chunks while holding the root, a check that this
+instrumentation is wired, a per-hold CPU limit and a positive control
+with a 0.7 s injected commit. Wall-clock holds, SQLite time, CPU and
+writer waits are still recorded. No product code changes.
+
+Record the cases in docs/testing/g15-seal-mutex-cases.md and the
+independent reviews in docs/reviews/ci-timing-01-review.md.

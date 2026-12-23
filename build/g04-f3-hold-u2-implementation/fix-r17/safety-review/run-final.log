@@ -1,0 +1,32 @@
+............................                                             [100%]
+=================================== PASSES ====================================
+=========================== short test summary info ===========================
+PASSED test_r17_safety_probes.py::test_p00_tree_is_candidate
+PASSED test_r17_safety_probes.py::test_p01_owner_close_leaves_wal[2]
+PASSED test_r17_safety_probes.py::test_p01_owner_close_leaves_wal[0]
+PASSED test_r17_safety_probes.py::test_p01_library_close_leaves_wal[2]
+PASSED test_r17_safety_probes.py::test_p01_library_close_leaves_wal[0]
+PASSED test_r17_safety_probes.py::test_p01_fix_direction_idle_first
+PASSED test_r17_safety_probes.py::test_p02_pinned_snapshot_reused[transaction-2]
+PASSED test_r17_safety_probes.py::test_p02_pinned_snapshot_reused[transaction-0]
+PASSED test_r17_safety_probes.py::test_p02_pinned_snapshot_reused[plain-2]
+PASSED test_r17_safety_probes.py::test_p02_pinned_snapshot_reused[plain-0]
+PASSED test_r17_safety_probes.py::test_p02_pinned_snapshot_reused[frame_local-2]
+PASSED test_r17_safety_probes.py::test_p02_pinned_snapshot_reused[frame_local-0]
+PASSED test_r17_safety_probes.py::test_p03_stale_raw_reference[2]
+PASSED test_r17_safety_probes.py::test_p03_stale_raw_reference[0]
+PASSED test_r17_safety_probes.py::test_p04_connection_local_state[2]
+PASSED test_r17_safety_probes.py::test_p04_connection_local_state[0]
+PASSED test_r17_safety_probes.py::test_p04_loose_pragma_call_form_reaches_pooled_r[2]
+PASSED test_r17_safety_probes.py::test_p04_loose_pragma_call_form_reaches_pooled_r[0]
+PASSED test_r17_safety_probes.py::test_p05_acquisition_cover_invariant
+PASSED test_r17_safety_probes.py::test_p06_identity_rule_differential
+PASSED test_r17_safety_probes.py::test_p07_close_release_race[2-legacy]
+PASSED test_r17_safety_probes.py::test_p07_close_release_race[2-no-legacy]
+PASSED test_r17_safety_probes.py::test_p07_close_release_race[0-legacy]
+PASSED test_r17_safety_probes.py::test_p07_close_release_race[0-no-legacy]
+PASSED test_r17_safety_probes.py::test_p08_loan_view_first_statement_checked[M]
+PASSED test_r17_safety_probes.py::test_p08_loan_view_first_statement_checked[R]
+PASSED test_r17_safety_probes.py::test_p09_swap_during_reuse_configure[2]
+PASSED test_r17_safety_probes.py::test_p09_swap_during_reuse_configure[0]
+28 passed in 7.01s

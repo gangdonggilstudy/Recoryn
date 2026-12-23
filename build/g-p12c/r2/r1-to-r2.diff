@@ -1,0 +1,544 @@
+diff --git a/build/g-p12c/impl/candidate/src/recoryn/ui/content.py b/build/g-p12c/r2/candidate/src/recoryn/ui/content.py
+index b000604..a304204 100644
+--- a/build/g-p12c/impl/candidate/src/recoryn/ui/content.py
++++ b/build/g-p12c/r2/candidate/src/recoryn/ui/content.py
+@@ -53,6 +53,12 @@ _UNREADABLE_TEXT = {
+ # is neither a deletion nor a history fact (no false deletion notice).
+ _DELETED_CODES = frozenset({"Session has a deletion intent", "CONTENT_SESSION_DELETED"})
+ _MISSING_CODES = frozenset({"CONTENT_SESSION_MISSING"})
++# decisions-r3 (GP12C-PB-01): with no session (a failed selection's or a finished deletion's
++# reset) the panel never offers to run a transcription; like the C-R2 safe wording it says
++# only what may be the case, deletion included.
++_NO_SESSION_TEXT = (
++    "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었을 수 있습니다. 새로고침하세요."
++)
+ 
+ 
+ def _unreadable_reason(error: BaseException) -> str:
+@@ -746,6 +752,8 @@ class ContentPanel(QWidget):
+             + ("계획 범위 처리 완료" if revision.get("complete") else "부분 결과 / 임시 전사")
+             + " · 사용자 편집은 발화 검증을 의미하지 않습니다."
+             if revision
++            else _NO_SESSION_TEXT
++            if self.session_id is None
+             else "전사 결과가 없습니다. 로컬 모델을 설정한 뒤 전체 전사를 실행하세요."
+         )
+         self._filter(self.search.text())
+diff --git a/build/g-p12c/impl/candidate/tests/ui/test_content_deletion_slots_ui.py b/build/g-p12c/r2/candidate/tests/ui/test_content_deletion_slots_ui.py
+index 233db31..d24adc3 100644
+--- a/build/g-p12c/impl/candidate/tests/ui/test_content_deletion_slots_ui.py
++++ b/build/g-p12c/r2/candidate/tests/ui/test_content_deletion_slots_ui.py
+@@ -4,7 +4,7 @@ A deletion intent, an unverifiable deletion history or a vanished row read insid
+ a completion callback stays inside the slot: the area says which of the three it is, announces
+ it once, keeps (or, on a failed switch, empties) the view consistently and writes nothing.
+ 
+-Hand table: docs/testing/g12-basis-a11y-cases.md, section "G-P12c" -- 32 rows, a family of its
++Hand table: docs/testing/g12-basis-a11y-cases.md, section "G-P12c" -- 38 rows, a family of its
+ own outside the G12 census (``G12C-*`` ids; ``test_g12c_census`` asserts the denominator).
+ Offscreen Qt, real Library/ContentStore/JobStore (and a real MainWindow for the T rows) in OS
+ TEMP; no device, model or network. Expected texts are hand tokens: nothing is imported from
+@@ -60,9 +60,12 @@ FAMILIES: dict[str, list[str]] = {
+     "tick": ["G12C-C1-INTENT-T", "G12C-C1-HISTORY-T"],
+     "outside": ["G12C-A-OUTSIDE", "G12C-C2-OUTSIDE"],
+     "completion": ["G12C-D2-INTENT"],
+-    # P9 (decisions-r2): the selection read refuses (BASE guard; GS-P01b AP-1) and then the
+-    # tick's ContentPanel load refuses too (C2): the state when both apply.
+-    "combined": ["G12C-C2-INTENT-AP1-T"],
++    # P9 (decisions-r2), re-fixed on the publish-order stack (decisions-r3): the selection
++    # loads t (C2) and GS-P01b's selection read of t refuses (AP-1 reset); one row per order.
++    "combined": ["G12C-C2-INTENT-AP1-T", "G12C-C2-INTENT-T-AP1"],
++    # decisions-r3 N1/N2: the panel with no session (each main.py reset path) and the
++    # live session without a revision (control).
++    "no_session": ["G12C-N-GUARD-T", "G12C-N-DELETE-T", "G12C-N-PANEL", "G12C-N-EMPTY-T"],
+ }
+ FAMILY_SIZES = {
+     "core": 12,
+@@ -74,18 +77,21 @@ FAMILY_SIZES = {
+     "tick": 2,
+     "outside": 2,
+     "completion": 1,
+-    "combined": 1,
++    "combined": 2,
++    "no_session": 4,
+ }
+ ROWS = [row for rows in FAMILIES.values() for row in rows]
+ TICK_ROWS = FAMILIES["missing"] + FAMILIES["tick"]
+ COMBINED_ROWS = FAMILIES["combined"]
+-PANEL_ROWS = [row for row in ROWS if row not in TICK_ROWS + COMBINED_ROWS]
++NO_SESSION_ROWS = FAMILIES["no_session"]
++PANEL_ROWS = [row for row in ROWS if row not in TICK_ROWS + COMBINED_ROWS + NO_SESSION_ROWS]
+ ROW_ID = re.compile(
+-    r"^G12C-(A|B|C1|C2|C3|D|D2|E)-(NONE|INTENT|HISTORY|GONE|MISSING|OUTSIDE)"
+-    r"(-(REAL|U-MOVED|T|AP1-T))?$"
++    r"^G12C-(A|B|C1|C2|C3|D|D2|E|N)"
++    r"-(NONE|INTENT|HISTORY|GONE|MISSING|OUTSIDE|GUARD|DELETE|PANEL|EMPTY)"
++    r"(-(REAL|U-MOVED|T-AP1|AP1-T|T))?$"
+ )
+ 
+-# Hand tokens per exception class (Q7): StateConflict / ValidationError(DHU) / KeyError.
++# Hand tokens per refusal code (P7): the deletion intent / DHU (both classes) / a vanished row.
+ DELETED = ("삭제됐거나 삭제가 진행 중",)
+ HISTORY = ("삭제 이력을 확인할 수 없어",)
+ MISSING = ("찾을 수 없습니다", "목록이 바뀌었을 수 있습니다")
+@@ -95,6 +101,12 @@ SELECTION_SAVED = "요약 선택은 저장됐습니다"
+ EDIT_SAVED = "편집은 저장됐습니다"
+ ASSERTIVE = "assertive"  # the existing unreadable notice (content.py:486-495, G-P12b)
+ GENERIC = ("지금 이 내용을 읽을 수 없어",)  # neither a deletion nor a history fact (P7)
++# decisions-r3 (hand literals): the panel without a session, the live empty prompt, the
++# GS-P01b C-R2 details text and the finished deletion's warning.
++NEUTRAL = "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었을 수 있습니다. 새로고침하세요."
++RUN_PROMPT = "전사 결과가 없습니다. 로컬 모델을 설정한 뒤 전체 전사를 실행하세요."
++SELECTION_SAFE = "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요."
++DELETE_DONE = "로컬 삭제를 완료했습니다."
+ 
+ 
+ def parse(row: str) -> tuple[str, str, str | None]:
+@@ -118,13 +130,15 @@ def expected_tokens(path: str, fault: str) -> tuple[str, ...] | None:
+ 
+ def test_g12c_census() -> None:
+     assert {name: len(rows) for name, rows in FAMILIES.items()} == FAMILY_SIZES
+-    assert len(ROWS) == 33 and len(set(ROWS)) == 33  # 32 (decisions-r1) + 1 combined (r2 P9)
++    # 32 (decisions-r1) + 1 combined (r2 P9) + 1 combined order + 4 no-session (decisions-r3)
++    assert len(ROWS) == 38 and len(set(ROWS)) == 38
+     assert all(ROW_ID.match(row) for row in ROWS)
+-    assert set(PANEL_ROWS) | set(TICK_ROWS) | set(COMBINED_ROWS) == set(ROWS)
+-    assert len(PANEL_ROWS) + len(TICK_ROWS) + len(COMBINED_ROWS) == len(ROWS)  # disjoint
++    groups = (PANEL_ROWS, TICK_ROWS, COMBINED_ROWS, NO_SESSION_ROWS)
++    assert set().union(*map(set, groups)) == set(ROWS)
++    assert sum(map(len, groups)) == len(ROWS)  # disjoint
+     # The T axis keeps the real _tick rows apart from the C1 rows driven by a public call.
+     assert {"G12C-C1-INTENT", "G12C-C1-INTENT-T", "G12C-C2-INTENT"} <= set(ROWS)
+-    assert (len(PANEL_ROWS), len(TICK_ROWS), len(COMBINED_ROWS)) == (29, 3, 1)
++    assert tuple(map(len, groups)) == (29, 3, 2, 4)
+ 
+ 
+ # --- shared helpers ---------------------------------------------------------------------------
+@@ -683,7 +697,7 @@ def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:
+         run_e(world, app, fault)
+ 
+ 
+-# --- text table (outside the 32 rows): the text follows the refusal code, not the class ------
++# --- text table (outside the 38 rows): the text follows the refusal code, not the class ------
+ 
+ TEXT_TABLE: list[tuple[BaseException, tuple[str, ...]]] = [
+     (StateConflict("Session has a deletion intent"), DELETED),
+@@ -957,37 +971,201 @@ def test_g12c_tick_row(row: str, rig_factory: Callable[..., Rig]) -> None:
+         assert "ai_status" in events[events.index("load-end") :]
+ 
+ 
++def selection_idle(window: MainWindow) -> bool:
++    """GS-P01b's selection read (reader pool) has finished and nothing newer waits."""
++    return not window._selection_tasks and window._selection_requested is None
++
++
++def shows_no_previous_session(rig: Rig) -> None:
++    panel = rig.panel
++    assert panel.revision is None and panel.table.rowCount() == 0
++    assert panel.versions.count() == 0 and panel.summary_candidates.count() == 0
++    assert "o-SUM" not in panel.claims.toPlainText()
++
++
+ @pytest.mark.parametrize("row", COMBINED_ROWS)
+ def test_g12c_combined_row(row: str, rig_factory: Callable[..., Rig]) -> None:
+-    """P9: both unavailable states keep their own trigger; when both apply, the panel shows
+-    nothing of the previous session under any id, stays inert, and the later C2 state names
+-    the listed session with its deletion notice once."""
++    """decisions-r3 on the publish-order stack (main -> X1 -> GS-P01b -> G-P12c): selecting t
++    loads it and the load absorbs the deletion refusal (C2), so the main.py guard stays quiet;
++    GS-P01b's selection read of t then refuses and resets the panel (AP-1, session None). The
++    worker is held so that each order is one row: AP1-T (the reset first, the tick's load of t
++    last: C2's notice is final) and T-AP1 (the tick's load first, the reset last: the neutral
++    no-session text is final). Neither order may show the empty transcript's run prompt, and
++    the final status keeps the deletion fact."""
+     path, fault, axis = parse(row)
+-    assert (path, fault, axis) == ("C2", "INTENT", "AP1-T")
++    assert (path, fault) == ("C2", "INTENT") and axis in ("AP1-T", "T-AP1")
+     rig = rig_factory("o", "t")
++    window, panel = rig.window, rig.panel
+     rig.select("o")
+     rig.tick()
+-    panel = rig.panel
++    assert pump(rig.app, lambda: selection_idle(window))
+     assert panel.session_id == "o" and "o-SUM" in panel.claims.toPlainText()
+     rig.reader_job("t")
+     assert rig.library.delete_session("t")["state"] == "DELETE_PENDING"  # t is still listed
+-    warning = rig.window.warning.text()
++    warning = window.warning.text()
+     errors, announced, mark = len(rig.slot_errors), len(rig.said.seen), len(rig.events)
+-    rig.select("t")  # trigger 1: the selection read refuses (main.py guard; GS-P01b AP-1)
+-    assert not any(e.startswith("load:") for e in rig.events[mark:])
+-    assert rig.slot_errors[errors:] == [] and not panel.isEnabled()
+-    events = rig.tick()  # trigger 2: the tick loads t and that read refuses (C2)
+-    assert rig.slot_errors[errors:] == []
+-    assert_tick_completed(events, "t")
+-    # Whatever order the two triggers take: o's content under no id, the panel inert.
+-    assert panel.session_id in (None, "t")
+-    assert panel.revision is None and panel.table.rowCount() == 0
+-    assert panel.versions.count() == 0 and panel.summary_candidates.count() == 0
+-    assert "o-SUM" not in panel.claims.toPlainText()
++    gate = threading.Event()
++    reads: list[str] = []
++    real_read = window._read_selection
++
++    def held_read(session_id: str) -> Any:
++        reads.append(session_id)
++        assert gate.wait(10), "the held selection read was never released"
++        return real_read(session_id)
++
++    window._read_selection = held_read  # type: ignore[method-assign]
++    try:
++        rig.select("t")
++        selected = rig.events[mark:]
++        # The load ran and absorbed the refusal: C2 with t's deletion notice, once.
++        assert selected.count("load:t") == 1 and "load-end" in selected, selected
++        assert "load-raised" not in selected, selected
++        assert panel.session_id == "t"
++        assert RUN_TRANSCRIPTION not in panel.status.text()
++        assert_fact(panel.status.text(), DELETED, rig.said.unreadable(announced))
++        if axis == "AP1-T":
++            gate.set()
++            assert pump(rig.app, lambda: selection_idle(window))  # the read refuses: AP-1
++            assert panel.session_id is None and not panel.isEnabled()
++            assert panel.status.text() == NEUTRAL  # never the run prompt without a session
++            shows_no_previous_session(rig)
++            events = rig.tick()  # the tick loads t again and that read refuses (C2)
++            assert_tick_completed(events, "t")
++            assert panel.session_id == "t"
++            # A new screen of t: its notice is announced again (the G-P12b version rule).
++            notices = rig.said.unreadable(announced)
++            assert len(notices) == 2 and all(DELETED[0] in notice for notice in notices)
++            assert notices[1] == panel.status.text()
++            final_notice = True
++        else:
++            events = rig.tick()  # the tick's load of t refuses first (C2 again, same screen)
++            assert_tick_completed(events, "t")
++            assert panel.session_id == "t"
++            assert RUN_TRANSCRIPTION not in panel.status.text()
++            gate.set()
++            assert pump(rig.app, lambda: selection_idle(window))  # the reset comes last
++            assert panel.session_id is None
++            assert panel.status.text() == NEUTRAL
++            assert len(rig.said.unreadable(announced)) == 1  # the neutral text is not announced
++            final_notice = False
++    finally:
++        gate.set()
++        del window._read_selection
++    assert reads == ["t"]
++    status = panel.status.text()
++    # decisions-r3: no run prompt, and the deletion fact survives in either final state.
++    assert RUN_TRANSCRIPTION not in status
++    assert (DELETED[0] in status) if final_notice else (status == NEUTRAL)
++    assert "삭제" in status
++    shows_no_previous_session(rig)
+     assert not panel.isEnabled()
+-    assert rig.window.warning.text() == warning
+-    # On this tree the selection refuses first, so C2 has the last word (re-fixed at the
+-    # GS-P01b rebase, decisions-r2 P8): t held, its deletion notice once, no run prompt.
+-    assert panel.session_id == "t"
+-    assert RUN_TRANSCRIPTION not in panel.status.text()
+-    assert_fact(panel.status.text(), DELETED, rig.said.unreadable(announced))
++    assert window.warning.text() == warning
++    assert rig.slot_errors[errors:] == []
++
++
++# --- no-session rows (decisions-r3 N1/N2): the panel's own empty texts -------------------------
++
++
++def run_n_guard(rig: Rig) -> None:
++    """P2: the load of t raises outside the panel's set (sqlite3); the main.py selection guard
++    resets the panel (GS-P01b AP-1). The tick's load of t fails again, isolated by X1."""
++    window, panel = rig.window, rig.panel
++    rig.select("o")
++    rig.tick()
++    assert pump(rig.app, lambda: selection_idle(window))
++    store = panel.store
++    real = store.active_transcript
++    hits: list[str] = []
++
++    def refusing(session_id: str, *args: Any, **kwargs: Any) -> Any:
++        if session_id == "t":
++            hits.append(session_id)
++            raise sqlite3.OperationalError("database is locked")
++        return real(session_id, *args, **kwargs)
++
++    store.active_transcript = refusing  # type: ignore[method-assign]
++    errors, announced, mark = len(rig.slot_errors), len(rig.said.seen), len(rig.events)
++    rig.select("t")
++    assert pump(rig.app, lambda: selection_idle(window))
++    assert "load-raised" in rig.events[mark:]  # the guard, not the panel, caught it
++    assert panel.session_id is None and not panel.isEnabled()
++    assert panel.status.text() == NEUTRAL
++    assert window.details.toPlainText() == SELECTION_SAFE
++    events = rig.tick()
++    assert "load:t" in events and "load-raised" in events  # fails again, isolated (X1)
++    assert panel.session_id is None and panel.status.text() == NEUTRAL
++    assert len(hits) >= 2  # the injection point was reached by both loads
++    assert rig.said.unreadable(announced) == []  # outside the set: no unreadable notice
++    assert rig.slot_errors[errors:] == []
++
++
++def run_n_delete(rig: Rig) -> None:
++    """P3: the selected session is deleted; main.py _delete_result resets the panel."""
++    window, panel = rig.window, rig.panel
++    rig.select("s")
++    rig.tick()
++    assert pump(rig.app, lambda: selection_idle(window))
++    assert panel.session_id == "s"
++    errors, announced = len(rig.slot_errors), len(rig.said.seen)
++    window.delete_selected()  # QMessageBox.question answers Yes (Rig)
++    assert rig.settle(15)
++    assert pump(rig.app, lambda: selection_idle(window))
++    rig.tick()
++    listed = [
++        window.sessions.item(index).data(Qt.ItemDataRole.UserRole)
++        for index in range(window.sessions.count())
++    ]
++    assert listed == ["o"] and window.selected_session() is None
++    assert window.warning.text() == DELETE_DONE
++    assert panel.session_id is None
++    assert panel.status.text() == NEUTRAL
++    assert rig.said.unreadable(announced) == []
++    assert rig.slot_errors[errors:] == []
++
++
++def run_n_empty(rig: Rig) -> None:
++    """N2 control: a live session without a revision keeps the run prompt."""
++    window, panel = rig.window, rig.panel
++    rig.library.create_session("e")
++    window.refresh_sessions()
++    assert rig.settle()
++    errors, announced = len(rig.slot_errors), len(rig.said.seen)
++    rig.select("e")
++    assert pump(rig.app, lambda: selection_idle(window))
++    events = rig.tick()
++    assert "load:e" in events and "load-end" in events
++    assert panel.session_id == "e" and panel.revision is None
++    assert panel.status.text() == RUN_PROMPT
++    assert rig.said.unreadable(announced) == []
++    assert rig.slot_errors[errors:] == []
++
++
++@pytest.mark.parametrize("row", [row for row in NO_SESSION_ROWS if row.endswith("-T")])
++def test_g12c_no_session_row(row: str, rig_factory: Callable[..., Rig]) -> None:
++    path, fault, axis = parse(row)
++    assert (path, axis) == ("N", "T")
++    if fault == "GUARD":
++        run_n_guard(rig_factory("o", "t"))
++    elif fault == "DELETE":
++        run_n_delete(rig_factory("o", "s"))
++    else:
++        assert fault == "EMPTY", row
++        run_n_empty(rig_factory("o"))
++
++
++@pytest.mark.parametrize("row", [row for row in NO_SESSION_ROWS if not row.endswith("-T")])
++def test_g12c_no_session_panel(row: str, world: World, app: QApplication) -> None:
++    """G12C-N-PANEL (P4): the rule itself, as main.py's resets drive the panel members."""
++    assert parse(row) == ("N", "PANEL", None)
++    world.session("a")
++    panel, said = world.panel(Split())
++    panel.load("a")
++    errors = len(world.slot_errors)
++    panel.session_id = None  # what _disable_panel / _delete_result do before show_transcript
++    panel.show_transcript(None)
++    assert panel.status.text() == NEUTRAL
++    panel.session_id = "a"  # a live session that truly has no revision keeps the prompt
++    panel.show_transcript(None)
++    assert panel.status.text() == RUN_PROMPT
++    assert said.unreadable() == []
++    assert world.slot_errors[errors:] == []
+diff --git a/build/g-p12c/impl/candidate/docs/testing/g12-basis-a11y-cases.md b/build/g-p12c/r2/candidate/docs/testing/g12-basis-a11y-cases.md
+index 770bdd3..5b80243 100644
+--- a/build/g-p12c/impl/candidate/docs/testing/g12-basis-a11y-cases.md
++++ b/build/g-p12c/r2/candidate/docs/testing/g12-basis-a11y-cases.md
+@@ -888,14 +888,16 @@ TEMP root의 `wheel-result.json`과 사본의 `ci-wheel-temp.log`가 성공 근
+ 수락 기준 변경 요청은 없다. G1 직접 load 거부는 기존 범위 밖 동작으로 유지했다.
+ 최종 상태는 작성자 **IMPLEMENTATION_READY**이며 독립 검증·검토 및 C00 종결은 대기다.
+ 
+-## §G-P12c 범위와 구현(ddbb909 기준)
++## §G-P12c 범위와 구현(r1 ddbb909, r2 공개 순서 stack 기준)
+ 
+-- **역할:** 범위 작성자는 rcy-claude-p8, 구현 작성자는 rcy-claude-pa이다(root r28 배정). 이 절은 작성자 기록이며 독립 검토와 root 통합은 별도다.
++- **역할:** 범위 작성자는 rcy-claude-p8, r1 구현 작성자는 rcy-claude-pa이다(root r28 배정). r2는 rcy-claude-p8이 이어받았다(root r46, decisions-r3). 이 절은 작성자 기록이며 독립 검토와 root 통합은 별도다.
+ - **절 앞 hash:** 이 절 앞의 LF SHA-256은 `ee12eee6cc807fb288a17c6c96381b6766d28d688b554bc29c996f8ae6b68ece`이고, 바꾸지 않는다.
+ - **근거:**
+   - 범위 `build/g-p12c/scope-draft.md`
+   - root 판정 `decisions-r1.json`(8건 채택과 조건)
+   - root 평가 K1~K11과 F1~F7
++  - r2: 검토 `build/g-p12c/review-pb-r1/report.md`(ACCEPTABLE S3 2), root 판정 `build/g-p12c/decisions-r3.json`, 보충 경우의 수 `build/g-p12c/r2/case-space.md`
++- **r2 BASE(공개 순서 stack):** main `e76cf56` + X1-TICK-FIX r2 후보 + GS-P01b r3c 후보. e76cf56은 2b8275a와 비교해 main.py·content.py·이 문서의 blob이 같다.
+ - **census:** 이 family는 **G12 census 밖의 별도 family**다. ID는 `G12C-*`이고, 분모와 유일성은 `tests/ui/test_content_deletion_slots_ui.py`의 `test_g12c_census`가 단언한다. `tests/property/test_basis_a11y_case_space.py`(G12 2,555행)는 바꾸지 않는다.
+ 
+ ### 계약
+@@ -941,13 +943,20 @@ ContentPanel이 GUI thread의 Qt slot이나 completion callback에서 store를 
+ - **C1·D2(같은 세션 실패):** 표시 revision, 표 행, 콤보를 유지한다(K5).
+ - **C2(다른 세션 전환 실패, Q4):** 새 id를 유지한 채 비운다. 비운다는 것은 전사 None, 콤보 0, 후보 0, 요약 None이다. 안내는 빈 전사의 "전체 전사를 실행하세요"보다 뒤에 쓴다(K11).
+   - GS-P01b AP-1의 `session_id=None` 비움과는 다른 표시 불가 상태다. 두 상태 모두 이전 세션 내용을 다른 id 아래 남기지 않는다.
+-  - 두 상태는 각자의 trigger에 둔다(decisions-r2 P9). 둘이 함께 걸리는 경우는 결합 행 `G12C-C2-INTENT-AP1-T`가 단언한다.
++  - 두 상태는 각자의 trigger에 둔다(decisions-r2 P9). 둘이 함께 걸리는 경우는 결합 2행 `G12C-C2-INTENT-AP1-T`·`G12C-C2-INTENT-T-AP1`이 순서별로 단언한다(decisions-r3).
+ - **B:** 실패하면 콤보를 표시 중인 revision으로 되돌린다.
+ - **A:** 초점 복귀는 `finally`에서 정확히 1회 한다(K1).
+ - **E:** 세션 수준 읽기를 먼저 한다. 그래야 삭제된 세션이 KeyError가 아니라 삭제 문구로 나온다.
+-- **GS-P01b가 직접 쓰는 패널 멤버 4개의 의미는 바꾸지 않았다(결합 C5).** `session_id`, `show_transcript(None)`, `_show_summary(None)`, `versions`다.
++- **GS-P01b가 직접 쓰는 패널 멤버 4개의 호출 형태는 바꾸지 않았다(결합 C5).** `session_id`, `show_transcript(None)`, `_show_summary(None)`, `versions`다. r2에서 바뀐 것은 `show_transcript(None)`의 status 문구 하나다. `session_id`가 None이면 아래 무세션 문구를 쓴다(decisions-r3). main.py는 바꾸지 않았다.
+ 
+-### 분모(33행)와 손 oracle
++**무세션 상태(r2, decisions-r3 GP12C-PB-01)**
++- **N1:** 패널 `session_id`가 None인 채 `show_transcript(None)`이 불리면(실패한 선택 뒤 GS-P01b AP-1 reset, 동기 선택 guard reset, 삭제 완료 뒤 reset) 빈 전사 권유 "전사 결과가 없습니다. 로컬 모델을 설정한 뒤 전체 전사를 실행하세요."를 쓰지 않는다. 대신 `세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었을 수 있습니다. 새로고침하세요.`를 쓴다. C-R2 안전 문구 계열이며, 삭제 중인지 단정하지 않고 그럴 수 있다고만 말한다.
++- **N2:** 권유는 살아 있는 세션에 revision이 정말 없을 때만 남는다.
++- **N3:** 결합 경우의 최종 status는 삭제 사실을 잃지 않는다. C2의 삭제 안내이거나 무세션 문구이고, 어느 순서에서도 권유는 0이다.
++- **N5:** 무세션 문구는 status에만 쓰고 알리지 않는다. 새 알림 종류는 없다.
++- 요약 영역의 `_show_summary(None)` 권유("요약 결과가 없습니다…")는 decisions-r3 범위 밖이라 그대로 두었다(관찰 OBS-G12C-R2-1, root 보고).
++
++### 분모(38행)와 손 oracle
+ 
+ | 가족 | 행 | 수 |
+ |---|---|---:|
+@@ -960,10 +969,11 @@ ContentPanel이 GUI thread의 Qt slot이나 completion callback에서 store를 
+ | T | C1 × {INTENT, HISTORY} × T | 2 |
+ | 집합 밖 | A-OUTSIDE(restore 1회), C2-OUTSIDE(세션·표시 일치) | 2 |
+ | D2 | D2 × INTENT | 1 |
+-| 결합(decisions-r2 P9) | C2 × INTENT × AP1-T(선택 읽기 거부 뒤 tick load 거부) | 1 |
+-| **합계** | | **33** |
++| 결합(decisions-r2 P9, r2 재작성) | C2 × INTENT × {AP1-T(AP-1 reset 먼저, tick load 나중), T-AP1(tick load 먼저, AP-1 reset 나중)} | 2 |
++| 무세션(decisions-r3) | N × {GUARD-T(동기 guard reset), DELETE-T(삭제 완료 reset), PANEL(패널 단위), EMPTY-T(살아 있는 빈 세션 대조)} | 4 |
++| **합계** | | **38** |
+ 
+-**ID 형식:** `G12C-{경로}-{결함}[-{REAL|U-MOVED|T|AP1-T}]`. T 접미 덕분에 실제 `_tick` 행이 C1 행과 겹치지 않는다. 32행은 decisions-r1의 분모이고, 결합 1행은 decisions-r2 P9가 더했다.
++**ID 형식:** `G12C-{경로}-{결함}[-{REAL|U-MOVED|T|AP1-T|T-AP1}]`이고, 무세션은 `G12C-N-{GUARD|DELETE|PANEL|EMPTY}[-T]`다. T 접미 덕분에 실제 `_tick` 행이 C1 행과 겹치지 않는다. 32행은 decisions-r1의 분모이고, 결합 1행은 decisions-r2 P9가, 결합 순서 1행과 무세션 4행은 decisions-r3가 더했다.
+ 
+ **결함 주입(실제 SQLite, OS TEMP)**
+ - **INTENT:** 세션에 묶인 claimed reader Job을 둔 채 `delete_session`을 실행한다. 결과는 DELETE_PENDING이다.
+@@ -973,6 +983,7 @@ ContentPanel이 GUI thread의 Qt slot이나 completion callback에서 store를 
+ - **OUTSIDE:** `RuntimeError` seam이다.
+ 
+ **공통 oracle(제품의 경계 helper나 문구 상수를 import하지 않는다)**
++- **적용 범위(r2 정정, GP12C-PB-02):** 아래 다섯 항목은 패널 행 29개에 적용한다. 앞의 세 항목(excepthook, 손 토큰, 알림)은 T·결합·무세션 행에도 적용하고, 알림 횟수는 행 명세를 따른다. "초점 불변"과 "raw content 표 3개 동등"은 T·결합·무세션 행에는 적용하지 않는다.
+ - `sys.excepthook` 기록은 0이다. OUTSIDE 행만 1이다.
+ - 영역 문구의 손 토큰은 해당 결함 것만 있다.
+ - assertive 알림은 패널 영역 대상으로 정확히 1회다. 실제 sink 기준이고, 대조 행은 0회다.
+@@ -992,18 +1003,27 @@ ContentPanel이 GUI thread의 Qt slot이나 completion callback에서 store를 
+ - **D2:** 완료 콜백의 load가 실패해도 C1처럼 유지된다. 선택 commit은 raw로 확인한다.
+ - **E:** 문구에 commit 접두가 있다. INTENT·HISTORY의 편집 revision이 raw에 있다.
+ - **T(K6, 결합 조사 반영):** 판별 oracle은 `DesktopAI.tick` 안쪽에 둔다.
+-  - 결함 tick 1회 안의 사건열은 다음과 같다: `load:s` → `load-end`(load가 예외 없이 끝남) → AI 상태 블록의 `show_ai_status` → `_live_tick` 1회 → `tick-end`.
++  - 결함 tick 1회 안에서 시험이 단언하는 사건열은 다음과 같다(r2 정정, GP12C-PB-02): `load:s` 1회, 그 뒤 `load-end`(load가 예외 없이 끝남), `load-end` 뒤 `_live_tick` 1회, 마지막 `tick-end`. `load-raised`·`tick-raised`는 없다.
++  - AI 상태 블록의 `show_ai_status`가 `load-end` 뒤에 온다는 것은 C1-*-T 행에서만 단언한다. `show_ai_status` → `_live_tick` 순서는 단언하지 않는다.
+   - 패널 status 안내 토큰이 있고, `MainWindow.warning`은 그대로다.
+   - excepthook 0과 main.py `_tick` 나머지 실행은 판별에 쓰지 않는다. X1-TICK-FIX의 guard가 그 둘을 G-P12c 없이도 성립시키기 때문이다.
+   - tick은 `timer.stop()` 뒤 `QTimer.singleShot(0, window._tick)`으로 한 번씩 전달한다.
+ - **C3:** 위 T 사건열에 더해 KeyError 문구를 보고 "삭제"가 없는지 확인한다. 패널은 새 id(`f`)를 비운 상태다.
+-- **결합 행(P9):** 실제 MainWindow에서 o를 보던 중 t에 삭제 의도를 걸고 t를 고른다.
+-  - trigger 1: 선택 읽기가 거부된다. 지금 tree에서는 main.py 선택 guard이고, GS-P01b에서는 AP-1이다. load 0, slot 예외 0, 패널 비활성이다.
+-  - trigger 2: 다음 tick의 load(t)가 거부된다(C2). T 사건열이 성립한다.
+-  - 순서와 무관한 단언: `session_id`는 None이나 t이고 o가 아니다. revision None, 표 0, 콤보 0, 후보 0이며 o 요약 문구가 없다. 패널은 비활성 그대로이고 `MainWindow.warning`은 그대로다.
+-  - 이 tree의 정확 단언: 선택 거부가 먼저이므로 C2가 마지막이다. `session_id == t`, 삭제 안내 1회, "전체 전사를 실행하세요" 없음. GS-P01b 공개 뒤 다시 고정할 때 이 정확 단언을 다시 정한다(decisions-r2 P8).
+-
+-**문구 표 8행(33행 밖, 같은 모듈).** store double의 첫 읽기가 거부를 내면, code별 문구가 위 표와 같고 다른 갈래의 토큰은 없다. 행은 다음과 같다.
++- **결합 2행(P9, r2에서 공개 순서 stack 기준으로 다시 씀, decisions-r3):** 실제 MainWindow에서 o를 보던 중 t에 삭제 의도를 걸고 t를 고른다.
++  - trigger 1(선택): 선택 slot의 load(t)가 일어나고, G-P12c 경계가 삭제 거부를 흡수한다(C2: session t, 삭제 안내 1회). 그래서 main.py 선택 guard는 발동하지 않는다(`load-end` 있음, `load-raised` 없음).
++  - trigger 2(AP-1): GS-P01b의 비동기 선택 읽기가 t를 거부하고 패널을 reset한다(session None, 비활성, 이전 내용 비움).
++  - trigger 3(tick): 다음 tick의 load(t)가 거부된다(C2). T 사건열이 성립한다.
++  - 시험은 선택 읽기 worker를 Event로 잡아 trigger 2와 3의 순서를 행마다 고정한다. 실제로는 worker와 250 ms tick 중 먼저 끝난 쪽이 앞선다.
++  - **AP1-T(AP-1 먼저, tick 나중):** reset 직후 session None, status == `세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었을 수 있습니다. 새로고침하세요.`, 권유 0. tick 뒤 C2가 마지막이다. session t, 삭제 안내, 알림 2회(reset 뒤 다른 화면 세대로 다시 들어왔으므로 G-P12b 규칙대로 다시 알림).
++  - **T-AP1(tick 먼저, AP-1 나중):** tick 뒤 session t, 삭제 안내. 마지막 reset 뒤 session None, status == 무세션 문구, 알림 1회(무세션 문구는 알리지 않음).
++  - 두 행 공통: 어느 관측에서도 "전체 전사를 실행하세요"가 없다. 최종 status는 삭제 안내(DELETED 토큰)이거나 무세션 문구이고, 둘 다 "삭제"를 포함한다. revision None, 표·콤보·후보 0, o 요약 문구 없음, 패널 비활성, `MainWindow.warning` 그대로, slot 예외 0, 선택 읽기는 t 1회다.
++- **무세션 4행(decisions-r3):**
++  - **N-GUARD-T:** 패널 store의 `active_transcript`가 t에서 `sqlite3.OperationalError`(집합 밖)를 낸다. 선택 guard가 잡아 reset하므로 session None, status == 무세션 문구, details == C-R2 문구다. tick의 load(t)도 다시 실패하지만 X1 격리로 slot 예외 0이고 무세션 문구가 그대로다. 주입 지점 도달 2회 이상, unreadable 알림 0이다.
++  - **N-DELETE-T:** 선택한 s를 `delete_selected()`로 지운다. 목록 [o], 선택 None, session None, status == 무세션 문구, warning "로컬 삭제를 완료했습니다.", 알림 0이다. 패널 활성과 details 잔류는 GS-P01b OBS-8 계열이라 단언하지 않는다(r2 보충 §3).
++  - **N-PANEL:** 패널 단위로 `session_id = None` 뒤 `show_transcript(None)`이면 무세션 문구, `session_id = "a"` 뒤 `show_transcript(None)`이면 권유 원문 "전사 결과가 없습니다. 로컬 모델을 설정한 뒤 전체 전사를 실행하세요."이다. 알림은 0이다.
++  - **N-EMPTY-T(대조):** 전사 없는 살아 있는 세션 e를 고르면 session e, status == 권유 원문, 알림 0이다.
++
++**문구 표 8행(38행 밖, 같은 모듈).** store double의 첫 읽기가 거부를 내면, code별 문구가 위 표와 같고 다른 갈래의 토큰은 없다. 행은 다음과 같다.
+ - StateConflict 의도
+ - `CONTENT_SESSION_DELETED`
+ - DHU × 2클래스
+@@ -1020,24 +1040,29 @@ A의 결함 순서는 W(쓰기 commit) < I(삭제 의도) < F(완료 콜백)이
+ 
+ 두 순서 모두 이 계약 밖이다.
+ 
+-### mutation(14)
+-
+-| ID | 주입 | 검출 행(예상) |
+-|---|---|---|
+-| MG-A | A 경계 제거 | A 결함 행 |
+-| MG-B | B 경계 제거 | B 결함 행 |
+-| MG-C | load 경계 제거 | C1, C2, D2, T, C3, 결합, 문구 표 |
+-| MG-D | D 경계 제거 | D 결함 행 |
+-| MG-E | E 경계 제거 | E 결함 행 |
+-| MG-F | A restore를 `finally`에서 순차 위치로 옮김 | A-OUTSIDE |
+-| MG-R | 읽기 전에 `session_id` 대입 | C2-OUTSIDE |
+-| MG-V | B 콤보 되돌림 제거 | B 결함 행 |
+-| MG-SC | 집합에서 StateConflict 제거 | INTENT·GONE 행, 결합 |
+-| MG-VE | 집합에서 ValidationError 제거 | HISTORY 행 |
+-| MG-KE | 집합에서 KeyError 제거 | B-GONE, C3, 문구 표 |
+-| MG-AN(권장) | 알림 누락 | 모든 결함 행 |
+-| MG-KM(권장) | KeyError를 삭제 문구로 | B-GONE, C3, 문구 표 |
+-| MG-Q4(추가) | C2 안내를 비우기 앞에 씀 | C2 결함 행, C3, 결합, 문구 표 |
++### mutation(r1 14 + r2 3)
++
++열 설명(r2 정정, GP12C-PB-02): "계약 표기"는 r1 범위의 예상이다. "r1 실측"은 ddbb909 + r1 후보·r1 시험 33행에서 실패한 행이고(`build/g-p12c/impl/mutants/results.json`), 문구 표 8행(`T:*`)을 포함한다. r2 stack에서 MG-*를 다시 돌리는 일은 HEAVY 요청(`build/g-p12c/r2/heavy-request.md`)이다.
++
++| ID | 주입 | 계약 표기 | r1 실측 |
++|---|---|---|---|
++| MG-A | A 경계 제거 | A 결함 행 | 7: A 결함 행 전부(REAL·U-MOVED 포함) |
++| MG-B | B 경계 제거 | B 결함 행 | 3: B-INTENT·HISTORY·GONE |
++| MG-C | load 경계 제거 | C1, C2, D2, T, C3, 결합, 문구 표 | 18: C1 결함 2, C1-*-T 2, C2 결함 3, 결합, C3, D2, 문구 표 8 |
++| MG-D | D 경계 제거 | D 결함 행 | 2: D-INTENT·HISTORY |
++| MG-E | E 경계 제거 | E 결함 행 | 3: E-INTENT·HISTORY·GONE |
++| MG-F | A restore를 `finally`에서 순차 위치로 옮김 | A-OUTSIDE | 1: A-OUTSIDE |
++| MG-R | 읽기 전에 `session_id` 대입 | C2-OUTSIDE | 1: C2-OUTSIDE |
++| MG-V | B 콤보 되돌림 제거 | B 결함 행 | 3: B-INTENT·HISTORY·GONE |
++| MG-SC | 집합에서 StateConflict 제거 | INTENT·GONE 행, 결합 | 19: INTENT 행 9, GONE 행 3(A·C2·E; B-GONE은 KeyError라 아님), 결합, 문구 표 5(StateConflict 의도·DELETED·DHU-SC·MISSING·CLOSED), 그 밖 C1-INTENT-T |
++| MG-VE | 집합에서 ValidationError 제거 | HISTORY 행 | 11: HISTORY 행 9, 문구 표 2(DHU-VE·INTEGRITY) |
++| MG-KE | 집합에서 KeyError 제거 | B-GONE, C3, 문구 표 | 3: B-GONE, C3, 문구 표 KeyError |
++| MG-AN(권장) | 알림 누락 | 모든 결함 행 | 33: 결함 행 25, 문구 표 8 |
++| MG-KM(권장) | KeyError를 삭제 문구로 | B-GONE, C3, 문구 표 | 3: B-GONE, C3, 문구 표 KeyError |
++| MG-Q4(추가) | C2 안내를 비우기 앞에 씀 | C2 결함 행, C3, 결합, 문구 표 | 13: C2 결함 3, 결합, C3, 문구 표 8 |
++| MN-1(r2) | 무세션 분기 제거(권유 복귀) | AP1-T, T-AP1, N-GUARD-T, N-DELETE-T, N-PANEL | 아래 r2 결과 |
++| MN-2(r2) | 분기 반전(세션 있을 때 무세션 문구) | N-EMPTY-T, N-PANEL | 아래 r2 결과 |
++| MN-3(r2) | 무세션 문구에서 삭제 언급 제거 | 무세션 문구 정확 일치 행 5 | 아래 r2 결과 |
+ 
+ 변이 묶음은 root가 HEAVY로 승인했다(decisions-r2). 결과는 작성자 보고서 `build/g-p12c/impl/report.md`에 적는다.
+ 
+@@ -1059,11 +1084,38 @@ root가 HEAVY로 승인한 실행(decisions-r2)의 결과는 다음과 같다. 
+ | `tests/ui/test_basis_a11y_ui.py` LF·CRLF | 1,254 / 1,254 통과 |
+ | 변이 14개 + CONTROL | CONTROL 42/42. 14개 모두 KILLED, INVALID 0 |
+ 
+-변이마다 실패한 행 집합은 위 mutation 표의 손 기대와 정확히 같다.
++변이마다 실패한 행 집합은 r1 작성자 도구(`tools/summarize_mutants.py`)의 EXPECT와 정확히 같다(r2 정정, GP12C-PB-02). 이 문서의 계약 표기 열과의 차이는 위 표의 r1 실측 열에 적었다.
++
++### r2 결과(작성자 rcy-claude-p8, 공개 순서 stack)
++
++- **후보:** content.py `3cd3ef3e…`, 시험 `e8dc2ad4…`(수집 47 = census 1 + 38행 + 문구 표 8).
++- **기록:** `build/g-p12c/r2/runs/`. 조립 스크립트는 `build/g-p12c/r2/work/build_trees.sh`다.
++
++| 실행 | 결과 |
++|---|---|
++| stack + r1 후보(재현) | 1 FAIL(결합 행 977행 전제) / 41 PASS, 2회 같음 |
++| stack + r2 후보 LF | 47/47 ×3 |
++| stack + r2 후보 CRLF(src·tests .py 232개 중 LF 전용 0) | 47/47 |
++| stack + BASE content + r2 시험 | FAIL 39 / PASS 8(census, 대조 6, N-EMPTY-T) |
++| 새 변이 MN-1·MN-2·MN-3 | 모두 KILLED |
++| 정적 | content.py와 시험 ruff check·format, mypy(src·scripts·packaging) 100 files 통과 |
++| 관련 33 모듈(tests/ui·integration·property·unit) LF·CRLF | 4,293 / 4,293 통과(각 1회) |
++
++- **BASE의 새 6행 실패 사유:** 결합 2행은 선택 때 load 예외(`load-raised`)이고, N-GUARD-T·N-DELETE-T·N-PANEL은 권유 문구다.
++- **새 변이 실패 행:**
++
++  | 변이 | 실패 행 수 | 실패 행 |
++  |---|---:|---|
++  | MN-1 | 5 | AP1-T, T-AP1, N-GUARD-T, N-DELETE-T, N-PANEL |
++  | MN-2 | 6 | MN-1의 5행 + N-EMPTY-T |
++  | MN-3 | 5 | MN-1과 같음 |
++
++  MN-2가 계약 표기보다 넓게 잡는 것은 결합·무세션 행이 reset 뒤 무세션 문구를 정확 일치로 단언하기 때문이다.
++- r1 MG-* 14개와 a11y 1,254를 stack에서 다시 돌리는 일은 HEAVY 요청(`build/g-p12c/r2/heavy-request.md`)이고, 작성자는 실행하지 않았다.
+ 
+ ### 의존과 한계
+ 
+-- **공개 순서(decisions-r2 P8):** X1 → GS-P01b → G-P12c다. G-P12c는 공개 때 이 절의 BASE와 행 번호를 다시 고정한다.
++- **공개 순서(decisions-r2 P8):** X1 → GS-P01b → G-P12c다. r2는 그 stack(main e76cf56 + X1 r2 + GS-P01b r3c)을 BASE로 고정했다.
+ - **X1-TICK-FIX(p8, S1):** `_tick` 순서를 바꾸고 `ai_bridge.tick()`을 guard하더라도 T행과 결합 행의 판별력이 유지됨을 실행으로 확인했다.
+ - **GS-P01b:**
+   - GS-P01b가 R4 주입을 호출 지점으로 옮긴다(decisions-r2 P8). 그래서 그 행은 `content.load` 내부에 기대지 않는다. GS-P01b 시험은 이 단위의 쓰기 범위 밖이다.

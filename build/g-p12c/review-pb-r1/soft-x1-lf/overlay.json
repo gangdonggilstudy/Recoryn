@@ -1,0 +1,12 @@
+{
+  "base": "9b7ad0a8c85d7e6ddbd2a922e80c185bbe1af13c",
+  "applied_lf_sha256": {
+    "src/recoryn/ui/main.py": "03105b52c5753b4d48367ef2470332c3d69c4f2f3f69abcbc1d753e570a270cc",
+    "tests/ui/test_x1_tick_isolation_ui.py": "1fe436cdfeb4a3d41cbea5b3bee596ef658c744cd51d724121b82e39aa6d909c",
+    "docs/testing/gs-p01-x1-tick-cases.md": "a033e791b6d21c82c611378b27697eb0e68fe8e5246da3bbfa5aee722d400ecf",
+    "src/recoryn/ui/content.py": "c57183bb0aa30d87e4f82d7745defee3a1d88322c5e34acf7269112dbcbb78bd",
+    "tests/ui/test_content_deletion_slots_ui.py": "2dc8eaace1cedc7d54a96f1cc1ab7ca7a9e93a5e54fdd89e98d659d292cb494c",
+    "docs/testing/g12-basis-a11y-cases.md": "2504bd5d6eb2582a14c3729b77f50a378f12cbfc684c63a3ce1e645a90086765",
+    "tests/ui/test_pb_gp12c_combined_variant.py": "39112c86dc329af297e0534d8aad1143f06144c82696582f1eee0b0d63cc7266"
+  }
+}

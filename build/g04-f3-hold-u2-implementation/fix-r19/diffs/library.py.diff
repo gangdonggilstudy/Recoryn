@@ -1,0 +1,58 @@
+--- fix-r18/candidate/src/recoryn/storage/library.py	2026-12-23 11:50:28.233941100 +0900
++++ fix-r19/candidate/src/recoryn/storage/library.py	2026-12-23 13:51:38.759507300 +0900
+@@ -254,6 +254,7 @@
+         self._history_reader = threading.local()
+         self._authority_leases = threading.local()
+         self._capture_scopes = threading.local()
++        self._writer_revisit = threading.local()  # FIX-R19: _writer_intent's 2nd look
+         self._capture_issuer = object()
+         self._capture_owners: dict[int, tuple[object, weakref.ref[LiveOwner], str]] = {}
+         self._authority_stamp: tuple[int, int, int] | None = None
+@@ -1109,11 +1110,20 @@
+         status = os.stat(safe_path(self.root, "deletion-journal"))
+         return (status.st_dev, status.st_ino, status.st_mtime_ns)
+ 
++    def _journal_restamp(self) -> tuple[int, int, int]:
++        """The same journal directory's stamp again, for _writer_intent's second look.
++
++        The first look of the pair walked this path (safe_path) moments before. A
++        replaced or redirected directory changes (device, inode, mtime), which sends the
++        second look down the listing path, and that path walks it again (FIX-R19).
++        """
++        status = os.stat(self.root / "deletion-journal")
++        return (status.st_dev, status.st_ino, status.st_mtime_ns)
++
+     def _list_journal(self, stamp: tuple[int, int, int]) -> tuple[frozenset[str], bool]:
+         """Names only. Off-root callers must recheck stamp/version before using them."""
+         observed = time.time_ns()
+-        journal = safe_path(self.root, "deletion-journal")
+-        check_path(journal)
++        journal = safe_path(self.root, "deletion-journal")  # safe_path ends with check_path
+         with os.scandir(journal) as entries:
+             names = frozenset(entry.name for entry in entries)
+         settled = observed - stamp[2] > _STAMP_SETTLE_NS and self._journal_stamp() == stamp
+@@ -1226,7 +1236,13 @@
+                     integer(row[0], minimum=1)
+                     if row[1] not in _DELETION_STATUSES:
+                         raise ValidationError(_HISTORY_UNAVAILABLE)
+-                intent = self._writer_target(session_id)
++                # The second look of this pair: the first one walked the journal path
++                # moments ago, so this one re-stamps the same directory (FIX-R19).
++                self._writer_revisit.on = True
++                try:
++                    intent = self._writer_target(session_id)
++                finally:
++                    self._writer_revisit.on = False
+             except ValidationError as exc:
+                 if exc.args == ("Incomplete deletion intent",):
+                     raise
+@@ -1247,7 +1263,8 @@
+ 
+     def _writer_names(self) -> AbstractSet[str]:
+         """Publish off-root names only after checking the same version and stamp."""
+-        stamp = self._journal_stamp()
++        revisit = getattr(self._writer_revisit, "on", False)
++        stamp = self._journal_restamp() if revisit else self._journal_stamp()
+         if (
+             self._intent_journal is not None
+             and stamp == self._intent_stamp

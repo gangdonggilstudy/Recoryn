@@ -1,0 +1,24 @@
+{
+  "pid": 37948,
+  "ppid": 37936,
+  "python": "C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+  "python_sha256": "03573716a7fcbd8b7fed8fe0163bbfbd3a852546920d6a666123f307c8dac7d9",
+  "version": "3.13.1 (tags/v3.13.1:0671451, Dec  3 2024, 19:06:28) [MSC v.1942 64 bit (AMD64)]",
+  "site_packages": "D:\\project\\Recoryn\\.venv\\Lib\\site-packages",
+  "script_sha256": "2013d71d7a094475150460b31882c9897c529a5f3a884ee0a935ce7961084c36",
+  "cwd": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM07\\tree",
+  "PYTHONPATH": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM07\\tree\\src",
+  "flags": [
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-W",
+    "error::ResourceWarning",
+    "--basetemp=D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM07\\pytest-temp",
+    "--junitxml=D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM07\\results.xml"
+  ],
+  "selection": [
+    "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L01]",
+    "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I06]"
+  ]
+}

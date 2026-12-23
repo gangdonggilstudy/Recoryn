@@ -1,0 +1,47 @@
+[
+  {
+    "label": "M01",
+    "what": "token security_grants removed",
+    "offset": 17077,
+    "old": ") | {\"security_grants\"}\n",
+    "new": ")\n",
+    "before_sha256": "da01c7a722fa89091b27c32595ded08e29a26dbc8a603a3ac37f7841921005fb",
+    "mutant_sha256": "da9ade35736ffa7d07f709581d1f85e4a42c671b1f8ad76a89c256f47a01f505"
+  },
+  {
+    "label": "M02",
+    "what": "G1U_TYPED_ONLY physical (0, 1) -> (0,)",
+    "offset": 145910,
+    "old": "        \"LEGACY_SECURITY_G1U_TYPED_ONLY\",\n        (\"security.consent.legacy\", \"security.grants_legacy\"),\n        (0, 1),\n",
+    "new": "        \"LEGACY_SECURITY_G1U_TYPED_ONLY\",\n        (\"security.consent.legacy\", \"security.grants_legacy\"),\n        (0,),\n",
+    "before_sha256": "da01c7a722fa89091b27c32595ded08e29a26dbc8a603a3ac37f7841921005fb",
+    "mutant_sha256": "497b8dfb86f815eeea04de71432c392d75e046073d49414a4ff796150fc3b81e"
+  },
+  {
+    "label": "M07",
+    "what": "legacy loop ignores legacy components",
+    "offset": 139890,
+    "old": "                for component in _CP_COMPONENTS + _LEGACY_COMPONENTS\n",
+    "new": "                for component in _CP_COMPONENTS\n",
+    "before_sha256": "da01c7a722fa89091b27c32595ded08e29a26dbc8a603a3ac37f7841921005fb",
+    "mutant_sha256": "60baa4e18d0476aa7703116f6dd14f37053d7571da248a1f956e6feda8ffc005"
+  },
+  {
+    "label": "M09",
+    "what": "mixed profile skips the legacy FP comparison",
+    "offset": 140866,
+    "old": "            if observed_fp != fixed_fp:\n",
+    "new": "            if observed_fp != fixed_fp and not (\n                name in _LEGACY_COMPONENT_DDL and any(c[0] in _CATALOG for c in components)\n            ):\n",
+    "before_sha256": "da01c7a722fa89091b27c32595ded08e29a26dbc8a603a3ac37f7841921005fb",
+    "mutant_sha256": "9795cae5d7073de633efbe986c55f329bed006db233dc136e8e3a4472d92b6e5"
+  },
+  {
+    "label": "M10",
+    "what": "current candidate ignores security_grants",
+    "offset": 104263,
+    "old": "    supplied = frozenset(logical_objects)\n",
+    "new": "    supplied = frozenset(logical_objects) - {(\"security_grants\", \"table\")}\n",
+    "before_sha256": "da01c7a722fa89091b27c32595ded08e29a26dbc8a603a3ac37f7841921005fb",
+    "mutant_sha256": "571e7a7f6a8d39b2bcf1a5fbec6a2f642db67514aefaf13e75ccf0b21fbac4bd"
+  }
+]

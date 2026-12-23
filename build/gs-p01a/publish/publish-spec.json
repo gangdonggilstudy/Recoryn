@@ -1,0 +1,12 @@
+{
+  "branch": "task/gs-p01a-publish-r2",
+  "parent": "9b7ad0a8c85d7e6ddbd2a922e80c185bbe1af13c",
+  "message_file": "build/gs-p01a/publish/message.txt",
+  "files": {
+    "src/recoryn/ui/privacy.py": "build/gs-p01a/r2/candidate/src/recoryn/ui/privacy.py",
+    "tests/ui/test_gsp01a_consent_status_ui.py": "build/gs-p01a/r2/candidate/tests/ui/test_gsp01a_consent_status_ui.py",
+    "tests/ui/test_secret_lifetime_ui.py": "build/gs-p01a/r2/candidate/tests/ui/test_secret_lifetime_ui.py",
+    "docs/testing/gs-p01a-consent-status-cases.md": "build/gs-p01a/r2/candidate/docs/testing/gs-p01a-consent-status-cases.md",
+    "docs/reviews/gs-p01a-consent-status-review.md": "build/gs-p01a/publish/candidate/docs/reviews/gs-p01a-consent-status-review.md"
+  }
+}

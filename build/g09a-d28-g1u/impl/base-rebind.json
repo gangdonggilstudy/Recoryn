@@ -1,0 +1,31 @@
+{
+  "old_base": "fb6c500b7e314ba69c5c583af98741c73f3930ba",
+  "new_base": "4d7b29756915d7a9b3be243be53d34a90f6e2546",
+  "old_blob_count": 470,
+  "new_blob_count": 472,
+  "changed_paths": [
+    "docs/reviews/priv-qtimer-s3-review.md",
+    "docs/testing/priv-qtimer-s3-cases.md",
+    "src/recoryn/ui/main.py",
+    "tests/ui/test_desktop_ui.py"
+  ],
+  "candidate_files_unchanged": [
+    "src/recoryn/schema.py",
+    "tests/fixtures/g09_inventory_native_memory_literals_v1.json",
+    "tests/unit/test_schema_catalog.py",
+    "tests/property/test_management_wire_case_space.py"
+  ],
+  "docs_unchanged": [
+    "docs/testing/g09-migration-backup-cases.md",
+    "docs/implementation/v1-gap-plan.md"
+  ],
+  "hand_inputs_unchanged": [
+    "src/recoryn/schema.py",
+    "tests/fixtures/g09_inventory_native_memory_literals_v1.json",
+    "tests/fixtures/g09_schema_v1.json",
+    "tests/unit/test_schema_catalog.py"
+  ],
+  "overlap": [],
+  "new_tar_sha256": "b3a84b5151739e899fe105fe003225989737d2c75d37404a478ea6042e5109eb",
+  "note": "precode-seal.json (fb6c500) stays valid: every hand-oracle input and candidate base file is byte-identical in 4d7b297"
+}

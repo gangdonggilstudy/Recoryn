@@ -1,0 +1,16 @@
+{
+ "label": "r19d",
+ "mode": "plain",
+ "coverage": false,
+ "traces": 61,
+ "failures": 0,
+ "worker_main_wall": 8.057,
+ "per_trace": {
+  "mean": 0.132,
+  "median": 0.11248,
+  "min": 0.04158,
+  "p90": 0.23462,
+  "max": 0.30205,
+  "sum": 8.052
+ }
+}

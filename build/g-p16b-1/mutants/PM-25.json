@@ -1,0 +1,13 @@
+{
+ "id": "PM-25",
+ "title": "lock and read share one deadline",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "                    deadline = now + self.lock_timeout",
+   "                    deadline = self.lock_timeout  # PM-25: counted from the load's start"
+  ]
+ ],
+ "expect": "RB-08",
+ "optional": false
+}

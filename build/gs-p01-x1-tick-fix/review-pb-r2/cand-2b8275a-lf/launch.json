@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+    "-I",
+    "-B",
+    "-W",
+    "error::ResourceWarning",
+    "-X",
+    "utf8",
+    "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\runner.py",
+    "child",
+    "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\cand-2b8275a-lf\\spec.json"
+  ],
+  "parent_pid": 37692,
+  "parent_python": "D:\\project\\Recoryn\\.venv\\Scripts\\python.exe",
+  "physical_python": "C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+  "physical_python_sha256": "03573716a7fcbd8b7fed8fe0163bbfbd3a852546920d6a666123f307c8dac7d9",
+  "parent_product_imports": [],
+  "parent_find_spec": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\cand-2b8275a-lf\\tree\\src\\recoryn\\__init__.py",
+  "runner_sha256": "04dd3ba9af79b5727dc1b697d9f800333d4765f91e4c33500b670c91ba1e4823",
+  "spec_sha256": "4c93fc5abffe4b77f17b575e09afceaa73ab0f2dad74e22cf48c12201327068d",
+  "cwd": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\cand-2b8275a-lf\\tree",
+  "environment": {
+    "PYTHONPATH": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r2\\cand-2b8275a-lf\\tree\\src",
+    "QT_QPA_PLATFORM": "offscreen",
+    "TEMP": "C:\\Users\\gangd\\AppData\\Local\\Temp\\recoryn-pb-x1r2\\cand-2b8275a-lf\\temp",
+    "TMP": "C:\\Users\\gangd\\AppData\\Local\\Temp\\recoryn-pb-x1r2\\cand-2b8275a-lf\\temp",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PIP_NO_INDEX": "1"
+  }
+}

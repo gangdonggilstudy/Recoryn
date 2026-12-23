@@ -1,0 +1,47 @@
+5a6
+> import sqlite3
+21c22
+< from recoryn.domain import AudioFormat, StateConflict
+---
+> from recoryn.domain import AudioFormat, StateConflict, ValidationError
+321a323,330
+> # G11b (X-1 secondary defense): what the recording-time live path may be refused by.
+> _LIVE_READ_ERRORS = (ValueError, KeyError, OSError, sqlite3.Error)
+> _LIVE_HOLD_TEXT = {
+>     "DELETION_HISTORY_UNAVAILABLE": "삭제 이력 확인 불가 · 임시 전사 보류",
+>     "LIVE_READ_REFUSED": "세션 상태 확인 불가 · 임시 전사 보류",
+> }
+> 
+> 
+347a357
+>         self._live_hold: tuple[str, str] | None = None  # (session, code) shown once
+1354a1365,1372
+>         # G11b: the live path runs even when a selected-session section fails; that
+>         # failure still propagates (MainWindow isolates the whole AI tick, X1).
+>         try:
+>             self._selected_tick()
+>         finally:
+>             self._live_tick()
+> 
+>     def _selected_tick(self) -> None:
+1445d1462
+<         self._live_tick()
+1510a1528,1545
+>         try:
+>             self._live_step(session)
+>         except _LIVE_READ_ERRORS as error:
+>             # G11b: hold this tick's provisional transcription and retry next tick;
+>             # a refused read never leaves the tick (it would hide recording status).
+>             code = (
+>                 "DELETION_HISTORY_UNAVAILABLE"
+>                 if isinstance(error, (ValidationError, StateConflict))
+>                 and error.args == ("DELETION_HISTORY_UNAVAILABLE",)
+>                 else "LIVE_READ_REFUSED"
+>             )
+>             if self._live_hold != (session, code):
+>                 self._live_hold = (session, code)
+>                 self.panel.job_status.setText(_LIVE_HOLD_TEXT[code])
+>             return
+>         self._live_hold = None
+> 
+>     def _live_step(self, session: str) -> None:

@@ -1,0 +1,13 @@
+{
+ "id": "PM-12",
+ "title": "replace retry removed",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "            except PermissionError:\n                if self._monotonic() >= deadline:\n",
+   "            except PermissionError:\n                if True:  # PM-12\n"
+  ]
+ ],
+ "expect": "RT-01..04",
+ "optional": false
+}

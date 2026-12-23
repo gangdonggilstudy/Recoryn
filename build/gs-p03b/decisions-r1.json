@@ -1,0 +1,14 @@
+{
+  "id": "GS-P03b-DECISIONS-R1",
+  "at": "2026-12-23T06:12:42Z",
+  "by": "rcy-claude04 (root)",
+  "input": "build/gs-p03b/review-root-r1/report.md 23581bde888ec34b (ACCEPTABLE S3 5)",
+  "R1-01": "fix before publish: run() returns (code, out, err); RE rows check out+err with root, target and the user-given path",
+  "R1-02": "fix: guard os.mkdir with the same spy and assert touched == [] in RE-04",
+  "R1-03": "fix: RE-02 media before/after; CE-DELETE asserts media(root) == {} (state vacuity in the case doc); RE-01 assert before",
+  "R1-04": "fix the file counts (archive 482, run tree 484)",
+  "R1-05": "add pytestmark = pytest.mark.ui",
+  "N3": "author's five 5-second mutant runs accepted as light",
+  "publish": "both test files in one commit",
+  "author": "p9 r2 (pause G-P13b r2 at a safe point); re-run 52 LF/CRLF and MB-04/05/07; root subagent recheck"
+}

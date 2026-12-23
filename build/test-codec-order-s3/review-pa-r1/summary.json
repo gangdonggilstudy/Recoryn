@@ -1,0 +1,773 @@
+{
+ "mut-MV1-lf": {
+  "tests": 18,
+  "failures": 12,
+  "failed": {
+   "test_management_codec_no_io[none-cold]": {
+    "counters": [
+     1,
+     3,
+     2,
+     0
+    ],
+    "outcome": null
+   },
+   "test_management_codec_no_io[none-module]": {
+    "counters": [
+     1,
+     1,
+     0,
+     0
+    ],
+    "outcome": null
+   },
+   "test_management_codec_no_io[shiboken-cold]": {
+    "counters": [
+     1,
+     3,
+     2,
+     1
+    ],
+    "outcome": null
+   },
+   "test_management_codec_no_io[shiboken-module]": {
+    "counters": [
+     1,
+     1,
+     0,
+     1
+    ],
+    "outcome": null
+   },
+   "test_management_codec_no_io[synthetic-cold]": {
+    "counters": [
+     1,
+     1,
+     0,
+     1
+    ],
+    "outcome": null
+   },
+   "test_management_codec_no_io[synthetic-module]": {
+    "counters": [
+     1,
+     1,
+     0,
+     1
+    ],
+    "outcome": null
+   },
+   "test_management_name_length_boundary[CODEC-L-01]": {
+    "counters": [
+     1,
+     3,
+     2,
+     0
+    ],
+    "outcome": null
+   },
+   "test_management_name_length_boundary[CODEC-L-02]": {
+    "counters": [
+     1,
+     3,
+     2,
+     0
+    ],
+    "outcome": null
+   },
+   "test_management_name_length_boundary[CODEC-L-03]": {
+    "counters": [
+     1,
+     3,
+     2,
+     0
+    ],
+    "outcome": null
+   },
+   "test_management_name_length_boundary[CODEC-L-04]": {
+    "counters": [
+     1,
+     3,
+     2,
+     0
+    ],
+    "outcome": null
+   },
+   "test_management_name_length_boundary[CODEC-L-05]": {
+    "counters": [
+     1,
+     3,
+     2,
+     0
+    ],
+    "outcome": null
+   },
+   "test_management_name_length_boundary[CODEC-L-06]": {
+    "counters": [
+     1,
+     3,
+     2,
+     0
+    ],
+    "outcome": null
+   }
+  }
+ },
+ "mut-MV2-lf": {
+  "tests": 18,
+  "failures": 2,
+  "failed": {
+   "test_management_name_length_boundary[CODEC-L-04]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_management_name_length_boundary[CODEC-L-05]": {
+    "counters": null,
+    "outcome": null
+   }
+  }
+ },
+ "mut-MV3-lf": {
+  "tests": 18,
+  "failures": 16,
+  "failed": {
+   "test_management_codec_no_io[none-cold]": {
+    "counters": [
+     0,
+     5,
+     2,
+     0
+    ],
+    "outcome": null
+   },
+   "test_management_codec_no_io[none-module]": {
+    "counters": [
+     0,
+     5,
+     2,
+     0
+    ],
+    "outcome": null
+   },
+   "test_management_codec_no_io[none-warm]": {
+    "counters": [
+     0,
+     5,
+     2,
+     0
+    ],
+    "outcome": null
+   },
+   "test_management_codec_no_io[shiboken-cold]": {
+    "counters": [
+     0,
+     2,
+     2,
+     1
+    ],
+    "outcome": null
+   },
+   "test_management_codec_no_io[shiboken-module]": {
+    "counters": [
+     0,
+     2,
+     2,
+     1
+    ],
+    "outcome": null
+   },
+   "test_management_codec_no_io[shiboken-warm]": {
+    "counters": [
+     0,
+     2,
+     2,
+     1
+    ],
+    "outcome": null
+   },
+   "test_management_codec_no_io[synthetic-cold]": {
+    "counters": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "outcome": null
+   },
+   "test_management_codec_no_io[synthetic-module]": {
+    "counters": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "outcome": null
+   },
+   "test_management_codec_no_io[synthetic-warm]": {
+    "counters": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "outcome": null
+   },
+   "test_management_name_length_boundary[CODEC-L-01]": {
+    "counters": [
+     0,
+     2,
+     2,
+     0
+    ],
+    "outcome": null
+   },
+   "test_management_name_length_boundary[CODEC-L-02]": {
+    "counters": [
+     0,
+     2,
+     2,
+     0
+    ],
+    "outcome": null
+   },
+   "test_management_name_length_boundary[CODEC-L-03]": {
+    "counters": [
+     0,
+     2,
+     2,
+     0
+    ],
+    "outcome": null
+   },
+   "test_management_name_length_boundary[CODEC-L-04]": {
+    "counters": [
+     0,
+     2,
+     2,
+     0
+    ],
+    "outcome": null
+   },
+   "test_management_name_length_boundary[CODEC-L-05]": {
+    "counters": [
+     0,
+     2,
+     2,
+     0
+    ],
+    "outcome": null
+   },
+   "test_management_name_length_boundary[CODEC-L-06]": {
+    "counters": [
+     0,
+     2,
+     2,
+     0
+    ],
+    "outcome": null
+   },
+   "test_management_name_length_boundary[CODEC-L-08]": {
+    "counters": [
+     0,
+     2,
+     2,
+     0
+    ],
+    "outcome": null
+   }
+  }
+ },
+ "mut-MV4-lf": {
+  "tests": 18,
+  "failures": 16,
+  "failed": {
+   "test_management_codec_no_io[none-cold]": {
+    "counters": [
+     0,
+     4,
+     0,
+     0
+    ],
+    "outcome": null
+   },
+   "test_management_codec_no_io[none-module]": {
+    "counters": [
+     0,
+     4,
+     0,
+     0
+    ],
+    "outcome": null
+   },
+   "test_management_codec_no_io[none-warm]": {
+    "counters": [
+     0,
+     4,
+     0,
+     0
+    ],
+    "outcome": null
+   },
+   "test_management_codec_no_io[shiboken-cold]": {
+    "counters": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "outcome": null
+   },
+   "test_management_codec_no_io[shiboken-module]": {
+    "counters": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "outcome": null
+   },
+   "test_management_codec_no_io[shiboken-warm]": {
+    "counters": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "outcome": null
+   },
+   "test_management_codec_no_io[synthetic-cold]": {
+    "counters": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "outcome": null
+   },
+   "test_management_codec_no_io[synthetic-module]": {
+    "counters": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "outcome": null
+   },
+   "test_management_codec_no_io[synthetic-warm]": {
+    "counters": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "outcome": null
+   },
+   "test_management_name_length_boundary[CODEC-L-01]": {
+    "counters": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "outcome": null
+   },
+   "test_management_name_length_boundary[CODEC-L-02]": {
+    "counters": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "outcome": null
+   },
+   "test_management_name_length_boundary[CODEC-L-03]": {
+    "counters": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "outcome": null
+   },
+   "test_management_name_length_boundary[CODEC-L-04]": {
+    "counters": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "outcome": null
+   },
+   "test_management_name_length_boundary[CODEC-L-05]": {
+    "counters": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "outcome": null
+   },
+   "test_management_name_length_boundary[CODEC-L-06]": {
+    "counters": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "outcome": null
+   },
+   "test_management_name_length_boundary[CODEC-L-08]": {
+    "counters": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "outcome": null
+   }
+  }
+ },
+ "mut-MV5-lf": {
+  "tests": 18,
+  "failures": 16,
+  "failed": {
+   "test_management_codec_no_io[none-cold]": {
+    "counters": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "outcome": null
+   },
+   "test_management_codec_no_io[none-module]": {
+    "counters": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "outcome": null
+   },
+   "test_management_codec_no_io[none-warm]": {
+    "counters": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "outcome": null
+   },
+   "test_management_codec_no_io[shiboken-cold]": {
+    "counters": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "outcome": null
+   },
+   "test_management_codec_no_io[shiboken-module]": {
+    "counters": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "outcome": null
+   },
+   "test_management_codec_no_io[shiboken-warm]": {
+    "counters": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "outcome": null
+   },
+   "test_management_codec_no_io[synthetic-cold]": {
+    "counters": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "outcome": null
+   },
+   "test_management_codec_no_io[synthetic-module]": {
+    "counters": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "outcome": null
+   },
+   "test_management_codec_no_io[synthetic-warm]": {
+    "counters": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "outcome": null
+   },
+   "test_management_name_length_boundary[CODEC-L-01]": {
+    "counters": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "outcome": null
+   },
+   "test_management_name_length_boundary[CODEC-L-02]": {
+    "counters": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "outcome": null
+   },
+   "test_management_name_length_boundary[CODEC-L-03]": {
+    "counters": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "outcome": null
+   },
+   "test_management_name_length_boundary[CODEC-L-04]": {
+    "counters": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "outcome": null
+   },
+   "test_management_name_length_boundary[CODEC-L-05]": {
+    "counters": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "outcome": null
+   },
+   "test_management_name_length_boundary[CODEC-L-06]": {
+    "counters": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "outcome": null
+   },
+   "test_management_name_length_boundary[CODEC-L-08]": {
+    "counters": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "outcome": null
+   }
+  }
+ },
+ "mut-MV7-lf": {
+  "tests": 18,
+  "failures": 3,
+  "failed": {
+   "test_management_name_length_boundary[CODEC-L-02]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_management_name_length_boundary[CODEC-L-04]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_management_name_length_boundary[CODEC-L-05]": {
+    "counters": null,
+    "outcome": null
+   }
+  }
+ },
+ "native-cand-lf": {
+  "tests": 4,
+  "failures": 0,
+  "failed": {}
+ },
+ "new-cand-crlf": {
+  "tests": 18,
+  "failures": 0,
+  "failed": {}
+ },
+ "new-cand-lf": {
+  "tests": 18,
+  "failures": 0,
+  "failed": {}
+ },
+ "order-base-lf": {
+  "tests": 37,
+  "failures": 36,
+  "failed": {
+   "test_management_wire_types[G09a-X-CAW-01]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_management_wire_types[G09a-X-CAW-09]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_management_wire_types[G09a-X-CAW-10]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_management_wire_types[G09a-X-CAW-11]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_management_wire_types[G09a-X-CAW-19]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_management_wire_types[G09a-X-CAW-20]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_management_wire_types[G09a-X-CAW-21]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_management_wire_types[G09a-X-CAW-22]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_management_wire_types[G09a-X-CAW-23]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_management_wire_types[G09a-X-CAW-24]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_management_wire_types[G09a-X-CAW-25]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_management_wire_types[G09a-X-CAW-26]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_management_tagged_null[G09a-X-CAN-18]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_regression_plan_selected_plan_case[P01-normal]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_regression_plan_selected_plan_case[P02-A]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_regression_plan_selected_plan_case[P03-B]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_regression_plan_selected_plan_case[P04-C]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_regression_plan_selected_plan_case[P05-D]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_regression_plan_selected_plan_case[P06-E]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_regression_plan_selected_plan_case[P07-F]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_regression_plan_selected_plan_case[P08-G]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_regression_plan_selected_plan_case[P09-H]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_regression_plan_direct_constructor_mutable_alias": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_regression_integer_integer_boundary[XBI01]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_regression_integer_integer_boundary[XBI02]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_public_wire_case[MATRIX-BINDINGS_BINDINGS]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_public_wire_case[MATRIX-PLAN_PLAN]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_public_wire_case[ROOT-BINDINGS]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_public_wire_case[ROOT-PLAN]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_public_wire_case[SUBCLASS-BINDINGS]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_public_wire_case[SUBCLASS-PLAN]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_public_wire_case[ENCODER-BINDINGS]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_public_wire_case[ENCODER-PLAN]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_independent_public_edge[PW-E20]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_independent_public_reflection[PW-R02]": {
+    "counters": null,
+    "outcome": null
+   },
+   "test_independent_public_reflection[PW-R06]": {
+    "counters": null,
+    "outcome": null
+   }
+  }
+ },
+ "order-cand-crlf": {
+  "tests": 37,
+  "failures": 0,
+  "failed": {}
+ },
+ "order-cand-lf": {
+  "tests": 37,
+  "failures": 0,
+  "failed": {}
+ }
+}

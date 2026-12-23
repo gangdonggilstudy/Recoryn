@@ -1,0 +1,18 @@
+[
+ "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I11]",
+ "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I12]",
+ "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I13]",
+ "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I14]",
+ "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D01]",
+ "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D02]",
+ "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D03]",
+ "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D04]",
+ "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D05]",
+ "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D06]",
+ "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D07]",
+ "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D08]",
+ "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D09]",
+ "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D10]",
+ "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D11]",
+ "tests/integration/test_management_commit_isolation.py::test_management_deadline[G04-HU2-D12]"
+]

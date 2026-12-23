@@ -1,0 +1,263 @@
+.F                                                                       [100%]
+================================== FAILURES ===================================
+____________________ test_commit_publish_race[G04-HU2-P11] ____________________
+
+case = 11
+tmp_path = WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/RM06/pytest-temp/test_commit_publish_race_G04_H1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020A1510AFD0>
+
+    @pytest.mark.parametrize("case", range(1, 25), ids=P_IDS)
+    def test_commit_publish_race(case, tmp_path, monkeypatch):
+        if case >= 21:
+            job_case(case, tmp_path)
+            return
+        if case >= 15:
+            killed_case(case, tmp_path)
+            return
+        clock = [100000000000, 100000000000]
+        with Library(tmp_path / "library", history_clock=lambda: HistoryClockSample(*clock)) as library:
+            original = prepare(library)
+            if case == 1:
+                ready(library)
+                entered, release, queued = threading.Event(), threading.Event(), threading.Event()
+                order = []
+                guard, publish = library._metadata_commit_guard, library._publish_intent
+    
+                def held(*args):
+                    entered.set()
+                    # The guard is called under R; release R only for this test barrier.
+                    with library._without_root():
+                        assert release.wait(5)
+                    result = guard(*args)
+                    order.append("guard")
+                    return result
+    
+                def published(*args, **kwargs):
+                    result = publish(*args, **kwargs)
+                    order.append("intent")
+                    return result
+    
+                queue = library._sql_owner.coordinator
+                request = queue.request
+    
+                def requested(*args, **kwargs):
+                    token = request(*args, **kwargs)
+                    if threading.current_thread().name == "delete-actor":
+                        queued.set()
+                    return token
+    
+                monkeypatch.setattr(library, "_metadata_commit_guard", held)
+                monkeypatch.setattr(library, "_publish_intent", published)
+                monkeypatch.setattr(queue, "request", requested)
+                manager = actor(lambda: library.finalize_session("old"))
+                assert entered.wait(5)
+                deletion = None
+                try:
+    
+                    def delete():
+                        threading.current_thread().name = "delete-actor"
+                        return library.delete_session("old")
+    
+                    deletion = actor(delete)
+                    assert queued.wait(5)
+                    assert "intent" not in order
+                finally:
+                    release.set()
+                    join(manager)
+                    if deletion is not None:
+                        join(deletion)
+                assert order[0] == "guard" and "intent" in order
+                return
+            if case == 2:
+                ready(library)
+                publish_intent(library)
+                with pytest.raises(StateConflict, match="DELETE_PENDING"):
+                    library.finalize_session("old")
+                assert rows(library) == (("FINALIZING", 3, 4, None, 1), EVENTS_READY)
+            elif case in (3, 5, 6, 7):
+                if case == 7:
+                    with Library(
+                        tmp_path / "initial", history_clock=lambda: HistoryClockSample(*clock)
+                    ) as initial:
+                        prepare(initial)
+                        publish_intent(initial)
+                        clock[:] = [131000000000, 131000000000]
+                        with pytest.raises(ValidationError) as raised:
+                            initial.finalize_session("old")
+                        assert raised.value.args == ("DELETION_HISTORY_UNAVAILABLE",)
+                        assert rows(initial) == (("INTERRUPTED", 2, 3, None, 1), EVENTS_OLD)
+                        clock[:] = [100000000000, 100000000000]
+                guarded_case(case, library, clock, monkeypatch)
+            elif case == 4:
+                ready(library)
+                reached = []
+    
+                def advance(phase):
+                    if phase == "commit-entry":
+                        reached.append(True)
+                        clock[:] = [131000000000, 131000000000]
+    
+                observed = instrument(library, monkeypatch, advance)
+                assert library.finalize_session("old")["state"] == "FINALIZED"
+                (tmp_path / "P04-commit-observation.json").write_text(
+                    json.dumps(
+                        {
+                            "FINAL_commits": observed["commits"],
+                            "other_purposes": observed["other_commits"],
+                            "sql": observed["sql"],
+                        }
+                    ),
+                    encoding="utf8",
+                )
+                assert reached == [True]
+                assert_new(library)
+                with pytest.raises(ValidationError, match="DELETION_HISTORY_UNAVAILABLE"):
+                    library.check_management_history()
+            elif case == 8:
+                ready(library)
+                manifest = library._manifest
+                reached = []
+    
+                def changed(sid):
+                    result = manifest(sid)
+                    if not reached:
+                        reached.append(True)
+                        connection = library_module.sqlite3.connect(library.db_path)
+                        try:
+                            connection.execute(
+                                "UPDATE sessions SET generation=generation+1 WHERE session_id='old'"
+                            )
+                            connection.commit()
+                        finally:
+                            connection.close()
+                    return result
+    
+                monkeypatch.setattr(library, "_manifest", changed)
+                with pytest.raises(StateConflict, match="STALE_SESSION_VERSION"):
+                    library.finalize_session("old")
+                assert reached == [True]
+                assert rows(library) == (("FINALIZING", 3, 5, None, 1), EVENTS_READY)
+            elif case in (9, 10, 11, 12):
+>               native_error_case(case, library, monkeypatch)
+
+tests\integration\test_commit_publish_races.py:786: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+case = 11
+library = <recoryn.storage.library.Library object at 0x0000020A15517D90>
+patch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020A1510AFD0>
+
+    def native_error_case(case, library, patch):
+        ready(library)
+        primary = OSError("hand-commit-primary")
+        secondary = OSError("hand-rollback-secondary")
+        read_error = OSError("hand-read-secondary")
+        seen = []
+    
+        def cut(phase):
+            if phase == ("commit-entry" if case in (9, 12) else "commit-return"):
+                seen.append(primary)
+                raise primary
+            if phase == "rollback-return" and case == 12:
+                seen.append(secondary)
+                raise secondary
+    
+        state = instrument(library, patch, cut)
+        with pytest.raises(OSError) as raised:
+            library.finalize_session("old")
+        assert raised.value is primary and seen[0] is primary
+        if case in (9, 12):
+            assert rows(library) == (("FINALIZING", 3, 4, None, 1), EVENTS_READY)
+            assert state["commits"] == 0 and state["rollbacks"] == 1
+        else:
+            assert_new(library, pending=1)
+            assert state["commits"] == 1
+            assert "old" in library._sql_fenced
+            with pytest.raises(StateConflict, match="SESSION_OPERATION_IN_PROGRESS"):
+                library.get_session("old")
+        if case == 12:
+            assert secondary in seen
+            assert any("rollback" in note for note in primary.__notes__)
+        patch.undo()
+        if case == 11:
+            original = lanes._ConnectionLoan.execute
+            query = "SELECT state,state_version,generation,finalized_chunks FROM sessions WHERE session_id=?"
+    
+            def unreadable(loan, sql, parameters=()):
+                if loan.owner is library._sql_owner and sql == query and parameters == ("old",):
+                    assert loan.lane == "R" and loan.request is None
+                    native = loan._check()
+                    assert native.in_transaction
+                    assert native is not library._sql_owner._slots["M"].connection
+                    cursor = original(loan, sql, parameters)
+                    cursor.close()
+                    seen.append(read_error)
+                    raise read_error
+                return original(loan, sql, parameters)
+    
+            with pytest.MonkeyPatch.context() as read_patch:
+                read_patch.setattr(lanes._ConnectionLoan, "execute", unreadable)
+                with pytest.raises(OSError) as followup:
+                    library.finalize_session("old")
+                assert followup.value is read_error
+            assert raised.value is primary and "old" in library._sql_fenced
+            # Named subtrace of the same P11: after a real R snapshot is returned,
+            # another thread completes real close before the final RAM recheck.
+            returned, closed = threading.Event(), threading.Event()
+            trace, target = [], []
+            owner = library._sql_owner
+            original_execute, original_returned = lanes._ConnectionLoan.execute, owner._returned
+    
+            def read(loan, sql, parameters=()):
+                cursor = original_execute(loan, sql, parameters)
+                if loan.owner is owner and sql == query and parameters == ("old",):
+                    assert loan.lane == "R" and loan._check().in_transaction
+                    target.append(loan)
+                    trace.append("R_QUERY")
+                return cursor
+    
+            def returned_loan(loan):
+                result = original_returned(loan)
+                if target and loan is target[0]:
+                    assert loan.closed
+                    trace.append("R_RETURN")
+                    returned.set()
+                    assert closed.wait(5)
+                return result
+    
+            def close():
+                assert returned.wait(5)
+                trace.append("CLOSE_BEGIN")
+                try:
+                    library.close()
+                    trace.append("CLOSE_END")
+                finally:
+                    closed.set()
+    
+            def recheck():
+                try:
+                    library.finalize_session("old")
+                except BaseException as actual:
+                    trace.append("CLOSED_REJECT")
+                    return actual
+                pytest.fail("closed reconciliation returned a positive result")
+    
+            with pytest.MonkeyPatch.context() as close_patch:
+                close_patch.setattr(lanes._ConnectionLoan, "execute", read)
+                close_patch.setattr(owner, "_returned", returned_loan)
+                closer = actor(close)
+                manager = actor(recheck)
+                try:
+                    result = join(manager)
+                finally:
+                    closed.set()
+                    join(closer)
+>           assert len(result) == 1 and type(result[0]) is ValueError
+E           AssertionError: assert (1 == 1 and <class 'recoryn.domain.ValidationError'> is ValueError)
+E            +  where 1 = len([ValidationError('DELETION_HISTORY_UNAVAILABLE')])
+E            +  and   <class 'recoryn.domain.ValidationError'> = type(ValidationError('DELETION_HISTORY_UNAVAILABLE'))
+
+tests\integration\test_commit_publish_races.py:361: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P11]
+1 failed, 1 passed in 0.83s

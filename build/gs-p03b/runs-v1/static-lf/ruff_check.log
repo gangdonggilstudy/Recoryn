@@ -1,0 +1,28 @@
+I001 [*] Import block is un-sorted or un-formatted
+  --> tests\ui\test_gsp03b_output_ui.py:9:1
+   |
+ 7 |   """
+ 8 |
+ 9 | / from __future__ import annotations
+10 | |
+11 | | import time
+12 | | import types
+13 | | from collections.abc import Iterator
+14 | | from pathlib import Path
+15 | | from typing import Any
+16 | |
+17 | | import pytest
+18 | | from PySide6.QtWidgets import QApplication, QFileDialog
+19 | | from tests.e2e.test_gsp03b_cli_output import finalized, index, mapping
+20 | |
+21 | | import recoryn.ui.main as main_module
+22 | | from recoryn.app.desktop import DesktopRecorder
+23 | | from recoryn.storage import Library
+24 | | from recoryn.ui.main import MainWindow
+25 | | from tests.ui.test_recovery_ui import close, forbidden, select, settle
+   | |______________________________________________________________________^
+   |
+help: Organize imports
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

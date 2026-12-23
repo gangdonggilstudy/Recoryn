@@ -1,0 +1,28 @@
+................................F.........                               [100%]
+================================== FAILURES ===================================
+_ test_g12c_text_follows_code[StateConflict('DELETION_HISTORY_UNAVAILABLE')] __
+
+error = StateConflict('DELETION_HISTORY_UNAVAILABLE')
+tokens = ('삭제 이력을 확인할 수 없어',)
+app = <PySide6.QtWidgets.QApplication(0x28f5cd73250) at 0x0000028F5E7AD740>
+
+    @pytest.mark.parametrize(
+        ("error", "tokens"), TEXT_TABLE, ids=[repr(error) for error, _ in TEXT_TABLE]
+    )
+    def test_g12c_text_follows_code(
+        error: BaseException, tokens: tuple[str, ...], app: QApplication
+    ) -> None:
+        panel = ContentPanel(Refusing(error), Split())  # type: ignore[arg-type]
+        said = Announcements(panel)
+        try:
+            panel.load("x")  # a switch whose first read refuses
+            text = panel.status.text()
+>           assert all(token in text for token in tokens), text
+E           AssertionError: 지금 이 내용을 읽을 수 없어 다시 표시하지 못했습니다.
+E           assert False
+E            +  where False = all(<generator object test_g12c_text_follows_code.<locals>.<genexpr> at 0x0000028F5F4CF440>)
+
+tests\ui\test_content_deletion_slots_ui.py:721: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/ui/test_content_deletion_slots_ui.py::test_g12c_text_follows_code[StateConflict('DELETION_HISTORY_UNAVAILABLE')]
+1 failed, 41 passed in 4.82s

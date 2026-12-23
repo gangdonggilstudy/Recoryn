@@ -1,0 +1,13 @@
+{
+ "id": "PM-08",
+ "title": "unobserved saves compare like BASE",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "        if observed is None:\n            if current.state != DEFAULT:\n                # Never seen by this caller: shown first, never blindly overwritten.\n                return PolicyWriteResult(CONFLICT, policy, current.revision, \"UNOBSERVED\", current)\n        elif current.revision != observed:",
+   "        if observed is not None and current.revision != observed:"
+  ]
+ ],
+ "expect": "UO-03,05,08,13",
+ "optional": false
+}

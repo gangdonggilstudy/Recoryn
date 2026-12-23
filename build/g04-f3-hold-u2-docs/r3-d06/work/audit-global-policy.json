@@ -1,0 +1,105 @@
+{
+ "fix-r5": {
+  "functions": [
+   {
+    "function": "deletion_history_status",
+    "best_effort": 0,
+    "none": 1
+   },
+   {
+    "function": "invalidate_deletion_history",
+    "best_effort": 0,
+    "none": 1
+   },
+   {
+    "function": "_verify_deletion_history_impl",
+    "best_effort": 0,
+    "none": 7
+   },
+   {
+    "function": "_transaction",
+    "best_effort": 1,
+    "none": 0
+   },
+   {
+    "function": "check_local_catalog",
+    "best_effort": 0,
+    "none": 1
+   },
+   {
+    "function": "check_management_history",
+    "best_effort": 0,
+    "none": 1
+   },
+   {
+    "function": "sessions_page",
+    "best_effort": 1,
+    "none": 0
+   },
+   {
+    "function": "_inventory",
+    "best_effort": 1,
+    "none": 0
+   },
+   {
+    "function": "pending_deletions",
+    "best_effort": 2,
+    "none": 0
+   }
+  ],
+  "best_effort_total": 5,
+  "none_total": 11,
+  "SEAL_CAPACITY": [
+   "4"
+  ]
+ },
+ "fix-r15": {
+  "functions": [
+   {
+    "function": "deletion_history_status",
+    "best_effort": 0,
+    "none": 1
+   },
+   {
+    "function": "invalidate_deletion_history",
+    "best_effort": 0,
+    "none": 1
+   },
+   {
+    "function": "_verify_deletion_history_impl",
+    "best_effort": 0,
+    "none": 7
+   },
+   {
+    "function": "_transaction",
+    "best_effort": 1,
+    "none": 0
+   },
+   {
+    "function": "check_local_catalog",
+    "best_effort": 0,
+    "none": 1
+   },
+   {
+    "function": "check_management_history",
+    "best_effort": 0,
+    "none": 1
+   },
+   {
+    "function": "_inventory",
+    "best_effort": 1,
+    "none": 0
+   },
+   {
+    "function": "pending_deletions",
+    "best_effort": 2,
+    "none": 0
+   }
+  ],
+  "best_effort_total": 4,
+  "none_total": 11,
+  "SEAL_CAPACITY": [
+   "5"
+  ]
+ }
+}

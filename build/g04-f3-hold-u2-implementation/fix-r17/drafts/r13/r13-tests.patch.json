@@ -1,0 +1,7 @@
+{
+ "tests/integration/test_management_commit_isolation.py": {
+  "base_lf_sha256": "a41ae2b7d5f71ac54737ff2572d3b1dd7b52ad553adb5151397a0d9a3355c3bb",
+  "draft_lf_sha256": "4aec516356aac453383b1d0d69141569955e42906dbd14b3b6054e6d48fd304a"
+ },
+ "patch_sha256": "bb5cbb1df158409b2b7829bcdc406b084fa9750037264ffb074da877b6f05c05"
+}

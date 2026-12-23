@@ -1,0 +1,4 @@
+[
+  "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L01]",
+  "tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A01]"
+]

@@ -1,0 +1,6 @@
+{
+ "file": "src/recoryn/ui/content.py",
+ "old": "        except _UNREADABLE_ERRORS as error:\n            if not same_session:\n",
+ "new": "        except () as error:\n            if not same_session:\n",
+ "expect": "C1, C2, D2, T, C3, text table"
+}

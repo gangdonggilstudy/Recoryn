@@ -1,0 +1,10 @@
+{
+  "id": "TEST-CODEC-ORDER-S3-DECISION-R1",
+  "at": "2026-12-23T00:10:36Z",
+  "by": "rcy-claude04 (root verdict)",
+  "input": "build/test-codec-order-s3/report.md 2bb6279444cbda1c (root diagnosis subagent, REPRODUCED)",
+  "verdict": "product fix option a2: replace schema.py:933 codec length check with a codec-free UTF-16 length computation (line count preserved), rebind native-memory fixture and test_schema_catalog expectations, add fresh-subprocess no-I/O regression rows (PySide6 + synthetic hook) and length-boundary rows; option b (test prewarm) rejected because the real PySide6 app still performs first-call I/O, breaking the management codec no-I/O contract",
+  "severity": "S3 (contract violation without data harm; order/collection-dependent test failures)",
+  "order": "serial after G09a-D28-G1U is integrated (same schema.py, test_schema_catalog.py and native-memory fixture); prior SHA = G1U final",
+  "author": "to assign after G1U (not the diagnosis session); reviewer: a session other than author and root"
+}

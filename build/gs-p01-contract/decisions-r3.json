@@ -1,0 +1,21 @@
+{
+  "id": "GS-P01-DECISIONS-R3",
+  "at": "2026-12-23T03:22:08Z",
+  "by": "rcy-claude04 (root)",
+  "input": "build/gs-p01b/report.md 8312dda5 section 4 requests",
+  "GD-24": "AP-1 (contract recommendation) adopted",
+  "GD-25": "P-b adopted (disable + reset transcript table, summary, versions combo; same-selection re-read failure keeps content)",
+  "GD-27": "include the 4-line wait adjustment in tests/ui/test_track_health_ui.py (meaning unchanged)",
+  "GD-15a": "deferred out of GS-P01b: current behaviour (captured drops to 0.00 when a busy resume changes the epoch) recorded as known S3 residual DEF-GS01-15a in the b case document; no L14 row; revisit in a later main.py unit",
+  "GD-22a": "M17..M24 stay optional for unit b; M22 survival must carry an equivalence argument the reviewer checks",
+  "C-L": "replacement of cache-previous by GD-26 \"확인 불가\" accepted (consistent with X1 GD-26); L11/L13 redefinition accepted subject to review",
+  "author_choices": "Q1S (chunks X4 injection), R9 (no new safety wording), C-R1d generalisation: provisionally accepted, non-author reviewer evaluates",
+  "mutant_row_deltas": "M3/M8/M15 detection-row differences accepted subject to review",
+  "HEAVY": "a11y 1254 on the b candidate queued in the heavy slot after pA R17 batch and root CODEC B1112",
+  "unit_c": {
+    "GD-08a": "LT-B",
+    "GD-09a": "alpha-M",
+    "GD-10a": "include retry results (+4 rows)",
+    "GD-11a": "(b) + I2 explicit exception (R2)"
+  }
+}

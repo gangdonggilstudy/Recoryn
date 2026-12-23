@@ -1,0 +1,52 @@
+{
+ "label": "forced-r19",
+ "tree": "r19",
+ "commit": "f94c67fc459ca9d3fb58183d58ec7b8ee38a2aed",
+ "forced_events": [
+  "checkpoint",
+  "waited-for-checkpoint",
+  "hold-before-journal"
+ ],
+ "image_writers": [
+  {
+   "track": "mic",
+   "sequence": 0,
+   "exists": true,
+   "pcm": true,
+   "journal": true,
+   "records": 1
+  },
+  {
+   "track": "system",
+   "sequence": 0,
+   "exists": true,
+   "pcm": true,
+   "journal": true,
+   "records": 1
+  },
+  {
+   "track": "mic",
+   "sequence": 1,
+   "exists": true,
+   "pcm": true,
+   "journal": true,
+   "records": 1
+  },
+  {
+   "track": "system",
+   "sequence": 1,
+   "exists": true,
+   "pcm": true,
+   "journal": false,
+   "records": 0
+  }
+ ],
+ "verify": {
+  "strict/kill": "FileNotFoundError",
+  "strict/sync-prefix": "FileNotFoundError",
+  "strict/tear": "FileNotFoundError",
+  "tolerant/kill": "PASS",
+  "tolerant/sync-prefix": "PASS",
+  "tolerant/tear": "PASS"
+ }
+}

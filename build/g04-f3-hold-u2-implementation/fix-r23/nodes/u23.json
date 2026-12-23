@@ -1,0 +1,1 @@
+["tests/unit/test_library_db_lanes.py::test_committed_registration_is_published", "tests/integration/test_append_fencing.py::test_committed_registration_survives_a_late_root_section"]

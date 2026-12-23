@@ -1,0 +1,94 @@
+{
+  "exit": 1,
+  "child_wall": 3.2996087000065017,
+  "config": {
+    "rootpath": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM10\\tree",
+    "inipath": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM10\\tree\\pyproject.toml",
+    "invocation": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM10\\tree"
+  },
+  "origins": {
+    "recoryn": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM10\\tree\\src\\recoryn\\__init__.py",
+    "recoryn.domain": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM10\\tree\\src\\recoryn\\domain\\__init__.py",
+    "recoryn.content.models": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM10\\tree\\src\\recoryn\\content\\models.py",
+    "recoryn.jobs.failures": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM10\\tree\\src\\recoryn\\jobs\\failures.py",
+    "recoryn.storage._safe": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM10\\tree\\src\\recoryn\\storage\\_safe.py",
+    "recoryn.storage._coordination": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM10\\tree\\src\\recoryn\\storage\\_coordination.py",
+    "recoryn.storage.chunks": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM10\\tree\\src\\recoryn\\storage\\chunks.py",
+    "recoryn.domain.capture_health": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM10\\tree\\src\\recoryn\\domain\\capture_health.py",
+    "recoryn.storage._library_db": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM10\\tree\\src\\recoryn\\storage\\_library_db.py",
+    "recoryn.storage.deletion_history": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM10\\tree\\src\\recoryn\\storage\\deletion_history.py",
+    "recoryn.storage.library": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM10\\tree\\src\\recoryn\\storage\\library.py",
+    "recoryn.storage": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM10\\tree\\src\\recoryn\\storage\\__init__.py",
+    "recoryn.jobs": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM10\\tree\\src\\recoryn\\jobs\\__init__.py",
+    "recoryn.content.store": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM10\\tree\\src\\recoryn\\content\\store.py",
+    "recoryn.content": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM10\\tree\\src\\recoryn\\content\\__init__.py"
+  },
+  "origin_hashes": {
+    "recoryn": "87f1e817cbbdd290d03d504614415ecda7504cd4c6f951d9638176607af46186",
+    "recoryn.domain": "1fbba261bc49ae45f5c1aa2b9f36d6783d4e18f5207db34ed6358c0ecf329ed5",
+    "recoryn.content.models": "31303a4e8a7602a172e33750efecdb11574bca1d015f40c0e05dacc30d9d3f31",
+    "recoryn.jobs.failures": "2bb39c93137d106f15cf583298eb90c0f551a9c5dd17f924d1b2fbb4edbf8a05",
+    "recoryn.storage._safe": "5f368d98c8f3c86617af4aa44e82d26cdd8cb236a7551b4745228aaaf3761eb0",
+    "recoryn.storage._coordination": "1529b14c23e1510dafbd7f27bd2f90cde7da28dada63bf993a6f561d7eb802d6",
+    "recoryn.storage.chunks": "788472e725625952c17077657ca0f6bb6736419f9d05370647df7ffd9cd9c844",
+    "recoryn.domain.capture_health": "b224c531f47d14db1261f40cc8ede721b452a8fd431e3692cdc09e2b06b18108",
+    "recoryn.storage._library_db": "4562d19df394e6f891a4ef3e030ad108d3019ea2007d2901397190ffec90e5c2",
+    "recoryn.storage.deletion_history": "6a49661843a0fdfa1e509d60c70053403db2eb48a630db4a13ae536ce919abcf",
+    "recoryn.storage.library": "c7cd28b3171f974d6aed0605cfbf6645b4b4fb5e1433e2e9a44e58985b0b58be",
+    "recoryn.storage": "d44f1663957c4840a0a7f666f1464adefd8dd83d1da892206c21ed84c031c7c3",
+    "recoryn.jobs": "2487ffa5494adf71e740f81284ad39bdbf097e180296547ce57a4faf2828d5d8",
+    "recoryn.content.store": "2a862aeb69e9dbd51b6976d4038ed0f824872b61bac3ec8c528315aee50c8451",
+    "recoryn.content": "56777a1862467c9cf40a52667500f9756f462fab6a73cbf6d51556728280e9d7"
+  },
+  "files_unchanged": true,
+  "file_count": 474,
+  "nodes": [
+    "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L01]",
+    "test_review_ddl_policy.py::test_ddl_bytes_equal_base"
+  ],
+  "errors": [],
+  "phases": [
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L01]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.008325400005560368,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L01]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.008262499992270023,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L01]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00045159997534938157,
+      "longrepr": null
+    },
+    {
+      "node": "test_review_ddl_policy.py::test_ddl_bytes_equal_base",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.00010120001388713717,
+      "longrepr": null
+    },
+    {
+      "node": "test_review_ddl_policy.py::test_ddl_bytes_equal_base",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.05055059998994693,
+      "longrepr": "def test_ddl_bytes_equal_base():\n        t=ast.parse(Path('src/recoryn/storage/library.py').read_bytes())\n        actual=[x.value for x in ast.walk(t) if isinstance(x,ast.Constant) and isinstance(x.value,str) and 'CREATE' in x.value and 'sessions (' in x.value]\n>       assert actual == [EXPECTED], 'DDL_LITERAL_BYTES_MUST_EQUAL_BASE'\nE       AssertionError: DDL_LITERAL_BYTES_MUST_EQUAL_BASE\nE       assert ['\\n         ...            '] == ['\\n         ...            ']\nE         \nE         At index 0 diff: \"\\n                BEGIN IMMEDIATE;\\n                CREATE  TABLE IF NOT EXISTS sessions (\\n                    session_id TEXT PRIMARY KEY, state TEXT NOT NULL, state_version INTEGER NOT NULL,\\n                    generation INTEGER NOT NULL DEFAULT 0,\\n                    manifest_sync_pending INTEGER NOT NULL DEFAULT 1,\\n                    finalized_chunks TEXT, capture_health TEXT NOT NULL DEFAULT '{}'\\n                );\\n                CREATE TABLE IF NOT EXISTS chunks (\\n                    chunk_id TEXT PRIMARY KEY, session_id TEXT NOT NULL,\\...\nE         \nE         ...Full output truncated, use '-vv' to show\n\ntest_review_ddl_policy.py:7: AssertionError"
+    },
+    {
+      "node": "test_review_ddl_policy.py::test_ddl_bytes_equal_base",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00017479999223724008,
+      "longrepr": null
+    }
+  ]
+}

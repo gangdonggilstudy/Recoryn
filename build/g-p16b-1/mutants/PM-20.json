@@ -1,0 +1,13 @@
+{
+ "id": "PM-20",
+ "title": "a request does not end the re-query schedule",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "        self._due, self._waiting = None, False  # a request ends the re-query schedule",
+   "        pass  # PM-20"
+  ]
+ ],
+ "expect": "RR-35",
+ "optional": false
+}

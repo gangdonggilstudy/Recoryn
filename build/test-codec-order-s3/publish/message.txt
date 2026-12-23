@@ -1,0 +1,14 @@
+fix: keep the management codec free of file I/O
+
+The first length check in the management codec looked up the utf-16-le
+codec. In a process with the PySide6 feature import hook that first
+lookup performed import I/O inside the no-I/O guard, so 36 tests failed
+depending on collection order, and the application did the same I/O on
+its first call.
+
+Compute the UTF-16 length without a codec lookup, in place so the line
+count and the native-memory coordinates stay the same. Rebind the
+fixture source hash on top of the G1U layout, extend the loader, and
+add fresh-subprocess rows with the PySide6 and a synthetic hook plus
+length boundary rows. Record the diagnosis and the independent review
+in docs/reviews/test-codec-order-s3-review.md.

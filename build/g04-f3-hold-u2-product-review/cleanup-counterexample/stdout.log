@@ -1,0 +1,58 @@
+.F                                                                       [100%]
+================================== FAILURES ===================================
+________________ test_native_fetch_error_survives_close_fault _________________
+
+tmp_path = WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/cleanup-counterexample/pytest-temp/test_native_fetch_error_surviv0')
+
+>   def test_native_fetch_error_survives_close_fault(tmp_path):execute_case(tmp_path,True)
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_review_cleanup.py:43: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+tmp_path = WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/cleanup-counterexample/pytest-temp/test_native_fetch_error_surviv0')
+failing_close = True
+
+    def execute_case(tmp_path, failing_close):
+        native=sqlite3.connect(':memory:')
+        primary=[]; closes=[]; calls=[]
+        secondary=OSError('independent-secondary-cursor-close')
+        def expression(value):
+            calls.append(value)
+            if value==2:raise ValueError('actual native fetch expression failure')
+            return value
+        native.create_function('independent_expression',1,expression)
+        class Cursor:
+            def __init__(self,real):self.real=real
+            @property
+            def description(self):return self.real.description
+            @property
+            def rowcount(self):return self.real.rowcount
+            @property
+            def lastrowid(self):return self.real.lastrowid
+            def fetchall(self):
+                try:return self.real.fetchall()
+                except BaseException as error:primary.append(error);raise
+            def close(self):
+                self.real.close();closes.append('real-close-returned')
+                if failing_close:raise secondary
+        class Connection:
+            def execute(self,sql,parameters):return Cursor(native.execute(sql,parameters))
+        escaped=None
+        try:
+            try:
+                lanes._SQLAccess.materialize(Connection(),'SELECT independent_expression(x) FROM (SELECT 1 AS x UNION ALL SELECT 2)',())
+            except BaseException as error:escaped=error
+        finally:native.close()
+        assert len(primary)==1 and type(primary[0]) is sqlite3.OperationalError
+        assert primary[0].sqlite_errorcode==1 and calls==[1,2]
+        assert closes==['real-close-returned']
+        (tmp_path/'observation.json').write_text(json.dumps({'failing_close':failing_close,'primary_type':type(primary[0]).__name__,'primary_args':primary[0].args,'primary_native_code':primary[0].sqlite_errorcode,'escaped_type':type(escaped).__name__,'escaped_args':escaped.args,'primary_identity_preserved':escaped is primary[0],'escaped_is_injected_secondary':escaped is secondary,'secondary_context_is_native_primary':getattr(escaped,'__context__',None) is primary[0],'native_calls':calls,'close_events':closes},indent=2))
+>       assert escaped is primary[0], 'NATIVE_FETCH_PRIMARY_MUST_SURVIVE_SECONDARY_CLOSE'
+E       AssertionError: NATIVE_FETCH_PRIMARY_MUST_SURVIVE_SECONDARY_CLOSE
+E       assert OSError('independent-secondary-cursor-close') is OperationalError('user-defined function raised exception')
+
+test_review_cleanup.py:40: AssertionError
+=========================== short test summary info ===========================
+FAILED test_review_cleanup.py::test_native_fetch_error_survives_close_fault
+1 failed, 1 passed in 0.39s

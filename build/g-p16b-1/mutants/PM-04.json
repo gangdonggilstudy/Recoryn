@@ -1,0 +1,13 @@
+{
+ "id": "PM-04",
+ "title": "re-query schedule removed",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "            self._due = self._clock() + RETRY_DELAYS[self._retries] if self._poll else None",
+   "            self._due = None"
+  ]
+ ],
+ "expect": "RR-01..24, RR-37,38",
+ "optional": false
+}

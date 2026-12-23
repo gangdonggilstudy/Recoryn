@@ -1,0 +1,92 @@
+FF.......................                                                [100%]
+================================== FAILURES ===================================
+________________ test_p08_loan_view_first_statement_checked[M] ________________
+
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-pa-r17-safety/bt/test_p08_loan_view_first_state0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002435DE22D70>
+lane = 'M'
+
+    @pytest.mark.parametrize("lane", ["M", "R"])
+    def test_p08_loan_view_first_statement_checked(tmp_path, monkeypatch, lane):
+        from dataclasses import replace
+    
+        path = _db(tmp_path / "p08")
+        queue = db._coordinator_for(path)
+        legacy = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
+        owner = db._DatabaseOwner(queue, legacy=legacy)
+        foreign = tmp_path / "foreign.sqlite"
+        sqlite3.connect(foreign).close()
+        other = db._DatabaseIdentity.read(foreign)
+        request = queue.request("management") if lane == "M" else None
+        if request is not None:
+            queue.acquire(request)
+        outcome = None
+        try:
+            with owner.borrow(lane, request) as loan:
+                assert loan.acquired_checked
+                view = db._SQLAccess(owner, lambda operation: operation(), loan=loan)
+                with monkeypatch.context() as local:
+                    local.setattr(owner, "identity", replace(owner.identity, inode=other.inode))
+                    try:
+                        outcome = ("value", view.execute("SELECT n FROM counter").fetchall())
+                    except db._LaneError as error:
+                        outcome = ("raise", list(error.args))
+        finally:
+            if request is not None:
+                queue.finish(request)
+            owner.close()
+        _record(f"p08-{lane}", {"lane": lane, "outcome": outcome})
+>       assert outcome == ("raise", ["DATABASE_REPLACED"])
+E       AssertionError: assert ('value', [(7,)]) == ('raise', ['D...SE_REPLACED'])
+E         
+E         At index 0 diff: 'value' != 'raise'
+E         Use -v to get more diff
+
+test_r17_safety_probes.py:595: AssertionError
+________________ test_p08_loan_view_first_statement_checked[R] ________________
+
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-pa-r17-safety/bt/test_p08_loan_view_first_state1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002435DFCE450>
+lane = 'R'
+
+    @pytest.mark.parametrize("lane", ["M", "R"])
+    def test_p08_loan_view_first_statement_checked(tmp_path, monkeypatch, lane):
+        from dataclasses import replace
+    
+        path = _db(tmp_path / "p08")
+        queue = db._coordinator_for(path)
+        legacy = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
+        owner = db._DatabaseOwner(queue, legacy=legacy)
+        foreign = tmp_path / "foreign.sqlite"
+        sqlite3.connect(foreign).close()
+        other = db._DatabaseIdentity.read(foreign)
+        request = queue.request("management") if lane == "M" else None
+        if request is not None:
+            queue.acquire(request)
+        outcome = None
+        try:
+            with owner.borrow(lane, request) as loan:
+                assert loan.acquired_checked
+                view = db._SQLAccess(owner, lambda operation: operation(), loan=loan)
+                with monkeypatch.context() as local:
+                    local.setattr(owner, "identity", replace(owner.identity, inode=other.inode))
+                    try:
+                        outcome = ("value", view.execute("SELECT n FROM counter").fetchall())
+                    except db._LaneError as error:
+                        outcome = ("raise", list(error.args))
+        finally:
+            if request is not None:
+                queue.finish(request)
+            owner.close()
+        _record(f"p08-{lane}", {"lane": lane, "outcome": outcome})
+>       assert outcome == ("raise", ["DATABASE_REPLACED"])
+E       AssertionError: assert ('value', [(7,)]) == ('raise', ['D...SE_REPLACED'])
+E         
+E         At index 0 diff: 'value' != 'raise'
+E         Use -v to get more diff
+
+test_r17_safety_probes.py:595: AssertionError
+=========================== short test summary info ===========================
+FAILED test_r17_safety_probes.py::test_p08_loan_view_first_statement_checked[M]
+FAILED test_r17_safety_probes.py::test_p08_loan_view_first_statement_checked[R]
+2 failed, 23 passed in 13.04s

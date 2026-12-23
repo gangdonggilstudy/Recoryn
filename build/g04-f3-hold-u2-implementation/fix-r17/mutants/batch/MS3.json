@@ -1,0 +1,21 @@
+{
+ "id": "MS3",
+ "desc": "순수 읽기 아닌 문장도 표시하지 않음(SR17-04)",
+ "expect": [
+  "RP-C01",
+  "RP-C05"
+ ],
+ "verdict": "KILLED",
+ "failed": [
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-C01]",
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-C05]"
+ ],
+ "exit": 1,
+ "tail": [
+  "FAILED tests/unit/test_library_db_lanes.py::test_library_db_reader_reuse[G04-HU2-R17-RP-C01]",
+  "FAILED tests/unit/test_library_db_lanes.py::test_library_db_reader_reuse[G04-HU2-R17-RP-C05]",
+  "2 failed, 27 passed in 45.10s"
+ ],
+ "seconds": 48.2,
+ "runner_stderr_tail": ""
+}

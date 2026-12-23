@@ -1,0 +1,46 @@
+{
+ "tree": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-ci-r22\\analysis-root\\tree-r22",
+ "variant": "V1",
+ "python": "3.13.1",
+ "test": "FAIL",
+ "error_chain": [
+  "builtins.AssertionError('valid packet/control history was rejected',)",
+  "recoryn.app.recording.RecordingError('WRITER_ACK_PENDING',)"
+ ],
+ "traceback_tail": [
+  "    module.test_source_desktop_storage_keeps_whole_packets_and_epoch_boundaries(",
+  "    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^",
+  "        tmp, mp, 2, \"at\", 2, True",
+  "        ^^^^^^^^^^^^^^^^^^^^^^^^^",
+  "    )",
+  "    ^",
+  "  File \"D:\\project\\Recoryn\\build\\g04-f3-hold-u2-ci-r22\\analysis-root\\tree-r22\\tests\\integration\\test_packet_split.py\", line 197, in test_source_desktop_storage_keeps_whole_packets_and_epoch_boundaries",
+  "    completes(desktop.pause)",
+  "    ~~~~~~~~~^^^^^^^^^^^^^^^",
+  "  File \"D:\\project\\Recoryn\\build\\g04-f3-hold-u2-ci-r22\\analysis-root\\tree-r22\\tests\\integration\\test_packet_split.py\", line 66, in completes",
+  "    raise AssertionError(\"valid packet/control history was rejected\") from error",
+  "AssertionError: valid packet/control history was rejected"
+ ],
+ "db": "library.sqlite",
+ "chunk_rows": 4,
+ "sessions": [
+  [
+   "a43aceedb0fd4ad9825634318846e4bb",
+   "FINALIZED"
+  ]
+ ],
+ "published_bundles": 4,
+ "events": [
+  {
+   "root_owned_by_sealer": false,
+   "kind": "sealer_commit_begin",
+   "t": 0.0949,
+   "thread": "recoryn-sealer-a43aceedb0fd4ad9825634318846e4bb"
+  },
+  {
+   "kind": "sealer_commit_native_returning",
+   "t": 5.2955,
+   "thread": "recoryn-sealer-a43aceedb0fd4ad9825634318846e4bb"
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+{
+  "id": "G-P13B-DECISIONS-R4",
+  "at": "2026-12-23T09:22:47Z",
+  "by": "rcy-claude04 (root verdict)",
+  "input": "build/g-p13b-cef-head-recheck/report.md 8c34dad2ec891232 (RECHECK_PASS on main 8a11ecf; evidence/summary.json 0dc067c0)",
+  "c-e/c-f publish condition": "CLOSED: rows PASS (19/19, 3/3, 22/22 LF/CRLF, ResourceWarning error), mutants ME-1/2/3/4 and MF-1/4/5 KILLED, hold/resume through _live_tick, safety FakeVault only",
+  "RC-01": "option (b): keep the sections as reviewed (labelled 'base 8e4e533'); record the 8a11ecf line numbers through the HEAD recheck report included verbatim in the review documents; no root edits to author sections",
+  "publish": "c-e on c-i r2 1ee58fa, c-f on c-e; publish-docs review by a non-author worker"
+}

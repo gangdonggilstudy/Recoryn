@@ -1,0 +1,17 @@
+{
+  "id": "G-P16b-DECISIONS-R3",
+  "at": "2026-12-23T07:40:18Z",
+  "by": "rcy-claude04 (root verdict)",
+  "input": "build/g-p16b-contract/review-root-r2/report.md 71caee9121ae7fc7 (CHANGES_REQUESTED S2 3 / S3 7; R1 13 CLOSED)",
+  "R2-01": "revert restores the generation captured at BROWSING entry, so responses arriving after revert follow the G16 rules as if no browsing happened; fix :140 wording; KB-C +3 rows (load RESTORED, save SAVED, re-query RESTORED after revert) + mandatory mutant",
+  "R2-02": "option (a): a request marker set under chain.lock when save/reset is requested; a submitted re-query work does not adopt when the marker is set, so the save becomes UNOBSERVED CONFLICT and X is shown first; rewrite RR-36 in the reachable FIFO order with mutant 'ignore request marker'; PM-21 declared unreachable-defence equivalent",
+  "R2-03": "during BROWSING a CONFLICT response is recorded in the shadow only; it is adopted when revert shows it; commit during BROWSING keeps conflicted and receives CONFLICT with the original reason; REFUSED adoption kept (no write); mandatory mutant + KB-C CONFLICT x commit row",
+  "R2-04": "state in C-R6/C-W2: FocusOut and close confirm only while BROWSING; non-browse confirms are Enter and list selection only; add non-browse {Backtab, Mouse, Shortcut, close} x save 0 rows + mutant",
+  "R2-05": "fix PM-01/02a/02b/28 definitions and detecting rows as recommended; fake clock uses integer ticks (or count x 0.01 multiplication); re-state BASE FAIL counts",
+  "R2-06": "state the bound as one started work + queued work x ~4 s; measure in unit 2; no coalescing",
+  "R2-07": "NO_STORE stays NO_STORE through browse/commit/revert (row); browse carries a source marker and close-commit applies only to user browsing, so programmatic selection is never saved by close (X-02 'never saved' stays true)",
+  "R2-08": "unit 1 adds an enable_retry_poll API (default off); 'retrying' tail only when a poller is attached; unit 2 enables it",
+  "R2-09": "clock injected as keyword with default so existing PolicyController(store, submit, notify) calls stay valid; one clock source for poll_retry; re-arm timer after each notify; non-BROWSING revert is a no-op and commit behaves as Enter; RW uses the fake clock or direct timeout firing",
+  "R2-10": "fix all listed document and fact errors",
+  "author": "pB r3 after G-P13b c-e/c-f; then non-author recheck"
+}

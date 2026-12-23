@@ -1,0 +1,34 @@
+{
+  "start_o": true,
+  "delete_pending": "DELETE_PENDING",
+  "select_events": [],
+  "select_loaded": false,
+  "select_slot_errors": 0,
+  "select_panel_enabled": false,
+  "select_session_id": "o",
+  "select_status": "corrected · 1문장 · 계획 범위 처리 완료 · 사용자 편집은 발화 검증을 의미하지 않습니다.",
+  "tick_events": [
+    "tick",
+    "load:t",
+    "ai_status",
+    "load-end",
+    "ai_status",
+    "live",
+    "tick-end"
+  ],
+  "slot_errors_total": 0,
+  "session_id": "t",
+  "revision_none": true,
+  "table_rows": 0,
+  "versions": 0,
+  "summaries": 0,
+  "o_sum_shown": false,
+  "panel_enabled": false,
+  "warning_same": true,
+  "status": "이 세션은 삭제됐거나 삭제가 진행 중이라 내용을 다시 표시하지 못했습니다.",
+  "run_prompt": false,
+  "deleted_token": true,
+  "unreadable_announcements": [
+    "이 세션은 삭제됐거나 삭제가 진행 중이라 내용을 다시 표시하지 못했습니다."
+  ]
+}

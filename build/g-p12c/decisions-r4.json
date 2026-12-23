@@ -1,0 +1,9 @@
+{
+  "id": "G-P12c-DECISIONS-R4",
+  "at": "2026-12-23T05:49:45Z",
+  "by": "rcy-claude04 (root)",
+  "input": "build/g-p12c/r2/report.md c452e59e51038d89 (HEAVY PASS; T-row order dependence found)",
+  "T_rows": "approve test-only r2b: in test_g12c_tick_row wait for the GS-P01b asynchronous selection read to finish (pump until selection_idle) after select()+tick() and before injecting the fault; C3 unaffected; no product change",
+  "verification": "repeat the two T rows on the stack (LF repeated, CRLF once), BASE once, and re-run MG-A, MG-B, MG-Q4 (light) to confirm the rows no longer depend on order",
+  "review": "pB R2 covers r2 plus the r2b delta"
+}

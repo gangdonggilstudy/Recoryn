@@ -1,0 +1,4 @@
+[
+ "tests/unit/test_library_db_lanes.py::test_management_preflight_reuse",
+ "tests/integration/test_append_durability_crash.py"
+]

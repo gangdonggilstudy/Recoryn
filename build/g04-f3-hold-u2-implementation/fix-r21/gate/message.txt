@@ -1,0 +1,4 @@
+test: exact R21 tree gate for the U2 hold fix
+
+Gate-only commit on a task branch to measure the full core suite on
+Python 3.11 and 3.13 for G04-F3-HOLD-U2 FIX-R21. Not for main.

@@ -1,0 +1,104 @@
+{
+  "exit": 1,
+  "child_wall": 3.3488098999951035,
+  "config": {
+    "rootpath": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM07\\tree",
+    "inipath": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM07\\tree\\pyproject.toml",
+    "invocation": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM07\\tree"
+  },
+  "origins": {
+    "recoryn": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM07\\tree\\src\\recoryn\\__init__.py",
+    "recoryn.domain": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM07\\tree\\src\\recoryn\\domain\\__init__.py",
+    "recoryn.content.models": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM07\\tree\\src\\recoryn\\content\\models.py",
+    "recoryn.jobs.failures": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM07\\tree\\src\\recoryn\\jobs\\failures.py",
+    "recoryn.storage._safe": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM07\\tree\\src\\recoryn\\storage\\_safe.py",
+    "recoryn.storage._coordination": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM07\\tree\\src\\recoryn\\storage\\_coordination.py",
+    "recoryn.storage.chunks": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM07\\tree\\src\\recoryn\\storage\\chunks.py",
+    "recoryn.domain.capture_health": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM07\\tree\\src\\recoryn\\domain\\capture_health.py",
+    "recoryn.storage._library_db": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM07\\tree\\src\\recoryn\\storage\\_library_db.py",
+    "recoryn.storage.deletion_history": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM07\\tree\\src\\recoryn\\storage\\deletion_history.py",
+    "recoryn.storage.library": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM07\\tree\\src\\recoryn\\storage\\library.py",
+    "recoryn.storage": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM07\\tree\\src\\recoryn\\storage\\__init__.py",
+    "recoryn.jobs": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM07\\tree\\src\\recoryn\\jobs\\__init__.py",
+    "recoryn.content.store": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM07\\tree\\src\\recoryn\\content\\store.py",
+    "recoryn.content": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM07\\tree\\src\\recoryn\\content\\__init__.py",
+    "recoryn.capture.queue": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM07\\tree\\src\\recoryn\\capture\\queue.py",
+    "recoryn.capture.synthetic": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM07\\tree\\src\\recoryn\\capture\\synthetic.py",
+    "recoryn.capture": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM07\\tree\\src\\recoryn\\capture\\__init__.py",
+    "recoryn.app.recording": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM07\\tree\\src\\recoryn\\app\\recording.py",
+    "recoryn.app": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\RM07\\tree\\src\\recoryn\\app\\__init__.py"
+  },
+  "origin_hashes": {
+    "recoryn": "87f1e817cbbdd290d03d504614415ecda7504cd4c6f951d9638176607af46186",
+    "recoryn.domain": "1fbba261bc49ae45f5c1aa2b9f36d6783d4e18f5207db34ed6358c0ecf329ed5",
+    "recoryn.content.models": "31303a4e8a7602a172e33750efecdb11574bca1d015f40c0e05dacc30d9d3f31",
+    "recoryn.jobs.failures": "2bb39c93137d106f15cf583298eb90c0f551a9c5dd17f924d1b2fbb4edbf8a05",
+    "recoryn.storage._safe": "5f368d98c8f3c86617af4aa44e82d26cdd8cb236a7551b4745228aaaf3761eb0",
+    "recoryn.storage._coordination": "1529b14c23e1510dafbd7f27bd2f90cde7da28dada63bf993a6f561d7eb802d6",
+    "recoryn.storage.chunks": "788472e725625952c17077657ca0f6bb6736419f9d05370647df7ffd9cd9c844",
+    "recoryn.domain.capture_health": "b224c531f47d14db1261f40cc8ede721b452a8fd431e3692cdc09e2b06b18108",
+    "recoryn.storage._library_db": "c879821d8cd39f23adf5dcf8513e4aae595830140532e8dcbf622900dfff90aa",
+    "recoryn.storage.deletion_history": "6a49661843a0fdfa1e509d60c70053403db2eb48a630db4a13ae536ce919abcf",
+    "recoryn.storage.library": "53fcffb6f0bc58a4589598f50f68f67bc14e50110a8e91565aa3c72057b07de9",
+    "recoryn.storage": "d44f1663957c4840a0a7f666f1464adefd8dd83d1da892206c21ed84c031c7c3",
+    "recoryn.jobs": "2487ffa5494adf71e740f81284ad39bdbf097e180296547ce57a4faf2828d5d8",
+    "recoryn.content.store": "2a862aeb69e9dbd51b6976d4038ed0f824872b61bac3ec8c528315aee50c8451",
+    "recoryn.content": "56777a1862467c9cf40a52667500f9756f462fab6a73cbf6d51556728280e9d7",
+    "recoryn.capture.queue": "b73673e3bc9033a6aa9672d20c7c67d7dc241a73c93af30199712153695693d1",
+    "recoryn.capture.synthetic": "e8de84e7ca153d4612f999c0af956e88c77a621c3f689a3fc278530d84012af2",
+    "recoryn.capture": "adfd9314e8580fa89543fc69c2e12e628f20f6237577ec318fb4791009a79353",
+    "recoryn.app.recording": "773a1de7f00f8b742dcd7765ab7661fe23c78cd0bddce6ab061375491911e150",
+    "recoryn.app": "a8a93c03572878d071ee12327b0c9573a060836f774bb7c80116bb8fe3725097"
+  },
+  "files_unchanged": true,
+  "file_count": 473,
+  "nodes": [
+    "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L01]",
+    "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I06]"
+  ],
+  "errors": [],
+  "phases": [
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L01]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.008345599984750152,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L01]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.00844220002181828,
+      "longrepr": null
+    },
+    {
+      "node": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L01]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00042440000106580555,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I06]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0008609000069554895,
+      "longrepr": null
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I06]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.02424510000855662,
+      "longrepr": "case = 6\ntmp_path = WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/RM07/pytest-temp/test_management_isolation_G04_0')\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000210258CAFD0>\n\n    @pytest.mark.parametrize(\"case\", range(1, 15), ids=[f\"G04-HU2-I{i:02d}\" for i in range(1, 15)])\n    def test_management_isolation(case, tmp_path, monkeypatch):\n        if case <= 8:\n>           isolation_cut(tmp_path, monkeypatch, case)\n\ntests\\integration\\test_management_commit_isolation.py:1287: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\ntests\\integration\\test_management_commit_isolation.py:620: in isolation_cut\n    originals = publish.prepare(library)\n                ^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\integration\\test_commit_publish_races.py:64: in prepare\n    library.create_session(\"old\")\nsrc\\recoryn\\storage\\library.py:1567: in create_session\n    with self._transaction() as connection:\n         ^^^^^^^^^^^^^^^^^^^\nC:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\contextlib.py:148: in __exit__\n    next(self.gen)\nsrc\\recoryn\\storage\\library.py:928: in _transaction\n    connection.commit()\nsrc\\recoryn\\storage\\_library_db.py:1037: in commit\n    operation()  # mutant: root held during COMMIT\n    ^^^^^^^^^^^\nsrc\\recoryn\\storage\\_library_db.py:1032: in operation\n    self.loan._check().commit()\n    ^^^^^^^^^^^^^^^^^^\nsrc\\recoryn\\storage\\_library_db.py:561: in _check\n    self.owner.outside()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <recoryn.storage.library.Library object at 0x000002102596C6E0>\n\n    def _sql_outside(self) -> None:\n        if self._sql_root_owned():\n>           raise StateConflict(\"ROOT_SQL_REENTRY\")\nE           recoryn.domain.StateConflict: ROOT_SQL_REENTRY\n\nsrc\\recoryn\\storage\\library.py:4812: StateConflict"
+    },
+    {
+      "node": "tests/integration/test_management_commit_isolation.py::test_management_isolation[G04-HU2-I06]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00045089999912306666,
+      "longrepr": null
+    }
+  ]
+}

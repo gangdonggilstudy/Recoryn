@@ -14,7 +14,7 @@ seal = json.loads((H / "precode-seal.json").read_bytes())
 assert all(sha((H / p).read_bytes()) == v["sha256"] for p, v in seal.items()), "pre-code seal changed"
 oracle = json.loads((H / "hand-oracle.json").read_bytes())
 hand = oracle["hand"]
-with tarfile.open(H / "base-fb6c500-blobs.tar") as t:
+with tarfile.open(H / "base-4d7b297-blobs.tar") as t:  # r4: BASE main 4d7b297 (base-rebind.json)
     base = {m.name: t.extractfile(m).read() for m in t.getmembers() if m.isfile()}
 SRC, UNIT = "src/recoryn/schema.py", "tests/unit/test_schema_catalog.py"
 FIX, PROP = "tests/fixtures/g09_inventory_native_memory_literals_v1.json", "tests/property/test_management_wire_case_space.py"

@@ -1,0 +1,13 @@
+fix: isolate management commits from capture root locks
+
+Implement owned SQLite lanes, capture-priority admission, and committed
+read reconciliation at consistent control entry boundaries. Preserve
+registration deadlines, durability, acknowledgment, and DDL contracts.
+
+Add lane, isolation, and publication tests with adapted private
+observers. Document the boundary, staged evidence, and review findings.
+Record D27 publication, the codec order follow-up, and the public
+inspector hold in the assignment ledger.
+
+Keep G04-F3-HOLD open until exact-tree validation and CI succeed, then
+record closure in a subsequent unit.

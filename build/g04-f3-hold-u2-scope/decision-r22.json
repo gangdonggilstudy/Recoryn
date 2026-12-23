@@ -1,0 +1,11 @@
+{
+  "id": "G04-F3-HOLD-U2-DECISION-R22",
+  "at": "2026-12-23T07:16:56Z",
+  "by": "rcy-claude04 (root)",
+  "input": "recheck-r11.md 4822b05ff8dee74d (HOLD on R-12 CI; S3 3 new)",
+  "U2P-R-19": "fix safety.md section 8 condition list, grounds and out-of-scope wording to match the code",
+  "U2P-R-20": "add rows for the two behaviour-changing (P) conditions (memo.journal is None; current stamp stat error -> no reuse) so M-P9 and M-P10 are KILLED",
+  "U2P-R-21": "add a permanent negative-control row pinning the T1 assertion (recorded writer with missing journal/pcm must FAIL), so deleting the T1 assertion fails a regular row",
+  "R-12": "stays HOLD until the R20/R21 gate CI 3.11 results; if R22 changes only tests/docs, the R22 exact tree gets its own gate",
+  "author": "pA FIX-R22 after the GS-P01c review"
+}

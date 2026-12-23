@@ -1,0 +1,25 @@
+{
+ "id": "MP2",
+ "desc": "재사용 때 _configure 생략",
+ "expect": [
+  "RP-C01",
+  "RP-D01"
+ ],
+ "verdict": "KILLED",
+ "failed": [
+  "test_library_db_lane[G04-HU2-L21]",
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-A01]",
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-C01]",
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-D01]",
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-E03]",
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-G01]"
+ ],
+ "exit": 1,
+ "tail": [
+  "FAILED tests/unit/test_library_db_lanes.py::test_library_db_reader_reuse[G04-HU2-R17-RP-G01]",
+  "FAILED tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L21]",
+  "6 failed, 23 passed, 2 warnings in 20.68s"
+ ],
+ "seconds": 23.4,
+ "runner_stderr_tail": ""
+}

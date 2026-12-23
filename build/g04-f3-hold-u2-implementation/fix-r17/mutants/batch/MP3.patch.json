@@ -1,0 +1,1 @@
+{"file": "src/recoryn/storage/_library_db.py", "old": "        self.outside()\n        self.identity.check()\n        if lane not in (\"L\", \"M\", \"W\", \"R\"):\n", "new": "        self.outside()\n        if lane not in (\"L\", \"M\", \"W\", \"R\"):\n"}

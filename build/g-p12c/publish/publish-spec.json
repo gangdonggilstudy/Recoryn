@@ -1,0 +1,11 @@
+{
+  "branch": "task/g-p12c-publish",
+  "parent": "8e4e533843b2192cd8ea23929fdb7eaf43b037a7",
+  "message_file": "build/g-p12c/publish/message.txt",
+  "files": {
+    "src/recoryn/ui/content.py": "build/g-p12c/r2/candidate/src/recoryn/ui/content.py",
+    "tests/ui/test_content_deletion_slots_ui.py": "build/g-p12c/r2b/candidate/tests/ui/test_content_deletion_slots_ui.py",
+    "docs/testing/g12-basis-a11y-cases.md": "build/g-p12c/r2b/candidate/docs/testing/g12-basis-a11y-cases.md",
+    "docs/reviews/g-p12c-content-deletion-slots-review.md": "build/g-p12c/publish/candidate/docs/reviews/g-p12c-content-deletion-slots-review.md"
+  }
+}

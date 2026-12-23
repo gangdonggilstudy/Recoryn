@@ -10,9 +10,9 @@
 
 작성자는 rcy-claude-pb(w5:pB)다. 비작성자 검토는 오케스트레이터 rcy-claude04 세션의 하위 에이전트가 했다. 그 하위 에이전트는 작성자 세션과 산출물 생성에 관여하지 않았다. 아래에 그 검토 보고 R1을 바이트 그대로 싣고, 오케스트레이터는 본문을 고치지 않았다. 상태 표현은 작성 당시 기준이다. 작성자와 검토자가 모두 Claude이므로 D06 예외이며, 인간 전문가나 실장비 검증을 대체하지 않는다.
 
-- 검토 R1 원문: 원 파일 `build/test-ui-receipt-02/review-root-r1/report.md`, raw SHA256 `58053b4822d64a10605f3458837dece3547b123afc4c87400f142390767fb426`. 판정은 ACCEPTABLE, S3 1건(RCP2-R-01: 작성자 보고의 diff 줄 수 표기)이다. 작성자가 보고서를 +15/−0, +6/−0으로 정정했으므로 RCP2-R-01은 닫혔다. 정정된 작성자 보고는 raw SHA256 `7b0204498ae6c846a4bffe7f84208a94d924c5ce68950ceb9a653706174b1ae3`다.
+- 검토 R1 원문: 원 파일 `build/test-ui-receipt-02/review-root-r1/report.md`, raw SHA256 `58053b4822d64a10605f3458837dece3547b123afc4c87400f142390767fb426`. 판정은 ACCEPTABLE, S3 1건(RCP2-R-01: 작성자 보고의 diff 줄 수 표기)이다. 아래 원문에는 RCP2-R-01이 OPEN으로 남아 있다. 작성자가 보고서를 +15/−0, +6/−0으로 정정했다(`report-correction-r1.json`, 후보 2파일 불변). 이 공개 문서 검토(p9 R1, 비작성자)가 이 commit의 numstat 15/0·6/0과 줄 수 833→848·945→951로 정정 내용을 확인했고, 오케스트레이터가 그 확인에 따라 RCP2-R-01을 종결했다. 정정된 작성자 보고는 raw SHA256 `7b0204498ae6c846a4bffe7f84208a94d924c5ce68950ceb9a653706174b1ae3`다.
 - 작성자 증거:
-  - 기제 시험(수명 단축)에서 원본은 BASE·U2 모두 FAIL, 수정본은 PASS였다.
+  - 기제 시험(수명 6 s)에서 원본은 U2와, 행마다 지연을 넣은 BASE에서 FAIL했고, 수정본은 같은 조건에서 PASS였다. 지연 없는 BASE 원본은 판별되지 않았다(192 PASS).
   - 정상 모듈 200 node는 BASE·U2 × LF·CRLF 모두 PASS였다.
   - 호출 지점 변이는 2/2 kill이었다.
   - 시험 후보 LF SHA256은 `89aca20bc841c22aa52da8f7c20905ae5bd1b6923dbd7f74ddd16d07958c1eca`, 사례 문서 LF SHA256은 `5b5c0eec475ca404b2fac102e133d12c0fef1fcaa2784d7941c866dc7843567a`다.

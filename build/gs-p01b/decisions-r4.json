@@ -1,0 +1,16 @@
+{
+  "id": "GS-P01b-DECISIONS-R4",
+  "at": "2026-12-23T03:44:14Z",
+  "by": "rcy-claude04 (root verdict)",
+  "input": "build/gs-p01b/review-root-r1/report.md 470eaa78a6c3bd6a (CHANGES_REQUESTED S2 1 / S3 7; product code changes requested 0)",
+  "GPB-R1-01": "add the M22 row (port the reviewer probe test_probe_m22_superseded_same_selection_failure as a regular row; denominator 93 -> 94); M22 becomes KILLED-required evidence; fix equivalence wording in sections 6 and 8",
+  "GPB-R1-02": "record DEF-GS01-15a (busy resume epoch change drops captured to 0.00, same as BASE, no L14, revisit in a later main.py unit), GD-22a outcome and decisions-r3/r4 hashes in the case document and report",
+  "GPB-R1-03": "split the mutant column into contract notation / measured",
+  "GPB-R1-04": "replace the Q1S X4 injection by the real damage form (FINALIZED session chunks.descriptor row corrupted to \"{\"), denominator unchanged; fix sections 2 and 7",
+  "GPB-R1-05": "no product change in b: record the silent return of pause_resume outside {PAUSED, ACTIVE, STARTING} after a failed read as known S3 residual DEF-GS01-R9S (OBS1 fail-open exposes it); revisit with GS-P01c result-area work or later",
+  "GPB-R1-06": "record as known residual in section 7; no product change",
+  "GPB-R1-07": "add the success assertion after the GD-27 wait (meaning unchanged)",
+  "GPB-R1-08": "no product change: record _recording_live (main.py:530) literal tuple as an OBS1-owned exception to C-R6 in the case document; constant swap left to a later main.py unit",
+  "product": "main.py unchanged in r3 (89feac97 stays), so GS-P01c stacking base stays valid apart from the b test and case files",
+  "author": "p8 r3 (pause GS-P01c at a safe point), then root non-author recheck"
+}

@@ -1,0 +1,6 @@
+{
+ "file": "tests/ui/test_gsp01c_warning_slot_ui.py",
+ "old": "    \"\"\"C-O3/U20: the screen after the re-query, beside the storage truth read directly.\"\"\"\n    return {\n",
+ "new": "    \"\"\"C-O3/U20: the screen after the re-query, beside the storage truth read directly.\"\"\"\n    print(\"R1PROBE\", repr(window.deletion_status.text()), repr(sorted(window._pending_deletions)), flush=True)\n    return {\n",
+ "note": "review probe only (not a mutant): prints deletion_status where k1_facts is taken"
+}

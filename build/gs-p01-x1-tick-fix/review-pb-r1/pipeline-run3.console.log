@@ -1,0 +1,10 @@
+{"label": "pb-base-lf", "exit": 1, "wall": 52.37}
+{"label": "pb-cand-lf", "exit": 0, "wall": 51.151}
+{"label": "pb-cand-crlf", "exit": 0, "wall": 51.191}
+{"label": "both-cand-lf", "exit": 0, "wall": 88.329}
+{"label": "mut-MR1", "exit": 1, "wall": 88.013}
+{"label": "mut-MR2", "exit": 1, "wall": 95.021}
+{"label": "mut-MR3", "exit": 1, "wall": 85.362}
+{"label": "mut-MR4", "exit": 1, "wall": 84.943}
+{"label": "mut-MR5", "exit": 1, "wall": 85.099}
+{"pipeline_codes": [1, 0, 0, 0, 1, 1, 1, 1, 1]}

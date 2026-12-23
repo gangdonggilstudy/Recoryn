@@ -1,0 +1,11 @@
+{
+  "id": "G04-F3-HOLD-U2-DECISION-R21",
+  "at": "2026-12-23T07:08:13Z",
+  "by": "rcy-claude04 (root)",
+  "input": "fix-r21/report.md dfcf3c590a6c631e (BLOCKED: test-oracle gap, not a product defect)",
+  "T1": "adopt: test_append_durability_crash.py oracle accepts a recorded writer folder missing pcm or journal only when the snapshot recorded 0 records for it, and that writer contributes no sequence; denominators, hand expectations and limits unchanged; spec 25 files",
+  "T2": "adopt as a separate follow-up unit G17-C-STAGE14 after U2 publish (deterministic kill between pcm and journal creation, +6 rows, g17 case document C denominator and IDs)",
+  "product_alternatives": "not adopted (writer cost reduction does not remove the race; temp-folder rename changes the recovery contract)",
+  "R21_gate": "18f9ca0204717d00c0da17ba08d4e95248a672d6 on task/g04-f3-hold-u2-r21-gate (parent ddbb909, exact 25) pushed for remote CI",
+  "review": "pB recheck-r11 also covers the T1 test change"
+}

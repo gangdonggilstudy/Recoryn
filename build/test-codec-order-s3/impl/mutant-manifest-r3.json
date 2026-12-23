@@ -1,0 +1,10 @@
+{
+  "MX1": {
+    "old": "        or (2 * (len(value) + sum(ord(c) > 0xFFFF for c in value)) > 510)\n",
+    "new": "        or (len(value.encode(\"utf-16-le\")) > 510)\n"
+  },
+  "MX2": {
+    "old": "        or (2 * (len(value) + sum(ord(c) > 0xFFFF for c in value)) > 510)\n",
+    "new": "        or (2 * len(value) > 510)\n"
+  }
+}

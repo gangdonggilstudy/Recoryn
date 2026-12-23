@@ -1,0 +1,74 @@
+{
+ "g04-management-commit-boundary.md": {
+  "cr": 0,
+  "bom": false,
+  "final_lf": true,
+  "table_problems_new": [],
+  "table_problems_total": 0,
+  "table_problems_prev": 0,
+  "relative_links": 2,
+  "missing_links": [],
+  "build_links": [],
+  "placeholders": [
+   "[FIX-R23 결과 대기]",
+   "[공개 대기]"
+  ],
+  "lines_added": 42,
+  "lines_removed": 8
+ },
+ "g04-unfinished-session-cases.md": {
+  "cr": 0,
+  "bom": false,
+  "final_lf": true,
+  "table_problems_new": [],
+  "table_problems_total": 0,
+  "table_problems_prev": 0,
+  "relative_links": 9,
+  "missing_links": [
+   "../implementation/g04-management-commit-boundary.md",
+   "../implementation/g04-management-commit-boundary.md"
+  ],
+  "build_links": [],
+  "placeholders": [
+   "[FIX-R23 결과 대기]",
+   "[공개 대기]"
+  ],
+  "lines_added": 38,
+  "lines_removed": 7
+ },
+ "g04-f3-hold-review.md": {
+  "cr": 0,
+  "bom": false,
+  "final_lf": true,
+  "table_problems_new": [],
+  "table_problems_total": 0,
+  "table_problems_prev": 0,
+  "relative_links": 1,
+  "missing_links": [
+   "fence 쪽이 값을 반환"
+  ],
+  "build_links": [],
+  "placeholders": [
+   "[FIX-R23 결과 대기]"
+  ],
+  "lines_added": 40,
+  "lines_removed": 12
+ },
+ "assignments.md": {
+  "cr": 0,
+  "bom": false,
+  "final_lf": true,
+  "table_problems_new": [],
+  "table_problems_total": 1,
+  "table_problems_prev": 1,
+  "relative_links": 18,
+  "missing_links": [],
+  "build_links": [],
+  "placeholders": [
+   "[FIX-R23 결과 대기]",
+   "[공개 대기]"
+  ],
+  "lines_added": 34,
+  "lines_removed": 17
+ }
+}

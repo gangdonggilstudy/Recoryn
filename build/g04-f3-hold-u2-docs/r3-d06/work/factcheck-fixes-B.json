@@ -1,0 +1,86 @@
+[
+ {
+  "file": "work/fragments/cases-r3-additions.md",
+  "why": "B-03",
+  "old": "| FIX-R6 R6-CAP01 `76c7bfca…` → U2-AM2 | I10의 F 부족을 clamp하지 않고 지시된 지점에서 정지. root가 `SEAL_CAPACITY` 4→5 채택(2026-12-03T07:14Z). I09/I10 손 profile을 F5·free=5−qsize로, I11 warm 대기 조건을 식에서 다시 유도 |",
+  "new": "| FIX-R6 R6-CAP01 `76c7bfca…` → U2-AM2 | 제품·시험 변경0, I10의 F 부족을 clamp하지 않고 지시된 지점에서 정지. root가 `SEAL_CAPACITY` 4→5 채택(2026-12-03T07:14Z) |"
+ },
+ {
+  "file": "work/fragments/cases-r3-additions.md",
+  "why": "B-02/B-03",
+  "old": "| FIX-R6-CONT R6-OBS-SCOPE01 `d384bcf5…` → U2-AM3 | memory 단일 연결 수명·monotonic 결속·Job lock 아래 검사·RAM health/오류 literal·timeout 복원. 외부 시험4파일의 9 FAIL 중 3파일 관측 적응 채택. `test_seal_phases.py`는 적응하지 않고 제품이 정상 append 연결0을 복원(07:28Z) |",
+  "new": "| FIX-R6-CONT R6-OBS-SCOPE01 `d384bcf5…` → U2-AM3 | AM2 적용: I09/I10 손 profile을 F5·free=5−qsize로, I11 warm 대기 조건을 식에서 다시 유도. memory 단일 연결 수명·monotonic 결속·Job lock 아래 검사·RAM health/오류 literal·timeout 복원. 외부 시험4파일의 9 FAIL로 BLOCKED. root가 3파일 관측 적응을 채택하고, `test_seal_phases.py`는 적응하지 않고 제품이 정상 append 연결0을 복원하도록 판정(07:28Z) |"
+ },
+ {
+  "file": "work/fragments/cases-r3-additions.md",
+  "why": "B-02",
+  "old": "| FIX-R6-AM3 `1989d81d…` | 정확22. AM3P-01 게시 전 D 예약 누락 수정.",
+  "new": "| FIX-R6-AM3 `1989d81d…` | 정확22. 정상 append당 SQLite 연결0 복원(seal_phases byte 불변), AM3P-01 게시 전 D 예약 누락 수정."
+ },
+ {
+  "file": "work/fragments/cases-r3-additions.md",
+  "why": "A-03 analog",
+  "old": "손 기대 정정은 root가 채택한 것뿐이다. R8HAND01은",
+  "new": "손 기대 정정은 root가 채택한 것뿐이다. U2-AM2에 따른 F 의존 손 값 재유도는 FIX-R6-CONT가 했다. R8HAND01은"
+ },
+ {
+  "file": "work/fragments/cases-r3-additions.md",
+  "why": "A-03 analog",
+  "old": "두 건 모두 입력·제품·다른 행은 그대로이고 원 FAIL을 보존했다.",
+  "new": "두 건 모두 입력·제품·다른 행은 그대로이고 원 FAIL을 보존했다. root는 FIX-R9 판정에서 pA의 새 R8/R9 coverage subtrace의 첫 오류 정정도, 변경 없는 BASE 코드가 먼저 검사하는 경우에 한해 입력 불변·BASE 행 인용을 조건으로 사전 승인했다(fleet 13:47Z)."
+ },
+ {
+  "file": "work/fragments/cases-r3-additions.md",
+  "why": "A-04 analog",
+  "old": "R14의 17 FAIL과 R15의 5 FAIL(`tests/ui/test_device_policy_ui.py`의 G16-S)은 같은 원인으로 분류됐다.",
+  "new": "작성자 root는 R14의 17 FAIL과 R15의 5 FAIL(`tests/ui/test_device_policy_ui.py`의 G16-S)을 같은 원인으로 분류했다. 비작성자 검토(pA TEST-G16S-AUDIT-01-REVIEW-R1, 2026-12-22 배정)는 별도다."
+ },
+ {
+  "file": "work/fragments/cases-r3-additions.md",
+  "why": "S32 status",
+  "old": "그 단위의 정확1 QA(tree `2239303c…`)는 31239 passed·coverage7 PASS·wheel PASS였다.",
+  "new": "그 단위의 정확1 QA(tree `2239303c…`)는 31239 passed·coverage7 PASS·wheel PASS였고 보고 첫 줄은 REVIEW_READY(작성자 게이트)다."
+ },
+ {
+  "file": "work/fragments/cases-r3-additions.md",
+  "why": "A-05 analog",
+  "old": "정확성 결함이 아니며, 제품 수준의 수용 여부는 [r7 판정 대기]다.",
+  "new": "정확성 결함으로 분류하지 않았다. 제품 수준에서 받아들일지는 비작성자 검토와 PM이 판단할 항목이며, r7의 의견은 [r7 판정 대기]다."
+ },
+ {
+  "file": "work/fragments/rows-r3-new.txt",
+  "why": "B-01",
+  "old": "2026-12-22T13:52Z RESUME·14:05Z 배정, `build/d06-onboarding/assign-r1-sent.jsonl`",
+  "new": "2026-12-22T13:52Z RESUME·13:56:49Z 배정 전송(fleet 334행 14:05Z는 336행이 추정치로 정정), `build/d06-onboarding/assign-r1-sent.jsonl`"
+ },
+ {
+  "file": "work/fragments/rows-r3-new.txt",
+  "why": "B-04",
+  "old": "r7 pB·문서 r3 초안 p9·문서 검토 p8.",
+  "new": "r7 pB·문서 r3 초안 p9·문서 검토 p8(예정)."
+ },
+ {
+  "file": "work/fragments/rows-r3-new.txt",
+  "why": "A-04 analog",
+  "old": "전체31323 PASS/5 FAIL(UI G16-S, BASE 잠복 fixture 결함 분류→TEST-G16S-AUDIT-01).",
+  "new": "전체31323 PASS/5 FAIL(UI G16-S, root가 BASE 잠복 fixture 결함으로 분류→TEST-G16S-AUDIT-01, 비작성자 검토 별도)."
+ },
+ {
+  "file": "work/fragments/rows-r3-new.txt",
+  "why": "A-05 analog",
+  "old": "정확성 결함 아님, 제품 수준 수용 [r7 판정 대기] |",
+  "new": "정확성 결함 아님, 제품 수준 수용은 비작성자 검토·PM 판단, r7 의견 [r7 판정 대기] |"
+ },
+ {
+  "file": "sources.md",
+  "why": "B note/A note",
+  "old": "의존 단위 보고, 작성 시점 raw(첫 줄 PENDING 미갱신)",
+  "new": "의존 단위 보고, 작성 시점 raw(첫 줄 REVIEW_READY, 작성자 게이트 통과)"
+ },
+ {
+  "file": "sources.md",
+  "why": "B-01",
+  "old": "297·299·303·305·306·308·310·314·316·318·320·322·324·329·333·334행",
+  "new": "297·299·303·305·306·308·310·314·316·318·320·322·324·329·333·334·336행"
+ }
+]

@@ -1,0 +1,80 @@
+diff --git a/build/g-p12c/r2/candidate/tests/ui/test_content_deletion_slots_ui.py b/build/g-p12c/r2b/candidate/tests/ui/test_content_deletion_slots_ui.py
+index d24adc3..eb56b15 100644
+--- a/build/g-p12c/r2/candidate/tests/ui/test_content_deletion_slots_ui.py
++++ b/build/g-p12c/r2b/candidate/tests/ui/test_content_deletion_slots_ui.py
+@@ -943,6 +943,9 @@ def test_g12c_tick_row(row: str, rig_factory: Callable[..., Rig]) -> None:
+             rig.reader_job("s")  # a running Job before the residue; its ACK changes the key
+         rig.select("s")
+         rig.tick()
++        # r2b (decisions-r4): GS-P01b's selection read of s finishes before the fault, so the
++        # tick's load stays a same-session load (C1) whatever the reader pool's timing.
++        assert pump(rig.app, lambda: selection_idle(rig.window))
+         session = "s"
+     before = view(rig.panel)
+     warning = rig.window.warning.text()
+diff --git a/build/g-p12c/r2/candidate/docs/testing/g12-basis-a11y-cases.md b/build/g-p12c/r2b/candidate/docs/testing/g12-basis-a11y-cases.md
+index 9981cab..84aeefe 100644
+--- a/build/g-p12c/r2/candidate/docs/testing/g12-basis-a11y-cases.md
++++ b/build/g-p12c/r2b/candidate/docs/testing/g12-basis-a11y-cases.md
+@@ -890,7 +890,7 @@ TEMP root의 `wheel-result.json`과 사본의 `ci-wheel-temp.log`가 성공 근
+ 
+ ## §G-P12c 범위와 구현(r1 ddbb909, r2 공개 순서 stack 기준)
+ 
+-- **역할:** 범위 작성자는 rcy-claude-p8, r1 구현 작성자는 rcy-claude-pa이다(root r28 배정). r2는 rcy-claude-p8이 이어받았다(root r46, decisions-r3). 이 절은 작성자 기록이며 독립 검토와 root 통합은 별도다.
++- **역할:** 범위 작성자는 rcy-claude-p8, r1 구현 작성자는 rcy-claude-pa이다(root r28 배정). r2는 rcy-claude-p8이 이어받았다(root r46, decisions-r3). r2b는 시험만 고쳤다(decisions-r4). 이 절은 작성자 기록이며 독립 검토와 root 통합은 별도다.
+ - **절 앞 hash:** 이 절 앞의 LF SHA-256은 `ee12eee6cc807fb288a17c6c96381b6766d28d688b554bc29c996f8ae6b68ece`이고, 바꾸지 않는다.
+ - **근거:**
+   - 범위 `build/g-p12c/scope-draft.md`
+@@ -1005,6 +1005,7 @@ ContentPanel이 GUI thread의 Qt slot이나 completion callback에서 store를 
+ - **T(K6, 결합 조사 반영):** 판별 oracle은 `DesktopAI.tick` 안쪽에 둔다.
+   - 결함 tick 1회 안에서 시험이 단언하는 사건열은 다음과 같다(r2 정정, GP12C-PB-02): `load:s` 1회, 그 뒤 `load-end`(load가 예외 없이 끝남), `load-end` 뒤 `_live_tick` 1회, 마지막 `tick-end`. `load-raised`·`tick-raised`는 없다.
+   - AI 상태 블록의 `show_ai_status`가 `load-end` 뒤에 온다는 것은 C1-*-T 행에서만 단언한다. `show_ai_status` → `_live_tick` 순서는 단언하지 않는다.
++  - **r2b(decisions-r4):** C1-*-T 행은 선택과 첫 tick 뒤 GS-P01b의 비동기 선택 읽기가 끝날 때까지 기다린 다음 결함을 넣는다(`selection_idle`). 그래서 결함 tick의 load는 읽기 시점과 무관하게 같은 세션 load(C1)다. C3는 선택 읽기를 요청하지 않으므로 바꾸지 않았다.
+   - 패널 status 안내 토큰이 있고, `MainWindow.warning`은 그대로다.
+   - excepthook 0과 main.py `_tick` 나머지 실행은 판별에 쓰지 않는다. X1-TICK-FIX의 guard가 그 둘을 G-P12c 없이도 성립시키기 때문이다.
+   - tick은 `timer.stop()` 뒤 `QTimer.singleShot(0, window._tick)`으로 한 번씩 전달한다.
+@@ -1046,8 +1047,8 @@ A의 결함 순서는 W(쓰기 commit) < I(삭제 의도) < F(완료 콜백)이
+ 
+ | ID | 주입 | 계약 표기 | r1 실측 | r2 실측(stack, HEAVY) |
+ |---|---|---|---|---|
+-| MG-A | A 경계 제거 | A 결함 행 | 7: A 결함 행 전부(REAL·U-MOVED 포함) | 8: r1과 같은 7 + C1-HISTORY-T(순서 의존, 아래 주의) |
+-| MG-B | B 경계 제거 | B 결함 행 | 3: B-INTENT·HISTORY·GONE | 4: r1과 같은 3 + C1-HISTORY-T(순서 의존, 아래 주의) |
++| MG-A | A 경계 제거 | A 결함 행 | 7: A 결함 행 전부(REAL·U-MOVED 포함) | 8: r1과 같은 7 + C1-HISTORY-T(순서 의존, 아래 주의). r2b 재실행 2회는 각 7(C1-*-T 0) |
++| MG-B | B 경계 제거 | B 결함 행 | 3: B-INTENT·HISTORY·GONE | 4: r1과 같은 3 + C1-HISTORY-T(순서 의존, 아래 주의). r2b 재실행 2회는 각 3(C1-*-T 0) |
+ | MG-C | load 경계 제거 | C1, C2, D2, T, C3, 결합, 문구 표 | 18: C1 결함 2, C1-*-T 2, C2 결함 3, 결합, C3, D2, 문구 표 8 | 19: r1과 같은 18 + T-AP1 |
+ | MG-D | D 경계 제거 | D 결함 행 | 2: D-INTENT·HISTORY | 2: r1과 같음 |
+ | MG-E | E 경계 제거 | E 결함 행 | 3: E-INTENT·HISTORY·GONE | 3: r1과 같음 |
+@@ -1059,7 +1060,7 @@ A의 결함 순서는 W(쓰기 commit) < I(삭제 의도) < F(완료 콜백)이
+ | MG-KE | 집합에서 KeyError 제거 | B-GONE, C3, 문구 표 | 3: B-GONE, C3, 문구 표 KeyError | 3: r1과 같음 |
+ | MG-AN(권장) | 알림 누락 | 모든 결함 행 | 33: 결함 행 25, 문구 표 8 | 34: r1과 같은 33 + T-AP1 |
+ | MG-KM(권장) | KeyError를 삭제 문구로 | B-GONE, C3, 문구 표 | 3: B-GONE, C3, 문구 표 KeyError | 3: r1과 같음 |
+-| MG-Q4(추가) | C2 안내를 비우기 앞에 씀 | C2 결함 행, C3, 결합, 문구 표 | 13: C2 결함 3, 결합, C3, 문구 표 8 | 15: r1과 같은 13 + T-AP1 + C1-HISTORY-T(순서 의존, 아래 주의) |
++| MG-Q4(추가) | C2 안내를 비우기 앞에 씀 | C2 결함 행, C3, 결합, 문구 표 | 13: C2 결함 3, 결합, C3, 문구 표 8 | 15: r1과 같은 13 + T-AP1 + C1-HISTORY-T(순서 의존, 아래 주의). r2b 재실행 2회는 각 14(C1-*-T 0) |
+ | MN-1(r2) | 무세션 분기 제거(권유 복귀) | AP1-T, T-AP1, N-GUARD-T, N-DELETE-T, N-PANEL | — | 5: AP1-T, T-AP1, N-GUARD-T, N-DELETE-T, N-PANEL |
+ | MN-2(r2) | 분기 반전(세션 있을 때 무세션 문구) | N-EMPTY-T, N-PANEL | — | 6: MN-1의 5 + N-EMPTY-T |
+ | MN-3(r2) | 무세션 문구에서 삭제 언급 제거 | 무세션 문구 정확 일치 행 5 | — | 5: MN-1과 같음 |
+@@ -1122,9 +1123,23 @@ root가 HEAVY로 승인한 실행(decisions-r2)의 결과는 다음과 같다. 
+   - 그 읽기가 결함 주입 뒤에 끝나면 읽기가 거부되어 AP-1 reset이 오고, 다음 tick의 load가 같은 세션 load(C1)가 아니게 된다. 결과는 HISTORY에서 session None, INTENT에서 C2 비움이다.
+   - probe(`build/g-p12c/r2/work/probe_flake.py`, 읽기를 주입 뒤로 늦춤)에서 두 행 모두 결정적으로 재현했다. HEAVY 변이 실행 14회 중 3회(MG-A·MG-B·MG-Q4)에서 `C1-HISTORY-T`가 이 순서로 실패했다. 후보 직접 실행 6회(LF 4·CRLF 1·CONTROL 1)에서는 0회였다.
+   - 제품 결함은 아니다. 늦게 끝난 선택 읽기의 거부는 GS-P01b P-b 설계대로 패널을 reset한다. 시험이 이 순서를 고정하지 않은 결함이다.
+-  - 수정안(시험만): tick 행에서 선택과 첫 tick 뒤 선택 읽기 완료를 기다린 다음 결함을 넣는다. root 결정 대기이고, 이 판의 시험 bytes는 바꾸지 않았다.
++  - 수정(시험만): r2b(decisions-r4)에서 적용했다. 위 T 경로별 oracle과 아래 r2b 결과를 본다.
+   - MG-A·MG-B·MG-Q4의 KILLED 판정은 이 행을 빼도 그대로다(각 7·3·14행).
+ 
++### r2b 결과(작성자 rcy-claude-p8, decisions-r4, 공개 순서 stack)
++
++- **후보:** 시험 `4845e885…`(r2 `e8dc2ad4…` 대비 `test_g12c_tick_row`의 대기 1곳과 주석). content.py `3cd3ef3e…`는 r2와 같다. 기록은 `build/g-p12c/r2b/runs/`다.
++
++| 실행 | 결과 |
++|---|---|
++| tick 3행(C3, C1-INTENT-T, C1-HISTORY-T) stack LF 반복 | 20회 모두 3/3 |
++| tick 3행 CRLF | 3/3 |
++| 순서 고정 probe(`build/g-p12c/r2b/work/probe_slow_reader.py`: 선택 읽기가 결함 뒤 첫 tick 직전에 끝남) | r2 시험은 C1-INTENT-T·C1-HISTORY-T 실패, r2b 시험은 3/3 통과 |
++| 모듈 전체 LF·CRLF | 47/47, 47/47 |
++| BASE(stack + BASE content + r2b 시험) | FAIL 39 / PASS 8. 행별 결과가 r2 BASE와 같다 |
++| MG-A·MG-B·MG-Q4 각 2회 | 7·3·14행, 모두 KILLED. C1-*-T 실패 0. 실패 행은 HEAVY r2 실측에서 C1-HISTORY-T를 뺀 집합과 같다 |
++| 정적 | 시험 ruff check·format 통과 |
++
+ ### 의존과 한계
+ 
+ - **공개 순서(decisions-r2 P8):** X1 → GS-P01b → G-P12c다. r2는 그 stack(main e76cf56 + X1 r2 + GS-P01b r3c)을 BASE로 고정했다.

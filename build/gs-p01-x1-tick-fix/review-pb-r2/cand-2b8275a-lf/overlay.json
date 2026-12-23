@@ -1,0 +1,8 @@
+{
+  "base": "2b8275a46e92039b36b14e98f0fac2970866df61",
+  "applied_lf_sha256": {
+    "src/recoryn/ui/main.py": "03105b52c5753b4d48367ef2470332c3d69c4f2f3f69abcbc1d753e570a270cc",
+    "tests/ui/test_x1_tick_isolation_ui.py": "1871ed6f0ced86e0a79243045ec0ca8dc1fefdd6ed2eadf8b4879b1779de3630",
+    "docs/testing/gs-p01-x1-tick-cases.md": "0273bf2586334f3cdc4d6392e4eb787237a7e2e4bf7caa52fb46a163a834bbbc"
+  }
+}

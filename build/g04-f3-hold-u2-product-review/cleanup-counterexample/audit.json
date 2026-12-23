@@ -1,0 +1,84 @@
+{
+  "exit": 1,
+  "child_wall": 3.4906231999921147,
+  "config": {
+    "rootpath": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\cleanup-counterexample\\tree",
+    "inipath": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\cleanup-counterexample\\tree\\pyproject.toml",
+    "invocation": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\cleanup-counterexample\\tree"
+  },
+  "origins": {
+    "recoryn": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\cleanup-counterexample\\tree\\src\\recoryn\\__init__.py",
+    "recoryn.domain": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\cleanup-counterexample\\tree\\src\\recoryn\\domain\\__init__.py",
+    "recoryn.storage._safe": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\cleanup-counterexample\\tree\\src\\recoryn\\storage\\_safe.py",
+    "recoryn.storage._coordination": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\cleanup-counterexample\\tree\\src\\recoryn\\storage\\_coordination.py",
+    "recoryn.storage.chunks": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\cleanup-counterexample\\tree\\src\\recoryn\\storage\\chunks.py",
+    "recoryn.domain.capture_health": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\cleanup-counterexample\\tree\\src\\recoryn\\domain\\capture_health.py",
+    "recoryn.storage._library_db": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\cleanup-counterexample\\tree\\src\\recoryn\\storage\\_library_db.py",
+    "recoryn.storage.deletion_history": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\cleanup-counterexample\\tree\\src\\recoryn\\storage\\deletion_history.py",
+    "recoryn.storage.library": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\cleanup-counterexample\\tree\\src\\recoryn\\storage\\library.py",
+    "recoryn.storage": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-product-review\\cleanup-counterexample\\tree\\src\\recoryn\\storage\\__init__.py"
+  },
+  "origin_hashes": {
+    "recoryn": "87f1e817cbbdd290d03d504614415ecda7504cd4c6f951d9638176607af46186",
+    "recoryn.domain": "1fbba261bc49ae45f5c1aa2b9f36d6783d4e18f5207db34ed6358c0ecf329ed5",
+    "recoryn.storage._safe": "5f368d98c8f3c86617af4aa44e82d26cdd8cb236a7551b4745228aaaf3761eb0",
+    "recoryn.storage._coordination": "1529b14c23e1510dafbd7f27bd2f90cde7da28dada63bf993a6f561d7eb802d6",
+    "recoryn.storage.chunks": "788472e725625952c17077657ca0f6bb6736419f9d05370647df7ffd9cd9c844",
+    "recoryn.domain.capture_health": "b224c531f47d14db1261f40cc8ede721b452a8fd431e3692cdc09e2b06b18108",
+    "recoryn.storage._library_db": "4562d19df394e6f891a4ef3e030ad108d3019ea2007d2901397190ffec90e5c2",
+    "recoryn.storage.deletion_history": "6a49661843a0fdfa1e509d60c70053403db2eb48a630db4a13ae536ce919abcf",
+    "recoryn.storage.library": "53fcffb6f0bc58a4589598f50f68f67bc14e50110a8e91565aa3c72057b07de9",
+    "recoryn.storage": "d44f1663957c4840a0a7f666f1464adefd8dd83d1da892206c21ed84c031c7c3"
+  },
+  "files_unchanged": true,
+  "file_count": 474,
+  "nodes": [
+    "test_review_cleanup.py::test_native_fetch_error_control",
+    "test_review_cleanup.py::test_native_fetch_error_survives_close_fault"
+  ],
+  "errors": [],
+  "phases": [
+    {
+      "node": "test_review_cleanup.py::test_native_fetch_error_control",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0021866000024601817,
+      "longrepr": null
+    },
+    {
+      "node": "test_review_cleanup.py::test_native_fetch_error_control",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.000596199999563396,
+      "longrepr": null
+    },
+    {
+      "node": "test_review_cleanup.py::test_native_fetch_error_control",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0001084999821614474,
+      "longrepr": null
+    },
+    {
+      "node": "test_review_cleanup.py::test_native_fetch_error_survives_close_fault",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.0007645000005140901,
+      "longrepr": null
+    },
+    {
+      "node": "test_review_cleanup.py::test_native_fetch_error_survives_close_fault",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.0005541999998968095,
+      "longrepr": "tmp_path = WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/cleanup-counterexample/pytest-temp/test_native_fetch_error_surviv0')\n\n>   def test_native_fetch_error_survives_close_fault(tmp_path):execute_case(tmp_path,True)\n                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntest_review_cleanup.py:43: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\ntmp_path = WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/cleanup-counterexample/pytest-temp/test_native_fetch_error_surviv0')\nfailing_close = True\n\n    def execute_case(tmp_path, failing_close):\n        native=sqlite3.connect(':memory:')\n        primary=[]; closes=[]; calls=[]\n        secondary=OSError('independent-secondary-cursor-close')\n        def expression(value):\n            calls.append(value)\n            if value==2:raise ValueError('actual native fetch expression failure')\n            return value\n        native.create_function('independent_expression',1,expression)\n        class Cursor:\n            def __init__(self,real):self.real=real\n            @property\n            def description(self):return self.real.description\n            @property\n            def rowcount(self):return self.real.rowcount\n            @property\n            def lastrowid(self):return self.real.lastrowid\n            def fetchall(self):\n                try:return self.real.fetchall()\n                except BaseException as error:primary.append(error);raise\n            def close(self):\n                self.real.close();closes.append('real-close-returned')\n                if failing_close:raise secondary\n        class Connection:\n            def execute(self,sql,parameters):return Cursor(native.execute(sql,parameters))\n        escaped=None\n        try:\n            try:\n                lanes._SQLAccess.materialize(Connection(),'SELECT independent_expression(x) FROM (SELECT 1 AS x UNION ALL SELECT 2)',())\n            except BaseException as error:escaped=error\n        finally:native.close()\n        assert len(primary)==1 and type(primary[0]) is sqlite3.OperationalError\n        assert primary[0].sqlite_errorcode==1 and calls==[1,2]\n        assert closes==['real-close-returned']\n        (tmp_path/'observation.json').write_text(json.dumps({'failing_close':failing_close,'primary_type':type(primary[0]).__name__,'primary_args':primary[0].args,'primary_native_code':primary[0].sqlite_errorcode,'escaped_type':type(escaped).__name__,'escaped_args':escaped.args,'primary_identity_preserved':escaped is primary[0],'escaped_is_injected_secondary':escaped is secondary,'secondary_context_is_native_primary':getattr(escaped,'__context__',None) is primary[0],'native_calls':calls,'close_events':closes},indent=2))\n>       assert escaped is primary[0], 'NATIVE_FETCH_PRIMARY_MUST_SURVIVE_SECONDARY_CLOSE'\nE       AssertionError: NATIVE_FETCH_PRIMARY_MUST_SURVIVE_SECONDARY_CLOSE\nE       assert OSError('independent-secondary-cursor-close') is OperationalError('user-defined function raised exception')\n\ntest_review_cleanup.py:40: AssertionError"
+    },
+    {
+      "node": "test_review_cleanup.py::test_native_fetch_error_survives_close_fault",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.00018890001229010522,
+      "longrepr": null
+    }
+  ]
+}

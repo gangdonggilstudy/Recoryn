@@ -1,0 +1,19 @@
+{
+ "id": "M-R11a",
+ "desc": "defer only the .tmp- name error; the OSError branch stays immediate (R16 order)",
+ "expect": [
+  "L21 R17-R11 rows"
+ ],
+ "verdict": "KILLED",
+ "failed": [
+  "test_library_db_lane[G04-HU2-L21]"
+ ],
+ "exit": 1,
+ "tail": [
+  "=========================== short test summary info ===========================",
+  "FAILED tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L21]",
+  "1 failed, 28 passed in 47.63s"
+ ],
+ "seconds": 60.1,
+ "runner_stderr_tail": ""
+}

@@ -1,0 +1,143 @@
+{
+ "main": "8e4e533843b2192cd8ea23929fdb7eaf43b037a7",
+ "inputs": {
+  "boundary": "c046e3dc4f7c93e9dcf076b27dd5ffa8334d637c7176bbc522f3e1786b7f7d4a",
+  "cases": "cc239355e12c1429f8a567cefe61e5c78966d02fb38ddc3de7ffc46f04adbf66",
+  "review": "cadefe208d47693bfc91a40be8b7a86e476d93edf2b1e31a933e651d705fef2c",
+  "assignments": "07e6a2d830e866bf05d9e01cfbca9ae9a8213b00a147926f58af52aa8609349e"
+ },
+ "documents": {
+  "boundary": {
+   "candidate": "g04-management-commit-boundary.md",
+   "bytes": 49812,
+   "raw_sha256": "27acb971ab6b460ff5b79b7510f4f007a655a4536ec3034c8c891b7a77ce789a"
+  },
+  "cases": {
+   "candidate": "g04-unfinished-session-cases.md",
+   "bytes": 183661,
+   "raw_sha256": "7fb60201711d455c9e30f964dbcbc6a96007de74af78e1a506edc6ac257b3c6d",
+   "base_prefix_bytes": 133624
+  },
+  "review": {
+   "candidate": "g04-f3-hold-review.md",
+   "bytes": 116716,
+   "raw_sha256": "958d7d6b4e6e6be2bb40e386bb309cdc51a397804defa1d1327e827bbfbfef4d",
+   "originals": [
+    {
+     "label": "R1",
+     "offset": 16915,
+     "bytes": 12347,
+     "raw_sha256": "4a59a42eb890ad95bc8f64288bc1f4a483e73be3facd5f51a2e11c2bb0f2c90e"
+    },
+    {
+     "label": "R2",
+     "offset": 29297,
+     "bytes": 8198,
+     "raw_sha256": "ced07782888e8e48401ade182446ef78cd73a999f1058a4f3b7ce24b66a8d821"
+    },
+    {
+     "label": "R3",
+     "offset": 37530,
+     "bytes": 15399,
+     "raw_sha256": "8122358fe1caea7a89da517f81932feb8ab6016eb2083fc4455b26a4fe28bb3a"
+    },
+    {
+     "label": "R4",
+     "offset": 52964,
+     "bytes": 11226,
+     "raw_sha256": "e8a491287bb15ca95bf4f321bf72c4f324d478f7db26cc1e6b36445f06272b49"
+    },
+    {
+     "label": "R5",
+     "offset": 64225,
+     "bytes": 15484,
+     "raw_sha256": "5fbec3790863bc5ec9ee98a6fb5fa95831d9419f649dafdc3d58c2cf81a1931a"
+    },
+    {
+     "label": "R6",
+     "offset": 79744,
+     "bytes": 13168,
+     "raw_sha256": "381ee677d4c70783c8338e652e76c2370a78cfd40f94b9ce482b93d99e40b5f9"
+    },
+    {
+     "label": "R7",
+     "offset": 92947,
+     "bytes": 23769,
+     "raw_sha256": "92c082d414224952466ef70b7117606343cc35a19b87433a7ebdefa5095682f3"
+    }
+   ]
+  },
+  "assignments": {
+   "candidate": "assignments.md",
+   "bytes": 402552,
+   "raw_sha256": "cf413699503a6901a0265fdf4f8338ae9ad5f639ad37bb18fb5ded357e085b66",
+   "base_rows_status_changed": [
+    "G04-F3-HOLD",
+    "G04-F3-HOLD-U1-U2-PROGRESS",
+    "G09a-D27-PUBLISH",
+    "G12c / G-P12c 삭제 의도 StateConflict의 Qt slot 밖 전파(S3)",
+    "G13b / G-P13b 수동 로컬 모델 후속(S3)",
+    "G14 / G-P14 보존 정책 엔진·진단 연결",
+    "PRIV-QTIMER-S3"
+   ],
+   "status_changes_r5": {
+    "G04-F3-HOLD-U1-U2-PROGRESS": "replace",
+    "G04-F3-HOLD": "append",
+    "PRIV-QTIMER-S3": "replace",
+    "G12c / G-P12c 삭제 의도 StateConflict의 Qt slot 밖 전파(S3)": "replace",
+    "G13b / G-P13b 수동 로컬 모델 후속(S3)": "replace",
+    "G14 / G-P14 보존 정책 엔진·진단 연결": "append"
+   },
+   "rows_replaced_r5": [
+    "G04-F3-HOLD-U2-IMPLEMENTATION",
+    "G04-F3-HOLD-U2-PRODUCT-REVIEW",
+    "G04-F3-HOLD-U2-PUBLISH",
+    "G09a-D28-G1U",
+    "GS-P01",
+    "GS-P01-OBS1-FIX",
+    "PRIV-QTIMER-S3-PUBLISH",
+    "TEST-CODEC-ORDER-S3",
+    "TEST-UI-RECEIPT-02",
+    "U2P-PERF-01"
+   ],
+   "rows_new_r5": [
+    "GS-P01a",
+    "GS-P01-X1-TICK-FIX",
+    "GS-P01b",
+    "G-P12c",
+    "GS-P03b",
+    "G11b-LIVE-TICK-DEFENSE",
+    "G-P13b-d",
+    "G-P13b-c-i",
+    "GS-P03a",
+    "GS-P03c",
+    "DEF-GS01-15a",
+    "DEF-GS01-R9S",
+    "DEF-G16-GUIDE",
+    "DEF-G13B-LIVESEL",
+    "DEF-P03-1",
+    "G17-C-STAGE14",
+    "CI-TIMING-01"
+   ],
+   "inserted_rows_total": 38
+  }
+ },
+ "placeholders": {
+  "boundary": {
+   "[공개 대기]": 1,
+   "[FIX-R23 결과 대기]": 2
+  },
+  "cases": {
+   "[공개 대기]": 1,
+   "[FIX-R23 결과 대기]": 2
+  },
+  "review": {
+   "[공개 대기]": 0,
+   "[FIX-R23 결과 대기]": 2
+  },
+  "assignments": {
+   "[공개 대기]": 6,
+   "[FIX-R23 결과 대기]": 4
+  }
+ }
+}

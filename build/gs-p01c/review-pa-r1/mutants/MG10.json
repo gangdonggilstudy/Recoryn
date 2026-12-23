@@ -1,0 +1,11 @@
+{
+ "file": "src/recoryn/ui/main.py",
+ "old": "        self.operation_status.setText(text)  # C-O6: written before the alert guard\n        if self._alert_text is not None and self.warning.text() == self._alert_text:\n            return  # G05R-01: never hide frame-loss/device warnings behind deletion news\n",
+ "new": "        if self._alert_text is not None and self.warning.text() == self._alert_text:\n            return  # G05R-01: never hide frame-loss/device warnings behind deletion news\n        self.operation_status.setText(text)  # C-O6: written before the alert guard\n",
+ "contract_rows": [
+  "GSP01C-G05-A1-DONE",
+  "GSP01C-G05-A1-PENDING-ROW",
+  "GSP01C-G05-A1-PENDING-NOROW",
+  "GSP01C-G05-A1-NOTFOUND"
+ ]
+}

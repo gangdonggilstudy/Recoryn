@@ -1,0 +1,533 @@
+{
+  "commit": "e76cf5630f30049a5f2cb3e741fb73016c19607a",
+  "runs": {
+    "b-lf": {
+      "tree": "tree-lf",
+      "cmd": [
+        "D:\\project\\Recoryn\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "-W",
+        "error::ResourceWarning",
+        "--junitxml=D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\junit\\b-lf.xml",
+        "tests/property/test_management_wire_case_space.py",
+        "tests/unit/test_schema_catalog.py",
+        "tests/unit/test_management_wire_api.py"
+      ],
+      "cwd": "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\tree-lf",
+      "selection_count": 3,
+      "env": {
+        "PYTHONPATH": "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\tree-lf\\src",
+        "TEMP": "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\tmp\\b-lf",
+        "TMP": "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\tmp\\b-lf",
+        "QT_QPA_PLATFORM": "offscreen"
+      },
+      "memory": [
+        {
+          "t": "13:23:18",
+          "free_ram_gb": 13.47,
+          "commit_free_gb": 9.65
+        }
+      ],
+      "returncode": 0,
+      "wall_s": 15.3,
+      "tail": [
+        "........................................................................ [ 97%]",
+        "................................                                         [100%]",
+        "1112 passed in 14.39s"
+      ],
+      "junit": {
+        "tests": 1112,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 1112,
+        "non_pass": []
+      }
+    },
+    "b-crlf": {
+      "tree": "tree-crlf",
+      "cmd": [
+        "D:\\project\\Recoryn\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "-W",
+        "error::ResourceWarning",
+        "--junitxml=D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\junit\\b-crlf.xml",
+        "tests/property/test_management_wire_case_space.py",
+        "tests/unit/test_schema_catalog.py",
+        "tests/unit/test_management_wire_api.py"
+      ],
+      "cwd": "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\tree-crlf",
+      "selection_count": 3,
+      "env": {
+        "PYTHONPATH": "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\tree-crlf\\src",
+        "TEMP": "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\tmp\\b-crlf",
+        "TMP": "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\tmp\\b-crlf",
+        "QT_QPA_PLATFORM": "offscreen"
+      },
+      "memory": [
+        {
+          "t": "13:23:38",
+          "free_ram_gb": 13.76,
+          "commit_free_gb": 10.14
+        }
+      ],
+      "returncode": 0,
+      "wall_s": 15.5,
+      "tail": [
+        "........................................................................ [ 97%]",
+        "................................                                         [100%]",
+        "1112 passed in 14.61s"
+      ],
+      "junit": {
+        "tests": 1112,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 1112,
+        "non_pass": []
+      }
+    },
+    "new-lf": {
+      "tree": "tree-lf",
+      "cmd": [
+        "D:\\project\\Recoryn\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "-W",
+        "error::ResourceWarning",
+        "--junitxml=D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\junit\\new-lf.xml",
+        "tests/integration/test_management_codec_no_io.py"
+      ],
+      "cwd": "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\tree-lf",
+      "selection_count": 1,
+      "env": {
+        "PYTHONPATH": "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\tree-lf\\src",
+        "TEMP": "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\tmp\\new-lf",
+        "TMP": "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\tmp\\new-lf",
+        "QT_QPA_PLATFORM": "offscreen"
+      },
+      "memory": [
+        {
+          "t": "13:23:58",
+          "free_ram_gb": 13.42,
+          "commit_free_gb": 9.99
+        }
+      ],
+      "returncode": 0,
+      "wall_s": 4.7,
+      "tail": [
+        "..................                                                       [100%]",
+        "18 passed in 4.12s"
+      ],
+      "junit": {
+        "tests": 18,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 18,
+        "non_pass": []
+      }
+    },
+    "new-crlf": {
+      "tree": "tree-crlf",
+      "cmd": [
+        "D:\\project\\Recoryn\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "-W",
+        "error::ResourceWarning",
+        "--junitxml=D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\junit\\new-crlf.xml",
+        "tests/integration/test_management_codec_no_io.py"
+      ],
+      "cwd": "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\tree-crlf",
+      "selection_count": 1,
+      "env": {
+        "PYTHONPATH": "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\tree-crlf\\src",
+        "TEMP": "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\tmp\\new-crlf",
+        "TMP": "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\tmp\\new-crlf",
+        "QT_QPA_PLATFORM": "offscreen"
+      },
+      "memory": [
+        {
+          "t": "13:24:07",
+          "free_ram_gb": 13.41,
+          "commit_free_gb": 9.86
+        }
+      ],
+      "returncode": 0,
+      "wall_s": 4.7,
+      "tail": [
+        "..................                                                       [100%]",
+        "18 passed in 4.06s"
+      ],
+      "junit": {
+        "tests": 18,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 18,
+        "non_pass": []
+      }
+    },
+    "r06-lf": {
+      "tree": "tree-lf",
+      "cmd": [
+        "C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "-I",
+        "-B",
+        "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\scripts\\run_node.py",
+        "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\tree-lf",
+        "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\runs\\r06-lf.json",
+        "none",
+        "0",
+        "--",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "-W",
+        "error::ResourceWarning",
+        "--junitxml=D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\junit\\r06-lf.xml",
+        "--basetemp=D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\tmp\\r06-lf\\basetemp",
+        "tests/integration/test_job_publication.py",
+        "tests/integration/test_deletion_history_authority.py",
+        "tests/integration/test_unfinished_recovery.py",
+        "tests/integration/test_append_fencing.py",
+        "tests/integration/test_pending_deletion_restart.py",
+        "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-01]",
+        "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-09]",
+        "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-10]",
+        "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-11]",
+        "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-19]",
+        "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-20]",
+        "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-21]",
+        "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-22]",
+        "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-23]",
+        "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-24]",
+        "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-25]",
+        "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-26]",
+        "tests/unit/test_schema_catalog.py::test_management_tagged_null[G09a-X-CAN-18]",
+        "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P01-normal]",
+        "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P02-A]",
+        "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P03-B]",
+        "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P04-C]",
+        "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P05-D]",
+        "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P06-E]",
+        "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P07-F]",
+        "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P08-G]",
+        "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P09-H]",
+        "tests/unit/test_management_wire_api.py::test_regression_plan_direct_constructor_mutable_alias",
+        "tests/unit/test_management_wire_api.py::test_regression_integer_integer_boundary[XBI01]",
+        "tests/unit/test_management_wire_api.py::test_regression_integer_integer_boundary[XBI02]",
+        "tests/unit/test_management_wire_api.py::test_public_wire_case[MATRIX-BINDINGS_BINDINGS]",
+        "tests/unit/test_management_wire_api.py::test_public_wire_case[MATRIX-PLAN_PLAN]",
+        "tests/unit/test_management_wire_api.py::test_public_wire_case[ROOT-BINDINGS]",
+        "tests/unit/test_management_wire_api.py::test_public_wire_case[ROOT-PLAN]",
+        "tests/unit/test_management_wire_api.py::test_public_wire_case[SUBCLASS-BINDINGS]",
+        "tests/unit/test_management_wire_api.py::test_public_wire_case[SUBCLASS-PLAN]",
+        "tests/unit/test_management_wire_api.py::test_public_wire_case[ENCODER-BINDINGS]",
+        "tests/unit/test_management_wire_api.py::test_public_wire_case[ENCODER-PLAN]",
+        "tests/unit/test_management_wire_api.py::test_independent_public_edge[PW-E20]",
+        "tests/unit/test_management_wire_api.py::test_independent_public_reflection[PW-R02]",
+        "tests/unit/test_management_wire_api.py::test_independent_public_reflection[PW-R06]"
+      ],
+      "cwd": "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\tree-lf",
+      "selection_count": 41,
+      "env": {
+        "PYTHONPATH": "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\tree-lf\\src",
+        "TEMP": "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\tmp\\r06-lf",
+        "TMP": "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\tmp\\r06-lf",
+        "QT_QPA_PLATFORM": "offscreen"
+      },
+      "run_node_sha256": "65ad4a0817cc22551eda1108c222a4ec83545f0bfa66ea7420e717e535bd36b9",
+      "CODEC_PROBE_U2ENV": "D:\\project\\Recoryn\\.venv\\Lib\\site-packages",
+      "CODEC_PROBE_DETECT": "1",
+      "memory": [
+        {
+          "t": "13:24:17",
+          "free_ram_gb": 13.08,
+          "commit_free_gb": 8.77
+        }
+      ],
+      "returncode": 0,
+      "wall_s": 240.1,
+      "tail": [
+        "..............................................................           [100%]",
+        "710 passed in 238.83s (0:03:58)",
+        "{\"detections\": 2, \"detections_with_stat\": 1, \"returncode\": 0, \"outcomes\": {\"passed\": 710}, \"startup_has_codec\": false, \"after_prewarm_has_codec\": false, \"after_collection_has_codec\": false, \"end_has_codec\": false, \"stop_count\": 0, \"origins_in_tree\": true}"
+      ],
+      "junit": {
+        "tests": 710,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 710,
+        "non_pass": []
+      }
+    },
+    "r06-lf-nodetect": {
+      "tree": "tree-lf",
+      "cmd": [
+        "C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "-I",
+        "-B",
+        "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\scripts\\run_node.py",
+        "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\tree-lf",
+        "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\runs\\r06-lf-nodetect.json",
+        "none",
+        "0",
+        "--",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "-W",
+        "error::ResourceWarning",
+        "--junitxml=D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\junit\\r06-lf-nodetect.xml",
+        "--basetemp=D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\tmp\\r06-lf-nodetect\\basetemp",
+        "tests/integration/test_job_publication.py",
+        "tests/integration/test_deletion_history_authority.py",
+        "tests/integration/test_unfinished_recovery.py",
+        "tests/integration/test_append_fencing.py",
+        "tests/integration/test_pending_deletion_restart.py",
+        "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-01]",
+        "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-09]",
+        "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-10]",
+        "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-11]",
+        "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-19]",
+        "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-20]",
+        "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-21]",
+        "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-22]",
+        "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-23]",
+        "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-24]",
+        "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-25]",
+        "tests/unit/test_schema_catalog.py::test_management_wire_types[G09a-X-CAW-26]",
+        "tests/unit/test_schema_catalog.py::test_management_tagged_null[G09a-X-CAN-18]",
+        "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P01-normal]",
+        "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P02-A]",
+        "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P03-B]",
+        "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P04-C]",
+        "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P05-D]",
+        "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P06-E]",
+        "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P07-F]",
+        "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P08-G]",
+        "tests/unit/test_management_wire_api.py::test_regression_plan_selected_plan_case[P09-H]",
+        "tests/unit/test_management_wire_api.py::test_regression_plan_direct_constructor_mutable_alias",
+        "tests/unit/test_management_wire_api.py::test_regression_integer_integer_boundary[XBI01]",
+        "tests/unit/test_management_wire_api.py::test_regression_integer_integer_boundary[XBI02]",
+        "tests/unit/test_management_wire_api.py::test_public_wire_case[MATRIX-BINDINGS_BINDINGS]",
+        "tests/unit/test_management_wire_api.py::test_public_wire_case[MATRIX-PLAN_PLAN]",
+        "tests/unit/test_management_wire_api.py::test_public_wire_case[ROOT-BINDINGS]",
+        "tests/unit/test_management_wire_api.py::test_public_wire_case[ROOT-PLAN]",
+        "tests/unit/test_management_wire_api.py::test_public_wire_case[SUBCLASS-BINDINGS]",
+        "tests/unit/test_management_wire_api.py::test_public_wire_case[SUBCLASS-PLAN]",
+        "tests/unit/test_management_wire_api.py::test_public_wire_case[ENCODER-BINDINGS]",
+        "tests/unit/test_management_wire_api.py::test_public_wire_case[ENCODER-PLAN]",
+        "tests/unit/test_management_wire_api.py::test_independent_public_edge[PW-E20]",
+        "tests/unit/test_management_wire_api.py::test_independent_public_reflection[PW-R02]",
+        "tests/unit/test_management_wire_api.py::test_independent_public_reflection[PW-R06]"
+      ],
+      "cwd": "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\tree-lf",
+      "selection_count": 41,
+      "env": {
+        "PYTHONPATH": "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\tree-lf\\src",
+        "TEMP": "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\tmp\\r06-lf-nodetect",
+        "TMP": "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\tmp\\r06-lf-nodetect",
+        "QT_QPA_PLATFORM": "offscreen"
+      },
+      "run_node_sha256": "65ad4a0817cc22551eda1108c222a4ec83545f0bfa66ea7420e717e535bd36b9",
+      "CODEC_PROBE_U2ENV": "D:\\project\\Recoryn\\.venv\\Lib\\site-packages",
+      "CODEC_PROBE_DETECT": null,
+      "memory": [
+        {
+          "t": "13:28:36",
+          "free_ram_gb": 14.21,
+          "commit_free_gb": 10.51
+        }
+      ],
+      "returncode": 0,
+      "wall_s": 250.1,
+      "tail": [
+        "..............................................................           [100%]",
+        "710 passed in 248.82s (0:04:08)",
+        "{\"detections\": 0, \"detections_with_stat\": 0, \"returncode\": 0, \"outcomes\": {\"passed\": 710}, \"startup_has_codec\": false, \"after_prewarm_has_codec\": false, \"after_collection_has_codec\": false, \"end_has_codec\": false, \"stop_count\": 0, \"origins_in_tree\": true}"
+      ],
+      "junit": {
+        "tests": 710,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 710,
+        "non_pass": []
+      }
+    }
+  },
+  "exact_tree": {
+    "commit_exists": true,
+    "branch": "task/test-codec-order-s3-publish-r2",
+    "branch_rev": "e76cf5630f30049a5f2cb3e741fb73016c19607a",
+    "branch_matches": true,
+    "parent": "ceed8587eba5336e93e78fc9fd47d783c278b065",
+    "lf_tar_sha256": "8b19b680ed5d3506849570979c4dd8862a6cbc1ae7067b462ee851a3e76ea5ce",
+    "lf_pax_comment": "e76cf5630f30049a5f2cb3e741fb73016c19607a",
+    "lf_pax_comment_matches": true,
+    "lf_file_count": 482,
+    "crlf_tar_sha256": "ca0053953f35a141fe891a74bd1784f4c7a726157e946e64e202cbbe47c1a9ee",
+    "crlf_pax_comment": "e76cf5630f30049a5f2cb3e741fb73016c19607a",
+    "crlf_pax_comment_matches": true,
+    "crlf_file_count": 482,
+    "ls_tree_count": 482,
+    "lf_paths_equal_ls_tree": true,
+    "crlf_paths_equal_ls_tree": true,
+    "lf_blob_sha1_mismatch": [],
+    "crlf_converted_count": 418,
+    "crlf_unchanged_count": 64,
+    "crlf_bad": [],
+    "crlf_converted_by_ext": {
+      "<none>": 3,
+      ".yml": 1,
+      ".md": 162,
+      ".json": 6,
+      ".py": 242,
+      ".spec": 1,
+      ".toml": 1,
+      ".txt": 2
+    },
+    "crlf_unchanged_text_like": [
+      "packaging/notices/CTranslate2-LICENSE.txt",
+      "packaging/notices/GPL-3.0.txt",
+      "packaging/notices/LGPL-3.0.txt",
+      "packaging/notices/qt/qtbase/LICENSES/Apache-2.0.txt",
+      "packaging/notices/qt/qtbase/LICENSES/CC0-1.0.txt",
+      "packaging/notices/qt/qtbase/LICENSES/LicenseRef-Lcs-Telegraphics.txt",
+      "packaging/notices/qt/qtbase/LICENSES/LicenseRef-SHA1-Public-Domain.txt",
+      "packaging/notices/qt/qtbase/LICENSES/Unicode-3.0.txt",
+      "packaging/notices/qt/qtbase/src/3rdparty/D3D12MemoryAllocator/LICENSE.txt",
+      "packaging/notices/qt/qtbase/src/3rdparty/VulkanMemoryAllocator/LICENSE.txt",
+      "packaging/notices/qt/qtbase/src/3rdparty/freetype/BDF-LICENSE.txt",
+      "packaging/notices/qt/qtbase/src/3rdparty/freetype/LICENSE.txt",
+      "packaging/notices/qt/qtbase/src/3rdparty/freetype/PCF-LICENSE.txt",
+      "packaging/notices/qt/qtbase/src/3rdparty/freetype/ZLIB-LICENSE.txt",
+      "packaging/notices/qt/qtbase/src/3rdparty/icc/LICENSE.txt",
+      "packaging/notices/qt/qtbase/src/3rdparty/libjpeg/COPYRIGHT.txt",
+      "packaging/notices/qt/qtbase/src/3rdparty/libjpeg/ijg-license.txt",
+      "packaging/notices/qt/qtbase/src/3rdparty/libpsl/PSL-LICENSE.txt",
+      "packaging/notices/qt/qtbase/src/3rdparty/md4c/LICENSE.md",
+      "packaging/notices/qt/qtbase/src/3rdparty/pcre2/LICENCE.md",
+      "packaging/notices/qt/qtbase/src/gui/opengl/LICENSE.KHRONOS.txt",
+      "packaging/notices/qt/qtbase/src/gui/painting/LICENSE.QIMAGETRANSFORM.txt",
+      "packaging/notices/qt/qtbase/src/gui/painting/LICENSE.XCONSORTIUM.txt",
+      "packaging/notices/qt/qtbase/src/gui/rhi/LICENSE.MiniEngine.txt",
+      "packaging/notices/qt/qtbase/src/gui/text/LICENSE.AGLFN.txt",
+      "packaging/notices/qt/qtbase/src/gui/util/LICENSE.XSVG.txt",
+      "packaging/notices/qt/qtbase/src/gui/vulkan/LICENSE.txt",
+      "packaging/notices/qt/qtbase/util/gradientgen/LICENSE.WEBGRADIENTS.txt",
+      "packaging/notices/qt/qtmultimedia/LICENSES/BSD-3-Clause.txt",
+      "packaging/notices/qt/qtsvg/LICENSES/HPND-sell-variant.txt",
+      "packaging/notices/sherpa-onnx-LICENSE.txt",
+      "packaging/notices/tokenizers-LICENSE.txt",
+      "tests/fixtures/g09_inventory_native_memory_literals_v1.json",
+      "tests/fixtures/g09_management_wire_literals_v1.json",
+      "tests/fixtures/g09_schema_v1.json"
+    ],
+    "codec_files": {
+      "src/recoryn/schema.py": {
+        "manifest_lf_sha256": "5b3696bdb77ee82292f76ec90a3378bba23ef7a2bfe275eeecd33a3ed67e0c9b",
+        "lf_tree_sha256": "5b3696bdb77ee82292f76ec90a3378bba23ef7a2bfe275eeecd33a3ed67e0c9b",
+        "lf_bytes": 148323,
+        "manifest_bytes": 148323,
+        "lf_match": true,
+        "crlf_tree_has_crlf": true,
+        "crlf_tree_lf_normalized_match": true
+      },
+      "tests/fixtures/g09_inventory_native_memory_literals_v1.json": {
+        "manifest_lf_sha256": "ea7d7d143a1c151cd13fd06261c2023952929ec4408a9249e5825087f68873fe",
+        "lf_tree_sha256": "ea7d7d143a1c151cd13fd06261c2023952929ec4408a9249e5825087f68873fe",
+        "lf_bytes": 183259,
+        "manifest_bytes": 183259,
+        "lf_match": true,
+        "crlf_tree_has_crlf": false,
+        "crlf_tree_lf_normalized_match": true
+      },
+      "tests/unit/test_schema_catalog.py": {
+        "manifest_lf_sha256": "4c1081173f1cd4ccc0507e11761d68a9c5dcf790cccaac9dedd7848eabdf8b98",
+        "lf_tree_sha256": "4c1081173f1cd4ccc0507e11761d68a9c5dcf790cccaac9dedd7848eabdf8b98",
+        "lf_bytes": 4399641,
+        "manifest_bytes": 4399641,
+        "lf_match": true,
+        "crlf_tree_has_crlf": true,
+        "crlf_tree_lf_normalized_match": true
+      },
+      "tests/integration/test_management_codec_no_io.py": {
+        "manifest_lf_sha256": "2ca7e0bf8c571cc93044a603b9b3b051dad7645d8119399eaf7c50a696f5178a",
+        "lf_tree_sha256": "2ca7e0bf8c571cc93044a603b9b3b051dad7645d8119399eaf7c50a696f5178a",
+        "lf_bytes": 11134,
+        "manifest_bytes": 11134,
+        "lf_match": true,
+        "crlf_tree_has_crlf": true,
+        "crlf_tree_lf_normalized_match": true
+      }
+    },
+    "codec_all_lf_match": true,
+    "ok": true
+  },
+  "cleanup": {
+    "removed": [
+      "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\tree-lf",
+      "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\tree-crlf",
+      "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\tmp",
+      "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\lf.tar",
+      "D:\\project\\Recoryn\\build\\test-codec-order-s3\\gate-root\\crlf.tar"
+    ],
+    "remaining": [
+      "junit\\b-crlf.xml",
+      "junit\\b-lf.xml",
+      "junit\\new-crlf.xml",
+      "junit\\new-lf.xml",
+      "junit\\r06-lf-nodetect.xml",
+      "junit\\r06-lf.xml",
+      "logs\\b-crlf.stderr.log",
+      "logs\\b-crlf.stdout.log",
+      "logs\\b-lf.stderr.log",
+      "logs\\b-lf.stdout.log",
+      "logs\\driver-b-crlf.log",
+      "logs\\driver-b-lf.log",
+      "logs\\driver-new-crlf.log",
+      "logs\\driver-new-lf.log",
+      "logs\\driver-r06-lf-nodetect.log",
+      "logs\\driver-r06-lf.log",
+      "logs\\new-crlf.stderr.log",
+      "logs\\new-crlf.stdout.log",
+      "logs\\new-lf.stderr.log",
+      "logs\\new-lf.stdout.log",
+      "logs\\prepare.log",
+      "logs\\r06-lf-nodetect.stderr.log",
+      "logs\\r06-lf-nodetect.stdout.log",
+      "logs\\r06-lf.stderr.log",
+      "logs\\r06-lf.stdout.log",
+      "runs\\r06-base-order.txt",
+      "runs\\r06-lf-compare.json",
+      "runs\\r06-lf-nodetect-compare.json",
+      "runs\\r06-lf-nodetect-order.txt",
+      "runs\\r06-lf-nodetect.json",
+      "runs\\r06-lf-order.txt",
+      "runs\\r06-lf.json",
+      "scripts\\compare_order.py",
+      "scripts\\gate.py",
+      "scripts\\run_node.py",
+      "summary.json"
+    ]
+  }
+}

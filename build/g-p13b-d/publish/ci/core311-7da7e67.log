@@ -1,0 +1,942 @@
+﻿2026-12-23T08:17:25.5028286Z Current runner version: '2.338.2'
+2026-12-23T08:17:25.5054747Z ##[group]Runner Image Provisioner
+2026-12-23T08:17:25.5055477Z Hosted Compute Agent
+2026-12-23T08:17:25.5055911Z Version: 20261207.648
+2026-12-23T08:17:25.5056407Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-23T08:17:25.5056955Z Build Date: 2026-12-07T12:11:09Z
+2026-12-23T08:17:25.5057469Z Worker ID: {efac4407-01d4-4e38-8127-6453ea524fd4}
+2026-12-23T08:17:25.5058008Z Region: eastus2
+2026-12-23T08:17:25.5058420Z Cloud: Azure
+2026-12-23T08:17:25.5058880Z ##[endgroup]
+2026-12-23T08:17:25.5060196Z ##[group]Operating System
+2026-12-23T08:17:25.5060945Z Microsoft Windows Server 2025
+2026-12-23T08:17:25.5061669Z 10.0.26100
+2026-12-23T08:17:25.5062258Z Datacenter
+2026-12-23T08:17:25.5062885Z ##[endgroup]
+2026-12-23T08:17:25.5063481Z ##[group]Runner Image
+2026-12-23T08:17:25.5063992Z Image: windows-2025-vs2026
+2026-12-23T08:17:25.5064534Z Version: 20261213.340.1
+2026-12-23T08:17:25.5065782Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261213.340/images/windows/Windows2025-VS2026-Readme.md
+2026-12-23T08:17:25.5067127Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261213.340
+2026-12-23T08:17:25.5067915Z ##[endgroup]
+2026-12-23T08:17:25.5068907Z ##[group]GITHUB_TOKEN Permissions
+2026-12-23T08:17:25.5070579Z Contents: read
+2026-12-23T08:17:25.5071078Z Metadata: read
+2026-12-23T08:17:25.5071551Z ##[endgroup]
+2026-12-23T08:17:25.5073478Z Secret source: Actions
+2026-12-23T08:17:25.5074556Z Cache mode: write
+2026-12-23T08:17:25.5075315Z Prepare workflow directory
+2026-12-23T08:17:25.5353972Z Prepare all required actions
+2026-12-23T08:17:25.5414612Z Getting action download info
+2026-12-23T08:17:25.7747587Z Download action repository 'actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803' (SHA:d23441a48e516b6c34aea4fa41551a30e30af803)
+2026-12-23T08:17:25.8901907Z Download action repository 'actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1' (SHA:ece7cb06caefa5fff74198d8649806c4678c61a1)
+2026-12-23T08:17:26.1537944Z Complete job name: core (3.11)
+2026-12-23T08:17:26.4360828Z ##[group]Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+2026-12-23T08:17:26.4361905Z with:
+2026-12-23T08:17:26.4362246Z   persist-credentials: false
+2026-12-23T08:17:26.4362653Z   repository: gangdonggilstudy/Recoryn
+2026-12-23T08:17:26.4366039Z   token: ***
+2026-12-23T08:17:26.4366370Z   ssh-strict: true
+2026-12-23T08:17:26.4366703Z   ssh-user: git
+2026-12-23T08:17:26.4367021Z   clean: true
+2026-12-23T08:17:26.4367346Z   sparse-checkout-cone-mode: true
+2026-12-23T08:17:26.4367732Z   fetch-depth: 1
+2026-12-23T08:17:26.4368044Z   fetch-tags: false
+2026-12-23T08:17:26.4368366Z   show-progress: true
+2026-12-23T08:17:26.4368696Z   lfs: false
+2026-12-23T08:17:26.4368994Z   submodules: false
+2026-12-23T08:17:26.4369322Z   set-safe-directory: true
+2026-12-23T08:17:26.4369692Z   allow-unsafe-pr-checkout: false
+2026-12-23T08:17:26.4370263Z ##[endgroup]
+2026-12-23T08:17:26.5671037Z Syncing repository: gangdonggilstudy/Recoryn
+2026-12-23T08:17:26.5672640Z ##[group]Getting Git version info
+2026-12-23T08:17:26.5673100Z Working directory is 'D:\a\Recoryn\Recoryn'
+2026-12-23T08:17:26.6269474Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-23T08:17:26.8867361Z git version 2.56.1.windows.2
+2026-12-23T08:17:26.8909777Z ##[endgroup]
+2026-12-23T08:17:26.8925376Z Temporarily overriding HOME='D:\a\_temp\ec30d5e3-bc5d-48b5-bf2e-b9325aab1e22' before making global git config changes
+2026-12-23T08:17:26.8926412Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-23T08:17:26.8933884Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\Recoryn\Recoryn
+2026-12-23T08:17:26.9463983Z Deleting the contents of 'D:\a\Recoryn\Recoryn'
+2026-12-23T08:17:26.9469450Z ##[group]Determining repository object format
+2026-12-23T08:17:26.9471498Z ##[endgroup]
+2026-12-23T08:17:26.9472708Z ##[group]Initializing the repository
+2026-12-23T08:17:26.9479767Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\Recoryn\Recoryn
+2026-12-23T08:17:27.2389233Z Initialized empty Git repository in D:/a/Recoryn/Recoryn/.git/
+2026-12-23T08:17:27.2430644Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/gangdonggilstudy/Recoryn
+2026-12-23T08:17:27.3427150Z ##[endgroup]
+2026-12-23T08:17:27.3428214Z ##[group]Disabling automatic garbage collection
+2026-12-23T08:17:27.3434290Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-23T08:17:27.3829483Z ##[endgroup]
+2026-12-23T08:17:27.3830765Z ##[group]Setting up auth
+2026-12-23T08:17:27.3832007Z Removing SSH command configuration
+2026-12-23T08:17:27.3839853Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-23T08:17:27.4151779Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-23T08:17:29.0064803Z Removing HTTP extra header
+2026-12-23T08:17:29.0073278Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-23T08:17:29.0381985Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-23T08:17:29.5286043Z Removing includeIf entries pointing to credentials config files
+2026-12-23T08:17:29.5299456Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-23T08:17:29.5612790Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-23T08:17:30.0405615Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-859db45d-8d6d-404b-91d4-e8744f39366f.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-23T08:17:30.0733615Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/Recoryn/Recoryn/.git.path D:\a\_temp\git-credentials-859db45d-8d6d-404b-91d4-e8744f39366f.config
+2026-12-23T08:17:30.1038392Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/Recoryn/Recoryn/.git/worktrees/*.path D:\a\_temp\git-credentials-859db45d-8d6d-404b-91d4-e8744f39366f.config
+2026-12-23T08:17:30.1384295Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-859db45d-8d6d-404b-91d4-e8744f39366f.config
+2026-12-23T08:17:30.1698210Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-859db45d-8d6d-404b-91d4-e8744f39366f.config
+2026-12-23T08:17:30.2006327Z ##[endgroup]
+2026-12-23T08:17:30.2006805Z ##[group]Fetching the repository
+2026-12-23T08:17:30.2017446Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +7da7e675067eb9321e8421f6489cc4cbf6cb6c04:refs/remotes/origin/task/g-p13b-d-publish-r2
+2026-12-23T08:17:31.7512336Z From https://github.com/gangdonggilstudy/Recoryn
+2026-12-23T08:17:31.7554687Z  * [new ref]         7da7e675067eb9321e8421f6489cc4cbf6cb6c04 -> origin/task/g-p13b-d-publish-r2
+2026-12-23T08:17:31.7564568Z [command]"C:\Program Files\Git\bin\git.exe" branch --list --remote origin/task/g-p13b-d-publish-r2
+2026-12-23T08:17:31.8444211Z   origin/task/g-p13b-d-publish-r2
+2026-12-23T08:17:31.8491558Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse refs/remotes/origin/task/g-p13b-d-publish-r2
+2026-12-23T08:17:31.8813822Z 7da7e675067eb9321e8421f6489cc4cbf6cb6c04
+2026-12-23T08:17:31.8846998Z ##[endgroup]
+2026-12-23T08:17:31.8847354Z ##[group]Determining the checkout info
+2026-12-23T08:17:31.8848523Z ##[endgroup]
+2026-12-23T08:17:31.8856182Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-23T08:17:31.9770478Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-23T08:17:32.0073360Z ##[group]Checking out the ref
+2026-12-23T08:17:32.0083749Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B task/g-p13b-d-publish-r2 refs/remotes/origin/task/g-p13b-d-publish-r2
+2026-12-23T08:17:32.2908914Z Switched to a new branch 'task/g-p13b-d-publish-r2'
+2026-12-23T08:17:32.2970511Z branch 'task/g-p13b-d-publish-r2' set up to track 'origin/task/g-p13b-d-publish-r2'.
+2026-12-23T08:17:32.3018473Z ##[endgroup]
+2026-12-23T08:17:32.3431992Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-23T08:17:32.3720499Z 7da7e675067eb9321e8421f6489cc4cbf6cb6c04
+2026-12-23T08:17:32.3762030Z ##[group]Removing auth
+2026-12-23T08:17:32.3762555Z Removing SSH command configuration
+2026-12-23T08:17:32.3769642Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-23T08:17:32.4102926Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-23T08:17:33.0079196Z Removing HTTP extra header
+2026-12-23T08:17:33.0079677Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-23T08:17:33.0376255Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-23T08:17:33.5008394Z Removing includeIf entries pointing to credentials config files
+2026-12-23T08:17:33.5017548Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-23T08:17:33.5285638Z includeif.gitdir:D:/a/Recoryn/Recoryn/.git.path
+2026-12-23T08:17:33.5286223Z includeif.gitdir:D:/a/Recoryn/Recoryn/.git/worktrees/*.path
+2026-12-23T08:17:33.5286652Z includeif.gitdir:/github/workspace/.git.path
+2026-12-23T08:17:33.5287056Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-23T08:17:33.5326236Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/Recoryn/Recoryn/.git.path
+2026-12-23T08:17:33.5602301Z D:\a\_temp\git-credentials-859db45d-8d6d-404b-91d4-e8744f39366f.config
+2026-12-23T08:17:33.5644752Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/Recoryn/Recoryn/.git.path D:\a\_temp\git-credentials-859db45d-8d6d-404b-91d4-e8744f39366f.config
+2026-12-23T08:17:33.5965261Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/Recoryn/Recoryn/.git/worktrees/*.path
+2026-12-23T08:17:33.6300265Z D:\a\_temp\git-credentials-859db45d-8d6d-404b-91d4-e8744f39366f.config
+2026-12-23T08:17:33.6349764Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/Recoryn/Recoryn/.git/worktrees/*.path D:\a\_temp\git-credentials-859db45d-8d6d-404b-91d4-e8744f39366f.config
+2026-12-23T08:17:33.6660377Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-23T08:17:33.6927816Z /github/runner_temp/git-credentials-859db45d-8d6d-404b-91d4-e8744f39366f.config
+2026-12-23T08:17:33.6968634Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-859db45d-8d6d-404b-91d4-e8744f39366f.config
+2026-12-23T08:17:33.7277246Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-23T08:17:33.7544417Z /github/runner_temp/git-credentials-859db45d-8d6d-404b-91d4-e8744f39366f.config
+2026-12-23T08:17:33.7584685Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-859db45d-8d6d-404b-91d4-e8744f39366f.config
+2026-12-23T08:17:33.7902032Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-23T08:17:34.2585636Z Removing credentials config 'D:\a\_temp\git-credentials-859db45d-8d6d-404b-91d4-e8744f39366f.config'
+2026-12-23T08:17:34.2595981Z ##[endgroup]
+2026-12-23T08:17:34.3048940Z ##[group]Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+2026-12-23T08:17:34.3049312Z with:
+2026-12-23T08:17:34.3049480Z   python-version: 3.11
+2026-12-23T08:17:34.3049673Z   check-latest: false
+2026-12-23T08:17:34.3051808Z   token: ***
+2026-12-23T08:17:34.3051991Z   update-environment: true
+2026-12-23T08:17:34.3052179Z   allow-prereleases: false
+2026-12-23T08:17:34.3052349Z   freethreaded: false
+2026-12-23T08:17:34.3052539Z ##[endgroup]
+2026-12-23T08:17:34.4527877Z ##[group]Installed versions
+2026-12-23T08:17:34.4651057Z Successfully set up CPython (3.11.9)
+2026-12-23T08:17:34.4651814Z ##[endgroup]
+2026-12-23T08:17:34.5022796Z ##[group]Run python -m pip install -r requirements-dev.txt
+2026-12-23T08:17:34.5023324Z [36;1mpython -m pip install -r requirements-dev.txt[0m
+2026-12-23T08:17:34.5813983Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-23T08:17:34.5814311Z env:
+2026-12-23T08:17:34.5814559Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-23T08:17:34.5814961Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-23T08:17:34.5815324Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-23T08:17:34.5815630Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-23T08:17:34.5815946Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-23T08:17:34.5816191Z ##[endgroup]
+2026-12-23T08:17:42.3889288Z Obtaining file:///D:/a/Recoryn/Recoryn (from -r requirements-dev.txt (line 20))
+2026-12-23T08:17:42.3959413Z   Installing build dependencies: started
+2026-12-23T08:17:49.0440349Z   Installing build dependencies: finished with status 'done'
+2026-12-23T08:17:49.0454447Z   Checking if build backend supports build_editable: started
+2026-12-23T08:17:49.5708718Z   Checking if build backend supports build_editable: finished with status 'done'
+2026-12-23T08:17:49.5744498Z   Getting requirements to build editable: started
+2026-12-23T08:17:50.0528035Z   Getting requirements to build editable: finished with status 'done'
+2026-12-23T08:17:50.0552941Z   Preparing editable metadata (pyproject.toml): started
+2026-12-23T08:17:50.3900745Z   Preparing editable metadata (pyproject.toml): finished with status 'done'
+2026-12-23T08:17:50.6536991Z Collecting PySide6-Essentials==6.12.0 (from -r D:\a\Recoryn\Recoryn\requirements-desktop.txt (line 2))
+2026-12-23T08:17:50.8552012Z   Downloading pyside6_essentials-6.12.0-cp310-abi3-win_amd64.whl.metadata (3.9 kB)
+2026-12-23T08:17:50.9533578Z Collecting PySide6-Addons==6.12.0 (from -r D:\a\Recoryn\Recoryn\requirements-desktop.txt (line 3))
+2026-12-23T08:17:50.9654698Z   Downloading pyside6_addons-6.12.0-cp310-abi3-win_amd64.whl.metadata (4.4 kB)
+2026-12-23T08:17:51.1088503Z Collecting shiboken6==6.12.0 (from -r D:\a\Recoryn\Recoryn\requirements-desktop.txt (line 4))
+2026-12-23T08:17:51.1306007Z   Downloading shiboken6-6.12.0-cp310-abi3-win_amd64.whl.metadata (2.6 kB)
+2026-12-23T08:17:51.3038296Z Collecting colorama==0.4.6 (from -r requirements-dev.txt (line 3))
+2026-12-23T08:17:51.3814283Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-12-23T08:17:52.0615023Z Collecting coverage==7.17.3 (from -r requirements-dev.txt (line 4))
+2026-12-23T08:17:52.0746572Z   Downloading coverage-7.17.3-cp311-cp311-win_amd64.whl.metadata (8.5 kB)
+2026-12-23T08:17:52.5679887Z Collecting hypothesis==6.170.15 (from -r requirements-dev.txt (line 5))
+2026-12-23T08:17:52.5782140Z   Downloading hypothesis-6.170.15-cp311-cp311-win_amd64.whl.metadata (5.6 kB)
+2026-12-23T08:17:52.6153098Z Collecting iniconfig==2.3.1 (from -r requirements-dev.txt (line 6))
+2026-12-23T08:17:52.6336912Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-23T08:17:53.0237385Z Collecting librt==0.16.0 (from -r requirements-dev.txt (line 7))
+2026-12-23T08:17:53.0329557Z   Downloading librt-0.16.0-cp311-cp311-win_amd64.whl.metadata (1.3 kB)
+2026-12-23T08:17:53.2709634Z Collecting mypy==1.20.2 (from -r requirements-dev.txt (line 8))
+2026-12-23T08:17:53.3333791Z   Downloading mypy-1.20.2-cp311-cp311-win_amd64.whl.metadata (2.4 kB)
+2026-12-23T08:17:53.4328089Z Collecting mypy_extensions==1.2.0 (from -r requirements-dev.txt (line 9))
+2026-12-23T08:17:53.4414379Z   Downloading mypy_extensions-1.2.0-py3-none-any.whl.metadata (1.1 kB)
+2026-12-23T08:17:54.1965136Z Collecting numpy==2.3.5 (from -r requirements-dev.txt (line 10))
+2026-12-23T08:17:54.2371728Z   Downloading numpy-2.3.5-cp311-cp311-win_amd64.whl.metadata (60 kB)
+2026-12-23T08:17:55.3921688Z Collecting packaging==26.3 (from -r requirements-dev.txt (line 11))
+2026-12-23T08:17:55.4018925Z   Downloading packaging-26.3-py3-none-any.whl.metadata (3.5 kB)
+2026-12-23T08:17:55.6381652Z Collecting pathspec==1.1.1 (from -r requirements-dev.txt (line 12))
+2026-12-23T08:17:55.6477289Z   Downloading pathspec-1.1.1-py3-none-any.whl.metadata (14 kB)
+2026-12-23T08:17:55.6907706Z Collecting pluggy==1.7.0 (from -r requirements-dev.txt (line 13))
+2026-12-23T08:17:55.7002545Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-23T08:17:56.2361666Z Collecting Pygments==2.21.0 (from -r requirements-dev.txt (line 14))
+2026-12-23T08:17:56.2446488Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-23T08:17:56.3634367Z Collecting pytest==9.2.0 (from -r requirements-dev.txt (line 15))
+2026-12-23T08:17:56.3832756Z   Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+2026-12-23T08:17:56.8527228Z Collecting pytest-cov==7.1.0 (from -r requirements-dev.txt (line 16))
+2026-12-23T08:17:56.8608873Z   Downloading pytest_cov-7.1.0-py3-none-any.whl.metadata (32 kB)
+2026-12-23T08:17:57.4104795Z Collecting ruff==0.15.22 (from -r requirements-dev.txt (line 17))
+2026-12-23T08:17:57.4204401Z   Downloading ruff-0.15.22-py3-none-win_amd64.whl.metadata (27 kB)
+2026-12-23T08:17:57.4553603Z Collecting sortedcontainers==2.4.0 (from -r requirements-dev.txt (line 18))
+2026-12-23T08:17:57.4632096Z   Downloading sortedcontainers-2.4.0-py2.py3-none-any.whl.metadata (10 kB)
+2026-12-23T08:17:57.4990607Z Collecting typing_extensions==4.16.0 (from -r requirements-dev.txt (line 19))
+2026-12-23T08:17:57.5067793Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-23T08:17:57.5423353Z Downloading pyside6_essentials-6.12.0-cp310-abi3-win_amd64.whl (82.2 MB)
+2026-12-23T08:18:00.5220488Z    ---------------------------------------- 82.2/82.2 MB 27.6 MB/s  0:00:02
+2026-12-23T08:18:00.6527753Z Downloading pyside6_addons-6.12.0-cp310-abi3-win_amd64.whl (40.5 MB)
+2026-12-23T08:18:01.3206089Z    ---------------------------------------- 40.5/40.5 MB 59.9 MB/s  0:00:00
+2026-12-23T08:18:01.4204054Z Downloading shiboken6-6.12.0-cp310-abi3-win_amd64.whl (1.3 MB)
+2026-12-23T08:18:01.5055052Z    ---------------------------------------- 1.3/1.3 MB 12.9 MB/s  0:00:00
+2026-12-23T08:18:01.5136090Z Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-23T08:18:01.5343472Z Downloading coverage-7.17.3-cp311-cp311-win_amd64.whl (230 kB)
+2026-12-23T08:18:01.5554522Z Downloading hypothesis-6.170.15-cp311-cp311-win_amd64.whl (693 kB)
+2026-12-23T08:18:01.6332245Z    ---------------------------------------- 693.9/693.9 kB 5.5 MB/s  0:00:00
+2026-12-23T08:18:01.6411328Z Downloading sortedcontainers-2.4.0-py2.py3-none-any.whl (29 kB)
+2026-12-23T08:18:01.6668526Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-23T08:18:01.6877357Z Downloading librt-0.16.0-cp311-cp311-win_amd64.whl (125 kB)
+2026-12-23T08:18:01.7858284Z Downloading mypy-1.20.2-cp311-cp311-win_amd64.whl (10.8 MB)
+2026-12-23T08:18:01.8726817Z    ---------------------------------------- 10.8/10.8 MB 135.7 MB/s  0:00:00
+2026-12-23T08:18:01.8806725Z Downloading mypy_extensions-1.2.0-py3-none-any.whl (5.1 kB)
+2026-12-23T08:18:02.1091178Z Downloading numpy-2.3.5-cp311-cp311-win_amd64.whl (13.1 MB)
+2026-12-23T08:18:02.1714072Z    ---------------------------------------- 13.1/13.1 MB 206.7 MB/s  0:00:00
+2026-12-23T08:18:02.1795473Z Downloading packaging-26.3-py3-none-any.whl (129 kB)
+2026-12-23T08:18:02.2003264Z Downloading pathspec-1.1.1-py3-none-any.whl (57 kB)
+2026-12-23T08:18:02.2962480Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-23T08:18:02.3186725Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-23T08:18:02.3777712Z    ---------------------------------------- 1.3/1.3 MB 21.0 MB/s  0:00:00
+2026-12-23T08:18:02.3861406Z Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+2026-12-23T08:18:02.4154459Z Downloading pytest_cov-7.1.0-py3-none-any.whl (22 kB)
+2026-12-23T08:18:02.4355090Z Downloading ruff-0.15.22-py3-none-win_amd64.whl (11.9 MB)
+2026-12-23T08:18:02.5270990Z    ---------------------------------------- 11.9/11.9 MB 125.6 MB/s  0:00:00
+2026-12-23T08:18:02.5350793Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-23T08:18:03.0256059Z Building wheels for collected packages: recoryn
+2026-12-23T08:18:03.0285967Z   Building editable for recoryn (pyproject.toml): started
+2026-12-23T08:18:03.5055533Z   Building editable for recoryn (pyproject.toml): finished with status 'done'
+2026-12-23T08:18:03.5086933Z   Created wheel for recoryn: filename=recoryn-0.2.0.dev2-0.editable-py3-none-any.whl size=9260 sha256=6098ab3a9495fc8a9f81472a642c33c4453bafe93ff033965b440c2a9c85b4df
+2026-12-23T08:18:03.5088111Z   Stored in directory: C:\Users\runneradmin\AppData\Local\Temp\pip-ephem-wheel-cache-y6vai8ht\wheels\44\d4\19\da24398f5e2d3aa9cdd555b37706b139c1ee5df0e61a7fef48
+2026-12-23T08:18:03.5112232Z Successfully built recoryn
+2026-12-23T08:18:03.5827688Z Installing collected packages: sortedcontainers, typing_extensions, shiboken6, ruff, recoryn, Pygments, pluggy, pathspec, packaging, numpy, mypy_extensions, librt, iniconfig, hypothesis, coverage, colorama, pytest, PySide6-Essentials, mypy, pytest-cov, PySide6-Addons
+2026-12-23T08:18:27.6063764Z 
+2026-12-23T08:18:27.6080636Z Successfully installed PySide6-Addons-6.12.0 PySide6-Essentials-6.12.0 Pygments-2.21.0 colorama-0.4.6 coverage-7.17.3 hypothesis-6.170.15 iniconfig-2.3.1 librt-0.16.0 mypy-1.20.2 mypy_extensions-1.2.0 numpy-2.3.5 packaging-26.3 pathspec-1.1.1 pluggy-1.7.0 pytest-9.2.0 pytest-cov-7.1.0 recoryn-0.2.0.dev2 ruff-0.15.22 shiboken6-6.12.0 sortedcontainers-2.4.0 typing_extensions-4.16.0
+2026-12-23T08:18:28.0466110Z ##[group]Run python -m ruff check src tests scripts packaging
+2026-12-23T08:18:28.0466566Z [36;1mpython -m ruff check src tests scripts packaging[0m
+2026-12-23T08:18:28.0527267Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-23T08:18:28.0527562Z env:
+2026-12-23T08:18:28.0527800Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-23T08:18:28.0528162Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-23T08:18:28.0528509Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-23T08:18:28.0528820Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-23T08:18:28.0529140Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-23T08:18:28.0529393Z ##[endgroup]
+2026-12-23T08:18:28.5047116Z All checks passed!
+2026-12-23T08:18:28.6340045Z ##[group]Run python -m ruff format --check src tests scripts packaging
+2026-12-23T08:18:28.6340527Z [36;1mpython -m ruff format --check src tests scripts packaging[0m
+2026-12-23T08:18:28.6401957Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-23T08:18:28.6402283Z env:
+2026-12-23T08:18:28.6402524Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-23T08:18:28.6402889Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-23T08:18:28.6403256Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-23T08:18:28.6403565Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-23T08:18:28.6403914Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-23T08:18:28.6404155Z ##[endgroup]
+2026-12-23T08:18:29.0496479Z 248 files already formatted
+2026-12-23T08:18:29.1625668Z ##[group]Run $env:MYPYPATH = 'src'
+2026-12-23T08:18:29.1626016Z [36;1m$env:MYPYPATH = 'src'[0m
+2026-12-23T08:18:29.1626263Z [36;1mpython -m mypy src/recoryn scripts packaging[0m
+2026-12-23T08:18:29.1688538Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-23T08:18:29.1688846Z env:
+2026-12-23T08:18:29.1689072Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-23T08:18:29.1689440Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-23T08:18:29.1689781Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-23T08:18:29.1690090Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-23T08:18:29.1690395Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-23T08:18:29.1690638Z ##[endgroup]
+2026-12-23T08:18:35.7310828Z Success: no issues found in 100 source files
+2026-12-23T08:18:35.8543941Z ##[group]Run python -m pytest -q -p no:cacheprovider -W error::ResourceWarning --cov=recoryn --cov-branch --cov-report=term-missing --cov-report=json:coverage.json --cov-fail-under=85
+2026-12-23T08:18:35.8545002Z [36;1mpython -m pytest -q -p no:cacheprovider -W error::ResourceWarning --cov=recoryn --cov-branch --cov-report=term-missing --cov-report=json:coverage.json --cov-fail-under=85[0m
+2026-12-23T08:18:35.8603544Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-23T08:18:35.8603828Z env:
+2026-12-23T08:18:35.8604047Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-23T08:18:35.8604407Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-23T08:18:35.8604758Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-23T08:18:35.8605069Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-23T08:18:35.8605424Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-23T08:18:35.8605697Z   QT_QPA_PLATFORM: offscreen
+2026-12-23T08:18:35.8605878Z   HF_HUB_OFFLINE: 1
+2026-12-23T08:18:35.8606046Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-23T08:18:35.8606233Z ##[endgroup]
+2026-12-23T08:19:10.9834259Z ........................................................................ [  0%]
+2026-12-23T08:19:31.1263527Z ........................................................................ [  0%]
+2026-12-23T08:19:59.5538142Z ........................................................................ [  0%]
+2026-12-23T08:20:38.2265650Z ........................................................................ [  0%]
+2026-12-23T08:21:00.9908431Z ........................................................................ [  1%]
+2026-12-23T08:21:24.6046339Z ........................................................................ [  1%]
+2026-12-23T08:21:57.2229873Z ........................................................................ [  1%]
+2026-12-23T08:22:45.0154000Z ........................................................................ [  1%]
+2026-12-23T08:22:54.2798815Z ........................................................................ [  2%]
+2026-12-23T08:23:07.5301841Z ........................................................................ [  2%]
+2026-12-23T08:23:20.2467035Z ........................................................................ [  2%]
+2026-12-23T08:23:36.9552578Z ........................................................................ [  2%]
+2026-12-23T08:23:56.0382986Z ........................................................................ [  2%]
+2026-12-23T08:23:56.2529887Z ........................................................................ [  3%]
+2026-12-23T08:23:56.4609516Z ........................................................................ [  3%]
+2026-12-23T08:23:56.6761883Z ........................................................................ [  3%]
+2026-12-23T08:23:58.9072644Z ........................................................................ [  3%]
+2026-12-23T08:24:15.0769932Z ........................................................................ [  4%]
+2026-12-23T08:24:28.6843483Z ........................................................................ [  4%]
+2026-12-23T08:24:37.8902032Z ........................................................................ [  4%]
+2026-12-23T08:24:48.8760488Z ........................................................................ [  4%]
+2026-12-23T08:25:01.3247974Z ........................................................................ [  4%]
+2026-12-23T08:25:13.5058569Z ........................................................................ [  5%]
+2026-12-23T08:25:23.1703382Z ........................................................................ [  5%]
+2026-12-23T08:25:39.1268427Z ........................................................................ [  5%]
+2026-12-23T08:26:08.2336668Z ........................................................................ [  5%]
+2026-12-23T08:26:21.8445114Z ........................................................................ [  6%]
+2026-12-23T08:26:27.3440104Z ........................................................................ [  6%]
+2026-12-23T08:26:27.5078835Z ........................................................................ [  6%]
+2026-12-23T08:26:27.6783384Z ........................................................................ [  6%]
+2026-12-23T08:26:27.8436641Z ........................................................................ [  7%]
+2026-12-23T08:26:28.0064182Z ........................................................................ [  7%]
+2026-12-23T08:27:24.6566891Z ........................................................................ [  7%]
+2026-12-23T08:27:44.0785773Z ........................................................................ [  7%]
+2026-12-23T08:27:59.7435451Z ........................................................................ [  7%]
+2026-12-23T08:28:20.3102000Z ........................................................................ [  8%]
+2026-12-23T08:28:34.0485767Z ........................................................................ [  8%]
+2026-12-23T08:28:48.2881324Z ........................................................................ [  8%]
+2026-12-23T08:29:22.4865054Z ........................................................................ [  8%]
+2026-12-23T08:29:43.9765602Z ........................................................................ [  9%]
+2026-12-23T08:29:53.2787748Z ........................................................................ [  9%]
+2026-12-23T08:30:13.0338293Z ........................................................................ [  9%]
+2026-12-23T08:30:28.0186538Z ........................................................................ [  9%]
+2026-12-23T08:30:51.7843472Z ........................................................................ [  9%]
+2026-12-23T08:33:34.8547557Z ........................................................................ [ 10%]
+2026-12-23T08:33:55.8883211Z ........................................................................ [ 10%]
+2026-12-23T08:33:57.4944442Z ........................................................................ [ 10%]
+2026-12-23T08:34:00.5829046Z ........................................................................ [ 10%]
+2026-12-23T08:34:11.8731297Z ........................................................................ [ 11%]
+2026-12-23T08:34:25.3510862Z ........................................................................ [ 11%]
+2026-12-23T08:34:56.9654559Z ........................................................................ [ 11%]
+2026-12-23T08:35:25.2223169Z ........................................................................ [ 11%]
+2026-12-23T08:36:04.6529643Z ........................................................................ [ 11%]
+2026-12-23T08:36:14.1074802Z ........................................................................ [ 12%]
+2026-12-23T08:36:23.7859577Z ........................................................................ [ 12%]
+2026-12-23T08:36:25.6572631Z ........................................................................ [ 12%]
+2026-12-23T08:36:29.5591983Z ........................................................................ [ 12%]
+2026-12-23T08:36:35.8294288Z ........................................................................ [ 13%]
+2026-12-23T08:36:37.9194778Z ........................................................................ [ 13%]
+2026-12-23T08:36:47.5669546Z ........................................................................ [ 13%]
+2026-12-23T08:36:54.5197121Z ........................................................................ [ 13%]
+2026-12-23T08:37:03.5352199Z ........................................................................ [ 14%]
+2026-12-23T08:37:48.9316698Z ........................................................................ [ 14%]
+2026-12-23T08:38:16.8879877Z ........................................................................ [ 14%]
+2026-12-23T08:38:42.0779300Z ........................................................................ [ 14%]
+2026-12-23T08:39:58.1803022Z ........................................................................ [ 14%]
+2026-12-23T08:40:37.9243755Z ........................................................................ [ 15%]
+2026-12-23T08:40:55.8650025Z ........................................................................ [ 15%]
+2026-12-23T08:40:56.0155078Z ........................................................................ [ 15%]
+2026-12-23T08:40:56.2710499Z ........................................................................ [ 15%]
+2026-12-23T08:40:56.5522710Z ........................................................................ [ 16%]
+2026-12-23T08:40:58.1946634Z ........................................................................ [ 16%]
+2026-12-23T08:41:20.8712706Z ........................................................................ [ 16%]
+2026-12-23T08:45:45.1847285Z .................F...................................................... [ 16%]
+2026-12-23T08:46:32.1011896Z ........................................................................ [ 16%]
+2026-12-23T08:47:00.6003033Z ........................................................................ [ 17%]
+2026-12-23T08:47:16.9991898Z ........................................................................ [ 17%]
+2026-12-23T08:47:36.6964290Z ........................................................................ [ 17%]
+2026-12-23T08:47:54.3198427Z ........................................................................ [ 17%]
+2026-12-23T08:48:10.1723513Z ........................................................................ [ 18%]
+2026-12-23T08:48:28.4760589Z ........................................................................ [ 18%]
+2026-12-23T08:49:01.9080575Z ........................................................................ [ 18%]
+2026-12-23T08:49:38.8718848Z ........................................................................ [ 18%]
+2026-12-23T08:49:52.8926163Z ........................................................................ [ 19%]
+2026-12-23T08:50:07.9249339Z ........................................................................ [ 19%]
+2026-12-23T08:50:21.5639950Z ........................................................................ [ 19%]
+2026-12-23T08:55:11.6599160Z ........................................................................ [ 19%]
+2026-12-23T08:56:07.7977598Z ........................................................................ [ 19%]
+2026-12-23T08:56:08.1797051Z ........................................................................ [ 20%]
+2026-12-23T08:56:08.5516382Z ........................................................................ [ 20%]
+2026-12-23T08:56:08.9923178Z ........................................................................ [ 20%]
+2026-12-23T08:56:09.3255252Z ........................................................................ [ 20%]
+2026-12-23T08:56:09.6620471Z ........................................................................ [ 21%]
+2026-12-23T08:56:10.2273048Z ........................................................................ [ 21%]
+2026-12-23T08:56:10.7803378Z ........................................................................ [ 21%]
+2026-12-23T08:56:11.4471691Z ........................................................................ [ 21%]
+2026-12-23T08:56:11.9341338Z ........................................................................ [ 21%]
+2026-12-23T08:56:12.3851198Z ........................................................................ [ 22%]
+2026-12-23T08:56:13.1718539Z ........................................................................ [ 22%]
+2026-12-23T08:56:18.2428604Z ........................................................................ [ 22%]
+2026-12-23T08:56:18.3842432Z ........................................................................ [ 22%]
+2026-12-23T08:56:18.5312470Z ........................................................................ [ 23%]
+2026-12-23T08:56:18.8527780Z ........................................................................ [ 23%]
+2026-12-23T08:56:19.0475803Z ........................................................................ [ 23%]
+2026-12-23T08:56:19.1905405Z ........................................................................ [ 23%]
+2026-12-23T08:56:19.3805403Z ........................................................................ [ 23%]
+2026-12-23T08:56:19.7072367Z ........................................................................ [ 24%]
+2026-12-23T08:56:19.8502289Z ........................................................................ [ 24%]
+2026-12-23T08:56:19.9949272Z ........................................................................ [ 24%]
+2026-12-23T08:56:20.3161944Z ........................................................................ [ 24%]
+2026-12-23T08:56:20.5086764Z ........................................................................ [ 25%]
+2026-12-23T08:56:20.6454972Z ........................................................................ [ 25%]
+2026-12-23T08:56:20.8093808Z ........................................................................ [ 25%]
+2026-12-23T08:56:21.0513470Z ........................................................................ [ 25%]
+2026-12-23T08:56:21.1556650Z ........................................................................ [ 26%]
+2026-12-23T08:56:21.2597889Z ........................................................................ [ 26%]
+2026-12-23T08:56:21.3611709Z ........................................................................ [ 26%]
+2026-12-23T08:56:21.4680288Z ........................................................................ [ 26%]
+2026-12-23T08:56:21.5808099Z ........................................................................ [ 26%]
+2026-12-23T08:56:21.6928531Z ........................................................................ [ 27%]
+2026-12-23T08:56:21.8031578Z ........................................................................ [ 27%]
+2026-12-23T08:56:21.9137403Z ........................................................................ [ 27%]
+2026-12-23T08:56:22.0355774Z ........................................................................ [ 27%]
+2026-12-23T08:56:22.1464870Z ........................................................................ [ 28%]
+2026-12-23T08:56:22.2581448Z ........................................................................ [ 28%]
+2026-12-23T08:56:22.3696008Z ........................................................................ [ 28%]
+2026-12-23T08:56:22.4823134Z ........................................................................ [ 28%]
+2026-12-23T08:56:22.6010973Z ........................................................................ [ 28%]
+2026-12-23T08:56:22.7145114Z ........................................................................ [ 29%]
+2026-12-23T08:56:22.8279177Z ........................................................................ [ 29%]
+2026-12-23T08:56:22.9378207Z ........................................................................ [ 29%]
+2026-12-23T08:56:23.0493966Z ........................................................................ [ 29%]
+2026-12-23T08:56:23.1644231Z ........................................................................ [ 30%]
+2026-12-23T08:56:23.2748178Z ........................................................................ [ 30%]
+2026-12-23T08:56:23.3879010Z ........................................................................ [ 30%]
+2026-12-23T08:56:23.5011812Z ........................................................................ [ 30%]
+2026-12-23T08:56:23.6114708Z ........................................................................ [ 30%]
+2026-12-23T08:56:23.7262293Z ........................................................................ [ 31%]
+2026-12-23T08:56:23.8406166Z ........................................................................ [ 31%]
+2026-12-23T08:56:24.0349445Z ........................................................................ [ 31%]
+2026-12-23T08:56:24.1349416Z ........................................................................ [ 31%]
+2026-12-23T08:56:24.2377203Z ........................................................................ [ 32%]
+2026-12-23T08:56:24.3398734Z ........................................................................ [ 32%]
+2026-12-23T08:56:24.4386700Z ........................................................................ [ 32%]
+2026-12-23T08:56:24.5406074Z ........................................................................ [ 32%]
+2026-12-23T08:56:24.6640009Z ........................................................................ [ 33%]
+2026-12-23T08:56:34.0557756Z ........................................................................ [ 33%]
+2026-12-23T08:56:34.2994047Z ........................................................................ [ 33%]
+2026-12-23T08:56:34.5383858Z ........................................................................ [ 33%]
+2026-12-23T08:56:34.7851943Z ........................................................................ [ 33%]
+2026-12-23T08:56:35.0242566Z ........................................................................ [ 34%]
+2026-12-23T08:56:35.2671158Z ........................................................................ [ 34%]
+2026-12-23T08:56:35.5053777Z ........................................................................ [ 34%]
+2026-12-23T08:56:35.7492188Z ........................................................................ [ 34%]
+2026-12-23T08:56:35.9905751Z ........................................................................ [ 35%]
+2026-12-23T08:56:36.2311110Z ........................................................................ [ 35%]
+2026-12-23T08:56:36.4738977Z ........................................................................ [ 35%]
+2026-12-23T08:56:36.7158318Z ........................................................................ [ 35%]
+2026-12-23T08:56:36.9605013Z ........................................................................ [ 35%]
+2026-12-23T08:56:37.1974420Z ........................................................................ [ 36%]
+2026-12-23T08:56:37.4383663Z ........................................................................ [ 36%]
+2026-12-23T08:56:37.6809489Z ........................................................................ [ 36%]
+2026-12-23T08:56:37.9311693Z ........................................................................ [ 36%]
+2026-12-23T08:56:38.1825904Z ........................................................................ [ 37%]
+2026-12-23T08:56:38.4232316Z ........................................................................ [ 37%]
+2026-12-23T08:56:38.6710402Z ........................................................................ [ 37%]
+2026-12-23T08:56:38.9123734Z ........................................................................ [ 37%]
+2026-12-23T08:56:39.1624188Z ........................................................................ [ 38%]
+2026-12-23T08:56:39.4056171Z ........................................................................ [ 38%]
+2026-12-23T08:56:39.6432124Z ........................................................................ [ 38%]
+2026-12-23T08:56:39.8814159Z ........................................................................ [ 38%]
+2026-12-23T08:56:40.1190726Z ........................................................................ [ 38%]
+2026-12-23T08:56:40.3662158Z ........................................................................ [ 39%]
+2026-12-23T08:56:40.6062840Z ........................................................................ [ 39%]
+2026-12-23T08:56:40.8457123Z ........................................................................ [ 39%]
+2026-12-23T08:56:41.0841857Z ........................................................................ [ 39%]
+2026-12-23T08:56:41.3387799Z ........................................................................ [ 40%]
+2026-12-23T08:56:41.5794275Z ........................................................................ [ 40%]
+2026-12-23T08:56:41.8194630Z ........................................................................ [ 40%]
+2026-12-23T08:56:42.0587811Z ........................................................................ [ 40%]
+2026-12-23T08:56:42.2952189Z ........................................................................ [ 40%]
+2026-12-23T08:56:42.5411630Z ........................................................................ [ 41%]
+2026-12-23T08:56:42.7850460Z ........................................................................ [ 41%]
+2026-12-23T08:56:43.0139623Z ........................................................................ [ 41%]
+2026-12-23T08:56:43.2200248Z ........................................................................ [ 41%]
+2026-12-23T08:56:43.4243571Z ........................................................................ [ 42%]
+2026-12-23T08:56:43.6376703Z ........................................................................ [ 42%]
+2026-12-23T08:56:43.8447733Z ........................................................................ [ 42%]
+2026-12-23T08:56:44.0533546Z ........................................................................ [ 42%]
+2026-12-23T08:56:44.2598146Z ........................................................................ [ 42%]
+2026-12-23T08:56:44.4655038Z ........................................................................ [ 43%]
+2026-12-23T08:56:44.6824718Z ........................................................................ [ 43%]
+2026-12-23T08:56:44.8887497Z ........................................................................ [ 43%]
+2026-12-23T08:56:45.1008847Z ........................................................................ [ 43%]
+2026-12-23T08:56:45.3105840Z ........................................................................ [ 44%]
+2026-12-23T08:56:45.5186822Z ........................................................................ [ 44%]
+2026-12-23T08:56:45.7348354Z ........................................................................ [ 44%]
+2026-12-23T08:56:45.9226010Z ........................................................................ [ 44%]
+2026-12-23T08:56:46.1078250Z ........................................................................ [ 45%]
+2026-12-23T08:56:46.2984475Z ........................................................................ [ 45%]
+2026-12-23T08:56:46.4864780Z ........................................................................ [ 45%]
+2026-12-23T08:56:46.6710103Z ........................................................................ [ 45%]
+2026-12-23T08:57:52.9006612Z ........................................................................ [ 45%]
+2026-12-23T08:57:53.0372661Z ........................................................................ [ 46%]
+2026-12-23T08:57:53.1749354Z ........................................................................ [ 46%]
+2026-12-23T08:57:53.3125663Z ........................................................................ [ 46%]
+2026-12-23T08:57:53.4552164Z ........................................................................ [ 46%]
+2026-12-23T08:57:53.5985998Z ........................................................................ [ 47%]
+2026-12-23T08:57:53.7473267Z ........................................................................ [ 47%]
+2026-12-23T08:57:53.8903360Z ........................................................................ [ 47%]
+2026-12-23T08:57:54.0351409Z ........................................................................ [ 47%]
+2026-12-23T08:57:54.1765088Z ........................................................................ [ 47%]
+2026-12-23T08:57:54.3190976Z ........................................................................ [ 48%]
+2026-12-23T08:57:54.4608027Z ........................................................................ [ 48%]
+2026-12-23T08:57:54.6023657Z ........................................................................ [ 48%]
+2026-12-23T08:57:56.9153722Z ........................................................................ [ 48%]
+2026-12-23T08:57:59.7698130Z ........................................................................ [ 49%]
+2026-12-23T08:58:02.9487483Z ........................................................................ [ 49%]
+2026-12-23T08:58:06.0672163Z ........................................................................ [ 49%]
+2026-12-23T08:58:09.4102907Z ........................................................................ [ 49%]
+2026-12-23T08:58:12.0434003Z ........................................................................ [ 49%]
+2026-12-23T08:58:15.2424878Z ........................................................................ [ 50%]
+2026-12-23T08:58:18.5496981Z ........................................................................ [ 50%]
+2026-12-23T08:58:20.9639064Z ........................................................................ [ 50%]
+2026-12-23T08:58:23.0158804Z ........................................................................ [ 50%]
+2026-12-23T08:58:26.0707936Z ........................................................................ [ 51%]
+2026-12-23T08:58:30.3493868Z ........................................................................ [ 51%]
+2026-12-23T08:58:33.3514205Z ........................................................................ [ 51%]
+2026-12-23T08:58:36.1971173Z ........................................................................ [ 51%]
+2026-12-23T08:58:39.6937800Z ........................................................................ [ 52%]
+2026-12-23T08:58:43.6179739Z ........................................................................ [ 52%]
+2026-12-23T08:58:46.4763051Z ........................................................................ [ 52%]
+2026-12-23T08:58:49.6042053Z ........................................................................ [ 52%]
+2026-12-23T08:58:53.2600196Z ........................................................................ [ 52%]
+2026-12-23T08:58:58.1807907Z ........................................................................ [ 53%]
+2026-12-23T08:59:02.2072625Z ........................................................................ [ 53%]
+2026-12-23T08:59:04.9894709Z ........................................................................ [ 53%]
+2026-12-23T08:59:08.9711860Z ........................................................................ [ 53%]
+2026-12-23T08:59:12.4656302Z ........................................................................ [ 54%]
+2026-12-23T08:59:14.7215479Z ........................................................................ [ 54%]
+2026-12-23T08:59:18.6210368Z ........................................................................ [ 54%]
+2026-12-23T08:59:21.3587829Z ........................................................................ [ 54%]
+2026-12-23T08:59:24.6642414Z ........................................................................ [ 54%]
+2026-12-23T08:59:28.0865190Z ........................................................................ [ 55%]
+2026-12-23T08:59:32.3651032Z ........................................................................ [ 55%]
+2026-12-23T08:59:37.1389510Z ........................................................................ [ 55%]
+2026-12-23T08:59:41.4930563Z ........................................................................ [ 55%]
+2026-12-23T08:59:45.3581619Z ........................................................................ [ 56%]
+2026-12-23T08:59:48.3932000Z ........................................................................ [ 56%]
+2026-12-23T08:59:51.6714643Z ........................................................................ [ 56%]
+2026-12-23T08:59:54.0643969Z ........................................................................ [ 56%]
+2026-12-23T08:59:57.2288049Z ........................................................................ [ 57%]
+2026-12-23T09:00:00.5311895Z ........................................................................ [ 57%]
+2026-12-23T09:00:02.8162670Z ........................................................................ [ 57%]
+2026-12-23T09:00:05.9370721Z ........................................................................ [ 57%]
+2026-12-23T09:00:06.1723747Z ........................................................................ [ 57%]
+2026-12-23T09:00:06.4050309Z ........................................................................ [ 58%]
+2026-12-23T09:00:06.6421472Z ........................................................................ [ 58%]
+2026-12-23T09:00:06.8647220Z ........................................................................ [ 58%]
+2026-12-23T09:00:07.0795962Z ........................................................................ [ 58%]
+2026-12-23T09:00:07.3003477Z ........................................................................ [ 59%]
+2026-12-23T09:00:07.5200405Z ........................................................................ [ 59%]
+2026-12-23T09:00:07.7391072Z ........................................................................ [ 59%]
+2026-12-23T09:00:07.9594590Z ........................................................................ [ 59%]
+2026-12-23T09:00:08.1802004Z ........................................................................ [ 59%]
+2026-12-23T09:00:08.4044447Z ........................................................................ [ 60%]
+2026-12-23T09:00:08.6278354Z ........................................................................ [ 60%]
+2026-12-23T09:00:08.8434067Z ........................................................................ [ 60%]
+2026-12-23T09:00:09.0599823Z ........................................................................ [ 60%]
+2026-12-23T09:00:09.8858965Z ........................................................................ [ 61%]
+2026-12-23T09:00:10.1050511Z ........................................................................ [ 61%]
+2026-12-23T09:00:10.3221795Z ........................................................................ [ 61%]
+2026-12-23T09:00:10.5617666Z ........................................................................ [ 61%]
+2026-12-23T09:00:10.8241580Z ........................................................................ [ 61%]
+2026-12-23T09:08:33.5522003Z ........................................................................ [ 62%]
+2026-12-23T09:09:05.0763497Z ........................................................................ [ 62%]
+2026-12-23T09:09:34.1180714Z ........................................................................ [ 62%]
+2026-12-23T09:10:09.8089758Z ........................................................................ [ 62%]
+2026-12-23T09:10:53.0233797Z ........................................................................ [ 63%]
+2026-12-23T09:11:27.4922565Z ........................................................................ [ 63%]
+2026-12-23T09:12:02.4225549Z ........................................................................ [ 63%]
+2026-12-23T09:12:46.1339773Z ........................................................................ [ 63%]
+2026-12-23T09:13:19.2771227Z ........................................................................ [ 64%]
+2026-12-23T09:13:39.6661776Z ........................................................................ [ 64%]
+2026-12-23T09:13:48.6270215Z ........................................................................ [ 64%]
+2026-12-23T09:14:09.4393452Z ........................................................................ [ 64%]
+2026-12-23T09:14:24.9013655Z ........................................................................ [ 64%]
+2026-12-23T09:14:36.3635647Z ........................................................................ [ 65%]
+2026-12-23T09:14:36.4888708Z ........................................................................ [ 65%]
+2026-12-23T09:14:36.8286656Z ........................................................................ [ 65%]
+2026-12-23T09:14:43.2058076Z ........................................................................ [ 65%]
+2026-12-23T09:14:50.6193773Z ........................................................................ [ 66%]
+2026-12-23T09:14:52.8532292Z ........................................................................ [ 66%]
+2026-12-23T09:14:56.0469033Z ........................................................................ [ 66%]
+2026-12-23T09:14:59.4538653Z ........................................................................ [ 66%]
+2026-12-23T09:15:01.8142352Z ........................................................................ [ 66%]
+2026-12-23T09:15:04.2566552Z ........................................................................ [ 67%]
+2026-12-23T09:15:06.6415433Z ........................................................................ [ 67%]
+2026-12-23T09:15:08.9527278Z ........................................................................ [ 67%]
+2026-12-23T09:15:10.5246427Z ........................................................................ [ 67%]
+2026-12-23T09:15:15.3468570Z ........................................................................ [ 68%]
+2026-12-23T09:15:23.5637939Z ........................................................................ [ 68%]
+2026-12-23T09:15:29.1687772Z ........................................................................ [ 68%]
+2026-12-23T09:15:35.0439541Z ........................................................................ [ 68%]
+2026-12-23T09:15:37.6043509Z ........................................................................ [ 69%]
+2026-12-23T09:15:39.8863171Z ........................................................................ [ 69%]
+2026-12-23T09:15:46.2778884Z ........................................................................ [ 69%]
+2026-12-23T09:15:56.6808709Z ........................................................................ [ 69%]
+2026-12-23T09:16:13.1573822Z ........................................................................ [ 69%]
+2026-12-23T09:16:29.9478777Z ........................................................................ [ 70%]
+2026-12-23T09:16:44.2754194Z ........................................................................ [ 70%]
+2026-12-23T09:16:51.8160271Z ........................................................................ [ 70%]
+2026-12-23T09:17:34.6657033Z ........................................................................ [ 70%]
+2026-12-23T09:17:35.1597061Z ........................................................................ [ 71%]
+2026-12-23T09:17:36.7369355Z ........................................................................ [ 71%]
+2026-12-23T09:17:37.1916128Z ........................................................................ [ 71%]
+2026-12-23T09:17:37.3022194Z ........................................................................ [ 71%]
+2026-12-23T09:17:37.4180207Z ........................................................................ [ 71%]
+2026-12-23T09:17:37.5248959Z ........................................................................ [ 72%]
+2026-12-23T09:17:37.6626548Z ........................................................................ [ 72%]
+2026-12-23T09:17:37.8162534Z ........................................................................ [ 72%]
+2026-12-23T09:17:37.9520765Z ........................................................................ [ 72%]
+2026-12-23T09:18:01.6343823Z ........................................................................ [ 73%]
+2026-12-23T09:18:30.7265458Z ........................................................................ [ 73%]
+2026-12-23T09:18:54.5847178Z ........................................................................ [ 73%]
+2026-12-23T09:19:21.3795099Z ........................................................................ [ 73%]
+2026-12-23T09:19:39.6346778Z ........................................................................ [ 73%]
+2026-12-23T09:20:00.5694071Z ........................................................................ [ 74%]
+2026-12-23T09:20:06.8578871Z ........................................................................ [ 74%]
+2026-12-23T09:20:12.1171286Z ........................................................................ [ 74%]
+2026-12-23T09:20:17.2080648Z ........................................................................ [ 74%]
+2026-12-23T09:21:11.8490709Z ........................................................................ [ 75%]
+2026-12-23T09:21:44.0279474Z ........................................................................ [ 75%]
+2026-12-23T09:22:15.4971751Z ........................................................................ [ 75%]
+2026-12-23T09:22:41.7342282Z ........................................................................ [ 75%]
+2026-12-23T09:23:15.1677211Z ........................................................................ [ 76%]
+2026-12-23T09:24:00.4001872Z ........................................................................ [ 76%]
+2026-12-23T09:24:19.1523318Z ........................................................................ [ 76%]
+2026-12-23T09:24:21.6027937Z ........................................................................ [ 76%]
+2026-12-23T09:24:22.9616280Z ........................................................................ [ 76%]
+2026-12-23T09:24:25.1891190Z ........................................................................ [ 77%]
+2026-12-23T09:24:28.3416354Z ........................................................................ [ 77%]
+2026-12-23T09:24:32.9099843Z ........................................................................ [ 77%]
+2026-12-23T09:24:52.0666849Z ........................................................................ [ 77%]
+2026-12-23T09:25:25.9321930Z ........................................................................ [ 78%]
+2026-12-23T09:25:53.3101266Z ........................................................................ [ 78%]
+2026-12-23T09:25:56.9422751Z ........................................................................ [ 78%]
+2026-12-23T09:26:02.5073366Z ........................................................................ [ 78%]
+2026-12-23T09:26:17.1593842Z ........................................................................ [ 78%]
+2026-12-23T09:26:44.7484131Z ........................................................................ [ 79%]
+2026-12-23T09:27:04.0555306Z ........................................................................ [ 79%]
+2026-12-23T09:27:50.2132850Z ........................................................................ [ 79%]
+2026-12-23T09:27:50.4462246Z ........................................................................ [ 79%]
+2026-12-23T09:27:50.6682908Z ........................................................................ [ 80%]
+2026-12-23T09:27:50.8790861Z ........................................................................ [ 80%]
+2026-12-23T09:28:03.3427860Z ........................................................................ [ 80%]
+2026-12-23T09:28:04.5504157Z ........................................................................ [ 80%]
+2026-12-23T09:28:09.0970030Z ........................................................................ [ 80%]
+2026-12-23T09:28:17.2462289Z ........................................................................ [ 81%]
+2026-12-23T09:28:29.9938823Z ........................................................................ [ 81%]
+2026-12-23T09:28:43.8587931Z ........................................................................ [ 81%]
+2026-12-23T09:28:56.1359470Z ........................................................................ [ 81%]
+2026-12-23T09:28:59.0021624Z ........................................................................ [ 82%]
+2026-12-23T09:29:02.4997426Z ........................................................................ [ 82%]
+2026-12-23T09:29:02.6168812Z ........................................................................ [ 82%]
+2026-12-23T09:29:02.7835998Z ........................................................................ [ 82%]
+2026-12-23T09:29:08.5411872Z ........................................................................ [ 83%]
+2026-12-23T09:29:16.3470274Z ........................................................................ [ 83%]
+2026-12-23T09:29:18.7662881Z ........................................................................ [ 83%]
+2026-12-23T09:29:30.5245867Z ........................................................................ [ 83%]
+2026-12-23T09:29:30.6362954Z ........................................................................ [ 83%]
+2026-12-23T09:29:35.8481410Z ........................................................................ [ 84%]
+2026-12-23T09:29:38.4411816Z ........................................................................ [ 84%]
+2026-12-23T09:29:45.6522069Z ........................................................................ [ 84%]
+2026-12-23T09:29:54.9615125Z ........................................................................ [ 84%]
+2026-12-23T09:30:05.4315173Z ........................................................................ [ 85%]
+2026-12-23T09:30:13.7427040Z ........................................................................ [ 85%]
+2026-12-23T09:30:18.2371649Z ........................................................................ [ 85%]
+2026-12-23T09:30:18.7363442Z ........................................................................ [ 85%]
+2026-12-23T09:30:18.9633504Z ........................................................................ [ 85%]
+2026-12-23T09:30:19.3532687Z ........................................................................ [ 86%]
+2026-12-23T09:30:21.2152377Z ........................................................................ [ 86%]
+2026-12-23T09:30:24.1809606Z ........................................................................ [ 86%]
+2026-12-23T09:30:24.7761848Z ........................................................................ [ 86%]
+2026-12-23T09:30:26.9804497Z ........................................................................ [ 87%]
+2026-12-23T09:30:27.5311831Z ........................................................................ [ 87%]
+2026-12-23T09:30:27.6619766Z ........................................................................ [ 87%]
+2026-12-23T09:30:27.7919077Z ........................................................................ [ 87%]
+2026-12-23T09:30:27.9186938Z ........................................................................ [ 88%]
+2026-12-23T09:30:28.0455626Z ........................................................................ [ 88%]
+2026-12-23T09:30:28.1733764Z ........................................................................ [ 88%]
+2026-12-23T09:30:28.3051117Z ........................................................................ [ 88%]
+2026-12-23T09:30:34.4675264Z ........................................................................ [ 88%]
+2026-12-23T09:30:36.5499304Z ........................................................................ [ 89%]
+2026-12-23T09:30:36.7281463Z ........................................................................ [ 89%]
+2026-12-23T09:30:40.1764921Z ........................................................................ [ 89%]
+2026-12-23T09:30:48.2696766Z ........................................................................ [ 89%]
+2026-12-23T09:30:59.5400908Z ........................................................................ [ 90%]
+2026-12-23T09:31:03.8488595Z ........................................................................ [ 90%]
+2026-12-23T09:31:04.0417331Z ........................................................................ [ 90%]
+2026-12-23T09:31:04.5596471Z ........................................................................ [ 90%]
+2026-12-23T09:31:05.4403177Z ........................................................................ [ 90%]
+2026-12-23T09:31:06.6391424Z ........................................................................ [ 91%]
+2026-12-23T09:31:11.1654201Z ........................................................................ [ 91%]
+2026-12-23T09:31:11.3127039Z ........................................................................ [ 91%]
+2026-12-23T09:31:11.5180315Z ........................................................................ [ 91%]
+2026-12-23T09:31:12.5548722Z ........................................................................ [ 92%]
+2026-12-23T09:31:23.1190102Z ........................................................................ [ 92%]
+2026-12-23T09:31:23.7599644Z ........................................................................ [ 92%]
+2026-12-23T09:31:24.1295646Z ........................................................................ [ 92%]
+2026-12-23T09:31:24.3440986Z ........................................................................ [ 92%]
+2026-12-23T09:31:26.3914508Z ........................................................................ [ 93%]
+2026-12-23T09:31:29.4533832Z ........................................................................ [ 93%]
+2026-12-23T09:31:31.0234546Z ........................................................................ [ 93%]
+2026-12-23T09:31:34.2298939Z ........................................................................ [ 93%]
+2026-12-23T09:31:36.9551335Z ........................................................................ [ 94%]
+2026-12-23T09:31:40.3617226Z ........................................................................ [ 94%]
+2026-12-23T09:32:03.3311980Z ........................................................................ [ 94%]
+2026-12-23T09:32:17.1105793Z ........................................................................ [ 94%]
+2026-12-23T09:32:23.8843881Z ........................................................................ [ 95%]
+2026-12-23T09:32:27.6514980Z ........................................................................ [ 95%]
+2026-12-23T09:32:29.4350540Z ........................................................................ [ 95%]
+2026-12-23T09:32:31.6887470Z ........................................................................ [ 95%]
+2026-12-23T09:32:39.2826962Z ........................................................................ [ 95%]
+2026-12-23T09:32:48.8649760Z ........................................................................ [ 96%]
+2026-12-23T09:33:11.6362816Z ........................................................................ [ 96%]
+2026-12-23T09:33:20.7672456Z ........................................................................ [ 96%]
+2026-12-23T09:33:21.7175967Z ........................................................................ [ 96%]
+2026-12-23T09:33:22.3592437Z ........................................................................ [ 97%]
+2026-12-23T09:33:23.4417725Z ........................................................................ [ 97%]
+2026-12-23T09:33:23.5434918Z ........................................................................ [ 97%]
+2026-12-23T09:33:23.6473685Z ........................................................................ [ 97%]
+2026-12-23T09:33:23.7508498Z ........................................................................ [ 97%]
+2026-12-23T09:33:23.8565288Z ........................................................................ [ 98%]
+2026-12-23T09:33:23.9668742Z ........................................................................ [ 98%]
+2026-12-23T09:33:30.4469791Z ........................................................................ [ 98%]
+2026-12-23T09:33:47.3562275Z ........................................................................ [ 98%]
+2026-12-23T09:34:03.4645738Z ........................................................................ [ 99%]
+2026-12-23T09:34:45.6173468Z ........................................................................ [ 99%]
+2026-12-23T09:35:29.4740503Z ........................................................................ [ 99%]
+2026-12-23T09:35:51.4189931Z ........................................................................ [ 99%]
+2026-12-23T09:35:51.6298230Z ........................................................................ [ 99%]
+2026-12-23T09:36:02.0613400Z .                                                                        [100%]
+2026-12-23T09:36:02.0614326Z ================================== FAILURES ===================================
+2026-12-23T09:36:02.0615380Z __ test_injected_latency_keeps_the_root_mutex_short[G15-LAT-seal1-append0ms] __
+2026-12-23T09:36:02.0615847Z 
+2026-12-23T09:36:02.0616514Z tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/pytest-0/test_injected_latency_keeps_th2')
+2026-12-23T09:36:02.0617841Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002D1A2B30A10>
+2026-12-23T09:36:02.0618472Z seal_delay = 1.0, append_delay = 0.0, track_count = 1
+2026-12-23T09:36:02.0618792Z 
+2026-12-23T09:36:02.0619019Z     @pytest.mark.parametrize(("seal_delay", "append_delay", "track_count"), LAT)
+2026-12-23T09:36:02.0619447Z     def test_injected_latency_keeps_the_root_mutex_short(
+2026-12-23T09:36:02.0619724Z         tmp_path: Path,
+2026-12-23T09:36:02.0619985Z         monkeypatch: pytest.MonkeyPatch,
+2026-12-23T09:36:02.0620268Z         seal_delay: float,
+2026-12-23T09:36:02.0620513Z         append_delay: float,
+2026-12-23T09:36:02.0620757Z         track_count: int,
+2026-12-23T09:36:02.0621072Z     ) -> None:
+2026-12-23T09:36:02.0621298Z         root = tmp_path / "library"
+2026-12-23T09:36:02.0621577Z         with Library(root) as library:
+2026-12-23T09:36:02.0621869Z             measured = meter(monkeypatch, library)
+2026-12-23T09:36:02.0622159Z             original_prepare = ChunkWriter._prepare
+2026-12-23T09:36:02.0622449Z             original_sync = chunks.sync
+2026-12-23T09:36:02.0622720Z     
+2026-12-23T09:36:02.0623432Z             # time.sleep(0) would itself yield the GIL on every call, so a zero delay must
+2026-12-23T09:36:02.0623847Z             # leave the original code path untouched.
+2026-12-23T09:36:02.0624166Z             def slow_prepare(self: ChunkWriter) -> Any:
+2026-12-23T09:36:02.0624475Z                 if seal_delay:
+2026-12-23T09:36:02.0624825Z                     time.sleep(seal_delay)  # a slow disk or CPU while verifying, outside the mutex
+2026-12-23T09:36:02.0625202Z                 return original_prepare(self)
+2026-12-23T09:36:02.0625456Z     
+2026-12-23T09:36:02.0625681Z             def slow_sync(stream: Any) -> None:
+2026-12-23T09:36:02.0626075Z                 if append_delay and threading.current_thread().name.startswith("recoryn-writer-"):
+2026-12-23T09:36:02.0626473Z                     time.sleep(append_delay)
+2026-12-23T09:36:02.0626753Z                 original_sync(stream)
+2026-12-23T09:36:02.0627010Z     
+2026-12-23T09:36:02.0627312Z             monkeypatch.setattr(ChunkWriter, "_prepare", slow_prepare)
+2026-12-23T09:36:02.0627799Z             monkeypatch.setattr(chunks, "sync", slow_sync)
+2026-12-23T09:36:02.0628253Z             seen = structure_probe(monkeypatch, measured)
+2026-12-23T09:36:02.0628565Z             tracks = ("mic", "system")[:track_count]
+2026-12-23T09:36:02.0628847Z             service = RecordingService(
+2026-12-23T09:36:02.0629206Z                 library, {track: FMT for track in tracks}, session_id="rec", chunk_frames=48_000
+2026-12-23T09:36:02.0629556Z             )
+2026-12-23T09:36:02.0629806Z             rejected = dict.fromkeys(tracks, 0)
+2026-12-23T09:36:02.0630227Z             fifo_max = 0
+2026-12-23T09:36:02.0630457Z             try:
+2026-12-23T09:36:02.0630671Z                 service.start()
+2026-12-23T09:36:02.0630927Z                 epochs = service.epochs
+2026-12-23T09:36:02.0631198Z                 started = time.perf_counter()
+2026-12-23T09:36:02.0631566Z                 for index in range(600):  # 6 s at 100 blocks per second per track, 1 s chunks
+2026-12-23T09:36:02.0632228Z                     for track in tracks:
+2026-12-23T09:36:02.0632524Z                         rejected[track] += not service.submit(
+2026-12-23T09:36:02.0632910Z                             block("rec", track, epochs[track], index, frames=480)
+2026-12-23T09:36:02.0633250Z                         )
+2026-12-23T09:36:02.0633509Z                     assert service._seals is not None
+2026-12-23T09:36:02.0633829Z                     fifo_max = max(fifo_max, service._seals.qsize())
+2026-12-23T09:36:02.0634171Z                     delay = started + (index + 1) * 0.01 - time.perf_counter()
+2026-12-23T09:36:02.0634510Z                     if delay > 0:
+2026-12-23T09:36:02.0634774Z                         time.sleep(delay)
+2026-12-23T09:36:02.0635062Z                 result = service.stop(timeout=120)
+2026-12-23T09:36:02.0635332Z             finally:
+2026-12-23T09:36:02.0635559Z                 service.join_writer()
+2026-12-23T09:36:02.0635847Z             measurement = {
+2026-12-23T09:36:02.0636091Z                 "tracks": track_count,
+2026-12-23T09:36:02.0636368Z                 "seal_delay_s": seal_delay,
+2026-12-23T09:36:02.0636653Z                 "append_delay_s": append_delay,
+2026-12-23T09:36:02.0637002Z                 "writer_root_max_s": round(measured.longest("recoryn-writer-"), 4),
+2026-12-23T09:36:02.0637408Z                 "writer_root_p99_s": round(measured.p99("recoryn-writer-"), 4),
+2026-12-23T09:36:02.0637790Z                 "sealer_root_max_s": round(measured.longest("recoryn-sealer-"), 4),
+2026-12-23T09:36:02.0638142Z                 "rejected_blocks": sum(rejected.values()),
+2026-12-23T09:36:02.0638427Z                 "fifo_max": fifo_max,
+2026-12-23T09:36:02.0638701Z                 "stored_frames": result["frame_count"],
+2026-12-23T09:36:02.0639013Z                 **structure_counts(seen),
+2026-12-23T09:36:02.0639291Z                 "long_holds": measured.long_holds(),
+2026-12-23T09:36:02.0639557Z             }
+2026-12-23T09:36:02.0639904Z             print("G15-LAT-MEASURE " + json.dumps(measurement))
+2026-12-23T09:36:02.0640311Z             # Structure, the sealer bound and conservation carry the verdict. The consumer's
+2026-12-23T09:36:02.0640761Z             # hold and the rejected blocks are measurements (CI disks: section 17).
+2026-12-23T09:36:02.0641210Z             assert {key: measurement[key] for key in structure_counts(seen)} == dict.fromkeys(
+2026-12-23T09:36:02.0641583Z                 structure_counts(seen), 0
+2026-12-23T09:36:02.0641832Z             )
+2026-12-23T09:36:02.0642165Z             assert len(seen["seal"]) == len(seen["register"]) >= 1  # the sealer did the work
+2026-12-23T09:36:02.0642582Z >           assert measurement["sealer_root_max_s"] < HOLD_LIMIT_SECONDS
+2026-12-23T09:36:02.0642914Z E           assert 0.5147 < 0.5
+2026-12-23T09:36:02.0643055Z 
+2026-12-23T09:36:02.0643216Z tests\integration\test_seal_mutex.py:786: AssertionError
+2026-12-23T09:36:02.0643585Z ---------------------------- Captured stdout call -----------------------------
+2026-12-23T09:36:02.0644936Z G15-LAT-MEASURE {"tracks": 1, "seal_delay_s": 1.0, "append_delay_s": 0.0, "writer_root_max_s": 0.0078, "writer_root_p99_s": 0.0024, "sealer_root_max_s": 0.5147, "rejected_blocks": 0, "fifo_max": 0, "stored_frames": 288000, "consumer_seal": 0, "consumer_register": 0, "consumer_verify": 0, "consumer_decode": 0, "locked_journal_reads": 0, "long_holds": [["recoryn-sealer-rec", 0.0974], ["recoryn-sealer-rec", 0.0822], ["recoryn-sealer-rec", 0.2447], ["recoryn-sealer-rec", 0.5147], ["MainThread", 0.2194]]}
+2026-12-23T09:36:02.0646319Z =============================== tests coverage ================================
+2026-12-23T09:36:02.0646713Z _______________ coverage: platform win32, python 3.11.9-final-0 _______________
+2026-12-23T09:36:02.0646946Z 
+2026-12-23T09:36:02.0647114Z Name                                       Stmts   Miss Branch BrPart  Cover   Missing
+2026-12-23T09:36:02.0647495Z --------------------------------------------------------------------------------------
+2026-12-23T09:36:02.0647885Z src\recoryn\__init__.py                        1      0      0      0   100%
+2026-12-23T09:36:02.0648256Z src\recoryn\__main__.py                        3      0      2      1    80%   5->exit
+2026-12-23T09:36:02.0648659Z src\recoryn\app\__init__.py                    2      0      0      0   100%
+2026-12-23T09:36:02.0649255Z src\recoryn\app\ai.py                        352     30    114     16    90%   167, 261, 284-287, 291->295, 302-303, 312, 314->318, 403, 415, 418, 421->419, 440, 496, 498-499, 527, 558, 569-581, 615, 683-688, 753-755
+2026-12-23T09:36:02.0649922Z src\recoryn\app\desktop.py                   249      8     70     10    94%   115, 149, 171, 190->194, 192, 222, 232, 255, 264->exit, 368
+2026-12-23T09:36:02.0650508Z src\recoryn\app\device_policy.py             442     16    118      7    96%   156-158, 168, 225-227, 231, 233-235, 301, 355, 373->375, 411-412, 427, 580-581
+2026-12-23T09:36:02.0651020Z src\recoryn\app\history.py                    60      0     14      0   100%
+2026-12-23T09:36:02.0651548Z src\recoryn\app\inference.py                 176     28     60      8    82%   59, 91, 119-121, 124-125, 181, 217-221, 228, 233, 237-239, 245-248, 264-265, 268, 278, 288-289
+2026-12-23T09:36:02.0652394Z src\recoryn\app\media.py                     170      7     58      7    94%   51, 132, 134, 156, 213, 259, 309
+2026-12-23T09:36:02.0652803Z src\recoryn\app\power.py                      20      0      4      0   100%
+2026-12-23T09:36:02.0653538Z src\recoryn\app\recording.py                 560     35    178     16    93%   219-220, 326->333, 403, 452->exit, 454->exit, 455->454, 476, 494->502, 524, 536, 540-543, 549, 604, 643, 663-664, 692, 726-728, 749-750, 763-764, 793-794, 800-801, 854, 873, 883-884, 888-890, 898-899
+2026-12-23T09:36:02.0654364Z src\recoryn\app\recovery.py                  164      7     66      8    93%   101, 104, 223, 235, 238, 281, 319, 330->329
+2026-12-23T09:36:02.0654944Z src\recoryn\app\status.py                    128      4     76      5    96%   69->71, 72, 110, 207, 260
+2026-12-23T09:36:02.0655355Z src\recoryn\audio\__init__.py                  3      0      0      0   100%
+2026-12-23T09:36:02.0655754Z src\recoryn\audio\alignment.py               142      1     54      1    99%   127
+2026-12-23T09:36:02.0656160Z src\recoryn\audio\processing.py              143      0     66      0   100%
+2026-12-23T09:36:02.0656544Z src\recoryn\capture\__init__.py                3      0      0      0   100%
+2026-12-23T09:36:02.0656954Z src\recoryn\capture\devices.py               278      0     80      1    99%   314->316
+2026-12-23T09:36:02.0657385Z src\recoryn\capture\queue.py                 108      0     36      0   100%
+2026-12-23T09:36:02.0657771Z src\recoryn\capture\synthetic.py              42      0     14      0   100%
+2026-12-23T09:36:02.0658187Z src\recoryn\capture\wasapi.py                297      2    104      3    99%   87, 312->308, 413
+2026-12-23T09:36:02.0658667Z src\recoryn\cli.py                           284     16    114     10    93%   80, 135-137, 226, 228, 236, 238, 265->253, 366, 394-400, 451
+2026-12-23T09:36:02.0659117Z src\recoryn\content\__init__.py                3      0      0      0   100%
+2026-12-23T09:36:02.0659496Z src\recoryn\content\models.py                 63      0     26      0   100%
+2026-12-23T09:36:02.0659918Z src\recoryn\content\store.py                 524     10    178      2    98%   156-157, 324-327, 375, 382, 992-993
+2026-12-23T09:36:02.0660383Z src\recoryn\diagnostics\__init__.py           70      1     30      1    98%   83
+2026-12-23T09:36:02.0660856Z src\recoryn\diarization\__init__.py            4      0      0      0   100%
+2026-12-23T09:36:02.0661259Z src\recoryn\diarization\_job.py               60      1     18      1    97%   58
+2026-12-23T09:36:02.0661691Z src\recoryn\diarization\assignment.py         36      2     20      2    93%   20, 24
+2026-12-23T09:36:02.0662178Z src\recoryn\diarization\backend.py           109      9     48      7    90%   46, 53, 60, 66->65, 70, 76-77, 80, 107, 121
+2026-12-23T09:36:02.0662697Z src\recoryn\diarization\contracts.py          95      9     34      9    86%   24, 38, 56, 59, 78, 98, 101, 131, 138
+2026-12-23T09:36:02.0663180Z src\recoryn\diarization\models.py             65      7     30      6    86%   22, 26, 32, 67, 71, 74, 87
+2026-12-23T09:36:02.0663731Z src\recoryn\diarization\process.py           186     17     54      7    90%   53-56, 58->61, 78, 114, 129-133, 137, 171, 183, 239, 242-243, 290->292
+2026-12-23T09:36:02.0664221Z src\recoryn\domain\__init__.py               127      0     36      0   100%
+2026-12-23T09:36:02.0664651Z src\recoryn\domain\capture_health.py         239      3    154      4    98%   140, 242, 323, 401->400
+2026-12-23T09:36:02.0665099Z src\recoryn\jobs\__init__.py                 440      3    130      3    99%   368, 635, 739
+2026-12-23T09:36:02.0665503Z src\recoryn\jobs\failures.py                  43      0     12      0   100%
+2026-12-23T09:36:02.0665998Z src\recoryn\jobs\runner.py                   277      5     94      9    96%   51, 99, 100->exit, 213, 286->288, 305->403, 312->314, 334->338, 397->403, 414-415
+2026-12-23T09:36:02.0666480Z src\recoryn\models\__init__.py                 3      0      0      0   100%
+2026-12-23T09:36:02.0667321Z src\recoryn\models\_artifact_io.py           564     62    180     25    88%   100, 147, 175, 198, 206-209, 245-250, 263, 281-282, 284, 306-307, 327, 336-337, 357, 429, 459, 468-469, 531, 551, 565-566, 577-580, 593, 622-623, 632-633, 667, 672-673, 705-707, 724->726, 765, 807-808, 816->818, 820->823, 830-833, 872, 910, 918, 920-923, 937
+2026-12-23T09:36:02.0668252Z src\recoryn\models\_owned.py                 183     17     84     15    87%   129, 248, 254, 266, 270, 281, 296, 303, 306-308, 318, 346, 365, 367, 387, 396
+2026-12-23T09:36:02.0668825Z src\recoryn\models\artifacts.py              219     14     64     13    90%   106, 108, 113, 121, 154, 157, 160, 209, 215, 224, 226, 233, 243, 347
+2026-12-23T09:36:02.0669470Z src\recoryn\models\gpu_inventory.py          167     53     48      2    69%   62-94, 137-154, 165-166, 179-203, 245-246, 285, 297->300
+2026-12-23T09:36:02.0670266Z src\recoryn\models\gpu_runtime.py            386     47    128     17    87%   256, 281-283, 288-289, 320, 327, 383, 410-414, 434, 437, 448, 481-482, 496-497, 503, 514, 516->526, 524-525, 528-529, 589, 603->605, 607-611, 619-620, 627, 660, 665-670, 674-678, 714, 719-720
+2026-12-23T09:36:02.0671095Z src\recoryn\models\manager.py                232     17     98     13    90%   69, 75, 83, 94, 149, 152-154, 187, 203, 208, 222, 251, 257, 297, 358-359
+2026-12-23T09:36:02.0671605Z src\recoryn\models\ollama.py                 160      6     56      4    95%   40, 89, 124-125, 154, 197
+2026-12-23T09:36:02.0672266Z src\recoryn\models\resource_catalog.py        55      0      2      0   100%
+2026-12-23T09:36:02.0672967Z src\recoryn\models\resources.py              590     44    202     23    90%   76-85, 233, 256, 290, 314, 408, 456, 458, 468, 612, 615-616, 638, 722, 731, 744-749, 758, 762, 851, 859, 895-896, 914, 984, 1027-1028, 1100, 1101->1103, 1119-1120, 1124->1126, 1142
+2026-12-23T09:36:02.0673647Z src\recoryn\providers\__init__.py              3      0      0      0   100%
+2026-12-23T09:36:02.0674099Z src\recoryn\providers\_common.py             161      6     66      6    95%   75, 91, 94, 99, 230, 287
+2026-12-23T09:36:02.0674550Z src\recoryn\providers\contracts.py           264      0     72      0   100%
+2026-12-23T09:36:02.0674941Z src\recoryn\providers\facts.py               167      0     52      0   100%
+2026-12-23T09:36:02.0677152Z src\recoryn\schema.py                       2081    186    928    166    88%   109, 117, 121->123, 137, 173, 178, 193, 210, 212, 215, 234, 237, 247, 253, 256, 258, 260, 265, 294, 299, 322, 329, 332, 348, 363, 388, 404, 408, 415-416, 423, 432, 436, 458, 492, 511, 520, 534, 549, 563, 574, 582, 594, 615, 624, 635, 655, 872, 879, 883, 948, 964, 974-975, 982, 984-985, 990, 999, 1014, 1026, 1032, 1036-1037, 1051, 1061, 1073-1075, 1085, 1109, 1116, 1144, 1180, 1182, 1206, 1208, 1210, 1219, 1227, 1229, 1231, 1287, 1315, 1317, 1319, 1323, 1332, 1336, 1459, 1466, 1472, 1478, 1485, 1493-1494, 1499, 1503, 1517, 1524, 1533, 1546, 1574, 1577, 1580, 1585, 1594-1596, 1634-1638, 1649, 1667, 1669, 1671, 1689, 1691, 1698, 1706-1707, 1709, 1780, 1787, 1791, 1796, 1805, 1894, 1905, 1922, 1930, 1933, 1938, 1966, 1968, 1970, 1975, 1977, 1984, 1989, 2059, 2067, 2071, 2077, 2090, 2109, 2113, 2126, 2134, 2189, 2194, 2198, 2207, 2219, 2221, 2223, 2251, 2253, 2255, 2269, 2273, 2279, 2283, 2345, 2841, 2845-2846, 2850, 2853, 2861, 3013, 3018, 3024, 3029, 3032-3035, 3044, 3077, 3080, 3082, 3165, 3205, 3207, 3209, 3425->3420
+2026-12-23T09:36:02.0679525Z src\recoryn\security\__init__.py               8      0      0      0   100%
+2026-12-23T09:36:02.0679972Z src\recoryn\security\_core.py                176      4     46      2    97%   193-195, 213-215
+2026-12-23T09:36:02.0680378Z src\recoryn\security\_secrets.py              16      0      6      0   100%
+2026-12-23T09:36:02.0680868Z src\recoryn\security\consent.py              395     12    122     11    96%   77, 122, 176->179, 239, 261, 536, 555, 563, 617, 628-629, 678, 791
+2026-12-23T09:36:02.0681353Z src\recoryn\security\cost.py                 350      1    162      1    99%   582
+2026-12-23T09:36:02.0681760Z src\recoryn\security\cost_catalog.py          11      0      4      0   100%
+2026-12-23T09:36:02.0682364Z src\recoryn\security\credentials.py          348     20     68     13    92%   115, 121, 125, 223, 266, 268, 315, 332-333, 339-340, 342, 363->exit, 366, 370->exit, 380, 404, 407, 464-465, 482-483
+2026-12-23T09:36:02.0683014Z src\recoryn\security\gateway.py              274      8     92      7    96%   58, 61, 86, 99, 179, 182, 211, 431
+2026-12-23T09:36:02.0683601Z src\recoryn\security\ledger.py               698     17    252     17    96%   215->217, 322, 353, 445->447, 554, 595, 659-661, 703, 846, 897, 965, 1035, 1130, 1133, 1143, 1172, 1258
+2026-12-23T09:36:02.0684259Z src\recoryn\security\transport.py             83      1     28      3    96%   75, 81->88, 88->91
+2026-12-23T09:36:02.0684682Z src\recoryn\security\vault.py                 91      0     20      0   100%
+2026-12-23T09:36:02.0685072Z src\recoryn\storage\__init__.py                3      0      0      0   100%
+2026-12-23T09:36:02.0685491Z src\recoryn\storage\_coordination.py          78      3     24      3    94%   118, 129, 139
+2026-12-23T09:36:02.0685948Z src\recoryn\storage\_safe.py                 162      6     60      4    95%   99->110, 131, 164, 166, 168-170
+2026-12-23T09:36:02.0686434Z src\recoryn\storage\chunks.py                418      3    124      3    99%   76, 419->exit, 519, 668
+2026-12-23T09:36:02.0686884Z src\recoryn\storage\deletion_history.py      250      2     68      0    99%   285-286
+2026-12-23T09:36:02.0689538Z src\recoryn\storage\library.py              2235    137    872     91    92%   211-212, 387-389, 445, 489->491, 534, 541, 562, 593, 648-649, 780-782, 826-827, 836-837, 889, 938-943, 969, 981-991, 1002, 1083, 1099, 1107, 1119, 1145, 1153, 1192, 1478, 1484, 1486, 1898-1900, 1903, 1906, 1919, 1922, 1941, 1951, 1953, 2048, 2084, 2096, 2116, 2144, 2147, 2261, 2325, 2336->2342, 2354->2349, 2365, 2369, 2383, 2388, 2410, 2541, 2563->2571, 2565, 2616, 2623, 2632, 2639, 2667, 2774-2775, 2809, 2833, 2842, 2904, 2920, 2961, 2989, 2992, 3000, 3079, 3166->exit, 3212-3215, 3255, 3257, 3265, 3292, 3311->3313, 3371, 3378-3379, 3414, 3416, 3451, 3464, 3564, 3574, 3577, 3600, 3610-3613, 3627-3628, 3633, 3689, 3699->3702, 3724, 3728, 3797-3803, 3806, 3845, 3880->3886, 3882, 3885, 3889, 3902-3905, 3909, 3913, 3979-3989, 4022-4024
+2026-12-23T09:36:02.0691340Z src\recoryn\summarization\__init__.py          4      0      0      0   100%
+2026-12-23T09:36:02.0691820Z src\recoryn\summarization\adapters.py        170      6     74      6    95%   159, 169, 188, 268-269, 272->274, 275
+2026-12-23T09:36:02.0692592Z src\recoryn\summarization\planning.py         71      2     22      2    96%   78, 92
+2026-12-23T09:36:02.0693029Z src\recoryn\transcription\__init__.py          3      0      0      0   100%
+2026-12-23T09:36:02.0693484Z src\recoryn\transcription\adapters.py        266      7     82      7    96%   101, 107, 142, 160, 195, 205, 437
+2026-12-23T09:36:02.0693940Z src\recoryn\transcription\audio_input.py      78      0     20      0   100%
+2026-12-23T09:36:02.0694332Z src\recoryn\ui\__init__.py                     3      2      0      0    33%   5-7
+2026-12-23T09:36:02.0694757Z src\recoryn\ui\a11y.py                       133      4     42      5    95%   50, 101, 197, 209, 256->258
+2026-12-23T09:36:02.0696160Z src\recoryn\ui\ai_bridge.py                  886    132    292     59    82%   246, 271, 310-311, 392, 397-412, 421->432, 422->426, 433->exit, 439->exit, 482->484, 524->537, 535-536, 540->542, 553-559, 576-578, 589, 591, 601, 608, 624, 654-656, 663->665, 689, 690->692, 693->exit, 699, 765, 780, 787-792, 807, 817, 825, 836-880, 932-933, 962, 968, 985, 1030-1031, 1039->exit, 1049, 1053-1056, 1066, 1088-1101, 1110, 1157-1160, 1184, 1189, 1211->exit, 1235-1236, 1254-1257, 1259, 1279-1280, 1282, 1287, 1309-1311, 1326, 1332, 1346, 1350, 1476, 1502-1503, 1560-1564, 1589, 1599->1606, 1601->1603, 1605, 1607, 1615->1617, 1618, 1620, 1622
+2026-12-23T09:36:02.0697752Z src\recoryn\ui\content.py                    656     26    188     18    94%   433, 510, 514-515, 521, 615->619, 634, 641, 704->exit, 725->724, 761, 789, 854, 855->exit, 857->855, 880, 882, 1032, 1042->exit, 1047->1050, 1060-1079
+2026-12-23T09:36:02.0699207Z src\recoryn\ui\main.py                      1162    118    312     34    88%   114, 115->exit, 232->exit, 237-239, 430-432, 436, 437->446, 450->455, 473, 562-576, 580, 592-599, 614, 621, 635, 654, 811, 892-894, 933-938, 947, 955-956, 976, 990-991, 996, 1003-1012, 1050-1056, 1061, 1069-1080, 1088-1089, 1107, 1110, 1114-1116, 1125, 1133->exit, 1138-1145, 1167-1168, 1175->1177, 1186-1192, 1196, 1362, 1368-1369, 1381->1384, 1387-1390, 1434-1435, 1465->exit, 1471->exit, 1477, 1489-1491, 1498, 1615-1616, 1629->1632, 1638->1640, 1645-1651
+2026-12-23T09:36:02.0700494Z src\recoryn\ui\meter.py                       16      0      6      0   100%
+2026-12-23T09:36:02.0701216Z src\recoryn\ui\models.py                     491     77    102     18    81%   326-327, 345-347, 351, 366, 412-418, 423->exit, 448->450, 451, 454->456, 461->463, 471, 481-482, 488-495, 505, 518, 524-526, 546->exit, 587-590, 593, 600-601, 619-624, 629-637, 640-658, 687-702, 730, 761-768, 784
+2026-12-23T09:36:02.0701968Z src\recoryn\ui\pcm_playback.py               110      0     28      1    99%   130->exit
+2026-12-23T09:36:02.0702386Z src\recoryn\ui\power.py                       22      0     10      2    94%   36->42, 39->42
+2026-12-23T09:36:02.0703251Z src\recoryn\ui\privacy.py                    983     47    266     27    94%   275-276, 297-298, 389, 405, 413, 455-456, 528, 540, 543, 563->565, 573-574, 578-579, 610, 646, 1012, 1023->exit, 1056->1058, 1168, 1184, 1235, 1249, 1252, 1255-1257, 1318-1319, 1497-1498, 1541, 1560, 1587, 1596, 1610-1611, 1703, 1737->1732, 1740-1741, 1757, 1765-1778
+2026-12-23T09:36:02.0704082Z src\recoryn\ui\tasks.py                       29      0      6      1    97%   80->82
+2026-12-23T09:36:02.0704478Z --------------------------------------------------------------------------------------
+2026-12-23T09:36:02.0704867Z TOTAL                                      21882   1308   7470    763    92%
+2026-12-23T09:36:02.0705188Z Coverage JSON written to file coverage.json
+2026-12-23T09:36:04.3151484Z Required test coverage of 85% reached. Total coverage: 92.45%
+2026-12-23T09:36:04.3152549Z =========================== short test summary info ===========================
+2026-12-23T09:36:04.3153773Z FAILED tests/integration/test_seal_mutex.py::test_injected_latency_keeps_the_root_mutex_short[G15-LAT-seal1-append0ms] - assert 0.5147 < 0.5
+2026-12-23T09:36:04.3154709Z 1 failed, 31824 passed in 4645.33s (1:17:25)
+2026-12-23T09:36:41.6889958Z ##[error]Process completed with exit code 1.
+2026-12-23T09:36:41.7133822Z Post job cleanup.
+2026-12-23T09:36:41.8605404Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-23T09:36:41.8985111Z git version 2.56.1.windows.2
+2026-12-23T09:36:41.9042994Z Temporarily overriding HOME='D:\a\_temp\35e50f0b-4618-4a84-bf6c-6874897ab03e' before making global git config changes
+2026-12-23T09:36:41.9043829Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-23T09:36:41.9052405Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\Recoryn\Recoryn
+2026-12-23T09:36:41.9366458Z Removing SSH command configuration
+2026-12-23T09:36:41.9376761Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-23T09:36:41.9689936Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-23T09:36:42.4516989Z Removing HTTP extra header
+2026-12-23T09:36:42.4526649Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-23T09:36:42.4851302Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-23T09:36:42.9431673Z Removing includeIf entries pointing to credentials config files
+2026-12-23T09:36:42.9442822Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-23T09:36:42.9721057Z includeif.gitdir:D:/a/Recoryn/Recoryn/.git.path
+2026-12-23T09:36:42.9721823Z includeif.gitdir:D:/a/Recoryn/Recoryn/.git/worktrees/*.path
+2026-12-23T09:36:42.9761789Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/Recoryn/Recoryn/.git.path
+2026-12-23T09:36:43.0036803Z D:\a\_temp\git-credentials-859db45d-8d6d-404b-91d4-e8744f39366f.config
+2026-12-23T09:36:43.0076820Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/Recoryn/Recoryn/.git.path D:\a\_temp\git-credentials-859db45d-8d6d-404b-91d4-e8744f39366f.config
+2026-12-23T09:36:43.0392426Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/Recoryn/Recoryn/.git/worktrees/*.path
+2026-12-23T09:36:43.0703137Z D:\a\_temp\git-credentials-859db45d-8d6d-404b-91d4-e8744f39366f.config
+2026-12-23T09:36:43.0739805Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/Recoryn/Recoryn/.git/worktrees/*.path D:\a\_temp\git-credentials-859db45d-8d6d-404b-91d4-e8744f39366f.config
+2026-12-23T09:36:43.1125826Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-23T09:36:43.6300574Z Removing credentials config 'D:\a\_temp\git-credentials-859db45d-8d6d-404b-91d4-e8744f39366f.config'
+2026-12-23T09:36:43.6497151Z Cleaning up orphan processes

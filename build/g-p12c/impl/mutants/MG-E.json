@@ -1,0 +1,6 @@
+{
+ "file": "src/recoryn/ui/content.py",
+ "old": "            except _UNREADABLE_ERRORS as error:\n                self._unreadable(error, self.status, \"편집은 저장됐습니다 · \")\n",
+ "new": "            except () as error:\n                self._unreadable(error, self.status, \"편집은 저장됐습니다 · \")\n",
+ "expect": "E INTENT/HISTORY/GONE"
+}

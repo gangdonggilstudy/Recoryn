@@ -1,0 +1,6 @@
+{
+ "file": "src/recoryn/storage/_library_db.py",
+ "old": "_PLAIN_READ_HEADS = (\"SELECT\", \"WITH\", \"VALUES\", \"BEGIN\", \"COMMIT\", \"END\", \"ROLLBACK\")",
+ "new": "_PLAIN_READ_HEADS = (\"SELECT\", \"WITH\", \"VALUES\", \"EXPLAIN\", \"BEGIN\", \"COMMIT\", \"END\", \"ROLLBACK\")",
+ "expect": "RP-C05 (EXPLAIN loan/view kept idle)"
+}

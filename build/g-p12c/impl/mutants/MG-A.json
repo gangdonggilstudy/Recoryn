@@ -1,0 +1,6 @@
+{
+ "file": "src/recoryn/ui/content.py",
+ "old": "                except _UNREADABLE_ERRORS as error:\n                    # The worker already committed",
+ "new": "                except () as error:\n                    # The worker already committed",
+ "expect": "A INTENT/HISTORY/GONE/REAL/U-MOVED"
+}

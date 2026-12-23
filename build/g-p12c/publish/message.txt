@@ -1,0 +1,15 @@
+fix: keep content panel slots safe on deletion-family read failures
+
+Five content panel paths let a refused read escape the slot when the
+selected session was being deleted, its deletion history could not be
+verified, or only its folder was left. Each now shows a closed wording:
+deletion intent and history are classified by exact arguments, a missing
+session gets its own wording instead of a deletion notice, and other
+read failures get a generic one. Version selection follows the same
+rule. With no session the panel no longer suggests running a full
+transcription, and a combined deletion and failed selection keeps the
+deletion fact. Nothing is sent and recording paths are unchanged.
+
+Add 47 collected rows, record the cases in
+docs/testing/g12-basis-a11y-cases.md, and the independent reviews in
+docs/reviews/g-p12c-content-deletion-slots-review.md.

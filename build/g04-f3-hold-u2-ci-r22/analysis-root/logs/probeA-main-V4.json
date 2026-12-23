@@ -1,0 +1,45 @@
+{
+ "tree": "D:\\project\\Recoryn\\build\\g04-f3-hold-u2-ci-r22\\analysis-root\\tree-main",
+ "variant": "V4",
+ "python": "3.13.1",
+ "test": "PASS",
+ "db": "library.sqlite",
+ "chunk_rows": 8,
+ "sessions": [
+  [
+   "6f4814d975f742b392cc4fa8a443b57b",
+   "FINALIZED"
+  ]
+ ],
+ "published_bundles": 8,
+ "events": [
+  {
+   "root_owned_by_sealer": true,
+   "kind": "sealer_commit_begin",
+   "t": 0.075,
+   "thread": "recoryn-sealer-6f4814d975f742b392cc4fa8a443b57b"
+  },
+  {
+   "target": "recoryn.storage.library",
+   "kind": "clock_jump_installed",
+   "t": 0.075,
+   "thread": "recoryn-sealer-6f4814d975f742b392cc4fa8a443b57b"
+  },
+  {
+   "kind": "sealer_commit_native_returning",
+   "t": 0.2755,
+   "thread": "recoryn-sealer-6f4814d975f742b392cc4fa8a443b57b"
+  },
+  {
+   "ok": true,
+   "kind": "contender_acquired",
+   "t": 0.2771,
+   "thread": "contender"
+  },
+  {
+   "kind": "contender_released",
+   "t": 0.3772,
+   "thread": "contender"
+  }
+ ]
+}

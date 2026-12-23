@@ -1,0 +1,9 @@
+{"label": "g-new-lf", "returncode": 0, "wall_s": 5.7, "tail": ["....................................................                     [100%]"]}
+{"label": "g-new-crlf", "returncode": 0, "wall_s": 5.2, "tail": ["....................................................                     [100%]"]}
+{"label": "m-MB-01", "returncode": 1, "wall_s": 5.2, "tail": ["FAILED tests/e2e/test_gsp03b_cli_output.py::test_cli_default_root_branches[GSP03B-CR-03]"]}
+{"label": "m-MB-02", "returncode": 1, "wall_s": 5.3, "tail": ["FAILED tests/e2e/test_gsp03b_cli_output.py::test_caught_errors_print_one_closed_json_line[GSP03B-CE-DELETE-KEY]"]}
+{"label": "m-MB-04", "returncode": 1, "wall_s": 4.9, "tail": ["FAILED tests/e2e/test_gsp03b_cli_output.py::test_existing_empty_directory_is_refused_and_stays_empty[GSP03B-RE-06]"]}
+{"label": "m-MB-05", "returncode": 1, "wall_s": 5.2, "tail": ["FAILED tests/e2e/test_gsp03b_cli_output.py::test_network_target_is_refused_before_any_path_access[GSP03B-RE-04]"]}
+{"label": "m-MB-07", "returncode": 1, "wall_s": 5.0, "tail": ["FAILED tests/e2e/test_gsp03b_cli_output.py::test_linked_ancestor_is_refused[GSP03B-RE-05]"]}
+{"label": "g-related-lf", "returncode": 0, "wall_s": 23.7, "tail": ["......................................                                   [100%]"]}
+{"label": "g-related-crlf", "returncode": 0, "wall_s": 23.7, "tail": ["......................................                                   [100%]"]}

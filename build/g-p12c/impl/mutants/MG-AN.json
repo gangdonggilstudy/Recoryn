@@ -1,0 +1,6 @@
+{
+ "file": "src/recoryn/ui/content.py",
+ "old": "        area.setText(text)\n",
+ "new": "        area.setText(text)\n        return\n",
+ "expect": "every fault row (announced once)"
+}

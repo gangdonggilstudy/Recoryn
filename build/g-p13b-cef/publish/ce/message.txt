@@ -1,0 +1,11 @@
+test: pin the real model confirmation modal answers
+
+Add 18 rows that answer the real confirmation modal for the Whisper
+and speaker models with Yes, No and Escape, with no event, a session
+change or a timer tick while the modal is open. The rows check the
+default button and focus, which answers record the confirmation, the
+status wording, that no job starts and that the privacy state is
+unchanged. No product code changes.
+
+Record the cases in docs/testing/g13-manual-model-cases.md and the
+independent reviews in docs/reviews/g-p13b-ce-review.md.

@@ -1,0 +1,31 @@
+--- final
++++ r3
+@@ -3 +3,3 @@
+-이 단위는 D27 `cf1e561f8972f19c72f1417590fca8e69cdb6cde` 위 runtime7·시험8·문서4=19파일이다. 구현 pA·비작성자 제품 검토 pB·문서 초안 p9/검토 p8·최종 판정/공개 root(D04)다. 원 r1과 재확인 r2/r3/r4는 서로 다른 후보 hash의 기록이며 원 S1/S2 발견·실패를 후속 판정으로 덮지 않는다. G04-F3-HOLD의 OPEN_S2는 정확 tree·새 CI 성공 뒤 다음 단위의 종결 기록 전까지 유지한다.
++이 단위는 D27 `cf1e561f8972f19c72f1417590fca8e69cdb6cde` 위 runtime7·시험12·문서4=23파일이다. 구현은 단계①~④·FIX-R1~R13이 pA, FIX-R14·R15가 root(D05 직접 작성)다. 비작성자 제품 검토는 pB, 문서 초안 p9/검토 p8, 최종 판정/공개는 root다. 원 r1과 재확인 r2~r6은 서로 다른 후보 hash의 기록이며 원 S1/S2 발견·실패를 후속 판정으로 덮지 않는다. G04-F3-HOLD의 OPEN_S2는 정확 tree·새 CI 성공 뒤 다음 단위의 종결 기록 전까지 유지한다.
++
++검토 세션 기록: r1~r6은 D04 당시 w5:pB의 Codex 세션이 썼다. r7은 D06(2026-12-22)에 따라 같은 pane의 다른 세션인 Claude 세션 w5:pB가 맡는다. r7이 보는 변경의 작성자(R12/R13 pA, R14/R15 root)와 다른 세션이지만, 같은 모델(Claude) 사이의 검토는 D06 예외로 기록한다. 이 검토는 인간 전문가나 실장비 검증을 대체하지 않는다. 이 r3 머리말의 초안 작성자도 같은 pane(w5:p9)의 다른 세션이다(final은 이전 Codex 세션, r3은 D06 새 Claude 세션).
+@@ -12 +14 @@
+-- 최종 작성자 `build/g04-f3-hold-u2-implementation/report.md` f706ed4e…·seal04a27072…·후보 `fix-r5/candidate/`15파일: LF/CRLF 신규89 PASS, CRLF 회귀2302 PASS/36 BASE 동일 FAIL, 민감4모듈CRLF1회288 PASS. 자기 최종 승인0이다. FIX-R1~R4 제출과 각 실패·원문은 fix-r2~r5의 prior-submission 및 원 경로에 남아 있다.
++- FIX-R5 작성자 `build/g04-f3-hold-u2-implementation/fix-r6/prior-submission/report.md` f706ed4e…·같은 폴더 `seal.json` 04a27072…·후보 `fix-r5/candidate/`15파일: root가 r4 판정으로 제품 후보로 인수했다(`build/g04-f3-hold-u2-docs/final/root-final-intake.json`). FIX-R1~R4 제출과 각 실패·원문은 fix-r2~r5의 prior-submission 및 원 경로에 남아 있다.
+@@ -14 +16,5 @@
+-- 문서1단계 `build/g04-f3-hold-u2-docs-review/report.md` 04362291… ACCEPTABLE OPEN0은 당시 후보3건·행·메시지에 한정하며 이번 계약/제품 delta와 검토 원문4건 조립의 재검토를 대신하지 않는다.
++- 정확19 QA-R1 `build/g04-f3-hold-u2-qa/report-r1.md` 28788751…(p9 이전 Codex 세션): FAIL. 전체 31,328 = 24,834 PASS/6,150 FAIL/344 ERROR, coverage3종 FAIL, I10 FIFO gate FAIL. 이 실패가 FIX-R6 이후의 출발점이다.
++- root 범위 개정·결정(`build/g04-f3-hold-u2-scope/`): U2-AM2 `amendment-am2.json` bc49535c…(SEAL_CAPACITY 4→5), U2-AM3 `amendment-am3.json` 61f38e0b…(외부 시험3 관측 적응, seal_phases 불변·정상 append 연결0 복원), R7-DEAD-01 `decision-r7-dead-01.json` ecf079c4…(private dead code 삭제), U2-AM4 `amendment-am4.json` e6564d48…(외부 시험1 close ACK 관측 적응, R8HAND01, R8DIAG01), R12-ACK01 `decision-r12-ack01.json` 460dd1b7…(비capture 조회의 query-only proof), R13HAND01 `decision-r13-hand01.json` 986ef0c0…(그 시험 계약 귀결). R6-AM3의 AM3-R01~R06, R9HAND02, FIX-R10-REG01, r6의 try-only 경합 명확화는 fleet의 각 U2 VERDICT(2026-12-03T09:51Z, 13:47Z, 16:40Z, 20:07Z)다.
++- 작성자 제출 FIX-R6~R15(`build/g04-f3-hold-u2-implementation/`): R6 76c7bfca…, R6-CONT d384bcf5…, R6-AM3 1989d81d…, R7 8af243c4…, R8 8c68a040…, R9 b53792a0…, R9-CONT 071a881b… REVIEW_READY, R10 5f4f1093…, R11 10a74d7c… REVIEW_READY, R12 0c25954c…, R13 e2594b7b…, R14 f5351779…(root), R15 63b7af5f…(root, 작성 시점 raw·PENDING). 원 FAIL/INVALID와 이전 봉인은 각 fix의 prior-submission과 원 경로에 남아 있다.
++- 의존 단위 TEST-G16S-AUDIT-01 `build/test-g16s-audit-01/report.md` cfaf44a9…(root 작성, 작성 시점 raw): R14/R15 전체의 UI G16-S 실패를 BASE 잠복 fixture 결함으로 분류하고 시험1파일과 사례 문서1파일을 고친다. 정확1 QA `qa-exact1-r1/qa.json` 8a56a460… 31239 passed, 보고 첫 줄 REVIEW_READY(작성자 게이트). 비작성자 검토는 별도 배정(pA)이다.
++- 문서1단계 `build/g04-f3-hold-u2-docs-review/report.md` 04362291… ACCEPTABLE OPEN0은 당시 후보3건·행·메시지에 한정한다. final 조립(`build/g04-f3-hold-u2-docs/final/`)과 이 r3 초안의 검토를 대신하지 않는다.
+@@ -16 +22 @@
+-## 제품 판정과 root 최종 제품 후보 인수
++## 제품 판정과 root 제품 후보 인수
+@@ -23,0 +30,3 @@
++| recheck-r5 `5fbec379…` | CHANGES_REQUESTED, 원01~04 CLOSED 유지. FIX-R6~R9·AM2/AM3/AM4·R7-DEAD-01 독립 대조, 새05 S2(GS02 현재 후보 재현: writer 첫 오류→SEALER_FAILED→INTERRUPTED·chunk0·stop 거부). 6 KILLED |
++| recheck-r6 `381ee677…` | CHANGES_REQUESTED, 05의 writer 중단 원인 정정 확인·REG01 상한/child/permit 확인, 새06 S2(GS02 tick `chunks('rec')`의 SESSION_OPERATION_IN_PROGRESS 1/24). 4 KILLED/1 MASKED |
++| recheck-r7 | [r7 판정 대기] |
+@@ -25 +34 @@
+-root는 이 마지막 판정과 pA report f706ed4e…/seal04a27072…를 근거로 `fix-r5/candidate/`15파일을 이 단위 최종 제품 후보로 인수했다(이번 G04-F3-HOLD-U2-DOCS-FINAL 배정). root의 앞선 계약 결정① P10/13/14 재조정 후 진행·P11 부정 유지, 결정② 전역 target 단위 none/best_effort 원칙은 fleet의 원 판정대로 기록하며 신규01~04의 수정을 단순 관측 정정으로 축소하지 않는다. 제품 후보 인수는 문서/정확 tree/새 CI·공개 승인이나 G04-F3-HOLD 종결을 대신하지 않는다.
++root는 r4 판정과 FIX-R5 report f706ed4e…/seal04a27072…를 근거로 `fix-r5/candidate/`15파일을 제품 후보로 인수했다. 그 뒤 정확19 QA-R1이 실패해 FIX-R6~R15가 이어졌고, r5·r6은 각각 새 S2로 CHANGES_REQUESTED였다. 현재 후보 `fix-r15/candidate/`(runtime7+시험12)의 제품 판정과 root 인수는 [r7 판정 대기]다. root의 계약 결정①·②와 R12-ACK01·R13HAND01은 원 판정대로 기록하며 그 수정을 단순 관측 정정으로 축소하지 않는다. 제품 후보 인수는 문서/정확 tree/새 CI·공개 승인이나 G04-F3-HOLD 종결을 대신하지 않는다.
+@@ -27,2 +36 @@
+-네 원문의 raw SHA256은 순서대로 `4a59a42eb890ad95bc8f64288bc1f4a483e73be3facd5f51a2e11c2bb0f2c90e`, `ced07782888e8e48401ade182446ef78cd73a999f1058a4f3b7ce24b66a8d821`, `8122358fe1caea7a89da517f81932feb8ab6016eb2083fc4455b26a4fe28bb3a`, `e8a491287bb15ca95bf4f321bf72c4f324d478f7db26cc1e6b36445f06272b49`다. 마지막 경로는 `build/g04-f3-hold-u2-product-review/recheck-r4.md`이며 생성기에 명시 인자로 전달해 확인한다. 각 원문을 byte 그대로 결속하고 build Markdown 링크를 만들지 않는다. 문서 작성자의 제품 시험·변이·QA 재실행0이다.
+-
++여섯 원문의 raw SHA256은 순서대로 `4a59a42eb890ad95bc8f64288bc1f4a483e73be3facd5f51a2e11c2bb0f2c90e`, `ced07782888e8e48401ade182446ef78cd73a999f1058a4f3b7ce24b66a8d821`, `8122358fe1caea7a89da517f81932feb8ab6016eb2083fc4455b26a4fe28bb3a`, `e8a491287bb15ca95bf4f321bf72c4f324d478f7db26cc1e6b36445f06272b49`, `5fbec3790863bc5ec9ee98a6fb5fa95831d9419f649dafdc3d58c2cf81a1931a`, `381ee677d4c70783c8338e652e76c2370a78cfd40f94b9ce482b93d99e40b5f9`다. 경로는 `build/g04-f3-hold-u2-product-review/`의 `report.md`, `recheck-r2.md`~`recheck-r6.md`다. 각 원문을 byte 그대로 결속하고 build Markdown 링크를 만들지 않는다. recheck-r7 원문은 도착 뒤 같은 방식으로 덧붙인다. 문서 작성자의 제품 시험·변이·QA 재실행0이다.

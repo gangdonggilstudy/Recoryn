@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22T19:19:51Z",
+  "updated_at": "2026-12-23T10:28:46Z",
   "authority": {
     "orchestrator": "rcy-claude04",
     "pane": "w5:pC",
@@ -97,10 +97,19 @@
     "independent": "pB R2 runs A(M06)/B(M16); independent review of pA mutation evidence TBD (pB after R2)"
   },
   "publish_order": [
-    "T-P01: tests/ui/test_secret_lifetime_ui.py + docs/reviews/priv-flaky-01-review.md (pB report raw) on 1ca309f -> CI3 green",
-    "D19 exact8 on T-P01: re-pin QA BASE/tree (p8 recheck) -> exact tree full/coverage/wheel once -> commit/push -> CI3"
+    "G-P13b-d r2 7da7e67",
+    "G-P13b-c-i r2 1ee58fa",
+    "G-P13b-c-e 49f257c",
+    "G-P13b-c-f r2 5350283",
+    "G-P13b-a r3 1439c9f",
+    "CI-TIMING-01 r2 f1e08bf (stack top)",
+    "GS-P01c r2 (after recheck)",
+    "G-P16b-1 r2",
+    "GS-P03a",
+    "GS-P03c",
+    "G04-F3-HOLD-U2 (HOLD S1, fix-r23)"
   ],
-  "status": "LIMIT_CHECKPOINT (weekly limit 97%, reset 2026-12-25 15:00 KST) - main 4d7b297; see limit_checkpoint_2026_12_23",
+  "status": "RUNNING(D06+D07+D08) - main ddbb909 (AUDIT, QTIMER, RECEIPT-02 pushed)",
   "tooling_note": "QA now uses build/orchestrator-tools/qa_crlf_tree_v2.py (Codex sandbox cannot write shared .git objects nor local-clone; v2 = git init + alternates, zero shared writes). v1 kept unchanged. | q-ci-read head_sha filter returned empty for cf1e561; use run id via /actions/runs/<id> when that happens.",
   "d03_d04": {
     "d03": "PC reboot 2026-11-30 10:31 KST; panes unchanged (w5:pC/p8/p9/pA/pB), terminal IDs new (pC term_6617461dc9d34a, p8 term_6617461dc790b8, p9 term_6617461dc9cf79, pA term_6617461dcc26bb, pB term_6617461dcedf6c); Codex threads restored by commander; old watchdog PID36112 dead (heartbeat stopped 11-30T01:14Z)",
@@ -347,58 +356,375 @@
     },
     "G09a-D28-G1U": {
       "decision": "build/g09a-g1u-order-decision.json 0b9817d4 (G1U before P1, serial on schema.py)",
-      "state": "SCOPE_DRAFT by p8 (author for scope)",
+      "state": "PUSHED_MAIN",
       "reviewer": "non-p8 (p9 or pB) next",
       "scope": "p8 DRAFT_READY (g09a-d28-g1u/report.md 68101134) with root decisions D28-Q1..Q6; root subagent eval next",
       "eval": "root subagent eval AGREE 6 / DISAGREE 0 / factual 6 (root-eval/eval.md)",
       "decisions": "build/g09a-d28-g1u/decisions-r1.json 84ab7bbf (adopt Q1-Q6 with AM0 append, T component pin, D18 coordinate constraint; fix FI-1..6; +2 rows -> 25)",
-      "next": "pB resumes implementation after r8 using sealed am0 bytes; reviewer pA with 10 mutants",
+      "next": "CI b1ad8f3 success3 and OBS1 6a69f8c on main -> push b1ad8f3 (ff)",
       "scope_r2": "p8 DRAFT_READY (r2/report.md 9eb5dc52); root subagent non-author re-review + AM0 seal check running (root-eval/r2-review.md)",
       "scope_r2_review": "root subagent non-author CHANGES_REQUESTED S2 1 (R2-01 no standalone AM0 file) / S3 9 (root-eval/r2-review.md ece1b817); body conditions, FI-1..6, 2 rows, arithmetic, 7 files CLOSED",
-      "impl": "pB author assigned r8 2026-12-22T18:17:13Z (scope r2 body; AM0 seal pending p8 r3); reviewer pA later with 10 mutants; paused by pB at a checkpoint for r8 (2026-12-22T18:42:26Z)",
+      "impl": "pB REVIEW_READY (impl/report.md 16d47cb2): new 25 LF/CRLF, affected 55, audit 199, self-mutants 5/5, AM0 boundary 4 rules PASS",
       "scope_r3": "p8 DRAFT_READY (r3/report.md 244c9118; am0.md 7904 B 57151167); root subagent non-author recheck of am0 next, then root seal",
-      "am0": "SEALED by root 2026-12-22T19:03:50Z raw sha256 571511678825716bd51196ffebf5223d012f14d73a67ca42939c560ee67cadbb (build/g09a-d28-g1u/am0-seal.json; placement rules recorded)"
+      "am0": "SEALED by root 2026-12-22T19:03:50Z raw sha256 571511678825716bd51196ffebf5223d012f14d73a67ca42939c560ee67cadbb (build/g09a-d28-g1u/am0-seal.json; placement rules recorded)",
+      "heavy": "root B1112 done: LF 1112 PASS, CRLF 1112 PASS (0 fail/error/skip) build/g09a-d28-g1u/gate/b1112/; heavy slot granted to p9 for 10 mutants at 2026-12-23T00:13:35Z",
+      "gate_ci": "exact tree 3cea06fd70654c09914dd778fe9bef64a03fd1d3 (parent 4d7b297, 6 files) on task/g09a-d28-g1u-gate",
+      "review": "p9 R1 CHANGES_REQUESTED S3 4 (P9G-01..04, review-p9-r1/report.md 4f3ae914); code + oracles accepted; mutants 8/10 KILLED, 2 equivalent (M6, M8)",
+      "r5": "pB REVIEW_READY (impl/r5/report.md f40ab41e): P9G-01..04 fixed, product bytes = r4, test +11 lines",
+      "gate_r5": "exact tree 1d4c93a757669d3d59693e86b6f107d8f0ce9d07 (parent ddbb909) on task/g09a-d28-g1u-gate-r5; root local B1112 r5 running (heavy slot)",
+      "recheck": "p9 R2 queued",
+      "b1112_r5": "root local LF 1112/1112, CRLF 1112/1112 PASS (0 fail/error/skip) build/g09a-d28-g1u/gate/b1112-r5/ at 2026-12-23T00:57:29Z; heavy slot free",
+      "review_r2": "p9 ACCEPTABLE S3 0 (review-p9-r2/report.md 02929392)",
+      "publish_commit": "9b7ad0a8c85d7e6ddbd2a922e80c185bbe1af13c parent OBS1 r2 2b8275a on task/g09a-d28-g1u-publish-r3 (same 7 files as b1ad8f3)",
+      "docs_review": "p9 PUBLISH-DOCS-R1 assigned 2026-12-23T01:07:01Z",
+      "publish_docs_r1": "p9 CHANGES_REQUESTED S3 1 (P9GP-01 typed vs untyped G1U wording; docs-review-p9-r1.md aa76843f)",
+      "publish_docs_r2": "p9 ACCEPTABLE S3 0 (docs-review-p9-r2.md 6fc15e35)",
+      "pushed": "main 2b8275a..9b7ad0a 2026-12-23T03:24:20Z (CI 9b7ad0a success3; content identical to docs-reviewed b1ad8f3 except parent-side OBS1 docs; p9 docs R2 ACCEPTABLE; trailers 0; ls-remote verified)"
     },
     "GS-P01": {
       "contract": "p9 DRAFT_READY build/gs-p01-contract/ (contract 2cf88689, cases 9db1d73a, report d416c94c): 407 new rows, 24 mandatory mutants, root decisions GD-01..22",
       "eval": "root subagent eval.md 71b7e3ac: AGREE 18 / DISAGREE 4 (GD-10,11,21,22) / factual 8",
-      "next": "p9 contract r3 queued after RECEIPT-02 docs review; then pA GS-P01a",
+      "next": "p9 contract r4 then GS-P01a takeover from pA checkpoint (2026-12-23T00:31:20Z)",
       "decisions": "build/gs-p01-contract/decisions-r1.json 512c4d51 (adopt 18, override GD-10 product result area, GD-11 S1, GD-21 three units a/b/c, GD-22 29 mutants)",
       "obs1": "split out as GS-P01-OBS1-FIX (S1); p9 notified for contract r2",
       "contract_r2": "p9 DRAFT_READY (gs-p01-contract/r2/report.md f26a4137); non-author review pending (p8 when free or root subagent when commit >= 8 GB)",
       "contract_r2_review": "pA ACCEPTABLE S3 2 (r2-review-pa/report.md 5e045f20)",
-      "decisions_r2": "build/gs-p01-contract/decisions-r2.json (GD-23 A nonce, MG10/MG11 mandatory, RV-01 mapping, RV-02 receipt precondition, GD-11a)"
+      "decisions_r2": "build/gs-p01-contract/decisions-r2.json (GD-23 A nonce, MG10/MG11 mandatory, RV-01 mapping, RV-02 receipt precondition, GD-11a)",
+      "contract_r3": "p9 DRAFT_READY (r3/report.md a587f4f9); pB non-author recheck assigned 2026-12-23T00:13:00Z",
+      "contract_r3_review": "pB ACCEPTABLE S3 3 (R3PB-01..03, r3-review-pb/report.md 6742f4d5)",
+      "contract_r4": "p9 DRAFT_READY (r4/report.md aaf647ce)"
     },
     "G04-F3-HOLD-U2": {
       "R16": "pA REVIEW_READY (fix-r16/report.md a886ca0a): static 3, new89 LF/CRLF 89/89, r7 probes 18/18 + 5/5, mutation batch 23/23 KILLED (control 5/5), N-scaled PASS; obs R16-OBS-D08 one intermittent failure",
       "task_ci_r15": "85a16d4 CI 51079962623 core3.13 failure: 6x test_resource_policy_ui G11-UB-43..48 (receipt defect) + 1x property G05-TRACE-depth-4 subprocess timeout; log build/ci-evidence/u2-85a16d4-core313.log",
-      "gate_ci": "exact tree commit 2e38575bb9f7490c3d5ff2c4e47ef2085832c247 (parent fb6c500, spec-exact23-r16-b.json 99b37185) on task/g04-f3-hold-u2-r16-gate; remote CI = full suite + coverage budgets + wheel (local heavy run blocked by commit headroom 6.8 GB < 8 GB)",
-      "r8": "pB RECHECK-R8 assigned (priority over G1U) 2026-12-22T18:42:26Z"
+      "gate_ci": "2e38575 CI 51139185635: core3.11 1 failed G05-TRACE-depth-4 timeout / 31327 passed; core3.13 success; coverage step not reached",
+      "r8": "pB CHANGES_REQUESTED S2 1 (U2P-R-12 perf, publish-blocking) / S3 3 (R-11, R-13, R-14); R-07..10 + PERF-01 CLOSED",
+      "decision": "build/g04-f3-hold-u2-scope/decision-r17-recheck-r8.json 0cd21d61",
+      "R17": "pA mutation batch 23/24 KILLED, MP8 survived (designed equivalence) (fix-r17/report.md 39a336b2); CI fb55c83 core3.11 pending",
+      "gate_r17": "fb55c837876efe20a208db2e65992037cea82636 (parent ddbb909) on task/g04-f3-hold-u2-r17-gate, remote CI = full suite incl. G05-TRACE-depth-4",
+      "r9": "pB CHANGES_REQUESTED S2 1 (R-12 pending CI fb55c83 + mutation batch) / S3 3 (R-15 EXPLAIN pool state, R-16 vacuous close assertion, R-17 safety doc) (recheck-r9.md d7f03b69)",
+      "heavy_queue": "pA R17 mutation batch granted 2026-12-23T02:17:16Z",
+      "next": "root subagent independent diagnosis -> pA fix-r23 DRAFT -> root decision",
+      "R18": "pA REVIEW_READY (fix-r18/report.md caf4626f)",
+      "R17_ci": "fb55c83 run 51224546720: core3.13 success, optional success, core3.11 FAIL (G05-TRACE depth-4 node test_bounded_command_sequences_follow_the_model exceeded the 10 min per-test timeout at 03:34Z, teardown cascade, job cancelled at 120 min 04:05Z); log fix-r17/ci/core311-fb55c83.log; U2P-R-12 stays OPEN",
+      "r10": "pB HOLD (recheck-r10.md 7bed2446): R-15/16/17 CLOSED, MP8 accepted, new R-18 S3 (safety.md:61 line number), R-12 pending CI",
+      "R19": "pA BLOCKED (fix-r19/report.md 4d4ab019d4e9a3fa): stat x2.03 -> x1.26, local gates 2760/2760 LF/CRLF, mutants 7/7; 3 decisions",
+      "R19_gate": "f94c67fc459ca9d3fb58183d58ec7b8ee38a2aed CI running",
+      "decision_r20": "build/g04-f3-hold-u2-scope/decision-r20.json",
+      "R19_gate_ci": "f94c67f core3.11 FAIL 3/31370 (G17-C-067..069 FileNotFoundError on checkpoint image audio files; 2990 s, depth-4 PASS) log fix-r19/ci/core311-f94c67f.log",
+      "R20": "pA REVIEW_READY (fix-r20/report.md)",
+      "R20_gate": "101b1eac2dc728cc610d1351cd2fc5ca081b681d CI running",
+      "R21": "pA BLOCKED -> T1 adopted (decision-r21.json)",
+      "R21_gate": "18f9ca0204717d00c0da17ba08d4e95248a672d6 CI running",
+      "r11": "pB HOLD S2 1 (R-12 CI) / S3 3 (R-19 safety doc, R-20 two (P) condition rows, R-21 T1 negative control) recheck-r11.md 4822b05ff8dee74d",
+      "decision_r22": "build/g04-f3-hold-u2-scope/decision-r22.json",
+      "R20_gate_ci": "101b1ea SUCCESS3 (core 3.11, 3.13, optional)",
+      "R22": "pA REVIEW_READY (fix-r22/report.md 6ee51542536bf3c6): tests 2 + safety doc, product unchanged",
+      "R22_gate": "9135500514371eeb4c3fe3d0952631eaff2c33b1 CI running",
+      "r12": "pB ACCEPTABLE (conditional) S0 (recheck-r12.md 1889e99935a785c2): R-19/20/21 CLOSED; R-12 conditionally CLOSED on R20 gate success3, revert to HOLD if R22 gate 3.11 fails",
+      "overlap": "U2 25 files overlap neither main since ddbb909 nor the pending chain (checked 2026-12-23T08:18:08Z)",
+      "state": "HOLD (S1 U2P-R-23 open)",
+      "hold_reason": "R22 gate 9135500 core3.13 FAIL GS06-W-020: sealer register_chunk commit via U2 _without_root raised _PermitExpired -> DELETION_HISTORY_UNAVAILABLE -> STORAGE_FAILED_PARTIAL_MEDIA_PRESERVED (U2-introduced path; recording storage stopped by a timing expiry); R21 gate 18f9ca0 core3.11 FAIL G17-C-076 actor ready timeout 30 s (empty log) + C-077/078 FileExistsError cascade",
+      "r22_gate_ci": "3.11 success, 3.13 failure, optional success",
+      "r21_gate_ci": "3.13 success, 3.11 failure",
+      "diagnosis": "build/g04-f3-hold-u2-ci-r22/analysis-root/report.md ce577aae5b84bf1b",
+      "decision_r23": "U2P-R-23 S1 OPEN (post-COMMIT root re-acquire under registration deadline + misclassification); fix F1+F2 + G17 harness B; pA fix-r23 DRAFT",
+      "fix_r23": "pA DRAFT r2 approved (decision-r24): F1+F2(60 s, STALLED code)+ring diagnostics, U23 rows, MF mutants, G17 harness; implementing 2026-12-23T09:38:04Z",
+      "fix_r23_audit": "lock-order audit: counterexample 0 (39158df30005356a)",
+      "heavy": "granted 2026-12-23T10:28:46Z"
     },
     "TEST-UI-RECEIPT-02": {
-      "state": "PUBLISH_CANDIDATE_CI",
+      "state": "PUSHED_MAIN",
       "review": "root subagent non-author R1 ACCEPTABLE S3 1 (RCP2-R-01 author report diff counts) build/test-ui-receipt-02/review-root-r1/report.md 58053b48; root saved after verifying evidence hashes (summary 0746ff45, harness 0bad1de2, 13 runs)",
-      "next": "QTIMER 4d7b297 to main first, then cbd4d23 ff after its CI success3 + p9 ACCEPTABLE",
+      "next": "CI on ddbb909 success3 -> push ddbb909 to main",
       "author_fix": "pB RCP2-R-01 corrected (report.md 7b020449)",
-      "publish_commit": "cbd4d23af3d49a79ae4e1fdbec2c3c3a79cb3266 parent 4d7b297 (stacked on PRIV-QTIMER-S3 candidate) tree 978b7fc4, 3 files (review doc 15809 d43fa097) on task/test-ui-receipt-02-publish",
-      "docs_review": "p9 PUBLISH-DOCS-R1 assigned 2026-12-22T18:46:30Z"
+      "publish_commit": "ddbb909b317856a22ee072577b5ae7ff1dd95aa2 parent 4d7b297 (review doc 16226 312dda87; P9R-01/02 fixed) on task/test-ui-receipt-02-publish-r2; previous cbd4d23 CI success3 kept",
+      "docs_review": "p9 PUBLISH-DOCS-R1 assigned 2026-12-22T18:46:30Z",
+      "docs_review_r2": "p9 ACCEPTABLE S3 0 (docs-review-p9-r2.md 1d2f9220)",
+      "publish": "main 4d7b297..ddbb909 at 2026-12-23T00:57:11Z; candidate CI success3 (same SHA); reviews root R1 + p9 publish docs R2 ACCEPTABLE; trailers 0; ls-remote verified; local main/origin ff"
     },
     "GS-P01-OBS1-FIX": {
       "severity": "S1 (build/gs-p01-obs1/severity-decision.json da070656; repro report 0e8b8803 REPRODUCED 10/10 incl. natural .tmp- residue)",
       "author": "rcy-claude-p8 (assigned r8 2026-12-22T18:01:13Z)",
       "base": "PRIV-QTIMER-S3 4d7b297, re-base on main after QTIMER publish",
       "reviewer": "pB or pA (non-author)",
-      "state": "REVIEW_READY (p8, report 48f9a320: 10 regression rows BASE FAIL -> PASS LF/CRLF, mutants 8/8, 25 modules 3287 PASS; HEAVY request: test_basis_a11y_ui 1254)",
+      "state": "PUSHED_MAIN",
       "review": "pA R1 CHANGES_REQUESTED S2 2 (RV1-01 DEFERRED session cannot be finalized - regression vs BASE; RV1-02 OB-05 nondeterministic) / S3 3 (review-pa-r1/report.md 8b2d7229); a11y 1254 heavy PASS",
-      "next": "p8 r2 (priority, G-P12c paused) assigned 2026-12-22T19:17:18Z"
+      "next": "root header fixed in make_publish (r2 branch); p8 r2c doc -> rebuild OBS1 candidate r2 -> rebuild G1U on it -> CI both -> pB recheck",
+      "r2": "p8 REVIEW_READY (r2/report.md c1cb973e): RV1-01..05 handled; 23 new rows BASE 21 FAIL -> r2 23 PASS LF/CRLF, 10x 230/230; mutants 12/12; 25 modules 3287 PASS",
+      "recheck": "root subagent R2 ACCEPTABLE S3 2 (review-root-r2/report.md 38f7a19b5878f4f7; root saved after verifying evidence hashes): RV1-01..05 CLOSED, a11y 1254 PASS 0 C++ traces, 13/13 mutants",
+      "publish_plan": "stack on RECEIPT-02 ddbb909 (no file overlap) after its CI; review doc = pA R1 + root R2",
+      "decisions": "OBF-R2-01 doc wording -> p8 r2b; OBF-R2-02 accepted under principle 2, follow-up observation for GS-P01b/c",
+      "r2b": "p8 doc fix: cases r2b LF 27827 40dca2c6 (OBF-R2-01 wording + OBF-R2-02 known residue)",
+      "publish_commit": "2b8275a46e92039b36b14e98f0fac2970866df61 parent ddbb909 (review doc 26818 5daf8a88, cases r2c) on task/gs-p01-obs1-fix-publish-r2; r1 6a69f8c CI success3 and differs only in 2 docs (tests do not read the docs)",
+      "docs_review": "pB PUBLISH-DOCS-R1 queued 2026-12-23T00:59:58Z",
+      "publish_docs_r1": "pB CHANGES_REQUESTED S3 2 (PBD-01 repro scope wording in header; PBD-02 unobserved persistence claim in cases r2b line 58)",
+      "docs_review_r2": "pA ACCEPTABLE (docs-review-pa-r2.md 7a7bfcdf); next: CI on 2b8275a success3 -> push to main",
+      "pushed": "main ddbb909..2b8275a 2026-12-23T03:24:20Z (CI 2b8275a success3, publish docs R2 pA ACCEPTABLE, trailers 0, ls-remote verified)"
     },
     "G-P12c": {
-      "state": "paused by p8 for OBS1-FIX r2 (checkpoint build/g-p12c/checkpoint.md)",
-      "source": "assignments.md ~532 PLANNED, g12-basis-a11y-review.md G12R-11 S3"
+      "state": "PUBLISHED main 8a11ecf (2026-12-23T09:06:27Z); stack-top CI success3 on 8a11ecf covers dbff6b4/7a849e2 3.13 timing flakes; trailers 0; ls-remote verified",
+      "source": "assignments.md ~532 PLANNED, g12-basis-a11y-review.md G12R-11 S3",
+      "eval": "root subagent: S3 kept, AGREE 8 (conditions), factual 7 (root-eval/eval.md 1ce32260)",
+      "decisions": "build/g-p12c/decisions-r1.json",
+      "next": "CI success3 on dbff6b4 after X1/GS-P01b land -> ff push",
+      "impl": "pA REVIEW_READY (impl/report.md 939b41f9): HEAVY done (a11y LF/CRLF, 14 mutants + CONTROL), 33 rows incl. combined row",
+      "decisions_r2": "build/g-p12c/decisions-r2.json",
+      "review": "pB R1 ACCEPTABLE S3 2 (GP12C-PB-01 combined state on publish stack, GP12C-PB-02 wording) review-pb-r1/report.md f1d1c867",
+      "decisions_r3": "build/g-p12c/decisions-r3.json",
+      "r2": "p8 REVIEW_READY (r2/report.md b5d8b82b5ac1dfb7): content.py only, stack 47/47 LF/CRLF, BASE 39 FAIL, new mutants 3/3, 33 modules 4293/4293",
+      "heavy": "p8 HEAVY PASS: a11y 1254 LF/CRLF, MG 14/14 KILLED, CONTROL 47/47; found T-row order dependence (test defect since r1)",
+      "recheck": "pB R2 ACCEPTABLE S0 (r2+r2b) review-pb-r2/report.md b2696ac5125e81b7",
+      "decisions_r4": "build/g-p12c/decisions-r4.json (test-only r2b)",
+      "r2b": "p8 REVIEW_READY (r2b/report.md 5068bfed9e4eef44): test-only wait, content.py unchanged 3cd3ef3e",
+      "publish_commit": "dbff6b44263122ac81375e1c7e83154fba619f8d parent GS-P01b r2 8e4e533 on task/g-p12c-publish (4 files)",
+      "publish_docs_review": "pB R1 ACCEPTABLE S0 (publish/docs-review-pb-r1.md)",
+      "ci": "dbff6b4 core3.13 FAIL 1/31748 test_seal_mutex G15-LAT-seal1-append0ms 0.5177 < 0.5 (timing flake, unrelated to content.py); core3.11 success; log publish/ci/core313-dbff6b4.log; plan: land via stack top 8a11ecf if its CI is success3"
     },
     "GS-P01a": {
-      "state": "pA implementing (author) from contract r2 + decisions r1/r2; align to p9 r3 when ready",
-      "assigned": "2026-12-22T19:17:18Z"
+      "state": "PUSHED_MAIN",
+      "reviewer": "not pA/p9 (pB or p8)",
+      "review": "root subagent R1 CHANGES_REQUESTED S2 1 (GPA-R1-01: 869 change loses PRIVR-01 detection) / S3 3",
+      "decisions_r2": "build/gs-p01a/decisions-r2.json (add refresh-driver node; C-G2 exception; doc fixes)",
+      "next": "CI success3 on ceed858 -> ff push",
+      "r2": "p9 REVIEW_READY (r2/report.md 13c70c2b)",
+      "recheck": "root subagent R2 ACCEPTABLE S0 (review-root-r2/report.md d767381047db1237, saved by root after evidence hash check)",
+      "publish_commit": "ceed8587eba5336e93e78fc9fd47d783c278b065 parent main 9b7ad0a on task/gs-p01a-publish-r2 (differs from 70e77ee only in review header line)",
+      "publish_docs_review": "pB R2 ACCEPTABLE S0 (docs-review-pb-r2.md 7eadea6b) on ceed858",
+      "pushed": "main 9b7ad0a..ceed858 2026-12-23T04:59:55Z (CI ceed858 success3, docs R2 pB ACCEPTABLE, trailers 0, ls-remote verified)"
+    },
+    "TEST-CODEC-ORDER-S3": {
+      "diagnosis": "REPRODUCED on main 4d7b297 (report 2bb6279444cbda1c): PySide6 __feature_import__ hook + first utf-16-le codec lookup inside the no-I/O guard -> 36 FAIL; public CI passes only because a release test prewarms the codec at collection",
+      "decision": "build/test-codec-order-s3/decision-r1.json: product option a2 after G1U",
+      "queue": "assign implementation after G1U integration",
+      "impl": "pB REVIEW_READY (impl/report.md f2e2287d)",
+      "gate": "d2c4f078f08af31000d49f7a029feeab7e3b08cd (parent G1U b1ad8f3) on task/test-codec-order-s3-gate",
+      "review": "pA ACCEPTABLE S3 0 (review-pa-r1/report.md 21659dbd)",
+      "next": "CI success3 on e76cf56 + GS-P01a landed -> ff push",
+      "gate_ci": "d2c4f07 run 51224559373: core3.13 success, optional success, core3.11 FAIL 1/31313 tests/integration/test_seal_mutex.py::test_injected_latency_keeps_the_root_mutex_short[G15-LAT2-two-tracks-seal1] assert 3.6145 < 0.5 (timing; unrelated to CODEC files) log build/test-codec-order-s3/ci/core311-d2c4f07.log",
+      "publish_commit": "e76cf5630f30049a5f2cb3e741fb73016c19607a parent GS-P01a r2 ceed858 on task/test-codec-order-s3-publish-r2 (differs from 9e059d8 only in parent-side GS-P01a header)",
+      "publish_docs_review": "pB R1 ACCEPTABLE S0 (on 9e059d8)",
+      "heavy": "root subagent exact-tree heavy on e76cf56 PASS: B1112 LF/CRLF 1112 each, r06 order 710/710 (same order sha as BASE), no-IO 18 LF/CRLF (gate-root/report.md 6a6a8e20a00a2488, summary.json 8862b51f)",
+      "state": "PUSHED_MAIN",
+      "pushed": "main ceed858..e76cf56 2026-12-23T04:59:55Z (CI e76cf56 success3, root exact-tree heavy PASS, docs pB ACCEPTABLE, trailers 0, ls-remote verified)"
+    },
+    "GS-P03": {
+      "contract": "pB DRAFT_READY r1",
+      "eval": "root subagent CONDITIONAL (eval 89439833676026df)",
+      "decisions": "build/gs-p03-contract/decisions-r1.json (GD-P03-01 A + unique default name; split a/b/c)",
+      "next": "GS-P03b implementation (tests only) to next free worker; a after G-P12c; c after b",
+      "contract_r2": "p9 DRAFT_READY (r2/)",
+      "review": "root subagent r4 recheck ACCEPTABLE S3 5 (r4-review-root/report.md a2d4e9a0e6eb5983)",
+      "decisions_r2": "build/gs-p03-contract/decisions-r2.json",
+      "contract_r3": "p9 DRAFT_READY (r3/report.md 9a72e191; 119 rows)",
+      "decisions_r3": "build/gs-p03-contract/decisions-r3.json",
+      "decisions_r4": "build/gs-p03-contract/decisions-r4.json (121 rows)",
+      "contract_r4": "p9 DRAFT_READY (r4/report.md e9e64b0e)",
+      "decisions_r5": "build/gs-p03-contract/decisions-r5.json (contract r4 accepted; S3-R4-1..5 go to the unit a implementation contract)"
+    },
+    "GS-P01b": {
+      "state": "PUSHED_MAIN",
+      "decisions": "build/gs-p01-contract/decisions-r3.json (GD-24 AP-1, GD-25 P-b, GD-27 include, GD-15a deferred DEF-GS01-15a, GD-22a optional)",
+      "review": "root subagent R1 CHANGES_REQUESTED S2 1 (GPB-R1-01 M22 not equivalent) / S3 7; product changes 0",
+      "heavy": "root subagent PASS: a11y LF/CRLF 1254 each, C++ 0, new 94+16 LF (heavy-root/report.md 39ba3a4f7242695d, summary.json f4aefd46)",
+      "decisions_r4": "build/gs-p01b/decisions-r4.json",
+      "next": "CI success3 -> ff push",
+      "r3": "p8 REVIEW_READY (r3/report.md 63653b76): 94 rows, M22 KILLED, R4 moved to call site, main.py unchanged 89feac97",
+      "recheck": "root subagent R2 ACCEPTABLE S3 1 (GPB-R2-01 two stale case-doc sentences) review-root-r2/report.md 2901d83f788cc2ac",
+      "r3c": "p8 REVIEW_READY (r3c/report.md a2eb382e): case doc 6 lines, new hash b5c14216",
+      "r3c_check": "pB ACCEPTABLE S0 (r3c-review-pb.md a89b22cf)",
+      "residual": "DEF-GS01-AP1W (empty-transcript advice after failed-selection reset) owner G-P12c r2, deadline G-P12c publish",
+      "publish_commit": "8e4e533843b2192cd8ea23929fdb7eaf43b037a7 parent X1 r2 on task/gs-p01b-publish-r2 (differs from d4825ea only in the two review headers)",
+      "publish_docs_review": "pB R2 ACCEPTABLE S0 (two candidates) docs-review-pb-r2.md 5cff26f5c2b452c9",
+      "pushed": "main c5055bd..8e4e533 2026-12-23T07:08:13Z (CI success3, docs R2 ACCEPTABLE, trailers 0, ls-remote verified)"
+    },
+    "X-1": {
+      "state": "REPRODUCED -> S1 (build/x1-live-tick/severity-decision.json); unit GS-P01-X1-TICK-FIX assigned to p8 (priority, GS-P01b paused) at 2026-12-23T01:47:57Z",
+      "GD-26": "reorder _tick recording sections before ai_bridge.tick + isolate ai_bridge.tick and chunks"
+    },
+    "GS-P01-X1-TICK-FIX": {
+      "state": "PUSHED_MAIN",
+      "review": "pB R1 ACCEPTABLE S3 2 (X1R-PB-01 deletion-wait order not pinned, MR4 survives; X1R-PB-02 stale case-doc wording) review-pb-r1/report.md 48d05b1d",
+      "next": "CI success3 -> ff push",
+      "r2": "p8 REVIEW_READY (r2/report.md be9c87c3): tests only, 16/16 LF/CRLF, XT1..XT11 KILLED, main.py 03105b52",
+      "recheck": "pB R2 ACCEPTABLE S0 (review-pb-r2/report.md f79baf0a)",
+      "publish_commit": "c5055bd51002a0b5eeeef7eb3f65cbd765cfe889 parent main e76cf56 on task/gs-p01-x1-tick-fix-publish-r2 (differs from 814c4c8 only in review header)",
+      "publish_docs_review": "pB R2 ACCEPTABLE S0 (two candidates) docs-review-pb-r2.md 5cff26f5c2b452c9",
+      "pushed": "main e76cf56..c5055bd 2026-12-23T07:08:13Z (CI success3, docs R2 ACCEPTABLE, trailers 0, ls-remote verified)"
+    },
+    "G11b-LIVE-TICK-DEFENSE": {
+      "state": "p9 REVIEW_READY (report b78b52c6): 23 rows BASE 19 FAIL -> 23/23 LF/CRLF, 22 modules 4541/4541; HEAVY (10 mutants + a11y) queued",
+      "relation": "secondary defense for X-1 (S1); primary is GS-P01-X1-TICK-FIX",
+      "review": "root subagent R1 CHANGES_REQUESTED S2 1 (RS rows assume X1 absent; 4/23 FAIL with X1 main.py) / S3 5; product acceptable (review-root-r1/report.md 2063e3a09ea823ae)",
+      "decisions_r1": "build/g11b-live-tick-defense/decisions-r1.json (25 rows)",
+      "next": "p9 r2c two sentences; verified in publish docs review; publish after X1",
+      "r2": "p9 REVIEW_READY (r2/report.md 86292166): 25 rows, X1-independent RS, both trees 25/25",
+      "recheck": "root subagent R2 ACCEPTABLE S3 2 (doc/comment only) review-root-r2/report.md d100f40b63c014de",
+      "heavy": "p9 HEAVY done: ML-01..12 KILLED, a11y LF/CRLF 1254, C++ 0 (r2/runs/heavy-summary.json 9d4c8fb3)",
+      "r2b": "p9 REVIEW_READY (r2b/report.md e68360e0)",
+      "r2b_check": "root subagent R3 ACCEPTABLE S3 1 (G11B-R3-01 wording 1025/1026) review-root-r3/report.md 5357d192cb0a8f00",
+      "r2c": "p9 REVIEW_READY (r2c/report.md aa8284214c15f4ef): two case-doc sentences; checked in publish docs review",
+      "publish_commit": "8a11ecf1c45e804c5082c29add30bee4d969d938 parent GS-P03b r2 7a849e2 on task/g11b-live-tick-defense-publish (4 files; doc = r2c)",
+      "publish_docs_review": "p8 R1 ACCEPTABLE S0 (publish/docs-review-p8-r1.md); R3-01 closed in r2c"
+    },
+    "GS-P01c": {
+      "state": "p8 REVIEW_READY (report.md 0b436ef1): stack 117/117, BASE 70 FAIL, mutants 11/11, 34 modules 4363, HEAVY a11y LF/CRLF PASS",
+      "decisions": "GD-08a LT-B, GD-09a alpha-M, GD-10a include, GD-11a (b)",
+      "review": "pA R1 ACCEPTABLE S3 6 (review-pa-r1/report.md 665c7eda48295694)",
+      "decisions_r1": "build/gs-p01c/decisions-r1.json",
+      "next": "p8 r2 after CI-TIMING-01",
+      "r2": "p8 REVIEW_READY (r2/report.md 8ddb25e5553a104c)",
+      "r2_recheck": "root subagent 2026-12-23T10:28:46Z"
+    },
+    "G-P13b": {
+      "state": "p9 contract r1 DRAFT_READY (build/g-p13b-contract/report.md eb717788)",
+      "note": "ai_bridge.py shared with G11b -> implementation serial after G11b",
+      "review": "root subagent R1 CHANGES_REQUESTED S2 2 / S3 11 (review-root-r1/report.md 46d4c627c313dd30)",
+      "decisions_r1": "build/g-p13b-contract/decisions-r1.json",
+      "next": "implementation units a, b, c-e, c-f, c-i, d to assign",
+      "contract_r2": "p9 DRAFT_READY (r2/report.md dfbbc75f1b85fcae): units a/b/c(c-e,c-f,c-i)/d, 50 rows, 33 mandatory mutants; new D13/D14/D16",
+      "recheck": "root subagent R2 ACCEPTABLE S3 4 (review-root-r2/report.md 899f6b327e582d61)",
+      "decisions_r2": "build/g-p13b-contract/decisions-r2.json (contract accepted; D13 A conditional, D14 A, D16 A)"
+    },
+    "GS-P03b": {
+      "state": "PUBLISHED main 8a11ecf (2026-12-23T09:06:27Z); stack-top CI success3 on 8a11ecf covers dbff6b4/7a849e2 3.13 timing flakes; trailers 0; ls-remote verified",
+      "base": "main e76cf56",
+      "note": "tests only; publish before G-P09b",
+      "review": "root subagent R1 ACCEPTABLE S3 5 (review-root-r1/report.md 23581bde888ec34b)",
+      "decisions_r1": "build/gs-p03b/decisions-r1.json",
+      "next": "p9 r2 then root recheck, publish (before G-P09b)",
+      "r2": "p9 REVIEW_READY (r2/report.md 6f30af9a)",
+      "recheck": "root subagent R2 ACCEPTABLE S0 (review-root-r2/report.md a1fcc78db11440c9)",
+      "publish_commit": "7a849e264e567475eda0be2c2ce4f7cd501e6860 parent G-P12c dbff6b4 on task/gs-p03b-publish-r2",
+      "publish_docs_review": "p8 R2 ACCEPTABLE S0 (docs-review-p8-r2.md)",
+      "ci": "7a849e2 core3.13 FAIL 1/31800 test_seal_mutex G15-LAT-seal0-append5ms 0.8243 s (3rd timing flake); log publish/ci/core313-7a849e2.log"
+    },
+    "G-P16b": {
+      "state": "pB DRAFT_READY (g-p16b-contract/report.md): split G-P16b-1 store/controller now, G-P16b-2 UI after GS-P01c; 9 root decisions",
+      "note": "main.py serial after X1 -> GS-P01b -> G-P12c r2 -> GS-P01c",
+      "review": "root subagent r3 recheck ACCEPTABLE S3 6 (review-root-r3/report.md 33c9fdeee51f92a5)",
+      "decisions_r1": "build/g-p16b-contract/decisions-r1.json",
+      "next": "G-P16b-1 implementation pA after survey 02",
+      "contract_r2": "pB DRAFT_READY (r2/report.md 80d4dab5bafa0824): 167 rows (111 + 56), G16 803",
+      "decisions_r2": "build/g-p16b-contract/decisions-r2.json (R2-I1..I3 accepted)",
+      "decisions_r3": "build/g-p16b-contract/decisions-r3.json",
+      "contract_r3": "pB DRAFT_READY (r3/report.md e7ffc901fcccda83): 187 rows, G16 823, mutants 38; R3-I1..I4",
+      "decisions_r4": "build/g-p16b-contract/decisions-r4.json (contract r3 accepted with binding conditions)"
+    },
+    "G-P13b-d": {
+      "state": "p9 REVIEW_READY (g-p13b-d/report.md 7607dda3)",
+      "review": "p8 R1 ACCEPTABLE S0",
+      "publish_commit": "7da7e675067eb9321e8421f6489cc4cbf6cb6c04 parent G11b 8a11ecf on task/g-p13b-d-publish-r2",
+      "publish_docs_review": "p8 R1 ACCEPTABLE S3 2 (message implied behavior change; D13 list) -> fixed in r2",
+      "r2_docs_recheck": "pB ACCEPTABLE S0 (docs-review-pb-r2.md 3e360c9330bf9daa)",
+      "ci_r2": "7da7e67 core3.11 FAIL test_seal_mutex G15-LAT-seal1-append0ms 0.5147 (5th timing flake); log publish/ci/core311-7da7e67.log"
+    },
+    "G-P13b-c-i": {
+      "state": "p9 REVIEW_READY (g-p13b-ci/report.md 2f3642ac)",
+      "review": "p8 R1 ACCEPTABLE S0",
+      "publish_commit": "1ee58faf541ab331a0ef4a3f6c2ed61030bce92f parent d r2 on task/g-p13b-ci-publish-r2",
+      "publish_docs_review": "p8 R1 ACCEPTABLE S0",
+      "ci_r2": "1ee58fa core3.13 FAIL test_seal_mutex G15-LAT-seal0.2-append0ms 0.5956 (4th timing flake); log publish/ci/core313-1ee58fa.log"
+    },
+    "DEF-G16-GUIDE": {
+      "state": "recorded 2026-12-23T07:01:58Z",
+      "note": "ai_bridge._GUIDANCE RESOURCE_POLICY_UNVERIFIED text stale since G16; fix after G11b publish (ai_bridge.py)"
+    },
+    "G-P13b-a": {
+      "state": "p9 REVIEW_READY (g-p13b-a/report.md 5de439da1c62dd5f): 1171 LF/CRLF, 598 related, HEAVY 19/19 KILLED",
+      "gate": "167ceb5 CI success3",
+      "review": "pB R1 ACCEPTABLE S3 1 GPA-PB-01 (review-pb-r1/report.md a0b775a88f18af3b)",
+      "next": "p9 a r2 (A-22 order row)",
+      "r2": "p9 REVIEW_READY (r2/report.md 533a316f70dd66fe): A-22 order row, 1172 LF/CRLF on 8a11ecf, PB-O1 KILLED only by A-22",
+      "r2_recheck": "root subagent RECHECK_PASS (r2-recheck-root/report.md afe450b4b5aef4eb); GPA-PB-01 CLOSED",
+      "decisions_r5": "GPA-RC-01 S3 carried to G-P13b-b first row (owner p9, before b publish)",
+      "publish_commit": "1439c9ff2d2f0a58aff07224fb1c7256538356f0 on c-f r2 (task/g-p13b-a-publish-r3)",
+      "publish_docs_review": "p8 R1 ACCEPTABLE S3 1 (gate CI wording) -> a r3 1439c9ff2d2f0a58aff07224fb1c7256538356f0"
+    },
+    "G17-C-STAGE14": {
+      "state": "planned after U2 publish (decision-r21 T2)"
+    },
+    "G-P13b-c-e": {
+      "state": "pB REVIEW_READY (g-p13b-ce/report.md e441978e6e1212e5): E 19/19 LF/CRLF, ME-1..4 KILLED",
+      "review": "root subagent ACCEPTABLE S3 1 (doc section missing)",
+      "next": "pB r2 doc section",
+      "r2": "pB REVIEW_READY doc section (g-p13b-ce/r2/report.md)",
+      "head_recheck": "root subagent RECHECK_PASS on 8a11ecf (g-p13b-cef-head-recheck/report.md 8c34dad2ec891232)",
+      "decisions_r4": "RC-01 option (b)",
+      "publish_commit": "49f257c5aa318aba55dbe730f485ea91b43b18b6 on c-i r2 (task/g-p13b-ce-publish)",
+      "publish_docs_review": "p9 R1: c-e no findings"
+    },
+    "G-P13b-c-f": {
+      "state": "pB REVIEW_READY (g-p13b-cf/report.md cde7a91db3f7011b): F 3/3, MF-1/4/5 KILLED; OBS-CF-1 for root",
+      "review": "root subagent ACCEPTABLE S3 2 (doc section, OBS-CF-1 record)",
+      "next": "pB r2 doc section",
+      "r2": "pB REVIEW_READY doc section + OBS-CF-1 rule memo (g-p13b-cf/r2/report.md)",
+      "head_recheck": "same report",
+      "publish_commit": "53502836d6568dc93552d33f0b4a865b1aefc8f4 on c-e (task/g-p13b-cf-publish-r2)",
+      "publish_docs_review": "p9 R1 CHANGES_REQUESTED S3 2 (F-01 'vocabulary terms' -> license terms) -> c-f r2 53502836d6568dc93552d33f0b4a865b1aefc8f4",
+      "r2_docs_recheck": "p8 ACCEPTABLE: P9CEF-01/02 CLOSED"
+    },
+    "CI-TIMING-01": {
+      "state": "p8 DRAFT_READY (report.md 743d1c3f7625be50): attributable-hold judgment, structural checks, positive control; module 103/103",
+      "note": "test_seal_mutex G15-LAT latency flake (3.11 3.61 s on d2c4f07, 3.13 0.5177 s on dbff6b4)",
+      "decisions_r1": "build/ci-timing-01/decisions-r1.json",
+      "review": "root subagent R1 ACCEPTABLE S3 5 (review-root-r1/report.md f9b14097e99368b0)",
+      "decisions_r2": "build/ci-timing-01/decisions-r2.json",
+      "next": "p8 r2 (priority) then fast-track publish",
+      "r2": "p8 REVIEW_READY (r2/report.md 10ad7f64f70f0b61): module 103/103 LF/CRLF; R1/R3/MW0 each 11/11",
+      "r2_recheck": "root subagent RECHECK_PASS (r2-recheck-root/report.md 7607782a9a88db93)",
+      "decisions_r3": "accept r2; CIT01R2-01 + O1/D-2 + O3 -> CI-TIMING-02 (p8)",
+      "publish_commit": "f1e08bff5b3ab96e5358f892206367aba3f2735a on a r3 (task/ci-timing-01-publish-r2)",
+      "publish_docs_review": "pB R1 ACCEPTABLE S3 1 CITPUB-PB-01 (cause asserted) -> r2 f1e08bff5b3ab96e5358f892206367aba3f2735a"
+    },
+    "NEXT-WAVE-SURVEY-02": {
+      "state": "pA done (build/d06-onboarding/next-wave-survey-02.md abecfbaa15dba250)"
+    },
+    "DEF-G13B-LIVESEL": {
+      "state": "follow-up candidate 2026-12-23T08:09:44Z",
+      "note": "after a model/scope change the new live draft stays a candidate; active transcript stays on the old draft until stop (selection CAS app/ai.py:473-479); product decision needed; S2-class if adopted"
+    },
+    "G-P16b-1": {
+      "state": "pA REVIEW_READY (report.md 6955129fc8cda0fc): 130 rows, 784 LF x3/CRLF, regression 896, mutants 33/33 + 4/4 KILLED",
+      "heavy_request": "build/g-p16b-1/heavy-request.md 6215d9e1d6666fc8",
+      "heavy_B": "deferred to exact-tree QA",
+      "review": "p9 R1 ACCEPTABLE S3 1 GP16B1-P9-01 -> decisions-r5 (a): row in r2 by pA; p9 short recheck"
+    },
+    "U2-DOCS-R5": {
+      "state": "p9 DRAFT_READY (r5/report.md 9c3a204449a45900); review deferred until fix-r23 decision"
+    },
+    "DEF-G15-SLOWDISK": {
+      "state": "recorded 2026-12-23T08:31:13Z",
+      "note": "slow-disk in-lock SQLite commit blocks consumer -> QUEUE_DROP (378 blocks on CI d2c4f07); severity pending",
+      "severity": "S2",
+      "owner": "G-P17 first; sealer in-lock commit boundary with G04-F3-HOLD family"
+    },
+    "G11b": {
+      "state": "PUBLISHED main 8a11ecf (2026-12-23T09:06:27Z); stack-top CI success3 on 8a11ecf covers dbff6b4/7a849e2 3.13 timing flakes; trailers 0; ls-remote verified"
+    },
+    "GS-P03a": {
+      "state": "pB REVIEW_READY (report.md bd575a6b9ba8a729): 59 rows, mutants 27/27",
+      "heavy": "granted 2026-12-23T09:38:04Z",
+      "review": "p8 security R1 assigned 2026-12-23T10:28:46Z"
+    },
+    "G-P13b-b": {
+      "carried": "GPA-RC-01 row + unit comment refresh (decisions-r5)"
+    },
+    "DEF-U2-PRECOMMIT-BUDGET": {
+      "state": "recorded 2026-12-23T09:38:04Z",
+      "note": "pre-COMMIT shared 5 s registration budget can stop recording (BUSY origin=permit) where main waits on root; S2 candidate; F3/F4/F5 follow-up"
+    },
+    "CI-TIMING-02": {
+      "state": "follow-up recorded 2026-12-23T10:11:27Z",
+      "scope": "held() clears details/waits; HB4/IDX-UI GUI wall-clock judgments re-evaluated (0.4518 s observed); stale fsync comment",
+      "owner": "p8"
+    },
+    "TOOL-D08-SCAN": {
+      "state": "root tooling change 2026-12-23T10:11:27Z",
+      "note": "d08_branch_commit secret scan: matches whose exact bytes exist in the parent blob of the same path are recorded as secret_preexisting and do not block; self-test: a new sk- key in a new file still BLOCKED"
+    },
+    "GS-P03c": {
+      "state": "p9 implementation assigned 2026-12-23T10:28:46Z"
     }
   },
   "resource_rule": {
@@ -435,8 +761,8 @@
       "backup/orchestration-records": "refreshed in this checkpoint"
     },
     "units_state": {
-      "TEST-UI-RECEIPT-02": "reviews ACCEPTABLE (root subagent R1; RCP2-R-01 fixed); publish candidate cbd4d23 -> needs CI success3 + p9 publish docs ACCEPTABLE -> push cbd4d23 to main (ff)",
-      "G04-F3-HOLD-U2": "R16 REVIEW_READY (pA); gate CI 2e38575 pending; pB recheck-r8 in progress (build/g04-f3-hold-u2-product-review/recheck-r8*); docs: p9 r4/r4b + p8 recheck S3 8 -> p9 r5 after R16/r8; then exact publish tree on current main (assignments rows from r4b) -> QA/CI -> publish",
+      "TEST-UI-RECEIPT-02": "reviews ACCEPTABLE (root subagent R1; RCP2-R-01 fixed by author); p9 publish docs R1 CHANGES_REQUESTED S3 2 on review-doc header wording (build/test-ui-receipt-02/publish/docs-review-p9-r1.md 7477e162: who verified RCP2-R-01 closure; author-evidence BASE wording) -> root fixes make_publish.py header -> new candidate on main 4d7b297 -> CI + p9 recheck -> push",
+      "G04-F3-HOLD-U2": "R16 REVIEW_READY (pA); recheck-r8 (pB) CHANGES_REQUESTED S2 1 / S3 3: U2P-R-07..10 and PERF-01 CLOSED, new U2P-R-11..14 (build/g04-f3-hold-u2-product-review/recheck-r8.md); gate CI 2e38575 pending; next after reset: root verdict on R-11..14 -> FIX-R17 (pA) -> r9 (pB) -> p9 docs r5 -> publish",
       "GS-P01-OBS1-FIX (S1)": "pA review R1 CHANGES_REQUESTED S2 2 (RV1-01 DEFERRED, RV1-02 OB-05 nondeterministic) / S3 3; p8 r2 in progress (build/gs-p01-obs1-fix/r2/)",
       "GS-P01": "decisions r1/r2; contract r2 ACCEPTABLE (pA); p9 contract r3 queued; GS-P01a implementation by pA in progress (build/gs-p01a/); b after OBS1-FIX, c after b",
       "G09a-D28-G1U": "AM0 sealed (57151167..., am0-seal.json); scope r3; pB implementation paused at checkpoint for r8 (build/g09a-d28-g1u/impl/checkpoint.md); reviewer pA with 10 mutants",
@@ -444,13 +770,36 @@
     },
     "resume_order": [
       "1. verify identity/watchdog per runbook if rebooted; read worker checkpoint.md files",
-      "2. CI results: cbd4d23 (RECEIPT-02), 2e38575 (R16 gate); publish RECEIPT-02 if gates closed",
-      "3. pB finish recheck-r8 -> if ACCEPTABLE, p9 U2 docs r5 -> U2 exact publish tree on main -> CI -> publish",
+      "2. RECEIPT-02: fix review-doc header per p9 S3 2, rebuild publish candidate (new branch, parent main), CI + p9 recheck, then push; R16 gate CI 2e38575 result",
+      "3. root verdict on recheck-r8 U2P-R-11..14 -> pA FIX-R17 -> pB recheck-r9 -> p9 U2 docs r5 -> U2 exact publish tree on main -> CI -> publish",
       "4. p8 OBS1-FIX r2 -> pA recheck -> publish OBS1 (S1)",
       "5. pA GS-P01a -> non-author review; p9 contract r3",
       "6. pB G1U implementation resume -> pA review with mutants",
       "7. p8 G-P12c resume"
     ],
-    "rules_in_force": "D06/D07/D08; memory rule (hold if RAM < 6 GB or commit < 2 GB; resume RAM >= 8 and commit >= 3); one heavy job per project; no trailers; ff-only pushes; timestamps from date -u"
-  }
+    "rules_in_force": "D06/D07/D08; memory rule (hold if RAM < 6 GB or commit < 2 GB; resume RAM >= 8 and commit >= 3); one heavy job per project; no trailers; ff-only pushes; timestamps from date -u",
+    "worker_checkpoints": [
+      "build/gs-p01a/checkpoint.md (pA)",
+      "build/g09a-d28-g1u/impl/checkpoint.md (pB, G1U paused; r8 finished)",
+      "build/gs-p01-obs1-fix/r2/checkpoint.md (p8)",
+      "build/g-p12c/checkpoint.md (p8)",
+      "build/gs-p01-contract/r3/checkpoint.md (p9)"
+    ],
+    "final_backup": "backup/orchestration-records 778d05cc0e7fb649aa97c6e60daf3b0b4465549e (756 files) at 2026-12-22T19:26:10Z",
+    "resumed": "2026-12-22T23:38:16Z (commander D07 full-speed resume 12-23 08:4x KST; watchdog cooldown restored 120 s)"
+  },
+  "heavy_queue": [
+    "pA U2 fix-r23 mutants + modules A-E (granted 2026-12-23T10:28:46Z)"
+  ],
+  "ci_observations": [
+    {
+      "at": "2026-12-23T03:24:20Z",
+      "id": "CI-TIMING-311",
+      "note": "two core3.11 timing failures today: G05-TRACE-depth-4 timeout (R16 gate 2e38575) and G15-LAT2 seal-mutex latency 3.61s>0.5s (CODEC gate d2c4f07); unrelated files; watch for recurrence before assigning a flake investigation"
+    }
+  ],
+  "base_head": "8a11ecf1c45e804c5082c29add30bee4d969d938",
+  "root_todo": [
+    "U2 docs commit: assignments G13b row (TEMP orphan cleanup -> G-P14), GS-P03 a/b/c rows"
+  ]
 }

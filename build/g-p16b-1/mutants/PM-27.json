@@ -1,0 +1,13 @@
+{
+ "id": "PM-27",
+ "title": "status_text says the REVISION sentence for UNOBSERVED",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "    elif state == CONFLICT and reason == \"UNOBSERVED\":",
+   "    elif state == CONFLICT and reason == \"PM-27\":"
+  ]
+ ],
+ "expect": "TX-04,05, UO-13,14, RR-36,41,44,45",
+ "optional": false
+}

@@ -1,0 +1,13 @@
+{
+ "id": "PM-05",
+ "title": "permanent codes are re-queried too",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "transient = result.state == UNAVAILABLE and result.reason in TRANSIENT_CODES",
+   "transient = result.state == UNAVAILABLE"
+  ]
+ ],
+ "expect": "RR-25..34",
+ "optional": false
+}

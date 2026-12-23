@@ -1,0 +1,209 @@
+diff --git a/tests/unit/test_library_db_lanes.py b/tests/unit/test_library_db_lanes.py
+--- a/tests/unit/test_library_db_lanes.py
++++ b/tests/unit/test_library_db_lanes.py
+@@ -560,6 +560,7 @@
+                 _r16_m05_recover_session,
+                 _r16_m05_capture_scope_reads,
+                 _r16_m05_sql_capture_reads,
++                _r17_r11_combined_states,
+             ):
+                 subtrace(tmp_path, monkeypatch)
+         store_case(case, tmp_path / "actual-stores", monkeypatch)
+@@ -5797,6 +5798,197 @@
+     _r16t_write(tmp_path, "p10-deletion-status-restored", rows)
+ 
+ 
++# --- R17 U2P-R-11: combined journal x database states (fix-r17 drafts/r11, pA sub-agent).
++#
++# J = journal-directory fact at query time, D = committed database fact.
++# Grid J x D = 4 x 4 = 16. R16 already owns the single states J=none x D{none, corrupt,
++# uv2} and J=tmp x D=none (case-space R09, r7 D / r8 E probes), so 12 states remain;
++# x 4 public reads = 48 rows, each on its own fresh plain/fenced Library pair, plus 4
++# fail-closed rows (race_tmp x D{none, uv2} x page/list) = 52.
++# The five pB r8 E combined states are tmp_corrupt, tmp_uv2, corrupt_uv2, touch and
++# touch_corrupt; the other seven complete the grid (gone = deletion-journal removed,
++# i.e. the OSError branch of the same proof block).
++
++_R17_J = ("none", "tmp", "touch", "gone")
++_R17_D = ("none", "corrupt", "uv2", "corrupt_uv2")
++_R17_R16_SINGLE = {("none", "none"), ("none", "corrupt"), ("none", "uv2"), ("tmp", "none")}
++_R17_STATES = tuple((j, d) for j in _R17_J for d in _R17_D if (j, d) not in _R17_R16_SINGLE)
++_R17_READS = {
++    "get_session": lambda value: value.get_session("old"),
++    "chunks": lambda value: value.chunks("old"),
++    "sessions_page": lambda value: value.sessions_page(),
++    "list_sessions": lambda value: value.list_sessions(),
++}
++
++
++def _r17_outcome(call):
++    """``_r16t_outcome`` plus a list of Sessions (list_sessions), which it cannot draw."""
++    try:
++        value = call()
++    except Exception as error:  # differential oracle records the actual public error
++        return ("RAISE", type(error).__name__, error.args)
++    if isinstance(value, list) and value and hasattr(value[0], "state_version"):
++        return ("RETURN", [(s.session_id, s.state.value, s.state_version) for s in value])
++    return ("RETURN", _r16t_shown(value))
++
++
++def _r17_state_name(j, d):
++    return "_".join(part for part in (j, d) if part != "none")
++
++
++def _r17_hand(j, d, read):
++    """Hand literals from the fence-free program order (not from product constants).
++
++    page/list: ``_check_version`` (library.py:2444) precedes ``_require_history`` (2445),
++    so any D with user_version 2 is "Unsupported library schema"; otherwise a changed,
++    tmp-named or missing journal fails ``_require_history`` (HISTORY_UNAVAILABLE).
++    get/chunks: ``_live`` -> ``_writer_intent`` maps every version, journal or row failure
++    to HISTORY_UNAVAILABLE (1559-1577, 1192-1246); only a bare touch reads the hand value.
++    """
++    if read in ("sessions_page", "list_sessions"):
++        return ("RAISE", "ValidationError", _R16T_SCHEMA if "uv2" in d else _R16T_UNAVAILABLE)
++    if (j, d) == ("touch", "none"):
++        return ("RETURN", ("old", *_R16T_HAND) if read == "get_session" else [])
++    return ("RAISE", "ValidationError", _R16T_UNAVAILABLE)
++
++
++def _r17_apply(value, native, j, d):
++    journal = value.root / "deletion-journal"
++    if "corrupt" in d:
++        _r16t_commit_deletion(native, "old", status="R17")
++    if "uv2" in d:
++        native.execute("PRAGMA user_version=2").close()
++    if j == "tmp":
++        (journal / ".tmp-r17probe").write_bytes(b"{}")
++    elif j == "touch":
++        marker = journal / ".tmp-r17touch"
++        marker.write_bytes(b"{}")
++        marker.unlink()
++    elif j == "gone":
++        journal.rmdir()  # empty: no deletion was ever published in this fresh Library
++
++
++def _r17_undo(value, native, j, d, before):
++    journal = value.root / "deletion-journal"
++    if "uv2" in d:
++        native.execute("PRAGMA user_version=1").close()
++    if j == "tmp":
++        (journal / ".tmp-r17probe").unlink(missing_ok=True)
++    elif j == "gone":
++        journal.mkdir(exist_ok=True)
++    if "corrupt" in d:
++        _r16t_restore_deletion(native, "old", before)
++    assert _r16t_tables(native) == before
++
++
++def _r17_r11_combined_states(tmp_path, monkeypatch):
++    """U2P-R-11: page/list/get/chunks equal the fence-free plain Library in every
++    combined state, and the fenced stamp never changes (oracle: plain differential +
++    hand literal). R16 failed the page/list rows of tmp_uv2 (pB r8 E) and, by the same
++    proof order, tmp_corrupt_uv2, gone_uv2, gone_corrupt_uv2 and race_tmp_uv2."""
++    rows, bad = [], []
++    for j, d in _R17_STATES:
++        for read, call in _R17_READS.items():
++            case = f"R17-R11-{_r17_state_name(j, d)}-{read}"
++            folder = tmp_path / "r17-r11" / case
++            folder.mkdir(parents=True)
++            plain, library = _r16t_pair(folder)
++            native, plain_native = _r16t_native(library), _r16t_native(plain)
++            sides = ((plain, plain_native), (library, native))
++            befores = [_r16t_tables(connection) for _, connection in sides]
++            try:
++                fences = library._sql_fenced
++                fences.add("old")
++                stamp = fences.version("old")
++                for value, connection in sides:
++                    _r17_apply(value, connection, j, d)
++                reference = _r17_outcome(lambda call=call, value=plain: call(value))
++                actual = _r17_outcome(lambda call=call, value=library: call(value))
++                after = fences.version("old")
++            finally:
++                try:
++                    for (value, connection), before in zip(sides, befores, strict=True):
++                        _r17_undo(value, connection, j, d, before)
++                finally:
++                    native.close()
++                    plain_native.close()
++                    plain.close()
++                    library.close()
++            hand = _r17_hand(j, d, read)
++            row = {
++                "case": case,
++                "plain": reference,
++                "fenced": actual,
++                "hand": hand,
++                "stamp": stamp,
++                "after": after,
++            }
++            rows.append(row)
++            if not (actual == reference == hand and after == stamp > 0):
++                bad.append(row)
++    # Fail-closed rows (deferred error stays load-bearing): a ".tmp-" name appears between
++    # the root-held _require_history (which passes) and the proof's off-root listing, as a
++    # concurrent publication would. BASE's negative hint refuses the page; the fence-free
++    # page never lists names, so its value is evidence only and the oracle is the hand
++    # literal. With user_version 2 the fence-free order (schema first) applies again.
++    for d in ("none", "uv2"):
++        for read in ("sessions_page", "list_sessions"):
++            case = f"R17-R11-{_r17_state_name('race_tmp', d)}-{read}"
++            folder = tmp_path / "r17-r11" / case
++            folder.mkdir(parents=True)
++            plain, library = _r16t_pair(folder)
++            native, plain_native = _r16t_native(library), _r16t_native(plain)
++            real_listing, listed = library._list_journal, []
++
++            def listing(stamp, real_listing=real_listing, listed=listed):
++                names, settled = real_listing(stamp)
++                if sys._getframe(1).f_code.co_name == "_query_only_read":
++                    listed.append(True)
++                    names = names | {".tmp-r17race"}
++                return names, settled
++
++            try:
++                fences = library._sql_fenced
++                fences.add("old")
++                stamp = fences.version("old")
++                for connection in (native, plain_native):
++                    if d == "uv2":
++                        connection.execute("PRAGMA user_version=2").close()
++                reference = _r17_outcome(lambda read=read, value=plain: _R17_READS[read](value))
++                with monkeypatch.context() as local:
++                    local.setattr(library, "_list_journal", listing)
++                    actual = _r17_outcome(lambda read=read, value=library: _R17_READS[read](value))
++                after = fences.version("old")
++            finally:
++                try:
++                    for connection in (native, plain_native):
++                        connection.execute("PRAGMA user_version=1").close()
++                finally:
++                    native.close()
++                    plain_native.close()
++                    plain.close()
++                    library.close()
++            hand = ("RAISE", "ValidationError", _R16T_SCHEMA if d == "uv2" else _R16T_UNAVAILABLE)
++            row = {
++                "case": case,
++                "plain": reference,
++                "fenced": actual,
++                "hand": hand,
++                "stamp": stamp,
++                "after": after,
++                "listed": len(listed),
++            }
++            rows.append(row)
++            parity = actual == reference if d == "uv2" else True
++            if not (parity and actual == hand and after == stamp > 0 and listed):
++                bad.append(row)
++    (tmp_path / "L21-R17-r11-combined-states.json").write_text(
++        json.dumps(rows, indent=2, default=str), encoding="utf8"
++    )
++    assert len(rows) == len({row["case"] for row in rows}) == 52
++    assert bad == [], bad
++
++
+ # --------------------------------------------------------------------------- M05
+ 
+ 

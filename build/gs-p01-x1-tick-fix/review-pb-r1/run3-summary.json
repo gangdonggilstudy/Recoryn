@@ -1,0 +1,192 @@
+{
+  "pb-base-lf": {
+    "nodes": 12,
+    "passed": 1,
+    "failed": 11,
+    "author_failed": [],
+    "pb_failed": [
+      "test_pb_ai_tick_failure_with_pending[KeyError]",
+      "test_pb_ai_tick_failure_with_pending[RuntimeError]",
+      "test_pb_flipped[C-D]",
+      "test_pb_flipped[C-S]",
+      "test_pb_flipped[R-D-off]",
+      "test_pb_flipped[R-D]",
+      "test_pb_flipped[R-S-off]",
+      "test_pb_flipped[R-S]",
+      "test_pb_flipped_real_timer",
+      "test_pb_gp12c_k6[load-fails]",
+      "test_pb_heal_after_residue_removed"
+    ],
+    "fail_lines": [
+      "test_x1_review_pb.py:564",
+      "test_x1_review_pb.py:578",
+      "test_x1_review_pb.py:607",
+      "test_x1_review_pb.py:622",
+      "test_x1_review_pb.py:650",
+      "test_x1_review_pb.py:651",
+      "test_x1_review_pb.py:697"
+    ],
+    "files_unchanged": true,
+    "collection_errors": []
+  },
+  "pb-cand-lf": {
+    "nodes": 12,
+    "passed": 12,
+    "failed": 0,
+    "author_failed": [],
+    "pb_failed": [],
+    "fail_lines": [],
+    "files_unchanged": true,
+    "collection_errors": []
+  },
+  "pb-cand-crlf": {
+    "nodes": 12,
+    "passed": 12,
+    "failed": 0,
+    "author_failed": [],
+    "pb_failed": [],
+    "fail_lines": [],
+    "files_unchanged": true,
+    "collection_errors": []
+  },
+  "both-cand-lf": {
+    "nodes": 28,
+    "passed": 28,
+    "failed": 0,
+    "author_failed": [],
+    "pb_failed": [],
+    "fail_lines": [],
+    "files_unchanged": true,
+    "collection_errors": []
+  },
+  "mut-MR1": {
+    "nodes": 28,
+    "passed": 20,
+    "failed": 8,
+    "author_failed": [
+      "test_unisolated_ai_failure_still_follows_the_recording_facts"
+    ],
+    "pb_failed": [
+      "test_pb_ai_tick_failure_with_pending[RuntimeError]",
+      "test_pb_flipped[C-D]",
+      "test_pb_flipped[C-S]",
+      "test_pb_flipped[R-D-off]",
+      "test_pb_flipped[R-D]",
+      "test_pb_flipped[R-S-off]",
+      "test_pb_flipped[R-S]"
+    ],
+    "fail_lines": [
+      "test_x1_review_pb.py:578",
+      "test_x1_review_pb.py:651",
+      "tests\\ui\\test_x1_tick_isolation_ui.py:465"
+    ],
+    "files_unchanged": true,
+    "collection_errors": []
+  },
+  "mut-MR2": {
+    "nodes": 28,
+    "passed": 15,
+    "failed": 13,
+    "author_failed": [
+      "test_ai_tick_failure_is_isolated[KeyError]",
+      "test_ai_tick_failure_is_isolated[OSError]",
+      "test_ai_tick_failure_is_isolated[StateConflict]",
+      "test_ai_tick_failure_is_isolated[sqlite3]",
+      "test_real_timer_shows_the_storage_failure",
+      "test_recording_facts_show_on_the_first_tick[X1-R-D]",
+      "test_recording_facts_show_on_the_first_tick[X1-R-S]"
+    ],
+    "pb_failed": [
+      "test_pb_ai_tick_failure_with_pending[KeyError]",
+      "test_pb_flipped[R-D]",
+      "test_pb_flipped[R-S]",
+      "test_pb_flipped_real_timer",
+      "test_pb_gp12c_k6[load-fails]",
+      "test_pb_heal_after_residue_removed"
+    ],
+    "fail_lines": [
+      "test_x1_review_pb.py:564",
+      "test_x1_review_pb.py:607",
+      "test_x1_review_pb.py:622",
+      "test_x1_review_pb.py:650",
+      "test_x1_review_pb.py:697",
+      "tests\\ui\\test_x1_tick_isolation_ui.py:432",
+      "tests\\ui\\test_x1_tick_isolation_ui.py:486",
+      "tests\\ui\\test_x1_tick_isolation_ui.py:534"
+    ],
+    "files_unchanged": true,
+    "collection_errors": []
+  },
+  "mut-MR3": {
+    "nodes": 28,
+    "passed": 13,
+    "failed": 15,
+    "author_failed": [
+      "test_chunks_failure_is_isolated[KeyError]",
+      "test_chunks_failure_is_isolated[OSError]",
+      "test_chunks_failure_is_isolated[StateConflict]",
+      "test_chunks_failure_is_isolated[sqlite3]",
+      "test_real_timer_shows_the_storage_failure",
+      "test_recording_facts_show_on_the_first_tick[X1-R-D-off]",
+      "test_recording_facts_show_on_the_first_tick[X1-R-D]",
+      "test_recording_facts_show_on_the_first_tick[X1-R-S-off]",
+      "test_recording_facts_show_on_the_first_tick[X1-R-S]"
+    ],
+    "pb_failed": [
+      "test_pb_flipped[R-D-off]",
+      "test_pb_flipped[R-D]",
+      "test_pb_flipped[R-S-off]",
+      "test_pb_flipped[R-S]",
+      "test_pb_flipped_real_timer",
+      "test_pb_heal_after_residue_removed"
+    ],
+    "fail_lines": [
+      "test_x1_review_pb.py:564",
+      "test_x1_review_pb.py:607",
+      "test_x1_review_pb.py:622",
+      "tests\\ui\\test_x1_tick_isolation_ui.py:432",
+      "tests\\ui\\test_x1_tick_isolation_ui.py:513",
+      "tests\\ui\\test_x1_tick_isolation_ui.py:534"
+    ],
+    "files_unchanged": true,
+    "collection_errors": []
+  },
+  "mut-MR4": {
+    "nodes": 28,
+    "passed": 21,
+    "failed": 7,
+    "author_failed": [],
+    "pb_failed": [
+      "test_pb_ai_tick_failure_with_pending[RuntimeError]",
+      "test_pb_flipped[C-D]",
+      "test_pb_flipped[C-S]",
+      "test_pb_flipped[R-D-off]",
+      "test_pb_flipped[R-D]",
+      "test_pb_flipped[R-S-off]",
+      "test_pb_flipped[R-S]"
+    ],
+    "fail_lines": [
+      "test_x1_review_pb.py:586",
+      "test_x1_review_pb.py:651"
+    ],
+    "files_unchanged": true,
+    "collection_errors": []
+  },
+  "mut-MR5": {
+    "nodes": 28,
+    "passed": 26,
+    "failed": 2,
+    "author_failed": [
+      "test_unisolated_ai_failure_still_follows_the_recording_facts"
+    ],
+    "pb_failed": [
+      "test_pb_ai_tick_failure_with_pending[RuntimeError]"
+    ],
+    "fail_lines": [
+      "test_x1_review_pb.py:648",
+      "tests\\ui\\test_x1_tick_isolation_ui.py:464"
+    ],
+    "files_unchanged": true,
+    "collection_errors": []
+  }
+}

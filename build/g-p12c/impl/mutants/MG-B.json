@@ -1,0 +1,6 @@
+{
+ "file": "src/recoryn/ui/content.py",
+ "old": "        except _UNREADABLE_ERRORS as error:\n            shown = self.revision[\"revision_id\"] if self.revision else None\n",
+ "new": "        except () as error:\n            shown = self.revision[\"revision_id\"] if self.revision else None\n",
+ "expect": "B INTENT/HISTORY/GONE"
+}

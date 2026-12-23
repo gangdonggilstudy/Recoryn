@@ -1,0 +1,13 @@
+{
+ "id": "PM-11",
+ "title": "place checks removed",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "        self._check_places(location)\n",
+   ""
+  ]
+ ],
+ "expect": "PF-01..15",
+ "optional": false
+}

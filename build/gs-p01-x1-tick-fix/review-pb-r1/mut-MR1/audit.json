@@ -1,0 +1,698 @@
+{
+  "exit": 1,
+  "child_wall": 87.15058679999493,
+  "config": {
+    "rootpath": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree",
+    "inipath": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\pyproject.toml",
+    "invocation": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree"
+  },
+  "origins": {
+    "recoryn": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\__init__.py",
+    "recoryn.domain": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\domain\\__init__.py",
+    "recoryn.capture.queue": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\capture\\queue.py",
+    "recoryn.capture.synthetic": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\capture\\synthetic.py",
+    "recoryn.capture": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\capture\\__init__.py",
+    "recoryn.domain.capture_health": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\domain\\capture_health.py",
+    "recoryn.storage._safe": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\storage\\_safe.py",
+    "recoryn.storage._coordination": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\storage\\_coordination.py",
+    "recoryn.storage.chunks": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\storage\\chunks.py",
+    "recoryn.storage.deletion_history": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\storage\\deletion_history.py",
+    "recoryn.storage.library": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\storage\\library.py",
+    "recoryn.storage": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\storage\\__init__.py",
+    "recoryn.app.recording": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\app\\recording.py",
+    "recoryn.app": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\app\\__init__.py",
+    "recoryn.models.manager": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\models\\manager.py",
+    "recoryn.models.resource_catalog": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\models\\resource_catalog.py",
+    "recoryn.models.resources": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\models\\resources.py",
+    "recoryn.models": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\models\\__init__.py",
+    "recoryn.app.device_policy": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\app\\device_policy.py",
+    "recoryn.jobs.failures": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\jobs\\failures.py",
+    "recoryn.jobs": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\jobs\\__init__.py",
+    "recoryn.app.status": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\app\\status.py",
+    "recoryn.app.desktop": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\app\\desktop.py",
+    "recoryn.security._core": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\security\\_core.py",
+    "recoryn.security.consent": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\security\\consent.py",
+    "recoryn.security.cost": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\security\\cost.py",
+    "recoryn.security._secrets": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\security\\_secrets.py",
+    "recoryn.security.vault": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\security\\vault.py",
+    "recoryn.security.credentials": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\security\\credentials.py",
+    "recoryn.security.cost_catalog": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\security\\cost_catalog.py",
+    "recoryn.security.ledger": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\security\\ledger.py",
+    "recoryn.security.transport": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\security\\transport.py",
+    "recoryn.security.gateway": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\security\\gateway.py",
+    "recoryn.security": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\security\\__init__.py",
+    "recoryn.providers.contracts": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\providers\\contracts.py",
+    "recoryn.providers.facts": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\providers\\facts.py",
+    "recoryn.providers": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\providers\\__init__.py",
+    "recoryn.ui": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\ui\\__init__.py",
+    "recoryn.audio.alignment": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\audio\\alignment.py",
+    "recoryn.audio.processing": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\audio\\processing.py",
+    "recoryn.audio": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\audio\\__init__.py",
+    "recoryn.app.media": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\app\\media.py",
+    "recoryn.content.models": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\content\\models.py",
+    "recoryn.content.store": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\content\\store.py",
+    "recoryn.content": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\content\\__init__.py",
+    "recoryn.app.ai": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\app\\ai.py",
+    "recoryn.app.inference": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\app\\inference.py",
+    "recoryn.models.gpu_inventory": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\models\\gpu_inventory.py",
+    "recoryn.ui.a11y": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\ui\\a11y.py",
+    "recoryn.ui.content": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\ui\\content.py",
+    "recoryn.ui.pcm_playback": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\ui\\pcm_playback.py",
+    "recoryn.ui.tasks": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\ui\\tasks.py",
+    "recoryn.ui.ai_bridge": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\ui\\ai_bridge.py",
+    "recoryn.app.history": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\app\\history.py",
+    "recoryn.app.power": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\app\\power.py",
+    "recoryn.app.recovery": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\app\\recovery.py",
+    "recoryn.ui.main": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\ui\\main.py",
+    "recoryn.ui.privacy": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\ui\\privacy.py",
+    "recoryn.models.artifacts": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\models\\artifacts.py",
+    "recoryn.models._artifact_io": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\models\\_artifact_io.py",
+    "recoryn.models.gpu_runtime": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\models\\gpu_runtime.py",
+    "recoryn.ui.models": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\ui\\models.py",
+    "recoryn.ui.power": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\ui\\power.py",
+    "recoryn.ui.meter": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\mut-MR1\\tree\\src\\recoryn\\ui\\meter.py"
+  },
+  "files_unchanged": true,
+  "file_count": 479,
+  "nodes": [
+    "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-D]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-S]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D-off]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S-off]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_unisolated_ai_failure_still_follows_the_recording_facts",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[KeyError]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[OSError]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[StateConflict]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[sqlite3]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[KeyError]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[OSError]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[StateConflict]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[sqlite3]",
+    "tests/ui/test_x1_tick_isolation_ui.py::test_real_timer_shows_the_storage_failure",
+    "test_x1_review_pb.py::test_pb_flipped[R-S]",
+    "test_x1_review_pb.py::test_pb_flipped[R-S-off]",
+    "test_x1_review_pb.py::test_pb_flipped[R-D]",
+    "test_x1_review_pb.py::test_pb_flipped[R-D-off]",
+    "test_x1_review_pb.py::test_pb_flipped[C-S]",
+    "test_x1_review_pb.py::test_pb_flipped[C-D]",
+    "test_x1_review_pb.py::test_pb_flipped_real_timer",
+    "test_x1_review_pb.py::test_pb_heal_after_residue_removed",
+    "test_x1_review_pb.py::test_pb_ai_tick_failure_with_pending[RuntimeError]",
+    "test_x1_review_pb.py::test_pb_ai_tick_failure_with_pending[KeyError]",
+    "test_x1_review_pb.py::test_pb_gp12c_k6[load-ok]",
+    "test_x1_review_pb.py::test_pb_gp12c_k6[load-fails]"
+  ],
+  "errors": [],
+  "phases": [
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-D]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.34600749999663094,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-D]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.06090019999828655,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-D]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.1381171999964863,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-S]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.17571239999961108,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-S]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.06122469999536406,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-C-S]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.02232390000426676,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.19415939999453258,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0413609000024735,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.15016240000113612,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D-off]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.2162659999958123,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D-off]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.043726000003516674,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D-off]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.15466249999735737,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.22338229999877512,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.056993900005181786,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 10.026377499998489,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S-off]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.18808159999753116,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S-off]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.05299879999802215,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S-off]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 10.025577699998394,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_unisolated_ai_failure_still_follows_the_recording_facts",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.21199460000207182,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_unisolated_ai_failure_still_follows_the_recording_facts",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.0571328000005451,
+      "longrepr": "rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000002448CF92CF0>\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002448CD49190>\n\n    def test_unisolated_ai_failure_still_follows_the_recording_facts(\n        rig: Rig, monkeypatch: pytest.MonkeyPatch\n    ) -> None:\n        \"\"\"X1-XO-tick: an error outside the safe set is not isolated, but comes last.\"\"\"\n        start(rig, live=True)\n        inject(rig, residue=False, fault=\"storage\")\n        calls: list[int] = []\n    \n        def failing() -> None:\n            calls.append(1)\n            raise RuntimeError(\"fixture: unexpected AI failure\")\n    \n        monkeypatch.setattr(rig.window.ai_bridge, \"tick\", failing)\n        marked = rig.tick(sentinels=True)\n        assert calls == [1]\n        assert marked[\"error_type\"] == \"RuntimeError\"\n>       assert marked[\"sections\"] == ALL_SECTIONS\nE       AssertionError: assert {'S0 elapsed'...': False, ...} == {'S0 elapsed'...h': True, ...}\nE         \nE         Omitting 1 identical items, use -vv to show\nE         Differing items:\nE         {'S4 track_health': False} != {'S4 track_health': True}\nE         {'S7 captured': False} != {'S7 captured': True}\nE         {'S8 meter': False} != {'S8 meter': True}\nE         {'S2/S3/S5 indicator': False} != {'S2/S3/S5 indicator': True}\nE         {'S2/S5/S6 warning(alert)': False} != {'S2/S5/S6 warning(alert)': True}\nE         Use -v to get more diff\n\ntests\\ui\\test_x1_tick_isolation_ui.py:465: AssertionError"
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_unisolated_ai_failure_still_follows_the_recording_facts",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.021710900000471156,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[KeyError]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.18979609999951208,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[KeyError]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.045593900002131704,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[KeyError]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.020295900001656264,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[OSError]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.19447889999719337,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[OSError]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.05963930000143591,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[OSError]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.0221670000028098,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[StateConflict]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.20858059999591205,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[StateConflict]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.05716930000198772,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[StateConflict]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.022897399998328183,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[sqlite3]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.226220700002159,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[sqlite3]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.05658100000437116,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[sqlite3]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.022556399999302812,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[KeyError]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.19753380000474863,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[KeyError]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.04139980000036303,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[KeyError]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.025459399999817833,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[OSError]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.21677220000128727,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[OSError]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.043358699993405025,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[OSError]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.022195399993506726,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[StateConflict]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.22214830000302754,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[StateConflict]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.04811379999591736,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[StateConflict]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.026603999998769723,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[sqlite3]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.2098970000006375,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[sqlite3]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.08723109999846201,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_chunks_failure_is_isolated[sqlite3]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.025391999995918013,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_real_timer_shows_the_storage_failure",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.20769859999563778,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_real_timer_shows_the_storage_failure",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 1.2329091999999946,
+      "longrepr": null
+    },
+    {
+      "node": "tests/ui/test_x1_tick_isolation_ui.py::test_real_timer_shows_the_storage_failure",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 10.029511299995647,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[R-S]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.21458520000305725,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[R-S]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.0671063999980106,
+      "longrepr": "case = 'R-S', rig = <test_x1_review_pb.Rig object at 0x000002448D5AD2B0>\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002448D769010>\n\n    @pytest.mark.parametrize(\"case\", list(FLIP))\n    def test_pb_flipped(case: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:\n        residue, live, fault = FLIP[case]\n        window = rig.window\n        window.live_stt.setChecked(live)\n        baseline = rig.tick()\n        ai_before = ai_status_texts(rig)\n        injected = inject(rig, residue=residue, fault=fault)\n        window._started_at = time.monotonic() - 3661\n        order = Order(rig, monkeypatch)\n        ticks, events = [], []\n        for _ in range(3):\n            ticks.append(rig.tick())\n            events.append(order.take())\n        marked = full_marked(rig)\n        marked_events = order.take()\n        timer = rig.timer_emit()\n        ai_after = ai_status_texts(rig)\n        record(\n            f\"flip-{case}\",\n            {\n                \"baseline\": baseline,\n                \"injected\": injected,\n                \"ticks\": ticks,\n                \"events\": events,\n                \"marked\": marked,\n                \"marked_events\": marked_events,\n                \"timer\": timer,\n                \"ai_status_before\": ai_before,\n                \"ai_status_after\": ai_after,\n            },\n        )\n        indicator = STORAGE_INDICATOR if fault == \"storage\" else DEVICE_INDICATOR\n        alert = STORAGE_ALERT if fault == \"storage\" else DEVICE_ALERT\n        assert baseline[\"error\"] is None and baseline[\"indicator\"] == REC\n        for item in ticks:\n            assert item[\"error\"] is None, item[\"error\"]  # the first tick after the fault, too\n            assert item[\"indicator\"] == indicator and item[\"warning\"] == alert\n            assert item[\"elapsed\"].startswith(\"01:01:0\") and item[\"stt_calls\"] == []\n            if residue:\n                assert item[\"captured\"] == UNKNOWN\n                assert not item[\"live_tick_reached_transcribe\"]\n            else:\n                assert item[\"captured\"].startswith(CAPTURED_PREFIX) and item[\"captured\"].endswith(\"\ucd08\")\n        assert marked[\"error\"] is None and all(marked[\"sections\"].values()), marked\n        assert timer[\"excepthook\"] == [] and timer[\"indicator\"] == indicator\n        for sequence in [*events, marked_events]:\n            # Labels after the AI tick's own outcome may come from processEvents callbacks.\n            cut = sequence.index(\"ai_tick\")\n            head, outcome_label = sequence[:cut], sequence[cut + 1 : cut + 2]\n>           assert head[:2] == [\"observations\", \"capture_status\"], sequence\nE           AssertionError: ['ai_tick', 'ai_tick!ValidationError', 'observations', 'capture_status', 'chunks', 'chunks!ValidationError']\nE           assert [] == ['observation...pture_status']\nE             \nE             Right contains 2 more items, first extra item: 'observations'\nE             Use -v to get more diff\n\ntest_x1_review_pb.py:578: AssertionError"
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[R-S]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 10.029647299998032,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[R-S-off]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.20647810000082245,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[R-S-off]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.049410099993110634,
+      "longrepr": "case = 'R-S-off', rig = <test_x1_review_pb.Rig object at 0x000002448D363610>\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002448D837BD0>\n\n    @pytest.mark.parametrize(\"case\", list(FLIP))\n    def test_pb_flipped(case: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:\n        residue, live, fault = FLIP[case]\n        window = rig.window\n        window.live_stt.setChecked(live)\n        baseline = rig.tick()\n        ai_before = ai_status_texts(rig)\n        injected = inject(rig, residue=residue, fault=fault)\n        window._started_at = time.monotonic() - 3661\n        order = Order(rig, monkeypatch)\n        ticks, events = [], []\n        for _ in range(3):\n            ticks.append(rig.tick())\n            events.append(order.take())\n        marked = full_marked(rig)\n        marked_events = order.take()\n        timer = rig.timer_emit()\n        ai_after = ai_status_texts(rig)\n        record(\n            f\"flip-{case}\",\n            {\n                \"baseline\": baseline,\n                \"injected\": injected,\n                \"ticks\": ticks,\n                \"events\": events,\n                \"marked\": marked,\n                \"marked_events\": marked_events,\n                \"timer\": timer,\n                \"ai_status_before\": ai_before,\n                \"ai_status_after\": ai_after,\n            },\n        )\n        indicator = STORAGE_INDICATOR if fault == \"storage\" else DEVICE_INDICATOR\n        alert = STORAGE_ALERT if fault == \"storage\" else DEVICE_ALERT\n        assert baseline[\"error\"] is None and baseline[\"indicator\"] == REC\n        for item in ticks:\n            assert item[\"error\"] is None, item[\"error\"]  # the first tick after the fault, too\n            assert item[\"indicator\"] == indicator and item[\"warning\"] == alert\n            assert item[\"elapsed\"].startswith(\"01:01:0\") and item[\"stt_calls\"] == []\n            if residue:\n                assert item[\"captured\"] == UNKNOWN\n                assert not item[\"live_tick_reached_transcribe\"]\n            else:\n                assert item[\"captured\"].startswith(CAPTURED_PREFIX) and item[\"captured\"].endswith(\"\ucd08\")\n        assert marked[\"error\"] is None and all(marked[\"sections\"].values()), marked\n        assert timer[\"excepthook\"] == [] and timer[\"indicator\"] == indicator\n        for sequence in [*events, marked_events]:\n            # Labels after the AI tick's own outcome may come from processEvents callbacks.\n            cut = sequence.index(\"ai_tick\")\n            head, outcome_label = sequence[:cut], sequence[cut + 1 : cut + 2]\n>           assert head[:2] == [\"observations\", \"capture_status\"], sequence\nE           AssertionError: ['ai_tick', 'observations', 'capture_status', 'chunks', 'chunks!ValidationError']\nE           assert [] == ['observation...pture_status']\nE             \nE             Right contains 2 more items, first extra item: 'observations'\nE             Use -v to get more diff\n\ntest_x1_review_pb.py:578: AssertionError"
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[R-S-off]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 10.026916300004814,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[R-D]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.19617579999612644,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[R-D]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.05547690000094008,
+      "longrepr": "case = 'R-D', rig = <test_x1_review_pb.Rig object at 0x000002448D8447D0>\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002448D837EE0>\n\n    @pytest.mark.parametrize(\"case\", list(FLIP))\n    def test_pb_flipped(case: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:\n        residue, live, fault = FLIP[case]\n        window = rig.window\n        window.live_stt.setChecked(live)\n        baseline = rig.tick()\n        ai_before = ai_status_texts(rig)\n        injected = inject(rig, residue=residue, fault=fault)\n        window._started_at = time.monotonic() - 3661\n        order = Order(rig, monkeypatch)\n        ticks, events = [], []\n        for _ in range(3):\n            ticks.append(rig.tick())\n            events.append(order.take())\n        marked = full_marked(rig)\n        marked_events = order.take()\n        timer = rig.timer_emit()\n        ai_after = ai_status_texts(rig)\n        record(\n            f\"flip-{case}\",\n            {\n                \"baseline\": baseline,\n                \"injected\": injected,\n                \"ticks\": ticks,\n                \"events\": events,\n                \"marked\": marked,\n                \"marked_events\": marked_events,\n                \"timer\": timer,\n                \"ai_status_before\": ai_before,\n                \"ai_status_after\": ai_after,\n            },\n        )\n        indicator = STORAGE_INDICATOR if fault == \"storage\" else DEVICE_INDICATOR\n        alert = STORAGE_ALERT if fault == \"storage\" else DEVICE_ALERT\n        assert baseline[\"error\"] is None and baseline[\"indicator\"] == REC\n        for item in ticks:\n            assert item[\"error\"] is None, item[\"error\"]  # the first tick after the fault, too\n            assert item[\"indicator\"] == indicator and item[\"warning\"] == alert\n            assert item[\"elapsed\"].startswith(\"01:01:0\") and item[\"stt_calls\"] == []\n            if residue:\n                assert item[\"captured\"] == UNKNOWN\n                assert not item[\"live_tick_reached_transcribe\"]\n            else:\n                assert item[\"captured\"].startswith(CAPTURED_PREFIX) and item[\"captured\"].endswith(\"\ucd08\")\n        assert marked[\"error\"] is None and all(marked[\"sections\"].values()), marked\n        assert timer[\"excepthook\"] == [] and timer[\"indicator\"] == indicator\n        for sequence in [*events, marked_events]:\n            # Labels after the AI tick's own outcome may come from processEvents callbacks.\n            cut = sequence.index(\"ai_tick\")\n            head, outcome_label = sequence[:cut], sequence[cut + 1 : cut + 2]\n>           assert head[:2] == [\"observations\", \"capture_status\"], sequence\nE           AssertionError: ['ai_tick', 'ai_tick!ValidationError', 'observations', 'capture_status', 'chunks', 'chunks!ValidationError']\nE           assert [] == ['observation...pture_status']\nE             \nE             Right contains 2 more items, first extra item: 'observations'\nE             Use -v to get more diff\n\ntest_x1_review_pb.py:578: AssertionError"
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[R-D]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.14658369999960996,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[R-D-off]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.20405800000298768,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[R-D-off]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.03873919999750797,
+      "longrepr": "case = 'R-D-off', rig = <test_x1_review_pb.Rig object at 0x000002448D396FD0>\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002448D837850>\n\n    @pytest.mark.parametrize(\"case\", list(FLIP))\n    def test_pb_flipped(case: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:\n        residue, live, fault = FLIP[case]\n        window = rig.window\n        window.live_stt.setChecked(live)\n        baseline = rig.tick()\n        ai_before = ai_status_texts(rig)\n        injected = inject(rig, residue=residue, fault=fault)\n        window._started_at = time.monotonic() - 3661\n        order = Order(rig, monkeypatch)\n        ticks, events = [], []\n        for _ in range(3):\n            ticks.append(rig.tick())\n            events.append(order.take())\n        marked = full_marked(rig)\n        marked_events = order.take()\n        timer = rig.timer_emit()\n        ai_after = ai_status_texts(rig)\n        record(\n            f\"flip-{case}\",\n            {\n                \"baseline\": baseline,\n                \"injected\": injected,\n                \"ticks\": ticks,\n                \"events\": events,\n                \"marked\": marked,\n                \"marked_events\": marked_events,\n                \"timer\": timer,\n                \"ai_status_before\": ai_before,\n                \"ai_status_after\": ai_after,\n            },\n        )\n        indicator = STORAGE_INDICATOR if fault == \"storage\" else DEVICE_INDICATOR\n        alert = STORAGE_ALERT if fault == \"storage\" else DEVICE_ALERT\n        assert baseline[\"error\"] is None and baseline[\"indicator\"] == REC\n        for item in ticks:\n            assert item[\"error\"] is None, item[\"error\"]  # the first tick after the fault, too\n            assert item[\"indicator\"] == indicator and item[\"warning\"] == alert\n            assert item[\"elapsed\"].startswith(\"01:01:0\") and item[\"stt_calls\"] == []\n            if residue:\n                assert item[\"captured\"] == UNKNOWN\n                assert not item[\"live_tick_reached_transcribe\"]\n            else:\n                assert item[\"captured\"].startswith(CAPTURED_PREFIX) and item[\"captured\"].endswith(\"\ucd08\")\n        assert marked[\"error\"] is None and all(marked[\"sections\"].values()), marked\n        assert timer[\"excepthook\"] == [] and timer[\"indicator\"] == indicator\n        for sequence in [*events, marked_events]:\n            # Labels after the AI tick's own outcome may come from processEvents callbacks.\n            cut = sequence.index(\"ai_tick\")\n            head, outcome_label = sequence[:cut], sequence[cut + 1 : cut + 2]\n>           assert head[:2] == [\"observations\", \"capture_status\"], sequence\nE           AssertionError: ['ai_tick', 'observations', 'capture_status', 'chunks', 'chunks!ValidationError']\nE           assert [] == ['observation...pture_status']\nE             \nE             Right contains 2 more items, first extra item: 'observations'\nE             Use -v to get more diff\n\ntest_x1_review_pb.py:578: AssertionError"
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[R-D-off]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.13482240000303136,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[C-S]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.18334109999705106,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[C-S]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.06836789999942994,
+      "longrepr": "case = 'C-S', rig = <test_x1_review_pb.Rig object at 0x000002448D397E10>\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002448E904050>\n\n    @pytest.mark.parametrize(\"case\", list(FLIP))\n    def test_pb_flipped(case: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:\n        residue, live, fault = FLIP[case]\n        window = rig.window\n        window.live_stt.setChecked(live)\n        baseline = rig.tick()\n        ai_before = ai_status_texts(rig)\n        injected = inject(rig, residue=residue, fault=fault)\n        window._started_at = time.monotonic() - 3661\n        order = Order(rig, monkeypatch)\n        ticks, events = [], []\n        for _ in range(3):\n            ticks.append(rig.tick())\n            events.append(order.take())\n        marked = full_marked(rig)\n        marked_events = order.take()\n        timer = rig.timer_emit()\n        ai_after = ai_status_texts(rig)\n        record(\n            f\"flip-{case}\",\n            {\n                \"baseline\": baseline,\n                \"injected\": injected,\n                \"ticks\": ticks,\n                \"events\": events,\n                \"marked\": marked,\n                \"marked_events\": marked_events,\n                \"timer\": timer,\n                \"ai_status_before\": ai_before,\n                \"ai_status_after\": ai_after,\n            },\n        )\n        indicator = STORAGE_INDICATOR if fault == \"storage\" else DEVICE_INDICATOR\n        alert = STORAGE_ALERT if fault == \"storage\" else DEVICE_ALERT\n        assert baseline[\"error\"] is None and baseline[\"indicator\"] == REC\n        for item in ticks:\n            assert item[\"error\"] is None, item[\"error\"]  # the first tick after the fault, too\n            assert item[\"indicator\"] == indicator and item[\"warning\"] == alert\n            assert item[\"elapsed\"].startswith(\"01:01:0\") and item[\"stt_calls\"] == []\n            if residue:\n                assert item[\"captured\"] == UNKNOWN\n                assert not item[\"live_tick_reached_transcribe\"]\n            else:\n                assert item[\"captured\"].startswith(CAPTURED_PREFIX) and item[\"captured\"].endswith(\"\ucd08\")\n        assert marked[\"error\"] is None and all(marked[\"sections\"].values()), marked\n        assert timer[\"excepthook\"] == [] and timer[\"indicator\"] == indicator\n        for sequence in [*events, marked_events]:\n            # Labels after the AI tick's own outcome may come from processEvents callbacks.\n            cut = sequence.index(\"ai_tick\")\n            head, outcome_label = sequence[:cut], sequence[cut + 1 : cut + 2]\n>           assert head[:2] == [\"observations\", \"capture_status\"], sequence\nE           AssertionError: ['ai_tick', 'observations', 'capture_status', 'chunks']\nE           assert [] == ['observation...pture_status']\nE             \nE             Right contains 2 more items, first extra item: 'observations'\nE             Use -v to get more diff\n\ntest_x1_review_pb.py:578: AssertionError"
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[C-S]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.025690400005260017,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[C-D]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.30537700000422774,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[C-D]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.1029497000054107,
+      "longrepr": "case = 'C-D', rig = <test_x1_review_pb.Rig object at 0x000002448D3D7770>\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002448E907850>\n\n    @pytest.mark.parametrize(\"case\", list(FLIP))\n    def test_pb_flipped(case: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:\n        residue, live, fault = FLIP[case]\n        window = rig.window\n        window.live_stt.setChecked(live)\n        baseline = rig.tick()\n        ai_before = ai_status_texts(rig)\n        injected = inject(rig, residue=residue, fault=fault)\n        window._started_at = time.monotonic() - 3661\n        order = Order(rig, monkeypatch)\n        ticks, events = [], []\n        for _ in range(3):\n            ticks.append(rig.tick())\n            events.append(order.take())\n        marked = full_marked(rig)\n        marked_events = order.take()\n        timer = rig.timer_emit()\n        ai_after = ai_status_texts(rig)\n        record(\n            f\"flip-{case}\",\n            {\n                \"baseline\": baseline,\n                \"injected\": injected,\n                \"ticks\": ticks,\n                \"events\": events,\n                \"marked\": marked,\n                \"marked_events\": marked_events,\n                \"timer\": timer,\n                \"ai_status_before\": ai_before,\n                \"ai_status_after\": ai_after,\n            },\n        )\n        indicator = STORAGE_INDICATOR if fault == \"storage\" else DEVICE_INDICATOR\n        alert = STORAGE_ALERT if fault == \"storage\" else DEVICE_ALERT\n        assert baseline[\"error\"] is None and baseline[\"indicator\"] == REC\n        for item in ticks:\n            assert item[\"error\"] is None, item[\"error\"]  # the first tick after the fault, too\n            assert item[\"indicator\"] == indicator and item[\"warning\"] == alert\n            assert item[\"elapsed\"].startswith(\"01:01:0\") and item[\"stt_calls\"] == []\n            if residue:\n                assert item[\"captured\"] == UNKNOWN\n                assert not item[\"live_tick_reached_transcribe\"]\n            else:\n                assert item[\"captured\"].startswith(CAPTURED_PREFIX) and item[\"captured\"].endswith(\"\ucd08\")\n        assert marked[\"error\"] is None and all(marked[\"sections\"].values()), marked\n        assert timer[\"excepthook\"] == [] and timer[\"indicator\"] == indicator\n        for sequence in [*events, marked_events]:\n            # Labels after the AI tick's own outcome may come from processEvents callbacks.\n            cut = sequence.index(\"ai_tick\")\n            head, outcome_label = sequence[:cut], sequence[cut + 1 : cut + 2]\n>           assert head[:2] == [\"observations\", \"capture_status\"], sequence\nE           AssertionError: ['ai_tick', 'chunks', 'observations', 'capture_status', 'chunks']\nE           assert [] == ['observation...pture_status']\nE             \nE             Right contains 2 more items, first extra item: 'observations'\nE             Use -v to get more diff\n\ntest_x1_review_pb.py:578: AssertionError"
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped[C-D]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.1263522000008379,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped_real_timer",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.18074959999648854,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped_real_timer",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 1.6354468999998062,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_flipped_real_timer",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 10.026886200001172,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_heal_after_residue_removed",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.20928180000191787,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_heal_after_residue_removed",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.0480390999946394,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_heal_after_residue_removed",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 10.028367699997034,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_ai_tick_failure_with_pending[RuntimeError]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.1943318999983603,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_ai_tick_failure_with_pending[RuntimeError]",
+      "phase": "call",
+      "outcome": "failed",
+      "duration": 0.04301050000503892,
+      "longrepr": "kind = 'RuntimeError'\nrig = <test_x1_review_pb.Rig object at 0x000002448D904250>\n\n    @pytest.mark.parametrize(\"kind\", [\"RuntimeError\", \"KeyError\"])\n    def test_pb_ai_tick_failure_with_pending(kind: str, rig: Rig) -> None:\n        \"\"\"C-R4: the pending-deletion area also refreshes before the AI tick (R6-XO + S9).\"\"\"\n        window = rig.window\n        window.live_stt.setChecked(True)\n        assert rig.tick()[\"error\"] is None\n        inject(rig, residue=False, fault=\"storage\")\n        fired: list[str] = []\n    \n        def failing_tick() -> None:\n            fired.append(kind)\n            raise (RuntimeError(\"pb-xo\") if kind == \"RuntimeError\" else KeyError(\"pb-xo\"))\n    \n        with rig.monkeypatch.context() as patch:\n            patch.setattr(window.ai_bridge, \"tick\", failing_tick)\n            marked = full_marked(rig)\n        record(f\"xo-{kind}\", {\"marked\": marked, \"fired\": fired})\n        assert fired == [kind]\n        if kind == \"RuntimeError\":\n            assert marked[\"error_type\"] == \"RuntimeError\"  # outside the safe set: not isolated\n        else:\n            assert marked[\"error\"] is None\n>       assert all(marked[\"sections\"].values()), marked[\"sections\"]\nE       AssertionError: {'indicator': False, 'warning': False, 'track_health': False, 'captured': False, ...}\nE       assert False\nE        +  where False = all(dict_values([False, False, False, False, False, True, False]))\nE        +    where dict_values([False, False, False, False, False, True, False]) = <built-in method values of dict object at 0x000002448D8435C0>()\nE        +      where <built-in method values of dict object at 0x000002448D8435C0> = {'indicator': False, 'warning': False, 'track_health': False, 'captured': False, ...}.values\n\ntest_x1_review_pb.py:651: AssertionError"
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_ai_tick_failure_with_pending[RuntimeError]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.02191830000083428,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_ai_tick_failure_with_pending[KeyError]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.17654810000385623,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_ai_tick_failure_with_pending[KeyError]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.03883550000318792,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_ai_tick_failure_with_pending[KeyError]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.02432579999731388,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_gp12c_k6[load-ok]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.1835655000031693,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_gp12c_k6[load-ok]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.039034900000842754,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_gp12c_k6[load-ok]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.12798850000399398,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_gp12c_k6[load-fails]",
+      "phase": "setup",
+      "outcome": "passed",
+      "duration": 0.18444949999684468,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_gp12c_k6[load-fails]",
+      "phase": "call",
+      "outcome": "passed",
+      "duration": 0.03182589999778429,
+      "longrepr": null
+    },
+    {
+      "node": "test_x1_review_pb.py::test_pb_gp12c_k6[load-fails]",
+      "phase": "teardown",
+      "outcome": "passed",
+      "duration": 0.13367349999316502,
+      "longrepr": null
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+ "id": "MP12",
+ "desc": "pool 미사용(상한 0)",
+ "expect": [
+  "RP-A01",
+  "RP-N01"
+ ],
+ "verdict": "KILLED",
+ "failed": [
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-A01]",
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-A02]",
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-A03]",
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-A04]",
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-B03]",
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-B06]",
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-C01]",
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-C02]",
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-C03]",
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-C04]",
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-D02]",
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-D03]",
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-E01]",
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-E02]",
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-E03]",
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-E04]",
+  "test_library_db_reader_reuse[G04-HU2-R17-RP-G01]"
+ ],
+ "exit": 1,
+ "tail": [
+  "FAILED tests/unit/test_library_db_lanes.py::test_library_db_reader_reuse[G04-HU2-R17-RP-E04]",
+  "FAILED tests/unit/test_library_db_lanes.py::test_library_db_reader_reuse[G04-HU2-R17-RP-G01]",
+  "17 failed, 12 passed, 4 warnings in 43.44s"
+ ],
+ "seconds": 46.2,
+ "runner_stderr_tail": ""
+}

@@ -1,0 +1,416 @@
+..F.F..FFFF....FF.F...FF.F.F                                             [100%]
+================================== FAILURES ===================================
+_____________ test_recording_facts_show_on_the_first_tick[X1-R-D] _____________
+
+case = 'X1-R-D'
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001C63A682E90>
+
+    @pytest.mark.parametrize("case", sorted(FACT_ROWS))
+    def test_recording_facts_show_on_the_first_tick(case: str, rig: Rig) -> None:
+        residue, live, fault = FACT_ROWS[case]
+        start(rig, live=live)
+        inject(rig, residue=residue, fault=fault)
+        rig.window._started_at = time.monotonic() - 3661
+        ticks = [rig.tick() for _ in range(3)]  # ticks[0] is the very first tick after the fault
+        marked = rig.tick(sentinels=True)
+        timer = rig.timer_emit()
+        indicator, warning = expected_texts(fault)
+        for item in ticks + [marked]:
+>           assert item["error"] is None, item["error"]
+E           AssertionError: ValidationError('DELETION_HISTORY_UNAVAILABLE')
+E           assert "ValidationError('DELETION_HISTORY_UNAVAILABLE')" is None
+
+tests\ui\test_x1_tick_isolation_ui.py:432: AssertionError
+_____________ test_recording_facts_show_on_the_first_tick[X1-R-S] _____________
+
+case = 'X1-R-S'
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001C63A53A190>
+
+    @pytest.mark.parametrize("case", sorted(FACT_ROWS))
+    def test_recording_facts_show_on_the_first_tick(case: str, rig: Rig) -> None:
+        residue, live, fault = FACT_ROWS[case]
+        start(rig, live=live)
+        inject(rig, residue=residue, fault=fault)
+        rig.window._started_at = time.monotonic() - 3661
+        ticks = [rig.tick() for _ in range(3)]  # ticks[0] is the very first tick after the fault
+        marked = rig.tick(sentinels=True)
+        timer = rig.timer_emit()
+        indicator, warning = expected_texts(fault)
+        for item in ticks + [marked]:
+>           assert item["error"] is None, item["error"]
+E           AssertionError: ValidationError('DELETION_HISTORY_UNAVAILABLE')
+E           assert "ValidationError('DELETION_HISTORY_UNAVAILABLE')" is None
+
+tests\ui\test_x1_tick_isolation_ui.py:432: AssertionError
+_________________ test_ai_tick_failure_is_isolated[KeyError] __________________
+
+kind = 'KeyError'
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001C63AB4C160>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001C63A4F7D80>
+
+    @pytest.mark.parametrize("kind", sorted(KINDS))
+    def test_ai_tick_failure_is_isolated(kind: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:
+        """X1-TICK-<kind>"""
+        start(rig, live=True)
+        inject(rig, residue=False, fault="storage")
+        calls: list[int] = []
+    
+        def failing() -> None:
+            calls.append(1)
+            raise KINDS[kind]()
+    
+        monkeypatch.setattr(rig.window.ai_bridge, "tick", failing)
+        ticks = [rig.tick() for _ in range(2)]
+        marked = rig.tick(sentinels=True)
+        timer = rig.timer_emit()
+        assert len(calls) == 4  # every tick reached the AI tick
+        for item in ticks + [marked]:
+>           assert item["error"] is None, item["error"]
+E           AssertionError: KeyError('x1-fixture')
+E           assert "KeyError('x1-fixture')" is None
+
+tests\ui\test_x1_tick_isolation_ui.py:486: AssertionError
+__________________ test_ai_tick_failure_is_isolated[OSError] __________________
+
+kind = 'OSError'
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001C63A54D350>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001C63AB5F430>
+
+    @pytest.mark.parametrize("kind", sorted(KINDS))
+    def test_ai_tick_failure_is_isolated(kind: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:
+        """X1-TICK-<kind>"""
+        start(rig, live=True)
+        inject(rig, residue=False, fault="storage")
+        calls: list[int] = []
+    
+        def failing() -> None:
+            calls.append(1)
+            raise KINDS[kind]()
+    
+        monkeypatch.setattr(rig.window.ai_bridge, "tick", failing)
+        ticks = [rig.tick() for _ in range(2)]
+        marked = rig.tick(sentinels=True)
+        timer = rig.timer_emit()
+        assert len(calls) == 4  # every tick reached the AI tick
+        for item in ticks + [marked]:
+>           assert item["error"] is None, item["error"]
+E           AssertionError: OSError('fixture: storage read failed')
+E           assert "OSError('fixture: storage read failed')" is None
+
+tests\ui\test_x1_tick_isolation_ui.py:486: AssertionError
+_______________ test_ai_tick_failure_is_isolated[StateConflict] _______________
+
+kind = 'StateConflict'
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001C63A54F350>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001C63B9D5C70>
+
+    @pytest.mark.parametrize("kind", sorted(KINDS))
+    def test_ai_tick_failure_is_isolated(kind: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:
+        """X1-TICK-<kind>"""
+        start(rig, live=True)
+        inject(rig, residue=False, fault="storage")
+        calls: list[int] = []
+    
+        def failing() -> None:
+            calls.append(1)
+            raise KINDS[kind]()
+    
+        monkeypatch.setattr(rig.window.ai_bridge, "tick", failing)
+        ticks = [rig.tick() for _ in range(2)]
+        marked = rig.tick(sentinels=True)
+        timer = rig.timer_emit()
+        assert len(calls) == 4  # every tick reached the AI tick
+        for item in ticks + [marked]:
+>           assert item["error"] is None, item["error"]
+E           AssertionError: StateConflict('X1_FIXTURE_CONFLICT')
+E           assert "StateConflict('X1_FIXTURE_CONFLICT')" is None
+
+tests\ui\test_x1_tick_isolation_ui.py:486: AssertionError
+__________________ test_ai_tick_failure_is_isolated[sqlite3] __________________
+
+kind = 'sqlite3'
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001C63AB8E3F0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001C63AD49D50>
+
+    @pytest.mark.parametrize("kind", sorted(KINDS))
+    def test_ai_tick_failure_is_isolated(kind: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:
+        """X1-TICK-<kind>"""
+        start(rig, live=True)
+        inject(rig, residue=False, fault="storage")
+        calls: list[int] = []
+    
+        def failing() -> None:
+            calls.append(1)
+            raise KINDS[kind]()
+    
+        monkeypatch.setattr(rig.window.ai_bridge, "tick", failing)
+        ticks = [rig.tick() for _ in range(2)]
+        marked = rig.tick(sentinels=True)
+        timer = rig.timer_emit()
+        assert len(calls) == 4  # every tick reached the AI tick
+        for item in ticks + [marked]:
+>           assert item["error"] is None, item["error"]
+E           AssertionError: OperationalError('fixture: database is locked')
+E           assert "OperationalError('fixture: database is locked')" is None
+
+tests\ui\test_x1_tick_isolation_ui.py:486: AssertionError
+__________________ test_real_timer_shows_the_storage_failure __________________
+
+rig = <tests.ui.test_x1_tick_isolation_ui.Rig object at 0x000001C63A4ED0D0>
+
+    def test_real_timer_shows_the_storage_failure(rig: Rig) -> None:
+        """X1-TIMER-R-S (wall clock, lenient): the real 250 ms timer, residue + live STT."""
+        start(rig, live=True)
+        inject(rig, residue=True, fault="storage")
+        seen: list[str] = []
+        with rig.monkeypatch.context() as patch:
+            patch.setattr(sys, "excepthook", lambda kind, value, tb: seen.append(repr(value)))
+            rig.window.timer.start(250)
+            started = time.monotonic()
+            try:
+                wait(rig.app, lambda: time.monotonic() - started >= 1.2, timeout=3)
+            finally:
+                rig.window.timer.stop()
+        facts = rig.facts()
+>       assert seen == []
+E       assert ["ValidationE...NAVAILABLE')"] == []
+E         
+E         Left contains 4 more items, first extra item: "ValidationError('DELETION_HISTORY_UNAVAILABLE')"
+E         Use -v to get more diff
+
+tests\ui\test_x1_tick_isolation_ui.py:534: AssertionError
+____________________________ test_pb_flipped[R-S] _____________________________
+
+case = 'R-S', rig = <test_x1_review_pb.Rig object at 0x000001C63B9AD400>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001C63AEF3700>
+
+    @pytest.mark.parametrize("case", list(FLIP))
+    def test_pb_flipped(case: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:
+        residue, live, fault = FLIP[case]
+        window = rig.window
+        window.live_stt.setChecked(live)
+        baseline = rig.tick()
+        ai_before = ai_status_texts(rig)
+        injected = inject(rig, residue=residue, fault=fault)
+        window._started_at = time.monotonic() - 3661
+        order = Order(rig, monkeypatch)
+        ticks, events = [], []
+        for _ in range(3):
+            ticks.append(rig.tick())
+            events.append(order.take())
+        marked = full_marked(rig)
+        marked_events = order.take()
+        timer = rig.timer_emit()
+        ai_after = ai_status_texts(rig)
+        record(
+            f"flip-{case}",
+            {
+                "baseline": baseline,
+                "injected": injected,
+                "ticks": ticks,
+                "events": events,
+                "marked": marked,
+                "marked_events": marked_events,
+                "timer": timer,
+                "ai_status_before": ai_before,
+                "ai_status_after": ai_after,
+            },
+        )
+        indicator = STORAGE_INDICATOR if fault == "storage" else DEVICE_INDICATOR
+        alert = STORAGE_ALERT if fault == "storage" else DEVICE_ALERT
+        assert baseline["error"] is None and baseline["indicator"] == REC
+        for item in ticks:
+>           assert item["error"] is None, item["error"]  # the first tick after the fault, too
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: ValidationError('DELETION_HISTORY_UNAVAILABLE')
+E           assert "ValidationError('DELETION_HISTORY_UNAVAILABLE')" is None
+
+test_x1_review_pb.py:564: AssertionError
+____________________________ test_pb_flipped[R-D] _____________________________
+
+case = 'R-D', rig = <test_x1_review_pb.Rig object at 0x000001C63AF6CA50>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001C63AEF3A10>
+
+    @pytest.mark.parametrize("case", list(FLIP))
+    def test_pb_flipped(case: str, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:
+        residue, live, fault = FLIP[case]
+        window = rig.window
+        window.live_stt.setChecked(live)
+        baseline = rig.tick()
+        ai_before = ai_status_texts(rig)
+        injected = inject(rig, residue=residue, fault=fault)
+        window._started_at = time.monotonic() - 3661
+        order = Order(rig, monkeypatch)
+        ticks, events = [], []
+        for _ in range(3):
+            ticks.append(rig.tick())
+            events.append(order.take())
+        marked = full_marked(rig)
+        marked_events = order.take()
+        timer = rig.timer_emit()
+        ai_after = ai_status_texts(rig)
+        record(
+            f"flip-{case}",
+            {
+                "baseline": baseline,
+                "injected": injected,
+                "ticks": ticks,
+                "events": events,
+                "marked": marked,
+                "marked_events": marked_events,
+                "timer": timer,
+                "ai_status_before": ai_before,
+                "ai_status_after": ai_after,
+            },
+        )
+        indicator = STORAGE_INDICATOR if fault == "storage" else DEVICE_INDICATOR
+        alert = STORAGE_ALERT if fault == "storage" else DEVICE_ALERT
+        assert baseline["error"] is None and baseline["indicator"] == REC
+        for item in ticks:
+>           assert item["error"] is None, item["error"]  # the first tick after the fault, too
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: ValidationError('DELETION_HISTORY_UNAVAILABLE')
+E           assert "ValidationError('DELETION_HISTORY_UNAVAILABLE')" is None
+
+test_x1_review_pb.py:564: AssertionError
+_________________________ test_pb_flipped_real_timer __________________________
+
+rig = <test_x1_review_pb.Rig object at 0x000001C63B0187C0>
+
+    def test_pb_flipped_real_timer(rig: Rig) -> None:
+        window = rig.window
+        window.live_stt.setChecked(True)
+        assert rig.tick()["error"] is None
+        inject(rig, residue=True, fault="storage")
+        seen: list[str] = []
+        with rig.monkeypatch.context() as patch:
+            patch.setattr(sys, "excepthook", lambda kind, value, tb: seen.append(repr(value)))
+            window.timer.start(250)
+            started = time.monotonic()
+            try:
+                wait(rig.app, lambda: time.monotonic() - started >= 1.6, timeout=3)
+            finally:
+                window.timer.stop()
+        facts = rig.facts()
+        record("flip-real-timer", {"excepthook": seen, **facts})
+>       assert seen == []
+E       assert ["ValidationE...NAVAILABLE')"] == []
+E         
+E         Left contains 6 more items, first extra item: "ValidationError('DELETION_HISTORY_UNAVAILABLE')"
+E         Use -v to get more diff
+
+test_x1_review_pb.py:607: AssertionError
+_____________________ test_pb_heal_after_residue_removed ______________________
+
+rig = <test_x1_review_pb.Rig object at 0x000001C63ABCD6A0>
+
+    def test_pb_heal_after_residue_removed(rig: Rig) -> None:
+        """Isolation is per tick: once the residue is gone the totals come back."""
+        window = rig.window
+        window.live_stt.setChecked(True)
+        assert rig.tick()["error"] is None
+        inject(rig, residue=True, fault="storage")
+        hidden = rig.tick()
+        rig.residue.unlink()
+        healed = [rig.tick() for _ in range(2)]
+        record("heal", {"with_residue": hidden, "healed": healed})
+>       assert hidden["error"] is None and hidden["captured"] == UNKNOWN
+E       assert ("ValidationError('DELETION_HISTORY_UNAVAILABLE')" is None)
+
+test_x1_review_pb.py:622: AssertionError
+_______________ test_pb_ai_tick_failure_with_pending[KeyError] ________________
+
+kind = 'KeyError', rig = <test_x1_review_pb.Rig object at 0x000001C63C868550>
+
+    @pytest.mark.parametrize("kind", ["RuntimeError", "KeyError"])
+    def test_pb_ai_tick_failure_with_pending(kind: str, rig: Rig) -> None:
+        """C-R4: the pending-deletion area also refreshes before the AI tick (R6-XO + S9)."""
+        window = rig.window
+        window.live_stt.setChecked(True)
+        assert rig.tick()["error"] is None
+        inject(rig, residue=False, fault="storage")
+        fired: list[str] = []
+    
+        def failing_tick() -> None:
+            fired.append(kind)
+            raise (RuntimeError("pb-xo") if kind == "RuntimeError" else KeyError("pb-xo"))
+    
+        with rig.monkeypatch.context() as patch:
+            patch.setattr(window.ai_bridge, "tick", failing_tick)
+            marked = full_marked(rig)
+        record(f"xo-{kind}", {"marked": marked, "fired": fired})
+        assert fired == [kind]
+        if kind == "RuntimeError":
+            assert marked["error_type"] == "RuntimeError"  # outside the safe set: not isolated
+        else:
+>           assert marked["error"] is None
+E           assert "KeyError('pb-xo')" is None
+
+test_x1_review_pb.py:650: AssertionError
+________________________ test_pb_gp12c_k6[load-fails] _________________________
+
+load_fails = True, rig = <test_x1_review_pb.Rig object at 0x000001C63C8A98B0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001C63B036580>
+
+    @pytest.mark.parametrize("load_fails", [False, True], ids=["load-ok", "load-fails"])
+    def test_pb_gp12c_k6(load_fails: bool, rig: Rig, monkeypatch: pytest.MonkeyPatch) -> None:
+        """K6: after this unit the rest of _tick runs even when panel.load fails, so only an
+        oracle inside DesktopAI.tick (show_ai_status / _live_tick in the same tick) can still
+        tell a fixed content load from a failing one."""
+        window = rig.window
+        bridge = window.ai_bridge
+        window.live_stt.setChecked(True)
+        first = rig.tick()
+        assert first["error"] is None and first["live_tick_reached_transcribe"]
+        # No sealed chunk yet, so the live path creates no Job; the inner oracles are the
+        # _live_tick spy and show_ai_status (called by a successful panel.load) - K6 lists both.
+        calls = {"load": 0, "show_ai_status": 0, "live_tick": 0}
+        real_load, real_show, real_live = bridge.panel.load, bridge.panel.show_ai_status, bridge._live_tick
+    
+        def load(session_id: str) -> Any:
+            calls["load"] += 1
+            if load_fails:
+                raise StateConflict("Session has a deletion intent")
+            return real_load(session_id)
+    
+        def show(status: Any) -> Any:
+            calls["show_ai_status"] += 1
+            return real_show(status)
+    
+        def live() -> Any:
+            calls["live_tick"] += 1
+            return real_live()
+    
+        monkeypatch.setattr(bridge.panel, "load", load)
+        monkeypatch.setattr(bridge.panel, "show_ai_status", show)
+        monkeypatch.setattr(bridge, "_live_tick", live)
+        monkeypatch.setattr(window, "selected_session", lambda: rig.session)
+        bridge._last_snapshot = None  # the next tick sees a changed key and loads
+        assert wait(rig.app, lambda: not (window.busy or bridge.busy))
+        marked = full_marked(rig)
+        record(f"k6-{'fails' if load_fails else 'ok'}", {"marked": marked, "calls": calls})
+        assert calls["load"] == 1
+        # rest of _tick: runs in both rows after this unit (no longer discriminating). No fault
+        # is injected here, so no alert is due and the warning marker legitimately stays.
+        ran = {k: v for k, v in marked["sections"].items() if k != "warning"}
+>       assert marked["error"] is None and all(ran.values()), marked
+E       AssertionError: {'error': "StateConflict('Session has a deletion intent')", 'error_type': 'StateConflict', 'sections': {'indicator': T...미상 · 확인 하한 0 frame
+E         mic: 장치 유실 또는 미관측 범위 미상 · 전체 유실 0으로 확정하지 않습니다", 'captured': '수락된 오디오 (저장 확정과 별개): mic 0.00초', ...}}
+E       assert ("StateConflict('Session has a deletion intent')" is None)
+
+test_x1_review_pb.py:697: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-D]
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_recording_facts_show_on_the_first_tick[X1-R-S]
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[KeyError]
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[OSError]
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[StateConflict]
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_ai_tick_failure_is_isolated[sqlite3]
+FAILED tests/ui/test_x1_tick_isolation_ui.py::test_real_timer_shows_the_storage_failure
+FAILED test_x1_review_pb.py::test_pb_flipped[R-S] - AssertionError: Validatio...
+FAILED test_x1_review_pb.py::test_pb_flipped[R-D] - AssertionError: Validatio...
+FAILED test_x1_review_pb.py::test_pb_flipped_real_timer - assert ["Validation...
+FAILED test_x1_review_pb.py::test_pb_heal_after_residue_removed - assert ("Va...
+FAILED test_x1_review_pb.py::test_pb_ai_tick_failure_with_pending[KeyError]
+FAILED test_x1_review_pb.py::test_pb_gp12c_k6[load-fails] - AssertionError: {...
+13 failed, 15 passed in 90.10s (0:01:30)

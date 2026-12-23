@@ -1,0 +1,16 @@
+{
+ "label": "base",
+ "mode": "plain",
+ "coverage": false,
+ "traces": 61,
+ "failures": 0,
+ "worker_main_wall": 7.891,
+ "per_trace": {
+  "mean": 0.12929,
+  "median": 0.10721,
+  "min": 0.04465,
+  "p90": 0.22183,
+  "max": 0.30219,
+  "sum": 7.8865
+ }
+}

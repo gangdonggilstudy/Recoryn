@@ -1,0 +1,13 @@
+{
+ "id": "PM-07",
+ "title": "a re-query requests a save",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "            self._loaded(generation, ticket, result, adopted=adopted and bool(result.revision))",
+   "            self._loaded(generation, ticket, result, adopted=adopted and bool(result.revision))\n            self._request_save()"
+  ]
+ ],
+ "expect": "RR-01..24 (store save 0)",
+ "optional": false
+}

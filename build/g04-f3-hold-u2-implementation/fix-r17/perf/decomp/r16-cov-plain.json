@@ -1,0 +1,774 @@
+{
+ "meta": {
+  "label": "r16-cov",
+  "mode": "plain",
+  "tree": "C:\\Users\\gangd\\AppData\\Local\\Temp\\rcy-pa-r17-perf\\r16",
+  "recoryn_file": "C:\\Users\\gangd\\AppData\\Local\\Temp\\rcy-pa-r17-perf\\r16\\src\\recoryn\\__init__.py",
+  "python": "3.13.1 (tags/v3.13.1:0671451, Dec  3 2024, 19:06:28) [MSC v.1942 64 bit (AMD64)]",
+  "sqlite": "3.45.3",
+  "coverage": {
+   "active": true,
+   "version": "7.17.3",
+   "core": "CTracer",
+   "branch": true,
+   "source": [
+    "recoryn"
+   ]
+  },
+  "stride": 40,
+  "offset": 0,
+  "limit": 0,
+  "traces": 61,
+  "trace_indexes": [
+   400,
+   440,
+   480,
+   520,
+   560,
+   600,
+   640,
+   680,
+   720,
+   760,
+   800,
+   840,
+   880,
+   920,
+   960,
+   1000,
+   1040,
+   1080,
+   1120,
+   1160,
+   1200,
+   1240,
+   1280,
+   1320,
+   1360,
+   1400,
+   1440,
+   1480,
+   1520,
+   1560,
+   1600,
+   1640,
+   1680,
+   1720,
+   1760,
+   1800,
+   1840,
+   1880,
+   1920,
+   1960,
+   2000,
+   2040,
+   2080,
+   2120,
+   2160,
+   2200,
+   2240,
+   2280,
+   2320,
+   2360,
+   2400,
+   2440,
+   2480,
+   2520,
+   2560,
+   2600,
+   2640,
+   2680,
+   2720,
+   2760,
+   2800
+  ],
+  "failures": 0,
+  "failure_samples": [],
+  "template_seconds": 0.213,
+  "worker_main_wall_seconds": 26.818,
+  "example_db_path": "C:\\Users\\gangd\\AppData\\Local\\Temp\\rcy-pa-r17-perf\\tmp\\r16-cov-plain\\w\\G05-TRACE-0400\\library\\library.sqlite",
+  "example_db_path_components": 13,
+  "process_seconds": 27.378
+ },
+ "per_trace_wall_seconds": {
+  "mean": 0.43946,
+  "median": 0.35711,
+  "min": 0.09779,
+  "p90": 0.85112,
+  "max": 1.15257,
+  "sum": 26.8069
+ },
+ "per_trace": [
+  {
+   "id": "G05-TRACE-0400",
+   "commands": [
+    "delete",
+    "delete",
+    "delete",
+    "delete"
+   ],
+   "seconds": 0.20216,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-0440",
+   "commands": [
+    "delete",
+    "delete",
+    "finalize",
+    "finalize"
+   ],
+   "seconds": 0.18226,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-0480",
+   "commands": [
+    "delete",
+    "retry",
+    "recover",
+    "unlock"
+   ],
+   "seconds": 0.16244,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-0520",
+   "commands": [
+    "delete",
+    "reopen",
+    "unlock",
+    "retry"
+   ],
+   "seconds": 0.22038,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-0560",
+   "commands": [
+    "delete",
+    "unlock",
+    "retry",
+    "export"
+   ],
+   "seconds": 0.22531,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-0600",
+   "commands": [
+    "delete",
+    "recover",
+    "delete",
+    "recover"
+   ],
+   "seconds": 0.18169,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-0640",
+   "commands": [
+    "delete",
+    "recover",
+    "export",
+    "reopen"
+   ],
+   "seconds": 0.23024,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-0680",
+   "commands": [
+    "delete",
+    "finalize",
+    "finalize",
+    "delete"
+   ],
+   "seconds": 0.17618,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-0720",
+   "commands": [
+    "delete",
+    "export",
+    "unlock",
+    "finalize"
+   ],
+   "seconds": 0.15574,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-0760",
+   "commands": [
+    "retry",
+    "delete",
+    "reopen",
+    "unlock"
+   ],
+   "seconds": 0.20135,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-0800",
+   "commands": [
+    "retry",
+    "retry",
+    "retry",
+    "retry"
+   ],
+   "seconds": 0.10286,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-0840",
+   "commands": [
+    "retry",
+    "retry",
+    "export",
+    "export"
+   ],
+   "seconds": 0.11012,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-0880",
+   "commands": [
+    "retry",
+    "reopen",
+    "finalize",
+    "recover"
+   ],
+   "seconds": 0.7757,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-0920",
+   "commands": [
+    "retry",
+    "unlock",
+    "recover",
+    "reopen"
+   ],
+   "seconds": 0.33869,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-0960",
+   "commands": [
+    "retry",
+    "recover",
+    "unlock",
+    "delete"
+   ],
+   "seconds": 0.35711,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-1000",
+   "commands": [
+    "retry",
+    "finalize",
+    "retry",
+    "finalize"
+   ],
+   "seconds": 0.65081,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-1040",
+   "commands": [
+    "retry",
+    "export",
+    "delete",
+    "unlock"
+   ],
+   "seconds": 0.13517,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-1080",
+   "commands": [
+    "retry",
+    "export",
+    "export",
+    "retry"
+   ],
+   "seconds": 0.09779,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-1120",
+   "commands": [
+    "reopen",
+    "delete",
+    "recover",
+    "export"
+   ],
+   "seconds": 0.16603,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-1160",
+   "commands": [
+    "reopen",
+    "retry",
+    "unlock",
+    "recover"
+   ],
+   "seconds": 0.36266,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-1200",
+   "commands": [
+    "reopen",
+    "reopen",
+    "reopen",
+    "reopen"
+   ],
+   "seconds": 0.2159,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-1240",
+   "commands": [
+    "reopen",
+    "unlock",
+    "retry",
+    "delete"
+   ],
+   "seconds": 0.18839,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-1280",
+   "commands": [
+    "reopen",
+    "unlock",
+    "export",
+    "finalize"
+   ],
+   "seconds": 0.56214,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-1320",
+   "commands": [
+    "reopen",
+    "recover",
+    "finalize",
+    "unlock"
+   ],
+   "seconds": 0.71499,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-1360",
+   "commands": [
+    "reopen",
+    "finalize",
+    "recover",
+    "retry"
+   ],
+   "seconds": 0.70843,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-1400",
+   "commands": [
+    "reopen",
+    "export",
+    "reopen",
+    "export"
+   ],
+   "seconds": 0.1753,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-1440",
+   "commands": [
+    "unlock",
+    "delete",
+    "retry",
+    "recover"
+   ],
+   "seconds": 0.1677,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-1480",
+   "commands": [
+    "unlock",
+    "retry",
+    "delete",
+    "reopen"
+   ],
+   "seconds": 0.18647,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-1520",
+   "commands": [
+    "unlock",
+    "retry",
+    "export",
+    "delete"
+   ],
+   "seconds": 0.23293,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-1560",
+   "commands": [
+    "unlock",
+    "reopen",
+    "recover",
+    "finalize"
+   ],
+   "seconds": 0.83436,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-1600",
+   "commands": [
+    "unlock",
+    "unlock",
+    "unlock",
+    "unlock"
+   ],
+   "seconds": 0.11651,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-1640",
+   "commands": [
+    "unlock",
+    "recover",
+    "reopen",
+    "retry"
+   ],
+   "seconds": 0.69094,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-1680",
+   "commands": [
+    "unlock",
+    "finalize",
+    "delete",
+    "export"
+   ],
+   "seconds": 0.60416,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-1720",
+   "commands": [
+    "unlock",
+    "finalize",
+    "export",
+    "recover"
+   ],
+   "seconds": 0.8702,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-1760",
+   "commands": [
+    "unlock",
+    "export",
+    "finalize",
+    "reopen"
+   ],
+   "seconds": 0.55953,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-1800",
+   "commands": [
+    "recover",
+    "delete",
+    "recover",
+    "delete"
+   ],
+   "seconds": 0.34992,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-1840",
+   "commands": [
+    "recover",
+    "retry",
+    "reopen",
+    "finalize"
+   ],
+   "seconds": 0.71482,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-1880",
+   "commands": [
+    "recover",
+    "reopen",
+    "retry",
+    "unlock"
+   ],
+   "seconds": 0.36099,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-1920",
+   "commands": [
+    "recover",
+    "unlock",
+    "delete",
+    "retry"
+   ],
+   "seconds": 0.46084,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-1960",
+   "commands": [
+    "recover",
+    "unlock",
+    "finalize",
+    "export"
+   ],
+   "seconds": 0.85112,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-2000",
+   "commands": [
+    "recover",
+    "recover",
+    "recover",
+    "recover"
+   ],
+   "seconds": 0.93121,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-2040",
+   "commands": [
+    "recover",
+    "finalize",
+    "unlock",
+    "reopen"
+   ],
+   "seconds": 0.70896,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-2080",
+   "commands": [
+    "recover",
+    "export",
+    "reopen",
+    "delete"
+   ],
+   "seconds": 0.36059,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-2120",
+   "commands": [
+    "finalize",
+    "delete",
+    "delete",
+    "finalize"
+   ],
+   "seconds": 0.56058,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-2160",
+   "commands": [
+    "finalize",
+    "delete",
+    "export",
+    "unlock"
+   ],
+   "seconds": 0.59459,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-2200",
+   "commands": [
+    "finalize",
+    "retry",
+    "finalize",
+    "retry"
+   ],
+   "seconds": 0.78448,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-2240",
+   "commands": [
+    "finalize",
+    "reopen",
+    "unlock",
+    "export"
+   ],
+   "seconds": 0.67992,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-2280",
+   "commands": [
+    "finalize",
+    "unlock",
+    "reopen",
+    "recover"
+   ],
+   "seconds": 0.72845,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-2320",
+   "commands": [
+    "finalize",
+    "recover",
+    "retry",
+    "reopen"
+   ],
+   "seconds": 0.87556,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-2360",
+   "commands": [
+    "finalize",
+    "finalize",
+    "delete",
+    "delete"
+   ],
+   "seconds": 1.06389,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-2400",
+   "commands": [
+    "finalize",
+    "finalize",
+    "finalize",
+    "finalize"
+   ],
+   "seconds": 1.15257,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-2440",
+   "commands": [
+    "finalize",
+    "export",
+    "recover",
+    "unlock"
+   ],
+   "seconds": 0.95499,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-2480",
+   "commands": [
+    "export",
+    "delete",
+    "unlock",
+    "retry"
+   ],
+   "seconds": 0.2064,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-2520",
+   "commands": [
+    "export",
+    "retry",
+    "retry",
+    "export"
+   ],
+   "seconds": 0.12249,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-2560",
+   "commands": [
+    "export",
+    "reopen",
+    "delete",
+    "recover"
+   ],
+   "seconds": 0.16328,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-2600",
+   "commands": [
+    "export",
+    "reopen",
+    "export",
+    "reopen"
+   ],
+   "seconds": 0.15675,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-2640",
+   "commands": [
+    "export",
+    "unlock",
+    "finalize",
+    "delete"
+   ],
+   "seconds": 0.54996,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-2680",
+   "commands": [
+    "export",
+    "recover",
+    "unlock",
+    "finalize"
+   ],
+   "seconds": 0.71362,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-2720",
+   "commands": [
+    "export",
+    "finalize",
+    "reopen",
+    "unlock"
+   ],
+   "seconds": 0.64637,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-2760",
+   "commands": [
+    "export",
+    "export",
+    "retry",
+    "retry"
+   ],
+   "seconds": 0.12165,
+   "failure": null
+  },
+  {
+   "id": "G05-TRACE-2800",
+   "commands": [
+    "export",
+    "export",
+    "export",
+    "export"
+   ],
+   "seconds": 0.13021,
+   "failure": null
+  }
+ ]
+}

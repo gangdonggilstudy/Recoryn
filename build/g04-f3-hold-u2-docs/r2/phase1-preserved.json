@@ -1,0 +1,19 @@
+{
+  "boundary-u2.md": "7d303cbb303a74d55f3585462bf65cd3a32ea04a05ad8d32ad58567a77cdb618",
+  "candidate/assignments.md": "0fcdd392236663ea5194153215d0283a210e30e2cfdf8a85ede2a0d4039355a4",
+  "candidate/g04-management-commit-boundary.md": "7d303cbb303a74d55f3585462bf65cd3a32ea04a05ad8d32ad58567a77cdb618",
+  "candidate/g04-unfinished-session-cases.md": "2fc0bbc48c0debe2878aee99666b3a6422b7f9a0a0760214dcd7e95816b66046",
+  "cases-u2.md": "8a082ec58322407b51af644ae474a23965c69881840d1842bdce448b984c4952",
+  "docs-proof.json": "b03df0ecb476ab26f40f69bed293891ce3617525f08ca30e9ec68f0c30d4a32f",
+  "inputs.json": "973bddc8c57a2e3c8febf226afac026bc3f7f32f00beebb269a2b568ad4a6ecf",
+  "make_docs.py": "bd7b25b32867eac42052554447df699dc8ec8c3b086eb4e0580c58383d610ee6",
+  "manifest.json": "d4137c2a3539ee4ad8303c558c18947e891cd39c5623ac8cc37483f4c04c5d33",
+  "message.txt": "bd2ab26bda325a8a824828b21d7f2daf3c4bd310ad6f2fc946f2827984b81478",
+  "prepare_inputs.py": "5d6b251eb17652e8ad32c4857241385373ae3cd3f7fdce7c533592f15c05ef5a",
+  "review-preface.md": "71d5461abdfe56403bfbc43f1172f1d36800bc868052b970c61c8afe32ad2054",
+  "rows.txt": "9bdb8a01eb49b39c2fe14e9ff8fc47c0c72e1feeaa0b7516b6ea36e7a10d063c",
+  "status-updates.json": "5729da7659ae32d3bb34edd529d43d0ebf5ac2b0ae580a69cf70fa56813f1365",
+  "validate.py": "ae8faac6bb931811a6e787cc81639feb540937cc2e0194ffeb23eb551d20cae2",
+  "validation.json": "11a2201b1b786a8a7c5203a850b15327d9ecc1707ecf2a0bbba83045ff72329f",
+  "sha256.txt": "f6eb4670aaf03f978916c97f04ff6dc87908394a70011a1af20faa4521d83693"
+}

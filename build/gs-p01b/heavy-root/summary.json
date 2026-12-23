@@ -1,0 +1,299 @@
+{
+  "runs": [
+    {
+      "label": "a11y-lf",
+      "tree": "lf",
+      "utc_start": "2026-12-23T04:54:30Z",
+      "utc_end": "2026-12-23T04:55:27Z",
+      "free_ram_gb": 9.694,
+      "commit_free_gb": 7.213,
+      "gate": "GO",
+      "exit": 0,
+      "wall_s": 55.1,
+      "internal_cpp_object": 0,
+      "summary": "1254 passed in 54.00s",
+      "tests": "tests/ui/test_basis_a11y_ui.py",
+      "junit": {
+        "tests": 1254,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "junit_per_module": {
+        "test_basis_a11y_ui": 1254
+      },
+      "junit_duplicate_ids": 0,
+      "log_bytes": 1277,
+      "log_has_warning_summary": false,
+      "log_traceback_count": 0,
+      "origin": "origin=D:\\project\\Recoryn\\build\\gs-p01b\\heavy-root\\trees\\lf\\src\\recoryn\\ui\\main.py"
+    },
+    {
+      "label": "a11y-crlf",
+      "tree": "crlf",
+      "utc_start": "2026-12-23T04:55:31Z",
+      "utc_end": "2026-12-23T04:56:25Z",
+      "free_ram_gb": 9.65,
+      "commit_free_gb": 7.666,
+      "gate": "GO",
+      "exit": 0,
+      "wall_s": 52.1,
+      "internal_cpp_object": 0,
+      "summary": "1254 passed in 50.99s",
+      "tests": "tests/ui/test_basis_a11y_ui.py",
+      "junit": {
+        "tests": 1254,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "junit_per_module": {
+        "test_basis_a11y_ui": 1254
+      },
+      "junit_duplicate_ids": 0,
+      "log_bytes": 1277,
+      "log_has_warning_summary": false,
+      "log_traceback_count": 0,
+      "origin": "origin=D:\\project\\Recoryn\\build\\gs-p01b\\heavy-root\\trees\\crlf\\src\\recoryn\\ui\\main.py"
+    },
+    {
+      "label": "new-lf",
+      "tree": "lf",
+      "utc_start": "2026-12-23T04:56:29Z",
+      "utc_end": "2026-12-23T04:57:29Z",
+      "free_ram_gb": 9.056,
+      "commit_free_gb": 7.319,
+      "gate": "GO",
+      "exit": 0,
+      "wall_s": 58.4,
+      "internal_cpp_object": 0,
+      "summary": "110 passed in 56.53s",
+      "tests": "tests/ui/test_gsp01b_safe_reads_ui.py tests/ui/test_x1_tick_isolation_ui.py",
+      "junit": {
+        "tests": 110,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "junit_per_module": {
+        "test_gsp01b_safe_reads_ui": 94,
+        "test_x1_tick_isolation_ui": 16
+      },
+      "junit_duplicate_ids": 0,
+      "log_bytes": 132,
+      "log_has_warning_summary": false,
+      "log_traceback_count": 0,
+      "origin": "origin=D:\\project\\Recoryn\\build\\gs-p01b\\heavy-root\\trees\\lf\\src\\recoryn\\ui\\main.py"
+    }
+  ],
+  "trees": {
+    "commit": "2b8275a46e92039b36b14e98f0fac2970866df61",
+    "expect_main_sha256": "89feac975da6085f48f36eaa74f62762777ee135cdc2a41bc71df9c79b4715fd",
+    "trees": [
+      {
+        "label": "lf",
+        "path": "D:\\project\\Recoryn\\build\\gs-p01b\\heavy-root\\trees\\lf",
+        "autocrlf": "false",
+        "archive_tar_sha256": "5bf206324763207a6d982cb5e1263694c1deb7f71e98af28649f791eaa4d3d93",
+        "overlays": [
+          {
+            "from": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\candidate\\src\\recoryn\\ui\\main.py",
+            "rel": "src/recoryn/ui/main.py",
+            "replaced_existing": true,
+            "source_sha256_lf": "03105b52c5753b4d48367ef2470332c3d69c4f2f3f69abcbc1d753e570a270cc",
+            "written_sha256": "03105b52c5753b4d48367ef2470332c3d69c4f2f3f69abcbc1d753e570a270cc"
+          },
+          {
+            "from": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\candidate\\tests\\ui\\test_x1_tick_isolation_ui.py",
+            "rel": "tests/ui/test_x1_tick_isolation_ui.py",
+            "replaced_existing": false,
+            "source_sha256_lf": "1fe436cdfeb4a3d41cbea5b3bee596ef658c744cd51d724121b82e39aa6d909c",
+            "written_sha256": "1fe436cdfeb4a3d41cbea5b3bee596ef658c744cd51d724121b82e39aa6d909c"
+          },
+          {
+            "from": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\candidate\\docs\\testing\\gs-p01-x1-tick-cases.md",
+            "rel": "docs/testing/gs-p01-x1-tick-cases.md",
+            "replaced_existing": false,
+            "source_sha256_lf": "a033e791b6d21c82c611378b27697eb0e68fe8e5246da3bbfa5aee722d400ecf",
+            "written_sha256": "a033e791b6d21c82c611378b27697eb0e68fe8e5246da3bbfa5aee722d400ecf"
+          },
+          {
+            "from": "D:\\project\\Recoryn\\build\\gs-p01b\\r3\\candidate\\src\\recoryn\\ui\\main.py",
+            "rel": "src/recoryn/ui/main.py",
+            "replaced_existing": true,
+            "source_sha256_lf": "89feac975da6085f48f36eaa74f62762777ee135cdc2a41bc71df9c79b4715fd",
+            "written_sha256": "89feac975da6085f48f36eaa74f62762777ee135cdc2a41bc71df9c79b4715fd"
+          },
+          {
+            "from": "D:\\project\\Recoryn\\build\\gs-p01b\\r3\\candidate\\tests\\ui\\test_gsp01b_safe_reads_ui.py",
+            "rel": "tests/ui/test_gsp01b_safe_reads_ui.py",
+            "replaced_existing": false,
+            "source_sha256_lf": "cc50dae26de734351c33184eb6a79f91cc73effe4614c51110c323707bd9a18d",
+            "written_sha256": "cc50dae26de734351c33184eb6a79f91cc73effe4614c51110c323707bd9a18d"
+          },
+          {
+            "from": "D:\\project\\Recoryn\\build\\gs-p01b\\r3\\candidate\\tests\\ui\\test_track_health_ui.py",
+            "rel": "tests/ui/test_track_health_ui.py",
+            "replaced_existing": true,
+            "source_sha256_lf": "7517453b116102441bf05603a888791534d09b8089bb48b31967da461836c228",
+            "written_sha256": "7517453b116102441bf05603a888791534d09b8089bb48b31967da461836c228"
+          },
+          {
+            "from": "D:\\project\\Recoryn\\build\\gs-p01b\\r3\\candidate\\docs\\testing\\gs-p01b-safe-reads-cases.md",
+            "rel": "docs/testing/gs-p01b-safe-reads-cases.md",
+            "replaced_existing": false,
+            "source_sha256_lf": "07117f9cbeec60b93e6c5e0588e94f8f0fc144fba14e928149be6cf99c0df91c",
+            "written_sha256": "07117f9cbeec60b93e6c5e0588e94f8f0fc144fba14e928149be6cf99c0df91c"
+          }
+        ],
+        "final": {
+          "docs/testing/gs-p01-x1-tick-cases.md": {
+            "raw_sha256": "a033e791b6d21c82c611378b27697eb0e68fe8e5246da3bbfa5aee722d400ecf",
+            "lf_normalized_sha256": "a033e791b6d21c82c611378b27697eb0e68fe8e5246da3bbfa5aee722d400ecf",
+            "crlf_count": 0,
+            "lf_count": 121
+          },
+          "docs/testing/gs-p01b-safe-reads-cases.md": {
+            "raw_sha256": "07117f9cbeec60b93e6c5e0588e94f8f0fc144fba14e928149be6cf99c0df91c",
+            "lf_normalized_sha256": "07117f9cbeec60b93e6c5e0588e94f8f0fc144fba14e928149be6cf99c0df91c",
+            "crlf_count": 0,
+            "lf_count": 301
+          },
+          "src/recoryn/ui/main.py": {
+            "raw_sha256": "89feac975da6085f48f36eaa74f62762777ee135cdc2a41bc71df9c79b4715fd",
+            "lf_normalized_sha256": "89feac975da6085f48f36eaa74f62762777ee135cdc2a41bc71df9c79b4715fd",
+            "crlf_count": 0,
+            "lf_count": 1664
+          },
+          "tests/ui/test_gsp01b_safe_reads_ui.py": {
+            "raw_sha256": "cc50dae26de734351c33184eb6a79f91cc73effe4614c51110c323707bd9a18d",
+            "lf_normalized_sha256": "cc50dae26de734351c33184eb6a79f91cc73effe4614c51110c323707bd9a18d",
+            "crlf_count": 0,
+            "lf_count": 1673
+          },
+          "tests/ui/test_track_health_ui.py": {
+            "raw_sha256": "7517453b116102441bf05603a888791534d09b8089bb48b31967da461836c228",
+            "lf_normalized_sha256": "7517453b116102441bf05603a888791534d09b8089bb48b31967da461836c228",
+            "crlf_count": 0,
+            "lf_count": 314
+          },
+          "tests/ui/test_x1_tick_isolation_ui.py": {
+            "raw_sha256": "1fe436cdfeb4a3d41cbea5b3bee596ef658c744cd51d724121b82e39aa6d909c",
+            "lf_normalized_sha256": "1fe436cdfeb4a3d41cbea5b3bee596ef658c744cd51d724121b82e39aa6d909c",
+            "crlf_count": 0,
+            "lf_count": 536
+          }
+        },
+        "main_py_ok": true,
+        "probe_test_basis_a11y_ui": {
+          "raw_sha256": "11f16d0c847ea1064c0c29a0ecdd426f11066b1998964612385cda30336ee7a5",
+          "has_crlf": false,
+          "bare_lf": 2279,
+          "lf_normalized_equals_blob": true
+        }
+      },
+      {
+        "label": "crlf",
+        "path": "D:\\project\\Recoryn\\build\\gs-p01b\\heavy-root\\trees\\crlf",
+        "autocrlf": "true",
+        "archive_tar_sha256": "2b795f073363b9ebe777e005e65aabde7a4eb61ce3c42b206b0f529f47d987f7",
+        "overlays": [
+          {
+            "from": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\candidate\\src\\recoryn\\ui\\main.py",
+            "rel": "src/recoryn/ui/main.py",
+            "replaced_existing": true,
+            "source_sha256_lf": "03105b52c5753b4d48367ef2470332c3d69c4f2f3f69abcbc1d753e570a270cc",
+            "written_sha256": "bdfaff1010de2d7b0b6d86e52a4109666d24ff573d071ed0b918ddd1da8621cd"
+          },
+          {
+            "from": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\candidate\\tests\\ui\\test_x1_tick_isolation_ui.py",
+            "rel": "tests/ui/test_x1_tick_isolation_ui.py",
+            "replaced_existing": false,
+            "source_sha256_lf": "1fe436cdfeb4a3d41cbea5b3bee596ef658c744cd51d724121b82e39aa6d909c",
+            "written_sha256": "9656cdcd531e24556e08ad38eb43dbb8afd88cb7c46be289000039163fe94d8b"
+          },
+          {
+            "from": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\candidate\\docs\\testing\\gs-p01-x1-tick-cases.md",
+            "rel": "docs/testing/gs-p01-x1-tick-cases.md",
+            "replaced_existing": false,
+            "source_sha256_lf": "a033e791b6d21c82c611378b27697eb0e68fe8e5246da3bbfa5aee722d400ecf",
+            "written_sha256": "8c3e92019cec0c326233e4a54cce5991d5eb76c54b8c9bf98351222e0dfc267b"
+          },
+          {
+            "from": "D:\\project\\Recoryn\\build\\gs-p01b\\r3\\candidate\\src\\recoryn\\ui\\main.py",
+            "rel": "src/recoryn/ui/main.py",
+            "replaced_existing": true,
+            "source_sha256_lf": "89feac975da6085f48f36eaa74f62762777ee135cdc2a41bc71df9c79b4715fd",
+            "written_sha256": "e16e082d56167e039bfa2a0dc400a0de47e368bd0b6784e496f98bff5e35cc73"
+          },
+          {
+            "from": "D:\\project\\Recoryn\\build\\gs-p01b\\r3\\candidate\\tests\\ui\\test_gsp01b_safe_reads_ui.py",
+            "rel": "tests/ui/test_gsp01b_safe_reads_ui.py",
+            "replaced_existing": false,
+            "source_sha256_lf": "cc50dae26de734351c33184eb6a79f91cc73effe4614c51110c323707bd9a18d",
+            "written_sha256": "e451025ec46782e4f5294c646d9b91693efe6441d04a411b24c31b302867a3f1"
+          },
+          {
+            "from": "D:\\project\\Recoryn\\build\\gs-p01b\\r3\\candidate\\tests\\ui\\test_track_health_ui.py",
+            "rel": "tests/ui/test_track_health_ui.py",
+            "replaced_existing": true,
+            "source_sha256_lf": "7517453b116102441bf05603a888791534d09b8089bb48b31967da461836c228",
+            "written_sha256": "7c74c31fe05ddf8c92d01788b086dc25b52c93c67335d017472d569981069928"
+          },
+          {
+            "from": "D:\\project\\Recoryn\\build\\gs-p01b\\r3\\candidate\\docs\\testing\\gs-p01b-safe-reads-cases.md",
+            "rel": "docs/testing/gs-p01b-safe-reads-cases.md",
+            "replaced_existing": false,
+            "source_sha256_lf": "07117f9cbeec60b93e6c5e0588e94f8f0fc144fba14e928149be6cf99c0df91c",
+            "written_sha256": "afb71c8a03b368801dbc6be9cca4660ccfdaae2df9823bf603cfe45f7c993edf"
+          }
+        ],
+        "final": {
+          "docs/testing/gs-p01-x1-tick-cases.md": {
+            "raw_sha256": "8c3e92019cec0c326233e4a54cce5991d5eb76c54b8c9bf98351222e0dfc267b",
+            "lf_normalized_sha256": "a033e791b6d21c82c611378b27697eb0e68fe8e5246da3bbfa5aee722d400ecf",
+            "crlf_count": 121,
+            "lf_count": 121
+          },
+          "docs/testing/gs-p01b-safe-reads-cases.md": {
+            "raw_sha256": "afb71c8a03b368801dbc6be9cca4660ccfdaae2df9823bf603cfe45f7c993edf",
+            "lf_normalized_sha256": "07117f9cbeec60b93e6c5e0588e94f8f0fc144fba14e928149be6cf99c0df91c",
+            "crlf_count": 301,
+            "lf_count": 301
+          },
+          "src/recoryn/ui/main.py": {
+            "raw_sha256": "e16e082d56167e039bfa2a0dc400a0de47e368bd0b6784e496f98bff5e35cc73",
+            "lf_normalized_sha256": "89feac975da6085f48f36eaa74f62762777ee135cdc2a41bc71df9c79b4715fd",
+            "crlf_count": 1664,
+            "lf_count": 1664
+          },
+          "tests/ui/test_gsp01b_safe_reads_ui.py": {
+            "raw_sha256": "e451025ec46782e4f5294c646d9b91693efe6441d04a411b24c31b302867a3f1",
+            "lf_normalized_sha256": "cc50dae26de734351c33184eb6a79f91cc73effe4614c51110c323707bd9a18d",
+            "crlf_count": 1673,
+            "lf_count": 1673
+          },
+          "tests/ui/test_track_health_ui.py": {
+            "raw_sha256": "7c74c31fe05ddf8c92d01788b086dc25b52c93c67335d017472d569981069928",
+            "lf_normalized_sha256": "7517453b116102441bf05603a888791534d09b8089bb48b31967da461836c228",
+            "crlf_count": 314,
+            "lf_count": 314
+          },
+          "tests/ui/test_x1_tick_isolation_ui.py": {
+            "raw_sha256": "9656cdcd531e24556e08ad38eb43dbb8afd88cb7c46be289000039163fe94d8b",
+            "lf_normalized_sha256": "1fe436cdfeb4a3d41cbea5b3bee596ef658c744cd51d724121b82e39aa6d909c",
+            "crlf_count": 536,
+            "lf_count": 536
+          }
+        },
+        "main_py_ok": true,
+        "probe_test_basis_a11y_ui": {
+          "raw_sha256": "0655104e3f21832e7dc6500af78c93c895c9d67d2525207aac576c08872403de",
+          "has_crlf": true,
+          "bare_lf": 0,
+          "lf_normalized_equals_blob": true
+        }
+      }
+    ]
+  }
+}

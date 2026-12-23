@@ -1,0 +1,35 @@
+{
+  "pid": 34088,
+  "ppid": 35432,
+  "python": "C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+  "python_sha256": "03573716a7fcbd8b7fed8fe0163bbfbd3a852546920d6a666123f307c8dac7d9",
+  "version": "3.13.1 (tags/v3.13.1:0671451, Dec  3 2024, 19:06:28) [MSC v.1942 64 bit (AMD64)]",
+  "site_packages": "D:\\project\\Recoryn\\.venv\\Lib\\site-packages",
+  "script_sha256": "e7bf7804f5026aeae8462c14a3c5661c1e6d10b376c5966d0f23676d0757588b",
+  "cwd": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\pb-cand-crlf\\tree",
+  "PYTHONPATH": "D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\pb-cand-crlf\\tree\\src",
+  "TEMP": "C:\\Users\\gangd\\AppData\\Local\\Temp\\recoryn-pb-x1\\pb-cand-crlf\\temp",
+  "flags": [
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-W",
+    "error::ResourceWarning",
+    "--basetemp=C:\\Users\\gangd\\AppData\\Local\\Temp\\recoryn-pb-x1\\pb-cand-crlf\\basetemp",
+    "--junitxml=D:\\project\\Recoryn\\build\\gs-p01-x1-tick-fix\\review-pb-r1\\pb-cand-crlf\\results.xml"
+  ],
+  "selection": [
+    "test_x1_review_pb.py::test_pb_flipped[R-S]",
+    "test_x1_review_pb.py::test_pb_flipped[R-S-off]",
+    "test_x1_review_pb.py::test_pb_flipped[R-D]",
+    "test_x1_review_pb.py::test_pb_flipped[R-D-off]",
+    "test_x1_review_pb.py::test_pb_flipped[C-S]",
+    "test_x1_review_pb.py::test_pb_flipped[C-D]",
+    "test_x1_review_pb.py::test_pb_flipped_real_timer",
+    "test_x1_review_pb.py::test_pb_heal_after_residue_removed",
+    "test_x1_review_pb.py::test_pb_ai_tick_failure_with_pending[RuntimeError]",
+    "test_x1_review_pb.py::test_pb_ai_tick_failure_with_pending[KeyError]",
+    "test_x1_review_pb.py::test_pb_gp12c_k6[load-ok]",
+    "test_x1_review_pb.py::test_pb_gp12c_k6[load-fails]"
+  ]
+}

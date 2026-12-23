@@ -1,0 +1,12 @@
+[
+ {
+  "id": "MX1",
+  "span": "_artifact_io.py:200-206",
+  "definition": "guard identity/reparse/link checks and GUARD_IDENTITY raise removed",
+  "rows": [
+   "G13B-I-01",
+   "G13B-I-02"
+  ],
+  "sha256": "6061d09a4786f2e4497325ec36d228c227e77ba63273aef426084dd38f7621e4"
+ }
+]

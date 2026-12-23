@@ -1,0 +1,98 @@
+{
+ "cells_per_row": [
+  7
+ ],
+ "odd_tokens": {},
+ "cmp": {
+  "R05b": {
+   "doc_n": 2,
+   "summary_expected_n": 2,
+   "doc_minus_expected": [],
+   "expected_minus_doc": [],
+   "doc_minus_failed": []
+  },
+  "R05d": {
+   "doc_n": 2,
+   "summary_expected_n": 2,
+   "doc_minus_expected": [],
+   "expected_minus_doc": [],
+   "doc_minus_failed": []
+  },
+  "MO-1": {
+   "doc_n": 11,
+   "summary_expected_n": 11,
+   "doc_minus_expected": [],
+   "expected_minus_doc": [],
+   "doc_minus_failed": []
+  },
+  "MO-2": {
+   "doc_n": 59,
+   "summary_expected_n": 59,
+   "doc_minus_expected": [],
+   "expected_minus_doc": [],
+   "doc_minus_failed": []
+  },
+  "MO-3": {
+   "doc_n": 20,
+   "summary_expected_n": 20,
+   "doc_minus_expected": [],
+   "expected_minus_doc": [],
+   "doc_minus_failed": []
+  },
+  "MO-4": {
+   "doc_n": 7,
+   "summary_expected_n": 7,
+   "doc_minus_expected": [],
+   "expected_minus_doc": [],
+   "doc_minus_failed": []
+  },
+  "MO-5": {
+   "doc_n": 12,
+   "summary_expected_n": 12,
+   "doc_minus_expected": [],
+   "expected_minus_doc": [],
+   "doc_minus_failed": []
+  },
+  "MO-7": {
+   "doc_n": 8,
+   "summary_expected_n": 8,
+   "doc_minus_expected": [],
+   "expected_minus_doc": [],
+   "doc_minus_failed": []
+  },
+  "MO-8": {
+   "doc_n": 4,
+   "summary_expected_n": 4,
+   "doc_minus_expected": [],
+   "expected_minus_doc": [],
+   "doc_minus_failed": []
+  },
+  "MG10": {
+   "doc_n": 6,
+   "summary_expected_n": 6,
+   "doc_minus_expected": [],
+   "expected_minus_doc": [],
+   "doc_minus_failed": []
+  },
+  "MG11": {
+   "doc_n": 2,
+   "summary_expected_n": 2,
+   "doc_minus_expected": [],
+   "expected_minus_doc": [],
+   "doc_minus_failed": []
+  }
+ },
+ "no_mut_rows": [
+  "GSP01C-LT-01-fail-then-next-op-running",
+  "GSP01C-LT-02-fail-then-silent-success",
+  "GSP01C-LT-03-fail-then-result-success",
+  "GSP01C-LT-04-fail-then-fail",
+  "GSP01C-LT-05-result-survives-ticks",
+  "GSP01C-LT-06-sync-refusal-replaces",
+  "GSP01C-LT-07-power-chain",
+  "GSP01C-LT-08-out-of-scope-untouched",
+  "GSP01C-S1-STARTED-A0",
+  "GSP01C-S1-STARTED-A1",
+  "GSP01C-S1-STARTED-A2"
+ ]
+}

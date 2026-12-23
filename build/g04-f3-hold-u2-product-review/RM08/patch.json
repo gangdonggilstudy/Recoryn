@@ -1,0 +1,18 @@
+{
+  "label": "RM08",
+  "path": "src/recoryn/storage/library.py",
+  "class": "Library",
+  "function": "_sql_section",
+  "old": "                    self._sql_fenced.add(session_id)\n",
+  "new": "                    pass  # mutant: lose uncertainty fence\n",
+  "control": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L01]",
+  "target": "tests/integration/test_commit_publish_races.py::test_commit_publish_race[G04-HU2-P13]",
+  "expected_goal": "actual RAM-publication exception must retain uncertainty fence",
+  "old_source_sha256": "53fcffb6f0bc58a4589598f50f68f67bc14e50110a8e91565aa3c72057b07de9",
+  "mutant_source_sha256": "8f4c33405a8106c54d73d62df0040a3487ecffd2993eca60e14cf3753db2d4c3",
+  "span_start_char": 231881,
+  "span_old_length": 53,
+  "span_new_length": 59,
+  "reverse_restores_original": true,
+  "executed": false
+}

@@ -1,0 +1,74 @@
+.FE                                                                      [100%]
+=================================== ERRORS ====================================
+__________ ERROR at teardown of test_library_db_arbiter[G04-HU2-A01] __________
+
+tmp_path = WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/RM01/pytest-temp/test_library_db_arbiter_G04_HU0')
+
+    @pytest.fixture
+    def model(tmp_path):
+        path = tmp_path / "library.sqlite"
+        connection = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
+        connection.execute("PRAGMA journal_mode=WAL").close()
+        connection.execute("PRAGMA user_version=1").close()
+        connection.execute("CREATE TABLE counter(n INTEGER NOT NULL)").close()
+        connection.execute("INSERT INTO counter VALUES(7)").close()
+        connection.execute("CREATE TABLE deleted_sessions(session_id TEXT,generation INTEGER)").close()
+        connection.close()
+        identity = db._DatabaseIdentity.read(path)
+        owner_key, run, cap = object(), object(), object()
+    
+        def genuine(owner, actual_run, capability):
+            return owner is owner_key and actual_run is run and capability is cap
+    
+        clock = Clock()
+        queue = db._WriteCoordinator(identity, capture_check=genuine, clock=clock)
+        owner = db._DatabaseOwner(queue, authority_owner=True)
+        yield path, owner, queue, clock, (owner_key, run, cap)
+        # Test actors must explicitly return requests before this owner drain.
+>       assert not queue.snapshot(), "a test left a pending/granted request"
+E       AssertionError: a test left a pending/granted request
+E       assert not ((2, 'management', 'GRANTED'), (3, 'capture', 'PENDING'))
+E        +  where ((2, 'management', 'GRANTED'), (3, 'capture', 'PENDING')) = snapshot()
+E        +    where snapshot = <recoryn.storage._library_db._WriteCoordinator object at 0x000001BFEBDA3D90>.snapshot
+
+tests\unit\test_library_db_lanes.py:51: AssertionError
+================================== FAILURES ===================================
+____________________ test_library_db_arbiter[G04-HU2-A01] _____________________
+
+case = 1
+model = (WindowsPath('D:/project/Recoryn/build/g04-f3-hold-u2-product-review/RM01/pytest-temp/test_library_db_arbiter_G04_HU0/... (<object object at 0x000001BFE7E01DF0>, <object object at 0x000001BFE7E01DA0>, <object object at 0x000001BFE7E025D0>))
+
+    @pytest.mark.parametrize("case", range(1, 13), ids=A_IDS)
+    def test_library_db_arbiter(case, model):
+        _path, owner, queue, clock, binding = model
+        first = request(queue, binding)
+        queue.acquire(first)
+        late = request(
+            queue, binding, kind="content" if case == 4 else "job" if case == 3 else "management"
+        )
+        proof = queue.capture_proof(*binding)
+        capture = queue.request("capture", proof=proof, deadline=105)
+        trace = ["M1"]
+        if case == 2:
+            queue.cancel(late)
+            late = request(queue, binding)
+        if case in (1, 2, 3, 4, 5, 6):
+            extra = None
+            if case in (5, 6):
+                owner2, run2, cap2 = object(), object(), object()
+                genuine = queue._capture_check
+                queue._capture_check = lambda o, r, c: (
+                    genuine(o, r, c) or (o is owner2 and r is run2 and c is cap2)
+                )
+                extra = request(queue, (owner2, run2, cap2), kind="capture")
+            queue.finish(first)
+>           assert not queue.try_acquire(late)
+E           assert not True
+E            +  where True = try_acquire(<recoryn.storage._library_db._Request object at 0x000001BFEBE189E0>)
+E            +    where try_acquire = <recoryn.storage._library_db._WriteCoordinator object at 0x000001BFEBDA3D90>.try_acquire
+
+tests\unit\test_library_db_lanes.py:433: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A01]
+ERROR tests/unit/test_library_db_lanes.py::test_library_db_arbiter[G04-HU2-A01]
+1 failed, 1 passed, 1 error in 0.51s

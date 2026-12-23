@@ -1,0 +1,807 @@
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 19%]
+........................................................................ [ 25%]
+........................................................................ [ 32%]
+....................................................FFFF................ [ 38%]
+........................................................................ [ 45%]
+.......F................................................................ [ 51%]
+........................................................................ [ 58%]
+........................................................................ [ 64%]
+........................................................................ [ 71%]
+..................................F..................................... [ 77%]
+........................................................................ [ 84%]
+........................................................................ [ 90%]
+........................................................................ [ 97%]
+................................                                         [100%]
+================================== FAILURES ===================================
+_________________ test_private_inventory_native_empty_parity __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026BEC3CE580>
+request = <FixtureRequest for <Function test_private_inventory_native_empty_parity>>
+
+    def test_private_inventory_native_empty_parity(monkeypatch, request):
+>       _native_memory_call("empty-direct", monkeypatch, request)
+
+tests\unit\test_schema_catalog.py:6731: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\test_schema_catalog.py:6377: in _native_memory_call
+    data, calls = _native_memory_fixture()
+                  ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _native_memory_fixture():
+        path = (
+            Path(__file__).resolve().parents[1]
+            / "fixtures/g09_inventory_native_memory_literals_v1.json"
+        )
+        raw = path.read_bytes()
+        assert len(raw) == 183259
+        assert (
+            hashlib.sha256(raw).hexdigest()
+            == "0d16599b65ae1521ef47d717531f076ba391aa9a02d5f0b7f3434afd56e35b34"
+        )
+        data = json.loads(raw)
+        assert set(data) == {"format", "literals", "observability", "selection", "source_metadata"}
+        assert data["format"] == "recoryn.inventory-native-memory-literals.v1"
+        assert set(data["selection"]) == {
+            "semantic_count",
+            "node_count",
+            "native_connections",
+            "planned_nodes",
+        }
+        assert set(data["source_metadata"]) == {
+            "literals_raw_sha256",
+            "observability_raw_sha256",
+            "rebinding",
+        }
+        assert data["selection"]["semantic_count"] == data["selection"]["node_count"] == 4
+        assert data["selection"]["native_connections"] == 5
+        historical = {
+            "empty-direct": "7f258014fef3325f95cc980f6d1f197b347cdb9ea4ba36acc41415b0b8a6ae1c",
+            "empty-forward": "f594db3f9db13435d71fd69e8db0d11efb4b72160de5d60a797cd5fd196c42a0",
+            "empty-row2": "3ce0f971a55c4fd8599788f1b266467827a318515f4f5c47ae703c263e338e33",
+            "r08-positive": "40f0f3064b4480e9afba613ddb2ba3e5c6587bfda3fd7fd7f3c10f7af74fbf36",
+            "r08-text33": "ae4056aafe2baa6a0d7373a4a8a1cb5ae78239cac6967b16db3e0ad17127feb6",
+        }
+        rebinding = data["source_metadata"]["rebinding"]
+        assert set(rebinding) == {
+            "format",
+            "prior_fixture_sha256",
+            "prior_source_sha256",
+            "current_source_sha256",
+            "coordinates",
+            "effective_call_canonical_sha256",
+        }
+        assert rebinding == {
+            "format": "recoryn.inventory-native-source-rebinding.v1",
+            "prior_fixture_sha256": "de7490be20520ac5cf7356abb99a28884c18dcd85eb84e512700f90f4a283d15",
+            "prior_source_sha256": "ceaab4a3c982cee82851f1d19443bff151faa1958d0b0a4061068492f7c9b578",
+            "current_source_sha256": "da01c7a722fa89091b27c32595ded08e29a26dbc8a603a3ac37f7841921005fb",
+            "coordinates": [
+                {
+                    "pointer": "/literals/cases/1/calls/0/product_query_program/3/failure_prefix/current_source_raise_line",
+                    "prior_line": 3296,
+                    "current_line": 3296,
+                },
+                {
+                    "pointer": "/literals/cases/3/calls/0/product_query_program/1/failure_prefix/current_source_raise_line",
+                    "prior_line": 3305,
+                    "current_line": 3305,
+                },
+                {
+                    "pointer": "/literals/mutation_candidates_max3_unadopted/0/current_source_line",
+                    "prior_line": 3270,
+                    "current_line": 3270,
+                },
+                {
+                    "pointer": "/literals/mutation_candidates_max3_unadopted/1/current_source_line",
+                    "prior_line": 3305,
+                    "current_line": 3305,
+                },
+                {
+                    "pointer": "/literals/mutation_candidates_max3_unadopted/2/current_source_line",
+                    "prior_line": 3295,
+                    "current_line": 3295,
+                },
+            ],
+            "effective_call_canonical_sha256": {
+                "empty-direct": "7f258014fef3325f95cc980f6d1f197b347cdb9ea4ba36acc41415b0b8a6ae1c",
+                "empty-forward": "f594db3f9db13435d71fd69e8db0d11efb4b72160de5d60a797cd5fd196c42a0",
+                "empty-row2": "9b2f4a6c961216d8f05edf038582dac6aed55b8bdb765ac104edf8ea7bcd3950",
+                "r08-positive": "40f0f3064b4480e9afba613ddb2ba3e5c6587bfda3fd7fd7f3c10f7af74fbf36",
+                "r08-text33": "fc1f24710a018d5bd165dbe3152b8ee44a3418911f06ca94e50f5c52abf18abd",
+            },
+        }
+        assert (
+            data["source_metadata"]["literals_raw_sha256"]
+            == "0e73a261465b9b18132551e7846ee4099885b9e74a8babac4d065e361880a564"
+        )
+        assert (
+            data["source_metadata"]["observability_raw_sha256"]
+            == "6df581cd6a587f72e11eb206feb11f7de447d80d6ef42f6513e85bf73fb8448f"
+        )
+        assert data["literals"]["source_binding"] == {
+            "current_source_SHA256": "da01c7a722fa89091b27c32595ded08e29a26dbc8a603a3ac37f7841921005fb",
+            "locations_for_future_rebinding_only": {
+                "read_rows": [3261, 3309],
+                "stamp": [3312, 3316],
+                "collector": [3319, 3390],
+                "project": [3110, 3223],
+                "inner_text_raise": 3305,
+                "slot_raise": 3296,
+            },
+            "future_source_BASE_pin_required": True,
+            "origin_probe_parent_actual_spawn": "source/unit/code/globals/module hash only; no native connection or collector calls in origin probe",
+        }
+        # The fixture binds the LF Git blob; a Windows checkout may write CRLF.
+        source_lf = Path(s.__file__).read_bytes().replace(b"\r\n", b"\n")
+>       assert hashlib.sha256(source_lf).hexdigest() == rebinding["current_source_sha256"]
+E       AssertionError: assert '81cbe842a2ba...bf66b5d0e9f4e' == 'da01c7a722fa...f7841921005fb'
+E         
+E         - da01c7a722fa89091b27c32595ded08e29a26dbc8a603a3ac37f7841921005fb
+E         + 81cbe842a2ba89690ee1f900bd5077a40a9cb6518d6057e9ee3bf66b5d0e9f4e
+
+tests\unit\test_schema_catalog.py:5678: AssertionError
+________________ test_private_inventory_native_empty_row_limit ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026BECDB59B0>
+request = <FixtureRequest for <Function test_private_inventory_native_empty_row_limit>>
+
+    def test_private_inventory_native_empty_row_limit(monkeypatch, request):
+>       _native_memory_call("empty-row2", monkeypatch, request)
+
+tests\unit\test_schema_catalog.py:6736: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\test_schema_catalog.py:6377: in _native_memory_call
+    data, calls = _native_memory_fixture()
+                  ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _native_memory_fixture():
+        path = (
+            Path(__file__).resolve().parents[1]
+            / "fixtures/g09_inventory_native_memory_literals_v1.json"
+        )
+        raw = path.read_bytes()
+        assert len(raw) == 183259
+        assert (
+            hashlib.sha256(raw).hexdigest()
+            == "0d16599b65ae1521ef47d717531f076ba391aa9a02d5f0b7f3434afd56e35b34"
+        )
+        data = json.loads(raw)
+        assert set(data) == {"format", "literals", "observability", "selection", "source_metadata"}
+        assert data["format"] == "recoryn.inventory-native-memory-literals.v1"
+        assert set(data["selection"]) == {
+            "semantic_count",
+            "node_count",
+            "native_connections",
+            "planned_nodes",
+        }
+        assert set(data["source_metadata"]) == {
+            "literals_raw_sha256",
+            "observability_raw_sha256",
+            "rebinding",
+        }
+        assert data["selection"]["semantic_count"] == data["selection"]["node_count"] == 4
+        assert data["selection"]["native_connections"] == 5
+        historical = {
+            "empty-direct": "7f258014fef3325f95cc980f6d1f197b347cdb9ea4ba36acc41415b0b8a6ae1c",
+            "empty-forward": "f594db3f9db13435d71fd69e8db0d11efb4b72160de5d60a797cd5fd196c42a0",
+            "empty-row2": "3ce0f971a55c4fd8599788f1b266467827a318515f4f5c47ae703c263e338e33",
+            "r08-positive": "40f0f3064b4480e9afba613ddb2ba3e5c6587bfda3fd7fd7f3c10f7af74fbf36",
+            "r08-text33": "ae4056aafe2baa6a0d7373a4a8a1cb5ae78239cac6967b16db3e0ad17127feb6",
+        }
+        rebinding = data["source_metadata"]["rebinding"]
+        assert set(rebinding) == {
+            "format",
+            "prior_fixture_sha256",
+            "prior_source_sha256",
+            "current_source_sha256",
+            "coordinates",
+            "effective_call_canonical_sha256",
+        }
+        assert rebinding == {
+            "format": "recoryn.inventory-native-source-rebinding.v1",
+            "prior_fixture_sha256": "de7490be20520ac5cf7356abb99a28884c18dcd85eb84e512700f90f4a283d15",
+            "prior_source_sha256": "ceaab4a3c982cee82851f1d19443bff151faa1958d0b0a4061068492f7c9b578",
+            "current_source_sha256": "da01c7a722fa89091b27c32595ded08e29a26dbc8a603a3ac37f7841921005fb",
+            "coordinates": [
+                {
+                    "pointer": "/literals/cases/1/calls/0/product_query_program/3/failure_prefix/current_source_raise_line",
+                    "prior_line": 3296,
+                    "current_line": 3296,
+                },
+                {
+                    "pointer": "/literals/cases/3/calls/0/product_query_program/1/failure_prefix/current_source_raise_line",
+                    "prior_line": 3305,
+                    "current_line": 3305,
+                },
+                {
+                    "pointer": "/literals/mutation_candidates_max3_unadopted/0/current_source_line",
+                    "prior_line": 3270,
+                    "current_line": 3270,
+                },
+                {
+                    "pointer": "/literals/mutation_candidates_max3_unadopted/1/current_source_line",
+                    "prior_line": 3305,
+                    "current_line": 3305,
+                },
+                {
+                    "pointer": "/literals/mutation_candidates_max3_unadopted/2/current_source_line",
+                    "prior_line": 3295,
+                    "current_line": 3295,
+                },
+            ],
+            "effective_call_canonical_sha256": {
+                "empty-direct": "7f258014fef3325f95cc980f6d1f197b347cdb9ea4ba36acc41415b0b8a6ae1c",
+                "empty-forward": "f594db3f9db13435d71fd69e8db0d11efb4b72160de5d60a797cd5fd196c42a0",
+                "empty-row2": "9b2f4a6c961216d8f05edf038582dac6aed55b8bdb765ac104edf8ea7bcd3950",
+                "r08-positive": "40f0f3064b4480e9afba613ddb2ba3e5c6587bfda3fd7fd7f3c10f7af74fbf36",
+                "r08-text33": "fc1f24710a018d5bd165dbe3152b8ee44a3418911f06ca94e50f5c52abf18abd",
+            },
+        }
+        assert (
+            data["source_metadata"]["literals_raw_sha256"]
+            == "0e73a261465b9b18132551e7846ee4099885b9e74a8babac4d065e361880a564"
+        )
+        assert (
+            data["source_metadata"]["observability_raw_sha256"]
+            == "6df581cd6a587f72e11eb206feb11f7de447d80d6ef42f6513e85bf73fb8448f"
+        )
+        assert data["literals"]["source_binding"] == {
+            "current_source_SHA256": "da01c7a722fa89091b27c32595ded08e29a26dbc8a603a3ac37f7841921005fb",
+            "locations_for_future_rebinding_only": {
+                "read_rows": [3261, 3309],
+                "stamp": [3312, 3316],
+                "collector": [3319, 3390],
+                "project": [3110, 3223],
+                "inner_text_raise": 3305,
+                "slot_raise": 3296,
+            },
+            "future_source_BASE_pin_required": True,
+            "origin_probe_parent_actual_spawn": "source/unit/code/globals/module hash only; no native connection or collector calls in origin probe",
+        }
+        # The fixture binds the LF Git blob; a Windows checkout may write CRLF.
+        source_lf = Path(s.__file__).read_bytes().replace(b"\r\n", b"\n")
+>       assert hashlib.sha256(source_lf).hexdigest() == rebinding["current_source_sha256"]
+E       AssertionError: assert '81cbe842a2ba...bf66b5d0e9f4e' == 'da01c7a722fa...f7841921005fb'
+E         
+E         - da01c7a722fa89091b27c32595ded08e29a26dbc8a603a3ac37f7841921005fb
+E         + 81cbe842a2ba89690ee1f900bd5077a40a9cb6518d6057e9ee3bf66b5d0e9f4e
+
+tests\unit\test_schema_catalog.py:5678: AssertionError
+________________ test_private_inventory_native_r08_projection _________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026BECD75630>
+request = <FixtureRequest for <Function test_private_inventory_native_r08_projection>>
+
+    def test_private_inventory_native_r08_projection(monkeypatch, request):
+>       _native_memory_call("r08-positive", monkeypatch, request)
+
+tests\unit\test_schema_catalog.py:6740: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\test_schema_catalog.py:6377: in _native_memory_call
+    data, calls = _native_memory_fixture()
+                  ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _native_memory_fixture():
+        path = (
+            Path(__file__).resolve().parents[1]
+            / "fixtures/g09_inventory_native_memory_literals_v1.json"
+        )
+        raw = path.read_bytes()
+        assert len(raw) == 183259
+        assert (
+            hashlib.sha256(raw).hexdigest()
+            == "0d16599b65ae1521ef47d717531f076ba391aa9a02d5f0b7f3434afd56e35b34"
+        )
+        data = json.loads(raw)
+        assert set(data) == {"format", "literals", "observability", "selection", "source_metadata"}
+        assert data["format"] == "recoryn.inventory-native-memory-literals.v1"
+        assert set(data["selection"]) == {
+            "semantic_count",
+            "node_count",
+            "native_connections",
+            "planned_nodes",
+        }
+        assert set(data["source_metadata"]) == {
+            "literals_raw_sha256",
+            "observability_raw_sha256",
+            "rebinding",
+        }
+        assert data["selection"]["semantic_count"] == data["selection"]["node_count"] == 4
+        assert data["selection"]["native_connections"] == 5
+        historical = {
+            "empty-direct": "7f258014fef3325f95cc980f6d1f197b347cdb9ea4ba36acc41415b0b8a6ae1c",
+            "empty-forward": "f594db3f9db13435d71fd69e8db0d11efb4b72160de5d60a797cd5fd196c42a0",
+            "empty-row2": "3ce0f971a55c4fd8599788f1b266467827a318515f4f5c47ae703c263e338e33",
+            "r08-positive": "40f0f3064b4480e9afba613ddb2ba3e5c6587bfda3fd7fd7f3c10f7af74fbf36",
+            "r08-text33": "ae4056aafe2baa6a0d7373a4a8a1cb5ae78239cac6967b16db3e0ad17127feb6",
+        }
+        rebinding = data["source_metadata"]["rebinding"]
+        assert set(rebinding) == {
+            "format",
+            "prior_fixture_sha256",
+            "prior_source_sha256",
+            "current_source_sha256",
+            "coordinates",
+            "effective_call_canonical_sha256",
+        }
+        assert rebinding == {
+            "format": "recoryn.inventory-native-source-rebinding.v1",
+            "prior_fixture_sha256": "de7490be20520ac5cf7356abb99a28884c18dcd85eb84e512700f90f4a283d15",
+            "prior_source_sha256": "ceaab4a3c982cee82851f1d19443bff151faa1958d0b0a4061068492f7c9b578",
+            "current_source_sha256": "da01c7a722fa89091b27c32595ded08e29a26dbc8a603a3ac37f7841921005fb",
+            "coordinates": [
+                {
+                    "pointer": "/literals/cases/1/calls/0/product_query_program/3/failure_prefix/current_source_raise_line",
+                    "prior_line": 3296,
+                    "current_line": 3296,
+                },
+                {
+                    "pointer": "/literals/cases/3/calls/0/product_query_program/1/failure_prefix/current_source_raise_line",
+                    "prior_line": 3305,
+                    "current_line": 3305,
+                },
+                {
+                    "pointer": "/literals/mutation_candidates_max3_unadopted/0/current_source_line",
+                    "prior_line": 3270,
+                    "current_line": 3270,
+                },
+                {
+                    "pointer": "/literals/mutation_candidates_max3_unadopted/1/current_source_line",
+                    "prior_line": 3305,
+                    "current_line": 3305,
+                },
+                {
+                    "pointer": "/literals/mutation_candidates_max3_unadopted/2/current_source_line",
+                    "prior_line": 3295,
+                    "current_line": 3295,
+                },
+            ],
+            "effective_call_canonical_sha256": {
+                "empty-direct": "7f258014fef3325f95cc980f6d1f197b347cdb9ea4ba36acc41415b0b8a6ae1c",
+                "empty-forward": "f594db3f9db13435d71fd69e8db0d11efb4b72160de5d60a797cd5fd196c42a0",
+                "empty-row2": "9b2f4a6c961216d8f05edf038582dac6aed55b8bdb765ac104edf8ea7bcd3950",
+                "r08-positive": "40f0f3064b4480e9afba613ddb2ba3e5c6587bfda3fd7fd7f3c10f7af74fbf36",
+                "r08-text33": "fc1f24710a018d5bd165dbe3152b8ee44a3418911f06ca94e50f5c52abf18abd",
+            },
+        }
+        assert (
+            data["source_metadata"]["literals_raw_sha256"]
+            == "0e73a261465b9b18132551e7846ee4099885b9e74a8babac4d065e361880a564"
+        )
+        assert (
+            data["source_metadata"]["observability_raw_sha256"]
+            == "6df581cd6a587f72e11eb206feb11f7de447d80d6ef42f6513e85bf73fb8448f"
+        )
+        assert data["literals"]["source_binding"] == {
+            "current_source_SHA256": "da01c7a722fa89091b27c32595ded08e29a26dbc8a603a3ac37f7841921005fb",
+            "locations_for_future_rebinding_only": {
+                "read_rows": [3261, 3309],
+                "stamp": [3312, 3316],
+                "collector": [3319, 3390],
+                "project": [3110, 3223],
+                "inner_text_raise": 3305,
+                "slot_raise": 3296,
+            },
+            "future_source_BASE_pin_required": True,
+            "origin_probe_parent_actual_spawn": "source/unit/code/globals/module hash only; no native connection or collector calls in origin probe",
+        }
+        # The fixture binds the LF Git blob; a Windows checkout may write CRLF.
+        source_lf = Path(s.__file__).read_bytes().replace(b"\r\n", b"\n")
+>       assert hashlib.sha256(source_lf).hexdigest() == rebinding["current_source_sha256"]
+E       AssertionError: assert '81cbe842a2ba...bf66b5d0e9f4e' == 'da01c7a722fa...f7841921005fb'
+E         
+E         - da01c7a722fa89091b27c32595ded08e29a26dbc8a603a3ac37f7841921005fb
+E         + 81cbe842a2ba89690ee1f900bd5077a40a9cb6518d6057e9ee3bf66b5d0e9f4e
+
+tests\unit\test_schema_catalog.py:5678: AssertionError
+________________ test_private_inventory_native_r08_text_limit _________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026BECD90E50>
+request = <FixtureRequest for <Function test_private_inventory_native_r08_text_limit>>
+
+    def test_private_inventory_native_r08_text_limit(monkeypatch, request):
+>       _native_memory_call("r08-text33", monkeypatch, request)
+
+tests\unit\test_schema_catalog.py:6744: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\test_schema_catalog.py:6377: in _native_memory_call
+    data, calls = _native_memory_fixture()
+                  ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _native_memory_fixture():
+        path = (
+            Path(__file__).resolve().parents[1]
+            / "fixtures/g09_inventory_native_memory_literals_v1.json"
+        )
+        raw = path.read_bytes()
+        assert len(raw) == 183259
+        assert (
+            hashlib.sha256(raw).hexdigest()
+            == "0d16599b65ae1521ef47d717531f076ba391aa9a02d5f0b7f3434afd56e35b34"
+        )
+        data = json.loads(raw)
+        assert set(data) == {"format", "literals", "observability", "selection", "source_metadata"}
+        assert data["format"] == "recoryn.inventory-native-memory-literals.v1"
+        assert set(data["selection"]) == {
+            "semantic_count",
+            "node_count",
+            "native_connections",
+            "planned_nodes",
+        }
+        assert set(data["source_metadata"]) == {
+            "literals_raw_sha256",
+            "observability_raw_sha256",
+            "rebinding",
+        }
+        assert data["selection"]["semantic_count"] == data["selection"]["node_count"] == 4
+        assert data["selection"]["native_connections"] == 5
+        historical = {
+            "empty-direct": "7f258014fef3325f95cc980f6d1f197b347cdb9ea4ba36acc41415b0b8a6ae1c",
+            "empty-forward": "f594db3f9db13435d71fd69e8db0d11efb4b72160de5d60a797cd5fd196c42a0",
+            "empty-row2": "3ce0f971a55c4fd8599788f1b266467827a318515f4f5c47ae703c263e338e33",
+            "r08-positive": "40f0f3064b4480e9afba613ddb2ba3e5c6587bfda3fd7fd7f3c10f7af74fbf36",
+            "r08-text33": "ae4056aafe2baa6a0d7373a4a8a1cb5ae78239cac6967b16db3e0ad17127feb6",
+        }
+        rebinding = data["source_metadata"]["rebinding"]
+        assert set(rebinding) == {
+            "format",
+            "prior_fixture_sha256",
+            "prior_source_sha256",
+            "current_source_sha256",
+            "coordinates",
+            "effective_call_canonical_sha256",
+        }
+        assert rebinding == {
+            "format": "recoryn.inventory-native-source-rebinding.v1",
+            "prior_fixture_sha256": "de7490be20520ac5cf7356abb99a28884c18dcd85eb84e512700f90f4a283d15",
+            "prior_source_sha256": "ceaab4a3c982cee82851f1d19443bff151faa1958d0b0a4061068492f7c9b578",
+            "current_source_sha256": "da01c7a722fa89091b27c32595ded08e29a26dbc8a603a3ac37f7841921005fb",
+            "coordinates": [
+                {
+                    "pointer": "/literals/cases/1/calls/0/product_query_program/3/failure_prefix/current_source_raise_line",
+                    "prior_line": 3296,
+                    "current_line": 3296,
+                },
+                {
+                    "pointer": "/literals/cases/3/calls/0/product_query_program/1/failure_prefix/current_source_raise_line",
+                    "prior_line": 3305,
+                    "current_line": 3305,
+                },
+                {
+                    "pointer": "/literals/mutation_candidates_max3_unadopted/0/current_source_line",
+                    "prior_line": 3270,
+                    "current_line": 3270,
+                },
+                {
+                    "pointer": "/literals/mutation_candidates_max3_unadopted/1/current_source_line",
+                    "prior_line": 3305,
+                    "current_line": 3305,
+                },
+                {
+                    "pointer": "/literals/mutation_candidates_max3_unadopted/2/current_source_line",
+                    "prior_line": 3295,
+                    "current_line": 3295,
+                },
+            ],
+            "effective_call_canonical_sha256": {
+                "empty-direct": "7f258014fef3325f95cc980f6d1f197b347cdb9ea4ba36acc41415b0b8a6ae1c",
+                "empty-forward": "f594db3f9db13435d71fd69e8db0d11efb4b72160de5d60a797cd5fd196c42a0",
+                "empty-row2": "9b2f4a6c961216d8f05edf038582dac6aed55b8bdb765ac104edf8ea7bcd3950",
+                "r08-positive": "40f0f3064b4480e9afba613ddb2ba3e5c6587bfda3fd7fd7f3c10f7af74fbf36",
+                "r08-text33": "fc1f24710a018d5bd165dbe3152b8ee44a3418911f06ca94e50f5c52abf18abd",
+            },
+        }
+        assert (
+            data["source_metadata"]["literals_raw_sha256"]
+            == "0e73a261465b9b18132551e7846ee4099885b9e74a8babac4d065e361880a564"
+        )
+        assert (
+            data["source_metadata"]["observability_raw_sha256"]
+            == "6df581cd6a587f72e11eb206feb11f7de447d80d6ef42f6513e85bf73fb8448f"
+        )
+        assert data["literals"]["source_binding"] == {
+            "current_source_SHA256": "da01c7a722fa89091b27c32595ded08e29a26dbc8a603a3ac37f7841921005fb",
+            "locations_for_future_rebinding_only": {
+                "read_rows": [3261, 3309],
+                "stamp": [3312, 3316],
+                "collector": [3319, 3390],
+                "project": [3110, 3223],
+                "inner_text_raise": 3305,
+                "slot_raise": 3296,
+            },
+            "future_source_BASE_pin_required": True,
+            "origin_probe_parent_actual_spawn": "source/unit/code/globals/module hash only; no native connection or collector calls in origin probe",
+        }
+        # The fixture binds the LF Git blob; a Windows checkout may write CRLF.
+        source_lf = Path(s.__file__).read_bytes().replace(b"\r\n", b"\n")
+>       assert hashlib.sha256(source_lf).hexdigest() == rebinding["current_source_sha256"]
+E       AssertionError: assert '81cbe842a2ba...bf66b5d0e9f4e' == 'da01c7a722fa...f7841921005fb'
+E         
+E         - da01c7a722fa89091b27c32595ded08e29a26dbc8a603a3ac37f7841921005fb
+E         + 81cbe842a2ba89690ee1f900bd5077a40a9cb6518d6057e9ee3bf66b5d0e9f4e
+
+tests\unit\test_schema_catalog.py:5678: AssertionError
+__________________ test_private_profile_shape_literal_audit ___________________
+
+request = <FixtureRequest for <Function test_private_profile_shape_literal_audit>>
+
+    @pytest.mark.unit
+    def test_private_profile_shape_literal_audit(request):
+        assert hashlib.sha256(_D19_HAND_RAW.encode("ascii")).hexdigest() == _D19_HAND_SHA256
+        rows = _D19_DATA["cases"]
+        assert [r["provisional_local_ID"] for r in rows] == [
+            "PRIVATE-PS" + str(i).zfill(3) for i in range(1, 96)
+        ]
+        assert Counter(r["family"] for r in rows) == _D19_DATA["families"]
+        assert len({json.dumps(r["input"], sort_keys=True, ensure_ascii=True) for r in rows}) == 95
+        assert len(_D19_DATA["creation_steps12"]) == 12 and len(_D19_DATA["library"]) == 46
+        assert _D19_DATA["excluded_H16"]["functional_execution_proposed"] is False
+        ids = {r["primary"] for r in rows} | {
+            "tests/unit/test_schema_catalog.py::test_private_profile_shape_literal_audit"
+        }
+        selected = [item for item in request.session.items if item.nodeid in ids]
+        assert len(selected) == len({item.nodeid for item in selected}) == 96
+        assert not any(
+            item.get_closest_marker("skip") or item.get_closest_marker("xfail") for item in selected
+        )
+        for value in _D19_DATA["component_oracles"].values():
+            raw = value["expected_wire_utf8"].encode("utf8")
+            assert len(raw) == value["expected_byte_length"]
+            assert (
+                "recoryn-shape-v1:" + hashlib.sha256(raw).hexdigest() == value["expected_fingerprint"]
+            )
+        assert (
+            _D19_DATA["NOCASE_variants"][0]["technical_component_oracle"]
+            == _D19_DATA["NOCASE_variants"][1]["technical_component_oracle"]
+        )
+        assert (
+            _D19_DATA["NOCASE_variants"][1]["technical_component_oracle"]
+            != _D19_DATA["NOCASE_variants"][2]["technical_component_oracle"]
+        )
+>       _native_memory_fixture()
+
+tests\unit\test_schema_catalog.py:17491: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _native_memory_fixture():
+        path = (
+            Path(__file__).resolve().parents[1]
+            / "fixtures/g09_inventory_native_memory_literals_v1.json"
+        )
+        raw = path.read_bytes()
+        assert len(raw) == 183259
+        assert (
+            hashlib.sha256(raw).hexdigest()
+            == "0d16599b65ae1521ef47d717531f076ba391aa9a02d5f0b7f3434afd56e35b34"
+        )
+        data = json.loads(raw)
+        assert set(data) == {"format", "literals", "observability", "selection", "source_metadata"}
+        assert data["format"] == "recoryn.inventory-native-memory-literals.v1"
+        assert set(data["selection"]) == {
+            "semantic_count",
+            "node_count",
+            "native_connections",
+            "planned_nodes",
+        }
+        assert set(data["source_metadata"]) == {
+            "literals_raw_sha256",
+            "observability_raw_sha256",
+            "rebinding",
+        }
+        assert data["selection"]["semantic_count"] == data["selection"]["node_count"] == 4
+        assert data["selection"]["native_connections"] == 5
+        historical = {
+            "empty-direct": "7f258014fef3325f95cc980f6d1f197b347cdb9ea4ba36acc41415b0b8a6ae1c",
+            "empty-forward": "f594db3f9db13435d71fd69e8db0d11efb4b72160de5d60a797cd5fd196c42a0",
+            "empty-row2": "3ce0f971a55c4fd8599788f1b266467827a318515f4f5c47ae703c263e338e33",
+            "r08-positive": "40f0f3064b4480e9afba613ddb2ba3e5c6587bfda3fd7fd7f3c10f7af74fbf36",
+            "r08-text33": "ae4056aafe2baa6a0d7373a4a8a1cb5ae78239cac6967b16db3e0ad17127feb6",
+        }
+        rebinding = data["source_metadata"]["rebinding"]
+        assert set(rebinding) == {
+            "format",
+            "prior_fixture_sha256",
+            "prior_source_sha256",
+            "current_source_sha256",
+            "coordinates",
+            "effective_call_canonical_sha256",
+        }
+        assert rebinding == {
+            "format": "recoryn.inventory-native-source-rebinding.v1",
+            "prior_fixture_sha256": "de7490be20520ac5cf7356abb99a28884c18dcd85eb84e512700f90f4a283d15",
+            "prior_source_sha256": "ceaab4a3c982cee82851f1d19443bff151faa1958d0b0a4061068492f7c9b578",
+            "current_source_sha256": "da01c7a722fa89091b27c32595ded08e29a26dbc8a603a3ac37f7841921005fb",
+            "coordinates": [
+                {
+                    "pointer": "/literals/cases/1/calls/0/product_query_program/3/failure_prefix/current_source_raise_line",
+                    "prior_line": 3296,
+                    "current_line": 3296,
+                },
+                {
+                    "pointer": "/literals/cases/3/calls/0/product_query_program/1/failure_prefix/current_source_raise_line",
+                    "prior_line": 3305,
+                    "current_line": 3305,
+                },
+                {
+                    "pointer": "/literals/mutation_candidates_max3_unadopted/0/current_source_line",
+                    "prior_line": 3270,
+                    "current_line": 3270,
+                },
+                {
+                    "pointer": "/literals/mutation_candidates_max3_unadopted/1/current_source_line",
+                    "prior_line": 3305,
+                    "current_line": 3305,
+                },
+                {
+                    "pointer": "/literals/mutation_candidates_max3_unadopted/2/current_source_line",
+                    "prior_line": 3295,
+                    "current_line": 3295,
+                },
+            ],
+            "effective_call_canonical_sha256": {
+                "empty-direct": "7f258014fef3325f95cc980f6d1f197b347cdb9ea4ba36acc41415b0b8a6ae1c",
+                "empty-forward": "f594db3f9db13435d71fd69e8db0d11efb4b72160de5d60a797cd5fd196c42a0",
+                "empty-row2": "9b2f4a6c961216d8f05edf038582dac6aed55b8bdb765ac104edf8ea7bcd3950",
+                "r08-positive": "40f0f3064b4480e9afba613ddb2ba3e5c6587bfda3fd7fd7f3c10f7af74fbf36",
+                "r08-text33": "fc1f24710a018d5bd165dbe3152b8ee44a3418911f06ca94e50f5c52abf18abd",
+            },
+        }
+        assert (
+            data["source_metadata"]["literals_raw_sha256"]
+            == "0e73a261465b9b18132551e7846ee4099885b9e74a8babac4d065e361880a564"
+        )
+        assert (
+            data["source_metadata"]["observability_raw_sha256"]
+            == "6df581cd6a587f72e11eb206feb11f7de447d80d6ef42f6513e85bf73fb8448f"
+        )
+        assert data["literals"]["source_binding"] == {
+            "current_source_SHA256": "da01c7a722fa89091b27c32595ded08e29a26dbc8a603a3ac37f7841921005fb",
+            "locations_for_future_rebinding_only": {
+                "read_rows": [3261, 3309],
+                "stamp": [3312, 3316],
+                "collector": [3319, 3390],
+                "project": [3110, 3223],
+                "inner_text_raise": 3305,
+                "slot_raise": 3296,
+            },
+            "future_source_BASE_pin_required": True,
+            "origin_probe_parent_actual_spawn": "source/unit/code/globals/module hash only; no native connection or collector calls in origin probe",
+        }
+        # The fixture binds the LF Git blob; a Windows checkout may write CRLF.
+        source_lf = Path(s.__file__).read_bytes().replace(b"\r\n", b"\n")
+>       assert hashlib.sha256(source_lf).hexdigest() == rebinding["current_source_sha256"]
+E       AssertionError: assert '81cbe842a2ba...bf66b5d0e9f4e' == 'da01c7a722fa...f7841921005fb'
+E         
+E         - da01c7a722fa89091b27c32595ded08e29a26dbc8a603a3ac37f7841921005fb
+E         + 81cbe842a2ba89690ee1f900bd5077a40a9cb6518d6057e9ee3bf66b5d0e9f4e
+
+tests\unit\test_schema_catalog.py:5678: AssertionError
+____________________ test_private_legacy_g1u_literal_audit ____________________
+
+request = <FixtureRequest for <Function test_private_legacy_g1u_literal_audit>>
+
+    def test_private_legacy_g1u_literal_audit(request):
+        raw = (Path(__file__).resolve().parents[1] / "fixtures/g09_schema_v1.json").read_bytes()
+        assert (
+            hashlib.sha256(raw).hexdigest()
+            == "8b3611904a5db6371d2ebef831f7477a9cd8fa2c6b13ad55f0774417911dedbb"
+        )
+        golden = json.loads(raw)
+        components = golden["components"]
+        for name, version, fp, objects in _D28_HAND["components"]:
+            if name in components:
+                assert (
+                    version == components[name]["model"]["version"]
+                    and fp == components[name]["expected_fingerprint"]
+                )
+                assert tuple(map(tuple, objects)) == tuple(
+                    (o["name"], o["kind"]) for o in components[name]["model"]["objects"]
+                )
+    
+        def hand_wire(component, objects):
+            body = {
+                "component": component,
+                "format": "recoryn-shape-v1",
+                "objects": objects,
+                "version": 1,
+            }
+            return json.dumps(
+                body, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False
+            )
+    
+        typed = json.loads(json.dumps(golden["legacy_variants"]["G1U"]["model"]["objects"]))
+        assert len(typed) == 1 and all(column[1] == "" for column in typed[0]["columns"])
+        for column in typed[0]["columns"]:
+            column[1] = _D28_HAND["gr_types_30703fe"][column[0]]
+        trio = [
+            o
+            for o in components["security.consent"]["model"]["objects"]
+            if o["name"] in _D28_HAND["t_object_names"]
+        ]
+        hand = {
+            "security.consent.legacy": hand_wire("security.consent.legacy", trio),
+            "security.grants_legacy": hand_wire("security.grants_legacy", typed),
+        }
+        assert hand == _D28_HAND["legacy_wires"]
+        for name, version, fp, objects in _D28_HAND["components_legacy"]:
+            wire = hand[name].encode("utf8")
+            assert fp == "recoryn-shape-v1:" + hashlib.sha256(wire).hexdigest()
+            assert version == 1 and name not in components
+            assert [tuple(o) for o in objects] == [
+                (o["name"], o["kind"]) for o in json.loads(hand[name])["objects"]
+            ]
+        assert {n: len(w.encode("utf8")) for n, w in hand.items()} == {
+            "security.consent.legacy": 1047,
+            "security.grants_legacy": 690,
+        }
+        assert s._LEGACY_COMPONENTS == tuple(
+            (c[0], c[1], c[2], tuple(map(tuple, c[3]))) for c in _D28_HAND["components_legacy"]
+        ), "D28_EXACT_LEGACY_COMPONENTS"
+        assert not set(dict(s._LEGACY_COMPONENT_DDL)) & set(s._CATALOG)
+        # AM0: the legacy-only components stay outside the public S1 surface (ValueError, no read).
+        probe = sqlite3.connect(":memory:")
+        try:
+            for name, version, _, _ in _D28_HAND["components_legacy"]:
+                for call in (
+                    lambda n=name, v=version: expected_shape_wire(n, v),
+                    lambda n=name: component_shape_wire(probe, n),
+                ):
+                    _, refused = _wire_capture(call)
+                    assert type(refused) is ValueError
+                    assert refused.args == ("Unsupported component shape",)
+            assert probe.total_changes == 0
+        finally:
+            probe.close()
+        # Scope r3 R2-09: component reads and DTO components follow the profile tuple's name
+        # order (catalog and legacy merged by name) for every legacy profile, not only GU021-024.
+        pool = [component[0] for component in s._CP_COMPONENTS + s._LEGACY_COMPONENTS]
+        for _profile_id, names, _physical in s._LEGACY_INSPECTION_PROFILES:
+            assert list(names) == sorted(names)
+            assert [name for name in pool if name in names] == sorted(names)
+        expected = tuple(
+            (p[0], tuple(p[1]), tuple(p[2])) for p in _D28_HAND["profiles22"] + _D28_HAND["profiles4"]
+        )
+        assert s._LEGACY_INSPECTION_PROFILES == expected and len(expected) == 26, (
+            "D28_EXACT_ALL26_POLICY"
+        )
+        assert s._LEGACY_INSPECTION_PROFILES[:22] == tuple(
+            (p[0], tuple(p[1]), tuple(p[2])) for p in _D27_HAND["profiles18"] + _D27_HAND["profiles4"]
+        )
+        assert len({p[0] for p in expected}) == 26
+        by_name = {c[0]: c for c in _D27_HAND["components"] + _D28_HAND["components"]}
+        objects = [frozenset(tuple(o) for n in p[1] for o in by_name[n][3]) for p in expected]
+        assert len(set(objects)) == 26
+        import re
+    
+        catalog_words = {
+            word.lower()
+            for _, ddl in s._CATALOG.values()
+            for word in re.findall("[A-Za-z_][A-Za-z0-9_]*", ddl)
+            if word.upper() not in s._KEYWORDS
+        }
+>       assert set(s._IDENTIFIERS) - catalog_words == set(_D28_HAND["identifier_addition"])
+E       AssertionError: assert {'hand_compos...urity_grants'} == {'security_grants'}
+E         
+E         Extra items in the left set:
+E         'hand_wr_up'
+E         'hand_wr_pu'
+E         'hand_textpk'
+E         'hand_ipk'
+E         'hand_compositepk'
+E         Use -v to get more diff
+
+tests\unit\test_schema_catalog.py:57241: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/test_schema_catalog.py::test_private_inventory_native_empty_parity
+FAILED tests/unit/test_schema_catalog.py::test_private_inventory_native_empty_row_limit
+FAILED tests/unit/test_schema_catalog.py::test_private_inventory_native_r08_projection
+FAILED tests/unit/test_schema_catalog.py::test_private_inventory_native_r08_text_limit
+FAILED tests/unit/test_schema_catalog.py::test_private_profile_shape_literal_audit
+FAILED tests/unit/test_schema_catalog.py::test_private_legacy_g1u_literal_audit
+6 failed, 1106 passed in 22.57s

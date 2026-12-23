@@ -1,0 +1,4 @@
+tests/unit/test_schema_catalog.py::test_private_inventory_native_empty_parity
+tests/unit/test_schema_catalog.py::test_private_inventory_native_empty_row_limit
+tests/unit/test_schema_catalog.py::test_private_inventory_native_r08_projection
+tests/unit/test_schema_catalog.py::test_private_inventory_native_r08_text_limit

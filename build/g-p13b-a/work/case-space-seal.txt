@@ -1,0 +1,3 @@
+case-space.md sha256 c1c7718356b0326d8adfea5f37da0090648b8a3d78248a334363f0033e7c27ba
+sealed 2026-12-23T07:11:28Z
+candidate files at seal: 0

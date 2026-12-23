@@ -1,0 +1,13 @@
+{
+ "id": "PM-44",
+ "title": "a revert does not adopt a shadow CONFLICT",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "            self._chain.adopt(browse.conflict.revision)  # shown now; a new choice may save",
+   "            pass  # PM-44"
+  ]
+ ],
+ "expect": "KC-06",
+ "optional": true
+}

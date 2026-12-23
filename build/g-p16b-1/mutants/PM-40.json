@@ -1,0 +1,13 @@
+{
+ "id": "PM-40",
+ "title": "an implicit commit ignores BROWSING and its source",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "            if browse is None or browse.source != \"user\":\n                return\n",
+   "            pass  # PM-40\n"
+  ]
+ ],
+ "expect": "KC-15,16",
+ "optional": false
+}

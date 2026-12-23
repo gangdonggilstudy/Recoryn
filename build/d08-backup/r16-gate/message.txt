@@ -1,0 +1,7 @@
+wip: G04-F3-HOLD U2 FIX-R16 exact tree for the author gate CI
+
+Task-branch commit under D08, not a main publish. The exact 23 files of
+unit G04-F3-HOLD-U2 at FIX-R16 on top of main fb6c500, pushed so that the
+remote CI runs the full suite, coverage budgets and the wheel build while
+local memory is too tight for the heavy run. The four documents are the
+earlier drafts; the product recheck r8 is pending.

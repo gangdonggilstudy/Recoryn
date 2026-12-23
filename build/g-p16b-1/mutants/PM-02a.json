@@ -1,0 +1,13 @@
+{
+ "id": "PM-02a",
+ "title": "a missing file (read None) is retried too",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "                return self.io.read(path, MAX_BYTES)\n            except PermissionError:",
+   "                read = self.io.read(path, MAX_BYTES)\n                if read is None:\n                    raise PermissionError('PM-02a')\n                return read\n            except PermissionError:"
+  ]
+ ],
+ "expect": "RB-16, PF-16",
+ "optional": false
+}

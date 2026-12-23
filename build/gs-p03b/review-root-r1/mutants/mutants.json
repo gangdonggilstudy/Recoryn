@@ -1,0 +1,17 @@
+{
+ "head_cli_sha256": "67e538bb23be6d704ecb2237a5594ee1b437fe293840ed9fbd60195040e732e4",
+ "mutants": [
+  {
+   "id": "MB-04",
+   "sha256": "abceeff20ca980995f2e2280d701401074c06c27f21a575ab088e397802b7193"
+  },
+  {
+   "id": "MB-05",
+   "sha256": "47079f59dafaec0a2d75202570b09d8c25cef39a15237d5404fafe29c079ad47"
+  },
+  {
+   "id": "MB-07",
+   "sha256": "49fef8a0b8478bb89b134f880342134ea5c7734e44d2c31bf74dddae45de9326"
+  }
+ ]
+}

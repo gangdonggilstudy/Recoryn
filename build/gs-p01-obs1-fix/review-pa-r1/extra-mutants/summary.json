@@ -1,0 +1,42 @@
+{
+ "CONTROL": {
+  "exit": 0,
+  "seconds": 5.5,
+  "tests": 10,
+  "failed": [],
+  "verdict": "CONTROL-PASS",
+  "tail": [
+   "10 passed in 4.20s"
+  ]
+ },
+ "XR-1-no-sqlite3": {
+  "exit": 0,
+  "seconds": 5.4,
+  "tests": 10,
+  "failed": [],
+  "verdict": "SURVIVED",
+  "tail": [
+   "10 passed in 4.08s"
+  ]
+ },
+ "XR-2-no-oserror": {
+  "exit": 0,
+  "seconds": 5.4,
+  "tests": 10,
+  "failed": [],
+  "verdict": "SURVIVED",
+  "tail": [
+   "10 passed in 4.16s"
+  ]
+ },
+ "XR-3-no-keyerror": {
+  "exit": 0,
+  "seconds": 5.2,
+  "tests": 10,
+  "failed": [],
+  "verdict": "SURVIVED",
+  "tail": [
+   "10 passed in 3.97s"
+  ]
+ }
+}

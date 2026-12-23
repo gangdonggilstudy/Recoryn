@@ -1,0 +1,23 @@
+...............................................F....                     [100%]
+================================== FAILURES ===================================
+________________ test_linked_ancestor_is_refused[GSP03B-RE-05] ________________
+
+case_id = 'GSP03B-RE-05'
+tmp_path = WindowsPath('C:/Users/gangd/AppData/Local/Temp/rcy-p9-gsp03b-m-MB-07/bt/test_linked_ancestor_is_refuse0')
+
+    @case("GSP03B-RE-05")
+    def test_linked_ancestor_is_refused(case_id: str, tmp_path: Path) -> None:
+        """The junction target is outside the library (S3-6)."""
+        root = tmp_path / "lib"
+        session = finalized(root)
+        target, link = tmp_path / "outside", tmp_path / "link"
+        target.mkdir()
+        _winapi.CreateJunction(str(target), str(link))
+        try:
+            code, out = run(["--root", str(root), "export", session, "--output", str(link / "out")])
+>           assert code == 1
+E           assert 0 == 1
+
+tests\e2e\test_gsp03b_cli_output.py:285: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/e2e/test_gsp03b_cli_output.py::test_linked_ancestor_is_refused[GSP03B-RE-05]

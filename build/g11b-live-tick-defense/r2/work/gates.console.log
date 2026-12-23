@@ -1,0 +1,8 @@
+{"label": "g-ddbb-lf", "returncode": 0, "wall_s": 38.9, "tail": [".........................                                                [100%]"]}
+{"label": "g-ddbb-crlf", "returncode": 0, "wall_s": 39.0, "tail": [".........................                                                [100%]"]}
+{"label": "g-9b-lf", "returncode": 0, "wall_s": 37.9, "tail": [".........................                                                [100%]"]}
+{"label": "g-9b-x1-lf", "returncode": 0, "wall_s": 38.5, "tail": [".........................                                                [100%]"]}
+{"label": "g-9b-x1-crlf", "returncode": 0, "wall_s": 38.5, "tail": [".........................                                                [100%]"]}
+{"label": "g-base-ddbb-lf", "returncode": 1, "wall_s": 38.3, "tail": ["FAILED tests/ui/test_g11b_live_tick_defense_ui.py::test_reproduction_rows_hold_with_or_without_x1[G11B-RS-06]"]}
+{"label": "m-R1-M1", "returncode": 1, "wall_s": 38.3, "tail": ["FAILED tests/ui/test_g11b_live_tick_defense_ui.py::test_live_path_runs_whatever_the_selected_sections_do[G11B-LI-04]"]}
+{"label": "m-R1-M2", "returncode": 1, "wall_s": 39.2, "tail": ["FAILED tests/ui/test_g11b_live_tick_defense_ui.py::test_live_hold_state_includes_the_recording_session[G11B-LN-05]"]}

@@ -1,0 +1,6 @@
+{
+ "file": "src/recoryn/storage/library.py",
+ "old": "            or memo.journal is not self._intent_journal\n",
+ "new": "",
+ "expect": "P6"
+}

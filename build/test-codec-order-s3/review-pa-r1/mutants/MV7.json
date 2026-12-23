@@ -1,0 +1,7 @@
+{
+ "id": "MV7",
+ "desc": "length limit relaxed to 512 bytes",
+ "file": "src/recoryn/schema.py",
+ "old": "        or (2 * (len(value) + sum(ord(c) > 0xFFFF for c in value)) > 510)\n",
+ "new": "        or (2 * (len(value) + sum(ord(c) > 0xFFFF for c in value)) > 512)\n"
+}

@@ -1,0 +1,17 @@
+{
+ "id": "PM-22",
+ "title": "late answers show SAVED/RESTORED while browsing",
+ "file": "src/recoryn/app/device_policy.py",
+ "edits": [
+  [
+   "            browse.shadow_state = result.state\n            self._emit()\n            return",
+   "            browse.shadow_state = result.state\n            self.state = result.state\n            self._emit(announce=result.state != DEFAULT)\n            return"
+  ],
+  [
+   "                browse.conflict, browse.reason = observed, result.reason\n            self._emit()\n            return",
+   "                browse.conflict, browse.reason = observed, result.reason\n            self.state = state\n            self._emit(announce=True)\n            return"
+  ]
+ ],
+ "expect": "KC-01,03,05,07 (browsing part), RR browse x RESTORED",
+ "optional": false
+}

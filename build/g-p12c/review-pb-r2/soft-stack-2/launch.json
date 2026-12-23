@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+    "-I",
+    "-B",
+    "-W",
+    "error::ResourceWarning",
+    "-X",
+    "utf8",
+    "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\runner.py",
+    "child",
+    "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\soft-stack-2\\spec.json"
+  ],
+  "parent_pid": 10204,
+  "parent_python": "D:\\project\\Recoryn\\.venv\\Scripts\\python.exe",
+  "physical_python": "C:\\Users\\gangd\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+  "physical_python_sha256": "03573716a7fcbd8b7fed8fe0163bbfbd3a852546920d6a666123f307c8dac7d9",
+  "parent_product_imports": [],
+  "parent_find_spec": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\soft-stack-2\\tree\\src\\recoryn\\__init__.py",
+  "runner_sha256": "41f7ac8af298976febad58d622ea09ddf2459fe51a198275d0f1f27fbd87389f",
+  "spec_sha256": "32bdbe4c13f4a83d81a23d669454849ecc1285778bafb20044a8f633b16993d9",
+  "cwd": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\soft-stack-2\\tree",
+  "environment": {
+    "PYTHONPATH": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\soft-stack-2\\tree\\src",
+    "QT_QPA_PLATFORM": "offscreen",
+    "TEMP": "C:\\Users\\gangd\\AppData\\Local\\Temp\\recoryn-pb-gp12c-r2\\soft-stack-2\\temp",
+    "TMP": "C:\\Users\\gangd\\AppData\\Local\\Temp\\recoryn-pb-gp12c-r2\\soft-stack-2\\temp",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PIP_NO_INDEX": "1",
+    "PB_OUT": "D:\\project\\Recoryn\\build\\g-p12c\\review-pb-r2\\soft-stack-2/obs"
+  }
+}

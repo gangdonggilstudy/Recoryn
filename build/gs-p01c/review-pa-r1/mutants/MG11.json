@@ -1,0 +1,9 @@
+{
+ "file": "src/recoryn/ui/main.py",
+ "old": "export, lambda value: self._announce(\"오디오 내보내기 완료: \" + str(destination))",
+ "new": "export, lambda value: self.warning.setText(\"오디오 내보내기 완료: \" + str(destination))",
+ "contract_rows": [
+  "GSP01C-S1-EXPORTED-A1",
+  "GSP01C-S1-EXPORTED-A0"
+ ]
+}

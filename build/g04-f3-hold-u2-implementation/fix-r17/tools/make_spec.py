@@ -1,0 +1,59 @@
+"""FIX-R17 (pA author): spec-exact23-r17.json for the exact-tree QA (root runs it on remote CI).
+
+usage: python -I make_spec.py [--out NAME]
+19 code files from fix-r17/candidate (LF asserted); the 4 documents keep the sources and LF
+hashes of fix-r16/spec-exact23-r16-b.json. BASE is main 4d7b297 (full sha). Refuses to
+overwrite an existing spec.
+"""
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+REPO = Path("D:/project/Recoryn")
+STAGE = REPO / "build/g04-f3-hold-u2-implementation/fix-r17"
+SPEC16 = REPO / "build/g04-f3-hold-u2-implementation/fix-r16/spec-exact23-r16-b.json"
+BASE = "4d7b29756915d7a9b3be243be53d34a90f6e2546"
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default="spec-exact23-r17.json")
+    a = ap.parse_args()
+    out = STAGE / a.out
+    assert not out.exists(), "spec already written"
+    spec16 = json.loads(SPEC16.read_text("utf8"))
+    files = {}
+    for rel, meta in spec16["files"].items():
+        candidate = STAGE / "candidate" / rel
+        if candidate.exists():
+            data = candidate.read_bytes()
+            assert b"\r" not in data, rel
+            source = candidate.relative_to(REPO).as_posix()
+        else:
+            data = (REPO / meta["source"]).read_bytes().replace(b"\r\n", b"\n")
+            assert hashlib.sha256(data).hexdigest() == meta["lf_sha256"], rel
+            source = meta["source"]
+        files[rel] = {"source": source, "lf_sha256": hashlib.sha256(data).hexdigest()}
+    assert len(files) == 23
+    code = [rel for rel in files if (STAGE / "candidate" / rel).exists()]
+    assert len(code) == 19, len(code)
+    spec = {
+        "unit": "G04-F3-HOLD-U2",
+        "base": BASE,
+        "files": files,
+        "purpose": "FIX-R17 author gate (pA): exact23 on main 4d7b297; root runs the full "
+        "suite + coverage budgets + offline wheel on remote CI",
+    }
+    out.write_bytes((json.dumps(spec, indent=2) + "\n").encode("utf8"))
+    changed = [
+        rel
+        for rel, meta in files.items()
+        if meta["lf_sha256"] != spec16["files"][rel]["lf_sha256"]
+    ]
+    print(hashlib.sha256(out.read_bytes()).hexdigest(), "changed vs R16:", changed)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,14 @@
+test: pin CLI and audio export output before the export changes
+
+Pin the current CLI output contract so the coming reader-lifetime,
+export-format and catch-all units cannot change it unnoticed. The rows
+cover the default library root for the CLI and the GUI, the closed
+error payload of eight commands for five error kinds and keyboard
+interrupt, and relational audio export checks: two targets give the
+same files apart from export.json, the original media stays unchanged,
+an existing empty directory and junctions outside the library are
+refused, and UNC targets are refused before any path access. No
+product code changes.
+
+Add 52 rows, record the cases in docs/testing/gs-p03b-cli-output-cases.md,
+and the independent reviews in docs/reviews/gs-p03b-cli-output-review.md.

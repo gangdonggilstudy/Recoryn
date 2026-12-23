@@ -1,0 +1,12 @@
+{
+ "label": "base-s10-30",
+ "tree": "base",
+ "commit": "ddbb909b317856a22ee072577b5ae7ff1dd95aa2",
+ "stage": 10,
+ "tracks": 2,
+ "runs": 30,
+ "ready": 30,
+ "partial_images": 0,
+ "images_with_opens_after_checkpoint": 0,
+ "python": "3.13.1"
+}

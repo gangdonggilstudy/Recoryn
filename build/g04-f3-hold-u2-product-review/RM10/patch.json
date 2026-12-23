@@ -1,0 +1,18 @@
+{
+  "label": "RM10",
+  "path": "src/recoryn/storage/library.py",
+  "class": "Library",
+  "function": "__init__",
+  "old": "CREATE TABLE IF NOT EXISTS sessions (",
+  "new": "CREATE  TABLE IF NOT EXISTS sessions (",
+  "control": "tests/unit/test_library_db_lanes.py::test_library_db_lane[G04-HU2-L01]",
+  "target": "test_review_ddl_policy.py::test_ddl_bytes_equal_base",
+  "expected_goal": "POLICY_AUDIT_ONLY: exact original DDL string bytes, whitespace included",
+  "old_source_sha256": "53fcffb6f0bc58a4589598f50f68f67bc14e50110a8e91565aa3c72057b07de9",
+  "mutant_source_sha256": "c7cd28b3171f974d6aed0605cfbf6645b4b4fb5e1433e2e9a44e58985b0b58be",
+  "span_start_char": 10968,
+  "span_old_length": 37,
+  "span_new_length": 38,
+  "reverse_restores_original": true,
+  "executed": false
+}

@@ -1,0 +1,10 @@
+{
+  "branch": "task/ci-timing-01-publish-r2",
+  "parent": "1439c9ff2d2f0a58aff07224fb1c7256538356f0",
+  "message_file": "build/ci-timing-01/publish/message.txt",
+  "files": {
+    "tests/integration/test_seal_mutex.py": "build/ci-timing-01/r2/candidate/tests/integration/test_seal_mutex.py",
+    "docs/testing/g15-seal-mutex-cases.md": "build/ci-timing-01/r2/candidate/docs/testing/g15-seal-mutex-cases.md",
+    "docs/reviews/ci-timing-01-review.md": "build/ci-timing-01/publish/candidate/docs/reviews/ci-timing-01-review.md"
+  }
+}

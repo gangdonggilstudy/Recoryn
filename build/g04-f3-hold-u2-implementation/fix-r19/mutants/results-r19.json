@@ -1,0 +1,61 @@
+{
+ "CONTROL": {
+  "failed": [],
+  "errors": 0,
+  "verdict": "CONTROL_PASS"
+ },
+ "MR19-A1": {
+  "failed": [
+   "R17-RP-H01",
+   "R19-ID01"
+  ],
+  "errors": 0,
+  "verdict": "KILLED"
+ },
+ "MR19-A2": {
+  "failed": [
+   "R19-ID02"
+  ],
+  "errors": 0,
+  "verdict": "KILLED"
+ },
+ "MR19-A3": {
+  "failed": [
+   "R17-RP-D02",
+   "R17-RP-G03",
+   "R17-RP-H01"
+  ],
+  "errors": 0,
+  "verdict": "KILLED"
+ },
+ "MR19-A4": {
+  "failed": [
+   "R19-ID03"
+  ],
+  "errors": 0,
+  "verdict": "KILLED"
+ },
+ "MR19-E1": {
+  "failed": [
+   "R19-E1"
+  ],
+  "errors": 0,
+  "verdict": "KILLED"
+ },
+ "MR19-W1": {
+  "failed": [
+   "R19-W1",
+   "R19-W2"
+  ],
+  "errors": 0,
+  "verdict": "KILLED"
+ },
+ "MR19-W2": {
+  "failed": [
+   "R19-W1",
+   "R19-W2"
+  ],
+  "errors": 0,
+  "verdict": "KILLED"
+ }
+}

@@ -1,0 +1,6 @@
+{
+ "file": "src/recoryn/storage/_library_db.py",
+ "old": "        info = os.lstat(self.path)\n        _final_component(info)\n",
+ "new": "        check_path(self.path)\n        info = os.lstat(self.path)\n        _final_component(info)\n",
+ "expect": "R19-ID01 (a whole-path walk per use)"
+}

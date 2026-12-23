@@ -1,0 +1,1687 @@
+diff --git a/C:/Users/gangd/AppData/Local/Temp/claude/e47d15555ed7cfa9/b3f2e477-f602-4413-b005-00849a9b3b36/scratchpad/gp12c-base-content.py b/build/g-p12c/r2/candidate/src/recoryn/ui/content.py
+index 17e6f7a..a304204 100644
+--- a/C:/Users/gangd/AppData/Local/Temp/claude/e47d15555ed7cfa9/b3f2e477-f602-4413-b005-00849a9b3b36/scratchpad/gp12c-base-content.py
++++ b/build/g-p12c/r2/candidate/src/recoryn/ui/content.py
+@@ -38,6 +38,42 @@ from recoryn.ui import a11y
+ 
+ TRANSCRIPT_AREA, REVIEW_AREA = "transcript_reference", "review"
+ _AREA_STATUSES = ("uncertain", "unreviewed")
++# G-P12c (G12R-11): a GUI-thread slot or completion callback meets a deleted session, an
++# unverifiable deletion history or a vanished row as a fact on its own area, never as an
++# exception leaving the slot. The set is this file's existing read boundary (Q2).
++_UNREADABLE_ERRORS = (KeyError, StateConflict, ValidationError)
++_UNREADABLE_TEXT = {
++    "deleted": "이 세션은 삭제됐거나 삭제가 진행 중이라 내용을 다시 표시하지 못했습니다.",
++    "history": "삭제 이력을 확인할 수 없어 내용을 다시 표시하지 못했습니다.",
++    "missing": "이 세션이나 버전을 찾을 수 없습니다 · 목록이 바뀌었을 수 있습니다. 새로고침하세요.",
++    "unreadable": "지금 이 내용을 읽을 수 없어 다시 표시하지 못했습니다.",
++}
++# The text follows the code, not the class: the history refusal is a StateConflict on some
++# Library paths and a ValidationError on others, and a damaged revision or a closed store
++# is neither a deletion nor a history fact (no false deletion notice).
++_DELETED_CODES = frozenset({"Session has a deletion intent", "CONTENT_SESSION_DELETED"})
++_MISSING_CODES = frozenset({"CONTENT_SESSION_MISSING"})
++# decisions-r3 (GP12C-PB-01): with no session (a failed selection's or a finished deletion's
++# reset) the panel never offers to run a transcription; like the C-R2 safe wording it says
++# only what may be the case, deletion included.
++_NO_SESSION_TEXT = (
++    "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었을 수 있습니다. 새로고침하세요."
++)
++
++
++def _unreadable_reason(error: BaseException) -> str:
++    if isinstance(error, KeyError):
++        return "missing"
++    code = error.args[0] if error.args else None
++    if code == "DELETION_HISTORY_UNAVAILABLE":
++        return "history"
++    if isinstance(error, StateConflict) and code in _DELETED_CODES:
++        return "deleted"
++    if isinstance(error, StateConflict) and code in _MISSING_CODES:
++        return "missing"
++    return "unreadable"
++
++
+ _BASIS_LABEL = {
+     "transcript": "전사 참조",
+     "user_assertion": "사용자 입력",
+@@ -285,9 +321,46 @@ class ContentPanel(QWidget):
+         self.blocked_open.setEnabled(status.action_id is not None)
+         self.blocked_continue.setEnabled(status.can_continue)
+ 
++    def _unreadable(self, error: BaseException, area: QLabel, prefix: str = "") -> None:
++        """Show, and announce once, why a GUI-thread read could not refresh this view."""
++        reason = _unreadable_reason(error)
++        text = prefix + _UNREADABLE_TEXT[reason]
++        area.setText(text)
++        # The kind and the once-per-screen rule of _candidate_unavailable's notice (G-P12b;
++        # the a11y kind table is a shared contract): the same refusal on the same screen
++        # is announced once, a different fact or a new screen is announced again.
++        self.announcer.announce(
++            "content",
++            area,
++            "SELECTION_CONFLICT",
++            text,
++            version=("unreadable", text, self.session_id, self.view_generation),
++        )
++
++    def _enter_session(self) -> None:
++        self.show_ai_status(AIStatus("AI 대기 · 녹음 조작과 독립적으로 실행합니다."))
++        self.view_generation += 1
++        self._browsed_summary = None
++        self._summary_focus_held = False
++        self._selected_summary_id = None
++        self._rendered_summary = None
++        self.announcer.advance("content")
++
++    def _show_unavailable(self, session_id: str) -> None:
++        """The newly listed session could not be read: hold its id, show nothing (Q4)."""
++        self._enter_session()
++        self.session_id = session_id
++        self._expected_active = None
++        self._candidate_snapshot = None
++        self._active_moved = False
++        self._loading = True
++        self.versions.clear()
++        self.summary_candidates.clear()
++        self._loading = False
++        self.show_transcript(None)
++        self._show_candidate(None)
++
+     def load(self, session_id: str) -> None:
+-        if self.session_id != session_id:
+-            self.show_ai_status(AIStatus("AI 대기 · 녹음 조작과 독립적으로 실행합니다."))
+         same_session = self.session_id == session_id
+         if same_session and (
+             self.table.state() == QAbstractItemView.State.EditingState
+@@ -299,20 +372,28 @@ class ContentPanel(QWidget):
+             # new active summary is announced (G12 section 4.1).
+             self._note_active(kept=True)
+             return
++        # G-P12c (Q3): every store read finishes before any panel state changes, so a
++        # failed read never leaves a new session id over the previous session's content.
++        try:
++            active = self.store.active_transcript(session_id)
++            listed = self.store.list_revisions(session_id)  # one listing per load
++            state = (
++                self.store.selection_state(session_id)
++                if callable(getattr(self.store, "selection_state", None)) and not self._confirming
++                else None
++            )
++        except _UNREADABLE_ERRORS as error:
++            if not same_session:
++                self._show_unavailable(session_id)
++            self._unreadable(error, self.status)  # after show_transcript(None) (Q4 a)
++            return
+         if not same_session:
+-            self.view_generation += 1
+-            self._browsed_summary = None
+-            self._summary_focus_held = False
+-            self._selected_summary_id = None
+-            self._rendered_summary = None
+-            self.announcer.advance("content")
++            self._enter_session()
+         viewed = self.revision if same_session else None
+         following_active = viewed is None or viewed["revision_id"] == self._expected_active
+         self.session_id = session_id
+-        active = self.store.active_transcript(session_id)
+         self._expected_active = active["revision_id"] if active else None
+         displayed = active if following_active else viewed
+-        listed = self.store.list_revisions(session_id)  # one listing per load
+         revisions = [
+             item for item in listed if item.get("revision_type", "transcript") != "summary"
+         ]
+@@ -337,11 +418,16 @@ class ContentPanel(QWidget):
+         ):
+             self.show_transcript(displayed)
+         self._refresh_candidates(
+-            [item for item in listed if item.get("revision_type") == "summary"]
++            [item for item in listed if item.get("revision_type") == "summary"], state=state
+         )
+ 
+     # --- summary candidates (browse != select) -------------------------------------
+-    def _refresh_candidates(self, candidates: list[dict[str, Any]] | None = None) -> None:
++    def _refresh_candidates(
++        self,
++        candidates: list[dict[str, Any]] | None = None,
++        *,
++        state: dict[str, Any] | None = None,
++    ) -> None:
+         session_id = self.session_id
+         if session_id is None:
+             return
+@@ -352,7 +438,8 @@ class ContentPanel(QWidget):
+         if self._confirming:
+             self._note_active(kept=True)
+             return  # a confirmation is open: keep what the user is deciding on
+-        state = self.store.selection_state(session_id)
++        if state is None:
++            state = self.store.selection_state(session_id)
+         self._selected_summary_id = state["summary_id"]
+         if candidates is None:
+             candidates = self.store.list_revisions(session_id, "summary")
+@@ -587,21 +674,31 @@ class ContentPanel(QWidget):
+         def done(selected: bool) -> None:
+             if self.session_id != session_id or self.view_generation != generation:
+                 return  # an old session's callback changes nothing on the new screen
+-            if not selected:
+-                self.candidate_info.setText(
+-                    "선택 충돌 — 다른 선택·전사·설정 변경이 있었습니다. 다시 조회한 뒤 선택하세요."
+-                )
+-                self.announcer.announce(
+-                    "content",
+-                    self.candidate_info,
+-                    "SELECTION_CONFLICT",
+-                    "요약 선택 충돌 · 다시 조회 후 선택",
+-                    version=("conflict", target, snapshot),
+-                )
+-            self._browsed_summary = None
+-            self._summary_focus_held = False
+-            self._refresh_candidates()
+-            focus.restore(self.summary_candidates)
++            try:
++                if not selected:
++                    self.candidate_info.setText(
++                        "선택 충돌 — 다른 선택·전사·설정 변경이 있었습니다. 다시 조회한 뒤 선택하세요."
++                    )
++                    self.announcer.announce(
++                        "content",
++                        self.candidate_info,
++                        "SELECTION_CONFLICT",
++                        "요약 선택 충돌 · 다시 조회 후 선택",
++                        version=("conflict", target, snapshot),
++                    )
++                self._browsed_summary = None
++                self._summary_focus_held = False
++                try:
++                    self._refresh_candidates()
++                except _UNREADABLE_ERRORS as error:
++                    # The worker already committed (or refused) the selection itself.
++                    self._unreadable(
++                        error,
++                        self.candidate_info,
++                        "요약 선택은 저장됐습니다 · " if selected else "",
++                    )
++            finally:
++                focus.restore(self.summary_candidates)
+ 
+         def failed(code: str) -> None:
+             if self.session_id == session_id and self.view_generation == generation:
+@@ -655,6 +752,8 @@ class ContentPanel(QWidget):
+             + ("계획 범위 처리 완료" if revision.get("complete") else "부분 결과 / 임시 전사")
+             + " · 사용자 편집은 발화 검증을 의미하지 않습니다."
+             if revision
++            else _NO_SESSION_TEXT
++            if self.session_id is None
+             else "전사 결과가 없습니다. 로컬 모델을 설정한 뒤 전체 전사를 실행하세요."
+         )
+         self._filter(self.search.text())
+@@ -672,13 +771,27 @@ class ContentPanel(QWidget):
+             )
+ 
+     def _version_changed(self, index: int) -> None:
+-        if not self._loading and index >= 0:
+-            self.show_transcript(self.store.transcript(self.versions.itemData(index)))
++        if self._loading or index < 0:
++            return
++        try:
++            revision = self.store.transcript(self.versions.itemData(index))
++        except _UNREADABLE_ERRORS as error:
++            shown = self.revision["revision_id"] if self.revision else None
++            self._loading = True
++            self.versions.setCurrentIndex(self.versions.findData(shown) if shown else -1)
++            self._loading = False
++            self._unreadable(error, self.status)
++            return
++        self.show_transcript(revision)
+ 
+     def select_version(self) -> None:
+         if self.session_id is None or self.revision is None:
+             return
+-        active = self.store.active_transcript(self.session_id)
++        try:
++            active = self.store.active_transcript(self.session_id)
++        except _UNREADABLE_ERRORS as error:
++            self._unreadable(error, self.status)
++            return
+         expected = active["revision_id"] if active else None
+         session_id, revision_id = self.session_id, self.revision["revision_id"]
+         self.operation(
+@@ -703,11 +816,16 @@ class ContentPanel(QWidget):
+             self.table.setEditTriggers(self._edit_triggers)
+             if self.session_id != session_id:
+                 return
++            try:  # the session-level read first: a deleted session says so (not KeyError)
++                selected = self.store.active_transcript(session_id)
++                edited = self.store.transcript(value)
++            except _UNREADABLE_ERRORS as error:
++                self._unreadable(error, self.status, "편집은 저장됐습니다 · ")
++                return
+             self.load(session_id)
+             # Even a CAS-losing edit is a preserved candidate, visible to its
+             # author rather than silently replaced by the newer active result.
+-            self.show_transcript(self.store.transcript(value))
+-            selected = self.store.active_transcript(session_id)
++            self.show_transcript(edited)
+             if selected is None or selected["revision_id"] != value:
+                 self.status.setText("편집본을 후보로 보존했습니다. 비교 후 이 버전을 선택하세요.")
+ 
+diff --git a/C:/Users/gangd/AppData/Local/Temp/claude/e47d15555ed7cfa9/b3f2e477-f602-4413-b005-00849a9b3b36/scratchpad/gp12c-base-doc.md b/build/g-p12c/r2/candidate/docs/testing/g12-basis-a11y-cases.md
+index 26dfc2c..5b80243 100644
+--- a/C:/Users/gangd/AppData/Local/Temp/claude/e47d15555ed7cfa9/b3f2e477-f602-4413-b005-00849a9b3b36/scratchpad/gp12c-base-doc.md
++++ b/build/g-p12c/r2/candidate/docs/testing/g12-basis-a11y-cases.md
+@@ -887,3 +887,237 @@ TEMP root의 `wheel-result.json`과 사본의 `ci-wheel-temp.log`가 성공 근
+ 
+ 수락 기준 변경 요청은 없다. G1 직접 load 거부는 기존 범위 밖 동작으로 유지했다.
+ 최종 상태는 작성자 **IMPLEMENTATION_READY**이며 독립 검증·검토 및 C00 종결은 대기다.
++
++## §G-P12c 범위와 구현(r1 ddbb909, r2 공개 순서 stack 기준)
++
++- **역할:** 범위 작성자는 rcy-claude-p8, r1 구현 작성자는 rcy-claude-pa이다(root r28 배정). r2는 rcy-claude-p8이 이어받았다(root r46, decisions-r3). 이 절은 작성자 기록이며 독립 검토와 root 통합은 별도다.
++- **절 앞 hash:** 이 절 앞의 LF SHA-256은 `ee12eee6cc807fb288a17c6c96381b6766d28d688b554bc29c996f8ae6b68ece`이고, 바꾸지 않는다.
++- **근거:**
++  - 범위 `build/g-p12c/scope-draft.md`
++  - root 판정 `decisions-r1.json`(8건 채택과 조건)
++  - root 평가 K1~K11과 F1~F7
++  - r2: 검토 `build/g-p12c/review-pb-r1/report.md`(ACCEPTABLE S3 2), root 판정 `build/g-p12c/decisions-r3.json`, 보충 경우의 수 `build/g-p12c/r2/case-space.md`
++- **r2 BASE(공개 순서 stack):** main `e76cf56` + X1-TICK-FIX r2 후보 + GS-P01b r3c 후보. e76cf56은 2b8275a와 비교해 main.py·content.py·이 문서의 blob이 같다.
++- **census:** 이 family는 **G12 census 밖의 별도 family**다. ID는 `G12C-*`이고, 분모와 유일성은 `tests/ui/test_content_deletion_slots_ui.py`의 `test_g12c_census`가 단언한다. `tests/property/test_basis_a11y_case_space.py`(G12 2,555행)는 바꾸지 않는다.
++
++### 계약
++
++ContentPanel이 GUI thread의 Qt slot이나 completion callback에서 store를 읽다가 삭제 계열 읽기 실패를 만나면, 그 실패는 slot 밖으로 나가지 않는다. 각 경계는 영역 위젯에 사실 문구를 쓰고 한 번 알린다. 경계는 쓰기를 하지 않는다.
++
++**경로**
++
++| 경로 | 지점 |
++|---|---|
++| A | `select_candidate` 완료 콜백의 후보 재조회 |
++| B | 전사 버전 콤보 |
++| C1 | 같은 세션 load |
++| C2 | 다른 세션 전환 load |
++| C3 | 폴더만 있는 세션의 tick load |
++| D | 버전 선택 버튼 |
++| D2 | 버전 선택 완료 콜백의 load |
++| E | 편집 저장 콜백 |
++
++**예외 집합:** `(KeyError, StateConflict, ValidationError)`. 같은 파일의 기존 읽기 경계와 같다(Q2).
++- `OSError`와 `sqlite3.Error`는 잡지 않는다.
++- 관찰 OBS-G12C-1(S3, 소유 후보 P10): content 내부 slot에서 이 둘은 여전히 나간다.
++
++**문구는 예외 클래스가 아니라 거부 code를 따른다.** 같은 Library의 이력 거부가 경로에 따라 `StateConflict`로도, `ValidationError`로도 오기 때문이다(`library.py` 421·445·729행).
++
++| 거부 | 문구 토큰 |
++|---|---|
++| `DELETION_HISTORY_UNAVAILABLE`(두 클래스 모두) | "삭제 이력을 확인할 수 없어" |
++| `StateConflict("Session has a deletion intent")`, `CONTENT_SESSION_DELETED` | "삭제됐거나 삭제가 진행 중" |
++| `KeyError`, `CONTENT_SESSION_MISSING` | "찾을 수 없습니다" · "목록이 바뀌었을 수 있습니다". "삭제"라는 말은 넣지 않는다(F6) |
++| 그 밖의 code(무결성 손상, store 닫힘 등) | "지금 이 내용을 읽을 수 없어". 삭제·이력 사실로 단정하지 않는다 |
++
++- **넷째 문구는 root가 채택했다(decisions-r2 P7, `build/g-p12c/decisions-r2.json`).** 결합 조사 C2에서 나왔다. INTEGRITY·TYPE·SCHEMA 같은 ValidationError를 이력 문구로 보이면 거짓 안내가 된다.
++- **commit 사실 접두:** 이미 commit된 쓰기 뒤의 실패에는 접두를 붙인다. A는 "요약 선택은 저장됐습니다 · ", E는 "편집은 저장됐습니다 · "다.
++
++**알림**
++- 기존 `_candidate_unavailable`(G-P12b)과 같은 `SELECTION_CONFLICT` assertive를 쓴다. `a11y.ANNOUNCEMENTS`는 공용 계약이라 새 kind를 만들지 않았다. root가 재사용을 확정했다(decisions-r2).
++- version은 (문구, 세션, 화면 세대)다. 같은 화면에서 같은 거부를 반복하면 다시 알리지 않는다(G-P12b 규칙).
++- 안내는 패널의 `status`·`candidate_info`에만 쓴다. `MainWindow.warning`에는 쓰지 않는다(GS-P01c).
++
++**상태**
++- **load는 읽기 3개를 마친 뒤에만 패널 상태를 바꾼다(Q3).** 읽기는 `active_transcript`, `list_revisions`, `selection_state`이고, 바뀌는 상태는 AI 대기 문구, 화면 세대, 열람 상태, `session_id`다.
++- **C1·D2(같은 세션 실패):** 표시 revision, 표 행, 콤보를 유지한다(K5).
++- **C2(다른 세션 전환 실패, Q4):** 새 id를 유지한 채 비운다. 비운다는 것은 전사 None, 콤보 0, 후보 0, 요약 None이다. 안내는 빈 전사의 "전체 전사를 실행하세요"보다 뒤에 쓴다(K11).
++  - GS-P01b AP-1의 `session_id=None` 비움과는 다른 표시 불가 상태다. 두 상태 모두 이전 세션 내용을 다른 id 아래 남기지 않는다.
++  - 두 상태는 각자의 trigger에 둔다(decisions-r2 P9). 둘이 함께 걸리는 경우는 결합 2행 `G12C-C2-INTENT-AP1-T`·`G12C-C2-INTENT-T-AP1`이 순서별로 단언한다(decisions-r3).
++- **B:** 실패하면 콤보를 표시 중인 revision으로 되돌린다.
++- **A:** 초점 복귀는 `finally`에서 정확히 1회 한다(K1).
++- **E:** 세션 수준 읽기를 먼저 한다. 그래야 삭제된 세션이 KeyError가 아니라 삭제 문구로 나온다.
++- **GS-P01b가 직접 쓰는 패널 멤버 4개의 호출 형태는 바꾸지 않았다(결합 C5).** `session_id`, `show_transcript(None)`, `_show_summary(None)`, `versions`다. r2에서 바뀐 것은 `show_transcript(None)`의 status 문구 하나다. `session_id`가 None이면 아래 무세션 문구를 쓴다(decisions-r3). main.py는 바꾸지 않았다.
++
++**무세션 상태(r2, decisions-r3 GP12C-PB-01)**
++- **N1:** 패널 `session_id`가 None인 채 `show_transcript(None)`이 불리면(실패한 선택 뒤 GS-P01b AP-1 reset, 동기 선택 guard reset, 삭제 완료 뒤 reset) 빈 전사 권유 "전사 결과가 없습니다. 로컬 모델을 설정한 뒤 전체 전사를 실행하세요."를 쓰지 않는다. 대신 `세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었을 수 있습니다. 새로고침하세요.`를 쓴다. C-R2 안전 문구 계열이며, 삭제 중인지 단정하지 않고 그럴 수 있다고만 말한다.
++- **N2:** 권유는 살아 있는 세션에 revision이 정말 없을 때만 남는다.
++- **N3:** 결합 경우의 최종 status는 삭제 사실을 잃지 않는다. C2의 삭제 안내이거나 무세션 문구이고, 어느 순서에서도 권유는 0이다.
++- **N5:** 무세션 문구는 status에만 쓰고 알리지 않는다. 새 알림 종류는 없다.
++- 요약 영역의 `_show_summary(None)` 권유("요약 결과가 없습니다…")는 decisions-r3 범위 밖이라 그대로 두었다(관찰 OBS-G12C-R2-1, root 보고).
++
++### 분모(38행)와 손 oracle
++
++| 가족 | 행 | 수 |
++|---|---|---:|
++| 핵심 | {A, B, C1, C2, D, E} × {INTENT, HISTORY} | 12 |
++| 대조 | {A, B, C1, C2, D, E} × NONE | 6 |
++| gone | {A, B, C2, E} × GONE | 4 |
++| A 실제 thread pool | A × {INTENT, HISTORY} × REAL | 2 |
++| A 초점 이동 | A × {INTENT, HISTORY} × U-MOVED | 2 |
++| C3 | C3 × MISSING × T | 1 |
++| T | C1 × {INTENT, HISTORY} × T | 2 |
++| 집합 밖 | A-OUTSIDE(restore 1회), C2-OUTSIDE(세션·표시 일치) | 2 |
++| D2 | D2 × INTENT | 1 |
++| 결합(decisions-r2 P9, r2 재작성) | C2 × INTENT × {AP1-T(AP-1 reset 먼저, tick load 나중), T-AP1(tick load 먼저, AP-1 reset 나중)} | 2 |
++| 무세션(decisions-r3) | N × {GUARD-T(동기 guard reset), DELETE-T(삭제 완료 reset), PANEL(패널 단위), EMPTY-T(살아 있는 빈 세션 대조)} | 4 |
++| **합계** | | **38** |
++
++**ID 형식:** `G12C-{경로}-{결함}[-{REAL|U-MOVED|T|AP1-T|T-AP1}]`이고, 무세션은 `G12C-N-{GUARD|DELETE|PANEL|EMPTY}[-T]`다. T 접미 덕분에 실제 `_tick` 행이 C1 행과 겹치지 않는다. 32행은 decisions-r1의 분모이고, 결합 1행은 decisions-r2 P9가, 결합 순서 1행과 무세션 4행은 decisions-r3가 더했다.
++
++**결함 주입(실제 SQLite, OS TEMP)**
++- **INTENT:** 세션에 묶인 claimed reader Job을 둔 채 `delete_session`을 실행한다. 결과는 DELETE_PENDING이다.
++- **HISTORY:** `deletion-journal`에 `.tmp-` 잔여를 둔다.
++- **GONE:** 막는 것 없이 삭제를 완료한다.
++- **MISSING:** catalog 행이 없는 세션 폴더다.
++- **OUTSIDE:** `RuntimeError` seam이다.
++
++**공통 oracle(제품의 경계 helper나 문구 상수를 import하지 않는다)**
++- **적용 범위(r2 정정, GP12C-PB-02):** 아래 다섯 항목은 패널 행 29개에 적용한다. 앞의 세 항목(excepthook, 손 토큰, 알림)은 T·결합·무세션 행에도 적용하고, 알림 횟수는 행 명세를 따른다. "초점 불변"과 "raw content 표 3개 동등"은 T·결합·무세션 행에는 적용하지 않는다.
++- `sys.excepthook` 기록은 0이다. OUTSIDE 행만 1이다.
++- 영역 문구의 손 토큰은 해당 결함 것만 있다.
++- assertive 알림은 패널 영역 대상으로 정확히 1회다. 실제 sink 기준이고, 대조 행은 0회다.
++- A를 뺀 행에서는 초점이 바뀌지 않는다.
++- 사건 뒤 읽기 전용 raw SQLite의 content 표 3개(revision, selection, event)가 같다.
++
++**경로별 oracle**
++- **A**
++  - restore는 정확히 1회다.
++  - 결함 행에서 초점은 opener(선택 버튼)다. U-MOVED는 사용자가 옮긴 위젯을 유지한다.
++  - 대조 행은 성공 뒤 버튼이 비활성화되어 Qt가 패널 안으로 초점을 옮긴다. 이것은 BASE 성공 경로이므로 "패널 안"만 단언한다.
++  - commit 사실: INTENT·NONE·OUTSIDE는 raw 선택 행으로, HISTORY는 잔여를 지운 뒤 store로 확인한다. GONE은 추가 쓰기 0만 본다(K7).
++- **C1:** 같은 거부를 다시 전달해도 알림은 1회 그대로이고 표시도 같다.
++- **C2:** K11 조건을 단언한다. 이전 세션 요약의 claim 문구가 남지 않는다.
++- **C2-OUTSIDE:** 예외는 나가지만 `session_id`와 표시 revision이 모두 이전 세션이다. OBS-3이 생기지 않는다.
++- **D:** operation 시작이 0이다.
++- **D2:** 완료 콜백의 load가 실패해도 C1처럼 유지된다. 선택 commit은 raw로 확인한다.
++- **E:** 문구에 commit 접두가 있다. INTENT·HISTORY의 편집 revision이 raw에 있다.
++- **T(K6, 결합 조사 반영):** 판별 oracle은 `DesktopAI.tick` 안쪽에 둔다.
++  - 결함 tick 1회 안에서 시험이 단언하는 사건열은 다음과 같다(r2 정정, GP12C-PB-02): `load:s` 1회, 그 뒤 `load-end`(load가 예외 없이 끝남), `load-end` 뒤 `_live_tick` 1회, 마지막 `tick-end`. `load-raised`·`tick-raised`는 없다.
++  - AI 상태 블록의 `show_ai_status`가 `load-end` 뒤에 온다는 것은 C1-*-T 행에서만 단언한다. `show_ai_status` → `_live_tick` 순서는 단언하지 않는다.
++  - 패널 status 안내 토큰이 있고, `MainWindow.warning`은 그대로다.
++  - excepthook 0과 main.py `_tick` 나머지 실행은 판별에 쓰지 않는다. X1-TICK-FIX의 guard가 그 둘을 G-P12c 없이도 성립시키기 때문이다.
++  - tick은 `timer.stop()` 뒤 `QTimer.singleShot(0, window._tick)`으로 한 번씩 전달한다.
++- **C3:** 위 T 사건열에 더해 KeyError 문구를 보고 "삭제"가 없는지 확인한다. 패널은 새 id(`f`)를 비운 상태다.
++- **결합 2행(P9, r2에서 공개 순서 stack 기준으로 다시 씀, decisions-r3):** 실제 MainWindow에서 o를 보던 중 t에 삭제 의도를 걸고 t를 고른다.
++  - trigger 1(선택): 선택 slot의 load(t)가 일어나고, G-P12c 경계가 삭제 거부를 흡수한다(C2: session t, 삭제 안내 1회). 그래서 main.py 선택 guard는 발동하지 않는다(`load-end` 있음, `load-raised` 없음).
++  - trigger 2(AP-1): GS-P01b의 비동기 선택 읽기가 t를 거부하고 패널을 reset한다(session None, 비활성, 이전 내용 비움).
++  - trigger 3(tick): 다음 tick의 load(t)가 거부된다(C2). T 사건열이 성립한다.
++  - 시험은 선택 읽기 worker를 Event로 잡아 trigger 2와 3의 순서를 행마다 고정한다. 실제로는 worker와 250 ms tick 중 먼저 끝난 쪽이 앞선다.
++  - **AP1-T(AP-1 먼저, tick 나중):** reset 직후 session None, status == `세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었을 수 있습니다. 새로고침하세요.`, 권유 0. tick 뒤 C2가 마지막이다. session t, 삭제 안내, 알림 2회(reset 뒤 다른 화면 세대로 다시 들어왔으므로 G-P12b 규칙대로 다시 알림).
++  - **T-AP1(tick 먼저, AP-1 나중):** tick 뒤 session t, 삭제 안내. 마지막 reset 뒤 session None, status == 무세션 문구, 알림 1회(무세션 문구는 알리지 않음).
++  - 두 행 공통: 어느 관측에서도 "전체 전사를 실행하세요"가 없다. 최종 status는 삭제 안내(DELETED 토큰)이거나 무세션 문구이고, 둘 다 "삭제"를 포함한다. revision None, 표·콤보·후보 0, o 요약 문구 없음, 패널 비활성, `MainWindow.warning` 그대로, slot 예외 0, 선택 읽기는 t 1회다.
++- **무세션 4행(decisions-r3):**
++  - **N-GUARD-T:** 패널 store의 `active_transcript`가 t에서 `sqlite3.OperationalError`(집합 밖)를 낸다. 선택 guard가 잡아 reset하므로 session None, status == 무세션 문구, details == C-R2 문구다. tick의 load(t)도 다시 실패하지만 X1 격리로 slot 예외 0이고 무세션 문구가 그대로다. 주입 지점 도달 2회 이상, unreadable 알림 0이다.
++  - **N-DELETE-T:** 선택한 s를 `delete_selected()`로 지운다. 목록 [o], 선택 None, session None, status == 무세션 문구, warning "로컬 삭제를 완료했습니다.", 알림 0이다. 패널 활성과 details 잔류는 GS-P01b OBS-8 계열이라 단언하지 않는다(r2 보충 §3).
++  - **N-PANEL:** 패널 단위로 `session_id = None` 뒤 `show_transcript(None)`이면 무세션 문구, `session_id = "a"` 뒤 `show_transcript(None)`이면 권유 원문 "전사 결과가 없습니다. 로컬 모델을 설정한 뒤 전체 전사를 실행하세요."이다. 알림은 0이다.
++  - **N-EMPTY-T(대조):** 전사 없는 살아 있는 세션 e를 고르면 session e, status == 권유 원문, 알림 0이다.
++
++**문구 표 8행(38행 밖, 같은 모듈).** store double의 첫 읽기가 거부를 내면, code별 문구가 위 표와 같고 다른 갈래의 토큰은 없다. 행은 다음과 같다.
++- StateConflict 의도
++- `CONTENT_SESSION_DELETED`
++- DHU × 2클래스
++- KeyError
++- `CONTENT_SESSION_MISSING`
++- `CONTENT_REVISION_INTEGRITY`
++- `CONTENT_STORE_CLOSED`
++
++### 경쟁 순서(K10)
++
++A의 결함 순서는 W(쓰기 commit) < I(삭제 의도) < F(완료 콜백)이고, REAL 2행이 worker Event로 강제한다. 나머지 두 순서는 다음과 같다.
++- **I < W:** 쓰기 자체가 거부되어 기존 `failed` 경로("요약을 선택하지 못했습니다")로 간다.
++- **F < I:** 대조 행과 같다.
++
++두 순서 모두 이 계약 밖이다.
++
++### mutation(r1 14 + r2 3)
++
++열 설명(r2 정정, GP12C-PB-02): "계약 표기"는 r1 범위의 예상이다. "r1 실측"은 ddbb909 + r1 후보·r1 시험 33행에서 실패한 행이고(`build/g-p12c/impl/mutants/results.json`), 문구 표 8행(`T:*`)을 포함한다. r2 stack에서 MG-*를 다시 돌리는 일은 HEAVY 요청(`build/g-p12c/r2/heavy-request.md`)이다.
++
++| ID | 주입 | 계약 표기 | r1 실측 |
++|---|---|---|---|
++| MG-A | A 경계 제거 | A 결함 행 | 7: A 결함 행 전부(REAL·U-MOVED 포함) |
++| MG-B | B 경계 제거 | B 결함 행 | 3: B-INTENT·HISTORY·GONE |
++| MG-C | load 경계 제거 | C1, C2, D2, T, C3, 결합, 문구 표 | 18: C1 결함 2, C1-*-T 2, C2 결함 3, 결합, C3, D2, 문구 표 8 |
++| MG-D | D 경계 제거 | D 결함 행 | 2: D-INTENT·HISTORY |
++| MG-E | E 경계 제거 | E 결함 행 | 3: E-INTENT·HISTORY·GONE |
++| MG-F | A restore를 `finally`에서 순차 위치로 옮김 | A-OUTSIDE | 1: A-OUTSIDE |
++| MG-R | 읽기 전에 `session_id` 대입 | C2-OUTSIDE | 1: C2-OUTSIDE |
++| MG-V | B 콤보 되돌림 제거 | B 결함 행 | 3: B-INTENT·HISTORY·GONE |
++| MG-SC | 집합에서 StateConflict 제거 | INTENT·GONE 행, 결합 | 19: INTENT 행 9, GONE 행 3(A·C2·E; B-GONE은 KeyError라 아님), 결합, 문구 표 5(StateConflict 의도·DELETED·DHU-SC·MISSING·CLOSED), 그 밖 C1-INTENT-T |
++| MG-VE | 집합에서 ValidationError 제거 | HISTORY 행 | 11: HISTORY 행 9, 문구 표 2(DHU-VE·INTEGRITY) |
++| MG-KE | 집합에서 KeyError 제거 | B-GONE, C3, 문구 표 | 3: B-GONE, C3, 문구 표 KeyError |
++| MG-AN(권장) | 알림 누락 | 모든 결함 행 | 33: 결함 행 25, 문구 표 8 |
++| MG-KM(권장) | KeyError를 삭제 문구로 | B-GONE, C3, 문구 표 | 3: B-GONE, C3, 문구 표 KeyError |
++| MG-Q4(추가) | C2 안내를 비우기 앞에 씀 | C2 결함 행, C3, 결합, 문구 표 | 13: C2 결함 3, 결합, C3, 문구 표 8 |
++| MN-1(r2) | 무세션 분기 제거(권유 복귀) | AP1-T, T-AP1, N-GUARD-T, N-DELETE-T, N-PANEL | 아래 r2 결과 |
++| MN-2(r2) | 분기 반전(세션 있을 때 무세션 문구) | N-EMPTY-T, N-PANEL | 아래 r2 결과 |
++| MN-3(r2) | 무세션 문구에서 삭제 언급 제거 | 무세션 문구 정확 일치 행 5 | 아래 r2 결과 |
++
++변이 묶음은 root가 HEAVY로 승인했다(decisions-r2). 결과는 작성자 보고서 `build/g-p12c/impl/report.md`에 적는다.
++
++### 결과(작성자, ddbb909 archive + 후보)
++
++| 실행 | 결과 |
++|---|---|
++| 후보 LF·CRLF | 42/42(census 1, 33행 = panel 29 + T 3 + 결합 1, 문구 표 8) |
++| BASE 제품 + 새 시험 | PASS 7(census, 대조 6), FAIL 35. 결함 행은 slot 예외로, A-OUTSIDE는 restore 0으로, C2-OUTSIDE는 OBS-3으로, 문구 표는 load 예외로 실패 |
++| X1-TICK-FIX tree(6a69f8c + p8 후보 3파일), BASE content + 새 시험 | PASS 7, FAIL 35. T 3행과 결합 행은 X1 guard로 excepthook이 0인데도 `load-raised`·`_live_tick` 부재로 판별된다 |
++| X1 tree + 수정본 LF·CRLF | 58/58(G-P12c 42 + X1 16) |
++| 정적 | ruff check·format, mypy(src·scripts·packaging) 통과 |
++| 관련 모듈 LF·CRLF | 1,976개 통과(566 + 692 + 718) |
++
++root가 HEAVY로 승인한 실행(decisions-r2)의 결과는 다음과 같다. 상세는 작성자 보고서 `build/g-p12c/impl/report.md`에 있다.
++
++| 실행 | 결과 |
++|---|---|
++| `tests/ui/test_basis_a11y_ui.py` LF·CRLF | 1,254 / 1,254 통과 |
++| 변이 14개 + CONTROL | CONTROL 42/42. 14개 모두 KILLED, INVALID 0 |
++
++변이마다 실패한 행 집합은 r1 작성자 도구(`tools/summarize_mutants.py`)의 EXPECT와 정확히 같다(r2 정정, GP12C-PB-02). 이 문서의 계약 표기 열과의 차이는 위 표의 r1 실측 열에 적었다.
++
++### r2 결과(작성자 rcy-claude-p8, 공개 순서 stack)
++
++- **후보:** content.py `3cd3ef3e…`, 시험 `e8dc2ad4…`(수집 47 = census 1 + 38행 + 문구 표 8).
++- **기록:** `build/g-p12c/r2/runs/`. 조립 스크립트는 `build/g-p12c/r2/work/build_trees.sh`다.
++
++| 실행 | 결과 |
++|---|---|
++| stack + r1 후보(재현) | 1 FAIL(결합 행 977행 전제) / 41 PASS, 2회 같음 |
++| stack + r2 후보 LF | 47/47 ×3 |
++| stack + r2 후보 CRLF(src·tests .py 232개 중 LF 전용 0) | 47/47 |
++| stack + BASE content + r2 시험 | FAIL 39 / PASS 8(census, 대조 6, N-EMPTY-T) |
++| 새 변이 MN-1·MN-2·MN-3 | 모두 KILLED |
++| 정적 | content.py와 시험 ruff check·format, mypy(src·scripts·packaging) 100 files 통과 |
++| 관련 33 모듈(tests/ui·integration·property·unit) LF·CRLF | 4,293 / 4,293 통과(각 1회) |
++
++- **BASE의 새 6행 실패 사유:** 결합 2행은 선택 때 load 예외(`load-raised`)이고, N-GUARD-T·N-DELETE-T·N-PANEL은 권유 문구다.
++- **새 변이 실패 행:**
++
++  | 변이 | 실패 행 수 | 실패 행 |
++  |---|---:|---|
++  | MN-1 | 5 | AP1-T, T-AP1, N-GUARD-T, N-DELETE-T, N-PANEL |
++  | MN-2 | 6 | MN-1의 5행 + N-EMPTY-T |
++  | MN-3 | 5 | MN-1과 같음 |
++
++  MN-2가 계약 표기보다 넓게 잡는 것은 결합·무세션 행이 reset 뒤 무세션 문구를 정확 일치로 단언하기 때문이다.
++- r1 MG-* 14개와 a11y 1,254를 stack에서 다시 돌리는 일은 HEAVY 요청(`build/g-p12c/r2/heavy-request.md`)이고, 작성자는 실행하지 않았다.
++
++### 의존과 한계
++
++- **공개 순서(decisions-r2 P8):** X1 → GS-P01b → G-P12c다. r2는 그 stack(main e76cf56 + X1 r2 + GS-P01b r3c)을 BASE로 고정했다.
++- **X1-TICK-FIX(p8, S1):** `_tick` 순서를 바꾸고 `ai_bridge.tick()`을 guard하더라도 T행과 결합 행의 판별력이 유지됨을 실행으로 확인했다.
++- **GS-P01b:**
++  - GS-P01b가 R4 주입을 호출 지점으로 옮긴다(decisions-r2 P8). 그래서 그 행은 `content.load` 내부에 기대지 않는다. GS-P01b 시험은 이 단위의 쓰기 범위 밖이다.
++  - 두 표시 불가 상태는 각자의 trigger에 두고, 함께 걸리는 경우는 결합 행이 단언한다(decisions-r2 P9).
++- **미검증:** 실제 GUI 클릭, 화면낭독기 출력, 창 모드 stderr, Windows 실장비, U2 R17·R18 tree와의 결합. 같은 파일의 후속 단위(GS-P03a, GS-P09)와는 직렬로 한다.
+diff --git a/build/g-p12c/r2/candidate/tests/ui/test_content_deletion_slots_ui.py b/build/g-p12c/r2/candidate/tests/ui/test_content_deletion_slots_ui.py
+new file mode 100644
+index 0000000..d24adc3
+--- /dev/null
++++ b/build/g-p12c/r2/candidate/tests/ui/test_content_deletion_slots_ui.py
+@@ -0,0 +1,1171 @@
++"""G-P12c (G12R-11): ContentPanel slots meet an unreadable session as a fact on their own area.
++
++A deletion intent, an unverifiable deletion history or a vanished row read inside a Qt slot or
++a completion callback stays inside the slot: the area says which of the three it is, announces
++it once, keeps (or, on a failed switch, empties) the view consistently and writes nothing.
++
++Hand table: docs/testing/g12-basis-a11y-cases.md, section "G-P12c" -- 38 rows, a family of its
++own outside the G12 census (``G12C-*`` ids; ``test_g12c_census`` asserts the denominator).
++Offscreen Qt, real Library/ContentStore/JobStore (and a real MainWindow for the T rows) in OS
++TEMP; no device, model or network. Expected texts are hand tokens: nothing is imported from
++the boundary under test.
++"""
++
++from __future__ import annotations
++
++import contextlib
++import os
++import re
++import sqlite3
++import sys
++import threading
++import time
++import types
++from collections.abc import Callable, Iterator
++from pathlib import Path
++from typing import Any
++
++os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
++
++import pytest
++from PySide6.QtCore import Qt, QThreadPool, QTimer
++from PySide6.QtWidgets import QApplication, QMessageBox, QPushButton, QVBoxLayout, QWidget
++
++from recoryn.app.desktop import DesktopRecorder
++from recoryn.content import Claim, ContentStore, Segment
++from recoryn.domain import AudioFormat, StateConflict, ValidationError
++from recoryn.jobs import JobStore
++from recoryn.storage import Library
++from recoryn.ui import a11y
++from recoryn.ui.ai_bridge import DesktopAI
++from recoryn.ui.content import ContentPanel
++from recoryn.ui.main import MainWindow
++
++pytestmark = pytest.mark.ui
++
++SEGMENTS = [Segment("a", 0, 10, "x", track_id="mic", timing_quality="clip")]
++RESIDUE = ".tmp-g12c"
++FMT = AudioFormat(48000, 1)
++
++# --- the hand table (section G-P12c) ----------------------------------------------------------
++
++PATHS = ("A", "B", "C1", "C2", "D", "E")
++FAMILIES: dict[str, list[str]] = {
++    "core": [f"G12C-{path}-{fault}" for path in PATHS for fault in ("INTENT", "HISTORY")],
++    "control": [f"G12C-{path}-NONE" for path in PATHS],
++    "gone": [f"G12C-{path}-GONE" for path in ("A", "B", "C2", "E")],
++    "real": ["G12C-A-INTENT-REAL", "G12C-A-HISTORY-REAL"],
++    "focus": ["G12C-A-INTENT-U-MOVED", "G12C-A-HISTORY-U-MOVED"],
++    "missing": ["G12C-C3-MISSING-T"],
++    "tick": ["G12C-C1-INTENT-T", "G12C-C1-HISTORY-T"],
++    "outside": ["G12C-A-OUTSIDE", "G12C-C2-OUTSIDE"],
++    "completion": ["G12C-D2-INTENT"],
++    # P9 (decisions-r2), re-fixed on the publish-order stack (decisions-r3): the selection
++    # loads t (C2) and GS-P01b's selection read of t refuses (AP-1 reset); one row per order.
++    "combined": ["G12C-C2-INTENT-AP1-T", "G12C-C2-INTENT-T-AP1"],
++    # decisions-r3 N1/N2: the panel with no session (each main.py reset path) and the
++    # live session without a revision (control).
++    "no_session": ["G12C-N-GUARD-T", "G12C-N-DELETE-T", "G12C-N-PANEL", "G12C-N-EMPTY-T"],
++}
++FAMILY_SIZES = {
++    "core": 12,
++    "control": 6,
++    "gone": 4,
++    "real": 2,
++    "focus": 2,
++    "missing": 1,
++    "tick": 2,
++    "outside": 2,
++    "completion": 1,
++    "combined": 2,
++    "no_session": 4,
++}
++ROWS = [row for rows in FAMILIES.values() for row in rows]
++TICK_ROWS = FAMILIES["missing"] + FAMILIES["tick"]
++COMBINED_ROWS = FAMILIES["combined"]
++NO_SESSION_ROWS = FAMILIES["no_session"]
++PANEL_ROWS = [row for row in ROWS if row not in TICK_ROWS + COMBINED_ROWS + NO_SESSION_ROWS]
++ROW_ID = re.compile(
++    r"^G12C-(A|B|C1|C2|C3|D|D2|E|N)"
++    r"-(NONE|INTENT|HISTORY|GONE|MISSING|OUTSIDE|GUARD|DELETE|PANEL|EMPTY)"
++    r"(-(REAL|U-MOVED|T-AP1|AP1-T|T))?$"
++)
++
++# Hand tokens per refusal code (P7): the deletion intent / DHU (both classes) / a vanished row.
++DELETED = ("삭제됐거나 삭제가 진행 중",)
++HISTORY = ("삭제 이력을 확인할 수 없어",)
++MISSING = ("찾을 수 없습니다", "목록이 바뀌었을 수 있습니다")
++TOKENS = DELETED + HISTORY + MISSING
++RUN_TRANSCRIPTION = "전체 전사를 실행하세요"  # the empty transcript's own prompt (Q4 a)
++SELECTION_SAVED = "요약 선택은 저장됐습니다"
++EDIT_SAVED = "편집은 저장됐습니다"
++ASSERTIVE = "assertive"  # the existing unreadable notice (content.py:486-495, G-P12b)
++GENERIC = ("지금 이 내용을 읽을 수 없어",)  # neither a deletion nor a history fact (P7)
++# decisions-r3 (hand literals): the panel without a session, the live empty prompt, the
++# GS-P01b C-R2 details text and the finished deletion's warning.
++NEUTRAL = "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었을 수 있습니다. 새로고침하세요."
++RUN_PROMPT = "전사 결과가 없습니다. 로컬 모델을 설정한 뒤 전체 전사를 실행하세요."
++SELECTION_SAFE = "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요."
++DELETE_DONE = "로컬 삭제를 완료했습니다."
++
++
++def parse(row: str) -> tuple[str, str, str | None]:
++    match = ROW_ID.match(row)
++    assert match, row
++    return match.group(1), match.group(2), match.group(4)
++
++
++def expected_tokens(path: str, fault: str) -> tuple[str, ...] | None:
++    """The hand table: which text a fault shows on which path (None: no notice)."""
++    if fault in ("NONE", "OUTSIDE"):
++        return None
++    if fault == "INTENT":
++        return DELETED
++    if fault == "HISTORY":
++        return HISTORY
++    if fault == "GONE":
++        return MISSING if path == "B" else DELETED  # a deleted revision is a KeyError on B
++    return MISSING
++
++
++def test_g12c_census() -> None:
++    assert {name: len(rows) for name, rows in FAMILIES.items()} == FAMILY_SIZES
++    # 32 (decisions-r1) + 1 combined (r2 P9) + 1 combined order + 4 no-session (decisions-r3)
++    assert len(ROWS) == 38 and len(set(ROWS)) == 38
++    assert all(ROW_ID.match(row) for row in ROWS)
++    groups = (PANEL_ROWS, TICK_ROWS, COMBINED_ROWS, NO_SESSION_ROWS)
++    assert set().union(*map(set, groups)) == set(ROWS)
++    assert sum(map(len, groups)) == len(ROWS)  # disjoint
++    # The T axis keeps the real _tick rows apart from the C1 rows driven by a public call.
++    assert {"G12C-C1-INTENT", "G12C-C1-INTENT-T", "G12C-C2-INTENT"} <= set(ROWS)
++    assert tuple(map(len, groups)) == (29, 3, 2, 4)
++
++
++# --- shared helpers ---------------------------------------------------------------------------
++
++
++@pytest.fixture(scope="module")
++def app() -> QApplication:
++    existing = QApplication.instance()
++    return existing if isinstance(existing, QApplication) else QApplication([])
++
++
++def pump(app: QApplication, predicate: Callable[[], bool], timeout: float = 10.0) -> bool:
++    deadline = time.monotonic() + timeout
++    while not predicate() and time.monotonic() < deadline:
++        app.processEvents()
++        time.sleep(0.002)
++    app.processEvents()
++    return predicate()
++
++
++def deliver(app: QApplication, call: Callable[[], Any]) -> None:
++    """Run ``call`` inside a Qt timer slot; an escaping exception goes to sys.excepthook."""
++    box = {"ran": False}
++
++    def slot() -> None:
++        try:
++            call()
++        finally:
++            box["ran"] = True
++
++    QTimer.singleShot(0, slot)
++    assert pump(app, lambda: box["ran"], timeout=10)
++
++
++def raw_content(db_path: Path) -> dict[str, Any]:
++    """Read-only SQLite, outside the product: the content tables as they are on disk."""
++    uri = Path(db_path).resolve().as_uri() + "?mode=ro"
++    with contextlib.closing(sqlite3.connect(uri, uri=True)) as db:
++        return {
++            "revisions": sorted(
++                db.execute("SELECT revision_id, session_id FROM content_revisions")
++            ),
++            "selections": sorted(
++                db.execute(
++                    "SELECT session_id, transcript_id, summary_id, transcript_version,"
++                    " summary_version FROM content_selections"
++                )
++            ),
++            "events": db.execute("SELECT COUNT(*) FROM content_events").fetchone()[0],
++        }
++
++
++class Announcements:
++    """Records what the panel's announcer actually emits (its sink, after the announcer's
++    own once-per-meaning filter) and calls through."""
++
++    def __init__(self, panel: ContentPanel) -> None:
++        self.seen: list[tuple[Any, str, str]] = []
++        self.areas = (panel.status, panel.candidate_info)
++        real = panel.announcer.sink
++
++        def sink(target: Any, message: str, politeness: str) -> None:
++            self.seen.append((target, message, politeness))
++            real(target, message, politeness)
++
++        panel.announcer.sink = sink
++
++    def unreadable(self, since: int = 0) -> list[str]:
++        """Assertive notices on the panel's own areas (not the AI block's job_status)."""
++        return [
++            message
++            for target, message, politeness in self.seen[since:]
++            if politeness == ASSERTIVE and any(target is area for area in self.areas)
++        ]
++
++
++class Root(QWidget):
++    def __init__(self) -> None:
++        super().__init__()
++        self.session: str | None = None
++
++    def selected_session(self) -> str | None:
++        return self.session
++
++
++class Split:
++    """A panel operation that runs the work now and holds its completion callback."""
++
++    def __init__(self) -> None:
++        self.held: list[tuple[Callable[[Any], None], Any]] = []
++        self.started = 0
++
++    def __call__(
++        self, fn: Callable[[], Any], done: Callable[[Any], None], failed: Any = None
++    ) -> bool:
++        self.started += 1
++        self.held.append((done, fn()))
++        return True
++
++
++class World:
++    def __init__(self, app: QApplication, root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
++        self.app = app
++        self.library = Library(root / "library")
++        self.content = ContentStore(self.library)
++        self.jobs = JobStore(self.library.db_path)
++        self.held_jobs: list[tuple[Any, Any]] = []
++        self.slot_errors: list[str] = []
++        monkeypatch.setattr(
++            sys, "excepthook", lambda kind, value, tb: self.slot_errors.append(repr(value))
++        )
++        monkeypatch.setattr(
++            QMessageBox, "question", staticmethod(lambda *a, **k: QMessageBox.StandardButton.Yes)
++        )
++        self.restores: list[str] = []
++        original = a11y.FocusReturn.restore
++        world = self
++
++        def restore(focus: Any, fallback: Any = None) -> Any:
++            world.restores.append(type(fallback).__name__ if fallback is not None else "None")
++            return original(focus, fallback)
++
++        monkeypatch.setattr(a11y.FocusReturn, "restore", restore)
++        self.window = Root()
++        layout = QVBoxLayout(self.window)
++        self.other = QPushButton("elsewhere")
++        layout.addWidget(self.other)
++        self.window.show()
++        self.window.activateWindow()
++        self.panels: list[ContentPanel] = []
++        self.residue = self.library.root / "deletion-journal" / RESIDUE
++
++    def session(self, name: str, *, candidate: bool = False, versions: int = 1) -> dict[str, Any]:
++        self.library.create_session(name)
++        source = self.content.create_transcript(name, SEGMENTS)
++        latest = source
++        for _ in range(versions - 1):
++            latest = self.content.create_transcript(name, SEGMENTS, expected_active=latest)
++        first = self.content.create_summary(
++            name, latest, [Claim(f"{name}-FIRST", ("a",))], expected_transcript=latest
++        )
++        cand = None
++        if candidate:
++            cand = self.content.create_summary(
++                name, latest, [Claim(f"{name}-CAND", ("a",))], expected_summary="z" * 32
++            )
++        return {"source": source, "latest": latest, "first": first, "cand": cand}
++
++    def panel(self, operation: Callable[..., Any]) -> tuple[ContentPanel, Announcements]:
++        panel = ContentPanel(self.content, operation)
++        self.window.layout().addWidget(panel)
++        self.panels.append(panel)
++        self.app.processEvents()
++        return panel, Announcements(panel)
++
++    def fault(self, fault: str, session: str) -> None:
++        if fault == "INTENT":  # a claimed reader Job keeps the deletion an intent
++            job = self.jobs.create("summarization", f"{session}-reader-{time.monotonic_ns()}")
++            self.jobs.bind_session(job.job_id, session)
++            held = self.jobs.claim(job.job_id, "reader")
++            self.held_jobs.append((job, held))
++            assert self.library.delete_session(session)["state"] == "DELETE_PENDING"
++        elif fault == "HISTORY":  # an unverifiable deletion history (DHU)
++            self.residue.write_bytes(b"{")
++        elif fault == "GONE":  # nothing blocks: the deletion completes at once
++            assert self.library.delete_session(session)["state"] != "DELETE_PENDING"
++        else:
++            assert fault == "NONE", fault
++
++    def raw(self) -> dict[str, Any]:
++        return raw_content(self.library.db_path)
++
++    def close(self) -> None:
++        if self.residue.exists():
++            self.residue.unlink()
++        for job, held in self.held_jobs:
++            with contextlib.suppress(Exception):
++                self.jobs.fail(job.job_id, held.attempt_id, held.fence, "DONE")
++        for panel in self.panels:
++            panel.close()
++            panel.deleteLater()
++        self.window.close()
++        self.app.processEvents()
++        self.jobs.close()
++        self.content.close()
++        self.library.close()
++
++
++@pytest.fixture
++def world(app: QApplication, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[World]:
++    built = World(app, tmp_path, monkeypatch)
++    try:
++        yield built
++    finally:
++        built.close()
++
++
++def bridge_for(world: World) -> DesktopAI:
++    """The real DesktopAI.operation (thread pool, finished slot) without a MainWindow."""
++    bridge = DesktopAI.__new__(DesktopAI)
++    bridge.window = world.window  # type: ignore[assignment]
++    bridge.busy = False
++    bridge._shutting_down = False
++    bridge._tasks = set()
++    bridge.pool = QThreadPool()
++    bridge.privacy = None  # type: ignore[assignment]
++    bridge._selected_ai_session = None
++    return bridge
++
++
++def view(panel: ContentPanel) -> dict[str, Any]:
++    return {
++        "session": panel.session_id,
++        "revision": panel.revision["revision_id"] if panel.revision else None,
++        "rows": panel.table.rowCount(),
++        "versions": [
++            (panel.versions.itemText(index), panel.versions.itemData(index))
++            for index in range(panel.versions.count())
++        ],
++        "version_index": panel.versions.currentIndex(),
++    }
++
++
++def assert_fact(
++    text: str, tokens: tuple[str, ...], seen: list[str], *, prefix: str | None = None
++) -> None:
++    """The area holds the hand tokens of exactly this fault, announced exactly once."""
++    assert all(token in text for token in tokens), text
++    assert not any(token in text for token in TOKENS if token not in tokens), text
++    if tokens == MISSING:
++        assert "삭제" not in text, text  # a vanished row is no deletion notice (F6)
++    if prefix is not None:
++        assert prefix in text, text
++    assert seen == [text]
++
++
++def assert_no_fact(text: str, seen: list[str]) -> None:
++    assert not any(token in text for token in TOKENS), text
++    assert seen == []
++
++
++# --- panel rows (29) --------------------------------------------------------------------------
++
++
++def run_a(world: World, app: QApplication, fault: str, axis: str | None) -> None:
++    """A: select_candidate -> (worker commit) -> done -> _refresh_candidates; focus restore."""
++    ids = world.session("a", candidate=True)
++    world.window.session = "a"
++    bridge = None
++    written, go = threading.Event(), threading.Event()
++    workers: list[str] = []
++    if axis == "REAL":
++        bridge = bridge_for(world)
++        panel, said = world.panel(bridge.operation)
++        bridge.panel = panel
++        real_select = world.content.select_summary_candidate
++
++        def held_select(*args: Any, **kwargs: Any) -> Any:
++            value = real_select(*args, **kwargs)  # the write commits on the worker thread
++            workers.append(threading.current_thread().name)
++            written.set()
++            assert go.wait(10), "the GUI never released the worker"
++            return value
++
++        world.content.select_summary_candidate = held_select  # type: ignore[method-assign]
++        split = None
++    else:
++        split = Split()
++        panel, said = world.panel(split)
++    panel.load("a")
++    panel.summary_candidates.setCurrentIndex(panel.summary_candidates.findData(ids["cand"]))
++    panel.select_summary_button.setFocus()
++    app.processEvents()
++    assert QApplication.focusWidget() is panel.select_summary_button
++    restores, errors, announced = len(world.restores), len(world.slot_errors), len(said.seen)
++    panel.select_candidate()
++    if bridge is not None:
++        assert pump(app, written.is_set)  # committed on the worker, completion not yet run
++    else:
++        assert split is not None and len(split.held) == 1  # committed, completion held
++    world.fault(fault if fault != "OUTSIDE" else "NONE", "a")
++    if fault == "OUTSIDE":
++
++        def outside(session_id: str) -> Any:
++            raise RuntimeError("G12C outside the read boundary")
++
++        world.content.selection_state = outside  # type: ignore[method-assign]
++    if axis == "U-MOVED":
++        world.other.setFocus()  # the user moved on after confirming
++        app.processEvents()
++        assert QApplication.focusWidget() is world.other
++    snapshot = world.raw()
++    if bridge is not None:
++        go.set()
++        pump(
++            app,
++            lambda: (
++                not bridge.busy
++                and (len(world.restores) > restores or len(world.slot_errors) > errors)
++            ),
++        )
++        bridge.pool.waitForDone(5000)
++        app.processEvents()
++        assert workers and workers[0] != threading.main_thread().name
++        assert bridge.busy is False
++    else:
++        assert split is not None
++        done, value = split.held.pop()
++        deliver(app, lambda: done(value))
++    new_errors = world.slot_errors[errors:]
++    if fault == "OUTSIDE":
++        assert len(new_errors) == 1 and "RuntimeError" in new_errors[0]  # outside: still leaves
++    else:
++        assert new_errors == []
++    assert len(world.restores) - restores == 1  # exactly once, even when the refresh fails (K1)
++    if axis == "U-MOVED":
++        assert QApplication.focusWidget() is world.other  # a late completion never steals focus
++    elif fault == "NONE":
++        # The control's success disables the select button and Qt moves focus on inside the
++        # panel before the restore keeps it there (the BASE success path, outside G-P12c).
++        focused = QApplication.focusWidget()
++        assert focused is not None and panel.isAncestorOf(focused)
++    else:
++        assert QApplication.focusWidget() is panel.select_summary_button  # back on the opener
++    assert world.raw() == snapshot  # the boundary writes nothing (K7)
++    tokens = expected_tokens("A", fault)
++    seen = said.unreadable(announced)
++    if tokens is None:
++        assert_no_fact(panel.candidate_info.text(), seen)
++    else:
++        assert_fact(panel.candidate_info.text(), tokens, seen, prefix=SELECTION_SAVED)
++    # The selection itself was committed before the fault (K7: gone checks only no writes).
++    if fault in ("NONE", "INTENT", "OUTSIDE"):
++        assert [row[2] for row in snapshot["selections"] if row[0] == "a"] == [ids["cand"]]
++    elif fault == "HISTORY":  # the store reads again once the residue is gone
++        world.residue.unlink()
++        assert world.content.selection_state("a")["summary_id"] == ids["cand"]
++
++
++def run_b(world: World, app: QApplication, fault: str) -> None:
++    """B: the version combo -> _version_changed -> store.transcript."""
++    world.session("b", versions=2)
++    panel, said = world.panel(Split())
++    panel.load("b")
++    assert panel.versions.count() == 2
++    shown, shown_index = view(panel)["revision"], panel.versions.currentIndex()
++    other_index = 1 - shown_index
++    other = panel.versions.itemData(other_index)
++    world.fault(fault, "b")
++    world.other.setFocus()
++    app.processEvents()
++    focused, errors, announced = QApplication.focusWidget(), len(world.slot_errors), len(said.seen)
++    snapshot = world.raw()
++    deliver(app, lambda: panel.versions.setCurrentIndex(other_index))
++    assert world.slot_errors[errors:] == []
++    assert QApplication.focusWidget() is focused
++    assert world.raw() == snapshot
++    tokens = expected_tokens("B", fault)
++    seen = said.unreadable(announced)
++    if tokens is None:
++        assert view(panel)["revision"] == other and panel.versions.currentIndex() == other_index
++        assert_no_fact(panel.status.text(), seen)
++        return
++    assert view(panel)["revision"] == shown
++    assert panel.versions.currentIndex() == shown_index  # the combo names what is shown
++    assert panel.versions.itemData(panel.versions.currentIndex()) == shown
++    assert_fact(panel.status.text(), tokens, seen)
++
++
++def run_c1(world: World, app: QApplication, fault: str) -> None:
++    """C1: the same session's poll load (the tick shape, driven by a public call)."""
++    world.session("c", versions=2)
++    panel, said = world.panel(Split())
++    panel.load("c")
++    before = view(panel)
++    world.fault(fault, "c")
++    world.other.setFocus()
++    app.processEvents()
++    focused, errors, announced = QApplication.focusWidget(), len(world.slot_errors), len(said.seen)
++    snapshot = world.raw()
++    deliver(app, lambda: panel.load("c"))
++    assert world.slot_errors[errors:] == []
++    assert QApplication.focusWidget() is focused
++    assert world.raw() == snapshot
++    assert view(panel) == before  # the shown revision, its rows and the combo are kept (K5)
++    tokens = expected_tokens("C1", fault)
++    seen = said.unreadable(announced)
++    if tokens is None:
++        assert_no_fact(panel.status.text(), seen)
++    else:
++        assert_fact(panel.status.text(), tokens, seen)
++        # The same refusal on the same screen is announced once (the G-P12b rule).
++        deliver(app, lambda: panel.load("c"))
++        assert world.slot_errors[errors:] == [] and view(panel) == before
++        assert said.unreadable(announced) == seen
++
++
++def run_c2(world: World, app: QApplication, fault: str) -> None:
++    """C2: switching to another session whose read fails (OBS-3 / Q4)."""
++    world.session("o")
++    world.session("t")
++    panel, said = world.panel(Split())
++    panel.load("o")
++    assert view(panel)["session"] == "o" and "o-FIRST" in panel.claims.toPlainText()
++    world.fault(fault if fault != "OUTSIDE" else "NONE", "t")
++    if fault == "OUTSIDE":
++        real_list = world.content.list_revisions
++
++        def listing(session_id: str, *args: Any, **kwargs: Any) -> Any:
++            if session_id == "t":
++                raise RuntimeError("G12C outside the read boundary")
++            return real_list(session_id, *args, **kwargs)
++
++        world.content.list_revisions = listing  # type: ignore[method-assign]
++    world.other.setFocus()
++    app.processEvents()
++    focused, errors, announced = QApplication.focusWidget(), len(world.slot_errors), len(said.seen)
++    snapshot = world.raw()
++    deliver(app, lambda: panel.load("t"))
++    assert QApplication.focusWidget() is focused
++    assert world.raw() == snapshot
++    seen = said.unreadable(announced)
++    if fault == "OUTSIDE":
++        new_errors = world.slot_errors[errors:]
++        assert len(new_errors) == 1 and "RuntimeError" in new_errors[0]
++        # Nothing was assigned before the reads: the id and the shown content still agree.
++        assert panel.session_id == "o"
++        assert panel.revision is not None and panel.revision["session_id"] == "o"
++        assert seen == []
++        return
++    assert world.slot_errors[errors:] == []
++    assert panel.session_id == "t"
++    tokens = expected_tokens("C2", fault)
++    if tokens is None:
++        assert panel.revision is not None and panel.revision["session_id"] == "t"
++        assert_no_fact(panel.status.text(), seen)
++        return
++    # The listed session is held, shown empty: nothing of session o under t's id (Q4, K11).
++    assert panel.revision is None
++    assert panel.table.rowCount() == 0
++    assert panel.versions.count() == 0
++    assert panel.summary_candidates.count() == 0
++    assert "o-FIRST" not in panel.claims.toPlainText()
++    assert RUN_TRANSCRIPTION not in panel.status.text()
++    assert_fact(panel.status.text(), tokens, seen)
++
++
++def run_d(world: World, app: QApplication, fault: str) -> None:
++    """D: the select-version button reads the active transcript before its operation."""
++    world.session("d", versions=2)
++    split = Split()
++    panel, said = world.panel(split)
++    panel.load("d")
++    assert panel.select_button.isEnabled()
++    world.fault(fault, "d")
++    world.other.setFocus()
++    app.processEvents()
++    focused, errors, announced = QApplication.focusWidget(), len(world.slot_errors), len(said.seen)
++    snapshot = world.raw()
++    deliver(app, panel.select_button.click)
++    assert world.slot_errors[errors:] == []
++    assert QApplication.focusWidget() is focused
++    tokens = expected_tokens("D", fault)
++    seen = said.unreadable(announced)
++    if tokens is None:
++        assert split.started == 1  # the selection operation started
++        assert_no_fact(panel.status.text(), seen)
++        return
++    assert split.started == 0  # no operation without its expectation
++    assert world.raw() == snapshot
++    assert_fact(panel.status.text(), tokens, seen)
++
++
++def run_d2(world: World, app: QApplication, fault: str) -> None:
++    """D2: select_version's completion callback reloads the session (content.py:686, F7)."""
++    world.session("v", versions=2)
++    split = Split()
++    panel, said = world.panel(split)
++    panel.load("v")
++    other_index = 1 - panel.versions.currentIndex()
++    other = panel.versions.itemData(other_index)
++    panel.versions.setCurrentIndex(other_index)
++    app.processEvents()
++    assert view(panel)["revision"] == other
++    panel.select_button.click()
++    app.processEvents()
++    assert len(split.held) == 1  # committed: the older version is now the active one
++    world.fault(fault, "v")
++    before = view(panel)
++    world.other.setFocus()
++    app.processEvents()
++    focused, errors, announced = QApplication.focusWidget(), len(world.slot_errors), len(said.seen)
++    snapshot = world.raw()
++    assert [row[1] for row in snapshot["selections"] if row[0] == "v"] == [other]
++    done, value = split.held.pop()
++    deliver(app, lambda: done(value))
++    assert world.slot_errors[errors:] == []
++    assert QApplication.focusWidget() is focused
++    assert world.raw() == snapshot
++    assert view(panel) == before
++    tokens = expected_tokens("D2", fault)
++    assert tokens is not None
++    assert_fact(panel.status.text(), tokens, said.unreadable(announced))
++
++
++def run_e(world: World, app: QApplication, fault: str) -> None:
++    """E: the edit's saved callback re-reads the edited and the active transcript."""
++    world.session("e")
++    split = Split()
++    panel, said = world.panel(split)
++    panel.load("e")
++    item = panel.table.item(0, 1)
++    assert item is not None
++    item.setText("edited")  # itemChanged -> _edited -> operation(edit_segment, saved)
++    app.processEvents()
++    assert len(split.held) == 1
++    world.fault(fault, "e")
++    world.other.setFocus()
++    app.processEvents()
++    focused, errors, announced = QApplication.focusWidget(), len(world.slot_errors), len(said.seen)
++    snapshot = world.raw()
++    saved, value = split.held.pop()
++    deliver(app, lambda: saved(value))
++    assert world.slot_errors[errors:] == []
++    assert QApplication.focusWidget() is focused
++    assert world.raw() == snapshot
++    assert panel._edit_pending is False
++    tokens = expected_tokens("E", fault)
++    seen = said.unreadable(announced)
++    if tokens is None:
++        assert view(panel)["revision"] == value
++        assert_no_fact(panel.status.text(), seen)
++        return
++    assert_fact(panel.status.text(), tokens, seen, prefix=EDIT_SAVED)
++    if fault in ("INTENT", "HISTORY"):  # the edit itself is on disk (K7)
++        assert (value, "e") in snapshot["revisions"]
++
++
++@pytest.mark.parametrize("row", PANEL_ROWS)
++def test_g12c_panel_row(row: str, world: World, app: QApplication) -> None:
++    path, fault, axis = parse(row)
++    if path == "A":
++        run_a(world, app, fault, axis)
++    elif path == "B":
++        run_b(world, app, fault)
++    elif path == "C1":
++        run_c1(world, app, fault)
++    elif path == "C2":
++        run_c2(world, app, fault)
++    elif path == "D":
++        run_d(world, app, fault)
++    elif path == "D2":
++        run_d2(world, app, fault)
++    else:
++        assert path == "E", row
++        run_e(world, app, fault)
++
++
++# --- text table (outside the 38 rows): the text follows the refusal code, not the class ------
++
++TEXT_TABLE: list[tuple[BaseException, tuple[str, ...]]] = [
++    (StateConflict("Session has a deletion intent"), DELETED),
++    (StateConflict("CONTENT_SESSION_DELETED"), DELETED),
++    (StateConflict("DELETION_HISTORY_UNAVAILABLE"), HISTORY),  # Library raises both classes
++    (ValidationError("DELETION_HISTORY_UNAVAILABLE"), HISTORY),
++    (KeyError("vanished"), MISSING),
++    (StateConflict("CONTENT_SESSION_MISSING"), MISSING),
++    (ValidationError("CONTENT_REVISION_INTEGRITY"), GENERIC),  # damaged: no deletion notice
++    (StateConflict("CONTENT_STORE_CLOSED"), GENERIC),
++]
++
++
++class Refusing:
++    """A store double whose first read refuses with one given exception."""
++
++    def __init__(self, error: BaseException) -> None:
++        self.error = error
++
++    def active_transcript(self, session_id: str) -> Any:
++        raise self.error
++
++
++@pytest.mark.parametrize(
++    ("error", "tokens"), TEXT_TABLE, ids=[repr(error) for error, _ in TEXT_TABLE]
++)
++def test_g12c_text_follows_code(
++    error: BaseException, tokens: tuple[str, ...], app: QApplication
++) -> None:
++    panel = ContentPanel(Refusing(error), Split())  # type: ignore[arg-type]
++    said = Announcements(panel)
++    try:
++        panel.load("x")  # a switch whose first read refuses
++        text = panel.status.text()
++        assert all(token in text for token in tokens), text
++        others = [token for token in TOKENS + GENERIC if token not in tokens]
++        assert not any(token in text for token in others), text
++        if tokens != DELETED and tokens != HISTORY:
++            assert "삭제" not in text, text
++        assert said.unreadable() == [text]
++        assert panel.session_id == "x" and panel.revision is None
++    finally:
++        panel.close()
++        panel.deleteLater()
++        app.processEvents()
++
++
++# --- T rows (3): the real MainWindow._tick -> DesktopAI.tick -> ContentPanel.load ------------
++
++
++@pytest.fixture
++def fake_devices(monkeypatch: pytest.MonkeyPatch) -> None:
++    devices = types.ModuleType("recoryn.capture.devices")
++    devices.probe_device = lambda device, loopback=False: FMT  # type: ignore[attr-defined]
++    monkeypatch.setitem(sys.modules, "recoryn.capture.devices", devices)
++
++
++def forbidden(device: str, loopback: bool) -> Any:
++    pytest.fail("no capture device may be opened by G-P12c")
++
++
++class Rig:
++    """A real MainWindow whose timer the test drives; spies only count and call through."""
++
++    def __init__(
++        self,
++        app: QApplication,
++        root: Path,
++        monkeypatch: pytest.MonkeyPatch,
++        sessions: tuple[str, ...],
++        folder_only: tuple[str, ...] = (),
++    ) -> None:
++        self.app = app
++        self.library = Library(root / "library")
++        setup = ContentStore(self.library)
++        try:
++            for name in sessions:
++                self.library.create_session(name)
++                source = setup.create_transcript(name, SEGMENTS)
++                setup.create_summary(
++                    name, source, [Claim(f"{name}-SUM", ("a",))], expected_transcript=source
++                )
++        finally:
++            setup.close()
++        for name in folder_only:  # a session folder without a catalog row: DIRECTORY_ONLY
++            (self.library.root / "sessions" / name).mkdir(parents=True)
++        self.jobs = JobStore(self.library.db_path)
++        self.held_jobs: list[tuple[Any, Any]] = []
++        self.slot_errors: list[str] = []
++        monkeypatch.setattr(
++            sys, "excepthook", lambda kind, value, tb: self.slot_errors.append(repr(value))
++        )
++        monkeypatch.setattr(
++            QMessageBox, "question", staticmethod(lambda *a, **k: QMessageBox.StandardButton.Yes)
++        )
++        self.residue = self.library.root / "deletion-journal" / RESIDUE
++        self.window = MainWindow(self.library, recorder=DesktopRecorder(self.library, forbidden))
++        self.window.timer.stop()  # the test delivers each tick through a Qt slot
++        assert self.settle(), "the window did not settle after construction"
++        self.ai = self.window.ai_bridge
++        self.panel = self.ai.panel
++        self.said = Announcements(self.panel)
++        self.events: list[str] = []
++        real_load = self.panel.load
++        real_tick = self.ai.tick
++        real_live = self.ai._live_tick
++        real_status = self.panel.show_ai_status
++        events = self.events
++
++        def load(session_id: str) -> None:
++            events.append("load:" + session_id)
++            try:
++                real_load(session_id)
++            except Exception:
++                events.append("load-raised")
++                raise
++            events.append("load-end")
++
++        def tick() -> None:
++            events.append("tick")
++            try:
++                real_tick()
++            except Exception:
++                events.append("tick-raised")
++                raise
++            events.append("tick-end")
++
++        def live_tick() -> None:
++            events.append("live")
++            real_live()
++
++        def show_ai_status(status: Any) -> None:
++            events.append("ai_status")
++            real_status(status)
++
++        self.panel.load = load  # type: ignore[method-assign]
++        self.ai.tick = tick  # type: ignore[method-assign]
++        self.ai._live_tick = live_tick  # type: ignore[method-assign]
++        self.panel.show_ai_status = show_ai_status  # type: ignore[method-assign]
++
++    def settle(self, timeout: float = 10.0) -> bool:
++        w = self.window
++        return pump(
++            self.app,
++            lambda: (
++                not (
++                    w.busy
++                    or w._inventory_loading
++                    or w._pending_loading
++                    or w._history_tasks
++                    or w._inventory_tasks
++                    or w._pending_tasks
++                    or w._policy_tasks
++                )
++            ),
++            timeout,
++        )
++
++    def select(self, session: str) -> None:
++        for row in range(self.window.sessions.count()):
++            item = self.window.sessions.item(row)
++            if item.data(Qt.ItemDataRole.UserRole) == session:
++                self.window.sessions.setCurrentItem(item)
++                self.app.processEvents()
++                return
++        raise AssertionError(f"session {session} is not listed")
++
++    def tick(self) -> list[str]:
++        """One MainWindow._tick delivered as the 250 ms timer delivers it (a Qt slot)."""
++        mark = len(self.events)
++        QTimer.singleShot(0, self.window._tick)
++        assert pump(
++            self.app, lambda: any(e in ("tick-end", "tick-raised") for e in self.events[mark:])
++        )
++        return self.events[mark:]
++
++    def reader_job(self, session: str) -> None:
++        job = self.jobs.create("summarization", f"{session}-reader-{time.monotonic_ns()}")
++        self.jobs.bind_session(job.job_id, session)
++        self.held_jobs.append((job, self.jobs.claim(job.job_id, "reader")))
++
++    def close(self) -> None:
++        if self.residue.exists():
++            self.residue.unlink()
++        for job, held in self.held_jobs:
++            with contextlib.suppress(Exception):
++                self.jobs.fail(job.job_id, held.attempt_id, held.fence, "DONE")
++        window = self.window
++        window.timer.stop()
++        pump(self.app, lambda: not window.busy, 10)
++        window.close()
++        self.settle(10)
++        window.close()
++        pump(self.app, lambda: window._closing, 10)
++        window.deleteLater()
++        self.app.processEvents()
++        self.jobs.close()
++        self.library.close()
++
++
++@pytest.fixture
++def rig_factory(
++    app: QApplication, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fake_devices: None
++) -> Iterator[Callable[..., Rig]]:
++    built: list[Rig] = []
++
++    def make(*sessions: str, folder_only: tuple[str, ...] = ()) -> Rig:
++        rig = Rig(app, tmp_path, monkeypatch, sessions, folder_only)
++        built.append(rig)
++        return rig
++
++    try:
++        yield make
++    finally:
++        for rig in built:
++            rig.close()
++
++
++def assert_tick_completed(events: list[str], loaded: str) -> None:
++    """K6: the oracle sits inside DesktopAI.tick, so a reordered or isolated MainWindow._tick
++    (X1-TICK-FIX, GS-P01b C-R4) cannot make these rows pass without the panel boundary."""
++    assert events.count("load:" + loaded) == 1
++    assert "load-raised" not in events and "tick-raised" not in events
++    assert events.index("load-end") > events.index("load:" + loaded)
++    assert events.count("live") == 1 and events.index("live") > events.index("load-end")
++    assert events[-1] == "tick-end"
++
++
++@pytest.mark.parametrize("row", TICK_ROWS)
++def test_g12c_tick_row(row: str, rig_factory: Callable[..., Rig]) -> None:
++    path, fault, axis = parse(row)
++    assert axis == "T"
++    if path == "C3":
++        rig = rig_factory("o", folder_only=("f",))
++        rig.select("o")
++        rig.tick()  # absorb the selection's key
++        rig.select("f")  # "폴더만 있음": the selection slot disables the panel, loads nothing
++        assert rig.panel.session_id == "o" and not rig.panel.isEnabled()
++        session = "f"
++    else:
++        rig = rig_factory("s")
++        if fault == "HISTORY":
++            rig.reader_job("s")  # a running Job before the residue; its ACK changes the key
++        rig.select("s")
++        rig.tick()
++        session = "s"
++    before = view(rig.panel)
++    warning = rig.window.warning.text()
++    if fault == "INTENT":
++        rig.reader_job("s")
++        assert rig.library.delete_session("s")["state"] == "DELETE_PENDING"
++    elif fault == "HISTORY":
++        rig.residue.write_bytes(b"{")
++        assert not any(e.startswith("load:") for e in rig.tick())  # the key holds: no load
++        job, held = rig.held_jobs.pop()
++        rig.jobs.fail(job.job_id, held.attempt_id, held.fence, "TASK_FAILED")
++    errors, announced = len(rig.slot_errors), len(rig.said.seen)
++    events = rig.tick()
++    assert rig.slot_errors[errors:] == []
++    assert_tick_completed(events, session)
++    assert rig.window.warning.text() == warning  # the notice stays on the panel (GS-P01c)
++    tokens = expected_tokens(path, fault)
++    assert tokens is not None
++    assert_fact(rig.panel.status.text(), tokens, rig.said.unreadable(announced))
++    if path == "C3":
++        assert rig.panel.session_id == "f" and rig.panel.revision is None
++        assert rig.panel.table.rowCount() == 0 and rig.panel.versions.count() == 0
++    else:
++        assert view(rig.panel) == before  # the same session's view is kept (K5)
++        # The tick went on to show the Job's AI status after the failed load (K6).
++        assert "ai_status" in events[events.index("load-end") :]
++
++
++def selection_idle(window: MainWindow) -> bool:
++    """GS-P01b's selection read (reader pool) has finished and nothing newer waits."""
++    return not window._selection_tasks and window._selection_requested is None
++
++
++def shows_no_previous_session(rig: Rig) -> None:
++    panel = rig.panel
++    assert panel.revision is None and panel.table.rowCount() == 0
++    assert panel.versions.count() == 0 and panel.summary_candidates.count() == 0
++    assert "o-SUM" not in panel.claims.toPlainText()
++
++
++@pytest.mark.parametrize("row", COMBINED_ROWS)
++def test_g12c_combined_row(row: str, rig_factory: Callable[..., Rig]) -> None:
++    """decisions-r3 on the publish-order stack (main -> X1 -> GS-P01b -> G-P12c): selecting t
++    loads it and the load absorbs the deletion refusal (C2), so the main.py guard stays quiet;
++    GS-P01b's selection read of t then refuses and resets the panel (AP-1, session None). The
++    worker is held so that each order is one row: AP1-T (the reset first, the tick's load of t
++    last: C2's notice is final) and T-AP1 (the tick's load first, the reset last: the neutral
++    no-session text is final). Neither order may show the empty transcript's run prompt, and
++    the final status keeps the deletion fact."""
++    path, fault, axis = parse(row)
++    assert (path, fault) == ("C2", "INTENT") and axis in ("AP1-T", "T-AP1")
++    rig = rig_factory("o", "t")
++    window, panel = rig.window, rig.panel
++    rig.select("o")
++    rig.tick()
++    assert pump(rig.app, lambda: selection_idle(window))
++    assert panel.session_id == "o" and "o-SUM" in panel.claims.toPlainText()
++    rig.reader_job("t")
++    assert rig.library.delete_session("t")["state"] == "DELETE_PENDING"  # t is still listed
++    warning = window.warning.text()
++    errors, announced, mark = len(rig.slot_errors), len(rig.said.seen), len(rig.events)
++    gate = threading.Event()
++    reads: list[str] = []
++    real_read = window._read_selection
++
++    def held_read(session_id: str) -> Any:
++        reads.append(session_id)
++        assert gate.wait(10), "the held selection read was never released"
++        return real_read(session_id)
++
++    window._read_selection = held_read  # type: ignore[method-assign]
++    try:
++        rig.select("t")
++        selected = rig.events[mark:]
++        # The load ran and absorbed the refusal: C2 with t's deletion notice, once.
++        assert selected.count("load:t") == 1 and "load-end" in selected, selected
++        assert "load-raised" not in selected, selected
++        assert panel.session_id == "t"
++        assert RUN_TRANSCRIPTION not in panel.status.text()
++        assert_fact(panel.status.text(), DELETED, rig.said.unreadable(announced))
++        if axis == "AP1-T":
++            gate.set()
++            assert pump(rig.app, lambda: selection_idle(window))  # the read refuses: AP-1
++            assert panel.session_id is None and not panel.isEnabled()
++            assert panel.status.text() == NEUTRAL  # never the run prompt without a session
++            shows_no_previous_session(rig)
++            events = rig.tick()  # the tick loads t again and that read refuses (C2)
++            assert_tick_completed(events, "t")
++            assert panel.session_id == "t"
++            # A new screen of t: its notice is announced again (the G-P12b version rule).
++            notices = rig.said.unreadable(announced)
++            assert len(notices) == 2 and all(DELETED[0] in notice for notice in notices)
++            assert notices[1] == panel.status.text()
++            final_notice = True
++        else:
++            events = rig.tick()  # the tick's load of t refuses first (C2 again, same screen)
++            assert_tick_completed(events, "t")
++            assert panel.session_id == "t"
++            assert RUN_TRANSCRIPTION not in panel.status.text()
++            gate.set()
++            assert pump(rig.app, lambda: selection_idle(window))  # the reset comes last
++            assert panel.session_id is None
++            assert panel.status.text() == NEUTRAL
++            assert len(rig.said.unreadable(announced)) == 1  # the neutral text is not announced
++            final_notice = False
++    finally:
++        gate.set()
++        del window._read_selection
++    assert reads == ["t"]
++    status = panel.status.text()
++    # decisions-r3: no run prompt, and the deletion fact survives in either final state.
++    assert RUN_TRANSCRIPTION not in status
++    assert (DELETED[0] in status) if final_notice else (status == NEUTRAL)
++    assert "삭제" in status
++    shows_no_previous_session(rig)
++    assert not panel.isEnabled()
++    assert window.warning.text() == warning
++    assert rig.slot_errors[errors:] == []
++
++
++# --- no-session rows (decisions-r3 N1/N2): the panel's own empty texts -------------------------
++
++
++def run_n_guard(rig: Rig) -> None:
++    """P2: the load of t raises outside the panel's set (sqlite3); the main.py selection guard
++    resets the panel (GS-P01b AP-1). The tick's load of t fails again, isolated by X1."""
++    window, panel = rig.window, rig.panel
++    rig.select("o")
++    rig.tick()
++    assert pump(rig.app, lambda: selection_idle(window))
++    store = panel.store
++    real = store.active_transcript
++    hits: list[str] = []
++
++    def refusing(session_id: str, *args: Any, **kwargs: Any) -> Any:
++        if session_id == "t":
++            hits.append(session_id)
++            raise sqlite3.OperationalError("database is locked")
++        return real(session_id, *args, **kwargs)
++
++    store.active_transcript = refusing  # type: ignore[method-assign]
++    errors, announced, mark = len(rig.slot_errors), len(rig.said.seen), len(rig.events)
++    rig.select("t")
++    assert pump(rig.app, lambda: selection_idle(window))
++    assert "load-raised" in rig.events[mark:]  # the guard, not the panel, caught it
++    assert panel.session_id is None and not panel.isEnabled()
++    assert panel.status.text() == NEUTRAL
++    assert window.details.toPlainText() == SELECTION_SAFE
++    events = rig.tick()
++    assert "load:t" in events and "load-raised" in events  # fails again, isolated (X1)
++    assert panel.session_id is None and panel.status.text() == NEUTRAL
++    assert len(hits) >= 2  # the injection point was reached by both loads
++    assert rig.said.unreadable(announced) == []  # outside the set: no unreadable notice
++    assert rig.slot_errors[errors:] == []
++
++
++def run_n_delete(rig: Rig) -> None:
++    """P3: the selected session is deleted; main.py _delete_result resets the panel."""
++    window, panel = rig.window, rig.panel
++    rig.select("s")
++    rig.tick()
++    assert pump(rig.app, lambda: selection_idle(window))
++    assert panel.session_id == "s"
++    errors, announced = len(rig.slot_errors), len(rig.said.seen)
++    window.delete_selected()  # QMessageBox.question answers Yes (Rig)
++    assert rig.settle(15)
++    assert pump(rig.app, lambda: selection_idle(window))
++    rig.tick()
++    listed = [
++        window.sessions.item(index).data(Qt.ItemDataRole.UserRole)
++        for index in range(window.sessions.count())
++    ]
++    assert listed == ["o"] and window.selected_session() is None
++    assert window.warning.text() == DELETE_DONE
++    assert panel.session_id is None
++    assert panel.status.text() == NEUTRAL
++    assert rig.said.unreadable(announced) == []
++    assert rig.slot_errors[errors:] == []
++
++
++def run_n_empty(rig: Rig) -> None:
++    """N2 control: a live session without a revision keeps the run prompt."""
++    window, panel = rig.window, rig.panel
++    rig.library.create_session("e")
++    window.refresh_sessions()
++    assert rig.settle()
++    errors, announced = len(rig.slot_errors), len(rig.said.seen)
++    rig.select("e")
++    assert pump(rig.app, lambda: selection_idle(window))
++    events = rig.tick()
++    assert "load:e" in events and "load-end" in events
++    assert panel.session_id == "e" and panel.revision is None
++    assert panel.status.text() == RUN_PROMPT
++    assert rig.said.unreadable(announced) == []
++    assert rig.slot_errors[errors:] == []
++
++
++@pytest.mark.parametrize("row", [row for row in NO_SESSION_ROWS if row.endswith("-T")])
++def test_g12c_no_session_row(row: str, rig_factory: Callable[..., Rig]) -> None:
++    path, fault, axis = parse(row)
++    assert (path, axis) == ("N", "T")
++    if fault == "GUARD":
++        run_n_guard(rig_factory("o", "t"))
++    elif fault == "DELETE":
++        run_n_delete(rig_factory("o", "s"))
++    else:
++        assert fault == "EMPTY", row
++        run_n_empty(rig_factory("o"))
++
++
++@pytest.mark.parametrize("row", [row for row in NO_SESSION_ROWS if not row.endswith("-T")])
++def test_g12c_no_session_panel(row: str, world: World, app: QApplication) -> None:
++    """G12C-N-PANEL (P4): the rule itself, as main.py's resets drive the panel members."""
++    assert parse(row) == ("N", "PANEL", None)
++    world.session("a")
++    panel, said = world.panel(Split())
++    panel.load("a")
++    errors = len(world.slot_errors)
++    panel.session_id = None  # what _disable_panel / _delete_result do before show_transcript
++    panel.show_transcript(None)
++    assert panel.status.text() == NEUTRAL
++    panel.session_id = "a"  # a live session that truly has no revision keeps the prompt
++    panel.show_transcript(None)
++    assert panel.status.text() == RUN_PROMPT
++    assert said.unreadable() == []
++    assert world.slot_errors[errors:] == []

@@ -1,0 +1,1 @@
+{"file": "src/recoryn/storage/_library_db.py", "old": "            if self.state != \"OPEN\" or len(self._idle_readers) >= self._READ_POOL_LIMIT:\n", "new": "            if len(self._idle_readers) >= self._READ_POOL_LIMIT:\n"}

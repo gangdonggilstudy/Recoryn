@@ -1,0 +1,6 @@
+[
+ "tests/unit/test_library_db_lanes.py::test_management_preflight_reuse",
+ "tests/unit/test_library_db_lanes.py::test_library_db_path_check_cost",
+ "tests/property/test_pending_deletion_case_space.py::test_depth4_shards_partition_the_depth",
+ "tests/property/test_pending_deletion_case_space.py::test_declared_trace_denominator_is_complete_and_unique"
+]
