@@ -907,3 +907,67 @@ G-P13b 후보는 모두 S3이고 제품 결함이 아닌 시험 범위다. 같�
   - c-f는 이 규칙을 고정하지 않는다. "draft"를 활성 transcript가 아니라 `list_revisions(session, "transcript")` 생성 순서의 마지막 `kind == "draft"`로 읽는다.
   - F-01만 둘째 draft가 선택됨을 단언한다. 자기 base를 이어 쓰는 경우이기 때문이다.
 - **정책 변경은 별도 후속 DEF-G13B-LIVESEL이다(c-f 밖).** 검토할 안은 "선택된 것이 편집되지 않은 이전 live draft이면 새 scope draft를 따른다"다. 채택하면 `app/ai.py:473-479`를 고치는 S2급 제품 단위다.
+
+## §G-P13b-a (대기 봉인 사본의 해제 조건, 기준 `8e4e533`)
+
+상태: **구현(기능·오류 수정), r2: pB 비작성자 검토 R1 ACCEPTABLE(S3 1, GPA-PB-01) 반영, 작성자 게이트 통과**. 작성 rcy-claude-p9(root 배정 r60·r71). 근거는 계약 G-P13b r2 단위 a(`build/g-p13b-contract/r2/`)와 판정 `decisions-r1.json`·`decisions-r2.json`이다. 위의 모든 절은 bytes 그대로 두고 이 절만 추가했다. 경우의 수는 코드보다 먼저 봉인했다(`build/g-p13b-a/case-space.md`).
+
+### 1. 바뀐 동작
+
+| 항목 | 전(HEAD) | 후 |
+| --- | --- | --- |
+| G13R1-01 공간 | 대기 사본은 공간과 무관하게 남는다 | UI tick의 `refresh_cleanup`이 `release_low_space()`를 먼저 부른다. 이 함수는 대기 봉인 사본마다 그 사본 폴더의 볼륨을 조회한다. `free < max(1 GiB, 10 %) − 256 MiB`이거나 조회가 OSError이면 그 사본을 닫는다. 모든 조회가 닫기보다 먼저라, 낮은 볼륨의 대기 사본은 한 번에 모두 닫힌다. 그다음 정리 대기 수를 센다 |
+| G13R1-02 이름 목록 | 재사용 때 원본만 다시 본다 | 재사용 직전에 사본 폴더의 이름 목록을 소유 이름과 대조한다(`listdir` OSError도 불일치). 판정과 표 제거는 한 lock 구간에서 한다. 대기 사본은 retire한 뒤 새로 복제해 이번 Job을 진행한다. 쓰는 중인 사본이면 복제 없이 `MODEL_CHECKSUM_MISMATCH/BUNDLE_CHANGED`로 거부한다. 그 사본은 마지막 release 뒤 다음 획득에서 retire된다 |
+| 예비량 식 | `_reserve` 안에 한 번 | `_reserve_bytes(total)` 한 벌을 `_reserve`와 해제가 함께 쓴다. `_reserve` 동작은 그대로다(X-14) |
+| G13R1-03 수명 규칙 | 시험 없음(MY8·MY1 생존) | 제품은 그대로다. A-S 4행이 두 변이를 죽인다 |
+
+- **사용 중 사본.** 어떤 해제 경로도 닫지 않는다. 해제 함수는 사용 중 사본을 조회조차 하지 않는다. 조회 중에 Job이 가져간 사본은 lock 안 재확인(`users == 0`이고 같은 객체)으로 남는다.
+- **hysteresis.** 복제는 `free ≥ size + reserve`를 요구한다. 복제 직후 free는 `reserve − 할당 여유` 이상이다. 할당 여유는 파일 수 × cluster 크기 이하로, Whisper 8개 × 2 MiB = 16 MiB 이하다. 그래서 복제 직후에는 해제되지 않는다. 사용자가 공간을 비우기 전에는 해제와 복제가 되풀이되지 않는다(A-19).
+  - **봉인 뒤 정정.** case-space §1은 Whisper 8개를 "필수 3 + 선택 3 + license 2"로 적었다. 맞는 내역은 "필수 3 + 선택 최대 2(두 vocabulary 동시 거부) + license 최대 3"이다. 합계와 결론은 같다.
+- **볼륨.** 제품은 TEMP에 복제하므로 조회하는 곳은 TEMP 볼륨이다. TEMP와 녹음 라이브러리가 다른 볼륨이면 해제해도 녹음 공간은 늘지 않는다(OBS-13b-4).
+
+### 2. 행(A 22: 계약 cases r2 a.3의 21행 + r2의 A-22)
+
+- unit 19(`tests/unit/test_manual_models.py`, G13B-A-01~19)
+- ui 3(`tests/ui/test_manual_model_ui.py`, G13B-A-20~22, `world.bridge.tick()` 구동)
+- **A-22(r2, GPA-PB-01).** 판정 O-1(해제 → 정리 대기 집계)을 고정한다. 남의 파일(`stray.tmp`)이 든 대기 사본을 낮은 free에서 tick 1회로 닫으면 `CLEANUP_PENDING`이 되고, 그 같은 tick의 `cleanup_status`가 "임시 모델 사본 정리 대기 1개 — 다음 정리 때 다시 시도합니다"다. stray를 지운 뒤 `release_idle() == 0`이고 다음 tick의 문구는 빈 문자열이다. r1의 A-20은 사본이 깨끗이 지워져 집계가 순서와 무관하게 0이었으므로 이 순서를 가르지 못했다.
+- **재사용 경로의 "불일치이고 다른 객체" 갈래.** 다른 획득이 그 record를 retire한 직후 이름 목록을 읽는 좁은 경쟁에서만 생긴다. 판정 R2-01대로 이번 Job을 `MODEL_CHECKSUM_MISMATCH/BUNDLE_CHANGED`로 거부한다(안전 측, 재시도로 풀림). 결정적 트리거가 없어 행은 없다.
+
+손 경계(GiB = 2³⁰, MiB = 2²⁰):
+
+| 볼륨 | total | reserve | 유지(free = reserve − 256 MiB) | 해제(1 byte 아래) |
+| --- | ---: | ---: | ---: | ---: |
+| 최소값 지배 | 4294967296 | 1073741824 | 805306368 | 805306367 |
+| 비율 지배 | 107374182400 | 10737418240 | 10468982784 | 10468982783 |
+
+- **seam.** `Space(ArtifactIo)`가 경로 선택형 free, `listdir`·`disk_usage` 오류, 복제 수, 일회성 hook을 제공한다. hook은 첫 `disk_usage`, 첫 `remove`, 감싼 Guard의 첫 `release` 진입이다. hook은 준비 획득 뒤에 건다. 경쟁 hook 안의 획득은 별도 스레드에서 `join(5)`로 기다린다.
+
+### 3. 작성자 게이트
+
+- **실행 tree.** r1은 `git archive 8e4e533` 488파일, r2는 main `8a11ecf` 496파일을 blob id로 대조하고 후보 코드·시험 4파일을 덮었다(`8a11ecf`까지 단위 a 대상 중 바뀐 파일은 `ui/ai_bridge.py`뿐이고 tick → `refresh_cleanup` 결선은 그대로). 실행기는 `build/g-p13b-a/work/run_tests.py`(r1)와 `build/g-p13b-a/r2/work/run_tests.py`(r2)이고, 기록은 각 `runs/<label>/`다. 각 실행은 1회이고 자동 retry는 0이다.
+
+| 게이트 | LF | CRLF |
+| --- | --- | --- |
+| 두 모듈 전체(`tests/unit/test_manual_models.py`, `tests/ui/test_manual_model_ui.py`), r1 | 1171/1171(22.1초) | 1171/1171(23.4초) |
+| 같은 두 모듈, r2(`8a11ecf`, A-22 포함) | 1172/1172(19.0초) | 1172/1172(17.9초) |
+| 수집 ID | r1 G13B-A-01~21, r2 G13B-A-01~22(계약 21행 + A-22), skip 0 | 같다 |
+| 관련 4모듈(`tests/integration/test_model_bundle.py`, `tests/unit/test_diarization.py`, `tests/integration/test_diarization_independent.py`, `tests/unit/test_inference.py`) | 598/598(41.4초) | 598/598(36.7초) |
+| 정적(tree 안) | ruff check·format(변경 4파일), `mypy src/recoryn scripts packaging` 100파일 0 issue | — |
+| CI core job 전체(CRLF checkout, coverage 예산) | root 원격 CI gate `167ceb5`(r1 후보, branch `task/g-p13b-a-gate`): core3.11·3.13·optional 모두 success(root 통지). r2는 시험 1행만 더했다 | |
+
+**변이(HEAVY 승인 1건, 2026-12-23, 21개를 순차 실행해 475.6초).** 변이마다 두 모듈 전체를 한 프로세스로 돌렸다.
+
+| 결과 | 변이 → 실패한 계약 검출 행 |
+| --- | --- |
+| 필수 19/19 KILLED | MY8 → A-01·02, MY1 → A-03, MLA-1 → A-05·08·09, MLA-2 → A-06, MLA-3 → A-10·12, MLA-4 → A-11·13·20, MLA-5 → A-14, MLA-6 → A-15·21, MLA-7 → A-10·12, MLA-8 → A-20, MLA-9 → A-15·21, MLA-10 → A-17, MLA-11 → A-07, MLA-12 → A-07, MLA-13 → A-13, MLA-14 → A-11, MLA-15 → A-16, MLA-16 → A-11·13, MLA-17 → A-18 |
+| 선택 MLA-19 KILLED | A-04(그리고 A-16) |
+| 선택 MLA-10b SURVIVED | 해제의 표 제거가 `users`만 다시 보고 객체 동일성은 보지 않는 부분 변형이다. 같은 record에 다른 `_Use`가 들어오려면 그 사이에 retire와 재복제가 끝나야 하는데, 결정적 트리거가 없다(검토 r2 O-3, 예상대로 생존) |
+| r2 PB-O1 KILLED(A-22에서만) | 검토자 변이: `refresh_cleanup`의 `release_low_space()`와 `cleanup_pending()` 순서를 뒤집음. r2 두 모듈 1172행 중 A-22만 FAIL(같은 tick 문구가 빈 문자열). r1에서는 1171행이 모두 통과했다(GPA-PB-01) |
+| 선택 MLA-18 미생성 | 조회를 lock 안에서 하는 결함이다. hook이 실패하면 모듈 lock이 풀리지 않아 같은 프로세스의 나머지 시험이 멈출 수 있다. 그래서 만들지 않았다 |
+
+- 실행 전 L34를 확인했다. 실행 중 최저값은 RAM 8.2 GB, commit 4.9 GB였다. TEMP 잔여는 0이다.
+- **남은 위험·미검증.**
+  - 실제 수 GB 사본 해제의 UI 스레드 시간(D5 A)은 재지 않았다.
+  - 실제 NTFS cluster 할당 여유는 실측하지 않았다(상한 추정).
+  - TEMP와 녹음 라이브러리가 다른 볼륨이면 해제해도 녹음 공간은 늘지 않는다.
+  - 실제 모델·STT·네트워크는 쓰지 않았다.

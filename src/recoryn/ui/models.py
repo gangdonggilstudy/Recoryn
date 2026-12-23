@@ -768,9 +768,11 @@ class ModelPanel(QWidget):
         self.preview_model(Path(snapshot.root))
 
     def refresh_cleanup(self) -> None:
-        """Show copies whose cleanup failed ("임시 모델 사본 정리 대기"), G13R-07."""
-        from recoryn.models._artifact_io import cleanup_pending
+        """Release idle copies on a short volume (G13R1-01), then show copies whose
+        cleanup failed ("임시 모델 사본 정리 대기"), G13R-07."""
+        from recoryn.models._artifact_io import cleanup_pending, release_low_space
 
+        release_low_space()  # first, so its failed cleanups are counted below
         count = cleanup_pending()
         text = f"임시 모델 사본 정리 대기 {count}개 — 다음 정리 때 다시 시도합니다" if count else ""
         if self.cleanup_status.text() != text:
