@@ -1070,8 +1070,9 @@ def test_g12c_combined_row(row: str, rig_factory: Callable[..., Rig]) -> None:
 
 
 def run_n_guard(rig: Rig) -> None:
-    """P2: the load of t raises outside the panel's set (sqlite3); the main.py selection guard
-    resets the panel (GS-P01b AP-1). The tick's load of t fails again, isolated by X1."""
+    """P2: the load of t raises outside the panel's set (a plain ValueError: UI-S3-AB moved
+    sqlite3/OSError into the set, OBS-G12C-1); the main.py selection guard resets the panel
+    (GS-P01b AP-1). The tick's load of t fails again, isolated by X1."""
     window, panel = rig.window, rig.panel
     rig.select("o")
     rig.tick()
@@ -1083,7 +1084,7 @@ def run_n_guard(rig: Rig) -> None:
     def refusing(session_id: str, *args: Any, **kwargs: Any) -> Any:
         if session_id == "t":
             hits.append(session_id)
-            raise sqlite3.OperationalError("database is locked")
+            raise ValueError("fixture: outside the panel's set")
         return real(session_id, *args, **kwargs)
 
     store.active_transcript = refusing  # type: ignore[method-assign]
