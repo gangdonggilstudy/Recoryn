@@ -237,13 +237,11 @@ def checkpoint_image(checkpoints, tracks, stage):
 C = list(product((1, 2), range(1, 14), ("kill", "sync-prefix", "tear")))
 
 
-@pytest.mark.parametrize("tracks,stage,persistence", C, ids=[f"G17-C-{i:03}" for i in range(1, 79)])
-def test_strict_crash_prefix_recovery_and_no_original_overwrite(
-    tmp_path, checkpoints, tracks, stage, persistence
-):
-    source, observed = checkpoint_image(checkpoints, tracks, stage)
-    root = tmp_path / "copy"
-    shutil.copytree(source, root)
+T1_REFUSAL = "T1: a writer with journaled records lost audio.pcm or blocks.jsonl"
+
+
+def crash_expectations(root, observed, tracks, persistence):
+    """Per-writer oracle on one faulted copy: (expected sequences per track, optional)."""
     expected = {t: [] for t in ("mic", "system")[:tracks]}
     optional = set()
     for info in observed["writers"]:
@@ -255,6 +253,12 @@ def test_strict_crash_prefix_recovery_and_no_original_overwrite(
             path / "blocks.jsonl",
             path / "descriptor.json",
         )
+        if not (pcm.exists() and journal.exists()):
+            # The kill can land between this writer's audio.pcm and blocks.jsonl creation:
+            # its _open runs without the checkpoint's freeze, after the snapshot. Nothing
+            # of it was journaled at the snapshot, so it keeps no sequence (FIX-R21).
+            assert info["records"] == [], T1_REFUSAL
+            continue
         pcm_limit, journal_limit = pcm.stat().st_size, journal.stat().st_size
         if persistence != "kill":
             for file, limit in ((pcm, info["pcm_sync"]), (journal, info["journal_sync"])):
@@ -272,6 +276,17 @@ def test_strict_crash_prefix_recovery_and_no_original_overwrite(
         for sequence, journal_end, pcm_end in info["records"]:
             if journal_end <= journal_limit and pcm_end <= pcm_limit:
                 expected[info["track"]].append(sequence)
+    return expected, optional
+
+
+@pytest.mark.parametrize("tracks,stage,persistence", C, ids=[f"G17-C-{i:03}" for i in range(1, 79)])
+def test_strict_crash_prefix_recovery_and_no_original_overwrite(
+    tmp_path, checkpoints, tracks, stage, persistence
+):
+    source, observed = checkpoint_image(checkpoints, tracks, stage)
+    root = tmp_path / "copy"
+    shutil.copytree(source, root)
+    expected, optional = crash_expectations(root, observed, tracks, persistence)
     for values in expected.values():
         values.sort()
         assert values in ([0], [0, 1])
@@ -299,6 +314,25 @@ def test_strict_crash_prefix_recovery_and_no_original_overwrite(
         assert all((root / p).read_bytes() == data for p, data in originals.items())
         health = library.capture_health("s")
         assert health["health_schema_version"] == 2 and health["has_unknown"] is True
+
+
+@pytest.mark.parametrize("lost", ["blocks.jsonl", "audio.pcm"], ids=["journal", "pcm"])
+def test_t1_refuses_a_recorded_writer_without_its_files(tmp_path, checkpoints, lost):
+    """G17-T1-NEG (U2P-R-21, FIX-R22): the T1 tolerance covers only a writer that had
+    journaled nothing at the snapshot; a recorded writer missing a file is a real loss."""
+    source, observed = checkpoint_image(checkpoints, 2, 10)
+    root = tmp_path / "copy"
+    shutil.copytree(source, root)
+    recorded = next(
+        info
+        for info in observed["writers"]
+        if info["records"]
+        and (root / info["location"] / "audio.pcm").exists()
+        and (root / info["location"] / "blocks.jsonl").exists()
+    )
+    (root / recorded["location"] / lost).unlink()
+    with pytest.raises(AssertionError, match=T1_REFUSAL):
+        crash_expectations(root, observed, 2, "kill")
 
 
 WRITE_FAULTS = list(
