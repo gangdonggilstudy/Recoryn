@@ -34,9 +34,9 @@ ENTRY_STATES = (PRESENT, ABSENT_DEFAULT, ABSENT)
 
 # Whisper (faster-whisper files mapping): required, optional and license inputs.
 WHISPER_REQUIRED = ("config.json", "model.bin", "tokenizer.json")
-# G13R-01: the pinned faster-whisper 1.2.1 fetches its own models with "vocabulary.*"
-# (faster_whisper/utils.py download_model allow_patterns), so both vocabulary forms are
-# optional loader inputs; a folder holding both is ambiguous and refused.
+# G13R-01: the pinned faster-whisper 1.2.1 fetches "vocabulary.*" (utils.py download_model
+# allow_patterns), so either form is optional. With both, CTranslate2 uses json, ignores txt;
+# G13 refuses both by policy: an unused file never enters the digest (G13R1-04).
 WHISPER_OPTIONAL = ("preprocessor_config.json", "vocabulary.json", "vocabulary.txt")
 WHISPER_VOCABULARIES = ("vocabulary.json", "vocabulary.txt")
 # License files are matched case-insensitively and recorded under their real name.
