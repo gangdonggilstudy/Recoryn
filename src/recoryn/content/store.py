@@ -6,17 +6,18 @@ import hashlib
 import html
 import json
 import sqlite3
+import threading
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
-from typing import Any
+from typing import Any, NoReturn
 from uuid import uuid4
 
 from recoryn.domain import StateConflict, ValidationError
 from recoryn.jobs import AttemptRecord, JobStore
 from recoryn.storage import Library
-from recoryn.storage._coordination import root_mutex
+from recoryn.storage import _library_db as _sql
 
 from .models import Claim, Segment, identifier, text_value
 
@@ -279,15 +280,17 @@ class ContentStore:
         if not isinstance(library, Library):
             raise ValidationError("CONTENT_LIBRARY_REQUIRED")
         self.library = library
-        self._mutex = root_mutex(library.root)
+        self._mutex = threading.RLock()
+        self._sql_local = threading.local()
+        self._sql_owner: _sql._DatabaseOwner | None = None
         self._closed = False
-        with self._mutex:
-            library.check_local_catalog()  # Construction is not management/publication permission.
-            self._db = sqlite3.connect(
-                library.db_path, timeout=5, isolation_level=None, check_same_thread=False
-            )
-            self._db.row_factory = sqlite3.Row
-            try:
+        library.check_local_catalog()  # Construction is not management/publication permission.
+        self._connection = sqlite3.connect(
+            library.db_path, timeout=5, isolation_level=None, check_same_thread=False
+        )
+        self._db.row_factory = sqlite3.Row
+        try:
+            with _sql._bootstrap_write(library.db_path, self._connection):
                 self._check_version(self._db)
                 self._db.execute("PRAGMA foreign_keys=ON")
                 self._db.execute("PRAGMA synchronous=FULL")
@@ -321,25 +324,62 @@ class ContentStore:
                     );
                     COMMIT;
                 """)
-            except BaseException:
+                coordinator = _sql._coordinator_for(library.db_path)
+                self._sql_owner = _sql._DatabaseOwner(
+                    coordinator,
+                    legacy=self._connection,
+                    expected_version=1,
+                    outside=lambda: coordinator._outside(),
+                    preserve_native_timeout=True,
+                )
+        except BaseException as primary:
+            try:
                 self._db.close()
-                self._closed = True
-                raise
+            except BaseException as secondary:
+                primary.add_note("secondary constructor close: " + type(secondary).__name__)
+            self._closed = True
+            if isinstance(primary, _sql._LaneError):
+                self._raise_sql_failure(primary, initializing=True)
+            raise
 
     @staticmethod
     def _check_version(connection: sqlite3.Connection) -> None:
         if connection.execute("PRAGMA user_version").fetchone()[0] != 1:
             raise ValidationError("UNSUPPORTED_CONTENT_LIBRARY_SCHEMA")
 
+    def _raise_sql_failure(self, error: _sql._LaneError, *, initializing: bool = False) -> NoReturn:
+        if not _sql._known_failure(error):
+            raise error
+        if initializing:
+            raise ValidationError("UNSUPPORTED_CONTENT_LIBRARY_SCHEMA") from error
+        if self._closed or (self._sql_owner is not None and self._sql_owner.state != "OPEN"):
+            raise StateConflict("CONTENT_STORE_CLOSED") from error
+        if error.args == ("DATABASE_VERSION_INVALID",):
+            raise ValidationError("UNSUPPORTED_CONTENT_LIBRARY_SCHEMA") from error
+        raise ValidationError("UNSUPPORTED_CONTENT_LIBRARY_SCHEMA") from error
+
     def _ensure_open(self) -> None:
-        if self._closed:
+        if self._closed or (self._sql_owner is not None and self._sql_owner.state != "OPEN"):
             raise StateConflict("CONTENT_STORE_CLOSED")
 
     def close(self) -> None:
+        try:
+            self._close_impl()
+        except _sql._LaneError as error:
+            self._raise_sql_failure(error)
+
+    def _close_impl(self) -> None:
         with self._mutex:
-            if not self._closed:
-                self._db.close()
-                self._closed = True
+            if self._closed:
+                return
+            if self._sql_owner is not None:
+                self._sql_owner.mark_closing()
+        if self._sql_owner is not None:
+            self._sql_owner.close()
+        else:
+            self._connection.close()
+        with self._mutex:
+            self._closed = True
 
     def __enter__(self) -> ContentStore:
         self._ensure_open()
@@ -349,17 +389,28 @@ class ContentStore:
         self.close()
 
     @contextmanager
-    def _transaction(self) -> Iterator[sqlite3.Connection]:
-        with self._mutex:
-            self._ensure_open()
-            self._check_version(self._db)
-            self._db.execute("BEGIN IMMEDIATE")
-            try:
-                yield self._db
-                self._db.execute("COMMIT")
-            except BaseException:
-                self._db.execute("ROLLBACK")
-                raise
+    def _transaction(self, session_id: str) -> Iterator[sqlite3.Connection]:
+        try:
+            with self._transaction_impl(session_id) as value:
+                yield value
+        except _sql._LaneError as error:
+            self._raise_sql_failure(error)
+
+    @contextmanager
+    def _transaction_impl(self, session_id: str) -> Iterator[sqlite3.Connection]:
+        self._ensure_open()
+        owner = self._sql_owner
+        assert owner is not None
+        with self.library._sql_reservation(session_id, kind="content") as (request, _unused):
+            with owner.borrow("L", request) as loan, self._mutex:
+                self._ensure_open()
+                self._sql_local.connection = loan._check()
+                try:
+                    with loan.transaction():
+                        yield self._db
+                        self.library._content_session_fence(self._db, session_id)
+                finally:
+                    self._sql_local.connection = None
 
     def _live(self, connection: sqlite3.Connection, session_id: str) -> None:
         identifier(session_id)
@@ -367,8 +418,8 @@ class ContentStore:
         self._check_version(connection)
         # Atomic Job callbacks use only the supplied SQL connection. Their caller
         # performs the filesystem/journal preflight under root_mutex first.
-        if connection is self._db:
-            self.library.get_session(session_id)
+        if connection is getattr(self._sql_local, "connection", None):
+            self.library._content_session_fence(connection, session_id)
         if connection.execute(
             "SELECT 1 FROM deleted_sessions WHERE session_id=?", (session_id,)
         ).fetchone():
@@ -408,7 +459,7 @@ class ContentStore:
 
     def selection_state(self, session_id: str) -> dict[str, Any]:
         """One consistent read of both selections, their versions and requested settings."""
-        with self._mutex:
+        with self._connection_read():
             self._live(self._db, session_id)
             transcript_id, summary_id = self._selection(self._db, session_id)
             transcript_version, summary_version = self._selection_versions(self._db, session_id)
@@ -425,7 +476,7 @@ class ContentStore:
         """Record the latest admitted summary settings; selection versions stay unchanged."""
         # Required here; only publish_summary's optional key keeps None as ID-only CAS.
         text_value(settings_key, maximum=256, empty=False)
-        with self._transaction() as connection:
+        with self._transaction(session_id) as connection:
             self._live(connection, session_id)
             connection.execute(
                 "INSERT INTO content_summary_requests(session_id,settings_key) VALUES(?,?) "
@@ -590,7 +641,7 @@ class ContentStore:
         values = self._segments(segments)
         self._transcript_arguments(kind, parent_revision_id, expected_active)
         _expected(audio_revision_id)
-        with self._transaction() as connection:
+        with self._transaction(session_id) as connection:
             return self._create_transcript(
                 connection,
                 session_id,
@@ -603,12 +654,12 @@ class ContentStore:
             )
 
     def transcript(self, revision_id: str) -> dict[str, Any]:
-        with self._mutex:
+        with self._connection_read():
             self._ensure_open()
             return self._load(self._db, revision_id, "transcript")
 
     def active_transcript(self, session_id: str) -> dict[str, Any] | None:
-        with self._mutex:
+        with self._connection_read():
             self._live(self._db, session_id)
             revision_id, _ = self._selection(self._db, session_id)
             return None if revision_id is None else self._load(self._db, revision_id, "transcript")
@@ -625,7 +676,7 @@ class ContentStore:
         text_value(text)
         identifier(segment_id)
         _expected(expected_active)
-        with self._transaction() as connection:
+        with self._transaction(session_id) as connection:
             source = self._load(connection, revision_id, "transcript")
             if source["session_id"] != session_id:
                 raise ValidationError("CONTENT_PARENT_SESSION_MISMATCH")
@@ -752,12 +803,14 @@ class ContentStore:
     ) -> None:
         if not isinstance(jobs, JobStore) or not isinstance(attempt, AttemptRecord):
             raise ValidationError("INVALID_CONTENT_JOB_CONTEXT")
-        self._live(self._db, session_id)
-        jobs._ensure_open()
-        path = jobs._db.execute("PRAGMA database_list").fetchone()[2]
-        if Path(path) != self.library.db_path:
-            raise ValidationError("CONTENT_JOB_DATABASE_MISMATCH")
-        self._publication_session(jobs._db, attempt, session_id)
+        with self._connection_read():
+            self._live(self._db, session_id)
+        with jobs._connection_read():
+            jobs._ensure_open()
+            path = jobs._db.execute("PRAGMA database_list").fetchone()[2]
+            if Path(path) != self.library.db_path:
+                raise ValidationError("CONTENT_JOB_DATABASE_MISMATCH")
+            self._publication_session(jobs._db, attempt, session_id)
 
     @staticmethod
     def _publication_session(
@@ -799,33 +852,32 @@ class ContentStore:
             raise ValidationError("INVALID_CONTENT_COMPLETENESS")
         if not isinstance(jobs, JobStore):
             raise ValidationError("INVALID_CONTENT_JOB_CONTEXT")
-        with self._mutex, jobs._lock:
-            self._publication_preflight(jobs, attempt, session_id)
-            streaming = jobs.get(attempt.job_id).kind == "streaming_transcription"
-            if complete and kind == "draft" and not streaming:
-                raise ValidationError("PARTIAL_TRANSCRIPT_REQUIRES_CHECKPOINT")
+        self._publication_preflight(jobs, attempt, session_id)
+        streaming = jobs.get(attempt.job_id).kind == "streaming_transcription"
+        if complete and kind == "draft" and not streaming:
+            raise ValidationError("PARTIAL_TRANSCRIPT_REQUIRES_CHECKPOINT")
 
-            def publisher(connection: sqlite3.Connection) -> str:
-                self._publication_session(connection, attempt, session_id)
-                return self._create_transcript(
-                    connection,
-                    session_id,
-                    values,
-                    kind if complete else "draft",
-                    parent_revision_id,
-                    expected_active,
-                    select=complete,
-                    audio_revision_id=audio_revision_id,
-                    coverage=normalized,
-                    partial=not complete,
-                    allow_draft_selection=streaming and complete,
-                    expected_version=expected_transcript_version,
-                )
-
-            _, revision_id = jobs._publish_with(
-                attempt.job_id, attempt.attempt_id, attempt.fence, publisher, complete=complete
+        def publisher(connection: sqlite3.Connection) -> str:
+            self._publication_session(connection, attempt, session_id)
+            return self._create_transcript(
+                connection,
+                session_id,
+                values,
+                kind if complete else "draft",
+                parent_revision_id,
+                expected_active,
+                select=complete,
+                audio_revision_id=audio_revision_id,
+                coverage=normalized,
+                partial=not complete,
+                allow_draft_selection=streaming and complete,
+                expected_version=expected_transcript_version,
             )
-            return revision_id
+
+        _, revision_id = jobs._publish_with(
+            attempt.job_id, attempt.attempt_id, attempt.fence, publisher, complete=complete
+        )
+        return revision_id
 
     def publish_summary(
         self,
@@ -857,42 +909,41 @@ class ContentStore:
         _settings_key(settings_key)
         if type(complete) is not bool or not isinstance(jobs, JobStore):
             raise ValidationError("INVALID_CONTENT_JOB_CONTEXT")
-        with self._mutex, jobs._lock:
-            self._publication_preflight(jobs, attempt, session_id)
+        self._publication_preflight(jobs, attempt, session_id)
 
-            def publisher(connection: sqlite3.Connection) -> str:
-                self._publication_session(connection, attempt, session_id)
-                source = self._load(connection, transcript_revision_id, "transcript")
-                normalized, covered = _coverage(
-                    coverage, [item["segment_id"] for item in source["segments"]]
-                )
-                if complete and (not source["complete"] or not covered):
-                    raise ValidationError("INCOMPLETE_SUMMARY_INPUT")
-                return self._create_summary(
-                    connection,
-                    session_id,
-                    transcript_revision_id,
-                    values,
-                    template,
-                    expected_transcript,
-                    expected_summary,
-                    select=complete,
-                    coverage=normalized,
-                    partial=not complete,
-                    expected_transcript_version=expected_transcript_version,
-                    expected_summary_version=expected_summary_version,
-                    settings_key=settings_key,
-                )
-
-            _, revision_id = jobs._publish_with(
-                attempt.job_id, attempt.attempt_id, attempt.fence, publisher, complete=complete
+        def publisher(connection: sqlite3.Connection) -> str:
+            self._publication_session(connection, attempt, session_id)
+            source = self._load(connection, transcript_revision_id, "transcript")
+            normalized, covered = _coverage(
+                coverage, [item["segment_id"] for item in source["segments"]]
             )
-            return revision_id
+            if complete and (not source["complete"] or not covered):
+                raise ValidationError("INCOMPLETE_SUMMARY_INPUT")
+            return self._create_summary(
+                connection,
+                session_id,
+                transcript_revision_id,
+                values,
+                template,
+                expected_transcript,
+                expected_summary,
+                select=complete,
+                coverage=normalized,
+                partial=not complete,
+                expected_transcript_version=expected_transcript_version,
+                expected_summary_version=expected_summary_version,
+                settings_key=settings_key,
+            )
+
+        _, revision_id = jobs._publish_with(
+            attempt.job_id, attempt.attempt_id, attempt.fence, publisher, complete=complete
+        )
+        return revision_id
 
     def list_revisions(self, session_id: str, kind: str | None = None) -> list[dict[str, Any]]:
         if kind not in (None, "transcript", "summary", "draft", "corrected", "edited"):
             raise ValidationError("INVALID_CONTENT_REVISION_FILTER")
-        with self._mutex:
+        with self._connection_read():
             self._live(self._db, session_id)
             active_transcript, active_summary = self._selection(self._db, session_id)
             values = []
@@ -914,7 +965,7 @@ class ContentStore:
         self, session_id: str, revision_id: str, expected_active: str | None, revision_type: str
     ) -> bool:
         _expected(expected_active)
-        with self._transaction() as connection:
+        with self._transaction(session_id) as connection:
             source = self._load(connection, revision_id, revision_type)
             self._live(connection, session_id)
             if source["session_id"] != session_id:
@@ -962,7 +1013,7 @@ class ContentStore:
         _expected(expected_transcript)
         _expected(expected_summary)
         values = self._claims(claims)
-        with self._transaction() as connection:
+        with self._transaction(session_id) as connection:
             return self._create_summary(
                 connection,
                 session_id,
@@ -982,7 +1033,7 @@ class ContentStore:
         invalid stored value or an unreadable source is "evidence unverifiable"
         (``CONTENT_CLAIM_BASIS_MISMATCH`` / ``source_ok=False``) and never seekable.
         """
-        with self._mutex:
+        with self._connection_read():
             self._ensure_open()
             summary = self._load(self._db, revision_id, "summary")
             try:
@@ -1019,7 +1070,7 @@ class ContentStore:
         identifier(revision_id)
         if expected.session_id != session_id:
             raise ValidationError("CONTENT_SELECTION_SESSION_MISMATCH")
-        with self._transaction() as connection:
+        with self._transaction(session_id) as connection:
             target = self._load(connection, revision_id, "summary")
             self._live(connection, session_id)
             if target["session_id"] != session_id:
@@ -1058,7 +1109,7 @@ class ContentStore:
             return True
 
     def summary(self, revision_id: str) -> dict[str, Any]:
-        with self._mutex:
+        with self._connection_read():
             self._ensure_open()
             value = self._load(self._db, revision_id, "summary")
             active, _ = self._selection(self._db, value["session_id"])
@@ -1066,7 +1117,7 @@ class ContentStore:
             return value
 
     def active_summary(self, session_id: str) -> dict[str, Any] | None:
-        with self._mutex:
+        with self._connection_read():
             self._live(self._db, session_id)
             _, revision_id = self._selection(self._db, session_id)
             return None if revision_id is None else self.summary(revision_id)
@@ -1089,6 +1140,33 @@ class ContentStore:
                 text = html.escape(text)
             cues.append(f"{number}\n{start} --> {end}\n{text}\n")
         return ("WEBVTT\n\n" if format == "vtt" else "") + "\n".join(cues)
+
+    @property
+    def _db(self) -> sqlite3.Connection:
+        return getattr(self._sql_local, "connection", None) or self._connection
+
+    @contextmanager
+    def _connection_read(self) -> Iterator[None]:
+        self._ensure_open()
+        if getattr(self._sql_local, "connection", None) is not None or self._sql_owner is None:
+            with self._mutex:
+                yield
+            return
+        try:
+            with self._sql_owner.borrow("R") as loan, loan.transaction():
+                self._sql_local.connection = loan._raw()
+                try:
+                    with self._mutex:
+                        self._ensure_open()
+                        yield
+                finally:
+                    self._sql_local.connection = None
+        except _sql._LaneError as error:
+            if not _sql._known_failure(error):
+                raise
+            if self._sql_owner.state != "OPEN":
+                raise StateConflict("CONTENT_STORE_CLOSED") from None
+            raise ValidationError("UNSUPPORTED_CONTENT_LIBRARY_SCHEMA") from error
 
 
 def _timestamp(value: int, format: str) -> str:
