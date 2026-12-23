@@ -36,9 +36,20 @@ def validate_fragments(fragments: tuple[PCMBlock, ...], *, minimum: int = 1) -> 
             raise ValidationError("Invalid packet fragment identity, order or size")
 
 
+def _whole_single_block(block: PCMBlock) -> None:
+    """GS-P06b: a single block is one complete K=1 packet within the PCM block bound.
+
+    The tuple rule applied to one block, before any gate, queue or accounting step, so
+    an invalid single block is a caller error with zero accounting (never a loss).
+    """
+    validate_fragments((block,))
+
+
 def packet_blocks(item: CaptureItem) -> tuple[PCMBlock, ...]:
-    """Keep legacy single-block calls; tuples must contain a whole split packet."""
+    """A single block must be one complete K=1 packet; tuples must contain a whole split
+    packet. Fragments are never delivered one by one (GS-P06 I2)."""
     if isinstance(item, PCMBlock):
+        _whole_single_block(item)
         return (item,)
     validate_fragments(item, minimum=2)
     return item
@@ -82,9 +93,14 @@ class BoundedCaptureQueue:
         self._closed = False
 
     def offer(self, block: PCMBlock) -> bool:
-        """Accept immediately when both bounds allow it; never evict old data."""
+        """Accept immediately when both bounds allow it; never evict old data.
+
+        The block must be one complete K=1 packet (GS-P06b), checked before the closed
+        test and all counters; split packets go through offer_packet.
+        """
         if not isinstance(block, PCMBlock):
             raise ValidationError("offer requires a PCMBlock")
+        _whole_single_block(block)
         return self._offer((block,))
 
     def offer_packet(self, fragments: tuple[PCMBlock, ...]) -> bool:

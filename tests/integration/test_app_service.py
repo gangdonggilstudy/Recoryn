@@ -297,8 +297,9 @@ def test_rotation_waits_for_the_complete_fragment_group(tmp_path: Path) -> None:
         service = RecordingService(library, {"mic": AudioFormat(48000, 1)}, chunk_frames=1)
         try:
             service.start()
-            for fragment in range(3):
-                block = PCMBlock(
+            # GS-P06b: the three fragments go in as one whole packet tuple.
+            packet = tuple(
+                PCMBlock(
                     service.session_id,
                     "mic",
                     service.epochs["mic"],
@@ -312,7 +313,9 @@ def test_rotation_waits_for_the_complete_fragment_group(tmp_path: Path) -> None:
                     fragment_index=fragment,
                     fragment_count=3,
                 )
-                assert service.submit(block)
+                for fragment in range(3)
+            )
+            assert service.submit(packet)
             assert service.stop()["frame_count"] == 6
             chunks = library.chunks(service.session_id)
             assert len(chunks) == 1
