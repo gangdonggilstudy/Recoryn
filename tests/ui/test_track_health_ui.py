@@ -290,7 +290,13 @@ def test_g08_x_detail_query_is_worker_owned_and_stale_result_is_ignored(
             window._session_selected()  # same-ID inventory notification is idempotent
             assert window._health_query_generation == generation
             window.sessions.setCurrentItem(items["other"])
+            # GS-P01b (GD-27): selection details are read asynchronously; wait for them.
+            until = time.monotonic() + 5
+            while "세션 상태 확인 중" in window.details.toPlainText() and time.monotonic() < until:
+                application.processEvents()
+                time.sleep(0.001)
             selected_text = window.details.toPlainText()
+            assert "세션 상태 확인 중" not in selected_text  # the selection result arrived
             release.set()
             until = time.monotonic() + 5
             while window.busy and time.monotonic() < until:
