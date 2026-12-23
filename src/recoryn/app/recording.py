@@ -11,11 +11,19 @@ import queue
 import threading
 import time
 import uuid
+from collections.abc import Callable
 from typing import Any
 
 from recoryn.capture import BoundedCaptureQueue
 from recoryn.capture.queue import CaptureItem, packet_blocks, queue_byte_budget
-from recoryn.domain import AudioFormat, PCMBlock, SessionState, StateConflict, ValidationError
+from recoryn.domain import (
+    AudioFormat,
+    PCMBlock,
+    Session,
+    SessionState,
+    StateConflict,
+    ValidationError,
+)
 from recoryn.domain.capture_health import (
     CaptureReceipt,
     GapFact,
@@ -26,9 +34,9 @@ from recoryn.domain.capture_health import (
 from recoryn.storage import ChunkWriter, Library
 from recoryn.storage.library import CaptureControlContext
 
-# Full chunks waiting for the sealer (about 8 s of audio at the default size).
+# Full chunks waiting for the sealer (about 10 s at the default chunk size).
 # When it is full the consumer waits; the capture queue records any drops.
-SEAL_CAPACITY = 4
+SEAL_CAPACITY = 5
 _STOP = object()
 _PROCESS_CLOCK_ID = uuid.uuid4().hex
 
@@ -102,6 +110,7 @@ class RecordingService:
         self._control_reason = "STOP"
         self._gate_open_ns: int | None = None
         self._health_deferred = False
+        self._control_health_pending = False
         self._defer_marker_pending = False
         self._deferred_health_runs: set[str] = set()
         self._pending_health_markers: set[str] = set()
@@ -149,6 +158,32 @@ class RecordingService:
         ):
             raise StateConflict("SESSION_LIVE")
         return self.library.capture_control(self.session_id, self, self._control_registration)
+
+    def _capture_session(self, *, quiesce: Callable[[], None] | None = None) -> Session:
+        """An uncertain query needs this run's real ACK before R reconciliation."""
+        try:
+            return self.library.get_session(self.session_id)
+        except StateConflict as original:
+            if original.args != ("SESSION_OPERATION_IN_PROGRESS",):
+                raise
+            if (
+                self.library.root != self._control_root
+                or self.library.deletion_history_instance != self._control_instance
+                or self.session_id != self._control_session
+            ):
+                raise
+            # Registration permits only quiescing our own workers, not admission.
+            self.library._validate_capture_registration(
+                self.session_id, self, self._control_registration
+            )
+            if not all(self.capture_control_state()[1:]):
+                if quiesce is None:
+                    raise
+                quiesce()
+            if not all(self.capture_control_state()[1:]):
+                raise original
+            self._capture_control()
+            return self.library.get_session(self.session_id)
 
     @property
     def epochs(self) -> dict[str, str]:
@@ -207,6 +242,14 @@ class RecordingService:
     def storage_failed(self) -> bool:
         return self._writer_error is not None
 
+    def _health_call(
+        self, operation: Callable[..., Any], *args: Any, force: bool = False, **kwargs: Any
+    ) -> Any:
+        if force:
+            return operation(*args, **kwargs)
+        with self.library._sql_bound_scope("health"):
+            return operation(*args, **kwargs)
+
     def _defer_health(self) -> None:
         """Ancillary observation failure never closes the PCM gate."""
         with self._gate:
@@ -215,12 +258,13 @@ class RecordingService:
             self._pending_health_markers.add(self._capture_run_id)
             self._defer_marker_pending = True
         try:
+            # This negative-only RAM fact has no SQL/root lane to acquire.
             self.library.note_capture_health_deferred(self.session_id)
         except Exception:
             pass
         self._retry_defer_markers(force=True)
 
-    def _retry_defer_markers(self, *, force: bool = False) -> None:
+    def _retry_defer_markers(self, *, force: bool = False, blocking: bool = False) -> None:
         """Bound attempts; retain failed facts for the next control/consumer opportunity."""
         started = time.monotonic()
         if not force and started < self._next_defer_retry:
@@ -232,7 +276,9 @@ class RecordingService:
                     break
                 run_id = next(iter(self._pending_health_markers))
             try:
-                self.library.defer_capture_health(self.session_id, run_id)
+                self._health_call(
+                    self.library.defer_capture_health, self.session_id, run_id, force=blocking
+                )
             except Exception:
                 continue
             with self._gate:
@@ -242,23 +288,26 @@ class RecordingService:
             self._next_defer_retry = started + 1.0 if self._defer_marker_pending else 0.0
 
     def _transition(self, target: SessionState) -> None:
-        session = self.library.get_session(self.session_id)
+        session = self._capture_session()
         self.library.transition(self.session_id, target, session.state_version)
 
     def _mark_interrupted(self) -> None:
-        session = self.library.get_session(self.session_id)
+        session = self._capture_session()
         if session.state != SessionState.INTERRUPTED:
             self.library.transition(
                 self.session_id, SessionState.INTERRUPTED, session.state_version
             )
 
     def start(self) -> None:
-        if self.library.get_session(self.session_id).state != SessionState.CREATED:
+        if self._capture_session().state != SessionState.CREATED:
             raise RecordingError("START_REQUIRES_CREATED")
         self._begin_epoch()
 
     def _begin_epoch(self) -> None:
         self._retry_defer_markers(force=True)
+        # Resolve the old run before replacing its actual ACK and pending facts.
+        if self.session_id in self.library._sql_fenced:
+            self._capture_session()
         with self._gate:
             self._queue = BoundedCaptureQueue(self.max_blocks, self.max_bytes)
             self._epochs = {track: uuid.uuid4().hex for track in self.formats}
@@ -315,7 +364,7 @@ class RecordingService:
             self._sealer = self._thread = None
             raise
         try:
-            session = self.library.get_session(self.session_id)
+            session = self._capture_session()
             self._health_version = self.library.begin_capture_health(
                 self.session_id, self._health_record(), expected_state_version=session.state_version
             )
@@ -323,7 +372,7 @@ class RecordingService:
             # Health is ancillary; only the session state is required for capture.
             self._defer_health()
             try:
-                if self.library.get_session(self.session_id).state != SessionState.RECORDING:
+                if self._capture_session().state != SessionState.RECORDING:
                     self._transition(SessionState.RECORDING)
             except BaseException:
                 self._queue.close()
@@ -528,15 +577,21 @@ class RecordingService:
             self._checkpoint_seq += 1
         snapshot = self._health_record()
         try:
-            version = self.library.checkpoint_capture_health(
-                self.session_id, snapshot, expected_health_version=self._health_version
+            version = self._health_call(
+                self.library.checkpoint_capture_health,
+                self.session_id,
+                snapshot,
+                expected_health_version=self._health_version,
+                force=force,
             )
         except StateConflict as error:
             if str(error) != "HEALTH_SNAPSHOT_CHANGED":
                 raise
             # An opportunistic checkpoint may be deferred; pending facts stay in RAM.
             try:
-                current = self.library.capture_health(self.session_id, for_capture=True)
+                current = self._health_call(
+                    self.library.capture_health, self.session_id, for_capture=True, force=force
+                )
             except StateConflict as changed:
                 if str(changed) != "HEALTH_SNAPSHOT_CHANGED":
                     raise
@@ -751,10 +806,16 @@ class RecordingService:
                 continue
             item.hold()
             try:
-                descriptor = item.seal()
+                item.seal()
                 # The held writer's capability lets registration skip a second full
                 # verification of the bundle this sealer verified once.
-                self.library.register_chunk(item.capability or descriptor)
+                capability = item.capability
+                if capability is None:
+                    raise RecordingError("SEALER_CAPABILITY_MISSING")
+                with self.library._capture_registration(
+                    self, self._control_registration, capability
+                ):
+                    self.library.register_chunk(capability)
             except Exception as error:
                 failed = True
                 self._fail(error)
@@ -778,6 +839,55 @@ class RecordingService:
             if thread.is_alive():
                 # Keep storage ownership until the caller has joined the writer.
                 raise RecordingError("WRITER_ACK_PENDING")
+
+    def _flush_control_health(self) -> None:
+        """Persist known drained facts, retaining conservative uncertainty/debt."""
+        if self.worker_alive:
+            raise RecordingError("WRITER_ACK_PENDING")
+        current = self.library.capture_health(self.session_id, for_capture=True)
+        if (
+            current.get("capture_run_id") not in (None, self._capture_run_id)
+            and current.get("run_status") == "OPEN"
+        ):
+            raise StateConflict("HEALTH_EVENT_CONFLICT")
+        with self._gate:
+            self._checkpoint_seq = (
+                max(
+                    self._checkpoint_seq,
+                    current.get("checkpoint_seq", 0)
+                    if current.get("capture_run_id") == self._capture_run_id
+                    else 0,
+                )
+                + 1
+            )
+        snapshot = self._health_record()
+        for track, value in snapshot["tracks"].items():
+            prior = current.get("tracks", {}).get(track, {})
+            if prior.get("media_loss_unknown") is True:
+                value["media_loss_unknown"] = True
+            if prior.get("detail_complete") is False:
+                value["detail_complete"] = False
+        version = self.library._checkpoint_control_health(
+            self.session_id,
+            snapshot,
+            expected_health_version=current.get("health_version", 0),
+            receipt=CaptureReceipt(
+                self._capture_run_id,
+                not self._accepting,
+                self._sources_ack,
+                not self.worker_alive,
+                self._writer_error is not None,
+            ),
+        )
+        with self._gate:
+            self._health_version = version
+            committed = {event["event_id"] for event in snapshot["events"]}
+            self._pending_events = [
+                event for event in self._pending_events if event["event_id"] not in committed
+            ]
+            self._control_health_pending = False
+            # OPEN is intentional: explicit recovery retains UNKNOWN/debt. This
+            # successful known-fact CAS is not a fabricated CLOSED receipt.
 
     def _drain(self, timeout: float | None) -> None:
         with self._gate:
@@ -803,9 +913,11 @@ class RecordingService:
         if self._defer_marker_pending:
             if self._health_deferred and self._capture_run_id not in self._deferred_health_runs:
                 self._defer_health()
-            else:
-                self._retry_defer_markers(force=True)
+            self._retry_defer_markers(force=True, blocking=True)
         try:
+            if self._writer_error is None and self._health_deferred:
+                self._control_health_pending = True
+                self._flush_control_health()
             if self._writer_error is None and not self._health_deferred:
                 with self._gate:
                     for track in self._track_health:
@@ -848,23 +960,45 @@ class RecordingService:
             raise RecordingError("STORAGE_FAILED_PARTIAL_MEDIA_PRESERVED") from self._writer_error
 
     def pause(self, timeout: float | None = 5.0, *, reason: str = "PAUSE") -> None:
-        if self.library.get_session(self.session_id).state != SessionState.RECORDING:
+        drained = False
+
+        def quiesce() -> None:
+            nonlocal drained
+            self._control_reason = reason
+            self._drain(timeout)
+            drained = True
+
+        if (
+            self._capture_session(quiesce=quiesce if reason in {"PAUSE", "SUSPEND"} else None).state
+            != SessionState.RECORDING
+        ):
             raise RecordingError("PAUSE_REQUIRES_RECORDING")
         if reason not in {"PAUSE", "SUSPEND"}:
             raise ValidationError("HEALTH_UNREADABLE")
         self._control_reason = reason
-        self._drain(timeout)
+        if not drained:
+            self._drain(timeout)
         self._transition(SessionState.PAUSED)
 
     def resume(self) -> None:
-        if self.library.get_session(self.session_id).state != SessionState.PAUSED:
+        if self._capture_session().state != SessionState.PAUSED:
             raise RecordingError("RESUME_REQUIRES_PAUSED")
+        if self._control_health_pending:
+            self._flush_control_health()
         self._begin_epoch()
 
     def stop(
         self, timeout: float | None = 5.0, *, health_extra: dict[str, Any] | None = None
     ) -> dict[str, Any]:
-        state = self.library.get_session(self.session_id).state
+        drained = False
+
+        def quiesce() -> None:
+            nonlocal drained
+            self._control_reason = "STOP"
+            self._drain(timeout)
+            drained = True
+
+        state = self._capture_session(quiesce=quiesce).state
         if state == SessionState.FINALIZED:
             return self.library.finalize_session(
                 self.session_id, capture_control=self._capture_control()
@@ -873,7 +1007,13 @@ class RecordingService:
             raise RecordingError("STOP_REQUIRES_ACTIVE_SESSION")
         if state == SessionState.RECORDING:
             self._control_reason = "STOP"
-            self._drain(timeout)
+            if not drained:
+                self._drain(timeout)
+        elif self._control_health_pending:
+            try:
+                self._flush_control_health()
+            except Exception:
+                self._defer_health()
         capture_control = self._capture_control()
         if health_extra is not None:
             try:
@@ -889,21 +1029,26 @@ class RecordingService:
             self._defer_health()
             pending_health = True
         if pending_health:
-            if self.library.get_session(self.session_id).state == SessionState.RECORDING:
+            if self._capture_session().state == SessionState.RECORDING:
                 self._transition(SessionState.PAUSED)
-            try:
-                recovery = self.library.recover_session(
-                    self.session_id, capture_control=capture_control
-                )
-            except Exception:
+            if self._control_health_pending:
                 recovery = {
                     "health_recovery": {"status": "DEFERRED", "code": "HEALTH_RECOVERY_PENDING"}
                 }
+            else:
+                try:
+                    recovery = self.library.recover_session(
+                        self.session_id, capture_control=capture_control
+                    )
+                except Exception:
+                    recovery = {
+                        "health_recovery": {"status": "DEFERRED", "code": "HEALTH_RECOVERY_PENDING"}
+                    }
             if recovery.get("health_recovery", {}).get("status") == "DEFERRED":
                 chunks = self.library.chunks(self.session_id)
                 return {
                     "session_id": self.session_id,
-                    "state": self.library.get_session(self.session_id).state.value,
+                    "state": self._capture_session().state.value,
                     "chunk_count": len(chunks),
                     "frame_count": sum(c.frame_count for c in chunks),
                     "manifest_sync_pending": True,

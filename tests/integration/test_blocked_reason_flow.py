@@ -925,11 +925,23 @@ def test_authority_lease_prevents_intent_until_job_commit(tmp_path, monkeypatch)
                 actual.release()
 
         monkeypatch.setattr(library, "_mutex", Lock())
+        queue = library._sql_owner.coordinator
+        request = queue.request
+
+        def requested(*args, **kwargs):
+            token = request(*args, **kwargs)
+            if threading.current_thread().name == "g07-delete":
+                assert token.state == "PENDING"
+                attempted.set()
+            return token
+
+        monkeypatch.setattr(queue, "request", requested)
 
         def publish():
             try:
                 assert start.wait(5)
-                with library._mutex:
+                # Match production deletion admission before the private seam.
+                with library._sql_reservation("s"), library._mutex:
                     library._publish_intent("s", 1)
                     order.append("intent")
             except BaseException as error:

@@ -255,6 +255,12 @@ def test_strict_crash_prefix_recovery_and_no_original_overwrite(
             path / "blocks.jsonl",
             path / "descriptor.json",
         )
+        if not (pcm.exists() and journal.exists()):
+            # The kill can land between this writer's audio.pcm and blocks.jsonl creation:
+            # its _open runs without the checkpoint's freeze, after the snapshot. Nothing
+            # of it was journaled at the snapshot, so it keeps no sequence (FIX-R21).
+            assert info["records"] == []
+            continue
         pcm_limit, journal_limit = pcm.stat().st_size, journal.stat().st_size
         if persistence != "kill":
             for file, limit in ((pcm, info["pcm_sync"]), (journal, info["journal_sync"])):
