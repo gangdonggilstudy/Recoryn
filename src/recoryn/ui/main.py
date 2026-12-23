@@ -457,8 +457,11 @@ class MainWindow(QMainWindow):
         if self.busy:
             return
         self.busy = True
-        self._update_controls()
-        task = Task(action)
+        try:
+            task = Task(action)
+        except BaseException:
+            self.busy = False  # nothing was started, so no completion would clear it
+            raise
         self._tasks.add(task)
 
         def success(result: Any) -> None:
@@ -482,23 +485,46 @@ class MainWindow(QMainWindow):
             self._update_controls()
             self._drain_power()
 
-        task.signals.finished.connect(success)
-        task.signals.failed.connect(failure)
-        self.pool.start(task)
+        try:
+            task.signals.finished.connect(success)
+            task.signals.failed.connect(failure)
+            self.pool.start(task)
+        except BaseException:
+            self._tasks.discard(task)
+            self.busy = False  # nothing was started, so no completion would clear it
+            raise
+        # Refresh controls only once the task runs: a refresh can never strand busy.
+        self._update_controls()
+
+    def _recording_live(self) -> bool | None:
+        """Whether the recorder's session records or pauses; None when unknown.
+
+        Recorder memory decides only while capture runs (STARTING, ACTIVE, PAUSED).
+        Every other mode is read from storage: ENDED means the stop task finished, not
+        that the session was finalized (a DEFERRED stop leaves it PAUSED). A failed
+        read means unknown instead of an exception.
+        """
+        session_id = self.recorder.session_id
+        if not session_id:
+            return False
+        mode = self.recorder.capture_progress().control_mode
+        if mode in {"STARTING", "ACTIVE", "PAUSED"}:
+            return True
+        try:
+            state = self.library.get_session(session_id).state
+        except (KeyError, ValueError, OSError, sqlite3.Error):
+            return None
+        return state in {SessionState.RECORDING, SessionState.PAUSED}
 
     def _update_controls(self) -> None:
-        active = False
-        if self.recorder.session_id:
-            active = self.library.get_session(self.recorder.session_id).state in {
-                SessionState.RECORDING,
-                SessionState.PAUSED,
-            }
-        self.record_button.setEnabled(not self.busy and not active)
-        self.pause_button.setEnabled(not self.busy and active)
-        self.stop_button.setEnabled(not self.busy and active)
+        live = self._recording_live()
+        idle = live is False  # unknown keeps Stop/Pause usable and Start/devices closed
+        self.record_button.setEnabled(not self.busy and idle)
+        self.pause_button.setEnabled(not self.busy and not idle)
+        self.stop_button.setEnabled(not self.busy and not idle)
         for combo in (self.microphone, self.system):
-            combo.setEnabled(not self.busy and not active)
-        self.devices_button.setEnabled(not self.busy and not active)
+            combo.setEnabled(not self.busy and idle)
+        self.devices_button.setEnabled(not self.busy and idle)
         retry = not self.busy and not self._pending_unconfirmed
         self.retry_delete_button.setEnabled(retry and self._selected_pending() is not None)
         self.retry_all_button.setEnabled(retry and bool(self._pending_deletions))
