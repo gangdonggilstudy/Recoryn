@@ -38,6 +38,42 @@ from recoryn.ui import a11y
 
 TRANSCRIPT_AREA, REVIEW_AREA = "transcript_reference", "review"
 _AREA_STATUSES = ("uncertain", "unreviewed")
+# G-P12c (G12R-11): a GUI-thread slot or completion callback meets a deleted session, an
+# unverifiable deletion history or a vanished row as a fact on its own area, never as an
+# exception leaving the slot. The set is this file's existing read boundary (Q2).
+_UNREADABLE_ERRORS = (KeyError, StateConflict, ValidationError)
+_UNREADABLE_TEXT = {
+    "deleted": "이 세션은 삭제됐거나 삭제가 진행 중이라 내용을 다시 표시하지 못했습니다.",
+    "history": "삭제 이력을 확인할 수 없어 내용을 다시 표시하지 못했습니다.",
+    "missing": "이 세션이나 버전을 찾을 수 없습니다 · 목록이 바뀌었을 수 있습니다. 새로고침하세요.",
+    "unreadable": "지금 이 내용을 읽을 수 없어 다시 표시하지 못했습니다.",
+}
+# The text follows the code, not the class: the history refusal is a StateConflict on some
+# Library paths and a ValidationError on others, and a damaged revision or a closed store
+# is neither a deletion nor a history fact (no false deletion notice).
+_DELETED_CODES = frozenset({"Session has a deletion intent", "CONTENT_SESSION_DELETED"})
+_MISSING_CODES = frozenset({"CONTENT_SESSION_MISSING"})
+# decisions-r3 (GP12C-PB-01): with no session (a failed selection's or a finished deletion's
+# reset) the panel never offers to run a transcription; like the C-R2 safe wording it says
+# only what may be the case, deletion included.
+_NO_SESSION_TEXT = (
+    "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었을 수 있습니다. 새로고침하세요."
+)
+
+
+def _unreadable_reason(error: BaseException) -> str:
+    if isinstance(error, KeyError):
+        return "missing"
+    code = error.args[0] if error.args else None
+    if code == "DELETION_HISTORY_UNAVAILABLE":
+        return "history"
+    if isinstance(error, StateConflict) and code in _DELETED_CODES:
+        return "deleted"
+    if isinstance(error, StateConflict) and code in _MISSING_CODES:
+        return "missing"
+    return "unreadable"
+
+
 _BASIS_LABEL = {
     "transcript": "전사 참조",
     "user_assertion": "사용자 입력",
@@ -285,9 +321,46 @@ class ContentPanel(QWidget):
         self.blocked_open.setEnabled(status.action_id is not None)
         self.blocked_continue.setEnabled(status.can_continue)
 
+    def _unreadable(self, error: BaseException, area: QLabel, prefix: str = "") -> None:
+        """Show, and announce once, why a GUI-thread read could not refresh this view."""
+        reason = _unreadable_reason(error)
+        text = prefix + _UNREADABLE_TEXT[reason]
+        area.setText(text)
+        # The kind and the once-per-screen rule of _candidate_unavailable's notice (G-P12b;
+        # the a11y kind table is a shared contract): the same refusal on the same screen
+        # is announced once, a different fact or a new screen is announced again.
+        self.announcer.announce(
+            "content",
+            area,
+            "SELECTION_CONFLICT",
+            text,
+            version=("unreadable", text, self.session_id, self.view_generation),
+        )
+
+    def _enter_session(self) -> None:
+        self.show_ai_status(AIStatus("AI 대기 · 녹음 조작과 독립적으로 실행합니다."))
+        self.view_generation += 1
+        self._browsed_summary = None
+        self._summary_focus_held = False
+        self._selected_summary_id = None
+        self._rendered_summary = None
+        self.announcer.advance("content")
+
+    def _show_unavailable(self, session_id: str) -> None:
+        """The newly listed session could not be read: hold its id, show nothing (Q4)."""
+        self._enter_session()
+        self.session_id = session_id
+        self._expected_active = None
+        self._candidate_snapshot = None
+        self._active_moved = False
+        self._loading = True
+        self.versions.clear()
+        self.summary_candidates.clear()
+        self._loading = False
+        self.show_transcript(None)
+        self._show_candidate(None)
+
     def load(self, session_id: str) -> None:
-        if self.session_id != session_id:
-            self.show_ai_status(AIStatus("AI 대기 · 녹음 조작과 독립적으로 실행합니다."))
         same_session = self.session_id == session_id
         if same_session and (
             self.table.state() == QAbstractItemView.State.EditingState
@@ -299,20 +372,28 @@ class ContentPanel(QWidget):
             # new active summary is announced (G12 section 4.1).
             self._note_active(kept=True)
             return
+        # G-P12c (Q3): every store read finishes before any panel state changes, so a
+        # failed read never leaves a new session id over the previous session's content.
+        try:
+            active = self.store.active_transcript(session_id)
+            listed = self.store.list_revisions(session_id)  # one listing per load
+            state = (
+                self.store.selection_state(session_id)
+                if callable(getattr(self.store, "selection_state", None)) and not self._confirming
+                else None
+            )
+        except _UNREADABLE_ERRORS as error:
+            if not same_session:
+                self._show_unavailable(session_id)
+            self._unreadable(error, self.status)  # after show_transcript(None) (Q4 a)
+            return
         if not same_session:
-            self.view_generation += 1
-            self._browsed_summary = None
-            self._summary_focus_held = False
-            self._selected_summary_id = None
-            self._rendered_summary = None
-            self.announcer.advance("content")
+            self._enter_session()
         viewed = self.revision if same_session else None
         following_active = viewed is None or viewed["revision_id"] == self._expected_active
         self.session_id = session_id
-        active = self.store.active_transcript(session_id)
         self._expected_active = active["revision_id"] if active else None
         displayed = active if following_active else viewed
-        listed = self.store.list_revisions(session_id)  # one listing per load
         revisions = [
             item for item in listed if item.get("revision_type", "transcript") != "summary"
         ]
@@ -337,11 +418,16 @@ class ContentPanel(QWidget):
         ):
             self.show_transcript(displayed)
         self._refresh_candidates(
-            [item for item in listed if item.get("revision_type") == "summary"]
+            [item for item in listed if item.get("revision_type") == "summary"], state=state
         )
 
     # --- summary candidates (browse != select) -------------------------------------
-    def _refresh_candidates(self, candidates: list[dict[str, Any]] | None = None) -> None:
+    def _refresh_candidates(
+        self,
+        candidates: list[dict[str, Any]] | None = None,
+        *,
+        state: dict[str, Any] | None = None,
+    ) -> None:
         session_id = self.session_id
         if session_id is None:
             return
@@ -352,7 +438,8 @@ class ContentPanel(QWidget):
         if self._confirming:
             self._note_active(kept=True)
             return  # a confirmation is open: keep what the user is deciding on
-        state = self.store.selection_state(session_id)
+        if state is None:
+            state = self.store.selection_state(session_id)
         self._selected_summary_id = state["summary_id"]
         if candidates is None:
             candidates = self.store.list_revisions(session_id, "summary")
@@ -587,21 +674,31 @@ class ContentPanel(QWidget):
         def done(selected: bool) -> None:
             if self.session_id != session_id or self.view_generation != generation:
                 return  # an old session's callback changes nothing on the new screen
-            if not selected:
-                self.candidate_info.setText(
-                    "선택 충돌 — 다른 선택·전사·설정 변경이 있었습니다. 다시 조회한 뒤 선택하세요."
-                )
-                self.announcer.announce(
-                    "content",
-                    self.candidate_info,
-                    "SELECTION_CONFLICT",
-                    "요약 선택 충돌 · 다시 조회 후 선택",
-                    version=("conflict", target, snapshot),
-                )
-            self._browsed_summary = None
-            self._summary_focus_held = False
-            self._refresh_candidates()
-            focus.restore(self.summary_candidates)
+            try:
+                if not selected:
+                    self.candidate_info.setText(
+                        "선택 충돌 — 다른 선택·전사·설정 변경이 있었습니다. 다시 조회한 뒤 선택하세요."
+                    )
+                    self.announcer.announce(
+                        "content",
+                        self.candidate_info,
+                        "SELECTION_CONFLICT",
+                        "요약 선택 충돌 · 다시 조회 후 선택",
+                        version=("conflict", target, snapshot),
+                    )
+                self._browsed_summary = None
+                self._summary_focus_held = False
+                try:
+                    self._refresh_candidates()
+                except _UNREADABLE_ERRORS as error:
+                    # The worker already committed (or refused) the selection itself.
+                    self._unreadable(
+                        error,
+                        self.candidate_info,
+                        "요약 선택은 저장됐습니다 · " if selected else "",
+                    )
+            finally:
+                focus.restore(self.summary_candidates)
 
         def failed(code: str) -> None:
             if self.session_id == session_id and self.view_generation == generation:
@@ -655,6 +752,8 @@ class ContentPanel(QWidget):
             + ("계획 범위 처리 완료" if revision.get("complete") else "부분 결과 / 임시 전사")
             + " · 사용자 편집은 발화 검증을 의미하지 않습니다."
             if revision
+            else _NO_SESSION_TEXT
+            if self.session_id is None
             else "전사 결과가 없습니다. 로컬 모델을 설정한 뒤 전체 전사를 실행하세요."
         )
         self._filter(self.search.text())
@@ -672,13 +771,27 @@ class ContentPanel(QWidget):
             )
 
     def _version_changed(self, index: int) -> None:
-        if not self._loading and index >= 0:
-            self.show_transcript(self.store.transcript(self.versions.itemData(index)))
+        if self._loading or index < 0:
+            return
+        try:
+            revision = self.store.transcript(self.versions.itemData(index))
+        except _UNREADABLE_ERRORS as error:
+            shown = self.revision["revision_id"] if self.revision else None
+            self._loading = True
+            self.versions.setCurrentIndex(self.versions.findData(shown) if shown else -1)
+            self._loading = False
+            self._unreadable(error, self.status)
+            return
+        self.show_transcript(revision)
 
     def select_version(self) -> None:
         if self.session_id is None or self.revision is None:
             return
-        active = self.store.active_transcript(self.session_id)
+        try:
+            active = self.store.active_transcript(self.session_id)
+        except _UNREADABLE_ERRORS as error:
+            self._unreadable(error, self.status)
+            return
         expected = active["revision_id"] if active else None
         session_id, revision_id = self.session_id, self.revision["revision_id"]
         self.operation(
@@ -703,11 +816,16 @@ class ContentPanel(QWidget):
             self.table.setEditTriggers(self._edit_triggers)
             if self.session_id != session_id:
                 return
+            try:  # the session-level read first: a deleted session says so (not KeyError)
+                selected = self.store.active_transcript(session_id)
+                edited = self.store.transcript(value)
+            except _UNREADABLE_ERRORS as error:
+                self._unreadable(error, self.status, "편집은 저장됐습니다 · ")
+                return
             self.load(session_id)
             # Even a CAS-losing edit is a preserved candidate, visible to its
             # author rather than silently replaced by the newer active result.
-            self.show_transcript(self.store.transcript(value))
-            selected = self.store.active_transcript(session_id)
+            self.show_transcript(edited)
             if selected is None or selected["revision_id"] != value:
                 self.status.setText("편집본을 후보로 보존했습니다. 비교 후 이 버전을 선택하세요.")
 

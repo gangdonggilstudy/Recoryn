@@ -887,3 +887,264 @@ TEMP root의 `wheel-result.json`과 사본의 `ci-wheel-temp.log`가 성공 근�
 
 수락 기준 변경 요청은 없다. G1 직접 load 거부는 기존 범위 밖 동작으로 유지했다.
 최종 상태는 작성자 **IMPLEMENTATION_READY**이며 독립 검증·검토 및 C00 종결은 대기다.
+
+## §G-P12c 범위와 구현(r1 ddbb909, r2 공개 순서 stack 기준)
+
+- **역할:** 범위 작성자는 rcy-claude-p8, r1 구현 작성자는 rcy-claude-pa이다(root r28 배정). r2는 rcy-claude-p8이 이어받았다(root r46, decisions-r3). r2b는 시험만 고쳤다(decisions-r4). 이 절은 작성자 기록이며 독립 검토와 root 통합은 별도다.
+- **절 앞 hash:** 이 절 앞의 LF SHA-256은 `ee12eee6cc807fb288a17c6c96381b6766d28d688b554bc29c996f8ae6b68ece`이고, 바꾸지 않는다.
+- **근거:**
+  - 범위 `build/g-p12c/scope-draft.md`
+  - root 판정 `decisions-r1.json`(8건 채택과 조건)
+  - root 평가 K1~K11과 F1~F7
+  - r2: 검토 `build/g-p12c/review-pb-r1/report.md`(ACCEPTABLE S3 2), root 판정 `build/g-p12c/decisions-r3.json`, 보충 경우의 수 `build/g-p12c/r2/case-space.md`
+- **r2 BASE(공개 순서 stack):** main `e76cf56` + X1-TICK-FIX r2 후보 + GS-P01b r3c 후보. e76cf56은 2b8275a와 비교해 main.py·content.py·이 문서의 blob이 같다.
+- **census:** 이 family는 **G12 census 밖의 별도 family**다. ID는 `G12C-*`이고, 분모와 유일성은 `tests/ui/test_content_deletion_slots_ui.py`의 `test_g12c_census`가 단언한다. `tests/property/test_basis_a11y_case_space.py`(G12 2,555행)는 바꾸지 않는다.
+
+### 계약
+
+ContentPanel이 GUI thread의 Qt slot이나 completion callback에서 store를 읽다가 삭제 계열 읽기 실패를 만나면, 그 실패는 slot 밖으로 나가지 않는다. 각 경계는 영역 위젯에 사실 문구를 쓰고 한 번 알린다. 경계는 쓰기를 하지 않는다.
+
+**경로**
+
+| 경로 | 지점 |
+|---|---|
+| A | `select_candidate` 완료 콜백의 후보 재조회 |
+| B | 전사 버전 콤보 |
+| C1 | 같은 세션 load |
+| C2 | 다른 세션 전환 load |
+| C3 | 폴더만 있는 세션의 tick load |
+| D | 버전 선택 버튼 |
+| D2 | 버전 선택 완료 콜백의 load |
+| E | 편집 저장 콜백 |
+
+**예외 집합:** `(KeyError, StateConflict, ValidationError)`. 같은 파일의 기존 읽기 경계와 같다(Q2).
+- `OSError`와 `sqlite3.Error`는 잡지 않는다.
+- 관찰 OBS-G12C-1(S3, 소유 후보 P10): content 내부 slot에서 이 둘은 여전히 나간다.
+
+**문구는 예외 클래스가 아니라 거부 code를 따른다.** 같은 Library의 이력 거부가 경로에 따라 `StateConflict`로도, `ValidationError`로도 오기 때문이다(`library.py` 421·445·729행).
+
+| 거부 | 문구 토큰 |
+|---|---|
+| `DELETION_HISTORY_UNAVAILABLE`(두 클래스 모두) | "삭제 이력을 확인할 수 없어" |
+| `StateConflict("Session has a deletion intent")`, `CONTENT_SESSION_DELETED` | "삭제됐거나 삭제가 진행 중" |
+| `KeyError`, `CONTENT_SESSION_MISSING` | "찾을 수 없습니다" · "목록이 바뀌었을 수 있습니다". "삭제"라는 말은 넣지 않는다(F6) |
+| 그 밖의 code(무결성 손상, store 닫힘 등) | "지금 이 내용을 읽을 수 없어". 삭제·이력 사실로 단정하지 않는다 |
+
+- **넷째 문구는 root가 채택했다(decisions-r2 P7, `build/g-p12c/decisions-r2.json`).** 결합 조사 C2에서 나왔다. INTEGRITY·TYPE·SCHEMA 같은 ValidationError를 이력 문구로 보이면 거짓 안내가 된다.
+- **commit 사실 접두:** 이미 commit된 쓰기 뒤의 실패에는 접두를 붙인다. A는 "요약 선택은 저장됐습니다 · ", E는 "편집은 저장됐습니다 · "다.
+
+**알림**
+- 기존 `_candidate_unavailable`(G-P12b)과 같은 `SELECTION_CONFLICT` assertive를 쓴다. `a11y.ANNOUNCEMENTS`는 공용 계약이라 새 kind를 만들지 않았다. root가 재사용을 확정했다(decisions-r2).
+- version은 (문구, 세션, 화면 세대)다. 같은 화면에서 같은 거부를 반복하면 다시 알리지 않는다(G-P12b 규칙).
+- 안내는 패널의 `status`·`candidate_info`에만 쓴다. `MainWindow.warning`에는 쓰지 않는다(GS-P01c).
+
+**상태**
+- **load는 읽기 3개를 마친 뒤에만 패널 상태를 바꾼다(Q3).** 읽기는 `active_transcript`, `list_revisions`, `selection_state`이고, 바뀌는 상태는 AI 대기 문구, 화면 세대, 열람 상태, `session_id`다.
+- **C1·D2(같은 세션 실패):** 표시 revision, 표 행, 콤보를 유지한다(K5).
+- **C2(다른 세션 전환 실패, Q4):** 새 id를 유지한 채 비운다. 비운다는 것은 전사 None, 콤보 0, 후보 0, 요약 None이다. 안내는 빈 전사의 "전체 전사를 실행하세요"보다 뒤에 쓴다(K11).
+  - GS-P01b AP-1의 `session_id=None` 비움과는 다른 표시 불가 상태다. 두 상태 모두 이전 세션 내용을 다른 id 아래 남기지 않는다.
+  - 두 상태는 각자의 trigger에 둔다(decisions-r2 P9). 둘이 함께 걸리는 경우는 결합 2행 `G12C-C2-INTENT-AP1-T`·`G12C-C2-INTENT-T-AP1`이 순서별로 단언한다(decisions-r3).
+- **B:** 실패하면 콤보를 표시 중인 revision으로 되돌린다.
+- **A:** 초점 복귀는 `finally`에서 정확히 1회 한다(K1).
+- **E:** 세션 수준 읽기를 먼저 한다. 그래야 삭제된 세션이 KeyError가 아니라 삭제 문구로 나온다.
+- **GS-P01b가 직접 쓰는 패널 멤버 4개의 호출 형태는 바꾸지 않았다(결합 C5).** `session_id`, `show_transcript(None)`, `_show_summary(None)`, `versions`다. r2에서 바뀐 것은 `show_transcript(None)`의 status 문구 하나다. `session_id`가 None이면 아래 무세션 문구를 쓴다(decisions-r3). main.py는 바꾸지 않았다.
+
+**무세션 상태(r2, decisions-r3 GP12C-PB-01)**
+- **N1:** 패널 `session_id`가 None인 채 `show_transcript(None)`이 불리면(실패한 선택 뒤 GS-P01b AP-1 reset, 동기 선택 guard reset, 삭제 완료 뒤 reset) 빈 전사 권유 "전사 결과가 없습니다. 로컬 모델을 설정한 뒤 전체 전사를 실행하세요."를 쓰지 않는다. 대신 `세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었을 수 있습니다. 새로고침하세요.`를 쓴다. C-R2 안전 문구 계열이며, 삭제 중인지 단정하지 않고 그럴 수 있다고만 말한다.
+- **N2:** 권유는 살아 있는 세션에 revision이 정말 없을 때만 남는다.
+- **N3:** 결합 경우의 최종 status는 삭제 사실을 잃지 않는다. C2의 삭제 안내이거나 무세션 문구이고, 어느 순서에서도 권유는 0이다.
+- **N5:** 무세션 문구는 status에만 쓰고 알리지 않는다. 새 알림 종류는 없다.
+- 요약 영역의 `_show_summary(None)` 권유("요약 결과가 없습니다…")는 decisions-r3 범위 밖이라 그대로 두었다(관찰 OBS-G12C-R2-1, root 보고).
+
+### 분모(38행)와 손 oracle
+
+| 가족 | 행 | 수 |
+|---|---|---:|
+| 핵심 | {A, B, C1, C2, D, E} × {INTENT, HISTORY} | 12 |
+| 대조 | {A, B, C1, C2, D, E} × NONE | 6 |
+| gone | {A, B, C2, E} × GONE | 4 |
+| A 실제 thread pool | A × {INTENT, HISTORY} × REAL | 2 |
+| A 초점 이동 | A × {INTENT, HISTORY} × U-MOVED | 2 |
+| C3 | C3 × MISSING × T | 1 |
+| T | C1 × {INTENT, HISTORY} × T | 2 |
+| 집합 밖 | A-OUTSIDE(restore 1회), C2-OUTSIDE(세션·표시 일치) | 2 |
+| D2 | D2 × INTENT | 1 |
+| 결합(decisions-r2 P9, r2 재작성) | C2 × INTENT × {AP1-T(AP-1 reset 먼저, tick load 나중), T-AP1(tick load 먼저, AP-1 reset 나중)} | 2 |
+| 무세션(decisions-r3) | N × {GUARD-T(동기 guard reset), DELETE-T(삭제 완료 reset), PANEL(패널 단위), EMPTY-T(살아 있는 빈 세션 대조)} | 4 |
+| **합계** | | **38** |
+
+**ID 형식:** `G12C-{경로}-{결함}[-{REAL|U-MOVED|T|AP1-T|T-AP1}]`이고, 무세션은 `G12C-N-{GUARD|DELETE|PANEL|EMPTY}[-T]`다. T 접미 덕분에 실제 `_tick` 행이 C1 행과 겹치지 않는다. 32행은 decisions-r1의 분모이고, 결합 1행은 decisions-r2 P9가, 결합 순서 1행과 무세션 4행은 decisions-r3가 더했다.
+
+**결함 주입(실제 SQLite, OS TEMP)**
+- **INTENT:** 세션에 묶인 claimed reader Job을 둔 채 `delete_session`을 실행한다. 결과는 DELETE_PENDING이다.
+- **HISTORY:** `deletion-journal`에 `.tmp-` 잔여를 둔다.
+- **GONE:** 막는 것 없이 삭제를 완료한다.
+- **MISSING:** catalog 행이 없는 세션 폴더다.
+- **OUTSIDE:** `RuntimeError` seam이다.
+
+**공통 oracle(제품의 경계 helper나 문구 상수를 import하지 않는다)**
+- **적용 범위(r2 정정, GP12C-PB-02):** 아래 다섯 항목은 패널 행 29개에 적용한다. 앞의 세 항목(excepthook, 손 토큰, 알림)은 T·결합·무세션 행에도 적용하고, 알림 횟수는 행 명세를 따른다. "초점 불변"과 "raw content 표 3개 동등"은 T·결합·무세션 행에는 적용하지 않는다.
+- `sys.excepthook` 기록은 0이다. OUTSIDE 행만 1이다.
+- 영역 문구의 손 토큰은 해당 결함 것만 있다.
+- assertive 알림은 패널 영역 대상으로 정확히 1회다. 실제 sink 기준이고, 대조 행은 0회다.
+- A를 뺀 행에서는 초점이 바뀌지 않는다.
+- 사건 뒤 읽기 전용 raw SQLite의 content 표 3개(revision, selection, event)가 같다.
+
+**경로별 oracle**
+- **A**
+  - restore는 정확히 1회다.
+  - 결함 행에서 초점은 opener(선택 버튼)다. U-MOVED는 사용자가 옮긴 위젯을 유지한다.
+  - 대조 행은 성공 뒤 버튼이 비활성화되어 Qt가 패널 안으로 초점을 옮긴다. 이것은 BASE 성공 경로이므로 "패널 안"만 단언한다.
+  - commit 사실: INTENT·NONE·OUTSIDE는 raw 선택 행으로, HISTORY는 잔여를 지운 뒤 store로 확인한다. GONE은 추가 쓰기 0만 본다(K7).
+- **C1:** 같은 거부를 다시 전달해도 알림은 1회 그대로이고 표시도 같다.
+- **C2:** K11 조건을 단언한다. 이전 세션 요약의 claim 문구가 남지 않는다.
+- **C2-OUTSIDE:** 예외는 나가지만 `session_id`와 표시 revision이 모두 이전 세션이다. OBS-3이 생기지 않는다.
+- **D:** operation 시작이 0이다.
+- **D2:** 완료 콜백의 load가 실패해도 C1처럼 유지된다. 선택 commit은 raw로 확인한다.
+- **E:** 문구에 commit 접두가 있다. INTENT·HISTORY의 편집 revision이 raw에 있다.
+- **T(K6, 결합 조사 반영):** 판별 oracle은 `DesktopAI.tick` 안쪽에 둔다.
+  - 결함 tick 1회 안에서 시험이 단언하는 사건열은 다음과 같다(r2 정정, GP12C-PB-02): `load:s` 1회, 그 뒤 `load-end`(load가 예외 없이 끝남), `load-end` 뒤 `_live_tick` 1회, 마지막 `tick-end`. `load-raised`·`tick-raised`는 없다.
+  - AI 상태 블록의 `show_ai_status`가 `load-end` 뒤에 온다는 것은 C1-*-T 행에서만 단언한다. `show_ai_status` → `_live_tick` 순서는 단언하지 않는다.
+  - **r2b(decisions-r4):** C1-*-T 행은 선택과 첫 tick 뒤 GS-P01b의 비동기 선택 읽기가 끝날 때까지 기다린 다음 결함을 넣는다(`selection_idle`). 그래서 결함 tick의 load는 읽기 시점과 무관하게 같은 세션 load(C1)다. C3는 선택 읽기를 요청하지 않으므로 바꾸지 않았다.
+  - 패널 status 안내 토큰이 있고, `MainWindow.warning`은 그대로다.
+  - excepthook 0과 main.py `_tick` 나머지 실행은 판별에 쓰지 않는다. X1-TICK-FIX의 guard가 그 둘을 G-P12c 없이도 성립시키기 때문이다.
+  - tick은 `timer.stop()` 뒤 `QTimer.singleShot(0, window._tick)`으로 한 번씩 전달한다.
+- **C3:** 위 T 사건열에 더해 KeyError 문구를 보고 "삭제"가 없는지 확인한다. 패널은 새 id(`f`)를 비운 상태다.
+- **결합 2행(P9, r2에서 공개 순서 stack 기준으로 다시 씀, decisions-r3):** 실제 MainWindow에서 o를 보던 중 t에 삭제 의도를 걸고 t를 고른다.
+  - trigger 1(선택): 선택 slot의 load(t)가 일어나고, G-P12c 경계가 삭제 거부를 흡수한다(C2: session t, 삭제 안내 1회). 그래서 main.py 선택 guard는 발동하지 않는다(`load-end` 있음, `load-raised` 없음).
+  - trigger 2(AP-1): GS-P01b의 비동기 선택 읽기가 t를 거부하고 패널을 reset한다(session None, 비활성, 이전 내용 비움).
+  - trigger 3(tick): 다음 tick의 load(t)가 거부된다(C2). T 사건열이 성립한다.
+  - 시험은 선택 읽기 worker를 Event로 잡아 trigger 2와 3의 순서를 행마다 고정한다. 실제로는 worker와 250 ms tick 중 먼저 끝난 쪽이 앞선다.
+  - **AP1-T(AP-1 먼저, tick 나중):** reset 직후 session None, status == `세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었을 수 있습니다. 새로고침하세요.`, 권유 0. tick 뒤 C2가 마지막이다. session t, 삭제 안내, 알림 2회(reset 뒤 다른 화면 세대로 다시 들어왔으므로 G-P12b 규칙대로 다시 알림).
+  - **T-AP1(tick 먼저, AP-1 나중):** tick 뒤 session t, 삭제 안내. 마지막 reset 뒤 session None, status == 무세션 문구, 알림 1회(무세션 문구는 알리지 않음).
+  - 두 행 공통: 어느 관측에서도 "전체 전사를 실행하세요"가 없다. 최종 status는 삭제 안내(DELETED 토큰)이거나 무세션 문구이고, 둘 다 "삭제"를 포함한다. revision None, 표·콤보·후보 0, o 요약 문구 없음, 패널 비활성, `MainWindow.warning` 그대로, slot 예외 0, 선택 읽기는 t 1회다.
+- **무세션 4행(decisions-r3):**
+  - **N-GUARD-T:** 패널 store의 `active_transcript`가 t에서 `sqlite3.OperationalError`(집합 밖)를 낸다. 선택 guard가 잡아 reset하므로 session None, status == 무세션 문구, details == C-R2 문구다. tick의 load(t)도 다시 실패하지만 X1 격리로 slot 예외 0이고 무세션 문구가 그대로다. 주입 지점 도달 2회 이상, unreadable 알림 0이다.
+  - **N-DELETE-T:** 선택한 s를 `delete_selected()`로 지운다. 목록 [o], 선택 None, session None, status == 무세션 문구, warning "로컬 삭제를 완료했습니다.", 알림 0이다. 패널 활성과 details 잔류는 GS-P01b OBS-8 계열이라 단언하지 않는다(r2 보충 §3).
+  - **N-PANEL:** 패널 단위로 `session_id = None` 뒤 `show_transcript(None)`이면 무세션 문구, `session_id = "a"` 뒤 `show_transcript(None)`이면 권유 원문 "전사 결과가 없습니다. 로컬 모델을 설정한 뒤 전체 전사를 실행하세요."이다. 알림은 0이다.
+  - **N-EMPTY-T(대조):** 전사 없는 살아 있는 세션 e를 고르면 session e, status == 권유 원문, 알림 0이다.
+
+**문구 표 8행(38행 밖, 같은 모듈).** store double의 첫 읽기가 거부를 내면, code별 문구가 위 표와 같고 다른 갈래의 토큰은 없다. 행은 다음과 같다.
+- StateConflict 의도
+- `CONTENT_SESSION_DELETED`
+- DHU × 2클래스
+- KeyError
+- `CONTENT_SESSION_MISSING`
+- `CONTENT_REVISION_INTEGRITY`
+- `CONTENT_STORE_CLOSED`
+
+### 경쟁 순서(K10)
+
+A의 결함 순서는 W(쓰기 commit) < I(삭제 의도) < F(완료 콜백)이고, REAL 2행이 worker Event로 강제한다. 나머지 두 순서는 다음과 같다.
+- **I < W:** 쓰기 자체가 거부되어 기존 `failed` 경로("요약을 선택하지 못했습니다")로 간다.
+- **F < I:** 대조 행과 같다.
+
+두 순서 모두 이 계약 밖이다.
+
+### mutation(r1 14 + r2 3)
+
+열 설명(r2 정정, GP12C-PB-02): "계약 표기"는 r1 범위의 예상이다. "r1 실측"은 ddbb909 + r1 후보·r1 시험 33행에서 실패한 행이고(`build/g-p12c/impl/mutants/results.json`), 문구 표 8행(`T:*`)을 포함한다. "r2 실측"은 root 승인 HEAVY로 공개 순서 stack + r2 후보·r2 시험 38행에서 실패한 행이다(`build/g-p12c/r2/runs/heavy-mutants-summary.json`). 문구 표 8행은 r1과 같은 행이다(표기만 parametrize ID).
+
+| ID | 주입 | 계약 표기 | r1 실측 | r2 실측(stack, HEAVY) |
+|---|---|---|---|---|
+| MG-A | A 경계 제거 | A 결함 행 | 7: A 결함 행 전부(REAL·U-MOVED 포함) | 8: r1과 같은 7 + C1-HISTORY-T(순서 의존, 아래 주의). r2b 재실행 2회는 각 7(C1-*-T 0) |
+| MG-B | B 경계 제거 | B 결함 행 | 3: B-INTENT·HISTORY·GONE | 4: r1과 같은 3 + C1-HISTORY-T(순서 의존, 아래 주의). r2b 재실행 2회는 각 3(C1-*-T 0) |
+| MG-C | load 경계 제거 | C1, C2, D2, T, C3, 결합, 문구 표 | 18: C1 결함 2, C1-*-T 2, C2 결함 3, 결합, C3, D2, 문구 표 8 | 19: r1과 같은 18 + T-AP1 |
+| MG-D | D 경계 제거 | D 결함 행 | 2: D-INTENT·HISTORY | 2: r1과 같음 |
+| MG-E | E 경계 제거 | E 결함 행 | 3: E-INTENT·HISTORY·GONE | 3: r1과 같음 |
+| MG-F | A restore를 `finally`에서 순차 위치로 옮김 | A-OUTSIDE | 1: A-OUTSIDE | 1: r1과 같음 |
+| MG-R | 읽기 전에 `session_id` 대입 | C2-OUTSIDE | 1: C2-OUTSIDE | 2: C2-OUTSIDE + N-GUARD-T |
+| MG-V | B 콤보 되돌림 제거 | B 결함 행 | 3: B-INTENT·HISTORY·GONE | 3: r1과 같음 |
+| MG-SC | 집합에서 StateConflict 제거 | INTENT·GONE 행, 결합 | 19: INTENT 행 9, GONE 행 3(A·C2·E; B-GONE은 KeyError라 아님), 결합, 문구 표 5(StateConflict 의도·DELETED·DHU-SC·MISSING·CLOSED), 그 밖 C1-INTENT-T | 20: r1과 같은 19 + T-AP1 |
+| MG-VE | 집합에서 ValidationError 제거 | HISTORY 행 | 11: HISTORY 행 9, 문구 표 2(DHU-VE·INTEGRITY) | 11: r1과 같음 |
+| MG-KE | 집합에서 KeyError 제거 | B-GONE, C3, 문구 표 | 3: B-GONE, C3, 문구 표 KeyError | 3: r1과 같음 |
+| MG-AN(권장) | 알림 누락 | 모든 결함 행 | 33: 결함 행 25, 문구 표 8 | 34: r1과 같은 33 + T-AP1 |
+| MG-KM(권장) | KeyError를 삭제 문구로 | B-GONE, C3, 문구 표 | 3: B-GONE, C3, 문구 표 KeyError | 3: r1과 같음 |
+| MG-Q4(추가) | C2 안내를 비우기 앞에 씀 | C2 결함 행, C3, 결합, 문구 표 | 13: C2 결함 3, 결합, C3, 문구 표 8 | 15: r1과 같은 13 + T-AP1 + C1-HISTORY-T(순서 의존, 아래 주의). r2b 재실행 2회는 각 14(C1-*-T 0) |
+| MN-1(r2) | 무세션 분기 제거(권유 복귀) | AP1-T, T-AP1, N-GUARD-T, N-DELETE-T, N-PANEL | — | 5: AP1-T, T-AP1, N-GUARD-T, N-DELETE-T, N-PANEL |
+| MN-2(r2) | 분기 반전(세션 있을 때 무세션 문구) | N-EMPTY-T, N-PANEL | — | 6: MN-1의 5 + N-EMPTY-T |
+| MN-3(r2) | 무세션 문구에서 삭제 언급 제거 | 무세션 문구 정확 일치 행 5 | — | 5: MN-1과 같음 |
+
+변이 묶음은 root가 HEAVY로 승인했다(decisions-r2). 결과는 작성자 보고서 `build/g-p12c/impl/report.md`에 적는다.
+
+### 결과(작성자, ddbb909 archive + 후보)
+
+| 실행 | 결과 |
+|---|---|
+| 후보 LF·CRLF | 42/42(census 1, 33행 = panel 29 + T 3 + 결합 1, 문구 표 8) |
+| BASE 제품 + 새 시험 | PASS 7(census, 대조 6), FAIL 35. 결함 행은 slot 예외로, A-OUTSIDE는 restore 0으로, C2-OUTSIDE는 OBS-3으로, 문구 표는 load 예외로 실패 |
+| X1-TICK-FIX tree(6a69f8c + p8 후보 3파일), BASE content + 새 시험 | PASS 7, FAIL 35. T 3행과 결합 행은 X1 guard로 excepthook이 0인데도 `load-raised`·`_live_tick` 부재로 판별된다 |
+| X1 tree + 수정본 LF·CRLF | 58/58(G-P12c 42 + X1 16) |
+| 정적 | ruff check·format, mypy(src·scripts·packaging) 통과 |
+| 관련 모듈 LF·CRLF | 1,976개 통과(566 + 692 + 718) |
+
+root가 HEAVY로 승인한 실행(decisions-r2)의 결과는 다음과 같다. 상세는 작성자 보고서 `build/g-p12c/impl/report.md`에 있다.
+
+| 실행 | 결과 |
+|---|---|
+| `tests/ui/test_basis_a11y_ui.py` LF·CRLF | 1,254 / 1,254 통과 |
+| 변이 14개 + CONTROL | CONTROL 42/42. 14개 모두 KILLED, INVALID 0 |
+
+변이마다 실패한 행 집합은 r1 작성자 도구(`tools/summarize_mutants.py`)의 EXPECT와 정확히 같다(r2 정정, GP12C-PB-02). 이 문서의 계약 표기 열과의 차이는 위 표의 r1 실측 열에 적었다.
+
+### r2 결과(작성자 rcy-claude-p8, 공개 순서 stack)
+
+- **후보:** content.py `3cd3ef3e…`, 시험 `e8dc2ad4…`(수집 47 = census 1 + 38행 + 문구 표 8).
+- **기록:** `build/g-p12c/r2/runs/`. 조립 스크립트는 `build/g-p12c/r2/work/build_trees.sh`다.
+
+| 실행 | 결과 |
+|---|---|
+| stack + r1 후보(재현) | 1 FAIL(결합 행 977행 전제) / 41 PASS, 2회 같음 |
+| stack + r2 후보 LF | 47/47 ×3 |
+| stack + r2 후보 CRLF(src·tests .py 232개 중 LF 전용 0) | 47/47 |
+| stack + BASE content + r2 시험 | FAIL 39 / PASS 8(census, 대조 6, N-EMPTY-T) |
+| 새 변이 MN-1·MN-2·MN-3 | 모두 KILLED |
+| 정적 | content.py와 시험 ruff check·format, mypy(src·scripts·packaging) 100 files 통과 |
+| 관련 33 모듈(tests/ui·integration·property·unit) LF·CRLF | 4,293 / 4,293 통과(각 1회) |
+
+- **BASE의 새 6행 실패 사유:** 결합 2행은 선택 때 load 예외(`load-raised`)이고, N-GUARD-T·N-DELETE-T·N-PANEL은 권유 문구다.
+- **새 변이 실패 행:**
+
+  | 변이 | 실패 행 수 | 실패 행 |
+  |---|---:|---|
+  | MN-1 | 5 | AP1-T, T-AP1, N-GUARD-T, N-DELETE-T, N-PANEL |
+  | MN-2 | 6 | MN-1의 5행 + N-EMPTY-T |
+  | MN-3 | 5 | MN-1과 같음 |
+
+  MN-2가 계약 표기보다 넓게 잡는 것은 결합·무세션 행이 reset 뒤 무세션 문구를 정확 일치로 단언하기 때문이다.
+- **HEAVY(root 승인, 무거운 작업 1건, 실행 중 다른 시험 0):**
+
+  | 실행 | 결과 |
+  |---|---|
+  | `tests/ui/test_basis_a11y_ui.py` LF·CRLF | 1,254 / 1,254 통과(각 51초) |
+  | r1 변이 MG-* 14개 + CONTROL(stack) | CONTROL 47/47. 14개 모두 KILLED, INVALID 0. 변이별 실패 행은 위 표의 r2 실측 열이다 |
+
+- **주의(순서 의존 행, HEAVY에서 발견):** T 행 `G12C-C1-HISTORY-T`·`G12C-C1-INTENT-T`는 선택 뒤 GS-P01b의 비동기 선택 읽기가 끝나기를 기다리지 않는다.
+  - 그 읽기가 결함 주입 뒤에 끝나면 읽기가 거부되어 AP-1 reset이 오고, 다음 tick의 load가 같은 세션 load(C1)가 아니게 된다. 결과는 HISTORY에서 session None, INTENT에서 C2 비움이다.
+  - probe(`build/g-p12c/r2/work/probe_flake.py`, 읽기를 주입 뒤로 늦춤)에서 두 행 모두 결정적으로 재현했다. HEAVY 변이 실행 14회 중 3회(MG-A·MG-B·MG-Q4)에서 `C1-HISTORY-T`가 이 순서로 실패했다. 후보 직접 실행 6회(LF 4·CRLF 1·CONTROL 1)에서는 0회였다.
+  - 제품 결함은 아니다. 늦게 끝난 선택 읽기의 거부는 GS-P01b P-b 설계대로 패널을 reset한다. 시험이 이 순서를 고정하지 않은 결함이다.
+  - 수정(시험만): r2b(decisions-r4)에서 적용했다. 위 T 경로별 oracle과 아래 r2b 결과를 본다.
+  - MG-A·MG-B·MG-Q4의 KILLED 판정은 이 행을 빼도 그대로다(각 7·3·14행).
+
+### r2b 결과(작성자 rcy-claude-p8, decisions-r4, 공개 순서 stack)
+
+- **후보:** 시험 `4845e885…`(r2 `e8dc2ad4…` 대비 `test_g12c_tick_row`의 대기 1곳과 주석). content.py `3cd3ef3e…`는 r2와 같다. 기록은 `build/g-p12c/r2b/runs/`다.
+
+| 실행 | 결과 |
+|---|---|
+| tick 3행(C3, C1-INTENT-T, C1-HISTORY-T) stack LF 반복 | 20회 모두 3/3 |
+| tick 3행 CRLF | 3/3 |
+| 순서 고정 probe(`build/g-p12c/r2b/work/probe_slow_reader.py`: 선택 읽기가 결함 뒤 첫 tick 직전에 끝남) | r2 시험은 C1-INTENT-T·C1-HISTORY-T 실패, r2b 시험은 3/3 통과 |
+| 모듈 전체 LF·CRLF | 47/47, 47/47 |
+| BASE(stack + BASE content + r2b 시험) | FAIL 39 / PASS 8. 행별 결과가 r2 BASE와 같다 |
+| MG-A·MG-B·MG-Q4 각 2회 | 7·3·14행, 모두 KILLED. C1-*-T 실패 0. 실패 행은 HEAVY r2 실측에서 C1-HISTORY-T를 뺀 집합과 같다 |
+| 정적 | 시험 ruff check·format 통과 |
+
+### 의존과 한계
+
+- **공개 순서(decisions-r2 P8):** X1 → GS-P01b → G-P12c다. r2는 그 stack(main e76cf56 + X1 r2 + GS-P01b r3c)을 BASE로 고정했다.
+- **X1-TICK-FIX(p8, S1):** `_tick` 순서를 바꾸고 `ai_bridge.tick()`을 guard하더라도 T행과 결합 행의 판별력이 유지됨을 실행으로 확인했다.
+- **GS-P01b:**
+  - GS-P01b가 R4 주입을 호출 지점으로 옮긴다(decisions-r2 P8). 그래서 그 행은 `content.load` 내부에 기대지 않는다. GS-P01b 시험은 이 단위의 쓰기 범위 밖이다.
+  - 두 표시 불가 상태는 각자의 trigger에 두고, 함께 걸리는 경우는 결합 행이 단언한다(decisions-r2 P9).
+- **미검증:** 실제 GUI 클릭, 화면낭독기 출력, 창 모드 stderr, Windows 실장비, U2 R17·R18 tree와의 결합. 같은 파일의 후속 단위(GS-P03a, GS-P09)와는 직렬로 한다.
