@@ -6,7 +6,7 @@ import os
 import sqlite3
 import sys
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -67,6 +67,10 @@ from recoryn.ui.tasks import Task
 _SAFE_READ_ERRORS: tuple[type[BaseException], ...] = (KeyError, ValueError, OSError, sqlite3.Error)
 _SELECTION_SAFE = "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요."
 _SELECTION_PENDING = "세션 상태 확인 중 · 원본과 상태를 변경하지 않습니다"
+# DEF-GS01-R9S: neither storage nor recorder memory says pause or resume; nothing starts.
+_PAUSE_UNKNOWN = (
+    "녹음 상태를 확인하지 못해 일시정지·재개를 하지 않았습니다 · 새로고침한 뒤 다시 시도하세요."
+)
 # GD-09a alpha-M: the two closed deletion-history codes, matched by exact type and args.
 _DELETION_CODES: tuple[tuple[type[Exception], str], ...] = (
     (ValidationError, "DELETION_HISTORY_UNAVAILABLE"),
@@ -209,6 +213,8 @@ class MainWindow(QMainWindow):
         self._details_writes = 0  # details writes by any path but a selection result
         self._own_details_write = False
         self._captured_cache: tuple[tuple[Any, ...], dict[str, float]] | None = None
+        # DEF-GS01-15a: the last numeric accepted time per track, with its session.
+        self._captured_shown: tuple[str, dict[str, float]] | None = None
         # G-P16: its own serial worker; never the GUI or the recording control pool.
         self._policy_pool = QThreadPool(self)
         self._policy_pool.setMaxThreadCount(1)
@@ -557,7 +563,7 @@ class MainWindow(QMainWindow):
             return True
         try:
             state = self.library.get_session(session_id).state
-        except (KeyError, ValueError, OSError, sqlite3.Error):
+        except _SAFE_READ_ERRORS:
             return None
         return state in {SessionState.RECORDING, SessionState.PAUSED}
 
@@ -650,6 +656,7 @@ class MainWindow(QMainWindow):
             # C-R5: recorder memory decides, as the control read model does (OBS1-FIX).
             mode = self.recorder.capture_progress().control_mode
             if mode not in {"PAUSED", "ACTIVE", "STARTING"}:
+                self._announce(_PAUSE_UNKNOWN)  # DEF-GS01-R9S: said, never silent
                 return
             paused = mode == "PAUSED"
 
@@ -843,6 +850,12 @@ class MainWindow(QMainWindow):
             self._review_details = None
         self._update_controls()
         if session_id is None:
+            if changed:
+                # OBS-G12C-R2-3: a selection that disappeared (deleted, hidden by an intent or
+                # lost with a failed list read) leaves no earlier session on screen.
+                self._disable_panel(reset=True)
+                self._selection_shown = None
+                self._set_selection_details("")
             return
         entry = self._inventory.get(session_id)
         if entry is not None and entry.get("inspection_error"):
@@ -893,6 +906,8 @@ class MainWindow(QMainWindow):
             panel._show_summary(None)
             panel.versions.clear()
             panel.summary_candidates.clear()
+            panel.candidate_info.setText("")  # OBS-S3A-1: no earlier candidate state
+            panel.select_summary_button.setEnabled(False)
 
     def _request_selection(self, generation: int, session_id: str) -> None:
         self._selection_requested = (generation, session_id, self._details_writes)
@@ -1629,12 +1644,23 @@ class MainWindow(QMainWindow):
             else:
                 if previous is None:  # C-L: while busy the same capture keeps its sealed time
                     cached = self._captured_cache
-                    previous = cached[1] if cached is not None and cached[0] == key else {}
+                    if cached is not None and cached[0] == key:
+                        previous = cached[1]
+                    else:
+                        # DEF-GS01-15a: a busy resume renews every epoch. The same session's
+                        # last shown time is a floor (once per key) until the exact sum.
+                        shown = self._captured_shown
+                        same = shown is not None and shown[0] == recording.session_id
+                        previous = dict(shown[1]) if shown is not None and same else {}
+                        self._captured_cache = (key, previous)
                 times = []
+                values: dict[str, float] = {}
                 for track, fmt in recording.formats.items():
                     frames = capture_health["tracks"].get(track, {}).get("accepted_frames", 0)
                     seconds = previous.get(track, 0) + frames / fmt.sample_rate
+                    values[track] = seconds
                     times.append(f"{track} {seconds:.2f}초")
+                self._captured_shown = (recording.session_id, values)
                 self.captured.setText("수락된 오디오 (저장 확정과 별개): " + " · ".join(times))
         else:
             self._captured_cache = None
@@ -1702,11 +1728,16 @@ class MainWindow(QMainWindow):
         self.operation(shutdown, closed)
 
 
+def _default_root(environ: Mapping[str, str]) -> Path:
+    """DEF-P03-1: an empty LOCALAPPDATA is no location (as the CLI and the policy store
+    read it), so the GUI never opens its library below the current folder."""
+    base = environ.get("LOCALAPPDATA")
+    return (Path(base) if base else Path.home()) / "Recoryn"
+
+
 def run(root: str | None = None) -> int:
     application = QApplication.instance() or QApplication(sys.argv[:1])
-    data = (
-        Path(root) if root else Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "Recoryn"
-    )
+    data = Path(root) if root else _default_root(os.environ)
     with Library(data, defer_history=True) as library:
         window = user_window(library)
         window.show()

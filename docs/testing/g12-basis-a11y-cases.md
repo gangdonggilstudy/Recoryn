@@ -1019,7 +1019,7 @@ ContentPanel이 GUI thread의 Qt slot이나 completion callback에서 store를 �
   - **T-AP1(tick 먼저, AP-1 나중):** tick 뒤 session t, 삭제 안내. 마지막 reset 뒤 session None, status == 무세션 문구, 알림 1회(무세션 문구는 알리지 않음).
   - 두 행 공통: 어느 관측에서도 "전체 전사를 실행하세요"가 없다. 최종 status는 삭제 안내(DELETED 토큰)이거나 무세션 문구이고, 둘 다 "삭제"를 포함한다. revision None, 표·콤보·후보 0, o 요약 문구 없음, 패널 비활성, `MainWindow.warning` 그대로, slot 예외 0, 선택 읽기는 t 1회다.
 - **무세션 4행(decisions-r3):**
-  - **N-GUARD-T:** 패널 store의 `active_transcript`가 t에서 `sqlite3.OperationalError`(집합 밖)를 낸다. 선택 guard가 잡아 reset하므로 session None, status == 무세션 문구, details == C-R2 문구다. tick의 load(t)도 다시 실패하지만 X1 격리로 slot 예외 0이고 무세션 문구가 그대로다. 주입 지점 도달 2회 이상, unreadable 알림 0이다.
+  - **N-GUARD-T:** 패널 store의 `active_transcript`가 t에서 일반 `ValueError`(패널 집합 밖, main.py guard 안)를 낸다. UI-S3-AB(OBS-G12C-1)가 `sqlite3.Error`·`OSError`를 패널 집합에 넣었으므로, guard 경로는 이 형으로 고정한다(`docs/testing/ui-s3-ab-cases.md` D-S3A-3). 선택 guard가 잡아 reset하므로 session None, status == 무세션 문구, details == C-R2 문구다. tick의 load(t)도 다시 실패하지만 X1 격리로 slot 예외 0이고 무세션 문구가 그대로다. 주입 지점 도달 2회 이상, unreadable 알림 0이다.
   - **N-DELETE-T:** 선택한 s를 `delete_selected()`로 지운다. 목록 [o], 선택 None, session None, status == 무세션 문구, warning "로컬 삭제를 완료했습니다.", 알림 0이다. 패널 활성과 details 잔류는 GS-P01b OBS-8 계열이라 단언하지 않는다(r2 보충 §3).
   - **N-PANEL:** 패널 단위로 `session_id = None` 뒤 `show_transcript(None)`이면 무세션 문구, `session_id = "a"` 뒤 `show_transcript(None)`이면 권유 원문 "전사 결과가 없습니다. 로컬 모델을 설정한 뒤 전체 전사를 실행하세요."이다. 알림은 0이다.
   - **N-EMPTY-T(대조):** 전사 없는 살아 있는 세션 e를 고르면 session e, status == 권유 원문, 알림 0이다.

@@ -9,6 +9,7 @@ compare-and-set. Nothing here marks a claim supported or confirms a decision or 
 from __future__ import annotations
 
 import html
+import sqlite3
 from collections.abc import Callable
 from typing import Any
 
@@ -40,8 +41,9 @@ TRANSCRIPT_AREA, REVIEW_AREA = "transcript_reference", "review"
 _AREA_STATUSES = ("uncertain", "unreviewed")
 # G-P12c (G12R-11): a GUI-thread slot or completion callback meets a deleted session, an
 # unverifiable deletion history or a vanished row as a fact on its own area, never as an
-# exception leaving the slot. The set is this file's existing read boundary (Q2).
-_UNREADABLE_ERRORS = (KeyError, StateConflict, ValidationError)
+# exception leaving the slot. The set is this file's existing read boundary (Q2), plus the
+# store's own I/O and SQLite failures (OBS-G12C-1), which only ever get the generic text.
+_UNREADABLE_ERRORS = (KeyError, StateConflict, ValidationError, OSError, sqlite3.Error)
 _UNREADABLE_TEXT = {
     "deleted": "이 세션은 삭제됐거나 삭제가 진행 중이라 내용을 다시 표시하지 못했습니다.",
     "history": "삭제 이력을 확인할 수 없어 내용을 다시 표시하지 못했습니다.",
@@ -113,6 +115,8 @@ def _export_text(result: export_target.ExportResult) -> str:
 def _unreadable_reason(error: BaseException) -> str:
     if isinstance(error, KeyError):
         return "missing"
+    if isinstance(error, (OSError, sqlite3.Error)):
+        return "unreadable"  # not a refusal: its args carry no deletion or history code
     code = error.args[0] if error.args else None
     if code == "DELETION_HISTORY_UNAVAILABLE":
         return "history"
@@ -564,7 +568,7 @@ class ContentPanel(QWidget):
         if state is None:
             try:
                 state = self.store.selection_state(session_id)
-            except (KeyError, StateConflict, ValidationError):
+            except _UNREADABLE_ERRORS:
                 return
         current = (session_id, state["summary_id"], state["summary_version"])
         previous, self._seen_active = self._seen_active, current
@@ -608,7 +612,7 @@ class ContentPanel(QWidget):
                 # A deliberate new browse presents the current selection again.
                 snapshot = SummarySelectionExpectation.from_state(state)
             summary = self.store.summary(target)
-        except (KeyError, StateConflict, ValidationError):
+        except _UNREADABLE_ERRORS:
             previous = self.summary_candidates.blockSignals(True)
             self.summary_candidates.setCurrentIndex(
                 self.summary_candidates.findData(self._shown_summary)
@@ -687,7 +691,7 @@ class ContentPanel(QWidget):
             return
         try:
             summary = self.store.summary(target)
-        except (KeyError, StateConflict, ValidationError):
+        except _UNREADABLE_ERRORS:
             self._candidate_unavailable()
             return
         if not summary.get("complete"):
@@ -952,7 +956,10 @@ class ContentPanel(QWidget):
 
     def _show_summary(self, summary: dict[str, Any] | None) -> None:
         if summary is None:
-            key: tuple[Any, ...] = (self.view_generation, None)
+            # OBS-G12C-R2-1: with no session the area offers no provider setup (the same rule
+            # and text as the transcript, decisions-r3); the key tells the two apart.
+            no_session = self.session_id is None
+            key: tuple[Any, ...] = (self.view_generation, None, no_session)
             if key == self._rendered_summary:
                 return
             self._rendered_summary = key
@@ -961,7 +968,9 @@ class ContentPanel(QWidget):
             self._claim_refs.clear()
             self._set_area_titles(0, 0)
             self.claims.setPlainText(
-                "요약 결과가 없습니다. 요약 제공업체와 전송 범위를 설정하세요."
+                _NO_SESSION_TEXT
+                if no_session
+                else "요약 결과가 없습니다. 요약 제공업체와 전송 범위를 설정하세요."
             )
             self.review_claims.setPlainText("해당 없음")
             return
@@ -976,7 +985,7 @@ class ContentPanel(QWidget):
         self._claim_refs.clear()
         try:
             views = self.store.claim_evidence(summary["revision_id"])
-        except (KeyError, StateConflict, ValidationError, AttributeError, TypeError):
+        except (*_UNREADABLE_ERRORS, AttributeError, TypeError):
             views = None
         kind = claim_kind(summary.get("template"))
         title = _KIND_TITLE.get(kind, "AI 요약 — 미확정")
@@ -1088,7 +1097,7 @@ class ContentPanel(QWidget):
             return
         try:
             revision = self.store.transcript(transcript_id)
-        except (KeyError, StateConflict, ValidationError):
+        except _UNREADABLE_ERRORS:
             self.status.setText("근거 확인 불가 · 원 전사를 읽을 수 없어 재생하지 않습니다.")
             return
         self.show_transcript(revision)
