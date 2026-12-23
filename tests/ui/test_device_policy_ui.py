@@ -12,18 +12,21 @@ CT2 device plan is a hand-written no-GPU table.
 from __future__ import annotations
 
 import hashlib
+import os
 import threading
 import time
 from collections.abc import Callable, Iterator
+from functools import partial
 from itertools import product
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QEvent, QObject, QPoint, QRunnable, Qt
+from PySide6.QtGui import QWheelEvent
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QMessageBox
+from PySide6.QtWidgets import QApplication, QMessageBox, QWidget
 
 from recoryn.app.device_policy import DevicePolicyStore, PolicyIo, PolicyWriteResult
 from recoryn.domain import StateConflict
@@ -78,6 +81,40 @@ def spin(app: QApplication, condition: Callable[[], bool], timeout: float = 30) 
 def settle(app: QApplication, window: Any) -> None:
     """Every submitted settings read/write has run and its answer was delivered."""
     spin(app, lambda: not window._policy_tasks)
+
+
+def audit_window(window: Any) -> None:
+    """Drive the stopped timer's deletion-history duty explicitly, at its own cadence.
+
+    ``window.timer.stop()`` keeps ticks deterministic, but every tick also asks the
+    window's audit coordinator for the periodic (5 s) history audit. Without it the
+    initial 30 s receipt expires mid-module and each Job transition is refused
+    HISTORY_UNAVAILABLE by wall time alone. The window's own coordinator decides
+    whether an audit is due; a started audit is awaited until its answer is delivered.
+    (G-P16b-2: a module function so the shared U window runs it at every row start.)
+    """
+    app = QApplication.instance()
+    window._request_history()
+    spin(app, lambda: not window._history_tasks)
+    assert window.library.deletion_history_status() == {"status": "READY", "code": ""}
+
+
+BROWSE_USER = "선택 중 · 저장 안 됨, Enter를 누르거나 다른 곳으로 이동하면 저장합니다"
+BROWSE_PROGRAM = "선택 중 · 저장 안 됨, Enter를 누르면 저장합니다"
+
+
+def said(policy: str, tail: str) -> str:
+    """A whole status sentence by hand from its tail (G-P16b literals)."""
+    return "현재 실행: " + SHOWN[policy] + " · " + tail + (NOTE if policy != FALLBACK else "")
+
+
+def browsing(policy: str, state: str) -> str:
+    """The BROWSING sentence over the file state the row established, by hand."""
+    if state == "INVALID":
+        return said(policy, "선택 중 · 저장 안 됨 · 설정 파일 손상")
+    if state == "FUTURE_VERSION":
+        return said(policy, "선택 중 · 저장 안 됨 · 다른(새) 버전의 설정을 보존")
+    return said(policy, BROWSE_USER)
 
 
 def select(app: QApplication, window: Any, policy: str) -> None:
@@ -262,17 +299,7 @@ class SEnv:
         assert self.settings.read_bytes() == v1(policy)
 
     def audit(self) -> None:
-        """Drive the stopped timer's deletion-history duty explicitly, at its own cadence.
-
-        ``window.timer.stop()`` keeps ticks deterministic, but every tick also asks the
-        window's audit coordinator for the periodic (5 s) history audit. Without it the
-        initial 30 s receipt expires mid-module and each Job transition is refused
-        HISTORY_UNAVAILABLE by wall time alone. The window's own coordinator decides
-        whether an audit is due; a started audit is awaited until its answer is delivered.
-        """
-        self.window._request_history()
-        spin(self.app, lambda: not self.window._history_tasks)
-        assert self.library.deletion_history_status() == {"status": "READY", "code": ""}
+        audit_window(self.window)
 
     def choose_only(self, policy: str) -> None:
         """A saved choice that requests nothing: no AI request, preparation or config."""
@@ -733,6 +760,7 @@ def test_keys_and_polls_show_one_honest_status(
         return
     env: UEnv = request.getfixturevalue("uenv")
     window, app = env.window, env.app
+    audit_window(window)  # G-P16b-2 (R2-10): the shared window's receipt stays fresh
     store, path = establish(env, state, tmp_path)
     try:
         current = U_CURRENT[state]
@@ -758,6 +786,13 @@ def test_keys_and_polls_show_one_honest_status(
         elif key == "Arrow":
             current = arrow(env)
             assert window.device_policy.currentText() == current == window.policy.current
+            # G-P16b-2: a closed-combo arrow only browses (nothing saved or announced) ...
+            assert window.policy.state == "BROWSING"
+            assert window.policy_status.text() == browsing(current, state)
+            assert store.calls == calls and len(env.announced) == said
+            # ... and Enter commits it.
+            QTest.keyClick(window.device_policy, Qt.Key.Key_Return)
+            app.processEvents()
             if gated:
                 assert window.policy_status.text() == shown(current, "SAVING")
                 assert store.calls == calls  # queued behind the held read/write
@@ -812,7 +847,12 @@ def test_keys_and_polls_show_one_honest_status(
             return
         env.finish()  # a held read/write completes
         said = len(env.announced)
+        saves = store.calls.count("save")
         current = arrow(env)
+        settle(app, window)
+        assert window.policy.state == "BROWSING"  # G-P16b-2: browsing alone saves nothing
+        assert store.calls.count("save") == saves and len(env.announced) == said
+        QTest.keyClick(window.device_policy, Qt.Key.Key_Return)
         settle(app, window)
         after = final_state(state, key, current)
         assert window.policy_status.text() == shown(current, after)
@@ -904,6 +944,9 @@ def test_entry_point_saves_and_restores_through_the_user_location(
             combo.setFocus()
             QTest.keyClick(combo, Qt.Key.Key_Down)  # CPU_ONLY -> GPU_ONLY, by keyboard
             settle(app, window)
+            assert window.policy.state == "BROWSING"  # G-P16b-2: browsing alone saves nothing
+            QTest.keyClick(combo, Qt.Key.Key_Return)  # Enter commits the browsed choice
+            settle(app, window)
             assert window.policy.state == "SAVED"
         window.close()
         spin(app, lambda: window._closing)
@@ -962,3 +1005,596 @@ def test_declared_ui_denominators_are_complete_and_unique() -> None:
     assert [c.id for c in S_CASES] == [f"G16-S-{i:03d}" for i in range(1, 181)]
     assert [c.id for c in U_CASES] == [f"G16-U-{i:02d}" for i in range(1, 81)]
     assert set(U_CURRENT) == set(U_STATES) - {"CLOSED"}
+
+
+# === G-P16b-2 (unit 2): KB (47), RG (8), RW (8) and X-B2 through a fresh real window =====
+# Sealed case-space build/g-p16b-2/case-space.md and its r2 addendum; g16 document
+# section 13. Every row starts with a new Library and MainWindow (RV-02). "Saved" is
+# the store's save-call count.
+
+
+class Recording(DevicePolicyStore):
+    """A real store that records calls on the settings worker; optional scripted loads."""
+
+    def __init__(self, path: Path, script: Any = (), gate: threading.Event | None = None) -> None:
+        super().__init__(path)
+        self.calls: list[str] = []
+        self.script: list[Any] = list(script)
+        self.gate = gate
+
+    def load(self) -> Any:
+        Gated.worker_only()
+        self.calls.append("load")
+        if self.script:
+            item = self.script.pop(0)
+            if item is not None:
+                return item
+        return super().load()
+
+    def save(self, policy: str, *, observed_revision: str | None) -> Any:
+        Gated.worker_only()
+        self.calls.append("save")
+        return super().save(policy, observed_revision=observed_revision)
+
+
+class Now:
+    """The controller's fake clock (RW): a value each row sets by hand."""
+
+    def __init__(self, t: float = 100.0) -> None:
+        self.t = t
+
+    def __call__(self) -> float:
+        return self.t
+
+
+class Fresh:
+    """One new Library and MainWindow on a recording store (RV-02)."""
+
+    def __init__(
+        self,
+        root: Path,
+        mp: pytest.MonkeyPatch,
+        *,
+        content: bytes | None = None,
+        script: Any = (),
+        clock: Now | None = None,
+    ) -> None:
+        import recoryn.ui.main as main_module
+        from recoryn.app.device_policy import PolicyController
+        from recoryn.storage import Library
+
+        self.app = QApplication.instance() or QApplication([])
+        self.path = root / "LocalAppData" / "Recoryn" / "preferences" / "device-policy.json"
+        self.path.parent.mkdir(parents=True)
+        self.path.write_bytes(v1(CPU) if content is None else content)
+        self.store = Recording(self.path, script)
+        if clock is not None:
+            mp.setattr(main_module, "PolicyController", partial(PolicyController, monotonic=clock))
+        self._library = Library(root / "library")
+        self.library = self._library.__enter__()
+        self.window = window = main_module.MainWindow(self.library, policy_store=self.store)
+        window.timer.stop()
+        mp.setattr(window.model_panel, "request_attestation_check", lambda: None)
+        window.show()
+        tabs = window.tabs
+        tabs.setCurrentWidget(
+            next(
+                tabs.widget(i)
+                for i in range(tabs.count())
+                if tabs.widget(i).isAncestorOf(window.device_policy)
+            )
+        )
+        settle(self.app, window)
+        assert self.library.deletion_history_status() == {"status": "READY", "code": ""}
+        self.announced: list[tuple[str, str]] = []
+        window._policy_announce = lambda target, text, priority: self.announced.append(
+            (text, priority)
+        )
+        self.combo = window.device_policy
+        window.activateWindow()
+        self.combo.setFocus()
+        spin(self.app, lambda: self.combo.hasFocus(), 5)
+
+    def saves(self) -> int:
+        return self.store.calls.count("save")
+
+    def close_window(self) -> None:
+        self.window.close()
+        spin(self.app, lambda: self.window._closing)
+
+    def dispose(self) -> None:
+        if not self.window._closing:
+            self.window.busy = False
+            self.close_window()
+        self.window.deleteLater()
+        self.app.processEvents()
+        self._library.__exit__(None, None, None)
+
+
+@pytest.fixture
+def fresh(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Callable[..., Fresh]]:
+    made: list[Fresh] = []
+
+    def make(**options: Any) -> Fresh:
+        env = Fresh(tmp_path / f"w{len(made)}", monkeypatch, **options)
+        made.append(env)
+        return env
+
+    yield make
+    for env in made:
+        env.dispose()
+
+
+def wheel_down(combo: Any) -> None:
+    center = combo.rect().center()
+    event = QWheelEvent(
+        center,
+        combo.mapToGlobal(center),
+        QPoint(0, 0),
+        QPoint(0, -120),
+        Qt.MouseButton.NoButton,
+        Qt.KeyboardModifier.NoModifier,
+        Qt.ScrollPhase.NoScrollPhase,
+        False,
+    )
+    QApplication.sendEvent(combo, event)
+
+
+def identity(path: Path) -> tuple[int, int]:
+    info = os.stat(path)
+    return info.st_ino, info.st_mtime_ns
+
+
+# --- KB: browse input 4 x end 9 = 36, then 11 named rows --------------------------------
+
+KB_INPUTS = ("down", "end", "wheel", "typeahead")
+KB_ENDS = ("none", "enter", "list", "tab", "backtab", "mouse", "shortcut", "escape", "close")
+KB_LAND = {"down": GPU, "end": FALLBACK, "wheel": GPU, "typeahead": FALLBACK}  # by hand
+KB_ROWS = list(product(KB_INPUTS, KB_ENDS))
+KB_CASES = [pytest.param(*row, id=f"G16B-KB-{i:02d}") for i, row in enumerate(KB_ROWS, 1)]
+KB_NAMED = (
+    "down_down_enter",
+    "down_up_tab",
+    "enter_only",
+    "busy_close",
+    "popup_focus",
+    "activewindow_focus",
+    "plain_backtab",
+    "plain_mouse",
+    "plain_shortcut",
+    "plain_close",
+    "program_close",
+    "reset_mouse",
+    "reset_tab",
+    "invalid_elsewhere",
+)
+KB_INVALID = ("reset_mouse", "reset_tab", "invalid_elsewhere")  # start from b"{" (r2)
+KB_NAMED_CASES = [pytest.param(n, id=f"G16B-KB-{i:02d}") for i, n in enumerate(KB_NAMED, 37)]
+
+
+def browse_input(env: Fresh, name: str) -> None:
+    combo = env.combo
+    if name == "down":
+        QTest.keyClick(combo, Qt.Key.Key_Down)
+    elif name == "up":
+        QTest.keyClick(combo, Qt.Key.Key_Up)
+    elif name == "end":
+        QTest.keyClick(combo, Qt.Key.Key_End)
+    elif name == "wheel":
+        wheel_down(combo)
+    else:
+        QTest.keyClicks(combo, "A")
+    env.app.processEvents()
+
+
+def kb_browse(env: Fresh, name: str) -> None:
+    """A KB browse input: browsing alone saves nothing (r2 RV-03)."""
+    browse_input(env, name)
+    assert (env.saves(), env.window.policy.state) == (0, "BROWSING")
+
+
+class Asked:
+    """QMessageBox.question replaced: counts the questions, notes the focused widget and
+    gives this row's answer."""
+
+    def __init__(self, mp: pytest.MonkeyPatch, answer: Any) -> None:
+        self.count = 0
+        self.focus: Any = None
+        self.answer = answer
+        mp.setattr(QMessageBox, "question", self)
+
+    def __call__(self, *args: Any, **kwargs: Any) -> Any:
+        self.count += 1
+        self.focus = QApplication.focusWidget()
+        return self.answer
+
+
+def end_action(env: Fresh, name: str) -> None:
+    combo, window = env.combo, env.window
+    if name == "enter":
+        QTest.keyClick(combo, Qt.Key.Key_Return)
+    elif name == "list":
+        QTest.keyClick(combo, Qt.Key.Key_Down, Qt.KeyboardModifier.AltModifier)
+        spin(env.app, lambda: combo.view().isVisible(), 5)
+        QTest.keyClick(combo.view(), Qt.Key.Key_Return)
+        spin(env.app, lambda: not combo.view().isVisible(), 5)
+    elif name == "tab":
+        QTest.keyClick(combo, Qt.Key.Key_Tab)
+    elif name == "backtab":
+        QTest.keyClick(combo, Qt.Key.Key_Backtab, Qt.KeyboardModifier.ShiftModifier)
+    elif name == "mouse":
+        QTest.mouseClick(window.local_model, Qt.MouseButton.LeftButton)
+    elif name == "shortcut":
+        window.local_model.setFocus(Qt.FocusReason.ShortcutFocusReason)
+    elif name == "escape":
+        QTest.keyClick(combo, Qt.Key.Key_Escape)
+    elif name == "close":
+        env.close_window()
+        return
+    env.app.processEvents()
+    settle(env.app, window)
+
+
+@pytest.mark.parametrize(("source", "end"), KB_CASES)
+def test_a_browsed_choice_is_saved_by_its_confirming_input(
+    fresh: Callable[..., Fresh], source: str, end: str
+) -> None:
+    env = fresh()
+    window, land = env.window, KB_LAND[source]
+    kb_browse(env, source)
+    end_action(env, end)
+    if end == "close":
+        assert env.saves() == 1 and env.path.read_bytes() == v1(land)
+        return
+    if end == "none":
+        assert (env.saves(), window.policy.state, window.policy.current) == (0, "BROWSING", land)
+        assert env.announced == [] and window.policy_status.text() == said(land, BROWSE_USER)
+        assert env.path.read_bytes() == v1(CPU)
+    elif end == "escape":
+        assert (env.saves(), window.policy.state, window.policy.current) == (0, "RESTORED", CPU)
+        assert env.announced == [] and env.path.read_bytes() == v1(CPU)
+        assert window.device_policy.currentText() == CPU
+    else:
+        assert (env.saves(), window.policy.state, window.policy.current) == (1, "SAVED", land)
+        assert env.path.read_bytes() == v1(land)
+        assert env.announced == [(shown(land, "SAVED"), "polite")]
+
+
+@pytest.mark.parametrize("name", KB_NAMED_CASES)
+def test_only_a_user_browse_is_confirmed_by_focus_or_close(
+    fresh: Callable[..., Fresh], monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    asked = Asked(monkeypatch, QMessageBox.StandardButton.No)
+    env = fresh(content=b"{") if name in KB_INVALID else fresh()
+    window = env.window
+    if name == "down_down_enter":
+        kb_browse(env, "down")
+        kb_browse(env, "down")
+        end_action(env, "enter")
+        assert (env.saves(), window.policy.state) == (1, "SAVED")
+        assert env.path.read_bytes() == v1(FALLBACK)
+    elif name in ("down_up_tab", "enter_only"):
+        before = identity(env.path)
+        if name == "down_up_tab":
+            kb_browse(env, "down")
+            kb_browse(env, "up")
+            end_action(env, "tab")
+        else:
+            end_action(env, "enter")
+        assert (env.saves(), window.policy.state, window.policy.current) == (1, "SAVED", CPU)
+        assert env.path.read_bytes() == v1(CPU) and identity(env.path) == before  # idempotent
+        assert env.announced == [(shown(CPU, "SAVED"), "polite")]
+    elif name == "busy_close":
+        kb_browse(env, "down")
+        window.busy = True
+        window.close()
+        env.app.processEvents()
+        assert not window._closing_requested and window.isVisible()
+        assert (env.saves(), window.policy.state) == (0, "BROWSING")
+        window.busy = False
+        env.close_window()
+        assert env.saves() == 1 and env.path.read_bytes() == v1(GPU)
+    elif name in ("popup_focus", "activewindow_focus"):
+        kb_browse(env, "down")
+        if name == "popup_focus":
+            QTest.keyClick(env.combo, Qt.Key.Key_Down, Qt.KeyboardModifier.AltModifier)
+            spin(env.app, lambda: env.combo.view().isVisible(), 5)
+            env.combo.hidePopup()
+        else:
+            other = QWidget()
+            other.show()
+            other.activateWindow()
+            spin(env.app, lambda: QApplication.activeWindow() is other, 5)
+            other.close()
+        settle(env.app, window)
+        assert (env.saves(), window.policy.state) == (0, "BROWSING")
+        assert env.path.read_bytes() == v1(CPU)
+    elif name in ("plain_backtab", "plain_mouse", "plain_shortcut"):
+        end_action(env, name.removeprefix("plain_"))
+        assert (env.saves(), window.policy.state, window.policy.current) == (0, "RESTORED", CPU)
+        assert env.path.read_bytes() == v1(CPU)
+    elif name == "plain_close":
+        env.close_window()
+        assert env.saves() == 0 and env.path.read_bytes() == v1(CPU)
+    elif name == "program_close":  # R2-07: a programmatic choice is never saved by closing
+        env.combo.setCurrentText(GPU)
+        env.app.processEvents()
+        assert window.policy.state == "BROWSING"
+        assert window.policy_status.text() == said(GPU, BROWSE_PROGRAM)
+        env.close_window()
+        assert env.saves() == 0 and env.path.read_bytes() == v1(CPU)
+    elif name in ("reset_mouse", "reset_tab"):  # r2 RV-02: the way to the reset button
+        button = window.policy_reset_button
+        assert window.policy.state == "INVALID" and button.isEnabled()
+        kb_browse(env, "down")
+        assert button.isEnabled()
+        if name == "reset_mouse":
+            asked.answer = QMessageBox.StandardButton.Yes
+            QTest.mouseClick(button, Qt.MouseButton.LeftButton)
+            assert asked.count == 1 and asked.focus is button
+            settle(env.app, window)
+            assert (window.policy.state, window.policy.current) == ("SAVED", GPU)
+            assert env.path.read_bytes() == v1(GPU)
+            assert env.saves() == 0  # the reset writes through reset_invalid, not save
+            assert env.announced == [(shown(GPU, "SAVED"), "polite")]
+        else:
+            QTest.keyClick(env.combo, Qt.Key.Key_Tab)
+            env.app.processEvents()
+            assert button.hasFocus() and button.isEnabled()
+            assert (env.saves(), window.policy.state) == (0, "BROWSING")
+            QTest.keyClick(button, Qt.Key.Key_Space)
+            settle(env.app, window)
+            assert asked.count == 1 and asked.focus is button
+            assert window.policy.state == "BROWSING" and env.path.read_bytes() == b"{"
+            assert env.store.calls == ["load"]
+    else:  # invalid_elsewhere (r2): the focus target, not the reset state, decides
+        assert window.policy.state == "INVALID" and window.policy_reset_button.isEnabled()
+        kb_browse(env, "down")
+        end_action(env, "mouse")
+        assert (env.saves(), window.policy.state) == (1, "INVALID")  # RESET_REQUIRED
+        assert env.path.read_bytes() == b"{" and asked.count == 0
+        assert [priority for _, priority in env.announced] == ["assertive"]
+
+
+# --- RG: the Qt facts the wiring relies on (fact rows, measured before sealing) ---------
+
+
+class FocusSpy(QObject):
+    def __init__(self) -> None:
+        super().__init__()
+        self.reasons: list[str] = []
+
+    def eventFilter(self, obj: Any, event: Any) -> bool:  # noqa: N802 - Qt API
+        if event.type() == QEvent.Type.FocusOut:
+            self.reasons.append(event.reason().name)
+        return False
+
+
+RG_NAMES = (
+    "closed_down",
+    "wheel",
+    "alt_down_list_enter",
+    "list_click",
+    "closed_enter",
+    "space_f4_open",
+    "focus_reasons",
+    "popup_activewindow",
+)
+RG_CASES = [pytest.param(n, id=f"G16B-RG-{i:02d}") for i, n in enumerate(RG_NAMES, 1)]
+
+
+@pytest.mark.parametrize("name", RG_CASES)
+def test_qt_signal_facts_of_the_policy_control(fresh: Callable[..., Fresh], name: str) -> None:
+    env = fresh()
+    combo, app = env.combo, env.app
+    counts = {"activated": 0}
+    combo.activated.connect(lambda index: counts.__setitem__("activated", counts["activated"] + 1))
+    spy = FocusSpy()
+    combo.installEventFilter(spy)
+    try:
+        if name == "closed_down":
+            QTest.keyClick(combo, Qt.Key.Key_Down)
+            assert counts["activated"] == 1 and combo.currentIndex() == 1
+        elif name == "wheel":
+            wheel_down(combo)
+            assert counts["activated"] == 1 and combo.currentIndex() == 1
+        elif name == "alt_down_list_enter":
+            QTest.keyClick(combo, Qt.Key.Key_Down, Qt.KeyboardModifier.AltModifier)
+            spin(app, lambda: combo.view().isVisible(), 5)
+            assert combo.view().isVisible()
+            QTest.keyClick(combo.view(), Qt.Key.Key_Down)
+            QTest.keyClick(combo.view(), Qt.Key.Key_Return)
+            spin(app, lambda: not combo.view().isVisible(), 5)
+            assert counts["activated"] == 1
+        elif name == "list_click":
+            combo.showPopup()
+            spin(app, lambda: combo.view().isVisible(), 5)
+            view = combo.view()
+            rect = view.visualRect(view.model().index(2, 0))
+            QTest.mouseClick(
+                view.viewport(),
+                Qt.MouseButton.LeftButton,
+                Qt.KeyboardModifier.NoModifier,
+                rect.center(),
+            )
+            spin(app, lambda: not combo.view().isVisible(), 5)
+            assert counts["activated"] == 1 and combo.currentIndex() == 2
+        elif name == "closed_enter":
+            QTest.keyClick(combo, Qt.Key.Key_Return)
+            assert counts["activated"] == 0
+        elif name == "space_f4_open":
+            for key in (Qt.Key.Key_Space, Qt.Key.Key_F4):
+                QTest.keyClick(combo, key)
+                spin(app, lambda: combo.view().isVisible(), 5)
+                assert combo.view().isVisible()
+                combo.hidePopup()
+                spin(app, lambda: not combo.view().isVisible(), 5)
+            assert counts["activated"] == 0
+        elif name == "focus_reasons":
+            observed = []
+            for move in ("tab", "backtab", "mouse", "shortcut"):
+                spy.reasons.clear()
+                combo.setFocus()
+                spin(app, lambda: combo.hasFocus(), 5)
+                spy.reasons.clear()
+                end_action(env, move)
+                observed.append(spy.reasons[-1] if spy.reasons else None)
+            assert observed == [
+                "TabFocusReason",
+                "BacktabFocusReason",
+                "MouseFocusReason",
+                "ShortcutFocusReason",
+            ]
+        else:
+            QTest.keyClick(combo, Qt.Key.Key_Down, Qt.KeyboardModifier.AltModifier)
+            spin(app, lambda: combo.view().isVisible(), 5)
+            combo.hidePopup()
+            spin(app, lambda: not combo.view().isVisible(), 5)
+            assert spy.reasons[:1] == ["PopupFocusReason"]
+            combo.setFocus()
+            spin(app, lambda: combo.hasFocus(), 5)
+            spy.reasons.clear()
+            other = QWidget()
+            other.show()
+            other.activateWindow()
+            spin(app, lambda: QApplication.activeWindow() is other, 5)
+            other.close()
+            assert spy.reasons == ["ActiveWindowFocusReason"]
+    finally:
+        combo.removeEventFilter(spy)
+
+
+# --- RW: re-query result 2 x window 2 x choice 2, on the controller's fake clock --------
+
+RW_ROWS = list(product(("restored", "failures"), ("open", "closing"), ("none", "browse")))
+RW_CASES = [pytest.param(*row, id=f"G16B-RW-{i:02d}") for i, row in enumerate(RW_ROWS, 1)]
+RW_EARLY = [pytest.param(105.0, id="G16B-RW-09")]  # r2 RV-01: the due time, by hand
+
+
+def rw_window(fresh: Callable[..., Fresh], result: str, clock: Now) -> Fresh:
+    from recoryn.app.device_policy import PolicyReadResult
+
+    start = PolicyReadResult("UNAVAILABLE", CPU, None, "LOCK_TIMEOUT")
+    busy = PolicyReadResult("UNAVAILABLE", CPU, None, "READ_BUSY")
+    script = [start] + ([busy, busy, busy] if result == "failures" else [None])
+    return fresh(content=v1(GPU), script=script, clock=clock)
+
+
+@pytest.mark.parametrize(("result", "moment", "choice"), RW_CASES)
+def test_the_window_requeries_on_its_own_timer(
+    fresh: Callable[..., Fresh],
+    monkeypatch: pytest.MonkeyPatch,
+    result: str,
+    moment: str,
+    choice: str,
+) -> None:
+    clock = Now(100.0)
+    env = rw_window(fresh, result, clock)
+    window, timer = env.window, env.window._policy_retry
+    before = identity(env.path)
+    ai: list[str] = []
+    for method in ("transcribe", "summarize", "diarize"):
+        monkeypatch.setattr(
+            window.ai_bridge, method, lambda *a, _m=method, **k: ai.append(_m), raising=True
+        )
+    assert window.policy.state == "UNAVAILABLE"
+    assert timer.isActive() and timer.interval() == 5000  # (105.0 - 100.0) s, by hand
+    if choice == "browse":
+        browse_input(env, "end")  # AUTO, unlike the file's GPU_ONLY (r2 RV-04)
+        assert window.policy.state == "BROWSING"
+    if moment == "closing":
+        env.close_window()
+        assert not timer.isActive() and env.store.calls.count("load") == 1
+        assert env.saves() == (1 if choice == "browse" else 0)
+        # An unobserved save never overwrites; an overwrite would have written AUTO.
+        assert env.path.read_bytes() == v1(GPU) and identity(env.path) == before
+        return
+    if result == "restored":
+        clock.t = 105.0
+        timer.timeout.emit()
+        settle(env.app, window)
+        assert not timer.isActive()
+        if choice == "none":
+            assert (window.policy.state, window.policy.current) == ("RESTORED", GPU)
+            assert env.announced == [(shown(GPU, "RESTORED"), "polite")]
+        else:
+            assert window.policy.state == "BROWSING" and env.announced == []
+            assert window.policy.view().file_policy == GPU and window.policy.current == FALLBACK
+    else:
+        for due, following in ((105.0, 15000), (120.0, 45000), (165.0, None)):
+            clock.t = due
+            timer.timeout.emit()
+            settle(env.app, window)
+            if following is None:
+                assert not timer.isActive()
+            else:
+                assert timer.isActive() and timer.interval() == following
+        assert window.policy.state == ("BROWSING" if choice == "browse" else "UNAVAILABLE")
+        assert env.store.calls.count("load") == 4
+    assert ai == [] and env.saves() == 0
+
+
+@pytest.mark.parametrize("due", RW_EARLY)
+def test_an_early_expiry_rearms_the_requery(fresh: Callable[..., Fresh], due: float) -> None:
+    """r2 RV-01 (C-W1 addendum): a single-shot expiry before the due time re-arms the timer
+    for the time still left, rounded up; the expiry at the due time re-queries once."""
+    clock = Now(100.0)
+    env = rw_window(fresh, "restored", clock)
+    window, timer = env.window, env.window._policy_retry
+    assert window.policy.state == "UNAVAILABLE" and timer.interval() == 5000
+    text = window.policy_status.text()
+    # Binary-exact times by hand: 105 - 2**-10 (about 1 ms early), then 105 - 2**-12.
+    for early in (104.9990234375, 104.999755859375):
+        clock.t = early
+        timer.stop()  # a real single-shot expiry leaves the timer inactive
+        timer.timeout.emit()
+        settle(env.app, window)
+        assert timer.isActive() and timer.interval() == 1  # ceil(0.977 ms), ceil(0.244 ms)
+        assert window.policy.next_retry_at() == due and env.store.calls.count("load") == 1
+        assert window.policy.state == "UNAVAILABLE" and window.policy_status.text() == text
+        assert env.announced == []
+    clock.t = due
+    timer.stop()
+    timer.timeout.emit()
+    settle(env.app, window)
+    assert not timer.isActive() and env.store.calls.count("load") == 2
+    assert (window.policy.state, window.policy.current) == ("RESTORED", GPU)
+    assert env.announced == [(shown(GPU, "RESTORED"), "polite")] and env.saves() == 0
+
+
+class Blocker(QRunnable):
+    def __init__(self, gate: threading.Event) -> None:
+        super().__init__()
+        self.gate = gate
+
+    def run(self) -> None:
+        self.gate.wait(10)
+
+
+def test_a_closed_window_drops_its_requery(fresh: Callable[..., Fresh]) -> None:
+    """G16B-X-B2: closing stops the re-query timer; a re-query submitted before the close
+    but not yet run reads nothing, and its late answer changes nothing."""
+    clock = Now(100.0)
+    env = rw_window(fresh, "restored", clock)
+    window, timer = env.window, env.window._policy_retry
+    gate = threading.Event()
+    window._policy_pool.start(Blocker(gate))  # the serial settings worker is busy
+    clock.t = 105.0
+    timer.timeout.emit()  # the re-query is queued behind it, not yet run
+    text = window.policy_status.text()
+    window.close()
+    env.app.processEvents()
+    assert not timer.isActive() and window._closing_requested
+    gate.set()
+    spin(env.app, lambda: window._closing)
+    assert env.store.calls == ["load"] and window.policy_status.text() == text
+
+
+def test_declared_g16b_ui_denominators_are_complete_and_unique() -> None:
+    """Census (case-space section 3): ids and axis order of KB, RG and RW, by hand."""
+    assert KB_ROWS == [(s, e) for s in KB_INPUTS for e in KB_ENDS] and len(KB_ROWS) == 36
+    kb = KB_CASES + KB_NAMED_CASES
+    assert [c.id for c in kb] == [f"G16B-KB-{i:02d}" for i in range(1, 51)]
+    assert [c.id for c in RG_CASES] == [f"G16B-RG-{i:02d}" for i in range(1, 9)]
+    assert [c.id for c in RW_CASES + RW_EARLY] == [f"G16B-RW-{i:02d}" for i in range(1, 10)]
+    assert RW_ROWS[0] == ("restored", "open", "none") and len(set(RW_ROWS)) == 8
