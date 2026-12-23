@@ -551,11 +551,11 @@ def sweep(root: Path, session_id: str) -> SweepResult:
         if matched is None:
             continue
         path = derived / name
-        if not path.is_dir():
-            continue  # a temp-name file is not a temp folder: it stays UNKNOWN
-        if _is_link(path) or _is_active(root, matched.group(2)):
-            continue  # re-checked right before the removal (GI-7)
-        try:
+        try:  # every per-entry check and the removal: one entry's error never stops the rest
+            if not path.is_dir():
+                continue  # a temp-name file is not a temp folder: it stays UNKNOWN
+            if _is_link(path) or _is_active(root, matched.group(2)):
+                continue  # re-checked right before the removal (GI-7)
             _remove_tree(path)
         except FileNotFoundError:
             pass  # already gone: removed

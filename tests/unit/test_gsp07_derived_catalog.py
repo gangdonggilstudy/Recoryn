@@ -702,6 +702,75 @@ def test_GS07_S_08_a_locked_orphan_is_left_to_the_next_sweep(tmp_path: Path) -> 
         assert _media(library, session) == media
 
 
+def test_GS07_S_09_an_entry_check_error_is_recorded_for_that_entry(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """FU (p8 R2 O-1): a link check that raises for one orphan is recorded under its name;
+    the other orphans are still removed and the leased production goes on."""
+    d = _derived()
+    with Library(tmp_path / "library") as library:
+        session = record(library)
+        media = _media(library, session)
+        derived = library.root / "sessions" / session / "derived"
+        orphans = _orphans(derived)
+        refused = f".staging-audio-{HEX_B}"
+        real = d._is_link
+
+        def unreadable(path: Path) -> bool:
+            if path.name == refused:
+                raise PermissionError("attributes refused (fixture)")
+            return real(path)
+
+        monkeypatch.setattr(d, "_is_link", unreadable)
+        production = d.begin(library, session, "audio", producer=PRODUCER, lease=LEASE)
+        assert production.sweep.failed == ((refused, "PermissionError"),)
+        assert set(production.sweep.removed) == orphans - {refused}
+        assert _staging_names(derived) == {refused, production.path.name}
+        (production.path / "clip-000000.wav").write_bytes(b"abc")
+        assert production.publish().path.is_dir()
+        monkeypatch.setattr(d, "_is_link", real)  # the cause is gone: the next sweep takes it
+        second = d.begin(library, session, "audio", producer=PRODUCER, lease=LEASE)
+        assert (second.sweep.removed, second.sweep.failed) == ((refused,), ())
+        second.abort()
+        assert _media(library, session) == media
+
+
+def test_GS07_S_09b_an_is_dir_error_is_recorded_for_that_entry(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """FU r2 (pB PB-FU-01): the directory check (`path.is_dir()`) raising for one orphan is
+    recorded under its name; the other orphans are still removed and the production goes on."""
+    d = _derived()
+    with Library(tmp_path / "library") as library:
+        session = record(library)
+        media = _media(library, session)
+        derived = library.root / "sessions" / session / "derived"
+        orphans = _orphans(derived)
+        refused = f".staging-audio-{HEX_B}"
+        real = Path.is_dir
+        asked: list[str] = []
+
+        def unreadable(self: Path, *args: Any, **kwargs: Any) -> bool:
+            if self.name == refused:
+                asked.append(self.name)
+                raise PermissionError("attributes refused (fixture)")
+            return real(self, *args, **kwargs)
+
+        monkeypatch.setattr(Path, "is_dir", unreadable)
+        production = d.begin(library, session, "audio", producer=PRODUCER, lease=LEASE)
+        assert asked == [refused]  # the injection reached the sweep's directory check
+        assert production.sweep.failed == ((refused, "PermissionError"),)
+        assert set(production.sweep.removed) == orphans - {refused}
+        assert _staging_names(derived) == {refused, production.path.name}
+        (production.path / "clip-000000.wav").write_bytes(b"abc")
+        assert production.publish().path.is_dir()
+        monkeypatch.setattr(Path, "is_dir", real)  # the cause is gone: the next sweep takes it
+        second = d.begin(library, session, "audio", producer=PRODUCER, lease=LEASE)
+        assert (second.sweep.removed, second.sweep.failed) == ((refused,), ())
+        second.abort()
+        assert _media(library, session) == media
+
+
 # ------------------------------------------------------------------------------ R (1) ----
 ALLOWED_IN_MUTEX = {"get_session", "mkdir_one", "mkdir_temp", "register", "rename"}
 
