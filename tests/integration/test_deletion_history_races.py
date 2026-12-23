@@ -183,6 +183,15 @@ H_ROWS = [
     for i, (h, tracks, op) in enumerate(H_GLOBAL, 1)
     if op in {"job", "delete"}
 ]
+# FIX-R25 (U2P-R-25, decision-r30): the owner thread's history-touching calls are compared
+# exactly between the 1000- and 10000-history rows; journal_meta is its os.stat/os.lstat of
+# deletion-journal entries. The total stat/lstat may differ only within a contention budget
+# independent of the history count: U2's shared Library R pool (a pool miss adds
+# stat 2 x path depth + lstat 2) and D permit polling (lstat 1 per 10 ms) depend on capture
+# timing. Detection: 9000 more histories and six job authority calls per row, so a cost of
+# 1/400 per history and call or more gives a difference of at least 135 > 128.
+HISTORY_EXACT = ("open", "fstat", "scandir", "names", "sql", "body", "full_sql", "journal_meta")
+CONTENTION_BUDGET = 128
 
 
 @pytest.fixture(scope="module")
@@ -263,6 +272,7 @@ def hot_calls(library, jobs, monkeypatch):
             "sql",
             "body",
             "full_sql",
+            "journal_meta",
         )
     }
     active = True
@@ -277,10 +287,11 @@ def hot_calls(library, jobs, monkeypatch):
 
             def observed(*args, _name=name, _original=original, **kwargs):
                 tick(_name)
-                if _name == "open" and threading.get_ident() == owner and active:
-                    path = os.fspath(args[0])
+                if _name in ("open", "stat", "lstat") and threading.get_ident() == owner and active:
+                    path = args[0] if args else None
+                    path = os.fspath(path) if isinstance(path, (str, os.PathLike)) else None
                     if isinstance(path, str) and "deletion-journal" in path:
-                        tick("body")
+                        tick("body" if _name == "open" else "journal_meta")
                 return _original(*args, **kwargs)
 
             patch.setattr(os, name, observed)
@@ -422,7 +433,16 @@ def test_history_scale_management_preserves_every_accepted_recording_block(
             if histories in {1000, 10000}:
                 key = (tracks, operation)
                 if key in scale_call_oracle:
-                    assert calls == scale_call_oracle[key]
+                    expected = scale_call_oracle[key]
+                    assert {k: calls[k] for k in HISTORY_EXACT} == {
+                        k: expected[k] for k in HISTORY_EXACT
+                    }
+                    for k in ("stat", "lstat"):
+                        assert abs(calls[k] - expected[k]) <= CONTENTION_BUDGET, (
+                            k,
+                            calls,
+                            expected,
+                        )
                 else:
                     scale_call_oracle[key] = dict(calls)
             worker.join(10)

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 import sqlite3
@@ -11,16 +12,20 @@ import threading
 import time
 import uuid
 import weakref
+from collections import deque
 from collections.abc import Callable, Iterator
 from collections.abc import Set as AbstractSet
-from contextlib import closing, contextmanager
+from contextlib import ExitStack, contextmanager, nullcontext
 from dataclasses import dataclass
 from hashlib import sha256 as _history_digest
 from pathlib import Path
+from time import monotonic as _entry_clock
+from time import monotonic as _publication_clock
 from time import monotonic as _registration_clock
+from time import sleep as _entry_wait
 from time import sleep as _registration_wait
 from types import TracebackType
-from typing import Any, BinaryIO, Protocol
+from typing import Any, BinaryIO, Literal, NoReturn, Protocol
 
 from recoryn.domain import (
     PCMBlock,
@@ -42,8 +47,11 @@ from recoryn.domain.capture_health import (
     encoded as health_encoded,
 )
 
+from . import _library_db as _sql
 from . import _safe as _safe_io
 from ._coordination import (
+    RetryWriteObservation,
+    bounded_sealed_reads,
     register_intent_check,
     retry_sealed_read,
     root_mutex,
@@ -145,6 +153,20 @@ _UNFINISHED = frozenset(
 )
 _DELETION_STATUSES = frozenset({"DELETE_PENDING", "DELETED_LOCAL"})
 _HISTORY_UNAVAILABLE = "DELETION_HISTORY_UNAVAILABLE"
+# FIX-R23 (U2P-R-23, F2): once a registration COMMIT has returned, publication waits for
+# root on its own clock in slices up to this safety limit; never the registration
+# deadline (the chunk is already durable). Beyond it: REGISTRATION_PUBLICATION_STALLED.
+_PUBLICATION_ROOT_LIMIT = 60.0
+_PUBLICATION_ROOT_SLICE = 0.5
+_PUBLICATION_WARN_SECONDS = 5.0
+# FIX-R24 (U2P-R-24): a sealer's capture registration waits for D, root and the gate
+# dict lock before its COMMIT without the registration deadline, up to this limit from
+# its entry on the same clock (same slice and warning threshold as F2). Beyond it:
+# REGISTRATION_ADMISSION_STALLED. Waits shorter than the record threshold are routine
+# contention and are not kept in the ring.
+_ADMISSION_LIMIT = 60.0
+_ADMISSION_RECORD_SECONDS = 0.1
+_log = logging.getLogger(__name__)
 # A directory mtime ticks coarsely (0.5-1 ms measured on NTFS here, 2 s on FAT), so
 # two changes in one tick share a stamp. A listing settles the stamp only when it was
 # observed longer than this after that mtime; every later change lands in a later tick.
@@ -222,6 +244,7 @@ class Library:
     # Bind JobStore's database identity to its existing owner, never a second
     # Library connection/OS lock or a copied journal/coordination implementation.
     _job_authorities: weakref.WeakValueDictionary[Path, Library] = weakref.WeakValueDictionary()
+    _job_scope = threading.local()
 
     def __init__(
         self,
@@ -234,12 +257,24 @@ class Library:
         self._mutex = root_mutex(self.root)
         self._lock_file: BinaryIO | None = None
         self._connection: sqlite3.Connection | None = None
+        self._sql_owner: _sql._DatabaseOwner | None = None
+        self._sql_current = threading.local()
+        self._sql_capture = threading.local()
+        self._sql_bounds = threading.local()
+        self._sql_gates_lock = threading.Lock()
+        self._sql_gates: dict[str, _sql._RankGate] = {}
+        self._sql_closing = False
+        self._sql_fenced = _TargetFences()
+        # FIX-R23 diagnostics: (kind, seconds, acquired/stalled, past registration deadline)
+        # of every post-COMMIT root wait; RAM only, no path, session id or secret.
+        self._publication_waits: deque[dict[str, Any]] = deque(maxlen=32)
         self._authority = DeletionHistoryIndex(
             self.root, clock=history_clock or HistoryClockSample.now
         )
         self._history_reader = threading.local()
         self._authority_leases = threading.local()
         self._capture_scopes = threading.local()
+        self._writer_revisit = threading.local()  # FIX-R19: _writer_intent's 2nd look
         self._capture_issuer = object()
         self._capture_owners: dict[int, tuple[object, weakref.ref[LiveOwner], str]] = {}
         self._authority_stamp: tuple[int, int, int] | None = None
@@ -260,6 +295,13 @@ class Library:
         # Bumped under root_mutex before this Library writes a deletion journal,
         # so a journal read outside the mutex can be validated cheaply.
         self._history_version = 0
+        # FIX-R20: the management preflight's last accepted observation (reused only
+        # while _verified_health_index() still finds it current).
+        self._health_verified: _JournalObservation | None = None
+        # Loose SQL can change DB facts without publishing the capture index.
+        # This uncertainty never revokes or renews management's history receipt.
+        self._capture_index_version = 0
+        self._capture_index_stale = True
         self._observation_epoch = 0
         self._published_observation = 0
         self._intent_failure: _JournalObservation | None = None
@@ -284,16 +326,17 @@ class Library:
             connection = sqlite3.connect(self.db_path, timeout=5, check_same_thread=False)
             self._connection = connection
             connection.row_factory = sqlite3.Row
-            self._check_version()
-            existing = connection.execute(
-                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='sessions'"
-            ).fetchone()
-            journal = safe_path(self.root, "deletion-journal")
-            self._missing_deletion_history = bool(existing and not journal.exists())
-            connection.execute("PRAGMA journal_mode=WAL")
-            connection.execute("PRAGMA synchronous=FULL")
-            connection.execute("PRAGMA foreign_keys=ON")
-            connection.executescript("""
+            with _sql._bootstrap_write(self.db_path, connection):
+                self._check_version()
+                existing = connection.execute(
+                    "SELECT 1 FROM sqlite_master WHERE type='table' AND name='sessions'"
+                ).fetchone()
+                journal = safe_path(self.root, "deletion-journal")
+                self._missing_deletion_history = bool(existing and not journal.exists())
+                connection.execute("PRAGMA journal_mode=WAL")
+                connection.execute("PRAGMA synchronous=FULL")
+                connection.execute("PRAGMA foreign_keys=ON")
+                connection.executescript("""
                 BEGIN IMMEDIATE;
                 CREATE TABLE IF NOT EXISTS sessions (
                     session_id TEXT PRIMARY KEY, state TEXT NOT NULL, state_version INTEGER NOT NULL,
@@ -376,27 +419,80 @@ class Library:
                 PRAGMA user_version=1;
                 COMMIT;
             """)
-            if not self._missing_deletion_history:
-                mkdir(journal)
-        except BaseException:
-            self.close()
+                if not self._missing_deletion_history:
+                    mkdir(journal)
+                coordinator = _sql._coordinator_for(self.db_path)
+                self._sql_h = _sql._RankGate(coordinator, "H")
+                self._sql_owner = _sql._DatabaseOwner(
+                    coordinator, legacy=connection, outside=self._sql_outside, authority_owner=True
+                )
+                # Bind an issuer only after its native owner is registered, so a
+                # failed constructor cannot strand an issuer on another store's coordinator.
+                _sql._coordinator_for(
+                    self.db_path,
+                    capture_check=self._sql_capture_valid,
+                    outside=self._sql_outside,
+                    clock=lambda: _registration_clock(),
+                )
+        except BaseException as primary:
+            try:
+                self.close()
+            except BaseException as secondary:
+                primary.add_note("secondary constructor close: " + type(secondary).__name__)
+            if isinstance(primary, _sql._LaneError):
+                self._raise_sql_failure(primary, initializing=True)
             raise
         try:
             if not defer_history:
                 self.verify_deletion_history(fresh=True)
-        except BaseException:
-            self.close()
+        except BaseException as primary:
+            try:
+                self.close()
+            except BaseException as secondary:
+                primary.add_note("secondary constructor close: " + type(secondary).__name__)
+            if isinstance(primary, _sql._LaneError):
+                self._raise_sql_failure(primary, initializing=True)
             raise
-        register_intent_check(self.root, self._append_check, self._append_generation)
+        register_intent_check(
+            self.root,
+            self._append_check,
+            self._append_generation,
+            self._append_target_check,
+            self._append_target_generation,
+        )
         with self._mutex:
             self._job_authorities[self.db_path] = self
+
+    def verify_deletion_history(
+        self, *, fresh: bool = False, can_publish: Callable[[], bool] | None = None
+    ) -> dict[str, str]:
+        try:
+            return self._verify_deletion_history_impl(fresh=fresh, can_publish=can_publish)
+        except _sql._LaneError as error:
+            if not _sql._known_failure(error):
+                raise
+            with self._mutex:
+                self._authority.invalidate()
+            return {"status": "UNAVAILABLE", "code": _HISTORY_UNAVAILABLE}
+        except ValueError:
+            if self._connection is None or self._sql_closing:
+                return {"status": "UNAVAILABLE", "code": _HISTORY_UNAVAILABLE}
+            raise
 
     @property
     def deletion_history_instance(self) -> str:
         return self._authority.instance
 
     def deletion_history_status(self) -> dict[str, str]:
-        with self._mutex:
+        with self._sql_section(
+            None,
+            write=False,
+            exclusive=False,
+            epoch_write=False,
+            global_reconciliation="none",
+            purpose="deletion_history_status",
+            before_commit=None,
+        ):
             ready = self._connection is not None and self._authority.valid()
         return {
             "status": "READY" if ready else "UNAVAILABLE",
@@ -404,10 +500,18 @@ class Library:
         }
 
     def invalidate_deletion_history(self) -> None:
-        with self._mutex:
+        with self._sql_section(
+            None,
+            write=False,
+            exclusive=False,
+            epoch_write=True,
+            global_reconciliation="none",
+            purpose="invalidate_deletion_history",
+            before_commit=None,
+        ):
             self._authority.invalidate()
 
-    def verify_deletion_history(
+    def _verify_deletion_history_impl(
         self, *, fresh: bool = False, can_publish: Callable[[], bool] | None = None
     ) -> dict[str, str]:
         """Full, read-only audit on the worker/control lane; no shared DB I/O off root.
@@ -420,7 +524,15 @@ class Library:
         if getattr(self._mutex, "_is_owned", lambda: False)():
             raise StateConflict(_HISTORY_UNAVAILABLE)
         try:
-            with self._mutex:
+            with self._sql_section(
+                None,
+                write=True,
+                exclusive=False,
+                epoch_write=True,
+                global_reconciliation="none",
+                purpose="verify_deletion_history",
+                before_commit=None,
+            ):
                 if self._connection is None:
                     return {"status": "UNAVAILABLE", "code": _HISTORY_UNAVAILABLE}
                 if can_publish is not None and can_publish() is not True:
@@ -430,8 +542,17 @@ class Library:
                 self._observe_history_stamp(self._journal_stamp())
                 scan = self._authority.begin_scan(fresh=fresh)
                 version = self._history_version
+                capture_version = self._capture_index_version
         except (ValueError, OSError, OverflowError):
-            with self._mutex:
+            with self._sql_section(
+                None,
+                write=True,
+                exclusive=False,
+                epoch_write=True,
+                global_reconciliation="none",
+                purpose="verify_deletion_history",
+                before_commit=None,
+            ):
                 self._authority.invalidate()
             return {"status": "UNAVAILABLE", "code": _HISTORY_UNAVAILABLE}
         stamp = None
@@ -455,15 +576,15 @@ class Library:
             if parsed is None or names != parsed.names:
                 raise OSError("Deletion history observation changed")
             records = dict(parsed.records)
-            database = safe_path(self.root, "library.sqlite")
-            uri = database.as_uri() + "?mode=ro"
-            with closing(sqlite3.connect(uri, uri=True, timeout=0)) as connection:
+            with self._audit_reader() as connection:
                 connection.execute("BEGIN")
                 if connection.execute("PRAGMA user_version").fetchone()[0] != 1:
                     raise ValidationError(_HISTORY_UNAVAILABLE)
+                # U2P-PERF-01 P2: one fetch per statement in the same R transaction;
+                # identity is still checked on every execute/fetch, not once per row.
                 for sid, generation, status in connection.execute(
                     "SELECT session_id,generation,status FROM deleted_sessions"
-                ):
+                ).fetchall():
                     identifier(sid)
                     integer(generation, minimum=1)
                     entry = HistoryEntry(db_generation=generation, db_status=status)
@@ -478,9 +599,9 @@ class Library:
                         if previous is not None
                         else entry
                     )
-                session_rows = list(
-                    connection.execute("SELECT session_id,generation FROM sessions")
-                )
+                session_rows = connection.execute(
+                    "SELECT session_id,generation FROM sessions"
+                ).fetchall()
                 for sid, generation in session_rows:
                     identifier(sid)
                     integer(generation)
@@ -494,7 +615,7 @@ class Library:
                         row[0]
                         for row in connection.execute(
                             "SELECT session_id FROM storage_visible_sessions"
-                        )
+                        ).fetchall()
                     ]
                     if not self._visibility_ready
                     else []
@@ -503,10 +624,18 @@ class Library:
                     row[0]
                     for row in connection.execute(
                         "SELECT session_id FROM storage_pending_deletions"
-                    )
+                    ).fetchall()
                 ]
                 connection.rollback()
-            with self._mutex:
+            with self._sql_section(
+                None,
+                write=True,
+                exclusive=False,
+                epoch_write=True,
+                global_reconciliation="none",
+                purpose="verify_deletion_history",
+                before_commit=None,
+            ):
                 cut = self._authority.cut()
             prepared = self._authority.prepare(scan, records, cut)
             sessions_directory = safe_path(self.root, "sessions")
@@ -529,10 +658,19 @@ class Library:
             }
             pending_changes = sorted(pending_ids ^ set(previous_pending))
             for start in range(0, len(pending_changes), 128):
-                with self._mutex:
+                with self._sql_section(
+                    None,
+                    write=True,
+                    exclusive=False,
+                    epoch_write=True,
+                    global_reconciliation="none",
+                    purpose="verify_deletion_history",
+                    before_commit=None,
+                ):
                     if not self._authority.current_scan(scan):
                         raise OSError("Deletion history observation changed")
                     connection = self._db
+                    timeout = connection.execute("PRAGMA busy_timeout").fetchone()[0]
                     connection.execute("PRAGMA busy_timeout=0")
                     try:
                         with self._transaction():
@@ -550,17 +688,27 @@ class Library:
                                         (sid,),
                                     )
                     finally:
-                        connection.execute("PRAGMA busy_timeout=5000")
+                        # U2-OBS-1: the lane's own value (M/W 0), never a fixed 5000.
+                        connection.execute(f"PRAGMA busy_timeout={timeout}")
             if not self._visibility_ready:
                 # Rebuildable projection only. Never adopt it as deletion authority.
                 # Prepare O(S+H) outside root and commit at most 128 exact keys at once.
                 wanted_visible = {sid for sid, _ in session_rows if sid not in prepared.base}
                 identities = sorted(wanted_visible ^ set(visible_ids))
                 for start in range(0, len(identities), 128):
-                    with self._mutex:
+                    with self._sql_section(
+                        None,
+                        write=True,
+                        exclusive=False,
+                        epoch_write=True,
+                        global_reconciliation="none",
+                        purpose="verify_deletion_history",
+                        before_commit=None,
+                    ):
                         if not self._authority.current_scan(scan):
                             raise OSError("Deletion history observation changed")
                         connection = self._db
+                        timeout = connection.execute("PRAGMA busy_timeout").fetchone()[0]
                         connection.execute("PRAGMA busy_timeout=0")
                         try:
                             with self._transaction():
@@ -581,9 +729,18 @@ class Library:
                                             (sid, sid),
                                         )
                         finally:
-                            connection.execute("PRAGMA busy_timeout=5000")
+                            # U2-OBS-1: the lane's own value (M/W 0), never a fixed 5000.
+                            connection.execute(f"PRAGMA busy_timeout={timeout}")
             stage_stamp, stage_epoch = self._inspect_staged_intents()
-            with self._mutex:
+            with self._sql_section(
+                None,
+                write=True,
+                exclusive=False,
+                epoch_write=True,
+                global_reconciliation="none",
+                purpose="verify_deletion_history",
+                before_commit=None,
+            ):
                 if can_publish is not None and can_publish() is not True:
                     return {"status": "UNAVAILABLE", "code": _HISTORY_UNAVAILABLE}
                 if stage_epoch != self._stage_epoch or stage_stamp != self._stage_root_stamp():
@@ -610,6 +767,8 @@ class Library:
                     self._intent_names = mutable_names
                     self._intent_stamp = stamp
                     self._intent_settled = started - stamp[2] > _STAMP_SETTLE_NS
+                    if capture_version == self._capture_index_version:
+                        self._capture_index_stale = False
                 retired = self._authority.publish(prepared)
                 if self._authority.published == scan.observation:
                     self._visibility_ready = True
@@ -635,7 +794,15 @@ class Library:
                 sqlite3.SQLITE_CANTOPEN,
                 sqlite3.SQLITE_INTERRUPT,
             }
-            with self._mutex:
+            with self._sql_section(
+                None,
+                write=True,
+                exclusive=False,
+                epoch_write=True,
+                global_reconciliation="none",
+                purpose="verify_deletion_history",
+                before_commit=None,
+            ):
                 self._authority.failed(
                     scan, io_error=isinstance(error, (OSError, MemoryError)) or retryable_sql
                 )
@@ -668,65 +835,60 @@ class Library:
     @staticmethod
     @contextmanager
     def job_authority(db_path: Path, session_id: str) -> Iterator[str]:
-        """Read-only authority lease for worker/control-lane Job transitions.
-
-        VALID, DB_ONLY, JOURNAL_ONLY, BOTH, TOMBSTONE, MISSING or
-        HISTORY_UNAVAILABLE. Call outside JobStore transactions/locks and outside
-        the GUI lane. A current full-audit receipt and one session's exact facts
-        are held through the caller's short transaction. Metadata hints are read
-        outside root; no body, enumeration, full row scan or map copy is done.
-        """
         identifier(session_id)
         owner = Library._job_authorities.get(db_path.absolute())
-        if owner is None:
+        if owner is None or owner._sql_closing:
             yield "HISTORY_UNAVAILABLE"
             return
-        for _ in range(3):
-            with owner._mutex:
-                version = owner._history_version
-            try:
-                stamp = owner._journal_stamp()
-            except (ValueError, OSError):
-                yield "HISTORY_UNAVAILABLE"
-                return
-            with owner._mutex:
-                state = "HISTORY_UNAVAILABLE"
+        with owner._sql_reservation(session_id, kind="job") as (request, _loan):
+            state = "HISTORY_UNAVAILABLE"
+            for _ in range(3):
+                with owner._mutex:
+                    version = owner._history_version
                 try:
-                    if owner._connection is None or owner._missing_deletion_history:
-                        state = "HISTORY_UNAVAILABLE"
-                    else:
-                        owner._check_version()
-                        if version != owner._history_version:
-                            continue
-                        owner._observe_history_stamp(stamp)
-                        if stamp == owner._authority_stamp and owner._authority.valid():
-                            state = owner._job_authority_state(session_id)
+                    stamp = owner._journal_stamp()
+                    with owner._sql_section(session_id, purpose="job_authority"):
+                        if owner._connection is not None and not owner._missing_deletion_history:
+                            owner._check_version()
+                            if version != owner._history_version:
+                                continue
+                            owner._observe_history_stamp(stamp)
+                            if stamp == owner._authority_stamp and owner._authority.valid():
+                                state = owner._job_authority_state(session_id)
                 except (ValueError, OSError, sqlite3.Error):
                     state = "HISTORY_UNAVAILABLE"
-                previous = getattr(owner._authority_leases, "current", None)
-                owner._authority_leases.current = (session_id, state)
-                try:
-                    yield state
-                finally:
-                    owner._authority_leases.current = previous
-                return
-        yield "HISTORY_UNAVAILABLE"  # concurrent intent changes never become absence
+                break
+            previous = getattr(owner._authority_leases, "current", None)
+            owner._authority_leases.current = (session_id, state, request)
+            previous_scope = getattr(Library._job_scope, "current", None)
+            Library._job_scope.current = (db_path.absolute(), session_id, owner, request)
+            try:
+                # D/H/K reservation, not root, spans the actual Job transaction.
+                yield state
+            finally:
+                Library._job_scope.current = previous_scope
+                owner._authority_leases.current = previous
 
     @staticmethod
     def assert_job_authority_current(db_path: Path, session_id: str) -> None:
-        """Pure expiry fence immediately before a protected Job commit.
-
-        The active job_authority context already owns root. Never reacquire it
-        behind a Job lock, or start an audit from a transaction.
-        """
-        owner = Library._job_authorities.get(db_path.absolute())
-        if (
-            owner is None
-            or owner._connection is None
-            or getattr(owner._authority_leases, "current", None) != (session_id, "VALID")
-            or not owner._authority.valid()
-        ):
+        scope = getattr(Library._job_scope, "current", None)
+        owner = (
+            scope[2]
+            if scope is not None and scope[:2] == (db_path.absolute(), session_id)
+            else Library._job_authorities.get(db_path.absolute())
+        )
+        if owner is None:
             raise StateConflict(_HISTORY_UNAVAILABLE)
+        with owner._mutex:
+            lease = getattr(owner._authority_leases, "current", None)
+            if (
+                owner._connection is None
+                or owner._sql_closing
+                or lease is None
+                or lease[:2] != (session_id, "VALID")
+                or not owner._authority.valid()
+            ):
+                raise StateConflict(_HISTORY_UNAVAILABLE)
 
     def _job_authority_state(self, session_id: str) -> str:
         """Root mutex held through the caller's existing short Job transaction."""
@@ -760,6 +922,8 @@ class Library:
             return "DB_ONLY"
         if published is not None:
             return "JOURNAL_ONLY"
+        if session is not None and session_id in self._sql_fenced:
+            return "HISTORY_UNAVAILABLE"
         return "VALID" if session is not None else "MISSING"
 
     def _acquire_lock(self) -> None:
@@ -786,10 +950,13 @@ class Library:
         self._lock_file = stream
 
     @property
-    def _db(self) -> sqlite3.Connection:
-        if self._connection is None:
+    def _db(self) -> Any:
+        if self._connection is None or self._sql_closing:
             raise ValueError("Library is closed")
         check_path(self.db_path)
+        if self._sql_owner is not None:
+            current = getattr(self._sql_current, "value", None)
+            return current.view if current is not None else _LooseSQLAccess(self)
         return self._connection
 
     def _check_version(self) -> None:
@@ -798,16 +965,62 @@ class Library:
             raise ValidationError("Unsupported library schema")
 
     @contextmanager
-    def _transaction(self) -> Iterator[sqlite3.Connection]:
+    def _transaction_depth(self, connection: Any) -> Iterator[bool]:
+        if isinstance(connection, _sql._SQLAccess):
+            assert connection.loan is not None
+            with connection.loan.transaction_frame() as outer:
+                yield outer
+            return
+        # Bootstrap/legacy access has no loan; retain explicit thread-local ownership.
+        previous = getattr(self._sql_current, "legacy_transaction", None)
+        if previous is not None and previous[0] is not connection:
+            raise _sql._LaneError("TRANSACTION_OWNER_MISMATCH")
+        self._sql_current.legacy_transaction = (
+            connection,
+            1 if previous is None else previous[1] + 1,
+        )
+        try:
+            yield previous is None
+        finally:
+            self._sql_current.legacy_transaction = previous
+
+    @contextmanager
+    def _transaction(self) -> Iterator[Any]:
+        if self._sql_owner is not None and getattr(self._sql_current, "value", None) is None:
+            with self._sql_section(
+                write=True, global_reconciliation="best_effort", purpose="compat_transaction"
+            ):
+                with self._transaction() as connection:
+                    yield connection
+            return
         self._check_version()
         connection = self._db
-        connection.execute("BEGIN IMMEDIATE")
-        try:
-            yield connection
-            connection.commit()
-        except BaseException:
-            connection.rollback()
-            raise
+        with self._transaction_depth(connection) as outer:
+            if outer:
+                connection.execute("BEGIN IMMEDIATE")
+            try:
+                yield connection
+                if outer:
+                    connection.commit()
+            except BaseException as primary:
+                if outer:
+                    try:
+                        if isinstance(connection, _sql._SQLAccess):
+                            # Cleanup remains real native work even after a bounded
+                            # root reacquisition failed. Never replace the primary
+                            # with an attempt to run another guarded public operation.
+                            assert connection.loan is not None
+                            with self._without_root():
+                                native = connection.loan._check()
+                                if native.in_transaction:
+                                    native.rollback()
+                                    if not connection.commit_returned:
+                                        connection.commit_attempted = False
+                        elif connection.in_transaction:
+                            connection.rollback()
+                    except BaseException as secondary:
+                        primary.add_note("secondary rollback failure: " + type(secondary).__name__)
+                raise
 
     def _read_journal(self) -> dict[str, int]:
         """One validated journal level: session ID -> generation. Never repairs."""
@@ -924,23 +1137,24 @@ class Library:
         status = os.stat(safe_path(self.root, "deletion-journal"))
         return (status.st_dev, status.st_ino, status.st_mtime_ns)
 
+    def _journal_restamp(self) -> tuple[int, int, int]:
+        """The same journal directory's stamp again, for _writer_intent's second look.
+
+        The first look of the pair walked this path (safe_path) moments before. A
+        replaced or redirected directory changes (device, inode, mtime), which sends the
+        second look down the listing path, and that path walks it again (FIX-R19).
+        """
+        status = os.stat(self.root / "deletion-journal")
+        return (status.st_dev, status.st_ino, status.st_mtime_ns)
+
     def _list_journal(self, stamp: tuple[int, int, int]) -> tuple[frozenset[str], bool]:
         """Names only. Off-root callers must recheck stamp/version before using them."""
         observed = time.time_ns()
-        journal = safe_path(self.root, "deletion-journal")
-        check_path(journal)
+        journal = safe_path(self.root, "deletion-journal")  # safe_path ends with check_path
         with os.scandir(journal) as entries:
             names = frozenset(entry.name for entry in entries)
         settled = observed - stamp[2] > _STAMP_SETTLE_NS and self._journal_stamp() == stamp
         return names, settled
-
-    def _set_index(self, journal: dict[str, int], stamp: tuple[int, int, int]) -> None:
-        self._observation_epoch += 1
-        self._published_observation = self._observation_epoch
-        self._intent_failure = None
-        self._intent_journal, self._intent_stamp = journal, stamp
-        self._intent_names = frozenset(f"{sid}.json" for sid in journal)
-        self._intent_settled = False
 
     def _index_current(self) -> bool:
         """Root mutex held: the validated index still describes the journal's entries.
@@ -972,24 +1186,6 @@ class Library:
             raise ValidationError(_HISTORY_UNAVAILABLE)
         return observed.journal
 
-    def _indexed_journal(self) -> dict[str, int]:
-        """Root mutex held: the validated journal, re-read only when its entries changed.
-
-        A new .tmp, an unknown entry or an added or removed intent changes the entry
-        names, so it is always re-validated in full (fail closed).
-        """
-        try:
-            if self._missing_deletion_history:
-                raise ValidationError(_HISTORY_UNAVAILABLE)
-            if self._failure_current():
-                raise ValidationError(_HISTORY_UNAVAILABLE)
-            if self._index_current() and self._intent_journal is not None:
-                return self._intent_journal
-            return self._refresh_intent_index()
-        except (ValueError, OSError):
-            self._intent_journal = None
-            raise ValidationError(_HISTORY_UNAVAILABLE) from None
-
     def _db_intent(self, session_id: str) -> bool:
         """Root mutex held: this session's DB deletion record only, validated."""
         row = self._db.execute(
@@ -1002,6 +1198,34 @@ class Library:
             raise ValidationError("Unsupported deletion status")
         return True
 
+    def _db_intents(self, session_ids: list[str]) -> frozenset[str]:
+        """Root mutex held: `_db_intent` for a page in one statement (U2P-PERF-01 P1).
+
+        Same validation as `_db_intent`, applied in the caller's page order so the
+        first invalid record raises exactly where the per-row check raised.
+        """
+        if not session_ids:
+            return frozenset()
+        found = {
+            row[0]: (row[1], row[2])
+            for row in self._db.execute(
+                "SELECT session_id,generation,status FROM deleted_sessions WHERE session_id IN ("
+                + ",".join("?" for _ in session_ids)
+                + ")",
+                tuple(session_ids),
+            ).fetchall()
+        }
+        intents = set()
+        for session_id in session_ids:
+            record = found.get(session_id)
+            if record is None:
+                continue
+            integer(record[0], minimum=1)
+            if record[1] not in _DELETION_STATUSES:
+                raise ValidationError("Unsupported deletion status")
+            intents.add(session_id)
+        return frozenset(intents)
+
     def _writer_intent(self, session_id: str) -> bool:
         """Deletion intent of this one session for the capture path (G05R-04).
 
@@ -1012,7 +1236,14 @@ class Library:
         the write is refused with a ValidationError (I1).
         """
         identifier(session_id)
-        with self._mutex:
+        with self._sql_section(
+            session_id,
+            write=False,
+            exclusive=False,
+            epoch_write=False,
+            purpose="_writer_intent",
+            before_commit=None,
+        ):
             connection = self._db  # a closed Library reports itself
             try:
                 if self._missing_deletion_history:
@@ -1023,7 +1254,7 @@ class Library:
                     or self._authority.known(session_id) is not None
                 ):
                     return True
-                names = self._writer_names()
+                intent = self._writer_target(session_id)
                 row = connection.execute(
                     "SELECT generation,status FROM deleted_sessions WHERE session_id=?",
                     (session_id,),
@@ -1032,31 +1263,193 @@ class Library:
                     integer(row[0], minimum=1)
                     if row[1] not in _DELETION_STATUSES:
                         raise ValidationError(_HISTORY_UNAVAILABLE)
+                # The second look of this pair: the first one walked the journal path
+                # moments ago, so this one re-stamps the same directory (FIX-R19).
+                self._writer_revisit.on = True
+                try:
+                    intent = self._writer_target(session_id)
+                finally:
+                    self._writer_revisit.on = False
             except ValidationError as exc:
                 if exc.args == ("Incomplete deletion intent",):
                     raise
                 raise ValidationError("Cannot verify writer deletion intent") from None
+            except RetryWriteObservation:
+                bound = getattr(self._sql_bounds, "current", None)
+                if bound is not None and bound.kind == "read":
+                    raise  # Only the private capture fence consumes a root-contention signal.
+                raise ValidationError("Cannot verify writer deletion intent") from None
             except (ValueError, OSError, sqlite3.Error):
                 raise ValidationError("Cannot verify writer deletion intent") from None
-            return f"{session_id}.json" in names or row is not None
+            return (
+                session_id in self._reserved_intents
+                or self._authority.known(session_id) is not None
+                or intent
+                or row is not None
+            )
 
     def _writer_names(self) -> AbstractSet[str]:
-        """Root mutex held: journal entry names for the capture path."""
-        if self._index_current():
+        """Publish off-root names only after checking the same version and stamp."""
+        revisit = getattr(self._writer_revisit, "on", False)
+        stamp = self._journal_restamp() if revisit else self._journal_stamp()
+        if (
+            self._intent_journal is not None
+            and stamp == self._intent_stamp
+            and self._intent_settled
+        ):
             return self._intent_names
-        # Changed outside this Library's own writes: names only, cached once settled.
-        stamp = self._journal_stamp()
         cached = self._journal_listing
         if cached is not None and cached[0] == stamp and cached[3]:
             _, names, unfinished, _ = cached
         else:
-            names, settled = self._list_journal(stamp)
+            version = self._history_version
+            with self._without_root():
+                names, settled = self._list_journal(stamp)
+            if any(name.startswith(".tmp-") for name in names):
+                raise ValidationError("Incomplete deletion intent")
+            if version != self._history_version or stamp != self._journal_stamp():
+                # Discard this one stale names read. The capture fence re-observes
+                # outside root; do not turn a concurrent READY/delete publication
+                # into a permanent capture failure or accept the old names.
+                raise RetryWriteObservation("WRITE_OBSERVATION_CHANGED")
             unfinished = any(name.startswith(".tmp-") for name in names)
             self._journal_listing = (stamp, names, unfinished, settled)
+            if stamp == self._intent_stamp and names == self._intent_names:
+                self._intent_settled = settled and self._intent_journal is not None
         if unfinished:
             # An unfinished publication may be this session's intent (as before G15).
             raise ValidationError("Incomplete deletion intent")
         return names
+
+    def _writer_observation_deadline(self) -> None:
+        bound = getattr(self._sql_bounds, "current", None)
+        if bound is not None and bound.kind == "register" and not bound.capture:
+            assert bound.deadline is not None
+            if _registration_clock() >= bound.deadline:
+                with self._without_root():
+                    raise self._defer_sql_bound()
+
+    def _writer_target(self, session_id: str) -> bool:
+        """At most three names observations/10ms, then target-only authority.
+
+        Native calls are not forcibly interrupted. Register additionally retains
+        its original single deadline, including the final same-transaction guard.
+        """
+        started = _entry_clock()
+        bound = getattr(self._sql_bounds, "current", None)
+        attempts = 1 if bound is not None and bound.kind == "read" else 3
+        for attempt in range(attempts):
+            self._writer_observation_deadline()
+            try:
+                result = session_id + ".json" in self._writer_names()
+            except RetryWriteObservation:
+                bound = getattr(self._sql_bounds, "current", None)
+                if bound is None or bound.kind not in {"read", "register"}:
+                    # Management/health retain their original public refusal;
+                    # they do not inherit capture's forward-progress policy.
+                    raise ValidationError("Cannot verify writer deletion intent") from None
+                if bound.failed or bound.kind == "read":
+                    raise  # The capture fence owns the shared three-attempt/10ms budget.
+                if attempt == 2 or _entry_clock() - started >= 0.010:
+                    break
+            else:
+                self._writer_observation_deadline()
+                return result
+        self._writer_observation_deadline()
+        return self._target_writer_intent(session_id)
+
+    def _target_writer_intent(self, session_id: str) -> bool:
+        """Independent readonly committed target, never a new receipt or cache.
+
+        A single names-only negative hint preserves BASE's unidentified temporary
+        publication refusal. Its stability/full contents do not grant authority.
+        No journal body of another session is opened.
+        """
+        identifier(session_id)
+        if self._missing_deletion_history:
+            raise ValidationError("Cannot verify writer deletion intent")
+        owner = self._sql_owner
+        if owner is None or self._sql_closing:
+            raise ValueError("Library is closed")
+        with self._without_root():
+            negative = self._read_target_snapshot(owner, session_id)
+        if self._connection is None or self._sql_closing or owner is not self._sql_owner:
+            raise ValueError("Library is closed")
+        self._writer_observation_deadline()
+        return (
+            session_id in self._reserved_intents
+            or self._authority.known(session_id) is not None
+            or negative
+        )
+
+    def _read_target_snapshot(self, owner: _sql._DatabaseOwner, session_id: str) -> bool:
+        """One real committed target snapshot, no root and no positive receipt."""
+        self._sql_outside()
+        owner.identity.check()
+        directory = safe_path(self.root, "deletion-journal")
+        check_path(directory)
+        with os.scandir(directory) as entries:
+            if any(entry.name.startswith(".tmp-") for entry in entries):
+                raise ValidationError("Incomplete deletion intent")
+        target = safe_path(self.root, f"deletion-journal/{session_id}.json")
+        target_exists = target.exists()
+        with owner.readonly_snapshot() as loan, loan.transaction():
+            version = loan.execute("PRAGMA user_version").fetchone()
+            deleted = loan.execute(
+                "SELECT generation,status FROM deleted_sessions WHERE session_id=?",
+                (session_id,),
+            ).fetchone()
+        owner.identity.check()
+        if version is None or version[0] != 1:
+            raise ValidationError("Cannot verify writer deletion intent")
+        if deleted is not None:
+            integer(deleted[0], minimum=1)
+            if deleted[1] not in _DELETION_STATUSES:
+                raise ValidationError("Cannot verify writer deletion intent")
+        target_exists = target_exists or target.exists()
+        return target_exists or deleted is not None
+
+    def _append_target_generation(self, session_id: str) -> object:
+        """Root-held target negative cut; no SQL, receipt minting or global epoch."""
+        return (
+            self._sql_owner,
+            self._sql_closing,
+            self._reserved_intents.get(session_id, 0),
+            self._authority.known(session_id),
+        )
+
+    def _append_target_check(self, session_id: str) -> bool | None:
+        """A single target R snapshot; write_fence rechecks its target cut."""
+        if not self._mutex.acquire(blocking=False):
+            raise RetryWriteObservation("WRITE_OBSERVATION_CHANGED")
+        try:
+            if self._connection is None or self._sql_closing:
+                return None
+            owner = self._sql_owner
+            assert owner is not None
+            if self._missing_deletion_history:
+                raise ValidationError("Cannot verify writer deletion intent")
+            if (
+                session_id in self._reserved_intents
+                or self._authority.known(session_id) is not None
+            ):
+                return True
+        finally:
+            self._mutex.release()
+        try:
+            return self._read_target_snapshot(owner, session_id)
+        except ValidationError as error:
+            if error.args == ("Incomplete deletion intent",):
+                raise
+            raise ValidationError("Cannot verify writer deletion intent") from error
+        except _sql._LaneError as error:
+            if self._connection is None or self._sql_closing:
+                return None
+            if error.args == ("DATABASE_VERSION_INVALID",):
+                raise ValidationError("Cannot verify writer deletion intent") from error
+            self._raise_sql_failure(error)
+        except (OSError, sqlite3.Error) as error:
+            raise ValidationError("Cannot verify writer deletion intent") from error
 
     def _append_generation(self) -> int | None:
         """Root held: cheap continuation fence, never an initial write admission."""
@@ -1064,39 +1457,125 @@ class Library:
 
     def _append_check(self, session_id: str) -> bool | None:
         """_coordination callback; None once closed, so the writer checks durably."""
-        with self._mutex:
-            if self._connection is None:
-                return None
-            return self._writer_intent(session_id)
+        # A caller may already own root at a rejected continuation. Return a
+        # known negative before attempting any new bound or native SQL.
+        try:
+            if self._sql_root_owned() and (
+                session_id in self._reserved_intents
+                or self._authority.known(session_id) is not None
+                or self._writer_target(session_id)
+            ):
+                return True
+        except OSError:
+            raise ValidationError("Cannot verify writer deletion intent") from None
+        with self._sql_bound_scope("read"):
+            candidate_owner = self._sql_owner
+            if candidate_owner is not None:
+                try:
+                    # Physical identity is still verified, without a connection
+                    # and outside root, even on the authorized index hot path.
+                    self._sql_outside()
+                    candidate_owner.identity.check()
+                except _sql._LaneError as error:
+                    if self._sql_closing or self._connection is None:
+                        return None
+                    self._raise_sql_failure(error)
+                except (ValueError, OSError):
+                    raise ValidationError("Cannot verify writer deletion intent") from None
+            with self._sql_root():
+                if self._connection is None or self._sql_closing:
+                    return None
+                owner = self._sql_owner
+                assert owner is not None
+                # A known negative is final without root-held SQL, including
+                # legacy callers that already own root during continuation.
+                if (
+                    session_id in self._reserved_intents
+                    or self._authority.known(session_id) is not None
+                ):
+                    return True
+                try:
+                    index_current = (
+                        not self._missing_deletion_history
+                        and not self._capture_index_stale
+                        and session_id not in self._sql_fenced
+                        and self._authority.valid()
+                        and self._visibility_ready
+                        and self._index_current()
+                    )
+                except (ValueError, OSError):
+                    raise ValidationError("Cannot verify writer deletion intent") from None
+                if index_current:
+                    # AM3 normal capture admission: the current, authorized
+                    # deletion index answers without a new SQLite connection.
+                    return session_id + ".json" in self._intent_names
+                generation = self._history_version
+                missing = self._missing_deletion_history
+            try:
+                with owner.borrow("R") as loan, loan.transaction():
+                    version = loan.execute("PRAGMA user_version").fetchone()[0]
+                    deleted = loan.execute(
+                        "SELECT generation,status FROM deleted_sessions WHERE session_id=?",
+                        (session_id,),
+                    ).fetchone()
+                if missing or version != 1:
+                    raise ValidationError(_HISTORY_UNAVAILABLE)
+                if deleted is not None:
+                    integer(deleted[0], minimum=1)
+                    if deleted[1] not in _DELETION_STATUSES:
+                        raise ValidationError(_HISTORY_UNAVAILABLE)
+            except _sql._LaneError as error:
+                if self._sql_closing or self._connection is None:
+                    return None
+                if error.args == ("DATABASE_VERSION_INVALID",):
+                    raise ValidationError("Cannot verify writer deletion intent") from None
+                self._raise_sql_failure(error)
+            except (ValueError, OSError, sqlite3.Error):
+                raise ValidationError("Cannot verify writer deletion intent") from None
+            with self._sql_root():
+                if self._connection is None or self._sql_closing or owner is not self._sql_owner:
+                    return None
+                if generation != self._history_version:
+                    raise RetryWriteObservation("WRITE_OBSERVATION_CHANGED")
+                try:
+                    return (
+                        session_id in self._reserved_intents
+                        or self._authority.known(session_id) is not None
+                        or self._writer_target(session_id)
+                        or deleted is not None
+                    )
+                except ValidationError as error:
+                    if error.args == ("Incomplete deletion intent",):
+                        raise
+                    raise ValidationError("Cannot verify writer deletion intent") from None
+                except (OSError, sqlite3.Error):
+                    raise ValidationError("Cannot verify writer deletion intent") from None
 
     def _deletion_history(
-        self, prefetched: _JournalObservation | None = None
+        self, prefetched: _JournalObservation
     ) -> tuple[dict[str, tuple[int, str]], dict[str, int]]:
         """Root mutex held: validated DB rows and journal. Corruption is never absence.
 
-        With a prefetch the journal is read and validated in full on every call (the
-        management paths); without one the stamp-checked index is used.
+        The caller supplies an off-root journal observation. A stale supplied
+        observation is refreshed; this compatibility hook never issues authority.
         """
         connection = self._db
         try:
             if self._missing_deletion_history:
                 raise ValidationError(_HISTORY_UNAVAILABLE)
-            if prefetched is not None:
-                if self._accept_observation(prefetched):
-                    journal = prefetched.journal
-                    if journal is None:
-                        raise ValidationError(_HISTORY_UNAVAILABLE)
-                elif self._newer_observation_current(prefetched):
-                    # This call already read in full off-root; a newer validated
-                    # observation won publication. Never re-read O(N) under root
-                    # merely because another worker completed the same snapshot.
-                    journal = self._intent_journal
-                    if journal is None:
-                        raise ValidationError(_HISTORY_UNAVAILABLE)
-                else:
-                    journal = self._refresh_intent_index()
+            if self._accept_observation(prefetched):
+                journal = prefetched.journal
+                if journal is None:
+                    raise ValidationError(_HISTORY_UNAVAILABLE)
+            elif self._newer_observation_current(prefetched):
+                # This call already read in full off-root; a newer validated
+                # observation won publication. Never re-read O(N) under root
+                # merely because another worker completed the same snapshot.
+                journal = self._intent_journal
+                if journal is None:
+                    raise ValidationError(_HISTORY_UNAVAILABLE)
             else:
-                journal = self._indexed_journal()
+                journal = self._refresh_intent_index()
             rows: dict[str, tuple[int, str]] = {}
             for sid, generation, status in connection.execute(
                 "SELECT session_id,generation,status FROM deleted_sessions"
@@ -1129,14 +1608,38 @@ class Library:
         journal file under the mutex. History that cannot be validated fails closed.
         """
         identifier(session_id)
+        if session_id in self._sql_fenced:
+            raise StateConflict("SESSION_OPERATION_IN_PROGRESS")
         self._db  # noqa: B018 - a closed Library reports itself, not a history error
+        cut = self._history_observation_cut()
         try:
             intent = self._writer_intent(session_id)
         except (ValueError, OSError, sqlite3.Error):
-            self._authority.invalidate()
+            self._invalidate_same_history_observation(cut)
             raise ValidationError(_HISTORY_UNAVAILABLE) from None
         if intent:
             raise StateConflict("Session has a deletion intent")
+
+    def _history_observation_cut(self) -> tuple[int, int, tuple[int, int, int] | None, object]:
+        """Root held: no clock sample, I/O, or authority renewal."""
+        return (
+            self._history_version,
+            self._authority.epoch,
+            self._authority_stamp,
+            self._authority.receipt,
+        )
+
+    def _invalidate_same_history_observation(
+        self, cut: tuple[int, int, tuple[int, int, int] | None, object]
+    ) -> None:
+        version, epoch, stamp, receipt = cut
+        if (
+            version == self._history_version
+            and epoch == self._authority.epoch
+            and stamp == self._authority_stamp
+            and receipt is self._authority.receipt
+        ):
+            self._authority.invalidate()
 
     def register_live_owner(self, session_id: str, owner: LiveOwner) -> None:
         """Remember all owners weakly by identity, including unhashable owners."""
@@ -1151,7 +1654,14 @@ class Library:
         identifier(session_id)
         if not callable(getattr(owner, "capture_control_state", None)):
             raise StateConflict("SESSION_LIVE")
-        with self._mutex:
+        with self._sql_section(
+            session_id,
+            write=False,
+            exclusive=False,
+            epoch_write=False,
+            purpose="register_capture_controller",
+            before_commit=None,
+        ):
             self.get_session(session_id)
             self.register_live_owner(session_id, owner)
             registration = object()
@@ -1177,7 +1687,14 @@ class Library:
         self, session_id: str, owner: LiveOwner, registration: object
     ) -> CaptureControlContext:
         """Issue only for this controller, library instance, run and ACK state."""
-        with self._mutex:
+        with self._sql_section(
+            session_id,
+            write=False,
+            exclusive=False,
+            epoch_write=False,
+            purpose="capture_control",
+            before_commit=None,
+        ):
             known = self._capture_owners.get(id(owner))
             if (
                 known is None
@@ -1186,11 +1703,13 @@ class Library:
                 or known[2] != session_id
             ):
                 raise StateConflict("SESSION_LIVE")
-            self.get_session(session_id)
+            needs_reconcile = session_id in self._sql_fenced
+            if not needs_reconcile:
+                self.get_session(session_id)
             run = self._capture_ack_state(owner)
             if self._is_live(session_id):
                 raise StateConflict("SESSION_LIVE")
-            return CaptureControlContext(
+            context = CaptureControlContext(
                 self.root,
                 self._authority.instance,
                 session_id,
@@ -1200,9 +1719,530 @@ class Library:
                 threading.get_ident(),
                 self._capture_issuer,
             )
+            if not needs_reconcile:
+                return context
+            control_owner = self._sql_owner
+            control_binding = self._authority.instance, self._authority.epoch
+        # The real capture has drained. S/R waits hold no root or lower lease.
+        self._sql_outside()
+        self._reconcile_capture_target(
+            session_id,
+            context,
+            control_owner=control_owner,
+            control_binding=control_binding,
+        )
+        with self._sql_section(session_id, purpose="capture_control"):
+            self.get_session(session_id)
+            self._validate_capture_control(session_id, context)
+            return context
+
+    def _validate_capture_registration(
+        self, session_id: str, owner: LiveOwner, registration: object
+    ) -> None:
+        """RAM binding for quiescing one's own capture; grants no SQL admission."""
+        with self._sql_root():
+            if self._connection is None or self._sql_closing:
+                raise ValueError("Library is closed")
+            known = self._capture_owners.get(id(owner))
+            if (
+                known is None
+                or known[0] is not registration
+                or known[1]() is not owner
+                or known[2] != session_id
+                or self._live_owners.get(session_id, {}).get(id(owner), lambda: None)() is not owner
+            ):
+                raise StateConflict("SESSION_LIVE")
+
+    def _reconcile_capture_target(
+        self,
+        session_id: str,
+        context: CaptureControlContext,
+        *,
+        control_owner: _sql._DatabaseOwner | None = None,
+        control_binding: tuple[str, int] | None = None,
+    ) -> None:
+        """One entry boundary: actual ACK, S, separate committed R and same stamp."""
+        self._reconcile_entry_target(
+            session_id,
+            context=context,
+            control_owner=control_owner,
+            control_binding=control_binding,
+        )
+
+    @contextmanager
+    def _reconciliation_root(
+        self, deadline: float | None, *, _contention: list[bool] | None = None
+    ) -> Iterator[None]:
+        if deadline is None:
+            with self._sql_root():
+                yield
+            return
+        self._sql_outside()
+        if _entry_clock() >= deadline:
+            raise StateConflict("SESSION_OPERATION_IN_PROGRESS")
+        if not self._mutex.acquire(blocking=False):
+            if _contention is not None:
+                _contention[0] = True
+            raise StateConflict("SESSION_OPERATION_IN_PROGRESS")
+        try:
+            yield
+        finally:
+            self._mutex.release()
+
+    def _reconcile_entry_target(
+        self,
+        session_id: str,
+        *,
+        context: CaptureControlContext | None = None,
+        control_owner: _sql._DatabaseOwner | None = None,
+        control_binding: tuple[str, int] | None = None,
+        deadline: float | None = None,
+        retry_contention: bool = False,
+    ) -> None:
+        """Public entry retries only failed try root/S; actual uncertainty is unchanged."""
+        if session_id not in self._sql_fenced:
+            return
+        if deadline is None:
+            deadline = _entry_clock() + 1.0
+        for attempt in range(1001 if retry_contention else 1):
+            contention = [False]
+            try:
+                return self._reconcile_entry_attempt(
+                    session_id,
+                    context=context,
+                    control_owner=control_owner,
+                    control_binding=control_binding,
+                    deadline=deadline,
+                    _contention=contention,
+                )
+            except StateConflict as error:
+                remaining = deadline - _entry_clock()
+                if (
+                    not retry_contention
+                    or not contention[0]
+                    or error.args != ("SESSION_OPERATION_IN_PROGRESS",)
+                    or remaining <= 0
+                    or attempt == 1000
+                ):
+                    raise
+                self._sql_outside()
+                _entry_wait(min(0.001, remaining))
+
+    def _reconcile_entry_attempt(
+        self,
+        session_id: str,
+        *,
+        context: CaptureControlContext | None = None,
+        control_owner: _sql._DatabaseOwner | None = None,
+        control_binding: tuple[str, int] | None = None,
+        deadline: float | None = None,
+        _contention: list[bool] | None = None,
+    ) -> None:
+        """One outside-root attempt; only committed, authorized same-stamp facts repair a fence."""
+        if session_id not in self._sql_fenced:
+            return
+        self._sql_outside()
+        if deadline is None:
+            deadline = _entry_clock() + 1.0
+        with self._reconciliation_root(deadline, _contention=_contention):
+            if self._connection is None or self._sql_closing:
+                raise ValueError("Library is closed")
+            if context is None:
+                context = getattr(self._capture_scopes, "current", None)
+            if context is None:
+                # Observe registered controllers, never synthesize source/worker ACK.
+                for registration, reference, target in self._capture_owners.values():
+                    owner = reference()
+                    if target == session_id and owner is not None:
+                        try:
+                            run = self._capture_ack_state(owner)
+                        except StateConflict:
+                            raise StateConflict("SESSION_OPERATION_IN_PROGRESS") from None
+                        context = CaptureControlContext(
+                            self.root,
+                            self._authority.instance,
+                            session_id,
+                            weakref.ref(owner),
+                            registration,
+                            run,
+                            threading.get_ident(),
+                            self._capture_issuer,
+                        )
+            if context is not None:
+                self._validate_capture_binding(session_id, context)
+            else:
+                self._require_history()
+                if self._is_live(session_id):
+                    raise StateConflict("SESSION_OPERATION_IN_PROGRESS")
+            database = self._sql_owner if control_owner is None else control_owner
+            binding = (
+                (self._authority.instance, self._authority.epoch)
+                if control_binding is None
+                else control_binding
+            )
+            lock = self._session_locks.setdefault(session_id, threading.RLock())
+        if not lock.acquire(blocking=False):
+            if _contention is not None:
+                _contention[0] = True
+            raise StateConflict("SESSION_OPERATION_IN_PROGRESS")
+        try:
+            self._reconcile_sql_target(
+                session_id,
+                control=context,
+                control_owner=database,
+                control_binding=binding,
+                deadline=deadline,
+                _contention=_contention,
+            )
+        finally:
+            lock.release()
+
+    def _query_only_eligible(self) -> bool:
+        """No proof may enter a write/control/capture loan or a root-held caller."""
+        owner = self._sql_owner
+        return (
+            not self._sql_root_owned()
+            and getattr(self._sql_current, "value", None) is None
+            and getattr(self._sql_bounds, "current", None) is None
+            and getattr(self._capture_scopes, "current", None) is None
+            and getattr(self._sql_capture, "value", None) is None
+            and (owner is None or getattr(owner._local, "current", None) is None)
+        )
+
+    def _query_only_cut(self, targets: tuple[str, ...], *, page: bool) -> _QueryOnlyCut:
+        """Root held: actual owner/run identities, not a drained ACK or a receipt."""
+        if self._connection is None or self._sql_closing:
+            raise ValueError("Library is closed")
+        owner = self._sql_owner
+        if owner is None or self._missing_deletion_history:
+            raise ValidationError(_HISTORY_UNAVAILABLE)
+        if page:
+            self._require_history()
+        controllers: list[tuple[object, object, str]] = []
+        for registration, reference, target in self._capture_owners.values():
+            controller = reference()
+            if target not in targets or controller is None:
+                continue
+            observe = getattr(controller, "capture_control_state", None)
+            state = observe() if callable(observe) else None
+            if (
+                type(state) is not tuple
+                or len(state) != 4
+                or type(state[0]) is not str
+                or any(type(ack) is not bool for ack in state[1:])
+                or self._live_owners.get(target, {}).get(id(controller), lambda: None)()
+                is not controller
+            ):
+                raise StateConflict("SESSION_OPERATION_IN_PROGRESS")
+            # False ACKs remain false. Only actual registration/owner/run bind this read.
+            controllers.append((registration, controller, state[0]))
+        return _QueryOnlyCut(
+            owner,
+            self._authority.instance,
+            self._authority.epoch,
+            self._history_version,
+            tuple((sid, self._sql_fenced.version(sid)) for sid in targets),
+            tuple(controllers),
+        )
+
+    def _query_only_read(
+        self,
+        session_id: str | None,
+        kind: Literal["session", "chunks", "page"],
+        *,
+        position: dict[str, Any] | None = None,
+        limit: int = 128,
+        expected_catalog_version: int | None = None,
+    ) -> _QueryOnlyResult | None:
+        """One-second committed R proof; never clears a fence or grants a write."""
+        if not self._query_only_eligible():
+            return None
+        if kind != "page" and type(session_id) is not str:
+            return None  # Original public validation still determines invalid-input errors.
+        if kind == "page":
+            if not self._sql_fenced.snapshot():
+                return None
+        elif session_id is None or session_id not in self._sql_fenced:
+            return None
+        deadline = _entry_clock() + 1.0
+        for attempt in range(1001):
+            targets: tuple[str, ...]
+            if kind == "page":
+                targets = tuple(sorted(self._sql_fenced.snapshot()))
+            else:
+                assert session_id is not None
+                targets = (session_id,) if session_id in self._sql_fenced else ()
+            if not targets:
+                return None
+            contention = [False]
+            changed = False
+            history_cut: tuple[int, int, tuple[int, int, int] | None, object] | None = None
+            try:
+                history_error: ValidationError | None = None
+                with self._reconciliation_root(deadline, _contention=contention):
+                    history_cut = self._history_observation_cut()
+                    before = self._query_only_cut(targets, page=False)
+                    if kind == "page":
+                        # The fence-free page checks the schema version before history.
+                        try:
+                            self._require_history()
+                        except ValidationError as error:
+                            history_error = error
+                    if (
+                        any(
+                            sid in self._reserved_intents or self._authority.known(sid) is not None
+                            for sid in targets
+                        )
+                        and kind != "page"
+                    ):
+                        raise StateConflict("Session has a deletion intent")
+                journal_error: ValidationError | None = None
+                present: set[str] = set()
+                try:
+                    # Keep BASE's unidentifiable incomplete-publication negative hint.
+                    names, _settled = self._list_journal(self._journal_stamp())
+                    if any(name.startswith(".tmp-") for name in names):
+                        raise ValidationError("Incomplete deletion intent")
+                    paths = {
+                        sid: safe_path(self.root, f"deletion-journal/{sid}.json") for sid in targets
+                    }
+                    present = {sid for sid, path in paths.items() if path.exists()}
+                except (OSError, ValueError):
+                    if kind != "page":
+                        raise ValidationError(_HISTORY_UNAVAILABLE) from None
+                    # U2P-R-11: like `history_error`, an unusable journal is reported only
+                    # after the schema version, the fence-free page's first check.
+                    journal_error = ValidationError(_HISTORY_UNAVAILABLE)
+                page_rows: list[tuple[str, str, int]] = []
+                row: tuple[Any, ...] | None = None
+                descriptors: tuple[str, ...] = ()
+                deleted: set[str] = set()
+                page_deletions: dict[str, tuple[Any, Any]] = {}
+                catalog = None
+                with before.owner.readonly_snapshot() as loan, loan.transaction():
+                    version = loan.execute("PRAGMA user_version").fetchone()
+                    if version is None or version[0] != 1:
+                        raise ValidationError("Unsupported library schema")
+                    if history_error is not None:
+                        raise history_error
+                    if journal_error is not None:
+                        raise journal_error
+                    if kind == "page":
+                        meta = loan.execute(
+                            "SELECT version FROM storage_catalog_meta WHERE singleton=1"
+                        ).fetchone()
+                        if meta is None:
+                            raise ValidationError(_HISTORY_UNAVAILABLE)
+                        catalog = integer(meta[0]) + before.history_version
+                        if (
+                            (
+                                position is not None
+                                and (
+                                    position["instance"] != before.instance
+                                    or position["version"] != catalog
+                                )
+                            )
+                            or expected_catalog_version is not None
+                            and expected_catalog_version != catalog
+                        ):
+                            raise StateConflict("STALE_SESSION_VERSION")
+                        page_rows = [
+                            tuple(value)
+                            for value in loan.execute(
+                                "SELECT s.session_id,s.state,s.state_version FROM storage_visible_sessions v "
+                                "JOIN sessions s ON s.session_id=v.session_id "
+                                "WHERE v.session_id>? ORDER BY v.session_id LIMIT ?",
+                                (position["after"] if position else "", limit),
+                            ).fetchall()
+                        ]
+                        # U2P-R-09: like the fence-free page, only this page's rows are
+                        # checked; a hidden fenced target is not part of the answer.
+                        verify = tuple(value[0] for value in page_rows)
+                        if verify:
+                            # U2P-PERF-01 P1: one statement per page, validated below
+                            # in page order under the stable after-cut.
+                            page_deletions = {
+                                value[0]: (value[1], value[2])
+                                for value in loan.execute(
+                                    "SELECT session_id,generation,status FROM deleted_sessions "
+                                    "WHERE session_id IN (" + ",".join("?" for _ in verify) + ")",
+                                    verify,
+                                ).fetchall()
+                            }
+                    else:
+                        assert session_id is not None
+                        value = loan.execute(
+                            "SELECT state,state_version,generation,finalized_chunks FROM sessions WHERE session_id=?",
+                            (session_id,),
+                        ).fetchone()
+                        row = tuple(value) if value is not None else None
+                        if kind == "chunks":
+                            descriptors = tuple(
+                                value[0]
+                                for value in loan.execute(
+                                    "SELECT descriptor FROM chunks WHERE session_id=? ORDER BY rowid",
+                                    (session_id,),
+                                ).fetchall()
+                            )
+                        verify = targets
+                        for sid in verify:
+                            value = loan.execute(
+                                "SELECT generation,status FROM deleted_sessions WHERE session_id=?",
+                                (sid,),
+                            ).fetchone()
+                            if value is not None:
+                                try:
+                                    integer(value[0], minimum=1)
+                                    if value[1] not in _DELETION_STATUSES:
+                                        raise ValidationError("Unsupported deletion status")
+                                except ValueError:
+                                    raise ValidationError(_HISTORY_UNAVAILABLE) from None
+                                deleted.add(sid)
+                before.owner.identity.check()
+                try:
+                    present.update(
+                        sid
+                        for sid in verify
+                        if safe_path(self.root, f"deletion-journal/{sid}.json").exists()
+                    )
+                except (OSError, ValueError):
+                    raise ValidationError(_HISTORY_UNAVAILABLE) from None
+                with self._reconciliation_root(deadline, _contention=contention):
+                    following_targets = (
+                        tuple(sorted(self._sql_fenced.snapshot())) if kind == "page" else targets
+                    )
+                    after = self._query_only_cut(following_targets, page=kind == "page")
+                    if before.owner is not after.owner or before.instance != after.instance:
+                        raise ValidationError(_HISTORY_UNAVAILABLE)
+                    changed = before != after
+                    if not changed:
+                        if kind == "page":
+                            # The fence-free page's filter order: authority, reservation,
+                            # then this row's validated DB record (first invalid row raises).
+                            for sid in verify:
+                                if (
+                                    self._authority.known(sid) is not None
+                                    or sid in self._reserved_intents
+                                ):
+                                    continue
+                                found = page_deletions.get(sid)
+                                if found is not None:
+                                    integer(found[0], minimum=1)
+                                    if found[1] not in _DELETION_STATUSES:
+                                        raise ValidationError("Unsupported deletion status")
+                                    deleted.add(sid)
+                        negative = (
+                            present
+                            | deleted
+                            | {
+                                sid
+                                for sid in verify
+                                if sid in self._reserved_intents
+                                or self._authority.known(sid) is not None
+                            }
+                        )
+                        if kind != "page" and session_id in negative:
+                            raise StateConflict("Session has a deletion intent")
+                        if _entry_clock() >= deadline:
+                            raise StateConflict("SESSION_OPERATION_IN_PROGRESS")
+                        if kind == "page":
+                            sessions = tuple(
+                                Session(sid, SessionState(state), ver)
+                                for sid, state, ver in page_rows
+                                if sid not in negative
+                            )
+                            cursor = (
+                                canonical(
+                                    {
+                                        "schema_version": 1,
+                                        "instance": before.instance,
+                                        "version": catalog,
+                                        "after": page_rows[-1][0],
+                                    }
+                                ).decode("utf8")
+                                if len(page_rows) == limit
+                                else None
+                            )
+                            return _QueryOnlyResult(
+                                sessions=sessions, next_cursor=cursor, catalog_version=catalog
+                            )
+                        if row is None:
+                            raise KeyError(session_id)
+                        assert session_id is not None
+                        return _QueryOnlyResult(
+                            session=Session(session_id, SessionState(row[0]), row[1]),
+                            descriptors=descriptors,
+                        )
+            except _sql._LaneError as error:
+                if kind == "page":
+                    self._raise_sql_failure(error)
+                try:
+                    self._raise_sql_failure(error)
+                except ValidationError:
+                    self._query_only_unavailable(history_cut)
+            except StateConflict:
+                if not contention[0]:
+                    raise
+            except ValidationError:
+                if kind == "page":
+                    raise
+                self._query_only_unavailable(history_cut)
+            remaining = deadline - _entry_clock()
+            if attempt == 1000 or remaining <= 0:
+                raise StateConflict("SESSION_OPERATION_IN_PROGRESS")
+            assert contention[0] or changed
+            self._sql_outside()
+            _entry_wait(min(0.001, remaining))
+        raise AssertionError("finite query-only loop")
+
+    def _query_only_unavailable(
+        self, cut: tuple[int, int, tuple[int, int, int] | None, object] | None
+    ) -> NoReturn:
+        """U2P-R-09: the fence-free read's answer to unverifiable deletion facts.
+
+        `_live` invalidates the same observation and reports HISTORY_UNAVAILABLE;
+        a proof for the same committed state does exactly the same, never more.
+        """
+        if cut is not None:
+            with self._sql_root():
+                self._invalidate_same_history_observation(cut)
+        raise ValidationError(_HISTORY_UNAVAILABLE) from None
+
+    def _query_only_retry(self, session_id: object, deadline: float) -> bool:
+        """U2P-R-08: the fence vanished between the refusal and the second proof.
+
+        Only where a proof could apply (never in capture/root/loan scope), only
+        once, and only inside the public call's own one-second budget.
+        """
+        return (
+            type(session_id) is str
+            and self._query_only_eligible()
+            and session_id not in self._sql_fenced
+            and _entry_clock() < deadline
+        )
+
+    def _reconcile_global_targets(self, deadline: float) -> None:
+        """Optional repair never substitutes RAM facts for the caller's original SQL reads."""
+        self._sql_outside()
+        for target in self._sql_fenced.snapshot():
+            if _entry_clock() >= deadline:
+                return
+            try:
+                self._reconcile_entry_target(target, deadline=deadline)
+            except Exception:
+                # A different target cannot veto a global observation. The fence
+                # and native cleanup debt remain; the caller still performs its
+                # own committed SQL/journal validation and original error channel.
+                # BaseException is deliberately not treated as optional failure.
+                continue
 
     def _validate_capture_control(self, session_id: str, context: CaptureControlContext) -> None:
         """Root held; revalidate every use, never infer permission from an owner."""
+        self._validate_capture_binding(session_id, context)
+        self._live(session_id)
+
+    def _validate_capture_binding(self, session_id: str, context: CaptureControlContext) -> None:
+        """Binding-only precondition for committed-snapshot reconciliation, not admission."""
         if (
             type(context) is not CaptureControlContext
             or context.issuer is not self._capture_issuer
@@ -1226,13 +2266,21 @@ class Library:
             or self._is_live(session_id)
         ):
             raise StateConflict("SESSION_LIVE")
-        self._live(session_id)
 
     @contextmanager
     def _capture_scope(
         self, session_id: str, context: CaptureControlContext | None
     ) -> Iterator[None]:
-        with self._mutex:
+        if context is not None:
+            self._reconcile_capture_target(session_id, context)
+        with self._sql_section(
+            session_id,
+            write=False,
+            exclusive=False,
+            epoch_write=False,
+            purpose="_capture_scope",
+            before_commit=None,
+        ):
             if context is not None:
                 self._validate_capture_control(session_id, context)
             previous = getattr(self._capture_scopes, "current", None)
@@ -1267,7 +2315,14 @@ class Library:
         return live
 
     def create_session(self, session_id: str) -> Session:
-        with self._mutex:
+        with self._sql_section(
+            session_id,
+            write=True,
+            exclusive=False,
+            epoch_write=False,
+            purpose="create_session",
+            before_commit=None,
+        ):
             self._check_claim(session_id)
             self._live(session_id)
             with self._transaction() as connection:
@@ -1282,7 +2337,42 @@ class Library:
             return self.get_session(session_id)
 
     def get_session(self, session_id: str) -> Session:
-        with self._mutex:
+        deadline = _entry_clock() + 1.0
+        proof = self._query_only_read(session_id, "session")
+        if proof is not None:
+            assert proof.session is not None
+            return proof.session
+        value: Session | None = None
+        try:
+            value = self._get_session_query(session_id)
+        except StateConflict as error:
+            if error.args != ("SESSION_OPERATION_IN_PROGRESS",):
+                raise
+            proof = self._query_only_read(session_id, "session")
+            if proof is not None:
+                assert proof.session is not None
+                return proof.session
+            if not self._query_only_retry(session_id, deadline):
+                raise
+        if value is None:
+            # U2P-R-08: one ordinary retry; its own outcome is the answer.
+            value = self._get_session_query(session_id)
+        proof = self._query_only_read(session_id, "session")
+        if proof is not None:
+            assert proof.session is not None
+            return proof.session
+        return value
+
+    def _get_session_query(self, session_id: str) -> Session:
+        with self._sql_section(
+            session_id,
+            write=False,
+            exclusive=False,
+            epoch_write=False,
+            query_only=True,
+            purpose="get_session",
+            before_commit=None,
+        ):
             self._live(session_id)
             row = self._db.execute(
                 "SELECT state,state_version FROM sessions WHERE session_id=?", (session_id,)
@@ -1293,13 +2383,29 @@ class Library:
 
     def check_local_catalog(self) -> None:
         """Construction/cleanup check, not permission for management or publication."""
-        with self._mutex:
+        with self._sql_section(
+            None,
+            write=False,
+            exclusive=False,
+            epoch_write=False,
+            global_reconciliation="none",
+            purpose="check_local_catalog",
+            before_commit=None,
+        ):
             self._check_version()
 
     def check_management_history(self) -> None:
         """Control-lane preflight, with no implicit deep scan or permission fallback."""
         try:
-            with self._mutex:
+            with self._sql_section(
+                None,
+                write=False,
+                exclusive=False,
+                epoch_write=False,
+                global_reconciliation="none",
+                purpose="check_management_history",
+                before_commit=self._require_history,
+            ):
                 self._check_version()
                 self._require_history()
         except (ValueError, OSError, sqlite3.Error):
@@ -1365,7 +2471,28 @@ class Library:
             identifier(position["after"])
         if expected_catalog_version is not None:
             integer(expected_catalog_version)
-        with self._mutex:
+        proof = self._query_only_read(
+            None,
+            "page",
+            position=position,
+            limit=limit,
+            expected_catalog_version=expected_catalog_version,
+        )
+        if proof is not None:
+            return {
+                "sessions": list(proof.sessions),
+                "next": proof.next_cursor,
+                "catalog_version": proof.catalog_version,
+            }
+        with self._sql_section(
+            None,
+            write=False,
+            exclusive=False,
+            epoch_write=False,
+            query_only=True,
+            purpose="sessions_page",
+            before_commit=self._require_history,
+        ):
             self._check_version()
             self._require_history()
             row = self._db.execute(
@@ -1393,12 +2520,20 @@ class Library:
                 "WHERE v.session_id>? ORDER BY v.session_id LIMIT ?",
                 (after, limit),
             ).fetchall()
+            candidates = [
+                row[0]
+                for row in rows
+                if self._authority.known(row[0]) is None and row[0] not in self._reserved_intents
+            ]
+            intents = self._db_intents(candidates)
+            listed = frozenset(candidates)
             result = [
                 Session(row[0], SessionState(row[1]), row[2])
                 for row in rows
-                if self._authority.known(row[0]) is None
+                if row[0] in listed
+                and self._authority.known(row[0]) is None
                 and row[0] not in self._reserved_intents
-                and not self._db_intent(row[0])
+                and row[0] not in intents
             ]
             self._require_history()
             following = (
@@ -1413,7 +2548,21 @@ class Library:
                 if len(rows) == limit
                 else None
             )
-            return {"sessions": result, "next": following, "catalog_version": version}
+            answer = {"sessions": result, "next": following, "catalog_version": version}
+        proof = self._query_only_read(
+            None,
+            "page",
+            position=position,
+            limit=limit,
+            expected_catalog_version=expected_catalog_version,
+        )
+        if proof is not None:
+            return {
+                "sessions": list(proof.sessions),
+                "next": proof.next_cursor,
+                "catalog_version": proof.catalog_version,
+            }
+        return answer
 
     def list_sessions(self) -> list[Session]:
         """Compatibility O(S) list. History size H never enters this hot path."""
@@ -1434,13 +2583,14 @@ class Library:
         )
 
     def _check_claim(self, session_id: str) -> None:
-        owner = self._claims.get(session_id)
-        if (
-            owner is not None
-            and owner != threading.get_ident()
-            and session_id in self._exclusive_claims
-        ):
-            raise StateConflict("SESSION_OPERATION_IN_PROGRESS")
+        with self._sql_root():
+            owner = self._claims.get(session_id)
+            if (
+                owner is not None
+                and owner != threading.get_ident()
+                and session_id in self._exclusive_claims
+            ):
+                raise StateConflict("SESSION_OPERATION_IN_PROGRESS")
 
     def _admit_session(
         self,
@@ -1511,7 +2661,24 @@ class Library:
         # Waiting is deliberately outside root_mutex. Nested recovery/manifest
         # operations on the same thread retain the original claim.
         with lock:
-            with self._mutex:
+            if session_id in self._sql_fenced:
+                context = getattr(self._capture_scopes, "current", None)
+                if context is not None:
+                    self._reconcile_capture_target(session_id, context)
+                else:
+                    with self._mutex:
+                        if history_binding is not None:
+                            self._require_finalization_binding(history_binding)
+                        self._require_management_or_capture(session_id)
+                    self._reconcile_entry_target(session_id)
+            with self._sql_section(
+                session_id,
+                write=False,
+                exclusive=False,
+                epoch_write=False,
+                purpose="_session_operation",
+                before_commit=None,
+            ):
                 if history_binding is not None and history_binding != (
                     self._authority.instance,
                     self._authority.epoch,
@@ -1528,8 +2695,19 @@ class Library:
                     self._exclusive_claims.add(session_id)
             try:
                 yield
+            except (_PublicationStalled, _AdmissionStalled):
+                # S3-b: a closed stall code reaches the caller; it is not a deletion
+                # conflict, and root may still be held by the very holder it waited for.
+                raise
             except StateConflict:
-                with self._mutex:
+                with self._sql_section(
+                    session_id,
+                    write=False,
+                    exclusive=False,
+                    epoch_write=False,
+                    purpose="_session_operation",
+                    before_commit=None,
+                ):
                     deleted = self._writer_intent(session_id)
                 if deleted:
                     raise StateConflict("DELETE_PENDING") from None
@@ -1552,7 +2730,14 @@ class Library:
             raise StateConflict("STALE_SESSION_VERSION")
 
     def transition(self, session_id: str, target: SessionState, expected_version: int) -> Session:
-        with self._mutex:
+        with self._sql_section(
+            session_id,
+            write=True,
+            exclusive=False,
+            epoch_write=False,
+            purpose="transition",
+            before_commit=None,
+        ):
             self._check_claim(session_id)
             if target == SessionState.FINALIZED:
                 raise StateConflict("Use finalize_session to seal the original list")
@@ -1568,6 +2753,43 @@ class Library:
             return changed
 
     def register_chunk(self, descriptor: ChunkDescriptor | SealedChunk) -> None:
+        """Catalog a sealed bundle; all hashing runs outside the root mutex.
+
+        A SealedChunk issued by this process's sealer for this root was verified on
+        disk exactly once while sealing; it gets a cheap identity check (descriptor
+        bytes and PCM size) and a deletion test of its own session only, so another
+        session's journal cannot stop a recording. Everything else (recovery
+        adoption, external callers, a released or copied capability) is fully
+        verified and uses the management deletion check, as before. SQLite busy
+        is retried within the connection's original timeout, never under root.
+        """
+        owner = self._sql_owner
+        assert owner is not None
+        budget = owner.original_timeout_ms / 1000
+        deadline = _registration_clock() + budget
+        # FIX-R24 (U2P-R-24): a capture registration keeps this deadline only as the
+        # reference of its diagnostics; its in-process waits use the admission limit and
+        # its native BUSY/LOCKED retries get the budget from the first one (r26 (ii)).
+        capture = getattr(self._sql_capture, "value", None) is not None
+        try:
+            with (
+                self._sql_bound_scope("register", deadline, capture=capture),
+                nullcontext() if capture else bounded_sealed_reads(deadline, _registration_clock),
+            ):
+                self._register_chunk(descriptor, deadline, budget if capture else None)
+        except _sql._PermitExpired:
+            error = sqlite3.OperationalError("database is locked")
+            error.sqlite_errorcode = sqlite3.SQLITE_BUSY
+            error.sqlite_errorname = "SQLITE_BUSY"
+            error.add_note("recoryn registration origin=permit; no native BUSY observed")
+            raise error from None
+
+    def _register_chunk(
+        self,
+        descriptor: ChunkDescriptor | SealedChunk,
+        deadline: float,
+        capture_budget: float | None = None,
+    ) -> None:
         """Catalog a sealed bundle; all hashing runs outside the root mutex.
 
         A SealedChunk issued by this process's sealer for this root was verified on
@@ -1648,33 +2870,102 @@ class Library:
                     (descriptor.session_id,),
                 )
 
-        with self._mutex:
-            timeout_ms = self._db.execute("PRAGMA busy_timeout").fetchone()[0]
-        # I/O deadlines use monotonic time, independent of journal wall-clock age.
-        deadline = _registration_clock() + timeout_ms / 1000
-        while True:
+        owner = self._sql_owner
+        assert owner is not None
+        if self._connection is None or self._sql_closing:
+            raise ValueError("Library is closed")
+        queue = owner.coordinator
+        binding = getattr(self._sql_capture, "value", None)
+        proof = None
+        if binding is not None:
+            inspect = getattr(binding[0], "capture_control_state", None)
+            state = inspect() if callable(inspect) else None
+            if type(state) is not tuple or len(state) != 4:
+                raise StateConflict("SESSION_LIVE")
             try:
-                with self._mutex:
-                    connection = self._db
-                    previous_timeout = connection.execute("PRAGMA busy_timeout").fetchone()[0]
-                    connection.execute("PRAGMA busy_timeout=0")
-                    try:
+                proof = queue.capture_proof(binding[0], state[0], candidate)
+            except _sql._LaneError as error:
+                if not _sql._known_failure(error):
+                    raise
+                if self._sql_closing:
+                    raise ValueError("Library is closed") from None
+                if isinstance(error, _sql._PermitExpired):
+                    raise
+                if sealed is not None and issued_descriptor(candidate, self.root) is None:
+                    raise StateConflict("Sealed chunk released before registration") from None
+                raise StateConflict("SESSION_LIVE") from error
+        try:
+            request = queue.request(
+                "capture" if proof is not None else "management",
+                proof=proof,
+                deadline=None if capture_budget is not None else deadline,
+            )
+        except BaseException as error:
+            if proof is not None:
+                try:
+                    queue.return_capture_proof(proof)
+                except BaseException as secondary:
+                    _sql._notes(error, [secondary])
+            if not isinstance(error, _sql._LaneError) or not _sql._known_failure(error):
+                raise
+            if self._sql_closing:
+                raise ValueError("Library is closed") from None
+            if isinstance(error, _sql._PermitExpired):
+                raise
+            raise StateConflict("SESSION_LIVE") from error
+        last_native: sqlite3.OperationalError | None = None
+        native_deadline = None if capture_budget is not None else deadline
+        primary: BaseException | None = None
+        try:
+            while True:
+                try:
+                    with self._sql_section(
+                        session_id,
+                        write=True,
+                        purpose="register_chunk",
+                        supplied=request,
+                        before_commit=lambda: self._registration_commit_guard(
+                            candidate, sealed, session_id
+                        ),
+                    ):
                         attempt()
-                    finally:
-                        connection.execute(f"PRAGMA busy_timeout={previous_timeout}")
-                return
-            except sqlite3.OperationalError as error:
-                code = getattr(error, "sqlite_errorcode", None)
-                if type(code) is not int or code & 0xFF not in (
-                    sqlite3.SQLITE_BUSY,
-                    sqlite3.SQLITE_LOCKED,
-                ):
+                    return
+                except _sql._PermitExpired:
+                    if last_native is not None:
+                        raise last_native from None
+                    permit_error = sqlite3.OperationalError("database is locked")
+                    permit_error.sqlite_errorcode = sqlite3.SQLITE_BUSY
+                    permit_error.sqlite_errorname = "SQLITE_BUSY"
+                    permit_error.add_note(
+                        "recoryn registration origin=permit; no native BUSY observed"
+                    )
+                    raise permit_error from None
+                except sqlite3.OperationalError as error:
+                    code = getattr(error, "sqlite_errorcode", None)
+                    if type(code) is not int or code & 255 not in (5, 6):
+                        raise
+                    last_native = error
+                    if native_deadline is None:
+                        assert capture_budget is not None
+                        native_deadline = _registration_clock() + capture_budget
+                    remaining = native_deadline - _registration_clock()
+                    if remaining <= 0:
+                        raise
+                _registration_wait(min(0.01, remaining))
+        except BaseException as body_error:
+            primary = body_error
+            raise
+        finally:
+            try:
+                if request.state in ("PENDING", "GRANTED"):
+                    queue.finish(request)
+            except BaseException as error:
+                if primary is not None:
+                    _sql._notes(primary, [error])
+                elif isinstance(error, _sql._LaneError):
+                    self._raise_sql_failure(error)
+                else:
                     raise
-                remaining = deadline - _registration_clock()
-                if remaining <= 0:
-                    raise
-            # No root, registry, capture gate or transaction is held while waiting.
-            _registration_wait(min(0.01, remaining))
 
     @staticmethod
     def _check_sealed_identity(path: Path, descriptor: ChunkDescriptor) -> None:
@@ -1692,7 +2983,37 @@ class Library:
         retry_sealed_read(read_identity)
 
     def chunks(self, session_id: str) -> list[ChunkDescriptor]:
-        with self._mutex:
+        deadline = _entry_clock() + 1.0
+        proof = self._query_only_read(session_id, "chunks")
+        if proof is not None:
+            return self._decode_chunks(list(proof.descriptors))
+        value: list[ChunkDescriptor] | None = None
+        try:
+            value = self._chunks_query(session_id)
+        except StateConflict as error:
+            if error.args != ("SESSION_OPERATION_IN_PROGRESS",):
+                raise
+            proof = self._query_only_read(session_id, "chunks")
+            if proof is not None:
+                return self._decode_chunks(list(proof.descriptors))
+            if not self._query_only_retry(session_id, deadline):
+                raise
+        if value is None:
+            # U2P-R-08: one ordinary retry; its own outcome is the answer.
+            value = self._chunks_query(session_id)
+        proof = self._query_only_read(session_id, "chunks")
+        return self._decode_chunks(list(proof.descriptors)) if proof is not None else value
+
+    def _chunks_query(self, session_id: str) -> list[ChunkDescriptor]:
+        with self._sql_section(
+            session_id,
+            write=False,
+            exclusive=False,
+            epoch_write=False,
+            query_only=True,
+            purpose="chunks",
+            before_commit=None,
+        ):
             self.get_session(session_id)
             rows = self._chunk_rows(session_id)
         return self._decode_chunks(rows)
@@ -1730,7 +3051,14 @@ class Library:
             else health
         )
         strict_json(encoded)
-        with self._mutex:
+        with self._sql_section(
+            session_id,
+            write=True,
+            exclusive=False,
+            epoch_write=False,
+            purpose="record_capture_health",
+            before_commit=None,
+        ):
             self._check_claim(session_id)
             self.get_session(session_id)
             current = self._db.execute(
@@ -1804,8 +3132,10 @@ class Library:
 
     def note_capture_health_deferred(self, session_id: str) -> None:
         """Nonpersistent conservative read-model fact, independent of marker storage."""
-        with self._mutex:
-            self._deferred_health_sessions.add(session_id)
+        # Negative-only RAM publication: one set operation, no SQL, root or
+        # external callback. The health try-only path must retain this fact even
+        # when root is occupied; it never grants authority or a positive ACK.
+        self._deferred_health_sessions.add(session_id)
 
     @staticmethod
     def _deferred_health_view(health: dict[str, Any]) -> dict[str, Any]:
@@ -1823,7 +3153,14 @@ class Library:
     def capture_health_pending(self, session_id: str) -> bool:
         """Stop admission checks canonical OPEN runs, not only the last run's projection."""
         health = self.capture_health(session_id)
-        with self._mutex:
+        with self._sql_section(
+            session_id,
+            write=False,
+            exclusive=False,
+            epoch_write=False,
+            purpose="capture_health_pending",
+            before_commit=None,
+        ):
             return health.get("health_status") == "DEFERRED" or bool(
                 self._db.execute(
                     "SELECT 1 FROM capture_health_runs WHERE session_id=? AND status='OPEN' LIMIT 1",
@@ -1834,7 +3171,14 @@ class Library:
     def capture_health(self, session_id: str, *, for_capture: bool = False) -> dict[str, Any]:
         if for_capture:
             return self._health_input(session_id, capture=True)[0]
-        with self._mutex:
+        with self._sql_section(
+            session_id,
+            write=False,
+            exclusive=False,
+            epoch_write=False,
+            purpose="capture_health",
+            before_commit=None,
+        ):
             session = self.get_session(session_id)
             row = self._db.execute(
                 "SELECT capture_health FROM sessions WHERE session_id=?", (session_id,)
@@ -1860,66 +3204,129 @@ class Library:
     @contextmanager
     def _health_authority(self, session_id: str, *, capture: bool = False) -> Iterator[str]:
         if not capture:
-            with self._mutex:
+            with self._sql_section(session_id, purpose="_health_authority_probe"):
                 context = getattr(self._capture_scopes, "current", None)
                 if context is not None:
                     self._validate_capture_control(session_id, context)
                     capture = True
-        if not capture:
-            with self.job_authority(self.db_path, session_id) as state:
-                yield state
-            return
-        # Same per-session authority as capture's _writer_intent. Never open other
-        # sessions' journal bodies on the recording path. Names are prepared off root.
-        for _ in range(3):
+        observed = None
+        verified = None
+        if (
+            not capture
+            and getattr(self._sql_bounds, "current", None) is None
+            and getattr(self._sql_current, "value", None) is None
+        ):
+            # Management validates actual journal content before taking D/C.
+            # The capture/try-only path never performs this unbounded preflight.
+            # FIX-R20 (decision-r20 2_P): an index this preflight verified is reused
+            # while it is still the current one of the same generation (BASE's body
+            # verification frequency); a stale or replaced index is fully re-read.
             with self._mutex:
-                version = self._history_version
-            try:
-                stamp = self._journal_stamp()
-                with self._mutex:
-                    if (
-                        self._intent_journal is not None
-                        and self._intent_stamp == stamp
-                        and self._intent_settled
-                    ):
-                        names: AbstractSet[str] | None = self._intent_names
-                        incomplete = False
-                    elif (
-                        self._journal_listing is not None
-                        and self._journal_listing[0] == stamp
-                        and self._journal_listing[3]
-                    ):
-                        _, names, incomplete, _ = self._journal_listing
+                verified = self._verified_health_index()
+            if verified is None:
+                with self._without_root():
+                    observed = self._journal_prefetch(fresh=True)
+        with self._sql_section(
+            session_id,
+            write=True,
+            purpose="_health_authority",
+            before_commit=lambda: self._health_commit_guard(session_id, capture),
+        ):
+            self._check_version()
+            if capture:
+                try:
+                    if self._missing_deletion_history:
+                        state = "HISTORY_UNAVAILABLE"
+                    elif self._writer_intent(session_id):
+                        state = "DELETED"
+                    elif self._db.execute(
+                        "SELECT 1 FROM sessions WHERE session_id=?", (session_id,)
+                    ).fetchone():
+                        state = "VALID"
                     else:
-                        names = None
-                if names is None:
-                    names, _ = self._list_journal(stamp)
-                    incomplete = any(name.startswith(".tmp-") for name in names)
-            except (ValueError, OSError):
-                yield "HISTORY_UNAVAILABLE"
-                return
-            with self._mutex:
-                if version != self._history_version or stamp != self._journal_stamp():
-                    continue
-                self._check_version()
-                if self._missing_deletion_history or incomplete:
+                        state = "MISSING"
+                except (ValueError, OSError, sqlite3.Error):
                     state = "HISTORY_UNAVAILABLE"
-                elif (
-                    session_id in self._reserved_intents
-                    or self._authority.known(session_id) is not None
-                    or f"{session_id}.json" in names
-                    or self._db_intent(session_id)
-                ):
-                    state = "DELETED"
-                elif self._db.execute(
-                    "SELECT 1 FROM sessions WHERE session_id=?", (session_id,)
-                ).fetchone():
-                    state = "VALID"
-                else:
-                    state = "MISSING"
+            else:
+                try:
+                    stamp = self._journal_stamp()
+                    self._observe_history_stamp(stamp)
+                    known = self._authority.known(session_id)
+                    expected = known.journal_generation if known is not None else None
+                    if verified is not None:
+                        # The reused index must still be current at decision time.
+                        observation_valid = (
+                            self._verified_health_index() is verified
+                            and verified.journal is not None
+                            and verified.journal.get(session_id) == expected
+                        )
+                    elif observed is None:
+                        observation_valid = True
+                    else:
+                        observation_valid = self._accept_observation(observed)
+                        if observation_valid:
+                            self._health_verified = observed
+                        observation_valid = (
+                            observation_valid
+                            and observed.journal is not None
+                            and observed.journal.get(session_id) == expected
+                        )
+                    state = (
+                        self._job_authority_state(session_id)
+                        if observation_valid
+                        and stamp == self._authority_stamp
+                        and self._authority.valid()
+                        and not self._missing_deletion_history
+                        else "HISTORY_UNAVAILABLE"
+                    )
+                except (ValueError, OSError, sqlite3.Error):
+                    state = "HISTORY_UNAVAILABLE"
+            # Reservation and C remain; no root-held yield into a transaction.
+            with self._without_root():
                 yield state
-                return
-        raise StateConflict("HEALTH_SNAPSHOT_CHANGED")
+
+    def _verified_health_index(self) -> _JournalObservation | None:
+        """Root held: the management preflight's last accepted observation, only while a
+        fresh preflight now could re-read nothing but the same verified index.
+
+        Same generation (_history_version), no observation published since (epoch), the
+        same index object, a settled stamp still current, and no memoized content
+        failure. Any journal entry change, replaced or redirected directory, new
+        generation, other publication or failure makes it stale: None, so the full
+        preflight runs (FIX-R20, decision-r20 2_P). In-place body rewrites that change
+        no stamp stay outside, as in BASE's index (_index_current).
+        """
+        memo = self._health_verified
+        if (
+            memo is None
+            or self._connection is None
+            or self._missing_deletion_history
+            or not memo.settled
+            or memo.content_failure
+            or memo.journal is None
+            or self._intent_failure is not None
+            or memo.version != self._history_version
+            or memo.epoch != self._published_observation
+            or memo.journal is not self._intent_journal
+            or memo.stamp is None
+            or memo.stamp != self._intent_stamp
+        ):
+            return None
+        try:
+            if memo.stamp != self._journal_stamp():
+                return None
+        except (ValueError, OSError):
+            return None
+        return memo
+
+    def _health_commit_guard(self, session_id: str, capture: bool) -> None:
+        with self._sql_root():
+            self._check_claim(session_id)
+            if capture:
+                if self._writer_intent(session_id):
+                    raise StateConflict("DELETE_PENDING")
+            elif not self._authority.valid():
+                raise StateConflict(_HISTORY_UNAVAILABLE)
 
     def _health_input(
         self, session_id: str, *, capture: bool = False
@@ -1939,7 +3346,14 @@ class Library:
         marker = health.get("health_schema_version")
         if marker is not None and (type(marker) is not int or marker != 2):
             raise ValidationError("HEALTH_VERSION_UNSUPPORTED")
-        with self._mutex:
+        with self._sql_section(
+            session_id,
+            write=False,
+            exclusive=False,
+            epoch_write=False,
+            purpose="_health_input",
+            before_commit=None,
+        ):
             row = self._db.execute(
                 "SELECT COUNT(*),MAX(health_version),MIN(schema_version),MAX(schema_version) FROM capture_health_runs WHERE session_id=?",
                 (session_id,),
@@ -1991,6 +3405,27 @@ class Library:
             capture=True,
         )
 
+    def _checkpoint_control_health(
+        self,
+        session_id: str,
+        snapshot: dict[str, Any],
+        *,
+        expected_health_version: int,
+        receipt: CaptureReceipt,
+    ) -> int:
+        """Persist known RAM facts after real drain; unresolved runs stay OPEN."""
+        if not isinstance(receipt, CaptureReceipt) or not receipt.complete(
+            snapshot.get("capture_run_id", "")
+        ):
+            raise StateConflict("HEALTH_ACK_PENDING")
+        return self._store_health(
+            session_id,
+            snapshot,
+            expected_health_version=expected_health_version,
+            capture=True,
+            control_receipt=receipt,
+        )
+
     def _store_health(
         self,
         session_id: str,
@@ -2000,6 +3435,7 @@ class Library:
         begin_version: int | None = None,
         status: str = "OPEN",
         capture: bool = False,
+        control_receipt: CaptureReceipt | None = None,
     ) -> int:
         # Validation, encoding and projection happen outside the writer's root mutex.
         snapshot = json.loads(health_encoded(snapshot))
@@ -2017,7 +3453,14 @@ class Library:
         run_id, seq = snapshot["capture_run_id"], snapshot["checkpoint_seq"]
         closing: list[dict[str, Any]] = []
         if snapshot.get("gate_open_mono_ns") is not None:
-            with self._mutex:
+            with self._sql_section(
+                session_id,
+                write=True,
+                exclusive=False,
+                epoch_write=False,
+                purpose="_store_health",
+                before_commit=None,
+            ):
                 prior_events = self._db.execute(
                     "SELECT payload FROM capture_health_events WHERE session_id=? AND capture_run_id=(SELECT capture_run_id FROM capture_health_runs WHERE session_id=? AND capture_run_id!=? ORDER BY rowid DESC LIMIT 1) ORDER BY ordinal DESC LIMIT 256",
                     (session_id, session_id, run_id),
@@ -2048,7 +3491,14 @@ class Library:
                         event["range_quality"] = "UNKNOWN"
                     GapFact.from_dict(event)
                     closing.append(event)
-        with self._mutex:
+        with self._sql_section(
+            session_id,
+            write=True,
+            exclusive=False,
+            epoch_write=False,
+            purpose="_store_health",
+            before_commit=None,
+        ):
             previous = self._db.execute(
                 "SELECT checkpoint_seq,status,payload FROM capture_health_runs WHERE session_id=? AND capture_run_id=?",
                 (session_id, run_id),
@@ -2082,7 +3532,15 @@ class Library:
                     raise StateConflict("HEALTH_EVENT_CONFLICT")
             if seq == previous[0] and payload != previous[2]:
                 raise StateConflict("HEALTH_EVENT_CONFLICT")
-        elif begin_version is None and status != "RECOVERED_UNCLEAN":
+        elif (
+            begin_version is None
+            and status != "RECOVERED_UNCLEAN"
+            and not (
+                status == "OPEN"
+                and isinstance(control_receipt, CaptureReceipt)
+                and control_receipt.complete(snapshot["capture_run_id"])
+            )
+        ):
             raise StateConflict("HEALTH_SNAPSHOT_CHANGED")
         events = [(e, health_encoded(e)) for e in snapshot["events"] + closing]
         event_digests = {event["event_id"]: sha256(body.encode()) for event, body in events}
@@ -2099,7 +3557,14 @@ class Library:
             row = event_rows[event["event_id"]]
             if row is not None and (row[0] != body or row[1] != event_digests[event["event_id"]]):
                 raise StateConflict("HEALTH_EVENT_CONFLICT")
-            with self._mutex:
+            with self._sql_section(
+                session_id,
+                write=True,
+                exclusive=False,
+                epoch_write=False,
+                purpose="_store_health",
+                before_commit=None,
+            ):
                 phase = self._db.execute(
                     "SELECT event_id FROM capture_health_events WHERE session_id=? AND gap_id=? AND kind=?",
                     (session_id, event["gap_id"], event["kind"]),
@@ -2226,7 +3691,14 @@ class Library:
             value["events_omitted"] = omitted + max(0, len(recent) - 16)
             if value["events_omitted"]:
                 projection["detail_complete"] = value["detail_complete"] = False
-        with self._mutex:
+        with self._sql_section(
+            session_id,
+            write=True,
+            exclusive=False,
+            epoch_write=False,
+            purpose="_store_health",
+            before_commit=None,
+        ):
             pending = session_id in self._deferred_health_sessions or bool(
                 self._db.execute(
                     "SELECT 1 FROM capture_health_runs WHERE session_id=? AND capture_run_id!=? AND status='OPEN' LIMIT 1",
@@ -2353,7 +3825,14 @@ class Library:
                 cursor = page["next_cursor"]
                 if cursor is None:
                     break
-            with self._mutex:
+            with self._sql_section(
+                session_id,
+                write=True,
+                exclusive=False,
+                epoch_write=False,
+                purpose="_recover_capture_health",
+                before_commit=None,
+            ):
                 rows = self._db.execute(
                     "SELECT schema_version,status,payload FROM capture_health_runs WHERE session_id=? ORDER BY capture_run_id",
                     (session_id,),
@@ -2573,7 +4052,14 @@ class Library:
         for current_phase in phases[phases.index(phase) :]:
             lower = key if current_phase == phase and key is not None else None
             remaining = limit - len(page_rows)
-            with self._mutex:
+            with self._sql_section(
+                session_id,
+                write=False,
+                exclusive=False,
+                epoch_write=False,
+                purpose="capture_health_details",
+                before_commit=None,
+            ):
                 if current_phase == "run":
                     fetched = self._db.execute(
                         "SELECT capture_run_id,payload,status,health_version,schema_version FROM capture_health_runs WHERE session_id=? AND capture_run_id>? ORDER BY capture_run_id LIMIT ?",
@@ -2614,7 +4100,14 @@ class Library:
                         or metadata != (event.gap_id, event.kind, sha256(raw.encode()))
                     ):
                         raise ValidationError("HEALTH_UNREADABLE")
-                    with self._mutex:
+                    with self._sql_section(
+                        session_id,
+                        write=False,
+                        exclusive=False,
+                        epoch_write=False,
+                        purpose="capture_health_details",
+                        before_commit=None,
+                    ):
                         parent = self._db.execute(
                             "SELECT 1 FROM capture_health_tracks WHERE session_id=? AND capture_run_id=? AND track_id=? AND epoch_id=?",
                             (session_id, event.capture_run_id, event.track_id, event.epoch_id),
@@ -2685,7 +4178,14 @@ class Library:
         }
 
     def _manifest(self, session_id: str) -> dict[str, Any]:
-        with self._mutex:
+        with self._sql_section(
+            session_id,
+            write=False,
+            exclusive=False,
+            epoch_write=False,
+            purpose="_manifest",
+            before_commit=None,
+        ):
             session = self.get_session(session_id)
             rows = self._chunk_rows(session_id)
             row = self._db.execute(
@@ -2714,7 +4214,14 @@ class Library:
         # from removing files, but never reject capture's chunk admission; the
         # generation comparison detects a stale projection instead.
         with self._session_operation(session_id, exclusive=False):
-            with self._mutex:
+            with self._sql_section(
+                session_id,
+                write=True,
+                exclusive=False,
+                epoch_write=False,
+                purpose="write_manifest",
+                before_commit=None,
+            ):
                 self._check_version()
             manifest = self._manifest(session_id)
             path = safe_path(self.root, f"sessions/{session_id}/manifest.json")
@@ -2727,10 +4234,24 @@ class Library:
                     path.rename(quarantine / ("manifest-" + uuid.uuid4().hex + ".json"))
                 else:
                     schema(existing_manifest)
-            with self._mutex:
+            with self._sql_section(
+                session_id,
+                write=True,
+                exclusive=False,
+                epoch_write=False,
+                purpose="write_manifest",
+                before_commit=None,
+            ):
                 self._manifest_current(manifest)
             atomic_json(path, manifest)
-            with self._mutex:
+            with self._sql_section(
+                session_id,
+                write=True,
+                exclusive=False,
+                epoch_write=False,
+                purpose="write_manifest",
+                before_commit=None,
+            ):
                 self._manifest_current(manifest)
                 with self._transaction() as connection:
                     connection.execute(
@@ -2816,7 +4337,14 @@ class Library:
                 cursor = page["next_cursor"]
                 if cursor is None:
                     break
-            with self._mutex:
+            with self._sql_section(
+                session_id,
+                write=True,
+                exclusive=True,
+                epoch_write=False,
+                purpose="_finalize_session",
+                before_commit=None,
+            ):
                 if self._db.execute(
                     "SELECT 1 FROM capture_health_runs WHERE session_id=? AND status='OPEN' LIMIT 1",
                     (session_id,),
@@ -2825,7 +4353,17 @@ class Library:
             manifest = self._manifest(session_id)
             encoded = canonical(manifest["chunks"]).decode("utf-8")
             observed = self._refresh_finalization_history()
-            with self._mutex:
+            expected_commit = (manifest["generation"], manifest["state_version"])
+            with self._sql_section(
+                session_id,
+                write=True,
+                exclusive=True,
+                epoch_write=False,
+                purpose="_finalize_session",
+                before_commit=lambda: self._metadata_commit_guard(
+                    session_id, history_binding, observed, expected_commit
+                ),
+            ):
                 if history_binding is not None and history_binding != (
                     self._authority.instance,
                     self._authority.epoch,
@@ -2846,6 +4384,7 @@ class Library:
                         changed = transition_session(
                             session, SessionState.FINALIZED, session.state_version
                         )
+                        expected_commit = (manifest["generation"] + 1, changed.state_version)
                         connection.execute(
                             "UPDATE sessions SET state=?,state_version=?,finalized_chunks=?,"
                             "generation=generation+1,manifest_sync_pending=1 WHERE session_id=?",
@@ -2931,16 +4470,37 @@ class Library:
                 # The claim prevents removal, but not a new deletion intent.
                 # Use the common writer guard at every actual write/publish;
                 # fsync/hash work still runs outside the capture root mutex.
-                with self._mutex:
+                with self._sql_section(
+                    session_id,
+                    write=False,
+                    exclusive=False,
+                    epoch_write=False,
+                    purpose="_salvage",
+                    before_commit=None,
+                ):
                     self._live(session_id)
                 writer.append(initial)
                 for record in prefix.blocks[1:]:
-                    with self._mutex:
+                    with self._sql_section(
+                        session_id,
+                        write=False,
+                        exclusive=False,
+                        epoch_write=False,
+                        purpose="_salvage",
+                        before_commit=None,
+                    ):
                         self._live(session_id)
                     writer.append(
                         PCMBlock.from_metadata(record["metadata"], source.read(record["length"]))
                     )
-                with self._mutex:
+                with self._sql_section(
+                    session_id,
+                    write=False,
+                    exclusive=False,
+                    epoch_write=False,
+                    purpose="_salvage",
+                    before_commit=None,
+                ):
                     self._live(session_id)
                 return writer.seal(), prefix.complete, tail
             finally:
@@ -2970,7 +4530,14 @@ class Library:
 
     def _recover_session(self, session_id: str) -> dict[str, Any]:
         with self._session_operation(session_id, admission="recover"):
-            with self._mutex:
+            with self._sql_section(
+                session_id,
+                write=True,
+                exclusive=True,
+                epoch_write=False,
+                purpose="_recover_session",
+                before_commit=lambda: self._require_management_or_capture(session_id),
+            ):
                 identifier(session_id)
                 self._require_management_or_capture(session_id)
                 if self._writer_intent(session_id):
@@ -3050,6 +4617,8 @@ class Library:
                             descriptor.frame_count,
                         )
                     )
+                except (_PublicationStalled, _AdmissionStalled):
+                    raise  # S3-b: a closed stall code, never an invalid bundle
                 except (ValueError, OSError):
                     result["quarantined"] += 1
                     result["warnings"].append("INVALID_BUNDLE")
@@ -3095,6 +4664,8 @@ class Library:
                                 tail,
                             )
                         )
+                    except (_PublicationStalled, _AdmissionStalled):
+                        raise  # S3-b: a closed stall code, never an invalid staging
                     except (ValueError, OSError):
                         result["quarantined"] += 1
                         result["warnings"].append("INVALID_STAGING")
@@ -3110,7 +4681,14 @@ class Library:
                 self.write_manifest(session_id)
             except (OSError, ValueError, sqlite3.Error):
                 result["warnings"].append("MANIFEST_SYNC_PENDING")
-                with self._mutex:
+                with self._sql_section(
+                    session_id,
+                    write=True,
+                    exclusive=True,
+                    epoch_write=False,
+                    purpose="_recover_session",
+                    before_commit=None,
+                ):
                     self._live(session_id)
                     with self._transaction() as connection:
                         connection.execute(
@@ -3173,7 +4751,15 @@ class Library:
             raise StateConflict(entry["inspection_error"])
 
     def _inventory(self) -> tuple[list[dict[str, Any]], int]:
-        with self._mutex:
+        with self._sql_section(
+            None,
+            write=False,
+            exclusive=False,
+            epoch_write=False,
+            global_reconciliation="best_effort",
+            purpose="_inventory",
+            before_commit=None,
+        ):
             deleted = self._deletion_intents()
             rows = self._db.execute(
                 "SELECT session_id,state,state_version FROM sessions ORDER BY session_id"
@@ -3246,7 +4832,14 @@ class Library:
         with self._session_operation(
             session_id, admission="finalize", expected_version=expected_version
         ):
-            with self._mutex:
+            with self._sql_section(
+                session_id,
+                write=True,
+                exclusive=False,
+                epoch_write=False,
+                purpose="finalize_unfinished",
+                before_commit=lambda: self._require_management_or_capture(session_id),
+            ):
                 identifier(session_id)
                 if expected_version is not None:
                     integer(expected_version)
@@ -3256,7 +4849,14 @@ class Library:
                 if self._is_live(session_id):
                     raise StateConflict("SESSION_LIVE")
             self._require_inspection_safe(session_id)
-            with self._mutex:
+            with self._sql_section(
+                session_id,
+                write=True,
+                exclusive=False,
+                epoch_write=False,
+                purpose="finalize_unfinished",
+                before_commit=None,
+            ):
                 row = self._db.execute(
                     "SELECT state,state_version FROM sessions WHERE session_id=?", (session_id,)
                 ).fetchone()
@@ -3268,7 +4868,14 @@ class Library:
                 previous_state, previous_version = row[0], row[1]
             if previous_state == SessionState.FINALIZED.value:
                 recovery = self.recover_session(session_id)
-                with self._mutex:
+                with self._sql_section(
+                    session_id,
+                    write=True,
+                    exclusive=False,
+                    epoch_write=False,
+                    purpose="finalize_unfinished",
+                    before_commit=None,
+                ):
                     self._live(session_id)
                     sealed_row = self._db.execute(
                         "SELECT finalized_chunks,manifest_sync_pending FROM sessions "
@@ -3301,7 +4908,14 @@ class Library:
                     "previous_state": previous_state,
                 }
             observed = self._refresh_finalization_history()
-            with self._mutex:
+            with self._sql_section(
+                session_id,
+                write=True,
+                exclusive=False,
+                epoch_write=False,
+                purpose="finalize_unfinished",
+                before_commit=None,
+            ):
                 if observed is not None and observed != (
                     self._authority.instance,
                     self._authority.epoch,
@@ -3353,7 +4967,14 @@ class Library:
     def deletion_generation(self, session_id: str) -> int | None:
         """Read only: the current deletion-intent generation (pending or completed)."""
         identifier(session_id)
-        with self._mutex:
+        with self._sql_section(
+            session_id,
+            write=False,
+            exclusive=False,
+            epoch_write=False,
+            purpose="deletion_generation",
+            before_commit=self._require_history,
+        ):
             self._require_history()
             current, published = self._deletion_record(session_id)
             return max(current[0] if current else 0, published or 0) or None
@@ -3391,7 +5012,15 @@ class Library:
         observed: list[dict[str, Any]] = []
         after = ""
         while True:
-            with self._mutex:
+            with self._sql_section(
+                None,
+                write=False,
+                exclusive=False,
+                epoch_write=False,
+                global_reconciliation="best_effort",
+                purpose="pending_deletions",
+                before_commit=self._require_history,
+            ):
                 self._check_version()
                 if self._history_conflict:
                     raise StateConflict("DELETE_HISTORY_CONFLICT")
@@ -3427,7 +5056,15 @@ class Library:
                 break
             after = identities[-1]
         for start in range(0, len(observed), 64):
-            with self._mutex:
+            with self._sql_section(
+                None,
+                write=False,
+                exclusive=False,
+                epoch_write=False,
+                global_reconciliation="best_effort",
+                purpose="pending_deletions",
+                before_commit=None,
+            ):
                 connection = self._db
                 for entry in observed[start : start + 64]:
                     session_id = entry["session_id"]
@@ -3672,7 +5309,9 @@ class Library:
         nonce, token = uuid.uuid4().hex, object()
         staged = safe_path(self.root, ".deletion-stage-" + nonce + ".json")
         temporary = safe_path(self.root, ".deletion-atomic-" + nonce + ".json")
-        with self._mutex:
+        with self._sql_section(
+            session_id, write=True, exclusive=True, purpose="_stage_intent_reserve"
+        ):
             self._history_version += 1
             self._reserved_intents[session_id] = generation
             registration = (self._authority.instance, nonce, token, None)
@@ -3681,7 +5320,14 @@ class Library:
             self._stage_epoch += 1
         try:
             self._prepare_intent(staged, temporary, self._intent_value(session_id, generation))
-            with self._mutex:
+            with self._sql_section(
+                session_id,
+                write=True,
+                exclusive=True,
+                epoch_write=False,
+                purpose="_stage_intent",
+                before_commit=None,
+            ):
                 row = self._db.execute(
                     "SELECT generation FROM sessions WHERE session_id=?", (session_id,)
                 ).fetchone()
@@ -3787,8 +5433,16 @@ class Library:
     def _project_intent_retry(self, session_id: str, generation: int) -> None:
         deadline = _registration_clock() + 5.0
         while True:
-            with self._mutex:
+            with self._sql_section(
+                session_id,
+                write=True,
+                exclusive=True,
+                epoch_write=False,
+                purpose="_project_intent_retry",
+                before_commit=None,
+            ):
                 connection = self._db
+                timeout = connection.execute("PRAGMA busy_timeout").fetchone()[0]
                 connection.execute("PRAGMA busy_timeout=0")
                 try:
                     self._project_intent(session_id, generation)
@@ -3802,7 +5456,8 @@ class Library:
                     ):
                         raise
                 finally:
-                    connection.execute("PRAGMA busy_timeout=5000")
+                    # U2-OBS-1: the lane's own value (M/W 0), never a fixed 5000.
+                    connection.execute(f"PRAGMA busy_timeout={timeout}")
             _registration_wait(0.01)
 
     def _progress_deletion(
@@ -3824,7 +5479,14 @@ class Library:
             publication = self._intent_publication_locks.setdefault(session_id, threading.RLock())
         # Never wait for another intent writer or fsync while holding root.
         with publication:
-            with self._mutex:
+            with self._sql_section(
+                session_id,
+                write=True,
+                exclusive=True,
+                epoch_write=False,
+                purpose="_progress_deletion",
+                before_commit=self._require_history,
+            ):
                 self._check_version()
                 if self._history_conflict == session_id:
                     raise StateConflict("DELETE_HISTORY_CONFLICT")
@@ -3865,13 +5527,27 @@ class Library:
                 self._metadata_write(
                     strict, lambda: self._project_intent_retry(session_id, generation)
                 )
-            with self._mutex:
+            with self._sql_section(
+                session_id,
+                write=True,
+                exclusive=True,
+                epoch_write=False,
+                purpose="_progress_deletion",
+                before_commit=None,
+            ):
                 blocker = self._deletion_blocker(session_id)
                 if blocker is not None:
                     return self._pending_result(session_id, blocker, generation, strict)
         stale = False
         with self._session_operation(session_id):
-            with self._mutex:
+            with self._sql_section(
+                session_id,
+                write=True,
+                exclusive=True,
+                epoch_write=False,
+                purpose="_progress_deletion",
+                before_commit=None,
+            ):
                 # Recheck under the claim: another actor may have finished meanwhile.
                 current = self._db.execute(
                     "SELECT generation FROM deleted_sessions WHERE session_id=?", (session_id,)
@@ -3903,7 +5579,14 @@ class Library:
             if strict:
                 raise ValidationError(_HISTORY_UNAVAILABLE) from None
             raise
-        with self._mutex:
+        with self._sql_section(
+            session_id,
+            write=True,
+            exclusive=True,
+            epoch_write=False,
+            purpose="_remove_and_seal",
+            before_commit=None,
+        ):
             if published != generation:
                 # Completion requires a valid minimal journal at g.
                 return self._pending_result(
@@ -3994,7 +5677,27 @@ class Library:
         )
 
     def close(self) -> None:
-        # Writers fall back to the durable check once this Library is gone.
+        try:
+            self._close_impl()
+        except _sql._LaneError as error:
+            self._raise_sql_failure(error)
+
+    def _close_impl(self) -> None:
+        with self._mutex:
+            if self._connection is None and self._lock_file is None:
+                return
+            if self._sql_owner is not None:
+                with self._sql_owner.coordinator._condition:
+                    active = self._sql_owner.coordinator._active
+                    if active is not None and active.thread == threading.get_ident():
+                        raise StateConflict("SESSION_OPERATION_IN_PROGRESS")
+            self._sql_closing = True
+        owner = self._sql_owner
+        # Native drain/close must finish successfully before authority or OS retirement.
+        if owner is not None:
+            owner.close()
+        elif self._connection is not None:
+            self._connection.close()
         unregister_intent_check(self.root, self._append_check)
         with self._mutex:
             retired = (self._intent_failure, self._intent_journal, self._journal_listing)
@@ -4005,26 +5708,22 @@ class Library:
             self._published_observation = self._observation_epoch
             if self._job_authorities.get(self.db_path) is self:
                 del self._job_authorities[self.db_path]
-            try:
-                if self._connection is not None:
-                    self._connection.close()
-            finally:
-                self._connection = None
-                if self._lock_file is not None:
-                    stream, self._lock_file = self._lock_file, None
-                    try:
-                        stream.seek(0)
-                        if sys.platform == "win32":
-                            import msvcrt
+            self._connection = None
+            stream = self._lock_file
+        if stream is not None:
+            stream.seek(0)
+            if sys.platform == "win32":
+                import msvcrt
 
-                            msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
-                        else:
-                            import fcntl
+                msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                import fcntl
 
-                            fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
-                    finally:
-                        stream.close()
-        del retired  # Large index containers are released after root_mutex.
+                fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
+            stream.close()
+            with self._mutex:
+                self._lock_file = None
+        del retired
 
     def __enter__(self) -> Library:
         return self
@@ -4036,3 +5735,987 @@ class Library:
         traceback: TracebackType | None,
     ) -> None:
         self.close()
+
+    def _raise_sql_failure(self, error: _sql._LaneError, *, initializing: bool = False) -> NoReturn:
+        if not _sql._known_failure(error):
+            raise error
+        if initializing:
+            if error.args == ("DATABASE_VERSION_INVALID",):
+                raise ValidationError("Unsupported library schema") from error
+            raise ValidationError(_HISTORY_UNAVAILABLE) from error
+        if (
+            self._connection is None
+            or self._sql_closing
+            or error.args
+            in {
+                ("COORDINATOR_CLOSED",),
+                ("DATABASE_OWNER_CLOSED",),
+            }
+        ):
+            raise ValueError("Library is closed") from error
+        if error.args == ("DATABASE_VERSION_INVALID",):
+            raise ValidationError("Unsupported library schema") from error
+        if error.args in {("DATABASE_REPLACED",), ("DATABASE_NOT_WAL",)}:
+            raise ValidationError(_HISTORY_UNAVAILABLE) from error
+        raise StateConflict("SESSION_OPERATION_IN_PROGRESS") from error
+
+    def _sql_root_owned(self) -> bool:
+        inspect = getattr(self._mutex, "_is_owned", None)
+        return (
+            bool(inspect()) if inspect is not None else bool(getattr(self._mutex, "owned", False))
+        )
+
+    def _sql_outside(self) -> None:
+        if self._sql_root_owned():
+            raise StateConflict("ROOT_SQL_REENTRY")
+
+    def _defer_sql_bound(self) -> BaseException:
+        state: _SQLBound | None = getattr(self._sql_bounds, "current", None)
+        assert state is not None and not self._sql_root_owned()
+        state.failed = True
+        for token in state.frames:
+            token[0] = False
+        if state.kind == "register":
+            return _sql._PermitExpired("PERMIT_EXPIRED")
+        if state.kind == "read":
+            return RetryWriteObservation("WRITE_OBSERVATION_CHANGED")
+        return _HealthDeferred("HEALTH_WRITE_DEFERRED")
+
+    @contextmanager
+    def _sql_bound_scope(
+        self, kind: str, deadline: float | None = None, *, capture: bool = False
+    ) -> Iterator[None]:
+        previous = getattr(self._sql_bounds, "current", None)
+        if previous is not None:
+            yield
+            return
+        if self._sql_root_owned() or getattr(self._sql_current, "value", None) is not None:
+            raise StateConflict("ROOT_SQL_REENTRY")
+        state = _SQLBound(kind, deadline, [], capture=capture, admitted=_publication_clock())
+        self._sql_bounds.current = state
+        try:
+            if kind == "health":
+                # Reject an already busy RAM guard before opening a native lane;
+                # every later guard is still independently try-only.
+                with self._sql_root():
+                    pass
+            yield
+            if state.failed:
+                raise self._defer_sql_bound()
+        finally:
+            self._sql_bounds.current = previous
+            assert not state.frames
+
+    def _sql_commit_returned(self) -> bool:
+        current = getattr(self._sql_current, "value", None)
+        view = getattr(current, "view", None) if current is not None else None
+        return bool(getattr(view, "commit_returned", False))
+
+    def _acquire_publication_root(self, state: _SQLBound) -> None:
+        """F2: the registration COMMIT returned; wait for root without its deadline.
+
+        Bounded by a separate safety limit (lock-order audit: no root holder waits on
+        what this sealer holds). Beyond it the call fails with a closed code and the
+        section keeps its commit fence; it is never reported as an expired budget.
+        """
+        started = _publication_clock()
+        while True:
+            if self._mutex.acquire(timeout=_PUBLICATION_ROOT_SLICE):
+                outcome = "acquired"
+                break
+            if _publication_clock() - started >= _PUBLICATION_ROOT_LIMIT:
+                outcome = "stalled"
+                break
+        waited = _publication_clock() - started
+        past = state.deadline is not None and _registration_clock() >= state.deadline
+        self._publication_waits.append(
+            {
+                "kind": state.kind,
+                "phase": "publication",
+                "point": "root",
+                "seconds": waited,
+                "outcome": outcome,
+                "past_deadline": past,
+            }
+        )
+        if outcome == "stalled" or waited >= _PUBLICATION_WARN_SECONDS:
+            _log.warning("REGISTRATION_PUBLICATION_WAIT outcome=%s seconds=%.3f", outcome, waited)
+        if outcome == "stalled":
+            state.failed = True
+            for token in state.frames:
+                token[0] = False
+            raise _PublicationStalled("REGISTRATION_PUBLICATION_STALLED")
+
+    @staticmethod
+    def _admission_over(state: _SQLBound) -> bool:
+        return _publication_clock() - state.admitted >= _ADMISSION_LIMIT
+
+    def _admission_record(self, state: _SQLBound, point: str, started: float, outcome: str) -> None:
+        """FIX-R24: ring/warning of one capture admission wait; a stall fails the bound."""
+        waited = _publication_clock() - started
+        if outcome == "stalled" or waited >= _ADMISSION_RECORD_SECONDS:
+            past = state.deadline is not None and _registration_clock() >= state.deadline
+            self._publication_waits.append(
+                {
+                    "kind": state.kind,
+                    "phase": "admission",
+                    "point": point,
+                    "seconds": waited,
+                    "outcome": outcome,
+                    "past_deadline": past,
+                }
+            )
+        if outcome == "stalled" or waited >= _PUBLICATION_WARN_SECONDS:
+            _log.warning(
+                "REGISTRATION_ADMISSION_WAIT point=%s outcome=%s seconds=%.3f",
+                point,
+                outcome,
+                waited,
+            )
+        if outcome == "stalled":
+            state.failed = True
+            for token in state.frames:
+                token[0] = False
+            raise _AdmissionStalled("REGISTRATION_ADMISSION_STALLED")
+
+    def _admission_wait(self, state: _SQLBound, point: str, take: Callable[..., bool]) -> None:
+        """FIX-R24 (U2P-R-24): a capture registration waits for root or the gate dict
+        lock before its COMMIT without the registration deadline (lock-order audit r24:
+        no holder waits on what this sealer holds), in slices up to the admission limit.
+        """
+        started = _publication_clock()
+        while True:
+            left = _ADMISSION_LIMIT - (_publication_clock() - state.admitted)
+            if left <= 0:
+                outcome = "stalled"
+                break
+            if take(timeout=min(_PUBLICATION_ROOT_SLICE, left)):
+                outcome = "acquired"
+                break
+        self._admission_record(state, point, started, outcome)
+
+    def _admission_permit(
+        self,
+        state: _SQLBound,
+        queue: _sql._WriteCoordinator,
+        request: _sql._Request,
+        since: float | None,
+    ) -> float | None:
+        """FIX-R24: capture D permit without expiry, bounded by the admission limit.
+
+        Returns when this reservation's contention started (None: granted at once).
+        """
+        if queue.try_acquire(request):
+            return since
+        if since is None:
+            since = _publication_clock()
+        if not queue.acquire(request, give_up=lambda: self._admission_over(state)):
+            self._admission_record(state, "D", since, "stalled")
+        return since
+
+    def _acquire_sql_root(self, state: _SQLBound) -> None:
+        if state.failed:
+            raise self._defer_sql_bound()
+        if self._mutex.acquire(blocking=False):
+            return
+        if state.kind == "register" and self._sql_commit_returned():
+            self._acquire_publication_root(state)
+            return
+        if state.kind == "register" and state.capture:
+            self._admission_wait(state, "root", self._mutex.acquire)
+            return
+        if state.kind == "register":
+            assert state.deadline is not None
+            remaining = state.deadline - _registration_clock()
+            if remaining > 0 and self._mutex.acquire(timeout=remaining):
+                return
+        raise self._defer_sql_bound()
+
+    @contextmanager
+    def _sql_root(self) -> Iterator[None]:
+        state: _SQLBound | None = getattr(self._sql_bounds, "current", None)
+        if state is None:
+            with self._mutex:
+                yield
+            return
+        self._acquire_sql_root(state)
+        token = [True]
+        state.frames.append(token)
+        try:
+            yield
+        finally:
+            assert state.frames.pop() is token
+            if token[0]:
+                self._mutex.release()
+
+    @contextmanager
+    def _without_root(self) -> Iterator[None]:
+        state: _SQLBound | None = getattr(self._sql_bounds, "current", None)
+        depth = 0
+        while self._sql_root_owned():
+            self._mutex.release()
+            depth += 1
+        primary: BaseException | None = None
+        try:
+            yield
+        except BaseException as body_error:
+            primary = body_error
+            raise
+        finally:
+            if state is None:
+                for _ in range(depth):
+                    self._mutex.acquire()
+            elif not state.failed and depth:
+                try:
+                    self._acquire_sql_root(state)
+                    for _ in range(depth - 1):
+                        assert self._mutex.acquire(blocking=False)
+                except (
+                    _HealthDeferred,
+                    RetryWriteObservation,
+                    _sql._PermitExpired,
+                    _PublicationStalled,
+                    _AdmissionStalled,
+                ) as secondary:
+                    if primary is None:
+                        raise
+                    _sql._notes(primary, [secondary])
+
+    def _sql_call(self, operation: Callable[[], Any]) -> Any:
+        bound = getattr(self._sql_bounds, "current", None)
+        if bound is not None and bound.failed:
+            raise self._defer_sql_bound()
+        owned = self._sql_root_owned()
+        before = self._authority.instance, self._authority.epoch
+        publication_before = self._history_version, self._stage_epoch
+        current = getattr(self._sql_current, "value", None)
+        try:
+            with self._without_root():
+                result = operation()
+        except _sql._LaneError as error:
+            if not _sql._known_failure(error):
+                raise
+            if self._sql_closing:
+                raise ValueError("Library is closed") from None
+            if (
+                isinstance(error, _sql._PermitExpired)
+                and bound is not None
+                and bound.kind == "register"
+            ):
+                # F1: an expired registration budget is the register boundary's to map
+                # (SQLite BUSY, origin=permit), never a deletion-history failure.
+                raise
+            if error.args == ("DATABASE_VERSION_INVALID",):
+                raise ValidationError("Unsupported library schema") from None
+            raise ValidationError(_HISTORY_UNAVAILABLE) from error
+        if self._sql_closing:
+            raise ValueError("Library is closed")
+        if owned and current is not None:
+            changed = before != (self._authority.instance, self._authority.epoch)
+            publication_changed = publication_before != (self._history_version, self._stage_epoch)
+            if (current.guard_history and changed) or (
+                current.purpose == "verify_deletion_history" and (changed or publication_changed)
+            ):
+                raise ValidationError(_HISTORY_UNAVAILABLE)
+        return result
+
+    def _sql_gate(self, session_id: str) -> _sql._RankGate:
+        owner = self._sql_owner
+        assert owner is not None
+        state = getattr(self._sql_bounds, "current", None)
+        if state is not None:
+            if not self._sql_gates_lock.acquire(blocking=False):
+                if state.kind == "register" and state.capture:
+                    self._admission_wait(state, "gate", self._sql_gates_lock.acquire)
+                else:
+                    if state.kind != "register" or state.deadline is None:
+                        raise self._defer_sql_bound()
+                    remaining = state.deadline - _registration_clock()
+                    if remaining <= 0 or not self._sql_gates_lock.acquire(timeout=remaining):
+                        raise self._defer_sql_bound()
+        else:
+            self._sql_gates_lock.acquire()
+        try:
+            return self._sql_gates.setdefault(session_id, _sql._RankGate(owner.coordinator, "K"))
+        finally:
+            self._sql_gates_lock.release()
+
+    @contextmanager
+    def _sql_reservation(
+        self,
+        session_id: str | None,
+        *,
+        exclusive: bool = False,
+        epoch_write: bool = False,
+        supplied: _sql._Request | None = None,
+        kind: _sql._Kind = "management",
+        connection: bool = False,
+        lane: _sql._Lane = "M",
+    ) -> Iterator[tuple[_sql._Request, _sql._ConnectionLoan | None]]:
+        try:
+            with self._sql_reservation_impl(
+                session_id,
+                exclusive=exclusive,
+                epoch_write=epoch_write,
+                supplied=supplied,
+                kind=kind,
+                connection=connection,
+                lane=lane,
+            ) as value:
+                yield value
+        except _sql._PermitExpired as error:
+            if supplied is not None and (
+                supplied.deadline is not None or supplied.proof is not None
+            ):
+                raise  # Only register_chunk supplies these; its adapter owns BUSY.
+            self._raise_sql_failure(error)
+        except _sql._LaneError as error:
+            self._raise_sql_failure(error)
+
+    @contextmanager
+    def _sql_reservation_impl(
+        self,
+        session_id: str | None,
+        *,
+        exclusive: bool = False,
+        epoch_write: bool = False,
+        supplied: _sql._Request | None = None,
+        kind: _sql._Kind = "management",
+        connection: bool = False,
+        lane: _sql._Lane = "M",
+    ) -> Iterator[tuple[_sql._Request, _sql._ConnectionLoan | None]]:
+        self._sql_outside()
+        owner = self._sql_owner
+        if owner is None or self._sql_closing:
+            raise ValueError("Library is closed")
+        queue = owner.coordinator
+        h, k = self._sql_h, self._sql_gate(session_id) if session_id is not None else None
+        request = supplied if supplied is not None else queue.request(kind)
+        bound = getattr(self._sql_bounds, "current", None)
+        health_try = bound is not None and bound.kind == "health"
+        admission = (
+            bound if bound is not None and bound.kind == "register" and bound.capture else None
+        )
+        contended: float | None = None
+        primary: BaseException | None = None
+        try:
+            try:
+                while True:
+                    if health_try:
+                        if not queue.try_acquire(request):
+                            raise self._defer_sql_bound()
+                    elif admission is not None:
+                        contended = self._admission_permit(admission, queue, request, contended)
+                    else:
+                        queue.acquire(request)
+                    acquired: list[_sql._RankGate] = []
+                    loan = None
+                    try:
+                        ready = h.try_acquire(request, exclusive=epoch_write)
+                        if ready:
+                            acquired.append(h)
+                            ready = k is None or k.try_acquire(request, exclusive=exclusive)
+                            if ready and k is not None:
+                                acquired.append(k)
+                        if ready and connection:
+                            loan = owner.try_borrow(lane, request)
+                            ready = loan is not None
+                    except BaseException as admission_error:
+                        # Connection-open/configuration failure precedes yield, but
+                        # must return acquired lower leases and keep the real error.
+                        for gate in reversed(acquired):
+                            try:
+                                gate.release(request)
+                            except BaseException as secondary:
+                                _sql._notes(admission_error, [secondary])
+                        raise
+                    if ready:
+                        if admission is not None and contended is not None:
+                            self._admission_record(admission, "D", contended, "acquired")
+                            contended = None
+                        yield_primary: BaseException | None = None
+                        try:
+                            yield request, loan
+                        except BaseException as body_error:
+                            yield_primary = body_error
+                            raise
+                        finally:
+                            errors: list[BaseException] = []
+                            if loan is not None:
+                                try:
+                                    loan.release(yield_primary)
+                                except BaseException as secondary:
+                                    errors.append(secondary)
+                            for gate in reversed(acquired):
+                                try:
+                                    gate.release(request)
+                                except BaseException as secondary:
+                                    errors.append(secondary)
+                            if errors:
+                                if yield_primary is not None:
+                                    _sql._notes(yield_primary, errors)
+                                else:
+                                    _sql._notes(errors[0], errors[1:])
+                                    raise errors[0]
+                        break
+                    for gate in reversed(acquired):
+                        gate.release(request)
+                    if health_try:
+                        raise self._defer_sql_bound()
+                    queue.yield_permit(request)
+                    if admission is not None:
+                        if contended is None:
+                            contended = _publication_clock()
+                        if self._admission_over(admission):
+                            self._admission_record(admission, "D", contended, "stalled")
+                    _registration_wait(0.001)
+            except _sql._PermitExpired:
+                raise
+            except _sql._LaneError as error:
+                if not _sql._known_failure(error):
+                    raise
+                if self._sql_closing:
+                    raise ValueError("Library is closed") from None
+                if request.proof is not None:
+                    if issued_descriptor(request.proof.capability, self.root) is None:
+                        raise StateConflict("Sealed chunk released before registration") from None
+                    raise StateConflict("SESSION_LIVE") from error
+                raise StateConflict("SESSION_OPERATION_IN_PROGRESS") from error
+        except BaseException as body_error:
+            primary = body_error
+            raise
+        finally:
+            try:
+                if supplied is None or request.committed:
+                    if request.state in ("PENDING", "GRANTED"):
+                        queue.finish(request)
+                elif request.state == "GRANTED":
+                    queue.yield_permit(request)
+            except BaseException as secondary:
+                if primary is None:
+                    raise
+                _sql._notes(primary, [secondary])
+
+    @contextmanager
+    def _sql_section(
+        self,
+        session_id: str | None = None,
+        *,
+        write: bool = False,
+        exclusive: bool = False,
+        epoch_write: bool = False,
+        purpose: str = "read",
+        before_commit: Callable[[], object] | None = None,
+        supplied: _sql._Request | None = None,
+        global_reconciliation: Literal["none", "best_effort"] = "none",
+        query_only: bool = False,
+    ) -> Iterator[None]:
+        current = getattr(self._sql_current, "value", None)
+        capture_scope = getattr(self._capture_scopes, "current", None)
+        sql_capture = getattr(self._sql_capture, "value", None)
+        if (
+            # U2P-R-07: only a query-only read outside capture skips entry repair;
+            # a capture-scoped read keeps the original single capture reconciliation.
+            (not query_only or capture_scope is not None or sql_capture is not None)
+            and current is None
+            and getattr(self._sql_bounds, "current", None) is None
+            and not self._sql_root_owned()
+            and (
+                self._sql_owner is None or getattr(self._sql_owner._local, "current", None) is None
+            )
+        ):
+            # Public reads and management share the capture repair boundary.
+            # A nested/try-only operation retains the original refusal instead of
+            # starting R I/O while holding root, D or a transaction loan.
+            deadline = _entry_clock() + 1.0
+            if session_id is not None:
+                self._reconcile_entry_target(
+                    session_id,
+                    deadline=deadline,
+                    retry_contention=capture_scope is None and sql_capture is None,
+                )
+            elif global_reconciliation == "best_effort":
+                self._reconcile_global_targets(deadline)
+        if self._sql_owner is None:
+            with self._sql_root():
+                yield
+            return
+        if current is not None:
+            if write and current.loan is None:
+                raise StateConflict("SQL_WRITE_INSIDE_READ_CONTEXT")
+            with self._sql_root():
+                yield
+            return
+        owner = self._sql_owner
+        loan = None
+        with ExitStack() as stack:
+            with self._without_root():
+                if write or epoch_write:
+                    _request, loan = stack.enter_context(
+                        self._sql_reservation(
+                            session_id,
+                            exclusive=exclusive,
+                            epoch_write=epoch_write,
+                            supplied=supplied,
+                            connection=True,
+                            lane="W"
+                            if purpose == "register_chunk"
+                            or ("health" in purpose and "recover" not in purpose)
+                            else "M",
+                        )
+                    )
+            state = _SQLSectionState(session_id, purpose, loan)
+            state.guard_history = purpose in {
+                "_session_operation",
+                "sessions_page",
+                "_finalize_session",
+                "_recover_session",
+                "job_authority",
+            }
+            state.view = _sql._SQLAccess(
+                owner,
+                self._sql_call,
+                loan=loan,
+                before_commit=before_commit if before_commit is not None else lambda: None,
+            )
+            self._sql_current.value = state
+            primary: BaseException | None = None
+            try:
+                with self._sql_root():
+                    yield
+            except BaseException as error:
+                primary = error
+                if session_id is not None and state.view.commit_attempted:
+                    # Negative facts need no root admission. A failed reacquisition
+                    # must not lose uncertainty, block cleanup, or grant authority.
+                    self._sql_fenced.add(session_id)
+                raise
+            finally:
+                self._sql_current.value = None
+                # Propagate the real primary through cleanup, outside every root depth.
+                if loan is not None:
+                    with self._without_root():
+                        stack.__exit__(
+                            type(primary) if primary is not None else None,
+                            primary,
+                            primary.__traceback__ if primary is not None else None,
+                        )
+
+    def _metadata_commit_guard(
+        self,
+        session_id: str,
+        binding: tuple[str, int] | None,
+        observed: tuple[str, int] | None,
+        expected_commit: tuple[int, int],
+    ) -> None:
+        for expected in (binding, observed):
+            if expected is not None and expected != (
+                self._authority.instance,
+                self._authority.epoch,
+            ):
+                raise ValidationError(_HISTORY_UNAVAILABLE)
+        self._require_management_or_capture(session_id)
+        self._check_claim(session_id)
+        self._live(session_id)
+        row = self._db.execute(
+            "SELECT generation,state_version FROM sessions WHERE session_id=?", (session_id,)
+        ).fetchone()
+        if row is None or (row[0], row[1]) != expected_commit:
+            raise StateConflict("STALE_SESSION_VERSION")
+        # Native reads above run outside root. Recheck authority on return before
+        # permitting COMMIT; the transaction's own transition grants no authority.
+        for expected in (binding, observed):
+            if expected is not None and expected != (
+                self._authority.instance,
+                self._authority.epoch,
+            ):
+                raise ValidationError(_HISTORY_UNAVAILABLE)
+        self._require_management_or_capture(session_id)
+        if self._is_live(session_id):
+            raise StateConflict("SESSION_LIVE")
+
+    def _sql_capture_valid(self, owner: object, run: object, capability: object) -> bool:
+        binding = getattr(self._sql_capture, "value", None)
+        if (
+            binding is None
+            or binding[0] is not owner
+            or binding[2] is not capability
+            or binding[3] != threading.get_ident()
+            or getattr(owner, "_sealer", None) is not threading.current_thread()
+        ):
+            return False
+        with self._sql_root():
+            if self._sql_closing or self._connection is None:
+                return False
+            registered = self._capture_owners.get(id(owner))
+            if (
+                registered is None
+                or registered[0] is not binding[1]
+                or registered[1]() is not owner
+            ):
+                return False
+            inspect = getattr(owner, "capture_control_state", None)
+            state = inspect() if callable(inspect) else None
+            if type(state) is not tuple or len(state) != 4 or state[0] != run:
+                return False
+            descriptor = issued_descriptor(capability, self.root)
+            # This validator runs under root; the recorder's public epochs
+            # property takes its gate. The registered sealer owns this run and
+            # reads its stable raw epoch mapping without reversing that order.
+            epochs = getattr(owner, "_epochs", {})
+            return (
+                descriptor is not None
+                and descriptor.session_id == registered[2]
+                and epochs.get(descriptor.track_id) == descriptor.epoch_id
+                and self._live_owners.get(registered[2], {}).get(id(owner), lambda: None)() is owner
+            )
+
+    @contextmanager
+    def _capture_registration(
+        self, owner: object, registration: object, capability: SealedChunk
+    ) -> Iterator[None]:
+        """Stage-3 sealer caller binds its real run; this is not stopped-control authority."""
+        previous = getattr(self._sql_capture, "value", None)
+        self._sql_capture.value = (owner, registration, capability, threading.get_ident())
+        try:
+            yield
+        finally:
+            self._sql_capture.value = previous
+
+    @staticmethod
+    def _job_sql_request(db_path: Path, session_id: str) -> _sql._Request | None:
+        scope = getattr(Library._job_scope, "current", None)
+        if scope is not None and scope[:2] == (db_path.absolute(), session_id):
+            request: _sql._Request = scope[3]
+            return request
+        owner = Library._job_authorities.get(db_path.absolute())
+        lease = getattr(owner._authority_leases, "current", None) if owner is not None else None
+        return lease[2] if lease is not None and lease[0] == session_id else None
+
+    def _registration_commit_guard(
+        self,
+        candidate: ChunkDescriptor | SealedChunk,
+        sealed: ChunkDescriptor | None,
+        session_id: str,
+    ) -> None:
+        if sealed is not None and issued_descriptor(candidate, self.root) != sealed:
+            raise StateConflict("Sealed chunk released before registration")
+        if sealed is not None:
+            if self._writer_intent(session_id):
+                raise StateConflict("Session has a deletion intent")
+        else:
+            self._live(session_id)
+
+    def _content_session_fence(self, connection: sqlite3.Connection, session_id: str) -> None:
+        # Exactly the supplied transaction's facts; no second Library SQL connection.
+        version = connection.execute("PRAGMA user_version").fetchone()[0]
+        deleted = connection.execute(
+            "SELECT generation,status FROM deleted_sessions WHERE session_id=?", (session_id,)
+        ).fetchone()
+        session = connection.execute(
+            "SELECT state,state_version FROM sessions WHERE session_id=?", (session_id,)
+        ).fetchone()
+        with self._mutex:
+            if self._connection is None or self._sql_closing:
+                raise ValueError("Library is closed")
+            cut = self._history_observation_cut()
+            try:
+                if version != 1 or self._missing_deletion_history:
+                    raise ValidationError(_HISTORY_UNAVAILABLE)
+                if deleted is not None:
+                    integer(deleted[0], minimum=1)
+                    if deleted[1] not in _DELETION_STATUSES:
+                        raise ValidationError(_HISTORY_UNAVAILABLE)
+                intent = (
+                    session_id in self._reserved_intents
+                    or self._authority.known(session_id) is not None
+                    or self._writer_target(session_id)
+                    or deleted is not None
+                )
+            except (ValueError, OSError, sqlite3.Error):
+                self._invalidate_same_history_observation(cut)
+                raise ValidationError(_HISTORY_UNAVAILABLE) from None
+            if intent:
+                raise StateConflict("Session has a deletion intent")
+            if session is None:
+                raise KeyError(session_id)
+            if session_id in self._sql_fenced:
+                raise StateConflict("SESSION_OPERATION_IN_PROGRESS")
+
+    @contextmanager
+    def _audit_reader(self) -> Iterator[_sql._ConnectionLoan]:
+        owner = self._sql_owner
+        assert owner is not None
+        try:
+            with owner.borrow("R") as loan:
+                yield loan
+        except _sql._LaneError as error:
+            if not _sql._known_failure(error):
+                raise
+            if error.args == ("DATABASE_VERSION_INVALID",):
+                raise ValidationError(_HISTORY_UNAVAILABLE) from error
+            raise
+
+    def _reconcile_sql_target(
+        self,
+        session_id: str,
+        *,
+        control: CaptureControlContext | None = None,
+        control_owner: _sql._DatabaseOwner | None = None,
+        control_binding: tuple[str, int] | None = None,
+        deadline: float | None = None,
+        _contention: list[bool] | None = None,
+    ) -> None:
+        # A new explicit S operation or genuinely drained controller may reconcile;
+        # neither turns the failed native operation into success.
+        def check_authority() -> None:
+            if control_owner is not None and (
+                control_owner is not self._sql_owner
+                or control_binding != (self._authority.instance, self._authority.epoch)
+            ):
+                raise ValidationError(_HISTORY_UNAVAILABLE)
+            if control is None:
+                self._require_management_or_capture(session_id)
+            else:
+                if control_owner is not self._sql_owner or control_binding != (
+                    self._authority.instance,
+                    self._authority.epoch,
+                ):
+                    raise ValidationError(_HISTORY_UNAVAILABLE)
+                self._validate_capture_binding(session_id, control)
+
+        with self._reconciliation_root(deadline, _contention=_contention):
+            check_authority()
+            owner = self._sql_owner
+            if owner is None or self._connection is None or self._sql_closing:
+                raise ValueError("Library is closed")
+            observed = self._authority.instance, self._authority.epoch
+            fence_stamp = self._sql_fenced.version(session_id)
+            if (
+                session_id in self._reserved_intents
+                or self._authority.known(session_id) is not None
+            ):
+                return
+        try:
+            # A failed M COMMIT/rollback may have left that connection in a transaction.
+            # A fresh R transaction observes only committed rows, with one snapshot for
+            # the tuple and its terminal event. No D or root is held during this I/O.
+            with owner.borrow("R") as loan, loan.transaction():
+                deleted = loan.execute(
+                    "SELECT generation,status FROM deleted_sessions WHERE session_id=?",
+                    (session_id,),
+                ).fetchone()
+                row = loan.execute(
+                    "SELECT state,state_version,generation,finalized_chunks FROM sessions WHERE session_id=?",
+                    (session_id,),
+                ).fetchone()
+                events = None
+                if row is not None and row[0] == SessionState.FINALIZED.value:
+                    events = loan.execute(
+                        "SELECT COUNT(*) FROM storage_events WHERE session_id=? AND kind='FINALIZED' AND state_version=?",
+                        (session_id, row[1]),
+                    ).fetchone()[0]
+            owner.identity.check()
+        except _sql._LaneError as error:
+            self._raise_sql_failure(error)
+        if control is not None and row is None:
+            raise KeyError(session_id)
+        if row is not None:
+            state = SessionState(row[0])
+            integer(row[1])
+            integer(row[2])
+            if state == SessionState.FINALIZED:
+                try:
+                    chunks = json.loads(row[3])
+                    if not isinstance(chunks, list):
+                        raise ValueError("immutable list")
+                    for value in chunks:
+                        if not isinstance(value, dict):
+                            raise ValueError("immutable list descriptor")
+                        ChunkDescriptor.from_dict(value)
+                except (ValueError, TypeError, KeyError):
+                    raise ValidationError(_HISTORY_UNAVAILABLE) from None
+                if events != 1:
+                    raise ValidationError(_HISTORY_UNAVAILABLE)
+        with self._reconciliation_root(deadline, _contention=_contention):
+            if self._connection is None or self._sql_closing:
+                raise ValueError("Library is closed")
+            if owner is not self._sql_owner or observed != (
+                self._authority.instance,
+                self._authority.epoch,
+            ):
+                raise ValidationError(_HISTORY_UNAVAILABLE)
+            check_authority()
+            if (
+                session_id in self._reserved_intents
+                or self._authority.known(session_id) is not None
+                or deleted is not None
+            ):
+                return
+            if deadline is not None and _entry_clock() >= deadline:
+                raise StateConflict("SESSION_OPERATION_IN_PROGRESS")
+            if not self._sql_fenced.discard_when(session_id, fence_stamp):
+                raise StateConflict("SESSION_OPERATION_IN_PROGRESS")
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class _QueryOnlyCut:
+    owner: _sql._DatabaseOwner
+    instance: str
+    epoch: int
+    history_version: int
+    stamps: tuple[tuple[str, int], ...]
+    controllers: tuple[tuple[object, object, str], ...]
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class _QueryOnlyResult:
+    session: Session | None = None
+    descriptors: tuple[str, ...] = ()
+    sessions: tuple[Session, ...] = ()
+    next_cursor: str | None = None
+    catalog_version: int | None = None
+
+
+@dataclass
+class _SQLSectionState:
+    session_id: str | None
+    purpose: str
+    loan: _sql._ConnectionLoan | None
+    guard_history: bool = False
+    view: Any = None
+
+
+class _HealthDeferred(StateConflict):
+    """Private try-only signal, consumed by the recorder's conservative debt path."""
+
+
+class _PublicationStalled(StateConflict):
+    """A committed registration could not take root back within its safety limit."""
+
+
+class _AdmissionStalled(StateConflict):
+    """A capture registration could not be admitted before COMMIT within its limit."""
+
+
+@dataclass
+class _SQLBound:
+    kind: str
+    deadline: float | None
+    frames: list[list[bool]]
+    failed: bool = False
+    capture: bool = False  # FIX-R24: a sealer's capture registration
+    admitted: float = 0.0  # its entry on the admission clock
+
+
+class _TargetFences:
+    """Only negative publication uses this short RAM lock; never SQL or root."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._values: dict[str, int] = {}
+        self._serial = 0
+
+    def __contains__(self, key: object) -> bool:
+        with self._lock:
+            return key in self._values
+
+    def add(self, key: str) -> None:
+        with self._lock:
+            self._serial += 1
+            self._values[key] = self._serial
+
+    def version(self, key: str) -> int:
+        with self._lock:
+            return self._values.get(key, 0)
+
+    def snapshot(self) -> tuple[str, ...]:
+        with self._lock:
+            return tuple(self._values)
+
+    def discard_when(self, key: str, version: int) -> bool:
+        with self._lock:
+            if self._values.get(key, 0) != version:
+                return False
+            self._values.pop(key, None)
+            return True
+
+
+class _LooseSQLAccess:
+    """Private compatibility reads materialize in R; never hand a cursor to root."""
+
+    def __init__(self, library: Library) -> None:
+        self.library = library
+
+    def execute(self, sql: str, parameters: Any = ()) -> _sql._RowsCursor:
+        head = sql.lstrip().upper()
+        if head.startswith("PRAGMA BUSY_TIMEOUT"):
+            # Connection-local diagnostics/settings belong to the original
+            # native Library connection, not an ephemeral timeout=0 R handle.
+            with self._native(lane="L") as connection:
+                return _sql._SQLAccess.materialize(connection, sql, parameters)
+        readonly = head.startswith(("SELECT", "EXPLAIN", "WITH")) or (
+            head.startswith("PRAGMA") and "=" not in head
+        )
+        with self.library._sql_section(write=not readonly, purpose="compat"):
+            if not readonly:
+                self.library._capture_index_version += 1
+                self.library._capture_index_stale = True
+            result: _sql._RowsCursor = self.library._db.execute(sql, parameters)
+            if not readonly and ("DELETED_SESSIONS" in head or "USER_VERSION" in head):
+                # Management keeps its BASE journal/stamp authority; its own
+                # transaction reads committed DB facts, including negatives.
+                self.library._history_version += 1
+            return result
+
+    def executemany(self, sql: str, parameters: Any) -> _sql._RowsCursor:
+        with self.library._sql_section(write=True, purpose="compat"):
+            self.library._capture_index_version += 1
+            self.library._capture_index_stale = True
+            result: _sql._RowsCursor = self.library._db.executemany(sql, parameters)
+            if "DELETED_SESSIONS" in sql.upper() or "USER_VERSION" in sql.upper():
+                self.library._history_version += 1
+            return result
+
+    @contextmanager
+    def _native(self, *, lane: _sql._Lane = "M") -> Iterator[sqlite3.Connection]:
+        library = self.library
+        with library._without_root():
+            with library._sql_reservation(None, connection=True, lane=lane) as (_request, loan):
+                assert loan is not None
+                yield loan._check()
+
+    @property
+    def in_transaction(self) -> bool:
+        owner = self.library._sql_owner
+        if owner is None:
+            raise ValueError("Library is closed")
+
+        def read() -> bool:
+            with owner.borrow("R") as loan:
+                return loan.in_transaction
+
+        return bool(self.library._sql_call(read))
+
+    def commit(self) -> None:
+        with self._native() as connection:
+            connection.commit()
+
+    def set_authorizer(self, callback: Any) -> None:
+        with self._native() as connection:
+            connection.set_authorizer(callback)
+
+    def set_trace_callback(self, callback: Any) -> None:
+        library = self.library
+        owner = library._sql_owner
+        if owner is None:
+            raise ValueError("Library is closed")
+        # Serialized installation/removal, as required by the existing observers.
+        # Each real production lane delegates to SQLite, without replacing slots.
+        with library._without_root():
+            with library._sql_reservation(None) as (request, _unused):
+                lanes: tuple[_sql._Lane, ...] = ("L", "M", "W")
+                for lane in lanes:
+                    with owner.borrow(lane, request) as loan:
+                        loan.set_trace_callback(callback)
+                owner.trace_callback = callback
