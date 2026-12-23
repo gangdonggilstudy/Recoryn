@@ -1374,3 +1374,95 @@ CI 동등 2회차(사본 `%TEMP%\recoryn-g15-ci-d8f15f43aafb4ef0bfd1e215a15dadd5
   - 기록 중 예외를 강제하면, r2는 release가 일어나 다른 thread가 root를 얻는다. r1 meter는 얻지 못했다.
 - **이번 모듈 실행에서** HB4·IDX-UI에는 50ms 이상 보유가 없어 null이 실제로 찍히지 않았다. 동작은 위 점검으로 확인했다.
 - **미실행:** 원격 CI, 3.11, Windows runner 디스크, 실제 백신 검사 지연. 이 후보로 CI 실패가 사라지는지는 원격 CI에서만 확인된다.
+
+## 19. CI-TIMING-02: HB4·IDX-UI 판정, `held()` 기록, 소비자 주석(기준 `f1e08bf`)
+
+- **배정:** root r79. 판정 `build/ci-timing-01/decisions-r3.json`의 CIT01R2-01, O1/D-2, O3을 다룬다. 작성 rcy-claude-p8. 바꾼 것은 `tests/integration/test_seal_mutex.py`와 이 문서뿐이고, 제품 코드는 바꾸지 않는다.
+- **r2:** 비작성자 재확인 `build/ci-timing-02/recheck-root/report.md`(`6ce4ea41…`, ACCEPTABLE S3 3)과 판정 `build/ci-timing-02/decisions-r1.json`(`629b5874…`)을 반영했다. 이 문서는 §19만 덧붙이고 §18은 바꾸지 않는다(CIT02R-01). 시험은 주석만 바뀌었다(CIT02R-02).
+- **근거 문서:**
+  - 분석 `build/ci-timing-02/analysis.md`
+  - 경우의 수 `build/ci-timing-02/case-space.md`. 코드보다 먼저 썼다(봉인 `case-space-seal.txt`, 2026-12-23T10:59:52Z, 후보 0파일).
+
+### 19.1 바꾼 것
+
+- **(a) `held()` 기록(CIT01R2-01):**
+  - `held()`가 `holds`와 함께 `details`·`waits`도 같은 guard 안에서 비운다. REG·IDX-SCALE의 진단 기록(`long_holds`)과 대기 기록이 그 동작만 담는다. 판정(`longest`)은 원래 `holds` 기준이라 바뀌지 않는다.
+  - 대조 행 `G15-METER-held-alone`(`test_held_measures_the_action_alone`)을 더했다. 계측 대상은 `threading.RLock()`이고 제품 import는 없다.
+    - setup에서 0.06초 보유한 뒤 `held(동작 없음)`이면 세 목록과 `long_holds()`가 비고 반환값이 0이다.
+    - 이어서 `held(0.06초 보유)`이면 기록이 그 보유 1건뿐이다. SQLite는 null, 대기는 1건이고, 반환값은 기록의 벽시계와 같다.
+- **(b) HB4·IDX-UI 판정(D-2/O1):**
+  - 두 시험에 `SQLiteCallMeter`를 설치한다(LAT와 같음, 지연 0).
+  - 판정 대상: HB4는 관리 thread와 sealer, IDX-UI는 GUI tick 대리와 sealer다. 모두 LAT sealer와 같은 판정을 받는다.
+    - 귀속 보유(벽시계 − 그 보유 안 실제 SQLite 호출 합) < 0.5초
+    - 보유별 CPU < 0.5초
+  - **배선 판정:** `sql_metered`가 참이고, 판정 thread(관리 또는 tick) 보유 중 SQLite 시간이 0보다 큰 것이 1개 이상 있어야 한다. 계측이 빠지면 귀속 보유가 조용히 벽시계와 같아지기 때문이다.
+  - 모든 보유에서 `0 <= SQLite <= 벽시계`를 판정한다.
+  - **기록:** 벽시계 키(`management_root_max_s`·`tick_root_max_s`·`sealer_root_max_s`)는 그대로 남긴다. 계열별 `*_attributable_max_s`·`*_cpu_max_s`를 더했다.
+  - HB4의 핵심 판정(관리가 park된 seal을 기다리지 않음, `finished_while_parked`)과 IDX-UI의 tick 오류·횟수·구조·보존 판정은 그대로다.
+- **(c) 소비자 주석(O3):** HEAD 주석 "append keeps its two fsyncs per block inside the mutex"를 고쳤다. G-P17a(`6156b65`) 이후 사실은 다음과 같다(`storage/chunks.py`의 `_append` 439~503행, root 구간 473~495행).
+  - append는 블록마다 짧은 root 구간 셋(payload 쓰기, journal 쓰기, 상태 갱신)만 쥔다.
+  - 두 fsync는 그 사이에서 root 밖으로 돌고, append는 둘이 끝난 뒤 돌아온다.
+  - 0.23~1.04초는 G-P17a 전 CI 측정이다.
+  - HB4의 "append hold follows the disk" 주석도 같은 이유로 고쳤다. 소비자 보유와 거부 블록을 측정만 한다는 C00 판정은 그대로다.
+- **분모:** 통합 ID는 102 + 1(`G15-METER-held-alone`) = **103**, 모듈 node는 **104**다. HB4 9행과 IDX-UI 4행은 그대로다.
+
+### 19.2 0.4518초와 이 판정이 덮는 범위
+
+- **보유 구성별로 누가 잡나:**
+
+| 0.5초 이상 회귀 보유의 구성(root 안) | 벽시계(이전) | 귀속 AND CPU(지금) |
+|---|---|---|
+| Python CPU 일(SQLite 밖) | 잡음 | 잡음(귀속·CPU) |
+| SQLite 밖 대기(sleep, 파일 I/O, 다른 잠금) | 잡음 | 잡음(귀속) |
+| SQLite 안 CPU 일(큰 scan, SQLite가 부른 Python 계산) | 잡음 | 잡음(CPU) |
+| SQLite 안 대기(busy 대기, I/O, SQLite가 부른 Python의 sleep) | 잡음 | **놓침(빈틈 G)** |
+
+- **빈틈 G(판정 r1에서 수용, 재확인 K5로 실측):** LAT sealer에서 받아들인 것(§18.3, D-1 (B))과 같다.
+  - sealer 등록의 busy 대기는 G-P17a의 구조 시험(`tests/integration/test_append_fencing.py`)이 root 밖으로 막는다.
+  - 관리·GUI tick 경로의 SQLite 안 대기는 시간으로 판정하지 않는다. 관리 쓰기(`_transaction()`의 `BEGIN IMMEDIATE`)와 tick 읽기는 연결 기본 busy timeout(5초, `library.py:284`)으로 root 안에서 기다릴 수 있다. HB4·IDX-UI는 SQLite 경합을 만들지 않으므로 이전 벽시계 판정도 이 경우를 보지 않았다.
+  - 단일 호출의 결정적 지연은 IDX-SCALE 벽시계(`held()`, SQLite 계측 없음)가 덮는다.
+- **tick 보유의 구성(이번 모듈 실행에서 실측):** tick 보유는 거의 모두 SQLite 밖 시간이다.
+  - CRLF 실행의 최장은 벽시계 0.0494초, 귀속 0.0492초, CPU 0.0156초(해상도)였다.
+  - LF 실행은 벽시계 0.0023~0.0036초, 귀속 0.0022~0.0036초였다.
+  - [추론] tick 보유의 `get_session`은 이력 감사 prefetch(이름 목록 등)를 하고, 매 SQL 접근의 `_db`는 `check_path`(경로 성분마다 lstat)를 한다. 이런 파일 시스템 대기와 GIL 대기·OS 선점이 tick 시간의 대부분일 것으로 본다.
+  - 그래서 CPU 0으로 관측된 0.4518초가 같은 종류였다면, 새 판정도 그 흔들림을 없애지는 못한다. 새 판정이 더하는 것은 두 가지다. 하나는 SQLite 안 CPU 일에 대한 CPU 판정이고, 다른 하나는 다음 흔들림 때 원인을 가를 SQLite 열이다.
+  - **D-2(판정 r1에서 채택):** 이 단위는 GUI tick 흔들림 위험을 줄이지 않는다. 다음 CI 흔들림 때 새 SQLite·CPU 열로 원인을 가른 뒤 tick 상한을 따로 본다.
+
+### 19.3 실행 결과(작성자, 이 PC, `git archive f1e08bf` + 후보 시험)
+
+| 실행 | 결과 | 기록(`build/ci-timing-02/runs/`) |
+|---|---|---|
+| 모듈 전체 LF | **104/104**(278초) | `module-lf` |
+| 모듈 전체 CRLF(autocrlf=true archive + CRLF 시험, src·tests .py 238개 중 LF 전용 0) | **104/104**(305초) | `module-crlf` |
+| HB4 측정(LF / CRLF) | 관리 벽시계 0.0010~0.0044 / 0.0014~0.0059, 귀속 0.0009~0.0035 / 0.0012~0.0051, CPU ≤ 0.0156(해상도), sealer 귀속 0.0036~0.0049 / 0.0036~0.0052. 50ms 이상 보유 0 | `module-*` |
+| IDX-UI 측정(LF / CRLF) | tick 벽시계 0.0023~0.0036 / 0.0048~0.0494, 귀속 0.0022~0.0036 / 0.0047~0.0492, sealer 귀속 0.0039~0.0048 / 0.0051~0.0215. 50ms 이상 보유 0, 거부 0 | `module-*` |
+| 정적 | 시험 ruff check·format PASS | — |
+| r2 모듈 전체 LF(시험은 주석만 바뀜, r1 시험과 AST 같음) | **104/104**(287초) | `build/ci-timing-02/r2/runs/module-lf` |
+
+### 19.4 검출력(각 1회, 변이마다 대상 행만)
+
+- 정의는 `build/ci-timing-02/work/mutants_02.py`에 있다. 제품 변이는 `f1e08bf` src에 적용하고, 판정 thread를 이름으로 골라 지연을 넣는다. tick 변이는 Library마다 첫 tick 한 번에만 넣어 tick 횟수 판정이 먼저 깨지지 않게 했다.
+- "이전 판정"은 같은 변이를 `f1e08bf` 시험(벽시계 판정)으로 돌린 결과다.
+- **MT4 대상(CIT02R-03 (i)):** 봉인된 경우의 수 §4의 MT4는 `unfinished_sessions`·HB4 inventory 3행이었다. 실행한 정의는 MT5와 같은 `finalize_unfinished`에 sleep을 넣었고 대상은 HB4 finalize 3행이다. r1 보고에는 이 변경을 적지 않았다. 재확인의 K4가 inventory를 포함한 HB4 9행 모두에서 같은 종류(SQLite 밖 root 안 sleep)를 잡았다.
+
+| 변이 | 주입 | 지금 판정 | 이전 판정 |
+|---|---|---|---|
+| MT1 | `Library.chunks` root 안 0.6초 sleep | **4/4 FAIL**, tick 귀속 0.602~0.603초 | 4/4 FAIL(벽시계 0.601~0.605) |
+| MT2 | `Library.chunks` root 안 재귀 CTE(SQLite 안 CPU) | **4/4 FAIL**, tick CPU 1.20~1.36초(귀속 0.003~0.015초라 빼기로는 숨음) | 4/4 FAIL(1.12~1.23) |
+| MT3 | `Library.chunks` root 안 SQLite 함수 속 0.6초 sleep | **4/4 PASS(빈틈 G, 기대대로 생존)**. 벽시계 0.603~0.604, 귀속 0.004~0.012, CPU 0.0156 | 4/4 FAIL(0.602~0.604) |
+| MT4 | `finalize_unfinished` root 안 0.6초 sleep | **3/3 FAIL**(HB4 finalize), 관리 귀속 0.602~0.605초 | 3/3 FAIL(0.603~0.604) |
+| MT5 | `finalize_unfinished` root 안 재귀 CTE | **3/3 FAIL**, 관리 CPU 2.02~2.06초. 그 보유는 벽시계 2.32~3.11, SQLite 2.31~3.11초 | 3/3 FAIL(1.33~1.68) |
+| R1(CI-TIMING-01 검토 정의) | descriptor fsync를 sealer root 안으로 | **4/4 FAIL**(IDX-UI), 구조 판정(lock 안 sync) | — |
+| R3(CI-TIMING-01 검토 정의) | 등록 executemany 지연 parameter 안 0.6초 CPU | **13/13 FAIL**(HB4 9 + IDX-UI 4), sealer CPU 0.56~0.61초 | — |
+| MW1(시험) | HB4·IDX-UI가 SQLite 계측을 설치하지 않음 | **13/13 FAIL**, 배선 판정(`sql_metered`) | — |
+| MH1(시험) | `held()`가 holds만 비움(`f1e08bf` 방식) | **1/1 FAIL**(`G15-METER-held-alone`) | — |
+| MH2(시험) | `held()`가 waits를 비우지 않음 | **1/1 FAIL** | — |
+
+- 요약은 `runs/mutants-summary.json`이다. 15회 실행이 모두 손 기대와 같았다.
+- MT5의 CTE는 단독 측정에서 약 1.03초 CPU였다. 시험 안에서는 2.0초 안팎이었다(다른 작업자 시험과 동시 실행). 판정 여유에는 영향이 없다.
+
+### 19.5 남는 것
+
+- 빈틈 G(SQLite 안 대기)는 HB4·IDX-UI에서도 시간으로 잡지 않는다. MT3와 재확인 K5가 실측으로 보인다. root가 판정 r1에서 수용했다(§19.2).
+- SQLite 밖 off-CPU 대기(파일 시스템, GIL, 선점)는 여전히 귀속 보유로 판정된다. tick의 흔들림 위험은 이전과 거의 같다(§19.2). 다음 흔들림 때 SQLite·CPU 열로 원인을 가른 뒤 tick 상한을 따로 본다(D-2, 채택).
+- 미실행: 원격 CI, 3.11, Windows runner 디스크, 부하 상태에서의 tick 보유 재현
