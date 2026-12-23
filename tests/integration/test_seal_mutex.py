@@ -431,10 +431,13 @@ class SQLiteCallMeter:
 #   IX4 held 1.07 s. This PC's longest legitimate hold was 35.3 ms, so a runner 1.4-1.7x
 #   slower keeps about 8x headroom.
 # - The consumer (append only) has no time bound and its rejected blocks are not judged
-#   (C00 decision after main 90c6123 CI run 45234308753). append keeps its two fsyncs per
-#   block inside the mutex (C00 decision 4), so its hold follows the disk: CI held it
-#   0.23-1.04 s and rejected blocks even with one track. That throughput limit belongs to
-#   G-P17 (durability unit). What G15 changed is judged by structure instead: the consumer
+#   (C00 decision after main 90c6123 CI run 45234308753). Since G-P17a (6156b65) append
+#   holds the mutex only for three short steps per block (payload write, journal write,
+#   state update); its payload and journal fsyncs run between them outside the mutex, and
+#   append still returns only after both. Before G-P17a both ran inside it and CI held it
+#   0.23-1.04 s, rejecting blocks even with one track. The consumer's throughput still
+#   follows the disk (two fsyncs per block); that limit belongs to G-P17 (durability
+#   unit). What G15 changed is judged by structure instead: the consumer
 #   never seals, registers, verifies or decodes; no journal file is read under the mutex;
 #   every submitted block is stored or recorded as a QUEUE_DROP gap.
 # - Holds of DIAGNOSTIC_SECONDS or more are printed with each measurement and never fail.
@@ -450,6 +453,13 @@ class SQLiteCallMeter:
 #   an outside-lock wiring check. Slow disks can still drop capture blocks
 #   (DEF-G15-SLOWDISK, S2, owner G-P17): through the consumer's per-block fsync throughput
 #   and possibly the sealer's in-lock commit; this test does not close that risk.
+# - CI-TIMING-02: HB4 (management, sealer) and IDX-UI (GUI tick, sealer) are judged the
+#   same way, with the wall clock printed. A local IDX-UI tick held 0.45 s with no CPU
+#   under parallel load before SQLite was metered there. What this judgement lets pass is
+#   a hold spent waiting inside a SQLite call. The sealer's registration busy waits are
+#   kept outside the mutex by G-P17a's structural tests (test_append_fencing.py); waits
+#   inside SQLite on the management and GUI tick paths are not judged by time, and the
+#   IDX-SCALE wall clock covers a deterministic delay in a single call.
 HOLD_LIMIT_SECONDS = 0.5
 DIAGNOSTIC_SECONDS = 0.05
 STRUCTURE = ("seal", "register", "verify", "decode", "locked_journal_read")
@@ -553,6 +563,28 @@ def meter(monkeypatch: pytest.MonkeyPatch, library: Library) -> RootHoldMeter:
     return measured
 
 
+def sql_meter(monkeypatch: pytest.MonkeyPatch, library: Library, measured: RootHoldMeter) -> None:
+    """Time the library's SQLite calls inside root holds, as LAT does (no delay)."""
+    monkeypatch.setattr(library, "_connection", SQLiteCallMeter(library._connection, measured))
+
+
+def assert_attributable_bounds(
+    measured: RootHoldMeter, judged: str, prefixes: tuple[str, ...]
+) -> None:
+    """CI-TIMING-02: the LAT sealer judgement for every thread family in prefixes, the
+    attributable hold (wall clock minus the actual SQLite calls) and the CPU time under
+    HOLD_LIMIT_SECONDS. Wiring: some hold of the judged family must show SQLite time, since
+    without the meter the attributable hold silently equals the wall clock."""
+    assert measured.sql_metered
+    with measured.guard:
+        details = list(measured.details)
+    assert any(d["sqlite_seconds"] > 0 for d in details if d["thread"].startswith(judged))
+    assert all(0 <= d["sqlite_seconds"] <= d["seconds"] for d in details)
+    for prefix in prefixes:
+        assert measured.longest_attributable(prefix) < HOLD_LIMIT_SECONDS, prefix
+        assert measured.longest_cpu(prefix) < HOLD_LIMIT_SECONDS, prefix
+
+
 def old_session(root: Path, library: Library) -> None:
     library.create_session("old")
     library.transition("old", SessionState.RECORDING, 0)
@@ -578,6 +610,7 @@ def test_hb4_management_of_another_session_never_waits_for_a_seal(
     with recording(root) as (library, service):
         old_session(root, library)
         measured = meter(monkeypatch, library)
+        sql_meter(monkeypatch, library, measured)
         park = install(monkeypatch, position)
         assert service.submit(block("s", "mic", service.epochs["mic"], 0))
         assert park.entered.wait(10)
@@ -611,14 +644,24 @@ def test_hb4_management_of_another_session_never_waits_for_a_seal(
             "action": action,
             "position": position,
             "management_root_max_s": round(measured.longest("g15-management"), 4),
+            "management_root_attributable_max_s": round(
+                measured.longest_attributable("g15-management"), 4
+            ),
+            "management_root_cpu_max_s": round(measured.longest_cpu("g15-management"), 4),
             "sealer_root_max_s": round(measured.longest("recoryn-sealer-"), 4),
+            "sealer_root_attributable_max_s": round(
+                measured.longest_attributable("recoryn-sealer-"), 4
+            ),
+            "sealer_root_cpu_max_s": round(measured.longest_cpu("recoryn-sealer-"), 4),
             "writer_root_max_s": round(measured.longest("recoryn-writer-"), 4),
             "long_holds": measured.long_holds(),
         }
         print("G15-HB4-MEASURE " + json.dumps(holds))
-        assert measured.longest("g15-management") < HOLD_LIMIT_SECONDS
-        assert measured.longest("recoryn-sealer-") < HOLD_LIMIT_SECONDS
-        # The consumer's append hold follows the disk and is measured only (see above).
+        # CI-TIMING-02: attributable hold and CPU, as LAT judges the sealer (section 19).
+        assert_attributable_bounds(
+            measured, "g15-management", ("g15-management", "recoryn-sealer-")
+        )
+        # The consumer's append hold is measured only (see above).
 
 
 HB5 = [pytest.param(position, id=f"G15-HB5-{position}") for position in POSITIONS]
@@ -1004,11 +1047,36 @@ OVERLAP = "Overlapping source sequence ranges"
 
 
 def held(measured: RootHoldMeter, action: Callable[[], Any]) -> float:
-    """The calling thread's longest root-mutex hold during action alone."""
+    """The calling thread's longest root-mutex hold during action alone. Every record is
+    cleared first, so the diagnostics (long_holds, waits) also cover the action alone."""
     with measured.guard:
         measured.holds.clear()
+        measured.details.clear()
+        measured.waits.clear()
     action()
     return measured.longest(threading.current_thread().name)
+
+
+def test_held_measures_the_action_alone() -> None:
+    """G15-METER-held-alone (CI-TIMING-02, CIT01R2-01): a long setup hold leaves no trace
+    in a held() measurement, whose diagnostic record shows the action's holds only."""
+    measured = RootHoldMeter(threading.RLock())
+
+    def hold() -> None:
+        with measured:
+            time.sleep(0.06)
+
+    hold()  # setup: one long hold in every record
+    assert len(measured.long_holds()) == 1 and len(measured.waits) == 1
+    assert held(measured, lambda: None) == 0.0
+    assert measured.holds == measured.details == measured.waits == []
+    assert measured.long_holds() == []
+    longest = held(measured, hold)
+    record = measured.long_holds()
+    assert len(record) == 1 and len(measured.waits) == 1
+    name, wall, sqlite, _cpu, _site = record[0]
+    assert name == threading.current_thread().name and sqlite is None
+    assert wall >= DIAGNOSTIC_SECONDS and wall == round(longest, 4)
 
 
 def sealed_writer(root: Path, first: PCMBlock) -> ChunkWriter:
@@ -1377,6 +1445,7 @@ def test_idx_ui_tick_and_recording_among_tombstones(
     tombstones(root, count)
     with Library(root) as library:
         measured = meter(monkeypatch, library)
+        sql_meter(monkeypatch, library, measured)
         seen = structure_probe(monkeypatch, measured)
         tracks = ("mic", "system")[:track_count]
         service = RecordingService(library, {track: FMT for track in tracks}, session_id="rec")
@@ -1417,7 +1486,13 @@ def test_idx_ui_tick_and_recording_among_tombstones(
             "tombstones": count,
             "tracks": track_count,
             "tick_root_max_s": round(measured.longest("g15-gui-tick"), 4),
+            "tick_root_attributable_max_s": round(measured.longest_attributable("g15-gui-tick"), 4),
+            "tick_root_cpu_max_s": round(measured.longest_cpu("g15-gui-tick"), 4),
             "sealer_root_max_s": round(measured.longest("recoryn-sealer-"), 4),
+            "sealer_root_attributable_max_s": round(
+                measured.longest_attributable("recoryn-sealer-"), 4
+            ),
+            "sealer_root_cpu_max_s": round(measured.longest_cpu("recoryn-sealer-"), 4),
             "writer_root_max_s": round(measured.longest("recoryn-writer-"), 4),
             "writer_root_p99_s": round(measured.p99("recoryn-writer-"), 4),
             "rejected_blocks": sum(rejected.values()),
@@ -1428,8 +1503,8 @@ def test_idx_ui_tick_and_recording_among_tombstones(
         }
         print("G15-IDX-UI-MEASURE " + json.dumps(measurement))
         assert tick_errors == [] and ticks[0] >= 40
-        assert measurement["tick_root_max_s"] < HOLD_LIMIT_SECONDS
-        assert measurement["sealer_root_max_s"] < HOLD_LIMIT_SECONDS
+        # CI-TIMING-02: attributable hold and CPU, as LAT judges the sealer (section 19).
+        assert_attributable_bounds(measured, "g15-gui-tick", ("g15-gui-tick", "recoryn-sealer-"))
         assert {key: measurement[key] for key in structure_counts(seen)} == dict.fromkeys(
             structure_counts(seen), 0
         )
@@ -1711,6 +1786,7 @@ SEALER_ERRORS = [
     "G15-HB6R-verified-prefix",
     "G15-FIFO-abort-after-failure",
 ]
+METER_CHECKS = ["G15-METER-held-alone"]  # CI-TIMING-02: the held() helper itself
 
 
 def test_declared_integration_denominators_are_complete_and_unique() -> None:
@@ -1749,6 +1825,8 @@ def test_declared_integration_denominators_are_complete_and_unique() -> None:
     }
     ids = [case.id for cases in groups.values() for case in cases]
     ids += [case.id for case in CRASH] + [case.id for case in LAT] + SEALER_ERRORS
+    ids += METER_CHECKS
     # LAT: 8 one-track + 2 two-track + 1 slow-commit positive control (CI-TIMING-01)
     assert len(CRASH) == 7 and len(LAT) == 8 + 2 + 1 and len(SEALER_ERRORS) == 2
-    assert len(ids) == len(set(ids)) == 28 + 7 + 11 + 3 + 49 + 2 + 2
+    assert len(METER_CHECKS) == 1
+    assert len(ids) == len(set(ids)) == 28 + 7 + 11 + 3 + 49 + 2 + 2 + 1
