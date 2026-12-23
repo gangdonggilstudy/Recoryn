@@ -188,8 +188,8 @@ def test_rotation_does_not_split_a_fragmented_packet(tmp_path: Path) -> None:
         first = replace(block(service), fragment_count=2)
         second = replace(first, fragment_index=1)
         try:
-            assert service.submit(first)
-            assert service.submit(second)
+            # GS-P06b: a split packet is offered whole, never fragment by fragment.
+            assert service.submit((first, second))
             service.stop()
             chunks = library.chunks(service.session_id)
             assert len(chunks) == 1
