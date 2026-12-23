@@ -472,3 +472,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             payload["code"] = _error_code(error)
         _print(payload)
         return 1
+    except Exception as error:
+        # Any other kind: one closed line, never its name, text or a traceback.
+        payload = {"error": "INTERNAL_ERROR", "message": "Operation failed; media preserved"}
+        if deletion:
+            payload["code"] = _deletion_error_code(error)
+        elif args.command in {"finalize", "recover"} or (
+            args.command == "list" and args.unfinished
+        ):
+            payload["code"] = _error_code(error)
+        _print(payload)
+        return 1
