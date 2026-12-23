@@ -87,7 +87,7 @@ _IDENTIFIERS = frozenset(
         for word in re.findall("[A-Za-z_][A-Za-z0-9_]*", ddl)
         if word.upper() not in _KEYWORDS
     )
-)
+) | {"security_grants"}
 _COLLATIONS = frozenset({"BINARY", "NOCASE", "RTRIM"})
 _TOKEN = re.compile(
     "\\s+|--[^\\n]*(?:\\n|$)|/\\*[\\s\\S]*?\\*/|'(?:''|[^'])*'|\\\"(?:\\\"\\\"|[^\\\"])*\\\"|`(?:``|[^`])*`|\\[[^\\]]*\\]|[A-Za-z_][A-Za-z0-9_]*|[0-9]+|!=|>=|<=|<>|==|[(),.;=+*/%<>-]"
@@ -3744,7 +3744,11 @@ def _inspect_schema_with_legacy_jobs(
         if projection is None:
             return None
         for _profile_id, names, _versions in _LEGACY_INSPECTION_PROFILES:
-            components = tuple(component for component in _CP_COMPONENTS if component[0] in names)
+            components = tuple(
+                component
+                for component in _CP_COMPONENTS + _LEGACY_COMPONENTS
+                if component[0] in names
+            )
             objects = tuple(sorted(obj for component in components for obj in component[3]))
             if projection.logical_objects == objects:
                 break
@@ -3761,7 +3765,8 @@ def _inspect_schema_with_legacy_jobs(
 
         facts = []
         for name, version, fixed_fp, _ in components:
-            wire = _component_shape_wire_read(connection, _expected(name), reader=read)
+            expected = _legacy_expected(name) if name in _LEGACY_COMPONENT_DDL else _expected(name)
+            wire = _component_shape_wire_read(connection, expected, reader=read)
             observed_fp = "recoryn-shape-v1:" + _shape_sha256(wire).hexdigest()
             if observed_fp != fixed_fp:
                 return _SchemaInspectionFacts(
@@ -3918,4 +3923,66 @@ _LEGACY_INSPECTION_PROFILES: tuple[tuple[str, tuple[str, ...], tuple[int, ...]],
         ),
         (1,),
     ),
+    (
+        "LEGACY_SECURITY_G1U_TYPED_ONLY",
+        ("security.consent.legacy", "security.grants_legacy"),
+        (0, 1),
+    ),
+    (
+        "LEGACY_SECURITY_G1U_TYPED_CONS2_LOCAL4",
+        ("security.consent", "security.grants_legacy"),
+        (0, 1),
+    ),
+    (
+        "LEGACY_SECURITY_G1U_TYPED_CONS2_LOCAL4_COST1",
+        ("security.consent", "security.cost.legacy", "security.grants_legacy"),
+        (0, 1),
+    ),
+    (
+        "LEGACY_SECURITY_G1U_TYPED_CONS2_LOCAL4_COST2_META9",
+        ("security.consent", "security.cost", "security.cost.legacy", "security.grants_legacy"),
+        (0, 1),
+    ),
 )
+
+
+# G09a-D28: private legacy-only component shapes (AM0). They are not _CATALOG, current,
+# target or public S1 components; expected_shape_wire/component_shape_wire still refuse them.
+_LEGACY_COMPONENTS: tuple[tuple[str, int, str, tuple[tuple[str, str], ...]], ...] = (
+    (
+        "security.consent.legacy",
+        1,
+        "recoryn-shape-v1:3510b4e79e42aca1c3c58cd517b3a0894bf0bb3eb2feff9cf6ad1dac114794f0",
+        (
+            ("security_execution", "table"),
+            ("security_local_endpoints", "table"),
+            ("security_sessions", "table"),
+        ),
+    ),
+    (
+        "security.grants_legacy",
+        1,
+        "recoryn-shape-v1:33ae4fbba32d45ccd075176e5444e9729cdf1a84d4d6fdcba6e8bba218664bc8",
+        (("security_grants", "table"),),
+    ),
+)
+_LEGACY_COMPONENT_DDL: dict[str, tuple[int, str]] = {
+    "security.consent.legacy": (
+        1,
+        "CREATE TABLE security_execution(id INTEGER PRIMARY KEY, generation TEXT);\nCREATE TABLE security_sessions(session_id TEXT PRIMARY KEY, generation INTEGER, revoked INTEGER);\nCREATE TABLE security_local_endpoints(endpoint TEXT PRIMARY KEY, generation TEXT, model_digest TEXT, expires REAL NOT NULL DEFAULT 0);",
+    ),
+    "security.grants_legacy": (
+        1,
+        "CREATE TABLE security_grants(provider TEXT, endpoint TEXT, data_type TEXT, grant_id TEXT, generation TEXT, epoch INTEGER, expires REAL, allowed INTEGER, PRIMARY KEY(provider,endpoint,data_type));",
+    ),
+}
+
+
+def _legacy_expected(component: str) -> _Shape:
+    version, text = _LEGACY_COMPONENT_DDL[component]
+    return {
+        "format": "recoryn-shape-v1",
+        "component": component,
+        "version": version,
+        "objects": sorted(_objects(text), key=lambda obj: (obj["name"], obj["kind"])),
+    }
