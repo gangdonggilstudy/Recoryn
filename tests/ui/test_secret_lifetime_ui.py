@@ -866,7 +866,7 @@ def test_settle_privacy_checking_other_kind_cannot_mask_rejected_scope(tmp_path:
             assert held == 32
             panel.controls["stt"].scope.setCurrentIndex(0)
             assert panel._desired_views["stt"] != previous_intent
-            assert panel._views["stt"] is previous_view
+            assert "stt" not in panel._views  # GD-04 A (C-G4): a scope change drops the cached view
             assert panel._desired_views == panel._sent_views
             assert panel.backend.idle and not any(panel._view_pending.values())
             returned = False
@@ -876,6 +876,65 @@ def test_settle_privacy_checking_other_kind_cannot_mask_rejected_scope(tmp_path:
             except AssertionError as error:
                 assert "bounded fixture gate" in str(error)
             assert not returned, "CHECKING_OTHER_KIND_MUST_NOT_MASK_REJECTED_NEW_SCOPE_VIEW"
+        finally:
+            for _ in range(held):
+                panel.backend._capacity.release()
+            panel._scope_retry.stop()
+            panel._scope_retry.setInterval(50)
+        settle_privacy(panel)
+        assert panel._views["stt"] is not previous_view
+        assert panel._sent_views["stt"] == panel._desired_views["stt"]
+    app.processEvents()
+
+
+def test_settle_privacy_checking_other_kind_cannot_mask_refreshed_stale_view(
+    tmp_path: Path,
+) -> None:
+    """A same-intent refresh keeps the stale cached view, the shape a scope change no longer
+    leaves once GD-04 A drops the cache (GS-P01a GPA-R1-01). With another kind CHECKING, a
+    cached view whose intent was already sent must not count as settled while the rejected
+    re-request is still outstanding."""
+    from tests.integration.test_egress_independent import _configure, _panel
+
+    app = QApplication.instance() or QApplication([])
+    with _panel(tmp_path) as (panel, _, _):
+        _configure(panel)
+        settle_privacy(panel)
+        assert panel._views["stt"].scope["state"] == "ready"
+        journal = tmp_path / "deletion-journal"
+        journal.mkdir(exist_ok=True)
+        marker = journal / ".tmp-privacy-retry"
+        marker.write_bytes(b"")
+        panel._request_view("summary")
+        spin_privacy(
+            lambda: (
+                panel.backend.idle
+                and not any(panel._view_pending.values())
+                and panel._views["summary"].scope["state"] == "checking"
+            )
+        )
+        marker.unlink()
+        panel._scope_retry.setInterval(600_000)
+        panel._scope_retry.start()
+        previous_view = panel._views["stt"]
+        previous_intent = panel._sent_views["stt"]
+        held = 0
+        try:
+            while panel.backend._capacity.acquire(blocking=False):
+                held += 1
+            assert held == 32
+            panel._action("stt", "refresh")
+            assert panel._desired_views["stt"] == previous_intent
+            assert panel._views["stt"] is previous_view
+            assert panel._desired_views == panel._sent_views
+            assert panel.backend.idle and not any(panel._view_pending.values())
+            returned = False
+            try:
+                settle_privacy(panel, timeout=0.03)
+                returned = True
+            except AssertionError as error:
+                assert "bounded fixture gate" in str(error)
+            assert not returned, "CHECKING_OTHER_KIND_MUST_NOT_MASK_REFRESHED_STALE_VIEW"
         finally:
             for _ in range(held):
                 panel.backend._capacity.release()
