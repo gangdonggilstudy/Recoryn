@@ -376,6 +376,7 @@ class DesktopAI:
         self._job_options: dict[str, tuple[str, str | None, str]] = {}
         self._selected_ai_session: str | None = None
         self._last_snapshot = ""
+        self._last_load_history: str | None = None  # OBS-AIB-01: seen after a load
         self.privacy: Any = None
         self._privacy_backend: Any = None
 
@@ -398,7 +399,9 @@ class DesktopAI:
             try:
                 return action()
             except Exception as error:
-                if isinstance(error, StateConflict) and error.args == (
+                # OBS-AIB-01: the store raises this refusal as StateConflict or as
+                # ValidationError; both are the same preparation notice (as _live_tick).
+                if isinstance(error, (StateConflict, ValidationError)) and error.args == (
                     "DELETION_HISTORY_UNAVAILABLE",
                 ):
                     return NormalizedFailure(
@@ -1370,6 +1373,11 @@ class DesktopAI:
         finally:
             self._live_tick()
 
+    def _history_status(self) -> str | None:
+        """The deletion-history receipt status (OBS-AIB-01), None without a library."""
+        library = getattr(self.window, "library", None)
+        return None if library is None else library.deletion_history_status()["status"]
+
     def _selected_tick(self) -> None:
         self._name_policy_control()
         self.window.model_panel.request_attestation_check()
@@ -1404,10 +1412,22 @@ class DesktopAI:
                     selected_policy,
                 ]
             )
+            if (
+                key == self._last_snapshot
+                and self._history_status() != self._last_load_history
+                and not self.busy
+                and not self.window.busy
+            ):
+                # OBS-AIB-01: a load refused by the history invalidates its receipt
+                # (G-P12c load never raises), and so may a job's own read. Reload the
+                # content once the receipt changes; the job status keeps its own key.
+                self.panel.load(session_id)
+                self._last_load_history = self._history_status()
             if key != self._last_snapshot:
                 if not self.busy and not self.window.busy:
                     self._last_snapshot = key
                     self.panel.load(session_id)
+                    self._last_load_history = self._history_status()
                 if jobs:
                     job = jobs[-1]
                     self.observe_gpu_failure()

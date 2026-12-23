@@ -178,6 +178,7 @@ class ContentPanel(QWidget):
         self.session_id: str | None = None
         self.revision: dict[str, Any] | None = None
         self._loading = False
+        self._load_refused = False  # OBS-AIB-01: a load wrote a refusal notice
         # Evidence link key -> (session, summary rev, transcript rev, segment, generation,
         # render). Only verifiable evidence ever gets a key (FIX1 G12R-01).
         self._claim_refs: dict[str, tuple[str, str, str, str, int, int]] = {}
@@ -435,6 +436,7 @@ class ContentPanel(QWidget):
             if not same_session:
                 self._show_unavailable(session_id)
             self._unreadable(error, self.status)  # after show_transcript(None) (Q4 a)
+            self._load_refused = True  # OBS-AIB-01: the next good load repaints
             return
         if not same_session:
             self._enter_session()
@@ -464,8 +466,10 @@ class ContentPanel(QWidget):
             or displayed is None
             or self.revision["revision_id"] != displayed["revision_id"]
             or not same_session
+            or self._load_refused
         ):
             self.show_transcript(displayed)
+        self._load_refused = False
         self._refresh_candidates(
             [item for item in listed if item.get("revision_type") == "summary"], state=state
         )
