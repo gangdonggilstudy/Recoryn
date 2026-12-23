@@ -706,5 +706,72 @@ def test_the_bridge_tick_keeps_a_pending_cleanup_visible(
     assert panel.cleanup_status.text() == ""
 
 
+def idle_copy_on(base: Path) -> tuple[Any, Any]:
+    """An idle sealed Whisper copy whose io reports the free space (G-P13b-a)."""
+    from recoryn.models._artifact_io import acquire, release, whisper_snapshot
+    from tests.unit.test_manual_models import Space
+
+    space = Space()
+    registry = art.ConfirmationRegistry()
+    snapshot = whisper_snapshot(write(base / "idle-model", FILES))
+    evidence = registry.confirm(
+        snapshot, shown=registry.key(snapshot), accepted=True, acknowledged=True
+    )
+    bundle = acquire(evidence, parent=base, io=space)
+    assert release(bundle) and bundle.sealed
+    return space, bundle
+
+
+@pytest.mark.parametrize("case_id", ["G13B-A-20"], ids=["G13B-A-20"])
+def test_the_bridge_tick_releases_an_idle_copy_on_a_short_volume(
+    world: Window, case_id: str, tmp_path: Path
+) -> None:
+    """G13R1-01 through the real tick wiring (refresh_cleanup), contract G-P13b r2 unit a."""
+    from recoryn.models._artifact_io import release_idle
+
+    space, bundle = idle_copy_on(tmp_path)
+    space.low_at = {bundle.directory}  # 1 GiB - 256 MiB - 1 byte on a 4 GiB volume
+    world.bridge.tick()
+    assert bundle.state == "CLOSED" and not bundle.directory.exists()
+    assert world.window.model_panel.cleanup_status.text() == ""
+    assert release_idle() == 0
+
+
+@pytest.mark.parametrize("case_id", ["G13B-A-21"], ids=["G13B-A-21"])
+def test_the_bridge_tick_survives_an_unknown_free_space(
+    world: Window, case_id: str, tmp_path: Path
+) -> None:
+    from recoryn.models._artifact_io import release_idle
+
+    space, bundle = idle_copy_on(tmp_path)
+    space.fail_usage = {bundle.directory}
+    world.bridge.tick()  # no exception escapes the tick (I4)
+    assert bundle.state == "CLOSED" and not bundle.directory.exists()
+    assert release_idle() == 0
+
+
+@pytest.mark.parametrize("case_id", ["G13B-A-22"], ids=["G13B-A-22"])
+def test_the_same_tick_counts_the_cleanup_its_release_left(
+    world: Window, case_id: str, tmp_path: Path
+) -> None:
+    """Decision O-1: refresh_cleanup releases first, then counts. A copy holding a foreign
+    file cannot be deleted, so its release leaves one pending cleanup in the same tick."""
+    from recoryn.models._artifact_io import release_idle
+
+    space, bundle = idle_copy_on(tmp_path)
+    stray = bundle.directory / "stray.tmp"
+    stray.write_bytes(b"not ours")
+    space.low_at = {bundle.directory}  # 1 GiB - 256 MiB - 1 byte on a 4 GiB volume
+    try:
+        world.bridge.tick()
+        assert bundle.state == "CLEANUP_PENDING" and stray.read_bytes() == b"not ours"
+        assert world.window.model_panel.cleanup_status.text() == PENDING_TEXT  # same tick
+    finally:
+        stray.unlink(missing_ok=True)
+    assert release_idle() == 0  # the foreign file is gone: the retry removes the folder
+    world.bridge.tick()
+    assert world.window.model_panel.cleanup_status.text() == ""
+
+
 def test_declared_ui_denominators() -> None:
     assert len(C_CASES) == 2 * 4 * 3 * 3 * 2 == 144 and len(U_CASES) == 5 * 2 * 6 * 3 == 180

@@ -58,6 +58,9 @@ BUNDLE_PREFIX = "recoryn-model-bundle-"
 # G13R-03: a copy never eats the space a recording may need on the same volume.
 RESERVE_MINIMUM = 1024**3
 RESERVE_FRACTION = 10  # percent of the target volume
+# An idle sealed copy is released when its volume falls this far below the reserve
+# (G-P13b-a hysteresis: a copy never frees itself right after it was made).
+RELEASE_MARGIN = 256 * 1024 * 1024
 
 
 class ArtifactError(ProviderError):
@@ -625,14 +628,18 @@ def _exact_listing(directory: Path, names: set[str], io: ArtifactIo) -> None:
         raise ArtifactError("MODEL_CHECKSUM_MISMATCH", "BUNDLE_CHANGED")
 
 
+def _reserve_bytes(total: int) -> int:
+    """The recording reserve of a volume: max(1 GiB, 10% of it) (G13R-03, one formula)."""
+    return max(RESERVE_MINIMUM, total * RESERVE_FRACTION // 100)
+
+
 def _reserve(target: Path, needed: int, io: ArtifactIo) -> None:
     """The copy needs the model size plus max(1 GiB, 10% of the volume) free (G13R-03)."""
     try:
         usage = io.disk_usage(target)
     except OSError:
         raise ArtifactError("RESOURCE_EXHAUSTED", "DISK_UNKNOWN") from None
-    reserve = max(RESERVE_MINIMUM, usage.total * RESERVE_FRACTION // 100)
-    if usage.free < needed + reserve:
+    if usage.free < needed + _reserve_bytes(usage.total):
         raise ArtifactError("RESOURCE_EXHAUSTED", "DISK_RESERVE")
 
 
@@ -792,10 +799,11 @@ def acquire(
     """The sealed bundle of this confirmation for one Job (G13R-03 a).
 
     Every Job re-checks the original source first. The same confirmation then reuses
-    its already sealed copy (guards held) instead of copying the model again; another
-    confirmation of the same folder retires the idle older copy. A Job hands the copy
-    back with ``release`` only after its child's exit ACK; nothing else ever closes a
-    copy in use.
+    its already sealed copy (guards held) instead of copying the model again, but only
+    while the copy still holds exactly its own names (G13R1-02); an idle copy that does
+    not is retired and copied anew, one in use refuses this Job. Another confirmation of
+    the same folder retires the idle older copy. A Job hands the copy back with
+    ``release`` only after its child's exit ACK; nothing else ever closes a copy in use.
     """
     io = io or ArtifactIo()
     if not isinstance(evidence, ModelUseEvidence) or not evidence.valid():
@@ -816,10 +824,25 @@ def acquire(
             if error.code != "CANCELLED":
                 _retire(evidence.record_id, use)  # its source changed: never usable again
             raise
-        with _LOCK:
-            if use.bundle.sealed and _BUNDLES.get(evidence.record_id) is use:
-                use.users += 1
-                return use.bundle
+        try:
+            _exact_listing(use.bundle.directory, set(use.bundle.names), io)
+            listed = True
+        except ArtifactError:
+            listed = False  # a foreign or missing name, or an unreadable listing
+        retired = None
+        with _LOCK:  # one section decides and takes the record off the table (R2-01)
+            same = _BUNDLES.get(evidence.record_id) is use
+            if listed:
+                if use.bundle.sealed and same:
+                    use.users += 1
+                    return use.bundle
+            elif use.users == 0 and same:
+                del _BUNDLES[evidence.record_id]  # idle: retire it, copy anew below
+                retired = use.bundle
+            else:
+                raise ArtifactError("MODEL_CHECKSUM_MISMATCH", "BUNDLE_CHANGED")  # in use
+        if retired is not None:
+            _close_now(retired)  # unlocked; a foreign name keeps it pending, never deleted
     bundle = freeze(evidence, data=data, parent=parent, io=io, cancel=cancel)
     with _LOCK:
         current = _BUNDLES.get(evidence.record_id)
@@ -843,6 +866,39 @@ def release(bundle: FrozenModelBundle) -> bool:
                 use.users = max(0, use.users - 1)
                 return True
     return _close_now(bundle)
+
+
+def release_low_space() -> int:
+    """Close every idle sealed copy whose volume falls below the recording reserve by more
+    than RELEASE_MARGIN, or whose free space cannot be read (G13R1-01). Every volume is
+    queried (unlocked) before any copy is closed, so all low copies go in one pass; a copy
+    a Job took meanwhile is kept. Called on the UI tick; it never raises for disk queries.
+    Returns how many copies it closed."""
+    with _LOCK:
+        idle = [
+            (record, use)
+            for record, use in _BUNDLES.items()
+            if use.users == 0 and use.bundle.sealed
+        ]
+    low = []
+    for record, use in idle:
+        bundle = use.bundle
+        try:
+            usage = bundle._io.disk_usage(bundle.directory)
+        except OSError:
+            low.append((record, use))  # unknown free space: release (as DISK_UNKNOWN refuses)
+            continue
+        if usage.free < _reserve_bytes(usage.total) - RELEASE_MARGIN:
+            low.append((record, use))
+    chosen = []
+    with _LOCK:
+        for record, use in low:
+            if use.users == 0 and _BUNDLES.get(record) is use:
+                del _BUNDLES[record]
+                chosen.append(use.bundle)
+    for bundle in chosen:
+        _close_now(bundle)
+    return len(chosen)
 
 
 def release_idle() -> int:
@@ -945,6 +1001,7 @@ __all__ = [
     "cleanup_pending",
     "release",
     "release_idle",
+    "release_low_space",
     "ArtifactError",
     "ArtifactIo",
     "FrozenModelBundle",
