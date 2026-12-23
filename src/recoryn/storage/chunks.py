@@ -16,7 +16,7 @@ from recoryn.domain import AudioFormat, PCMBlock, ValidationError
 from ._coordination import (
     check_write_allowed,
     retry_sealed_read,
-    root_mutex,
+    write_fence,
     write_generation,
 )
 from ._safe import (
@@ -438,7 +438,7 @@ class ChunkWriter:
 
     def _append(self, block: PCMBlock) -> None:
         if self._closed or self._failed or self._closing:
-            with root_mutex(self.root):
+            with write_fence(self.root, self.session_id):
                 check_write_allowed(self.root, self.session_id)
             raise ValueError("Writer is closed or failed")
         if (block.session_id, block.track_id, block.epoch_id, block.format) != (
@@ -470,7 +470,7 @@ class ChunkWriter:
         next_hash.update(block.payload)
         started = False
         try:
-            with root_mutex(self.root):
+            with write_fence(self.root, self.session_id):
                 self._check_media_write()
                 generation = write_generation(self.root)
                 started = True
@@ -480,11 +480,11 @@ class ChunkWriter:
                 write_all(self._pcm, block.payload)
             # open_file supplies unbuffered FileIO: sync adds no new logical bytes.
             sync(self._pcm)
-            with root_mutex(self.root):
+            with write_fence(self.root, self.session_id, generation=generation):
                 self._check_media_continuation(generation)
                 write_all(self._journal, encoded)
             sync(self._journal)
-            with root_mutex(self.root):
+            with write_fence(self.root, self.session_id, generation=generation):
                 self._check_media_continuation(generation)
                 self._hash = next_hash
                 if self._count == 0:
@@ -520,10 +520,10 @@ class ChunkWriter:
             if self._pcm is None:
                 return
             try:
-                with root_mutex(self.root):
+                with write_fence(self.root, self.session_id):
                     self._check_media_write()
                 self._sync_streams()
-                with root_mutex(self.root):
+                with write_fence(self.root, self.session_id):
                     self._check_media_write()
             except BaseException:
                 self._failed = True
@@ -570,7 +570,7 @@ class ChunkWriter:
         abort cannot close a syncing handle and deletion still sees an active writer.
         """
         with self._operation_lock:
-            with root_mutex(self.root):
+            with write_fence(self.root, self.session_id):
                 self._check_media_write()
                 self._check_sealable()
                 with _writers_lock:
@@ -578,7 +578,7 @@ class ChunkWriter:
                     self._seal_in_progress = True
             try:
                 descriptor = self._prepare()
-                with root_mutex(self.root):
+                with write_fence(self.root, self.session_id):
                     # A deletion while syncing/verifying wins before publication.
                     self._check_media_write()
                     self._publish()
@@ -638,7 +638,7 @@ class ChunkWriter:
         assert self._pcm is not None and self._journal is not None
         self._sync()
         encoded = canonical(descriptor.to_dict()) + b"\n"
-        with root_mutex(self.root):
+        with write_fence(self.root, self.session_id):
             self._check_media_write()
             stream = open_file(self.staging_path / "descriptor.json", "xb")
             try:

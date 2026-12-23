@@ -779,7 +779,7 @@ def test_registration_honors_its_original_busy_deadline(tmp_path, monkeypatch):
     with Library(tmp_path) as library:
         trace = IOTrace(library.root, monkeypatch, library=library)
         writers, caps = raw_capabilities(library, 1)
-        library._db.execute("PRAGMA busy_timeout=60")
+        library._sql_owner.original_timeout_ms = 60
         entered, attempts = registration_trace(library, "g17-register")
         actor = None
         try:
@@ -792,7 +792,7 @@ def test_registration_honors_its_original_busy_deadline(tmp_path, monkeypatch):
                 assert actor[3][0].sqlite_errorcode & 0xFF == sqlite3.SQLITE_BUSY
                 assert len(attempts) >= 2
                 assert is_issued(caps[0]) and has_active_writer(library.root, "s")
-                assert library._db.execute("PRAGMA busy_timeout").fetchone()[0] == 60
+                assert library._sql_owner.original_timeout_ms == 60
                 assert library._db.execute("SELECT count(*) FROM chunks").fetchone()[0] == 0
                 assert max(s for n, s in trace.mutex.holds if n == "g17-register") < 0.5
         finally:
@@ -800,7 +800,7 @@ def test_registration_honors_its_original_busy_deadline(tmp_path, monkeypatch):
                 actor[0].join(10)
             close_raw(writers, caps)
             library._db.set_trace_callback(None)
-            library._db.execute("PRAGMA busy_timeout=5000")
+            library._sql_owner.original_timeout_ms = 5000
 
 
 def test_registration_does_not_retry_readonly_failures(tmp_path, monkeypatch):
@@ -808,7 +808,8 @@ def test_registration_does_not_retry_readonly_failures(tmp_path, monkeypatch):
     with Library(tmp_path) as library:
         IOTrace(library.root, monkeypatch, library=library)
         writers, caps = raw_capabilities(library, 1)
-        library._db.execute("PRAGMA query_only=ON")
+        with library._sql_reservation("s", connection=True, lane="W") as (_request, loan):
+            loan.execute("PRAGMA query_only=ON").close()
         actor = start_action(lambda: library.register_chunk(caps[0]), "g17-register")
         try:
             actor[0].join(1)
@@ -816,10 +817,11 @@ def test_registration_does_not_retry_readonly_failures(tmp_path, monkeypatch):
             assert len(actor[3]) == 1 and isinstance(actor[3][0], sqlite3.OperationalError)
             assert actor[3][0].sqlite_errorcode == sqlite3.SQLITE_READONLY
             assert library._db.execute("SELECT count(*) FROM chunks").fetchone()[0] == 0
-            assert library._db.execute("PRAGMA busy_timeout").fetchone()[0] == 5000
+            assert library._sql_owner.original_timeout_ms == 5000
             assert is_issued(caps[0])
         finally:
-            library._db.execute("PRAGMA query_only=OFF")
+            with library._sql_reservation("s", connection=True, lane="W") as (_request, loan):
+                loan.execute("PRAGMA query_only=OFF").close()
             actor[0].join(10)
             close_raw(writers, caps)
 
@@ -862,7 +864,7 @@ def test_busy_error_families_retry_without_any_shared_lock(tmp_path, monkeypatch
             assert len(calls) == 2 and len(sleeps) == 1 and 0 < sleeps[0] <= 0.01
             assert timeouts == [0, 0]
             assert library._db.execute("SELECT count(*) FROM chunks").fetchone()[0] == 1
-            assert library._db.execute("PRAGMA busy_timeout").fetchone()[0] == 5000
+            assert library._sql_owner.original_timeout_ms == 5000
             assert is_issued(caps[0])
         finally:
             close_raw(writers, caps)
@@ -1060,3 +1062,138 @@ def test_persistent_read_denial_keeps_exact_unregistered_prefix_for_recovery(
             )
             == block().payload
         )
+
+
+# --- FIX-R23 (U2P-R-23): recording and recovery keep a committed registration ---------
+# Sealed case-space build/g04-f3-hold-u2-implementation/fix-r23/case-space.md section 3.
+
+
+def u23_rig(library, monkeypatch, *, point, hold):
+    """JUMP (exhausted 5 s budget) plus a real root HOLDER at the named point:
+    post = right after the native COMMIT returned, pre = at the first catalog SELECT."""
+    real, jump, armed, events = time.monotonic, [0.0], [True], {}
+    monkeypatch.setattr(library_module, "_registration_clock", lambda: real() + jump[0])
+
+    def registering():
+        bound = getattr(library._sql_bounds, "current", None)
+        return bound is not None and bound.kind == "register"
+
+    def fire():
+        armed[0] = False
+        jump[0] = 6.0
+        held = threading.Event()
+
+        def run():
+            library._mutex.acquire()
+            try:
+                held.set()
+                time.sleep(hold)
+            finally:
+                library._mutex.release()
+
+        events["holder"] = threading.Thread(target=run, name="u23-holder", daemon=True)
+        events["holder"].start()
+        assert held.wait(5), "the holder must own root before the registration continues"
+
+    if point == "post":
+        coordinator = library._sql_owner.coordinator
+        original = coordinator.committed
+
+        def committed(request):
+            original(request)
+            if armed[0] and registering():
+                fire()
+
+        monkeypatch.setattr(coordinator, "committed", committed)
+    else:
+
+        def trace(statement):
+            if (
+                armed[0]
+                and statement.startswith("SELECT descriptor FROM chunks WHERE chunk_id")
+                and registering()
+            ):
+                fire()
+
+        library._db.set_trace_callback(trace)
+    return events
+
+
+def u23_catalog_rows(library, session_id):
+    with sqlite3.connect(library.db_path) as peer:
+        count = peer.execute(
+            "SELECT COUNT(*) FROM chunks WHERE session_id=?", (session_id,)
+        ).fetchone()[0]
+    peer.close()
+    return count
+
+
+def u23_unregistered_bundle(library):
+    """A published bundle the catalog does not know yet (recovery adopts it)."""
+    library.create_session("s")
+    writer = ChunkWriter(library.root, block())
+    writer.append(block())
+    capability = writer.seal_chunk()
+    capability.release()
+    writer.abort()
+    return writer.path
+
+
+@pytest.mark.parametrize(
+    "case", ("V4b", "R1", "R2"), ids=[f"G04-HU2-U23-{c}" for c in ("V4b", "R1", "R2")]
+)
+def test_committed_registration_survives_a_late_root_section(tmp_path, monkeypatch, case):
+    """FIX-R23: a budget exhausted while root is briefly held after COMMIT never stops the
+    recording or quarantines a bundle; before COMMIT recovery reports SQLite BUSY."""
+    with Library(tmp_path) as library:
+        events: dict = {}
+        try:
+            if case == "V4b":
+                service = RecordingService(
+                    library, {t: FORMAT for t in ("mic", "system")}, session_id="s", chunk_frames=4
+                )
+                service.start()
+                events = u23_rig(library, monkeypatch, point="post", hold=0.2)
+                try:
+                    for index in range(3):
+                        for track in service.formats:
+                            assert service.submit(
+                                block(index, track=track, epoch=service.epochs[track])
+                            )
+                    result = service.stop(timeout=30)
+                    assert result["state"] == "FINALIZED" and result["frame_count"] == 24
+                    assert len(library.chunks("s")) == 6 and not service.worker_alive
+                finally:
+                    service.join_writer()
+                waits = list(library._publication_waits)
+                assert [(w["kind"], w["outcome"], w["past_deadline"]) for w in waits] == [
+                    ("register", "acquired", True)
+                ]
+            elif case == "R1":
+                u23_unregistered_bundle(library)
+                events = u23_rig(library, monkeypatch, point="post", hold=0.2)
+                result = library.recover_session("s")
+                assert (result["adopted"], result["quarantined"]) == (1, 0)
+                assert "INVALID_BUNDLE" not in result["warnings"]
+                assert [d["status"] for d in result["details"]].count("ADOPTED") == 1
+                assert u23_catalog_rows(library, "s") == 1
+                waits = list(library._publication_waits)
+                assert [(w["outcome"], w["past_deadline"]) for w in waits] == [("acquired", True)]
+            else:
+                bundle = u23_unregistered_bundle(library)
+                events = u23_rig(library, monkeypatch, point="pre", hold=1.0)
+                with pytest.raises(sqlite3.OperationalError) as caught:
+                    library.recover_session("s")
+                assert caught.value.args == ("database is locked",)
+                assert caught.value.sqlite_errorcode == 5
+                assert any("origin=permit" in n for n in getattr(caught.value, "__notes__", []))
+                events["holder"].join(10)
+                assert u23_catalog_rows(library, "s") == 0 and bundle.is_dir()
+                library._db.set_trace_callback(None)
+                again = library.recover_session("s")  # nothing was condemned
+                assert (again["adopted"], again["quarantined"]) == (1, 0)
+        finally:
+            library._db.set_trace_callback(None)
+            if "holder" in events:
+                events["holder"].join(10)
+                assert not events["holder"].is_alive()
