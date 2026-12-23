@@ -64,6 +64,8 @@ from recoryn.ui.tasks import Task
 # Refusals shown as their own message; the session and its media stay unchanged.
 # The one safe read-failure set: StateConflict and ValidationError are ValueErrors.
 _SAFE_READ_ERRORS: tuple[type[BaseException], ...] = (KeyError, ValueError, OSError, sqlite3.Error)
+_SELECTION_SAFE = "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요."
+_SELECTION_PENDING = "세션 상태 확인 중 · 원본과 상태를 변경하지 않습니다"
 
 _REFUSALS = {
     "INSPECTION_UNSAFE": "검사할 수 없음: 해당 세션 폴더의 링크·하드 링크를 제거한 뒤 새로고침하세요. 외부 경로는 열지 않았으며 복구·확정을 보류했습니다.",
@@ -176,6 +178,15 @@ class MainWindow(QMainWindow):
         )
         self._history_tasks: set[Task] = set()
         self._review_details: tuple[str, int, str] | None = None
+        # GS-P01b C-R1: selection details are read on the reader pool, newest request wins.
+        self._selection_generation = 0
+        self._selection_session: str | None = None
+        self._selection_shown: str | None = None  # last selection whose read applied
+        self._selection_requested: tuple[int, str, int] | None = None
+        self._selection_tasks: set[Task] = set()
+        self._details_writes = 0  # details writes by any path but a selection result
+        self._own_details_write = False
+        self._captured_cache: tuple[tuple[Any, ...], dict[str, float]] | None = None
         # G-P16: its own serial worker; never the GUI or the recording control pool.
         self._policy_pool = QThreadPool(self)
         self._policy_pool.setMaxThreadCount(1)
@@ -352,6 +363,7 @@ class MainWindow(QMainWindow):
         self.details = QPlainTextEdit()
         self.details.setReadOnly(True)
         self.details.setAccessibleName("세션 상태와 복구 정보")
+        self.details.textChanged.connect(self._details_written)
         self.tabs.addTab(self.details, "녹음 정보")
         settings = QWidget()
         form = QFormLayout(settings)
@@ -600,7 +612,14 @@ class MainWindow(QMainWindow):
     def pause_resume(self) -> None:
         if self.busy or not self.recorder.session_id:
             return
-        paused = self.library.get_session(self.recorder.session_id).state == SessionState.PAUSED
+        try:
+            paused = self.library.get_session(self.recorder.session_id).state == SessionState.PAUSED
+        except _SAFE_READ_ERRORS:
+            # C-R5: recorder memory decides, as the control read model does (OBS1-FIX).
+            mode = self.recorder.capture_progress().control_mode
+            if mode not in {"PAUSED", "ACTIVE", "STARTING"}:
+                return
+            paused = mode == "PAUSED"
 
         def done(result: Any) -> None:
             self._capture_request = None
@@ -730,7 +749,7 @@ class MainWindow(QMainWindow):
         self.sessions.clear()
         try:
             sessions = self.library.list_sessions()
-        except (ValueError, OSError):
+        except _SAFE_READ_ERRORS:
             sessions = []
             self.recovery_status.setText(
                 "미확정 세션을 확인하지 못했습니다. ‘새로고침’으로 다시 확인하세요."
@@ -774,6 +793,12 @@ class MainWindow(QMainWindow):
 
     def _session_selected(self, current: Any = None, previous: Any = None) -> None:
         session_id = self.selected_session()
+        # Every call, a re-render of the same selection included, supersedes the
+        # selection reads already requested (C-R1).
+        self._selection_generation += 1
+        generation = self._selection_generation
+        changed = session_id != self._selection_session
+        self._selection_session = session_id
         if session_id != self._health_selected_session:
             self._health_selected_session = session_id
             self._health_query_generation += 1
@@ -790,7 +815,8 @@ class MainWindow(QMainWindow):
         entry = self._inventory.get(session_id)
         if entry is not None and entry.get("inspection_error"):
             self.ai_bridge.panel.setEnabled(False)
-            self.details.setPlainText(
+            self._selection_shown = None
+            self._set_selection_details(
                 f"세션: {session_id}\n" + _REFUSALS[str(entry["inspection_error"])]
             )
             return
@@ -798,34 +824,110 @@ class MainWindow(QMainWindow):
             # No catalog row yet: show the inventory, never the AI panel for it.
             # Preserve previous edit input, but make every AI/edit control inert.
             self.ai_bridge.panel.setEnabled(False)
-            self.details.setPlainText("\n".join(directory_only_lines(entry)))
+            self._selection_shown = None
+            self._set_selection_details("\n".join(directory_only_lines(entry)))
             return
         try:
-            session = self.library.get_session(session_id)
-            chunks = self.library.chunks(session_id)
+            # GD-24 AP-1: the AI panel loads here; only this call site is guarded.
             self.ai_bridge.selection(session_id)
-        except (KeyError, ValueError, OSError):
+        except _SAFE_READ_ERRORS:
             # Selection is an observation, never permission to resurrect a row
             # deleted between the catalog page and panel load.
-            self.ai_bridge.panel.setEnabled(False)
-            self.details.setPlainText(
-                "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요."
-            )
+            self._disable_panel(reset=session_id != self._selection_shown)
+            self._set_selection_details(_SELECTION_SAFE)
             return
         self.ai_bridge.panel.setEnabled(True)
+        if changed:
+            self._set_selection_details(_SELECTION_PENDING)
+        self._request_selection(generation, session_id)
+
+    def _details_written(self) -> None:
+        if not self._own_details_write:
+            self._details_writes += 1
+
+    def _set_selection_details(self, text: str) -> None:
+        self._own_details_write = True
+        try:
+            self.details.setPlainText(text)
+        finally:
+            self._own_details_write = False
+
+    def _disable_panel(self, *, reset: bool) -> None:
+        panel = self.ai_bridge.panel
+        panel.setEnabled(False)
+        if reset:  # GD-25 P-b: a failed new selection shows no earlier session's content
+            panel.session_id = None
+            panel.show_transcript(None)
+            panel._show_summary(None)
+            panel.versions.clear()
+            panel.summary_candidates.clear()
+
+    def _request_selection(self, generation: int, session_id: str) -> None:
+        self._selection_requested = (generation, session_id, self._details_writes)
+        self._start_selection()
+
+    def _start_selection(self) -> None:
+        """One selection read runs on the reader pool; only the newest request waits."""
+        if self._selection_tasks or self._selection_requested is None or self._closing_requested:
+            return
+        generation, session_id, writes = self._selection_requested
+        self._selection_requested = None
+        task = Task(lambda: self._read_selection(session_id))
+        self._selection_tasks.add(task)
+
+        def complete(value: Any) -> None:
+            self._selection_tasks.discard(task)
+            if self._closing_requested or not a11y.alive(self):
+                return  # closing or destroyed: a late selection result changes nothing
+            self._apply_selection(generation, session_id, writes, value)
+            self._start_selection()
+
+        task.signals.finished.connect(complete, Qt.ConnectionType.QueuedConnection)
+        task.signals.failed.connect(lambda code: complete(None), Qt.ConnectionType.QueuedConnection)
+        # The serial reader pool (closing waits for it), never the recording control pool.
+        self._inventory_pool.start(task)
+
+    def _read_selection(self, session_id: str) -> tuple[Any, Any, Any]:
+        """Worker thread: the selected session's read-only facts."""
+        session = self.library.get_session(session_id)
+        chunks = self.library.chunks(session_id)
+        return session, chunks, self.library.capture_health(session_id)
+
+    def _apply_selection(self, generation: int, session_id: str, writes: int, value: Any) -> None:
+        if generation != self._selection_generation or session_id != self.selected_session():
+            return  # superseded by a newer selection read
+        if writes != self._details_writes:
+            return  # C-R1d: an explicit detail shown after this request keeps the slot
+        if value is None:
+            reset = session_id != self._selection_shown
+            self._disable_panel(reset=reset)
+            self._set_selection_details(_SELECTION_SAFE)  # a failed read leaves no stale detail
+            return
+        session, chunks, health = value
+        self._selection_shown = session_id
         if self._review_details is not None and self._review_details[:2] == (
             session_id,
             session.state_version,
         ):
-            self.details.setPlainText(self._review_details[2])
+            self._set_selection_details(self._review_details[2])
             return
         self._review_details = None
-        self.details.setPlainText(
+        self._set_selection_details(
             f"세션: {session_id}\n녹음 상태: {session.state.value}\n확정 청크: {len(chunks)}\n"
             f"원본 트랙: {', '.join(sorted({item.track_id for item in chunks}))}\n"
-            f"건강 정보: {self.library.capture_health(session_id)}\n\n"
+            f"건강 정보: {health}\n\n"
             "원본 확정과 전사·요약 완료는 별개입니다. 실장비 호환성·무손실은 보장되지 않습니다."
         )
+
+    def _pin_review(self, session_id: str, text: str) -> None:
+        """Show an explicit review result; pin it to the state version only when readable."""
+        try:
+            version = self.library.get_session(session_id).state_version
+        except _SAFE_READ_ERRORS:
+            self._review_details = None  # C-R5: unpinned, the result itself is still shown
+        else:
+            self._review_details = (session_id, version, text)
+        self.details.setPlainText(text)
 
     def _refusal(self, error: Exception) -> dict[str, str] | None:
         if isinstance(error, KeyError):
@@ -921,13 +1023,7 @@ class MainWindow(QMainWindow):
             # Pin this explicit review to the state version; a later read-only
             # inventory result must not overwrite it with generic details.
             self.refresh_sessions()
-            text = "\n".join(recovery_view(result, chunks, health).lines())
-            self._review_details = (
-                session_id,
-                self.library.get_session(session_id).state_version,
-                text,
-            )
-            self.details.setPlainText(text)
+            self._pin_review(session_id, "\n".join(recovery_view(result, chunks, health).lines()))
             self.warning.setText(
                 "복구 결과를 확인하세요. 누락되거나 불확실한 구간은 원본으로 복원되지 않습니다."
             )
@@ -993,13 +1089,7 @@ class MainWindow(QMainWindow):
                 return
             result, chunks, health = value
             self.refresh_sessions()
-            text = "\n".join(finalize_lines(result, chunks, health))
-            self._review_details = (
-                session_id,
-                self.library.get_session(session_id).state_version,
-                text,
-            )
-            self.details.setPlainText(text)
+            self._pin_review(session_id, "\n".join(finalize_lines(result, chunks, health)))
             self.warning.setText(
                 "이미 확정됨 · 건강 판정 보류 · 기존 확정 상태를 유지합니다."
                 if result.get("already_finalized") and result.get("finalized") is False
@@ -1466,24 +1556,40 @@ class MainWindow(QMainWindow):
                 self._alert(
                     "오디오 저장 큐 포화로 유실된 프레임이 있습니다. 건강 정보에 누계를 보존합니다."
                 )
-            try:
-                chunks = [] if self.busy else self.library.chunks(recording.session_id)
-            except _SAFE_READ_ERRORS:
-                chunks = None  # isolated: the sealed total is unknown this tick
-            if chunks is None:
+            epochs = recording.epochs
+            key = (recording.session_id, tuple(sorted(epochs.items())))
+            previous: dict[str, float] | None = None
+            unknown = False
+            if not self.busy:
+                try:
+                    chunks = self.library.chunks(recording.session_id)
+                except _SAFE_READ_ERRORS:
+                    unknown = True  # isolated (X1): the sealed total is unknown this tick
+                else:
+                    previous = {
+                        track: sum(
+                            chunk.frame_count / chunk.format.sample_rate
+                            for chunk in chunks
+                            if chunk.track_id == track and chunk.epoch_id != epochs[track]
+                        )
+                        for track in recording.formats
+                    }
+                    self._captured_cache = (key, previous)
+            if unknown:
                 self.captured.setText("수락된 오디오 (저장 확정과 별개): 확인 불가")
             else:
+                if previous is None:  # C-L: while busy the same capture keeps its sealed time
+                    cached = self._captured_cache
+                    previous = cached[1] if cached is not None and cached[0] == key else {}
                 times = []
-                epochs = recording.epochs
                 for track, fmt in recording.formats.items():
-                    previous = sum(
-                        chunk.frame_count / chunk.format.sample_rate
-                        for chunk in chunks
-                        if chunk.track_id == track and chunk.epoch_id != epochs[track]
-                    )
                     frames = capture_health["tracks"].get(track, {}).get("accepted_frames", 0)
-                    times.append(f"{track} {previous + frames / fmt.sample_rate:.2f}초")
+                    seconds = previous.get(track, 0) + frames / fmt.sample_rate
+                    times.append(f"{track} {seconds:.2f}초")
                 self.captured.setText("수락된 오디오 (저장 확정과 별개): " + " · ".join(times))
+        else:
+            self._captured_cache = None
+            self.captured.setText("수락된 오디오: 없음")
         for track, meter in self.meters.items():
             from recoryn.ui.meter import peak_percent
 
@@ -1516,6 +1622,8 @@ class MainWindow(QMainWindow):
         self._inventory_requested = None
         self._pending_generation += 1
         self._pending_requested = None
+        self._selection_generation += 1
+        self._selection_requested = None
         self.ai_bridge.stop_playback()
         central = self.centralWidget()
         if central is not None:
