@@ -1,6 +1,6 @@
 # G04-F3-HOLD U2 제품 검토 기록
 
-이 단위는 R24까지 runtime7·시험14·문서4=정확25파일이다(`fix-r24/spec-exact25-r24.json` 3aca92e7…, 경로는 R22·R23 spec과 같다). FIX-R25 뒤에는 `tests/integration/test_seal_mutex.py`·`tests/integration/test_deletion_history_races.py`가 더해져 정확27파일이 된다(결정 R29·R30). 결정 R31로 S3-3 문서 2개(`docs/testing/g15-seal-mutex-cases.md`, `docs/testing/gs11-deletion-history-scale-cases.md`)가 U2와 함께 공개되어 공개 경로가 29가 됐다. FIX-R26(결정 R35)은 OBS-AIB-01이 만든 `tests/ui/test_obs_aib_01_ui.py`를 U2 구조에 맞게 고쳐 정확 경로에 더했다(정확 28, 공개 30). FIX-R27(결정 R43)은 UI-S3-AB가 만든 `tests/ui/test_ui_s3a_ui.py`를 같은 방식으로 더해 정확 29가 되고, 공개 경로는 31이다. root 정확 tree gate는 R17~R22 `ddbb909`, R23 `49f257c`, R24 `ad4a7b1` 위에 만들었고(작성자 실행 기준은 FIX-R23·R24도 `ddbb909` + overlay), 공개 때 root가 그때의 main HEAD 위에 공개 경로 31(FIX-R27 뒤 정확 29 + S3-3 문서 2)을 얹는다(25파일 겹침 확인은 당시의 것: `ddbb909` 이후 main·공개 대기 사슬과 겹침0, 2026-12-23T08:18:08Z). 이 판(r6k)의 사실 기준은 지금 main `b4a340d`와 결정 R29~R45이며, U2 공개 시점의 main 위를 전제로 쓴다. FIX-R15까지의 U2 실행 증거는 `cf1e561` 기준 그대로다. 구현은 단계①~④·FIX-R1~R13·FIX-R16~R27이 pA, FIX-R14·R15가 root(D05 직접 작성)다. 비작성자 제품 검토는 pB(r1~r12)와 root 하위 에이전트(FIX-R23 검토 R1, FIX-R24·FIX-R25·FIX-R26·FIX-R27 재확인 R1), 문서 초안 p9/검토 p8, 최종 판정/공개는 root다. 원 r1, 재확인 r2~r12, FIX-R23 검토 R1, FIX-R24·FIX-R25·FIX-R26·FIX-R27 재확인 R1은 서로 다른 후보 hash의 기록이며 원 S1/S2 발견·실패를 후속 판정으로 덮지 않는다. G04-F3-HOLD의 OPEN_S2는 공개 tree·같은 SHA CI 성공 뒤 다음 단위의 종결 기록 전까지 유지한다.
+이 단위는 R24까지 runtime7·시험14·문서4=정확25파일이다(`fix-r24/spec-exact25-r24.json` 3aca92e7…, 경로는 R22·R23 spec과 같다). FIX-R25 뒤에는 `tests/integration/test_seal_mutex.py`·`tests/integration/test_deletion_history_races.py`가 더해져 정확27파일이 된다(결정 R29·R30). 결정 R31로 S3-3 문서 2개(`docs/testing/g15-seal-mutex-cases.md`, `docs/testing/gs11-deletion-history-scale-cases.md`)가 U2와 함께 공개되어 공개 경로가 29가 됐다. FIX-R26(결정 R35)은 OBS-AIB-01이 만든 `tests/ui/test_obs_aib_01_ui.py`를 U2 구조에 맞게 고쳐 정확 경로에 더했다(정확 28, 공개 30). FIX-R27(결정 R43)은 UI-S3-AB가 만든 `tests/ui/test_ui_s3a_ui.py`를 같은 방식으로 더해 정확 29가 되고, 공개 경로는 31이다. root 정확 tree gate는 R17~R22 `ddbb909`, R23 `49f257c`, R24 `ad4a7b1` 위에 만들었고(작성자 실행 기준은 FIX-R23·R24도 `ddbb909` + overlay), 공개 때 root가 그때의 main HEAD 위에 공개 경로 31(FIX-R27 뒤 정확 29 + S3-3 문서 2)을 얹는다(25파일 겹침 확인은 당시의 것: `ddbb909` 이후 main·공개 대기 사슬과 겹침0, 2026-12-23T08:18:08Z). 이 판(r6k)의 사실 기준은 지금 main `b4a340d`와 결정 R29~R45이며, U2 공개 시점의 main 위를 전제로 쓴다. FIX-R15까지의 U2 실행 증거는 `cf1e561` 기준 그대로다. 구현은 단계①~④·FIX-R1~R13·FIX-R16~R27이 pA, FIX-R14·R15가 root(D05 직접 작성)다. 비작성자 제품 검토는 pB(r1~r12)와 root 하위 에이전트(FIX-R23 검토 R1, FIX-R24·FIX-R25·FIX-R26·FIX-R27 재확인 R1), 문서 초안 p9/검토 p8, 최종 판정/공개는 root다. 원 r1, 재확인 r2~r12, FIX-R23 검토 R1, FIX-R24·FIX-R25·FIX-R26·FIX-R27 재확인 R1은 서로 다른 후보 hash의 기록이며 원 S1/S2 발견·실패를 후속 판정으로 덮지 않는다. G04-F3-HOLD는 종결 단위 G04-F3-HOLD-CLOSURE의 기준 대조로 CLOSED다(결정 R50).
 
 검토 세션 기록: r1~r6은 D04 당시 w5:pB의 Codex 세션이 썼다. r7~r12는 D06(2026-12-22)에 따라 같은 pane의 다른 세션인 Claude 세션 w5:pB가 썼다. r7이 본 변경의 작성자(R12/R13 pA, R14/R15 root)와 r8~r12가 본 FIX-R16~R22의 작성자(pA)는 모두 검토 세션과 다른 세션이다. FIX-R23 검토 R1과 FIX-R24·FIX-R25·FIX-R26·FIX-R27 재확인 R1은 root(rcy-claude04)의 하위 에이전트가 맡았고, 작성자 pA와 다른 세션이다. 그러나 같은 모델(Claude) 사이의 검토는 D06 예외로 기록한다. 이 검토는 인간 전문가나 실장비 검증을 대체하지 않는다. 이 머리말의 초안 작성자도 같은 pane(w5:p9)의 다른 세션이다(final은 이전 Codex 세션, r3~r6은 D06 새 Claude 세션).
 
@@ -57,7 +57,7 @@
   - 정확1 QA: `qa-exact1-r1/qa.json` 8a56a460… 31239 passed.
   - 비작성자 검토: pA R1 `review-pa-r1/report.md` f681a052… CHANGES_REQUESTED(S3 3: AUD-R1-01 fail 제외, -02 조건·1회 수치, -03 8 s 표기) → R2 `review-pa-r2/report.md` 959f2a67… ACCEPTABLE(모두 CLOSED).
   - 공개 후보: 첫 후보 `0174143`에 대한 문서 검토 p8 R1 bb91a074…(S3 2) 뒤 정정한 새 후보 `fb6c500`(parent `cf1e561`, 3파일)을 R2 3ab5a31a…가 ACCEPTABLE로 판정했다. 그 commit이 main `fb6c500`으로 공개됐다(parent `cf1e561`, 3파일, root 공개 기록 fleet 2026-12-22T17:38:59Z, 같은 SHA 후보 CI `51096229121` success3).
-- 정확25 QA `build/g04-f3-hold-u2-implementation/fix-r15/qa-exact25-r1`: 정적 단계 뒤 메모리 부족으로 강제 중단(RESOURCE, fleet 2026-12-22T15:01:39Z 진행 기록·15:15:32Z 자원 기록), 재실행하지 않았다. FIX-R16부터는 로컬 정확 tree QA 대신 root가 정확 tree gate를 원격 CI로 돌렸다: R16 `2e38575` run 51139185635(core3.11 FAIL depth-4 timeout, core3.13 success), R17 `fb55c83` run 51224546720(core3.11 FAIL depth-4 10분 한도·job 120분 취소, core3.13·optional success), R19 `f94c67f`(core3.11 FAIL G17-C-067~069), R20 `101b1ea`(success3), R21 `18f9ca0`(core3.11 FAIL G17-C-076 actor ready timeout·C-077·078 FileExistsError 연쇄, core3.13 success), R22 `9135500`(core3.11·optional success, core3.13 FAIL GS06-W-020: `register_chunk` commit의 `_PermitExpired`로 녹음 저장 중단, U2가 들여온 경로). 이에 따라 root는 U2를 HOLD로 되돌렸다(2026-12-23T09:06:27Z). 그 뒤 R23 `4998604`(parent main `49f257c`, run 51318040331: core3.11 1건 실패 GS11-H-029, core3.13·optional success → 결정 R28의 U2P-R-25, 결정 R30이 S1·분류 B로 정함), R24 `e7d0aa5`(parent main `ad4a7b1`, run 51366883333: core3.11·3.13 모두 같은 15건 실패, optional success → 결정 R29의 U2P-R-26·27)다. FIX-R25의 새 gate는 R25 `813f35b`(parent main `44fa342`, 27경로)였고, 그 CI는 실패했다(run 51432264067, 결정 R34). FIX-R26의 새 gate는 R26 `26dfadc`(parent main `a108589`, 28경로)였고, 그 CI는 실패했다(run 51461380149, 결정 R42). FIX-R27의 새 gate는 R27 gate `810bec5`(parent main `b4a340d`, 29경로)이고, 그 CI는 [공개 대기]다.
+- 정확25 QA `build/g04-f3-hold-u2-implementation/fix-r15/qa-exact25-r1`: 정적 단계 뒤 메모리 부족으로 강제 중단(RESOURCE, fleet 2026-12-22T15:01:39Z 진행 기록·15:15:32Z 자원 기록), 재실행하지 않았다. FIX-R16부터는 로컬 정확 tree QA 대신 root가 정확 tree gate를 원격 CI로 돌렸다: R16 `2e38575` run 51139185635(core3.11 FAIL depth-4 timeout, core3.13 success), R17 `fb55c83` run 51224546720(core3.11 FAIL depth-4 10분 한도·job 120분 취소, core3.13·optional success), R19 `f94c67f`(core3.11 FAIL G17-C-067~069), R20 `101b1ea`(success3), R21 `18f9ca0`(core3.11 FAIL G17-C-076 actor ready timeout·C-077·078 FileExistsError 연쇄, core3.13 success), R22 `9135500`(core3.11·optional success, core3.13 FAIL GS06-W-020: `register_chunk` commit의 `_PermitExpired`로 녹음 저장 중단, U2가 들여온 경로). 이에 따라 root는 U2를 HOLD로 되돌렸다(2026-12-23T09:06:27Z). 그 뒤 R23 `4998604`(parent main `49f257c`, run 51318040331: core3.11 1건 실패 GS11-H-029, core3.13·optional success → 결정 R28의 U2P-R-25, 결정 R30이 S1·분류 B로 정함), R24 `e7d0aa5`(parent main `ad4a7b1`, run 51366883333: core3.11·3.13 모두 같은 15건 실패, optional success → 결정 R29의 U2P-R-26·27)다. FIX-R25의 새 gate는 R25 `813f35b`(parent main `44fa342`, 27경로)였고, 그 CI는 실패했다(run 51432264067, 결정 R34). FIX-R26의 새 gate는 R26 `26dfadc`(parent main `a108589`, 28경로)였고, 그 CI는 실패했다(run 51461380149, 결정 R42). FIX-R27의 새 gate는 R27 gate `810bec5`(parent main `b4a340d`, 29경로)이고, 그 CI(run 51481310133)는 성공했다(core3.11·core3.13 각 32,585 passed, optional-runtime success, 결정 R48). U2 공개 commit `d11b5ae`의 같은 SHA CI(run 51485765182)는 성공했다(core3.11·core3.13 각 32,585 passed, optional-runtime success, 결정 R49).
 - 문서 검토: final 단계에서 1단계 `build/g04-f3-hold-u2-docs-review/report.md` 04362291… ACCEPTABLE OPEN0(조립 전 후보3건·행 조각·메시지)과 2단계 `recheck-p2.md` e6daf44a… ACCEPTABLE OPEN0(최종 문서 delta와 원문 조립, fleet 2026-12-03T05:38Z)이 있었다. r3 초안은 p8 `r3-d06-review-p8.md` b843c012… CHANGES_REQUESTED(S2 2/S3 11)였고, r4·r4b는 p8 재확인 `r4-d06-review-p8.md` ee5f1d71… CHANGES_REQUESTED(S3 8)였다. r5(`build/g04-f3-hold-u2-docs/r5/report.md` 9c3a2044…)가 그 발견을 처리했고, r5의 검토는 FIX-R23 결정 뒤로 미뤄졌다. r6은 그 위에 FIX-R23·R24 결과와 r5 뒤 공개된 단위의 배정표 행을 더했고, root 하위 에이전트 검토(`build/g04-f3-hold-u2-docs-review/r6-root/report.md` ee66f880…)에서 ACCEPTABLE S3 3이었다. r6b(`203d5b9b…`)가 그 셋을 고쳤고(결정 R28), r6c(`e31f5bf0…`)는 R24 gate CI와 결정 R29·R30을, r6d(`f58dd458…`)는 FIX-R25 결과·재확인, 결정 R31과 S3-3 문서 항목을 더했다. r6d는 root 하위 에이전트 검토(`build/g04-f3-hold-u2-docs-review/r6d-root/report.md` f078b500…)에서 ACCEPTABLE S3 5였고, r6e가 결정 R32대로 반영했다. r6f는 결정 R33의 네 구절을 고쳤고, r6g는 R25 gate CI와 결정 R34~R36, FIX-R26을 더했으며, r6h는 결정 R37대로 남은 현재형 문장을 고쳤고, r6i는 결정 R38대로 세 구절을 고쳤으며(결정 R39 수락), r6j는 R26 gate CI 실패와 결정 R40~R44, FIX-R27과 그 재확인을 더했고, 이 판(r6k)은 결정 R45대로 두 구절을 고친다. 앞선 판정들은 이 판의 검토를 대신하지 않는다.
 
 ## 제품 판정과 root 제품 후보 인수
@@ -125,6 +125,43 @@ root는 r4 판정과 FIX-R5 report f706ed4e…/seal04a27072…를 근거로 `fix
 마지막 결속 재확인: `build/g04-f3-hold-u2-implementation/fix-r27/review-root-r1/report.md` / raw SHA256 `747b5b9ae6aeef3294dcf687056ab1a8356a4819ed2796fd3035a7ddf7c339c6` / 첫 상태 ACCEPTABLE. recheck-r8~r12와 FIX-R23 검토 R1·FIX-R24 재확인 R1·U2P-R-25 분석·FIX-R25 재확인 R1·U2P-R-28·29 분석·FIX-R26 재확인 R1·U2P-R-30·31 분석·FIX-R27 재확인 R1은 위 원문 수록 계획에 따라 root가 공개 때 덧붙였다(머리 라벨 R8~R20).
 
 
+
+## G04-F3-HOLD 종결 기록(G04-F3-HOLD-CLOSURE)
+
+- **상태:** CLOSED(결정 R50). 기준 대조 원본은 `build/g04-f3-hold-closure/criteria.md`(로컬 보존)다.
+- **공개:** U2 공개 commit `d11b5ae`(parent main `b4a340d`, tree `4356db19`, 31경로), main b4a340d..d11b5ae fast-forward, 2026-12-24T03:05:57Z.
+
+| 기준 | 출처 | 대조 |
+| --- | --- | --- |
+| K-01 관리 transaction을 root mutex 밖으로(배정표의 'A 경계 재설계', 선택지 결정의 방향 B) | 배정표 G04-F3-HOLD 행, 선택지 결정 `0f355ce2…` (0) | 관리 전용 M lane과 소유 connection, 준비/게시 분리, capture 우선 arbiter가 runtime7에 들어갔다(경계 문서 '문제와 유지 계약'·'lane·grant·rank'). |
+| K-02 축소판 금지: capture 경로가 관리 DB 작업을 기다리지 않음, 건강은 bounded, 등록은 재검사·FIFO·원 ACK | 선택지 메모 `4cfe5f98…` §2 B | readonly R lane fallback, try-only 건강 쓰기, 등록 재검사와 seal FIFO, 원 ACK. 남는 것은 U2-OBS-2(소비자 건강 fence)이며 DEF-G15-R1이 맡는다. |
+| K-03 유지 계약: PER_BLOCK·synchronous FULL·원 ACK·F3 동시 관리, queue 확대·BATCHED·내구성 완화·capture 수 제한 없음 | 선택지 결정 (1), 설계 판정 `d3e2422f…` (2) | 유지했다. root가 승인한 예외는 U2-AM2(seal FIFO 4→5)와 결정 R26·R27의 U2-D06(capture 등록의 COMMIT 전 대기 기한) 둘이다. |
+| K-04 관리 기여 Δ≤1.5초, E_max, 필요 F≤FIFO | U1 판정 `53a719f2…`, 설계 판정 `d3e2422f…` (1) | I09·I10이 실행마다 `PERFORMANCE_DELTA_EXCEEDS_1_5`·`PERFORMANCE_FIFO_INSUFFICIENT`로 단언한다(r 재배정·clamp 없음). 공개 commit CI가 이 행을 포함한다. |
+| K-05 예산 밖 저장 지연은 정직한 거부·QUEUE_DROP 회계 | 설계 판정 `d3e2422f…` (2) | I11 4초 한계 실험: QUEUE_DROP·거부를 기록하고 수락분 보존과 drain 뒤 실제 ACK를 확인한다. 무손실 PASS로 세지 않는다. |
+| K-06 원 증상의 기전 고정(원 CI 3.54초/213블록, 진단 commit 4초/153블록) | 배정표 G04-F3-HOLD 행 | I 가족 14행이 관리 BEGIN/UPDATE/COMMIT barrier 동안 PCM과 readonly 진행, 실제 worker ACK·건강 부채를 판정한다. |
+| K-07 U1 격리 입증 | 설계 채택 `cc33868e…` | U1 PARTIAL(pA), p8 ACCEPTABLE, root 판정 `53a719f2…`. U1이 남긴 미입증 항목은 U2 formal 89행(기능86+감사3)과 D 가족이 다룬다. |
+| K-08 독립 검토 | 배정표 G04-F3-HOLD 행 | pB r1~r12(r12 ACCEPTABLE 조건부 OPEN0)와 root 하위 에이전트의 FIX-R23 검토·FIX-R24~R27 재확인이 모두 ACCEPTABLE이고, U2P-R-01~30이 닫혔다. 같은 모델 사이 검토(D06 예외)이며 인간 전문가·실장비 검증을 대신하지 않는다. |
+| K-09 B안(시험 시간 분리)이나 CI 성공만으로 종결하지 않음 | 배정표 G04-F3-HOLD 행, `docs/reviews/g04-f3-ci-fix-review.md` | 이 종결의 근거는 K-01~K-08의 제품·시험 변경과 검토다. CI는 필요조건(K-11)으로만 쓴다. |
+| K-10 G15 기존 청크 seal root 축소는 근거가 아님 | 배정표 G04-F3-HOLD 행 | 근거로 쓰지 않았다. G15 계약(정상 append당 SQLite 연결 0)은 U2-AM3로 유지했다. |
+| K-11 정확 tree·같은 SHA CI 성공 | 선택지 결정 (4), 설계 채택, 경계 문서 | R27 gate `810bec5` CI run 51481310133 success3, 공개 commit `d11b5ae` CI run 51485765182 success3. |
+| K-12 기한: G3 성능 예산 게이트·v1 release candidate 전 | 배정표 G04-F3-HOLD 행 | 기한 안이다. |
+
+**이 종결이 닫지 않는 것:**
+
+- FIX5 저장 계층 한계(writer seal/fsync, 예산 밖 저장 지연)와 원 CI 3.54초의 직접 원인(I/O·선점) 판별
+- 실장비·HDD·백신·전원 장애·음성·모델 검증(NOT RUN)
+- 후속:
+  - DEF-G15-R1: U2-OBS-2 소비자 건강 쓰기의 끈적한 fence(COMMIT 뒤 건강 root 재획득 상한)
+  - DEF-G15-R3: 긴 대기 중 seal FIFO·capture queue 포화의 손실 계수와 고지
+  - DEF-FINALIZE-RECEIPT: 관리 finalize 경로의 삭제 이력 수신증 갱신
+  - CI-TIMING-OBS-04: G17 stage-13 actor의 하네스 신호 없음(진단·분류는 CI-TIMING-04-FIX)
+  - CI-TIMING-OBS-05: isolation 시험 D08 fence-first 순서 단언의 하네스 시간 경쟁(G-P08b 공개 뒤, 담당 p8)
+  - G17-C-STAGE14: stage 14 pcm·journal 사이 결정적 kill 행
+  - OBS-U2-M2-ABORT: UI 변이 M2의 native abort 관찰(제품 결함 미확인)
+  - DEF-U2-U24MC-SENSITIVITY: U24-M·C 단언의 느린 host 민감도
+  - DEF-U2-PR12-ROWS: COMMIT 전 정체 두 경로의 행 고정
+  - DEF-U2-DHR-COMMENT: deletion history races 시험의 journal_meta 주석
+  - U2P-PERF-01: P3~P5 추가 성능 정리(독립 안전 검토가 붙는 별도 단위)
 
 ## Product review R1 - verbatim
 

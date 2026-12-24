@@ -226,8 +226,9 @@ def test_live_writer_admission_has_an_independent_claim_defense(tmp_path: Path) 
 
 
 # 관리 귀속 보유 = 전체 root 보유 - 그 안의 실제 SQLite 호출 시간이다.
-# 상한0.5초는 유지한다. SQLite 대기와 그 동안의 queue drop은 저장 계층 S2
-# G04-F3-HOLD의 미해결 위험이며 이 시험 정정으로 해결됐다고 보지 않는다.
+# 상한0.5초는 유지한다. 이 시간 분리는 G04-F3-CI-FIX의 시험 정정(B안)이며 제품 수정이
+# 아니다. 저장 계층 S2 G04-F3-HOLD(관리 commit이 root를 쥠)는 U2(공개 d11b5ae)가
+# 고쳐 결정 R50으로 CLOSED다. 예산 밖 저장 지연·queue drop은 FIX5 저장 계층 한계로 남는다.
 # 전체 보유50ms 이상은 SQLite 분리 값과 함께 계속 기록한다.
 MANAGEMENT_HOLD_LIMIT_SECONDS = 0.5
 
@@ -448,7 +449,8 @@ def test_management_never_blocks_another_recording(
 
     실제 SQLite 호출 시간을 뺀 관리 귀속 보유 상한은 MANAGEMENT_HOLD_LIMIT_SECONDS다.
     전체50ms 이상은 SQLite 분리 값과 함께 long_holds에 계속 기록한다.
-    저장 계층 S2 G04-F3-HOLD의 대기·queue drop 위험은 해결되지 않았다.
+    저장 계층 S2 G04-F3-HOLD는 U2(공개 d11b5ae)로 결정 R50에서 CLOSED다.
+    예산 밖 저장 지연·queue drop은 FIX5 저장 계층 한계로 남는다.
     """
     root = tmp_path / "library"
     with Library(root) as library:
