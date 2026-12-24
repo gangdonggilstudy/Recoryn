@@ -117,6 +117,15 @@ def sync(stream):
   if target and (stage==4 and name=='audio.pcm' or stage==7 and name=='blocks.jsonl'):checkpoint()
 patch.setattr(chunks,'sync',sync)
 
+def open_cut(path):
+ # G17-C-STAGE14: IOTrace calls this with root held, before the 'xb' open. Only the
+ # journal creation of the armed sequence-1 writer cuts: its audio.pcm exists (0 B).
+ if path.name!='blocks.jsonl':return
+ with freeze:
+  info=info_for(path)
+  if armed and info['sequence']==1:checkpoint()
+if stage==14:io.open_hook=open_cut
+
 original_publish=ChunkWriter._publish
 def publish(self):
  with freeze:
@@ -269,6 +278,9 @@ def _checkpoint_attempt(artifact, tracks, stage):
 
 
 C = list(product((1, 2), range(1, 14), ("kill", "sync-prefix", "tear")))
+# G17-C-STAGE14 (decision-r21 T2): the deterministic kill between this writer's audio.pcm
+# and blocks.jsonl creation, appended as G17-C-079..084 (no existing ID renumbered).
+C14 = list(product((1, 2), (14,), ("kill", "sync-prefix", "tear")))
 
 
 T1_REFUSAL = "T1: a writer with journaled records lost audio.pcm or blocks.jsonl"
@@ -313,13 +325,32 @@ def crash_expectations(root, observed, tracks, persistence):
     return expected, optional
 
 
-@pytest.mark.parametrize("tracks,stage,persistence", C, ids=[f"G17-C-{i:03}" for i in range(1, 79)])
+def assert_stage14_landing(root, observed):
+    """G17-C-079..084: the cut landed between audio.pcm and blocks.jsonl of one writer.
+
+    The single consumer thread stops at the cut, so the other track's sequence-1 writer is
+    never created; exactly one sequence-1 writer exists, with an empty audio.pcm only."""
+    targets = [info for info in observed["writers"] if info["sequence"] == 1]
+    assert len(targets) == 1, targets
+    target = targets[0]
+    location = root / target["location"]
+    assert (location / "audio.pcm").stat().st_size == 0
+    assert not (location / "blocks.jsonl").exists()
+    assert (target["records"], target["pcm_sync"], target["journal_sync"]) == ([], 0, 0)
+    assert target["descriptor_sync"] is False and target["cataloged"] is False
+
+
+@pytest.mark.parametrize(
+    "tracks,stage,persistence", C + C14, ids=[f"G17-C-{i:03}" for i in range(1, 85)]
+)
 def test_strict_crash_prefix_recovery_and_no_original_overwrite(
     tmp_path, checkpoints, tracks, stage, persistence
 ):
     source, observed = checkpoint_image(checkpoints, tracks, stage)
     root = tmp_path / "copy"
     shutil.copytree(source, root)
+    if stage == 14:
+        assert_stage14_landing(root, observed)
     expected, optional = crash_expectations(root, observed, tracks, persistence)
     for values in expected.values():
         values.sort()
@@ -330,8 +361,13 @@ def test_strict_crash_prefix_recovery_and_no_original_overwrite(
         if p.is_file() and p.name in {"audio.pcm", "blocks.jsonl", "descriptor.json"}
     }
     with Library(root) as library:
-        library.recover_session("s")
+        result = library.recover_session("s")
         recovered = library.chunks("s")
+        if stage == 14:  # the empty staging is quarantined and reported, never adopted
+            assert result["quarantined"] == 1
+            assert result["warnings"].count("INVALID_STAGING") == 1
+            counts = {t: sum(c.track_id == t for c in recovered) for t in expected}
+            assert counts == {t: 1 for t in expected}
         for track, sequences in expected.items():
             saved = sorted(
                 (c for c in recovered if c.track_id == track), key=lambda c: c.first_sequence
@@ -343,7 +379,10 @@ def test_strict_crash_prefix_recovery_and_no_original_overwrite(
             assert sum(c.frame_count for c in saved) * 2 == len(actual)
         assert all((root / p).read_bytes() == data for p, data in originals.items())
         first = [(c.chunk_id, c.sha256, c.frame_count) for c in recovered]
-        library.recover_session("s")
+        again = library.recover_session("s")
+        if stage == 14:
+            assert again["quarantined"] == 1
+            assert again["warnings"].count("INVALID_STAGING") == 1
         assert [(c.chunk_id, c.sha256, c.frame_count) for c in library.chunks("s")] == first
         assert all((root / p).read_bytes() == data for p, data in originals.items())
         health = library.capture_health("s")

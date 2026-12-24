@@ -1092,3 +1092,105 @@ all: line=93.94%/85% branch=88.60%/80% PASS
 전체 실행 증거는 같은 `build/g17c-evidence-c4b2ad9918/`의 `full-start.json`, `full.log`, `full.xml`, `full-result.json`, `coverage.json`, `check-coverage.log`, `final-audit.json`, `delivery-hashes.json`이다. 문서의 기존 내용은 LF 기준 prefix로 보존했고, 최종 결과 절 추가 후 제품·시험 설정 두 파일은 검증 사본과 그대로 일치한다.
 
 G17R-06의 작성자 수정 결과를 제출하며, 독립 검토와 최종 수용은 C00/검토자에게 남긴다. 이 단위는 제품 저장 경로·PER_BLOCK 내구성·처리량을 변경하지 않았다. G17R-05의 트랙별 미상 판정 보강은 기존 C00 결정대로 G-P17b 후속이며, 이번 시험 결함 수정의 범위에 섞지 않았다. G-P17c 제출 뒤 GS-P11a 준비로 돌아가되, `app/recording.py`는 GS-P06 푸시 신호 조건을 지킨다.
+
+## 24. G17-C-STAGE14 — pcm과 journal 생성 사이의 결정적 kill
+
+### 24.1 범위·근거·기준
+
+- **판정:** `build/g04-f3-hold-u2-scope/decision-r21.json` T2. U2 FIX-R21의 T1(기록 0건 writer 허용)은 경쟁이 날 때만 실행되는 분기였다. 이 단위가 그 상태를 결정적인 crash checkpoint로 만든다.
+- **작성:** 경우의 수 초안·봉인·구현 rcy-claude-p9(root r96·r147). 초안 비작성자 검토는 rcy-claude-p8 R1(ACCEPTABLE S3 3)이다. 봉인본은 `build/g17-c-stage14/impl/case-space-sealed.md`이고 코드보다 먼저 썼다(2026-12-23T22:10:24Z).
+- **기준:** U2 R25 정확 tree gate `813f35b`. 이 시험 파일은 U2 경로 집합 안이므로 공개는 U2 공개 뒤다.
+- **바꾼 것:** 이 시험 파일(+42/−3)과 이 절뿐이다. 제품 변경은 0이다. §6·§7.2·§15.3의 표는 고치지 않는다(append-only).
+
+### 24.2 stage 14의 cut
+
+- **cut:** 대상 writer의 `ChunkWriter._open`이 `audio.pcm`을 만든 뒤, `blocks.jsonl`의 `open_file` 직전이다. 대상 staging에는 크기 0인 `audio.pcm`만 있고 journal 기록은 0건이다.
+- **hook:** child는 stage 14에서만 기존 `IOTrace.open_hook`에 `open_cut`을 건다.
+  - `IOTrace.open`은 `"xb"` 생성마다 root mutex 보유를 단언한 뒤, 원래 open 전에 hook을 부른다.
+  - `open_cut`은 `blocks.jsonl`이 아니면 바로 돌아간다. armed이고 그 writer의 sequence가 1이면 `freeze` 안에서 `checkpoint()`를 부른다.
+  - stage 1~13에서는 hook을 걸지 않으므로 그 동작은 그대로다.
+- **결정성:**
+  - cut은 `write_fence` 본문(root mutex 보유) 안이다.
+  - 소비자는 세션당 한 thread라, cut이 그 thread를 멈추면 다른 트랙의 sequence-1 writer는 만들어지지 않는다.
+  - 그래서 kill 시점의 상태가 하나로 정해진다: 대상 staging에 빈 `audio.pcm`, sequence 0 chunk는 catalog된 그대로다.
+- **persistence:** stage 14에서 kill·sync-prefix·tear는 무작동이다. 대상은 T1 분기로 persistence 전에 빠지고, sequence 0 writer는 모든 sync가 끝나 있다. 세 값은 family의 균일한 곱을 지키려고 둔다.
+
+### 24.3 행과 분모
+
+| ID | tracks | stage | persistence |
+| --- | --- | --- | --- |
+| G17-C-079 | 1 | 14 | kill |
+| G17-C-080 | 1 | 14 | sync-prefix |
+| G17-C-081 | 1 | 14 | tear |
+| G17-C-082 | 2 | 14 | kill |
+| G17-C-083 | 2 | 14 | sync-prefix |
+| G17-C-084 | 2 | 14 | tear |
+
+- 기존 `G17-C-001..078`은 재번호하지 않는다. 시험의 `C` 목록 뒤에 `C14`를 덧붙였다.
+- **C 계획 분모:** 156 → 168이다(모드2 × 트랙2 × checkpoint14 × persistence3). 17a는 84(001..084), 17b는 84(085..168, 예정)다.
+- **실행:** 17a C 실행 78 → 84, 실제 kill 26 → 28이다. 이 모듈의 수집 node는 122 → 128이다.
+- **봉인 대비 추록:** 봉인본 §4는 모듈 node를 120 → 126으로 적었다. 실제는 122 → 128이다. C 78·media fault 42에 FIX-R22의 `G17-T1-NEG` 2행이 더해진 수이고, 초안이 인용한 §15.3의 120에는 그 2행이 없었다.
+- **ID 산식(r2, pB PB-C14-01):** 개수 식과 별개로 기대 ID는 아래 순서로 만든다. tracks = (1, 2), C01..C14는 checkpoint 1..14, p = (kill, sync-prefix, tear)다. `product`는 왼쪽 축이 바깥이다.
+  - **17a C:** `product(tracks, C01..C13, p)` → `G17-C-001..078`, 이어서 `product(tracks, C14, p)` → `G17-C-079..084`다.
+    - C01..C13 행의 번호는 `1 + 39·(트랙 − 1) + 3·(지점 − 1) + p순번`이다.
+    - C14 행의 번호는 `79 + 3·(트랙 − 1) + p순번`이다.
+    - p순번은 kill 0, sync-prefix 1, tear 2다.
+  - **17b C:** 17b 단위가 정한다. 같은 모양을 따른다면 17a 산식을 84만큼 밀어 `085..162`(C01..C13)와 `163..168`(C14)이다. §6 원래 산식의 17b `079..156`은 쓰지 않는다. 그 앞부분이 17a stage 14의 `079..084`와 겹치기 때문이다.
+  - 시험의 `C + C14` 순서(`enumerate(..., 1)`)가 84행 모두 이 산식과 같음을 따로 확인했다(`build/g17-c-stage14/impl/r2/id-audit.json`).
+- **상위 계획 분모 새 값(r2):**
+
+  | 위치 | 이전 | 새 값 |
+  | --- | --- | --- |
+  | §6 C 행 | 156(17a 78 / 17b 78) | 168(17a 84 / 17b 84) |
+  | §6 CI 의미 행 합계 | 2,608 = 1,164 + 1,444 | **2,620 = 1,170 + 1,450** |
+  | §6 전체 식별 행 | 2,644 = 2,608 + 측정 20 + 외부 16 | 2,656 = 2,620 + 측정 20 + 외부 16 |
+  | §7.2 C 지점 | 13지점, 실제 kill 52행·모델 모사 104행 | 14지점, 실제 kill 56행·모델 모사 112행 |
+  | §15.3 C 행·합계 | C 78, 1,164 = unit 32 + fencing 152 + crash 120 + property 860 | C 84, 1,170 = unit 32 + fencing 152 + **crash 126** + property 860 |
+
+  - kill 56 = 모드 2 × 트랙 2 × 지점 14이고, 모사 112 = 모드 2 × 트랙 2 × 지점 14 × 모사 2(sync-prefix·tear)다. 17b 몫(kill 28·모사 56)은 계획이고 아직 실행하지 않았다.
+- **§6·§7.2·§15.3의 해당 수는 §24.3이 대체한다.** §12·§13과 §15.4 이후에도 2,608·1,164가 나온다. 그것은 그 시점의 승인 질문과 감사 기록이므로 고치지 않으며, 지금 값은 위 표를 따른다.
+
+### 24.4 손 기대(각 stage-14 행)
+
+| 항목 | 기대 |
+| --- | --- |
+| cut 착지(복구 전) | snapshot의 sequence-1 writer가 정확히 1개다. 그 location에 크기 0 `audio.pcm`이 있고 `blocks.jsonl`은 없다. `records == []`, `pcm_sync == journal_sync == 0`, `descriptor_sync`·`cataloged`는 거짓이다 |
+| 기대 sequence | 트랙마다 `[0]`(대상은 T1 분기로 제외) |
+| 복구 결과 | 1차·2차 `recover_session` 모두 `quarantined == 1`이고 `INVALID_STAGING` 경고가 정확히 1개다. 빈 staging은 격리·보고되며 조용히 무시되지 않는다 |
+| 청크 수 | 트랙마다 복구된 chunk가 1개다 |
+| 원본 접두·frame | 기존 C 행과 같다(트랙마다 sequence 0 payload, frame 합 일치) |
+| 덮어쓰기 0 | 대상의 크기 0 `audio.pcm`을 포함한 모든 원본이 1차·2차 복구 뒤 bytes 그대로다. 읽기가 존재도 함께 본다 |
+| 재복구 멱등·건강 | 기존 C 행과 같다 |
+
+- **복구 결과의 근거:** 복구는 journal 없는 staging에서 `scan_prefix`가 `blocks.jsonl`을 열다 `FileNotFoundError`를 내고, staging 루프가 `(ValueError, OSError)`로 잡아 `INVALID_STAGING`으로 격리한다. 파일은 건드리지 않는다.
+- **청크 수:** 0 frame chunk 채택을 막는 값싼 단언이다. 지금 제품은 빈 writer의 seal을 거부하므로 이 단언 하나로만 잡히는 실현 가능한 변이는 두지 않았다.
+
+### 24.5 결과(작성자, 이 PC, `git archive 813f35b` + 후보 시험)
+
+| 실행 | 결과 |
+| --- | --- |
+| 새 6행(LF) | 6 passed(2.7초, kill 2회) |
+| BASE 모듈(LF) | 122 passed |
+| 후보 모듈 LF / CRLF | 128 passed / 128 passed(C 84, media fault 42, T1-NEG 2) |
+| ruff check·format(이 시험 파일) | 통과 |
+
+**변이(새 6행, 각 1회).** 모두 6행 전부에서 실패했고, 실패 위치가 지정 단언이다.
+
+| 변이 | 주입 | 실패 위치 |
+| --- | --- | --- |
+| MS14-1 | 복구가 journal 없는 staging을 격리·경고 없이 건너뜀 | `quarantined == 1`(0 == 1) |
+| MS14-2 | 복구가 격리한 staging의 `audio.pcm`을 지움 | 덮어쓰기 0의 `read_bytes`(FileNotFoundError) |
+| MS14-3 | 복구 루프의 예외 처리를 `ValueError`로 좁힘 | `recover_session`(FileNotFoundError가 밖으로 나옴) |
+| MS14-4 | `_open`이 journal을 pcm보다 먼저 만듦 | cut 착지(`audio.pcm` 없음) |
+| MS14-5 | 시험이 cut을 대상의 첫 journal write로 옮김(journal open 뒤) | cut 착지(`audio.pcm` 크기 8) |
+| MS14-6 | 시험 oracle에서 T1 분기 제거 | `crash_expectations`의 `journal.stat()`(FileNotFoundError) |
+
+- MS14-4~6(시험 자체 점검)도 6행 모두 실패했다.
+- 기존 C 78행과 T1-NEG 2행은 BASE·후보 모두 통과다.
+
+### 24.6 남는 것
+
+- 전체 suite·coverage는 HEAVY 요청이다(이 단위는 가벼운 실행만 했다).
+- 17b(batch) stage 14는 이 단위 밖이다.
+- 실제 전원 차단에서 디렉터리 entry·파일 생성 순서가 어떻게 남는지는 외부 게이트다. stage 14는 프로세스 kill만 다룬다.
+- U2 공개 HEAD에서 이 시험 파일이나 `chunks.py`가 바뀌면 다시 대조한다.
