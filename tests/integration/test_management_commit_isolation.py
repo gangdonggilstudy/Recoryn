@@ -146,6 +146,11 @@ def _d08_order(library, recorder, order):
       health COMMIT is held after it returned until the test owns root (the production
       race at the test's root acquisition, forced): the product publishes the fence
       before any marking, every marking is refused: committed RECORDING/1.
+      CI-TIMING-05-FIX (PB-R1P-03 (a); design from p8's DEF-G15-R1 work
+      build/def-g15-r1/work/edit_isolation.py): the sealer's admission stall may still come
+      first (its 1.0 s limit counts from before the proof cut, and the test waits for the
+      periodic COMMIT before it takes root), so a marking from any thread but the writer
+      waits for the fence event. The order is pinned by that event, not by a time margin.
     """
     events = {
         "quiet": threading.Event(),
@@ -154,6 +159,7 @@ def _d08_order(library, recorder, order):
         "armed": threading.Event(),
         "committed": threading.Event(),
         "taken": threading.Event(),
+        "fenced": threading.Event(),
     }
     log = {"order": order, "fences": [], "marks": [], "parked_health_commit": None}
     order_patch = pytest.MonkeyPatch()
@@ -178,10 +184,22 @@ def _d08_order(library, recorder, order):
                 "marks_before": len(log["marks"]),
             }
         )
+        if sid == "capture":
+            # CI-TIMING-05-FIX: set only once the fence row is logged, so a marking that
+            # waited for it is never logged before that row (marks_before stays exact).
+            events["fenced"].set()
         return result
 
     def mark():
+        waited = None
+        if order == "fence-first" and who() != "writer":
+            # CI-TIMING-05-FIX (PB-R1P-03 (a)): no marking but the writer's own enters
+            # before the writer's health section published the first capture fence.
+            waited = not events["fenced"].is_set()
+            wait(events["fenced"], "the writer's health section published the capture fence")
         row = {"thread": who(), "fence_at_entry": library._sql_fenced.version("capture")}
+        if waited is not None:
+            row["waited_for_fence"] = waited  # a record, not an oracle
         try:
             real_mark()
             row["outcome"] = "returned"
@@ -406,7 +424,8 @@ def _d08_order_facts(tmp_path, order, log):
         assert sealer[0] == {"thread": "sealer", "fence_at_entry": 0, "outcome": "returned"}
     else:
         # The writer's parked health section published the first fence, before any mark;
-        # every marking then saw a fence and none of them committed.
+        # every marking then saw a fence and none of them committed. CI-TIMING-05-FIX: a
+        # non-writer marking waited for that fence (waited_for_fence records whether it had to).
         assert log["parked_health_commit"] is not None, log
         first = capture[0] if capture else {}
         assert first.get("thread") == "writer", log

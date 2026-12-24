@@ -1126,3 +1126,53 @@ C:/Users/gangd/AppData/Local/Temp/recoryn-g08-fix3-34k3mgso/final
 - **남는 것:**
   - DEF-G15-R1은 이 commit 위로 재정렬할 때 P 세 hunk를 뺀다. R1의 F5a~F5d 행과 변이 MP1·MP2는 앵커를 다시 맞춘다.
   - 전체 suite·coverage는 정확 commit의 CI가 맡는다(L35).
+
+## §20 CI-TIMING-05-FIX — D08 fence-first 순서를 사건으로 고정(시험만)
+
+- **근거:**
+  - CI-TIMING-OBS-05: `test_management_deadline[G04-HU2-D08]` fence-first의 `all(row["fence_at_entry"] > 0 …)`가 main 위 commit들의 최근 core job 9개 중 3개에서 실패했다(0c79d80 3.11, bb1192a 3.11, c3cc072 3.13. 로그 `build/ci-evidence/gs-p09b-c3cc072-core313.log`, `closure-bb1192a-core311.log`).
+  - 판정 `build/orchestrator-resource/decision-ci-flake-r4.json`(DEF-G15-R1에서 떼어 G-P08b r4 바로 위에 둠), DEF-G15-R1 판정 `build/def-g15-r1-contract/decisions-r3.json` PB-R1P-03 (가)(시간 여유가 아니라 사건으로)
+  - root 배정 r216
+- **작성:** rcy-claude-pb. 경우의 수는 `build/ci-timing-05-fix/case-space.md`(2026-12-24T08:53:32Z 봉인, 시험 변경 전)다.
+- **바꾼 것:** `tests/integration/test_management_commit_isolation.py`의 `_d08_order`(안의 `add`·`mark`, 사건 하나, docstring)와 이 절이다. `_d08_order_facts`는 주석만 바꿨다. 제품 bytes는 0이다. 기준은 G-P08b 후보 `c8b9833` 판이다.
+
+### 20.1 결함과 고침
+
+- **경주:** fence-first에서 시험은 writer의 주기 건강 COMMIT이 반환되기를 기다린 뒤 root를 잡는다. 그 뒤에 두 사건이 경주한다.
+  - writer: COMMIT 뒤 root를 try-only로 다시 잡으려다 거절되고 capture fence를 게시한다(`library.py` `_sql_section` except 갈래).
+  - sealer: 등록의 root admission 기한이 끝나 `_AdmissionStalled` → `_fail` → `_mark_interrupted`로 간다.
+  - 기한(1.0 s)은 proof cut보다 앞인 `_SQLBound.admitted`부터 센다. 시험이 COMMIT을 기다리는 동안 그 기한이 거의 다 쓰이면, sealer가 fence보다 먼저 marking해 fence 0을 본다.
+- **고침(사건 고정):** 설계는 p8의 DEF-G15-R1 작업물 `build/def-g15-r1/work/edit_isolation.py`(PB-R1P-03 (가))에서 가져왔다. R1의 건강 thread 관련 변경은 섞지 않았다.
+  - `add`는 capture fence 행을 log에 적은 **뒤** `events["fenced"]`를 세운다. p8 판은 `real_add` 직후에 세웠는데, 그러면 기다리던 marking 행이 fence 행보다 먼저 적혀 `marks_before == 0`이 경주할 수 있다.
+  - fence-first에서 writer가 아닌 thread의 marking은 진입 때 그 사건을 기다린다. 행에 `waited_for_fence`를 적는다(기록, oracle 아님).
+  - writer 자신의 marking은 기다리지 않는다. 그 행의 "fence를 봤다"와 모든 행의 "commit하지 않았다"는 여전히 제품 사실이다.
+  - mark-first는 그대로다. writer의 checkpoint를 붙잡아 fence가 없고, sealer 행은 dict 전체로 비교한다.
+- **강제 probe(scratch 전용 `-p` plugin, 시험 파일 그대로):** 모듈 `wait()`를 감싸 이름 붙은 기다림 뒤에 쉰다.
+
+  | probe | 쉬는 자리 | 모양 |
+  | --- | --- | --- |
+  | `late-fence` | writer가 `taken` 뒤 1.5 s | fence가 sealer stall보다 늦음 |
+  | `expired` | 시험이 `committed` 뒤 1.1 s | root를 잡기 전에 기한이 끝남, CI 모양 |
+  | `slow-entry` | 시험이 proof cut 뒤 1.1 s | 두 순서 모두 |
+  | `observe` | 쉬지 않고 기록만 | |
+
+### 20.2 결과(이 PC, 실행 tree `git archive c8b9833` + 후보, L34, 한 번에 하나)
+
+| 실행 | 후보 | BASE(`c8b9833` 시험) |
+| --- | --- | --- |
+| D08 주입 없음 | LF 20/20, CRLF 10/10 passed | 10회 중 4회 실패(같은 단언, 다른 세션의 실행으로 부하가 있던 때) |
+| D08 `observe` | 10/10 passed(sealer가 기다릴 일 없었음 10) | 10회 중 2회 실패 |
+| D08 `late-fence` | LF 5/5, CRLF 3/3 passed. sealer 행은 매번 `fence_at_entry` 1, `waited_for_fence` true, 거절 | 3/3 실패: sealer `fence_at_entry` 0, `StateConflict SESSION_OPERATION_IN_PROGRESS`(CI와 같은 모양) |
+| D08 `expired` | LF 5/5, CRLF 3/3 passed(같은 sealer 행) | 5/5 실패 |
+| D08 `slow-entry` | 5/5 passed(mark-first도 통과) | 3/3 실패(fence-first) |
+| 모듈 `test_management_commit_isolation.py` | LF 27/27, CRLF 27/27 passed | — |
+| 변이(× `late-fence`) | MF-0(대기 제거) `fence_at_entry > 0` 실패, MF-T(사건을 `taken`에 묶음) 같은 단언 실패, MF-S(사건을 capture 아닌 sid에) sealer가 15 s 기다리다 행 없음(`assert sealer`) | — |
+| ruff check·format(tree 안) | 통과 | — |
+
+- **AST(c8b9833 → 후보):** 바뀐 최상위 이름은 `_d08_order` 하나다(안의 `add`·`mark`). `_d08_order_facts`는 AST가 같다. 나머지 36개도 같다.
+
+### 20.3 남는 것
+
+- 실제 CI runner에서 sealer가 기다린 빈도는 재지 않았다. 사건 대기는 `wait()`의 15 s 한도 안이다.
+- fence가 끝내 오지 않는 제품 회귀는 sealer 행이 없어 크게 실패한다(MF-S가 보인 모양).
+- DEF-G15-R1은 이 단위 위로 다시 맞춘다(판정 decision-ci-flake-r4). R1의 `health_writer` 일반화는 그 단위의 몫이다.
