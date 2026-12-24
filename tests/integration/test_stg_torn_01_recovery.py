@@ -1,6 +1,8 @@
 """STG-TORN-01: a torn staging descriptor never discards the journal the recording synced.
 
-Sealed case-space build/stg-torn-01/case-space.md (28 rows). Expected contents are written by
+Sealed case-space build/stg-torn-01/case-space.md (28 rows), addenda r1/r2 and the follow-up
+build/stg-torn-01-fu/case-space-addendum-fu.md (40 rows: whole-detail literals and the A1
+equivalence rows E). Expected contents are written by
 hand from the block table (4 frames and 8 bytes per block, payload bytes([seq, 0]) * 4);
 sha256 comes from hashlib over the payload bytes. The recovery id is never computed with the
 product's _recovery_id: only its form, its difference from the original id and its stability
@@ -125,6 +127,20 @@ def recovered(library: Library) -> list[dict]:
     return [d.to_dict() for d in library.chunks("s1") if d.chunk_id != "c0"]
 
 
+def staging_detail(
+    path: Path, status: str, chunk_id: str | None = None, frames: int = 0, tail: int = 0
+) -> dict:
+    """FU-2: the whole staging detail, by hand (six keys; SB-6: no new key)."""
+    return {
+        "kind": "staging",
+        "source": path.name,
+        "status": status,
+        "chunk_id": chunk_id,
+        "frames": frames,
+        "tail_bytes": tail,
+    }
+
+
 def staging_details(result: dict) -> list[tuple[str, str]]:
     return [(d["kind"], d["status"]) for d in result["details"] if d["kind"] == "staging"]
 
@@ -144,19 +160,23 @@ def assert_recovered(
     assert result["warnings"] == list(warnings)
     assert staging_details(result) == [("staging", status)]
     detail = [d for d in result["details"] if d["kind"] == "staging"][0]
-    assert (detail["frames"], detail["tail_bytes"]) == (4 * len(seqs), tail)
     rows = recovered(library)
     assert len(rows) == 1 and catalog_rows(library) == 2
     got = rows[0]
     assert {key: got[key] for key in KEYS} == expected(seqs)
     assert re.fullmatch(r"recovered-[0-9a-f]{40}", got["chunk_id"])
+    # FU-2 (STG O-1): the detail is exactly the descriptor-less one, key set included.
+    assert detail == staging_detail(path, status, got["chunk_id"], 4 * len(seqs), tail)
     assert fingerprint(path) == before  # the staging original is read only
     return got
 
 
 def assert_refused(result: dict, library: Library, before: dict, path: Path) -> None:
-    assert result["warnings"].count("INVALID_STAGING") == 1
+    assert result["warnings"] == ["INVALID_STAGING"]  # FU-3: exact, not a count
     assert staging_details(result) == [("staging", "INVALID")]
+    assert [d for d in result["details"] if d["kind"] == "staging"] == [
+        staging_detail(path, "INVALID")
+    ]
     assert recovered(library) == [] and catalog_rows(library) == 1
     assert fingerprint(path) == before
 
@@ -275,9 +295,14 @@ def test_finalize_keeps_the_torn_chunk(tmp_path: Path, case: str) -> None:
         (path / "descriptor.json").write_bytes(b"")
         result = library.finalize_unfinished("s1")
         assert result["state"] == "FINALIZED" and result["chunk_count"] == 2
-        assert "INVALID_STAGING" not in result["recovery"]["warnings"]
+        # FU-3 (STG O-2): exact warnings and the whole staging detail of the recovery.
+        assert result["recovery"]["warnings"] == []
         assert catalog_rows(library) == 2
-        assert {key: recovered(library)[0][key] for key in KEYS} == expected()
+        got = recovered(library)[0]
+        assert {key: got[key] for key in KEYS} == expected()
+        assert [d for d in result["recovery"]["details"] if d["kind"] == "staging"] == [
+            staging_detail(path, "RECOVERED", got["chunk_id"], 12)
+        ]
 
 
 @pytest.mark.parametrize("case", ["F2"], ids=["STG-TORN-F2"])
@@ -306,9 +331,12 @@ def test_finalized_session_classifies_the_torn_staging(tmp_path: Path, case: str
         (path / "descriptor.json").write_bytes(b"")
         before = fingerprint(path)
         result = library.recover_session("s1")
-        assert "FINALIZED_STAGING" in result["warnings"]
-        assert "INVALID_STAGING" not in result["warnings"]
+        # FU-3 (STG O-2): exact warnings and the whole classification detail.
+        assert result["warnings"] == ["FINALIZED_STAGING"]
         assert staging_details(result) == [("staging", "CANDIDATE_NOT_ADOPTED")]
+        assert [d for d in result["details"] if d["kind"] == "staging"] == [
+            staging_detail(path, "CANDIDATE_NOT_ADOPTED", None, 12)
+        ]
         assert catalog_rows(library) == 1 and fingerprint(path) == before
 
 
@@ -358,6 +386,38 @@ def test_journal_refusals_stay_refusals(tmp_path: Path, case: str) -> None:
         result = library.recover_session("s1")
         assert result["recovered"] == 0
         assert_refused(result, library, before, path)
+
+
+E_CASES = ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "P1", "P2", "F1", "Z1"]
+
+
+@pytest.mark.parametrize("case", E_CASES, ids=[f"STG-TORN-E-{c}" for c in E_CASES])
+def test_a_torn_descriptor_result_equals_the_descriptorless_one(tmp_path: Path, case: str) -> None:
+    """FU-2/FU-3 (STG O-1): the same input in two sibling libraries, one with the torn (or
+    parsed) descriptor and one without any (A1). SB-6: the results are equal, whole. The
+    recovery id depends on the staging name and journal only, so it is equal too."""
+    outcomes = {}
+    for side in ("torn", "absent"):
+        with Library(tmp_path / side) as library:
+            unfinished(library)
+            if case == "Z1":
+                assert library.finalize_unfinished("s1")["state"] == "FINALIZED"
+            path, writer = staging(library)
+            if side == "torn":
+                content = b"" if case in ("F1", "Z1") else descriptor_bytes(case, writer)
+                assert content is not None
+                (path / "descriptor.json").write_bytes(content)
+            before = fingerprint(path)
+            if case == "F1":
+                result = library.finalize_unfinished("s1")
+            else:
+                result = library.recover_session("s1")
+            catalog = [item.to_dict() for item in library.chunks("s1")]
+            outcomes[side] = (result, catalog, fingerprint(path) == before)
+    torn, absent = outcomes["torn"], outcomes["absent"]
+    assert torn[2] and absent[2]  # each staging original is read only
+    assert torn[0] == absent[0]
+    assert torn[1] == absent[1]
 
 
 CHILD = r"""
