@@ -2187,7 +2187,9 @@ def test_management_lane_map_audit(tmp_path, monkeypatch):
         content.create_transcript("content", [Segment("s1", 0, 1, "literal")])
         assert all(ok for _, _, ok in source.feed(range(200)))
         source.acknowledge()
-        result = recorder.stop()
+        # CI-TIMING-06: 200 blocks through the audited sqlite factory can take a slow runner
+        # longer than stop()'s default 5 s to drain; a real stall still fails at 60 s.
+        result = recorder.stop(timeout=60.0)
         assert result["state"] == "FINALIZED" and result["frame_count"] == 96000
         assert rejections == []
         assert counts["execute"] > 0 and counts["fetchone"] > 0
