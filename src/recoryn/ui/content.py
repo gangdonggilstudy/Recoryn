@@ -203,6 +203,8 @@ class ContentPanel(QWidget):
         self._rendered_summary: tuple[Any, ...] | None = None
         self._shown_summary: str | None = None
         self._seen_active: tuple[str, Any, Any] | None = None  # (session, summary id, version)
+        # GS-P09a-FU: (session, machine latest revision id) of the last readable observation.
+        self._seen_machine: tuple[str, str | None] | None = None
         self._active_moved = False
         self._expected_active: str | None = None
         self._edit_pending = False
@@ -414,6 +416,8 @@ class ContentPanel(QWidget):
         self._summary_focus_held = False
         self._selected_summary_id = None
         self._rendered_summary = None
+        # GS-P09a-FU r2: an entry (also via _show_unavailable) starts a new observation.
+        self._seen_machine = None
         self.announcer.advance("content")
 
     def _show_unavailable(self, session_id: str) -> None:
@@ -507,16 +511,38 @@ class ContentPanel(QWidget):
             try:
                 pointers = reader(session_id)
             except _UNREADABLE_ERRORS:
-                pointers = None
+                pointers = None  # the observation record stays as it was (GS-P09a-FU)
             if pointers:
                 latest = pointers.get("machine_latest_transcript")
                 active = pointers.get("active_transcript")
+                latest_id = latest.get("revision_id") if latest is not None else None
                 if latest is not None and (
-                    active is None or active.get("revision_id") != latest.get("revision_id")
+                    active is None or active.get("revision_id") != latest_id
                 ):
                     text = _MACHINE_LATEST_NOTICE
+                self._note_machine(session_id, latest_id, unselected=bool(text))
         if self.machine_notice.text() != text:
             self.machine_notice.setText(text)
+
+    def _note_machine(self, session_id: str, latest_id: str | None, *, unselected: bool) -> None:
+        """GS-P09a-FU (decisions-r9 (a)): announce a new unselected machine transcript once.
+
+        Like NEW_ACTIVE_SUMMARY: the first observation of a session only records; a new
+        machine latest revision in the same session is announced (polite) if it is not
+        selected, keyed by (session, revision); a selection change alone is not new.
+        """
+        previous, self._seen_machine = self._seen_machine, (session_id, latest_id)
+        if previous is None or previous[0] != session_id:
+            return
+        if latest_id is None or latest_id == previous[1] or not unselected:
+            return
+        self.announcer.announce(
+            "content",
+            self.machine_notice,
+            "NEW_MACHINE_RESULT",
+            _MACHINE_LATEST_NOTICE,
+            version=(session_id, latest_id),
+        )
 
     # --- summary candidates (browse != select) -------------------------------------
     def _refresh_candidates(
