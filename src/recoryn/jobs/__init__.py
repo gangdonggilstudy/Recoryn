@@ -3,20 +3,102 @@
 from __future__ import annotations
 
 import sqlite3
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 from threading import RLock, local
-from typing import NoReturn
+from typing import Any, NamedTuple, NoReturn
 from uuid import uuid4
 
 from recoryn.domain import StateConflict, ValidationError
 from recoryn.jobs.failures import BLOCK_REASONS, CODE_GROUPS, failure_decision
 from recoryn.storage import _library_db as _sql
 
-__all__ = ["AttemptRecord", "AttemptState", "JobRecord", "JobState", "JobStore"]
+__all__ = [
+    "AttemptRecord",
+    "AttemptState",
+    "ContentOrigin",
+    "JobRecord",
+    "JobState",
+    "JobStore",
+    "content_origins",
+]
+
+# GS-P09a: the four Job kinds that publish content; any other kind is an unknown origin.
+CONTENT_JOB_KINDS = frozenset(
+    {"transcription", "streaming_transcription", "diarization", "summarization"}
+)
+UNKNOWN_ORIGIN = "unknown"
+_ORIGIN_BATCH = 400  # well under SQLite's bound-parameter limit
+
+
+class ContentOrigin(NamedTuple):
+    """The Job that published one content revision, derived from the jobs tables."""
+
+    job_id: str
+    attempt_id: str
+    kind: str
+    link: str  # "attempts" (a final result) or "job_checkpoints" (a partial checkpoint)
+
+
+def _origin_rows(
+    connection: sqlite3.Connection, sql: str, parameters: tuple[Any, ...]
+) -> list[Any]:
+    return list(connection.execute(sql, parameters).fetchall())
+
+
+def content_origins(
+    connection: sqlite3.Connection, revision_ids: Sequence[str]
+) -> tuple[bool, dict[str, ContentOrigin | str]]:
+    """GS-P09a: read-only map from content revision IDs to their publishing Job (DDL 0).
+
+    Runs on the caller's open connection and takes no JobStore lock. Returns
+    ``(jobs_present, links)``: without a jobs table (a standalone content library) it is
+    ``(False, {})``. A revision without a link is absent from ``links``. A dangling link
+    or a ``jobs.kind`` outside the four content publishers is ``"unknown"`` for that
+    revision only. ``job_checkpoints`` is created by the first partial publication, so
+    its absence is "no partial link", never an error. Any other SQLite failure is the
+    closed ``ValidationError("JOB_ORIGIN_UNAVAILABLE")``; nothing partial is returned.
+    """
+    identifiers = list(dict.fromkeys(revision_ids))
+    links: dict[str, ContentOrigin | str] = {}
+    try:
+        tables = {
+            row[0]
+            for row in _origin_rows(
+                connection,
+                "SELECT name FROM sqlite_master WHERE type='table' "
+                "AND name IN ('jobs','attempts','job_checkpoints')",
+                (),
+            )
+        }
+        if not {"jobs", "attempts"} <= tables:
+            return False, {}
+        for link in ("attempts", "job_checkpoints"):
+            if link not in tables:
+                continue
+            for start in range(0, len(identifiers), _ORIGIN_BATCH):
+                batch = tuple(identifiers[start : start + _ORIGIN_BATCH])
+                rows = _origin_rows(
+                    connection,
+                    f"SELECT l.result_ref,l.job_id,l.attempt_id,j.kind FROM {link} l "
+                    "LEFT JOIN jobs j ON j.job_id=l.job_id "
+                    f"WHERE l.result_ref IN ({','.join('?' * len(batch))}) ORDER BY l.rowid",
+                    batch,
+                )
+                for revision_id, job_id, attempt_id, kind in rows:
+                    if revision_id in links:
+                        continue  # a final-result link wins over a checkpoint of the same ID
+                    links[revision_id] = (
+                        ContentOrigin(job_id, attempt_id, kind, link)
+                        if kind in CONTENT_JOB_KINDS
+                        else UNKNOWN_ORIGIN
+                    )
+    except sqlite3.Error as error:
+        raise ValidationError("JOB_ORIGIN_UNAVAILABLE") from error
+    return True, links
 
 
 class JobState(StrEnum):
