@@ -1253,3 +1253,17 @@ G17R-06의 작성자 수정 결과를 제출하며, 독립 검토와 최종 수�
 
 - 이 단위는 그 경우의 진단과 분류만 바꾼다. 행은 여전히 실패로 남는다(통과 처리 아님).
 - 다른 지점에서 checkpoint를 대신 발동하는 방식은 범위 밖이다. G-P08b의 B3 경로에서도 hook이 불리지 않아 "신호 없음"이 남는다(pB O-2, 공개 순서에 따라 root 결정).
+
+## 26. G-P08b — G17-R-01·02 판정 정정(G17R-03·G17R-05)
+
+- **배정:** root r143. G-P08b 구현에 들어간 시험 정정이다(계약 r3 §6, `build/g-p08b/case-space.md` R-02).
+- **바뀐 것:** `tests/integration/test_append_fencing.py`의 `test_external_sqlite_lock_does_not_own_the_capture_root` 판정 블록(BASE `813f35b` `:594-608`).
+  - 외부 `BEGIN EXCLUSIVE` 3초가 만든 건강 쓰기 연기(errorcode 5)를 이제 G-P08b가 해소한다. 그래서 영속 결과는 트랙별로 정확하다.
+  - 트랙마다 영속 `dropped_frames` = 거부 블록 × 480, `has_unknown` False, marker 키 없음, stop 뒤 live `health_status` OBSERVED
+  - `known_loss_frames`는 단언하지 않는다(range 256 상한).
+  - 미상 분기는 결정적 H 행(`tests/integration/test_health_deferral_resolution.py` G08B-H-A1·A2)이 맡는다.
+  - 같은 parametrize 함수라 G17-R-01(1트랙)도 같은 판정이다.
+- **결과(이 PC):**
+  - 후보 LF 2/2, CRLF 2/2
+  - BASE 제품에서는 2/2 FAIL이다. 연기가 해소되지 않아 `has_unknown` True로 남는다.
+  - 모듈 전체 회귀는 183 passed다.

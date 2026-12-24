@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import copy
 import queue
+import sqlite3
 import threading
 import time
 import uuid
@@ -32,7 +33,7 @@ from recoryn.domain.capture_health import (
     transition_track,
 )
 from recoryn.storage import ChunkWriter, Library
-from recoryn.storage.library import CaptureControlContext
+from recoryn.storage.library import CaptureControlContext, _HealthDeferred
 
 # Full chunks waiting for the sealer (about 10 s at the default chunk size).
 # When it is full the consumer waits; the capture queue records any drops.
@@ -115,6 +116,12 @@ class RecordingService:
         self._deferred_health_runs: set[str] = set()
         self._pending_health_markers: set[str] = set()
         self._next_defer_retry = 0.0
+        # G-P08b: why a run is deferred. Only a write deferral (closed allow list) whose
+        # RAM facts are complete can be resolved; an observation gap never can.
+        self._write_deferred_runs: set[str] = set()
+        self._observation_unknown_runs: set[str] = set()
+        self._next_resolve_attempt = 0.0
+        self._display_unknown_latch = False
         self._persisted_checkpoint: dict[str, Any] | None = None
         self._open_observation_gaps: dict[str, dict[str, Any]] = {}
         self._cutoff_ns: int | None = None
@@ -209,6 +216,7 @@ class RecordingService:
     def health_snapshot(self) -> dict[str, Any]:
         """Nonpersistent health for UI observation; durable totals are sealed on drain."""
         with self._gate:
+            latch = self._display_unknown_latch
             result: dict[str, Any] = {
                 "accepting": self._accepting,
                 "storage_failed": self._writer_error is not None,
@@ -226,7 +234,9 @@ class RecordingService:
                 },
             }
         for value in result["track_health"].values():
-            if result["health_status"] == "DEFERRED":
+            # D-5: after an unresolved stop the persisted result (latch) decides the
+            # track fields; the status string still follows the control flags.
+            if result["health_status"] == "DEFERRED" or latch:
                 value.update(detail_complete=False, media_loss_unknown=True, count_complete=False)
             value.update(track_loss(value))
         result["tracks"] = {
@@ -250,16 +260,38 @@ class RecordingService:
         with self.library._sql_bound_scope("health"):
             return operation(*args, **kwargs)
 
-    def _defer_health(self) -> None:
+    @staticmethod
+    def _resolvable(error: BaseException | None) -> bool:
+        """The closed allow list (contract section 3.2): no message matching."""
+        if isinstance(error, _HealthDeferred):
+            return True
+        code = getattr(error, "sqlite_errorcode", None)
+        return (
+            isinstance(error, sqlite3.OperationalError)
+            and type(code) is int
+            and code & 0xFF in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED)
+        )
+
+    def _observation_failed(self) -> None:
+        """Caller holds _gate: an observation fact is missing, so this run never resolves."""
+        self._observation_unknown_runs.add(self._capture_run_id)
+        self._health_deferred = self._defer_marker_pending = True
+
+    def _defer_health(self, error: BaseException | None = None) -> None:
         """Ancillary observation failure never closes the PCM gate."""
         with self._gate:
+            run_id = self._capture_run_id
+            if error is not None and self._resolvable(error):
+                self._write_deferred_runs.add(run_id)
+            elif error is not None or run_id not in self._write_deferred_runs:
+                self._observation_unknown_runs.add(run_id)
             self._health_deferred = True
-            self._deferred_health_runs.add(self._capture_run_id)
-            self._pending_health_markers.add(self._capture_run_id)
+            self._deferred_health_runs.add(run_id)
+            self._pending_health_markers.add(run_id)
             self._defer_marker_pending = True
         try:
             # This negative-only RAM fact has no SQL/root lane to acquire.
-            self.library.note_capture_health_deferred(self.session_id)
+            self.library.note_capture_health_deferred(self.session_id, run_id)
         except Exception:
             pass
         self._retry_defer_markers(force=True)
@@ -275,10 +307,19 @@ class RecordingService:
                 if not self._pending_health_markers or time.monotonic() >= deadline:
                     break
                 run_id = next(iter(self._pending_health_markers))
+                version = self._health_version  # a resolution raises it: a late marker is refused
             try:
                 self._health_call(
-                    self.library.defer_capture_health, self.session_id, run_id, force=blocking
+                    self.library.defer_capture_health,
+                    self.session_id,
+                    run_id,
+                    expected_health_version=version,
+                    force=blocking,
                 )
+            except StateConflict as error:
+                if str(error) == "HEALTH_SNAPSHOT_CHANGED":
+                    self._marker_refused(run_id, blocking)
+                continue
             except Exception:
                 continue
             with self._gate:
@@ -286,6 +327,164 @@ class RecordingService:
         with self._gate:
             self._defer_marker_pending = bool(self._pending_health_markers)
             self._next_defer_retry = started + 1.0 if self._defer_marker_pending else 0.0
+
+    def _marker_refused(self, run_id: str, blocking: bool) -> None:
+        """A version CAS refusal sets no flag: drop a resolved run's marker, else adopt.
+
+        Called inside the marker retry's except handler: nothing here may escape."""
+        try:
+            with self._gate:
+                if run_id not in self._pending_health_markers:
+                    return  # resolved meanwhile: nothing more to persist for it
+            current = self._health_call(
+                self.library.capture_health, self.session_id, for_capture=True, force=blocking
+            )
+            version = current.get("health_version")
+            with self._gate:
+                if (
+                    type(version) is int
+                    and current.get("capture_run_id") == self._capture_run_id
+                    and current.get("run_status") == "OPEN"
+                ):
+                    self._health_version = version
+        except Exception:
+            return  # the marker stays pending for the next opportunity
+
+    def _resolve_attempt(self, run_id: str, event: str | None) -> bool:
+        """One resolution opportunity; raises. B1 (event None) writes OPEN try-only;
+        B2/B3 confirm the pause/stop and close the run in the same write (force)."""
+        for attempt in range(2):
+            with self._gate:
+                if run_id != self._capture_run_id:
+                    return False
+                self._checkpoint_seq += 1  # every attempt: never one seq with two payloads
+            snapshot = self._health_record()
+            receipt = None
+            if event is not None:
+                for value in snapshot["tracks"].values():
+                    value["state"], value["reason"] = transition_track(
+                        value["state"], value["reason"], event
+                    )
+                receipt = CaptureReceipt(
+                    run_id, not self._accepting, self._sources_ack, not self.worker_alive, False
+                )
+            try:
+                version = self._health_call(
+                    self.library.resolve_capture_health_deferral,
+                    self.session_id,
+                    snapshot,
+                    expected_health_version=self._health_version,
+                    run_id=run_id,
+                    receipt=receipt,
+                    force=event is not None,
+                )
+            except StateConflict as error:
+                if str(error) != "HEALTH_SNAPSHOT_CHANGED" or attempt:
+                    raise
+                current = self._health_call(
+                    self.library.capture_health,
+                    self.session_id,
+                    for_capture=True,
+                    force=event is not None,
+                )
+                with self._gate:
+                    if (
+                        current.get("capture_run_id") != run_id
+                        or current.get("run_status") != "OPEN"
+                    ):
+                        raise StateConflict("HEALTH_EVENT_CONFLICT") from error
+                    self._health_version = current["health_version"]
+                    self._checkpoint_seq = max(self._checkpoint_seq, current["checkpoint_seq"])
+                continue
+            self._resolved(run_id, snapshot, version, event)
+            return True
+        return False
+
+    def _resolve_or_classify(self, run_id: str, event: str | None) -> bool:
+        """Every Exception of a resolution opportunity is classified and swallowed (I1)."""
+        try:
+            return self._resolve_attempt(run_id, event)
+        except Exception as error:
+            with self._gate:
+                if self._resolvable(error):
+                    self._next_resolve_attempt = time.monotonic() + 1.0
+                else:
+                    self._observation_unknown_runs.add(run_id)
+            return False
+
+    def _resolvable_run(self) -> str | None:
+        run_id = self._capture_run_id
+        if (
+            self._writer_error is not None
+            or run_id not in self._write_deferred_runs
+            or run_id in self._observation_unknown_runs
+            or not self._health_started
+        ):
+            return None
+        return run_id
+
+    def _try_resolve_open(self) -> bool | None:
+        """B1: at most one try-only resolution per second, before any marker retry.
+
+        None: not attempted; otherwise whether it resolved. Either way an attempted
+        opportunity makes no other health write (one COMMIT per opportunity)."""
+        run_id = self._resolvable_run()
+        if run_id is None or time.monotonic() < self._next_resolve_attempt:
+            return None
+        return self._resolve_or_classify(run_id, None)
+
+    def _resolve_closing(self, event: str) -> bool:
+        """B2/B3: independent of _control_health_pending (P08bR3-01)."""
+        run_id = self._resolvable_run()
+        if run_id is None:
+            return False
+        return self._resolve_or_classify(run_id, event)
+
+    def _resolved(
+        self, run_id: str, snapshot: dict[str, Any], version: int, event: str | None
+    ) -> None:
+        """One _gate block: drop this run's debt and record the write as its checkpoint."""
+        with self._gate:
+            self._pending_health_markers.discard(run_id)
+            self._defer_marker_pending = (
+                bool(self._pending_health_markers) or run_id in self._observation_unknown_runs
+            )
+            self._deferred_health_runs.discard(run_id)
+            self._write_deferred_runs.discard(run_id)
+            self._health_deferred = run_id in self._observation_unknown_runs
+            self._next_resolve_attempt = 0.0
+            self._health_version = version
+            committed = {e["event_id"] for e in snapshot["events"]}
+            self._pending_events = [
+                e for e in self._pending_events if e["event_id"] not in committed
+            ]
+            self._persisted_checkpoint = {
+                "checkpoint_seq": snapshot["checkpoint_seq"],
+                "health_version": version,
+                "tracks": {k: v["dropped_frames"] for k, v in snapshot["tracks"].items()},
+            }
+            if event is None:
+                self._last_checkpoint = time.monotonic()  # this second's checkpoint
+            else:
+                for track in self._track_health:
+                    self._track_event(track, event)
+                self._pending_events = []
+                self._health_started = False
+                self._queue = None
+                self._control_health_pending = False
+
+    def _persisted_unknown(self) -> bool:
+        """D-5 latch input: the persisted result after recovery, not the control flags."""
+        try:
+            health = self.library.capture_health(self.session_id)
+        except Exception:
+            return True
+        if health.get("run_status") == "RECOVERED_UNCLEAN":
+            return True
+        return any(
+            value.get("media_loss_unknown") is True or value.get("count_complete") is False
+            for value in health.get("tracks", {}).values()
+        )
 
     def _transition(self, target: SessionState) -> None:
         session = self._capture_session()
@@ -336,6 +535,8 @@ class RecordingService:
             self._health_started = False
             self._gate_open_ns = None
             self._health_deferred = False
+            self._next_resolve_attempt = 0.0
+            self._display_unknown_latch = False
             self._defer_marker_pending = bool(self._pending_health_markers)
             self._persisted_checkpoint = None
             self._open_observation_gaps = {}
@@ -547,7 +748,7 @@ class RecordingService:
                     self._track_event(track, "NO_PACKETS")
                     self._gap(track, "NO_PACKETS")
             except Exception:
-                self._health_deferred = self._defer_marker_pending = True
+                self._observation_failed()
             return True
 
     def sources_released(self) -> None:
@@ -556,6 +757,8 @@ class RecordingService:
             self._sources_ack = True
 
     def _checkpoint_health(self, *, force: bool = False) -> None:
+        if self._try_resolve_open() is not None:
+            return
         if self._defer_marker_pending:
             if self._health_deferred and self._capture_run_id not in self._deferred_health_runs:
                 self._defer_health()
@@ -565,8 +768,8 @@ class RecordingService:
             return
         try:
             self._write_health_checkpoint(force=force)
-        except Exception:
-            self._defer_health()
+        except Exception as error:
+            self._defer_health(error)
 
     def _write_health_checkpoint(self, *, force: bool = False) -> None:
         if self._health_deferred:
@@ -647,7 +850,7 @@ class RecordingService:
                         block, accepted, packet_frames=sum(part.frame_count for part in fragments)
                     )
             except Exception:
-                self._health_deferred = self._defer_marker_pending = True
+                self._observation_failed()
             return accepted
 
     def _observe_block(
@@ -901,24 +1104,31 @@ class RecordingService:
                     for track in self._track_health:
                         self._close_observation_gap(track)
                 except Exception:
-                    self._health_deferred = self._defer_marker_pending = True
+                    self._observation_failed()
             cutoff = self._cutoff_ns
             if first_cutoff and self._control_reason in {"PAUSE", "SUSPEND"}:
                 try:
                     for track in self._track_health:
                         self._gap(track, self._control_reason, start=cutoff)
                 except Exception:
-                    self._health_deferred = self._defer_marker_pending = True
+                    self._observation_failed()
         self._join_workers(timeout)
-        if self._defer_marker_pending:
+        # B3: resolution and the PAUSE/STOP close in one write; a success skips the
+        # marker retry, the control flush and the finish below (P08bR3-01).
+        resolved = self._resolve_closing(
+            "PAUSE_CONFIRMED" if self._control_reason in {"PAUSE", "SUSPEND"} else "STOP_CONFIRMED"
+        )
+        if not resolved and self._defer_marker_pending:
             if self._health_deferred and self._capture_run_id not in self._deferred_health_runs:
                 self._defer_health()
             self._retry_defer_markers(force=True, blocking=True)
         try:
-            if self._writer_error is None and self._health_deferred:
+            if resolved:
+                pass
+            elif self._writer_error is None and self._health_deferred:
                 self._control_health_pending = True
                 self._flush_control_health()
-            if self._writer_error is None and not self._health_deferred:
+            if not resolved and self._writer_error is None and not self._health_deferred:
                 with self._gate:
                     for track in self._track_health:
                         self._track_event(
@@ -950,11 +1160,11 @@ class RecordingService:
                     self._pending_events = []
                     self._health_started = False
                     self._queue = None
-            elif self._writer_error is not None:
+            elif not resolved and self._writer_error is not None:
                 # Preserve the last observable failure/prefix without issuing a close ACK.
                 self._checkpoint_health(force=True)
-        except Exception:
-            self._defer_health()
+        except Exception as error:
+            self._defer_health(error)
         if self._writer_error is not None:
             self._mark_interrupted()
             raise RecordingError("STORAGE_FAILED_PARTIAL_MEDIA_PRESERVED") from self._writer_error
@@ -983,6 +1193,7 @@ class RecordingService:
     def resume(self) -> None:
         if self._capture_session().state != SessionState.PAUSED:
             raise RecordingError("RESUME_REQUIRES_PAUSED")
+        self._resolve_closing("PAUSE_CONFIRMED")  # B2 (i): the paused run, before a new run
         if self._control_health_pending:
             self._flush_control_health()
         self._begin_epoch()
@@ -1009,11 +1220,14 @@ class RecordingService:
             self._control_reason = "STOP"
             if not drained:
                 self._drain(timeout)
-        elif self._control_health_pending:
-            try:
-                self._flush_control_health()
-            except Exception:
-                self._defer_health()
+        else:
+            if state == SessionState.PAUSED:
+                self._resolve_closing("PAUSE_CONFIRMED")  # B2 (ii): before health_extra
+            if self._control_health_pending:
+                try:
+                    self._flush_control_health()
+                except Exception as error:
+                    self._defer_health(error)
         capture_control = self._capture_control()
         if health_extra is not None:
             try:
@@ -1056,10 +1270,12 @@ class RecordingService:
                     "health_status": "DEFERRED",
                     "health_recovery": recovery["health_recovery"],
                 }
+            latch = self._persisted_unknown()
             with self._gate:
                 self._health_deferred = self._defer_marker_pending = False
                 self._deferred_health_runs.clear()
                 self._pending_health_markers.clear()
+                self._display_unknown_latch = latch
         self._transition(SessionState.FINALIZING)
         return self.library.finalize_session(self.session_id, capture_control=capture_control)
 

@@ -251,6 +251,9 @@ def proof_deadline_subtrace(tmp_path, patch, cut, order=None):
         library, {"mic": AudioFormat(48000, 1)}, session_id="capture", source_managed=True
     )
     source = SyntheticSource(recorder)
+    # G-P08b r3 (PB-P08b-01): installed before start() and before _d08_order, whose
+    # mark-first park then stays outside the count.
+    quiet = _health_quiet(patch, recorder)
     recorder.start()
     queue = library._sql_owner.coordinator
     original_check = queue._capture_check
@@ -322,10 +325,15 @@ def proof_deadline_subtrace(tmp_path, patch, cut, order=None):
                 assert native_calls == []
                 assert observations["issued_at_failure"]
                 assert observations["exit"] - observations["entry"] >= 0.95
+                # No concurrent recorder health operation may enter the window below.
+                resume_health = quiet()
+                pending = _coordinator_requests(library)
+                assert pending == {}, pending
                 with queue._condition:
                     assert queue._requests == {}
                     assert queue._proofs == {}
                     assert queue._active is None
+                resume_health()
                 assert recorder._sealer.is_alive()
         if cut == 1:
             wait(outcome, "the registration completes once root is released")
@@ -836,6 +844,7 @@ def registration_case(tmp_path, patch, case, *, timeout_ms=5000):
         library, {"mic": AudioFormat(48000, 1)}, session_id="capture", source_managed=True
     )
     source = SyntheticSource(recorder)
+    quiet = _health_quiet(patch, recorder)  # G-P08b r3 (PB-P08b-01)
     recorder.start()
     owner, queue = library._sql_owner, library._sql_owner.coordinator
     assert owner.original_timeout_ms == timeout_ms
@@ -1025,8 +1034,12 @@ def registration_case(tmp_path, patch, case, *, timeout_ms=5000):
             _join(close_actor)
         source.acknowledge()
         recorder.join_writer()
+        resume_health = quiet()
+        pending = _coordinator_requests(library)
+        assert pending == {}, pending
         with queue._condition:
             assert queue._requests == {} and queue._proofs == {} and queue._active is None
+        resume_health()
         assert request0.held == []
         if not errors:
             assert recorder._writer_error is None
@@ -1825,6 +1838,54 @@ def acknowledgement_case(tmp_path, patch, case):
         library.close()
 
 
+def _health_quiet(patch, recorder):
+    """G-P08b r2 (P08bI-01): count the recorder's health opportunities from the start, so
+    the coordinator-empty oracle can pause them and wait for one already in flight."""
+    active = [0]
+    real = recorder._checkpoint_health
+
+    def counted(*, force=False):
+        active[0] += 1
+        try:
+            return real(force=force)
+        finally:
+            active[0] -= 1
+
+    patch.setattr(recorder, "_checkpoint_health", counted)
+
+    def pause():
+        saved = tuple(
+            getattr(recorder, name, None)
+            for name in ("_next_resolve_attempt", "_next_defer_retry", "_last_checkpoint")
+        )
+        for name in ("_next_resolve_attempt", "_next_defer_retry", "_last_checkpoint"):
+            setattr(recorder, name, float("inf"))
+        until(lambda: active[0] == 0, "an in-flight recorder health operation ended")
+
+        def resume():
+            for name, value in zip(
+                ("_next_resolve_attempt", "_next_defer_retry", "_last_checkpoint"),
+                saved,
+                strict=True,
+            ):
+                setattr(recorder, name, value)
+
+        return resume
+
+    return pause
+
+
+def _coordinator_requests(library):
+    """Snapshot (ordinal, kind, state, thread) of every pending coordinator request."""
+    names = {thread.ident: thread.name for thread in threading.enumerate()}
+    coordinator = library._sql_owner.coordinator
+    with coordinator._condition:
+        return {
+            key: (request.ordinal, request.kind, request.state, names.get(request.thread))
+            for key, request in coordinator._requests.items()
+        }
+
+
 def health_case(tmp_path, patch):
     library = Library(tmp_path / "health")
     library.create_session("blocker")
@@ -1832,6 +1893,7 @@ def health_case(tmp_path, patch):
         library, {"mic": AudioFormat(48000, 1)}, session_id="live", source_managed=True
     )
     source = SyntheticSource(recorder)
+    quiet = _health_quiet(patch, recorder)
     recorder.start()
     watch = watch_append(patch, recorder)
     events = []
@@ -1869,14 +1931,16 @@ def health_case(tmp_path, patch):
             library._sql_gate("live")._mutex,
             library._sql_owner._slots["W"].mutex,
         ]
+        # No concurrent recorder health operation may enter the oracle's window below.
+        resume_health = quiet()
         for label, lock in zip(("H", "K", "C"), resources, strict=True):
             with lock:
                 before = time.monotonic()
                 with pytest.raises(StateConflict, match="HEALTH_WRITE_DEFERRED"):
                     recorder._health_call(library.capture_health, "live", for_capture=True)
                 events.append({"try": label, "elapsed": time.monotonic() - before})
-            with library._sql_owner.coordinator._condition:
-                assert library._sql_owner.coordinator._requests == {}
+            pending = _coordinator_requests(library)
+            assert pending == {}, pending
         # Initial ROOT cut is in a different thread; this is not RLock reentry.
         with library._mutex:
             actor = _actor(
@@ -1887,6 +1951,7 @@ def health_case(tmp_path, patch):
             assert len(actor[2]) == 1 and isinstance(actor[2][0], StateConflict)
             assert actor[2][0].args == ("HEALTH_WRITE_DEFERRED",)
         events.append("ROOT_TRY_RETURNED_WITHOUT_WAIT")
+        resume_health()
         source.acknowledge()
         result = recorder.stop()
         assert result["state"] == "FINALIZED"

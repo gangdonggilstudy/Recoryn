@@ -580,21 +580,16 @@ def test_external_sqlite_lock_does_not_own_the_capture_root(tmp_path, monkeypatc
             persisted = library.capture_health("s")
             health = persisted["epochs"][-1]["tracks"]
             persisted_drops = sum(v["dropped_frames"] for v in health.values())
-            # A deferred checkpoint can outlive the in-memory DEFERRED state.
-            # Classify the persisted cut by its own uncertainty, not live status.
-            if persisted["has_unknown"]:
-                assert persisted_drops <= sum(rejected.values()) * 480
-                assert persisted["detail_complete"] is False
-                assert any(
-                    value["media_loss_unknown"]
-                    and value["known_loss_frames"] is None
-                    and value["count_complete"] is False
-                    for value in persisted["tracks"].values()
-                ), "an old zero counter must not claim complete, known loss"
-            else:
-                assert persisted_drops == sum(rejected.values()) * 480
-            if observed["health_status"] == "DEFERRED":
-                assert persisted["has_unknown"] is True
+            # G-P08b (G17R-03, G17R-05): the lock's write deferral (errorcode 5) is now
+            # resolved, so the persisted cut is exact per track. The unknown branch is the
+            # deterministic H rows' (tests/integration/test_health_deferral_resolution.py);
+            # known_loss_frames is not asserted (its 256-range cap).
+            assert persisted["has_unknown"] is False
+            assert not {"health_status", "deferred_run_id", "deferred_prior"} & set(persisted)
+            for track in service.formats:
+                assert persisted["tracks"][track]["dropped_frames"] == rejected[track] * 480
+            assert persisted_drops == sum(rejected.values()) * 480
+            assert observed["health_status"] == "OBSERVED"
             overlap = [
                 end - begin
                 for name, begin, end in trace.mutex.intervals

@@ -1015,3 +1015,83 @@ C:/Users/gangd/AppData/Local/Temp/recoryn-g08-fix3-34k3mgso/final
 
 
 확인 범위는 fake PCM·실제 TEMP SQLite/파일·기존 오프라인 시험이다. 실제 장치·모델·계정·네트워크·전원 장애 검증은 하지 않았다. 새로운 schema/API/표는 추가하지 않았다. 이번 독립 재확인은 C00 지정 검토자가 맡으며, 작성자 실행을 최종 승인으로 집계하지 않는다. GS-P02 구현은 G-P08 push와 C00 시작 신호 전까지 대기한다.
+
+## §19 G-P08b — 외부 잠금으로 미룬 건강 checkpoint의 해소, 건강 busy_timeout 고정(구현)
+
+- **배정:** root r143. 계약 작성자 rcy-claude-p8이 구현까지 한다.
+- **근거:**
+  - 계약 r3 `build/g-p08b-contract/r3/contract.md`, 재확인 R3(RECHECK_PASS S3 8)
+  - 판정 decisions-r3(P08bR3-01~08을 봉인에서 닫음)
+  - DEF-G15 R1 계약 r2 §6·§7
+- **경우의 수:** `build/g-p08b/case-space.md` `61115d6f…`. 코드보다 먼저 봉인했다. 구현 중 차이는 `case-space-addenda.md`(AD-1~14)에 적었다.
+- **BASE:** U2 R25 gate `813f35b`. 공개는 U2 공개 commit 위로 다시 맞춘다.
+
+### 19.1 바꾼 것
+
+| 파일 | 내용 |
+|---|---|
+| `src/recoryn/storage/library.py` | `resolve_capture_health_deferral`: 해소와, 선택한 receipt로 CLOSED까지 한 쓰기. 그 밖에 run 귀속 RAM 사실과 leaf 잠금(`_deferred_health_facts`·`_deferred_health_lock`), `deferred_prior`(기록 (i)(ii), 덮지 않음, 제거, fallback keep), `defer_capture_health`의 선택 version CAS, 전제 (a)~(c)와 되돌림 |
+| `src/recoryn/app/recording.py` | 원인 분류(쓰기 연기 / 관측 미상, 닫힌 허용 목록). 해소 기회 B1(`_checkpoint_health` 첫머리, try-only, 1초 throttle), B2(resume·PAUSED stop, `_control_health_pending`과 무관), B3(drain). 그 밖에 모든 `Exception`을 분류해 삼킴, `_gate` 정리·장부, marker의 version·채택(r2: 쓰이지 않던 token은 지움), B1을 시도한 기회의 marker 재시도 건너뜀(r2), D-5 latch |
+| `tests/integration/test_health_deferral_resolution.py`(신규) | 57행(노드 58). r1 55행에 r2의 L-2b·P-4를 더했다 |
+| `tests/integration/test_track_health.py` | P08bR3-05: 위치 인자 전용 감싸기 세 곳의 서명만 `(*args, **kwargs)`로 |
+| `tests/integration/test_append_fencing.py` | G17-R-01·02 판정을 트랙별 정확으로(§6 계약, g17 문서 §26) |
+| `tests/integration/test_management_commit_isolation.py`(r2) | I14: coordinator 비움 검사 동안 recorder 건강 기회를 멈추고 진행 중 연산 종료를 기다린다. 실패하면 요청 snapshot(ordinal·kind·state·thread)을 남긴다(P08bI-01). r3: 같은 파일의 다른 coordinator 비움 검사 둘(`proof_deadline_subtrace`의 D08 갈래, `registration_case`)에도 같은 정지와 snapshot(PB-P08b-01) |
+
+### 19.2 행과 결과(이 PC, offscreen, 한 번에 pytest 하나)
+
+| 게이트 | 결과 |
+|---|---|
+| 새 모듈 LF ×3 / CRLF | 56 / 56 / 56 / 56 passed. CRLF 실행에 G17-R-01·02 포함 58 |
+| BASE FAIL(BASE 제품 + 새 시험) | 56 failed / 2 passed(B-H1·B-H2, 지금도 0과 복원을 지킴). 봉인 손 예상과 같다. G17-R-01·02도 BASE에서 FAIL(`has_unknown` True) |
+| 변이 33(지정 행) | 33/33 KILLED, error 0. MB4 지정은 M-1로 정정(AD-13), V-1 강화로 MB5를 잡음(AD-14) |
+| 회귀 | `test_track_health`(int)·unit `test_track_health`·`test_health_crash`·`test_unfinished_recovery` 1,016 / `test_append_fencing` 183 / `test_library_db_lanes` 86 / `test_append_durability`·`_crash`·`test_seal_mutex` 278 / UI `test_track_health_ui` 43 |
+| 회귀 `test_management_commit_isolation` | 27 중 I14 1건이 첫 모듈 실행에서 실패했고, 이어 모듈 2회·I14 단독 10회는 통과했다. BASE 모듈 1회도 통과했다. 타이밍 의존으로 보고 HEAVY 반복 비교를 요청한다(AD-12) |
+| 정적 | ruff check·format(263파일), mypy 102 source files 0 issue |
+
+### 19.3 남는 것
+
+- HEAVY(root 승인, L35 묶음 규칙): 변이 33 × 새 모듈 전체, I14 반복 비교(후보·BASE). 전체 suite·coverage 증거는 정확 commit의 CI가 맡는다(L35 기간 로컬 실행 안 함)
+- U2 공개 commit 위 재정렬과 줄 인용 재고정, lock-order 감사 한 줄(`build/g-p08b/lock-order-note.md`)
+- DEF-G15 R1이 `_checkpoint_health`를 건강 thread로 옮길 때 B1이 함께 옮겨진다(R1 봉인에서 R-A1c·RB·A1 계열 행을 다시 맞춤)
+- 실제 장치·느린 디스크·백신 환경은 확인하지 않았다. 해소 시도의 실패는 recorder 메모리 표시로만 남고 별도 사용자 고지는 없다(기존 DEFERRED 표시 규칙 그대로)
+
+### 19.4 r2(root r153, 판정 decisions-r4 P08bI-01~07)
+
+- **근거:** 비작성자 검토 R1 `build/g-p08b/review-root-r1/report.md`(ACCEPTABLE, S2 1 / S3 6), 판정 `build/g-p08b-contract/decisions-r4.json`, 추록 `build/g-p08b/r2/case-space-addenda-r2.md`(AD-15~22). 봉인본과 r1 추록은 그대로다.
+
+| 검토 ID | 고친 것 |
+|---|---|
+| P08bI-01(S2) | I14가 coordinator 비움을 볼 때 recorder 건강 기회(해소·marker 재시도·정상 checkpoint)를 멈추고, 진행 중 연산이 끝나기를 기다린다. 실패하면 요청 snapshot(ordinal·kind·state·thread)을 단언 메시지에 남긴다 |
+| P08bI-02 | 해소 성공 뒤 marker 대기 표시는 남은 marker가 있거나 그 run이 관측 미상이면 유지된다. 행 L-2b |
+| P08bI-03 | marker 거부 처리 전체를 예외 안전하게 했다(`health_version`은 `.get`과 int 확인 뒤 채택) |
+| P08bI-04 | 쓰이지 않던 해소 token을 지웠다. 늦은 marker는 version CAS가 거부한다 |
+| P08bI-05 | B1을 시도한 기회는 marker 재시도와 정상 checkpoint를 하지 않는다(기회당 COMMIT 1회). 시험 장치는 `_health_call` 단위 시도를 기회별로 센다 |
+| P08bI-06 | 오류 없는 연기 분류 규칙(이미 쓰기 연기인 run은 유지, 아니면 관측 미상)을 추록에 적고, desktop pause 순서 행 P-4를 더했다 |
+| P08bI-07 | 변이 판정을 최종 파일로 다시 만들었다 |
+
+| 게이트(이 PC, offscreen, L35 묶음, 한 번에 pytest 하나) | 결과 |
+|---|---|
+| 새 모듈 LF / CRLF | 58 / 58 passed |
+| BASE(813f35b 제품 + r2 시험) | 새 모듈 56 failed / 2 passed(B-H1·B-H2). L-2b·P-4는 BASE에 없는 속성으로 실패하므로 의미 판별은 MB31·MB33이 맡는다. isolation(r2) 27 passed |
+| 변이 36(지정 행) | 36/36 KILLED, error 0. 첫 실행에서 MB32가 살아남아 시험 장치를 보강하고(AD-22) 전체를 다시 돌렸다. MB33은 P-4 판별용으로 더했다 |
+| 회귀 LF | 새 모듈 58·isolation 27·`test_track_health`(int·unit) 911·`test_append_fencing` 183·`test_health_crash` 42 = 1,221 passed |
+| 회귀 CRLF | 새 모듈 58·isolation 27·`test_track_health`(int) 383·`test_append_fencing` 183 = 651 passed. r1 CRLF(바꾼 두 모듈 566)에 더한다 |
+| I14 | 모듈 실행 3회(LF 2·CRLF 1) 27/27, I14 단독 20회 통과 |
+| 정적 | ruff check·format(263파일), mypy `src/recoryn scripts packaging` 102 source files 0 issue |
+
+- **남는 것:** 19.3 그대로다. 변이 × 새 모듈 전체와 I14 후보·BASE 반복 비교를 HEAVY로 할지는 root가 정한다. r2는 지정 행 판정과 I14 단독 20회만 했다.
+
+### 19.5 r3(root r175, 판정 decisions-r5 PB-P08b-01)
+
+- **근거:** pB r2 재확인 `build/g-p08b/review-pb-r2/report.md`(ACCEPTABLE, S3 1). D08이 BASE 제품에서도 이 단언으로 1회 실패했다(GS-P09a 55파일 CRLF).
+- **고친 것:** `test_management_commit_isolation.py`만 바꿨다. 제품 bytes는 r2와 같다.
+  - `proof_deadline_subtrace`(D01·D08): `_health_quiet`을 `start()` 전, `_d08_order` 앞에 둔다. 그래서 mark-first의 parked checkpoint는 계수 밖이다. cut 2(D08)의 coordinator 비움 검사 직전에 건강 기회를 멈추고, 진행 중 연산이 끝나기를 기다린 뒤 snapshot을 단언한다. 검사 뒤 되돌린다.
+  - `registration_case`(D01~D12): 같은 정지와 snapshot이다. 이 검사는 `join_writer()` 뒤라 정지는 대부분 바로 끝난다. 실패 때 snapshot이 남는 것이 주된 값어치다.
+  - coordinator `_condition`은 재진입하지 않는 Lock이다. 그래서 snapshot은 `with queue._condition` 블록 밖에서 잡고, 원래 단언은 그대로 둔다.
+
+| 게이트(이 PC, offscreen, 묶음 시작마다 RAM·커밋 6 GB 이상, 다른 Recoryn 시험 0) | 결과 |
+|---|---|
+| isolation 모듈 LF / CRLF | 27 / 27 passed |
+| BASE(813f35b 제품 + r3 시험) | 27 passed |
+| D01 ×20 | 20/20 passed(3.6~3.8초) |
+| D08 ×20(mark-first·fence-first 둘 다) | 20/20 passed(11.2~11.7초) |

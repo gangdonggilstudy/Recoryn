@@ -306,11 +306,11 @@ def test_marker_retry_is_bounded_and_survives_until_a_later_opportunity(
                 if case == 20:
                     assert library.delete_session(service.session_id)["deleted"]
 
-                def marker(*args):
+                def marker(*args, **kwargs):
                     calls.append(1)
                     if case in {17, 18} and (case == 18 or len(calls) == 1):
                         raise sqlite3.OperationalError("temporary marker failure")
-                    return original(*args)
+                    return original(*args, **kwargs)
 
                 patch.setattr(library, "defer_capture_health", marker)
                 if case == 18:
@@ -553,7 +553,7 @@ def test_consumer_retry_has_a_checkpoint_cadence_but_explicit_controls_can_flush
             service.pause(timeout=30)
             calls, now = [], [10.0]
 
-            def unavailable(*args):
+            def unavailable(*args, **kwargs):
                 calls.append(now[0])
                 raise sqlite3.OperationalError("marker remains unavailable")
 
@@ -667,9 +667,9 @@ def test_health_callback_failure_keeps_pcm_and_never_writes_db(path, tmp_path, m
             service.start()
             calls, original = [], library.defer_capture_health
 
-            def marker(*args):
+            def marker(*args, **kwargs):
                 calls.append(threading.current_thread().name)
-                return original(*args)
+                return original(*args, **kwargs)
 
             monkeypatch.setattr(library, "defer_capture_health", marker)
             target = "_track_event" if path == "submit" else "_gap"

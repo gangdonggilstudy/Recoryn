@@ -130,6 +130,7 @@ def _bounded_health_projection(value: dict[str, Any]) -> dict[str, Any]:
             "health_error",
             "legacy_archive_run_id",
             "deferred_run_id",
+            "deferred_prior",
         }
         result = {key: val for key, val in result.items() if key in keep}
         for track in result.get("tracks", {}).values():
@@ -318,7 +319,10 @@ class Library:
         # not current. It never opens an entry.
         self._journal_listing: _Listing | None = None
         # Session-wide observation debt survives run changes even if marker I/O fails.
-        self._deferred_health_sessions: set[str] = set()
+        # G-P08b: each fact names its run (None: unknown run); the lock is a leaf (I6):
+        # held only for O(1) dict/set work, never across SQL, another lock or a wait.
+        self._deferred_health_facts: dict[str, set[str | None]] = {}
+        self._deferred_health_lock = threading.Lock()
         mkdir(self.root)
         self.db_path = safe_path(self.root, "library.sqlite")
         for suffix in ("-wal", "-shm", "-journal"):
@@ -3103,10 +3107,22 @@ class Library:
         finally:
             connection.execute(f"PRAGMA busy_timeout={timeout}")
 
-    def defer_capture_health(self, session_id: str, run_id: str) -> None:
-        """Best-effort conservative marker; no CLOSED or fabricated observations."""
+    def defer_capture_health(
+        self, session_id: str, run_id: str, *, expected_health_version: int | None = None
+    ) -> None:
+        """Best-effort conservative marker; no CLOSED or fabricated observations.
+
+        G-P08b: with ``expected_health_version`` a marker started before a resolution (which
+        raises the version) is refused; the marker itself never raises the version. The
+        run's first persisted contamination records ``deferred_prior`` once.
+        """
         old = self.capture_health(session_id, for_capture=True)
+        if expected_health_version is not None:
+            integer(expected_health_version)
+            if old.get("health_version", 0) != expected_health_version:
+                raise StateConflict("HEALTH_SNAPSHOT_CHANGED")
         previous = canonical(old).decode()
+        self._record_deferred_prior(old, old, run_id)
         old.update(
             health_status="DEFERRED",
             health_error="HEALTH_RECOVERY_PENDING",
@@ -3132,12 +3148,35 @@ class Library:
                     (body, session_id),
                 )
 
-    def note_capture_health_deferred(self, session_id: str) -> None:
+    def note_capture_health_deferred(self, session_id: str, run_id: str | None = None) -> None:
         """Nonpersistent conservative read-model fact, independent of marker storage."""
-        # Negative-only RAM publication: one set operation, no SQL, root or
+        # Negative-only RAM publication: one leaf-locked set operation, no SQL, root or
         # external callback. The health try-only path must retain this fact even
         # when root is occupied; it never grants authority or a positive ACK.
-        self._deferred_health_sessions.add(session_id)
+        # G-P08b: the fact names its run; None (run unknown) is never resolvable.
+        with self._deferred_health_lock:
+            self._deferred_health_facts.setdefault(session_id, set()).add(run_id)
+
+    def _deferred_pending(self, session_id: str) -> bool:
+        with self._deferred_health_lock:
+            return bool(self._deferred_health_facts.get(session_id))
+
+    def _deferred_facts(self, session_id: str) -> set[str | None]:
+        """A copy of the session's RAM facts (diagnostics and tests)."""
+        with self._deferred_health_lock:
+            return set(self._deferred_health_facts.get(session_id, ()))
+
+    @staticmethod
+    def _record_deferred_prior(target: dict[str, Any], old: dict[str, Any], run_id: str) -> None:
+        """Record the run's prior has_unknown once, at its first persisted contamination."""
+        prior = old.get("deferred_prior")
+        if isinstance(prior, dict) and prior.get("run_id") == run_id:
+            return  # never overwritten by the same run's later marker or view write
+        target["deferred_prior"] = {
+            "run_id": run_id,
+            # Another run's prior still present is debt: conservative True.
+            "has_unknown": bool(old.get("has_unknown", False)) or prior is not None,
+        }
 
     @staticmethod
     def _deferred_health_view(health: dict[str, Any]) -> dict[str, Any]:
@@ -3186,7 +3225,7 @@ class Library:
                 "SELECT capture_health FROM sessions WHERE session_id=?", (session_id,)
             ).fetchone()
             raw = row[0]
-            deferred = session_id in self._deferred_health_sessions
+            deferred = self._deferred_pending(session_id)
             open_runs = {
                 r[0]
                 for r in self._db.execute(
@@ -3407,6 +3446,38 @@ class Library:
             capture=True,
         )
 
+    def resolve_capture_health_deferral(
+        self,
+        session_id: str,
+        snapshot: dict[str, Any],
+        *,
+        expected_health_version: int,
+        run_id: str,
+        receipt: CaptureReceipt | None = None,
+    ) -> int:
+        """G-P08b: persist a write-deferred run's complete RAM facts and drop its debt.
+
+        Without ``receipt`` the run stays OPEN (consumer opportunity); with a complete
+        receipt the same write closes it (pause/stop opportunity). The run's own marker
+        keys and RAM fact go in the same write authority section; any failure after the
+        RAM fact is taken restores it.
+        """
+        if not isinstance(run_id, str) or not run_id or snapshot.get("capture_run_id") != run_id:
+            raise ValidationError("HEALTH_EVENT_CONFLICT")
+        status = "OPEN"
+        if receipt is not None:
+            if not isinstance(receipt, CaptureReceipt) or not receipt.complete(run_id):
+                raise StateConflict("HEALTH_ACK_PENDING")
+            status = "CLOSED"
+        return self._store_health(
+            session_id,
+            snapshot,
+            expected_health_version=expected_health_version,
+            status=status,
+            capture=True,
+            resolve_run=run_id,
+        )
+
     def _checkpoint_control_health(
         self,
         session_id: str,
@@ -3438,6 +3509,7 @@ class Library:
         status: str = "OPEN",
         capture: bool = False,
         control_receipt: CaptureReceipt | None = None,
+        resolve_run: str | None = None,
     ) -> int:
         # Validation, encoding and projection happen outside the writer's root mutex.
         snapshot = json.loads(health_encoded(snapshot))
@@ -3512,6 +3584,16 @@ class Library:
                 ).fetchone()
                 for event in snapshot["events"] + closing
             }
+            # G-P08b: the run's own persisted unknown events (also those a view write
+            # stored during the deferral) count toward the resolved has_unknown.
+            persisted_unknown = resolve_run is not None and bool(
+                self._db.execute(
+                    "SELECT 1 FROM capture_health_events WHERE session_id=? AND capture_run_id=? "
+                    "AND json_extract(payload,'$.source')!='CONTROL' "
+                    "AND json_extract(payload,'$.lost_frames') IS NULL LIMIT 1",
+                    (session_id, run_id),
+                ).fetchone()
+            )
         payload = health_encoded({k: v for k, v in snapshot.items() if k != "events"})
         if previous is not None:
             prior = json.loads(previous[2])
@@ -3609,7 +3691,12 @@ class Library:
                     )
                 ):
                     raise StateConflict("HEALTH_EVENT_CONFLICT")
-        if previous is not None and seq == previous[0] and status == previous[1]:
+        if (
+            resolve_run is None
+            and previous is not None
+            and seq == previous[0]
+            and status == previous[1]
+        ):
             if any(event_rows[event["event_id"]] is None for event, _ in events):
                 raise StateConflict("HEALTH_EVENT_CONFLICT")
             return version
@@ -3701,14 +3788,36 @@ class Library:
             purpose="_store_health",
             before_commit=None,
         ):
-            pending = session_id in self._deferred_health_sessions or bool(
+            other_open = bool(
                 self._db.execute(
                     "SELECT 1 FROM capture_health_runs WHERE session_id=? AND capture_run_id!=? AND status='OPEN' LIMIT 1",
                     (session_id, run_id),
                 ).fetchone()
             )
-        if pending:
+        facts = self._deferred_facts(session_id)
+        if resolve_run is not None:
+            # Contract section 4.1 steps 3-4: only this run's keys can be present
+            # (precondition (a), checked again in the write section); no view.
+            prior = old.get("deferred_prior")
+            if isinstance(prior, dict) and prior.get("run_id") == run_id:
+                prior_unknown = bool(prior.get("has_unknown", True))
+            elif old.get("deferred_run_id") == run_id:
+                prior_unknown = True  # a marker without a prior (older bytes): conservative
+            else:
+                prior_unknown = bool(old.get("has_unknown", False))
+            projection["has_unknown"] = (
+                prior_unknown
+                or persisted_unknown
+                or any(e["source"] != "CONTROL" and e["lost_frames"] is None for e, _ in events)
+                or any(not v["detail_complete"] for v in tracks.values())
+            )
+            for key in ("health_status", "health_error", "deferred_run_id", "deferred_prior"):
+                projection.pop(key, None)
+        elif facts or other_open:
             self._deferred_health_view(projection)
+            if run_id in facts:
+                # Section 4.2 (ii): this run's own RAM fact makes the view; record its prior.
+                self._record_deferred_prior(projection, old, run_id)
         projection_body = canonical(_bounded_health_projection(projection))
         strict_json(projection_body)
         previous_body = canonical(old).decode()
@@ -3722,70 +3831,128 @@ class Library:
             )
             for track, value in snapshot["tracks"].items()
         ]
-        with self._health_authority(session_id, capture=capture) as authority:
-            if authority != "VALID":
-                raise StateConflict(
-                    "DELETE_PENDING" if authority != "HISTORY_UNAVAILABLE" else _HISTORY_UNAVAILABLE
-                )
-            self._check_claim(session_id)
-            current = self._db.execute(
-                "SELECT capture_health FROM sessions WHERE session_id=?", (session_id,)
-            ).fetchone()[0]
-            if current != previous_body:
-                raise StateConflict("HEALTH_SNAPSHOT_CHANGED")
-            with self._health_transaction() as connection:
-                if begin_version is not None:
-                    state_row = connection.execute(
-                        "SELECT state,state_version FROM sessions WHERE session_id=?", (session_id,)
-                    ).fetchone()
-                    session = Session(session_id, SessionState(state_row[0]), state_row[1])
-                    changed = transition_session(session, SessionState.RECORDING, begin_version)
-                    connection.execute(
-                        "UPDATE sessions SET state=?,state_version=? WHERE session_id=?",
-                        (changed.state.value, changed.state_version, session_id),
+        taken = False
+        try:
+            with self._health_authority(session_id, capture=capture) as authority:
+                if authority != "VALID":
+                    raise StateConflict(
+                        "DELETE_PENDING"
+                        if authority != "HISTORY_UNAVAILABLE"
+                        else _HISTORY_UNAVAILABLE
                     )
-                    self._event(connection, session_id, changed.state.value, changed.state_version)
-                connection.execute(
-                    "INSERT INTO capture_health_runs VALUES(?,?,2,?,?,?,?) ON CONFLICT(session_id,capture_run_id) DO UPDATE SET health_version=excluded.health_version,checkpoint_seq=excluded.checkpoint_seq,status=excluded.status,payload=excluded.payload",
-                    (session_id, run_id, version + 1, seq, status, payload),
+                self._check_claim(session_id)
+                current = self._db.execute(
+                    "SELECT capture_health FROM sessions WHERE session_id=?", (session_id,)
+                ).fetchone()[0]
+                if current != previous_body:
+                    raise StateConflict("HEALTH_SNAPSHOT_CHANGED")
+                if resolve_run is not None:
+                    taken = self._take_deferral(session_id, run_id, old)
+                self._write_health(
+                    session_id,
+                    run_id,
+                    version,
+                    seq,
+                    status,
+                    payload,
+                    track_rows,
+                    events,
+                    event_digests,
+                    projection_body,
+                    begin_version,
                 )
-                for track, epoch_id, body in track_rows:
-                    connection.execute(
-                        "INSERT INTO capture_health_tracks VALUES(?,?,?,?,?) ON CONFLICT(session_id,capture_run_id,track_id,epoch_id) DO UPDATE SET payload=excluded.payload",
-                        (session_id, run_id, track, epoch_id, body),
-                    )
-                for event, body in events:
-                    connection.execute(
-                        "INSERT OR IGNORE INTO capture_health_events VALUES(?,?,?,?,?,?,?,?)",
-                        (
-                            session_id,
-                            event["event_id"],
-                            event["capture_run_id"],
-                            event["ordinal"],
-                            body,
-                            event["gap_id"],
-                            event["kind"],
-                            event_digests[event["event_id"]],
-                        ),
-                    )
-                connection.execute(
-                    "UPDATE sessions SET capture_health=?,generation=generation+1,manifest_sync_pending=1 WHERE session_id=?",
-                    (projection_body.decode(), session_id),
-                )
+        except BaseException:
+            if taken:
+                # Contract section 4.1 step 6: every failure after the take, including a
+                # _HealthDeferred after the COMMIT returned, restores the RAM fact.
+                with self._deferred_health_lock:
+                    self._deferred_health_facts.setdefault(session_id, set()).add(run_id)
+            raise
         return version + 1
+
+    def _take_deferral(self, session_id: str, run_id: str, old: dict[str, Any]) -> bool:
+        """Preconditions (a)-(c) inside the write section; (c) and the take in one leaf hold."""
+        if old.get("deferred_run_id") not in (None, run_id):
+            raise StateConflict("HEALTH_RECOVERY_PENDING")
+        if self._db.execute(
+            "SELECT 1 FROM capture_health_runs WHERE session_id=? AND capture_run_id!=? AND status='OPEN' LIMIT 1",
+            (session_id, run_id),
+        ).fetchone():
+            raise StateConflict("HEALTH_RECOVERY_PENDING")
+        with self._deferred_health_lock:
+            facts = self._deferred_health_facts.get(session_id, set())
+            allowed = facts <= {run_id}
+            taken = allowed and run_id in facts
+            if taken:
+                facts.discard(run_id)
+        if not allowed:
+            raise StateConflict("HEALTH_RECOVERY_PENDING")
+        return taken
+
+    def _write_health(
+        self,
+        session_id: str,
+        run_id: str,
+        version: int,
+        seq: int,
+        status: str,
+        payload: Any,
+        track_rows: list[tuple[str, str, Any]],
+        events: list[tuple[dict[str, Any], Any]],
+        event_digests: dict[str, Any],
+        projection_body: bytes,
+        begin_version: int | None,
+    ) -> None:
+        with self._health_transaction() as connection:
+            if begin_version is not None:
+                state_row = connection.execute(
+                    "SELECT state,state_version FROM sessions WHERE session_id=?", (session_id,)
+                ).fetchone()
+                session = Session(session_id, SessionState(state_row[0]), state_row[1])
+                changed = transition_session(session, SessionState.RECORDING, begin_version)
+                connection.execute(
+                    "UPDATE sessions SET state=?,state_version=? WHERE session_id=?",
+                    (changed.state.value, changed.state_version, session_id),
+                )
+                self._event(connection, session_id, changed.state.value, changed.state_version)
+            connection.execute(
+                "INSERT INTO capture_health_runs VALUES(?,?,2,?,?,?,?) ON CONFLICT(session_id,capture_run_id) DO UPDATE SET health_version=excluded.health_version,checkpoint_seq=excluded.checkpoint_seq,status=excluded.status,payload=excluded.payload",
+                (session_id, run_id, version + 1, seq, status, payload),
+            )
+            for track, epoch_id, body in track_rows:
+                connection.execute(
+                    "INSERT INTO capture_health_tracks VALUES(?,?,?,?,?) ON CONFLICT(session_id,capture_run_id,track_id,epoch_id) DO UPDATE SET payload=excluded.payload",
+                    (session_id, run_id, track, epoch_id, body),
+                )
+            for event, body in events:
+                connection.execute(
+                    "INSERT OR IGNORE INTO capture_health_events VALUES(?,?,?,?,?,?,?,?)",
+                    (
+                        session_id,
+                        event["event_id"],
+                        event["capture_run_id"],
+                        event["ordinal"],
+                        body,
+                        event["gap_id"],
+                        event["kind"],
+                        event_digests[event["event_id"]],
+                    ),
+                )
+            connection.execute(
+                "UPDATE sessions SET capture_health=?,generation=generation+1,manifest_sync_pending=1 WHERE session_id=?",
+                (projection_body.decode(), session_id),
+            )
 
     def _resolve_capture_health_deferred(self, session_id: str) -> None:
         """Clear pending observation only after every run has a final health status."""
         old, _ = self._health_input(session_id)
         previous = canonical(old).decode()
-        with self._mutex:
-            pending = session_id in self._deferred_health_sessions
-        if not pending and not any(
-            key in old for key in ("health_status", "health_error", "deferred_run_id")
-        ):
+        pending = self._deferred_pending(session_id)
+        keys = ("health_status", "health_error", "deferred_run_id", "deferred_prior")
+        if not pending and not any(key in old for key in keys):
             return
         resolved = dict(old)
-        for key in ("health_status", "health_error", "deferred_run_id"):
+        for key in keys:
             resolved.pop(key, None)
         if pending:
             resolved["has_unknown"] = True
@@ -3813,7 +3980,8 @@ class Library:
                         "UPDATE sessions SET capture_health=?,generation=generation+1,manifest_sync_pending=1 WHERE session_id=?",
                         (body, session_id),
                     )
-            self._deferred_health_sessions.discard(session_id)
+            with self._deferred_health_lock:
+                self._deferred_health_facts.pop(session_id, None)
 
     def _recover_capture_health(self, session_id: str) -> dict[str, Any]:
         """Called under the existing session claim, after deletion/live admission."""
