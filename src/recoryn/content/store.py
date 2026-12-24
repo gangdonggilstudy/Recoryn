@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import html
 import json
+import re
 import sqlite3
 import threading
 from collections.abc import Iterator, Sequence
@@ -14,6 +15,7 @@ from pathlib import Path
 from typing import Any, NoReturn
 from uuid import uuid4
 
+from recoryn import jobs as _jobs
 from recoryn.domain import StateConflict, ValidationError
 from recoryn.jobs import AttemptRecord, ContentOrigin, JobStore, content_origins
 from recoryn.storage import Library
@@ -48,6 +50,100 @@ def _expected_version(value: int | None) -> None:
 def _settings_key(value: str | None) -> None:
     if value is not None:
         text_value(value, maximum=256, empty=False)
+
+
+# GS-P09b: optional body fields of new revisions ("content body v1 optional fields").
+# A value outside its rule omits only that field; publication still succeeds.
+_PRODUCERS = {
+    "transcription": frozenset({"faster_whisper", "openai", "gemini"}),
+    "streaming_transcription": frozenset({"faster_whisper", "openai", "gemini"}),
+    "diarization": frozenset({"sherpa_onnx"}),
+    "summarization": frozenset({"ollama", "openai", "anthropic", "gemini"}),
+}
+_MODEL_LABEL = re.compile(r"[A-Za-z0-9._:/-]{1,128}")
+_SECRET_PREFIXES = ("sk-", "AIza")  # GS-P09b A-9: known key shapes never stored
+_LANGUAGE = re.compile(r"[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})?")  # the STTRequest rule
+_DETECTED = re.compile(r"[A-Za-z-]{2,32}")
+_EXPORT_KEYS = (
+    "audio_revision_id",
+    "complete",
+    "content_hash",
+    "coverage",
+    "kind",
+    "parent_revision_id",
+    "revision_id",
+    "revision_type",
+    "schema_version",
+    "segments",
+    "session_id",
+)
+
+
+def _producer(value: object, job_kind: str) -> dict[str, str] | None:
+    """The producer of a Job publication, or None when its provider is outside the
+    literal set of that Job kind. A model label outside its rule omits only the label:
+    an endpoint (``://``, ``:/``), an absolute or drive path (``/…``, ``C:…``), a ``..`` segment
+    or a known secret prefix (A-9)."""
+    if not isinstance(value, dict):
+        return None
+    provider = value.get("provider_id")
+    if not isinstance(provider, str) or provider not in _PRODUCERS.get(job_kind, frozenset()):
+        return None
+    result = {"provider_id": provider}
+    label = value.get("model_label")
+    if (
+        isinstance(label, str)
+        and _MODEL_LABEL.fullmatch(label)
+        and "://" not in label
+        and ":/" not in label  # A-13: file:/… and …/C:/… shapes
+        and not label.startswith("/")
+        and not re.match(r"[A-Za-z]:", label)
+        and ".." not in label.split("/")
+        and not label.startswith(_SECRET_PREFIXES)
+    ):
+        result["model_label"] = label
+    return result
+
+
+def _body_fields(
+    fields: dict[str, object], segment_ids: Sequence[str], coverage: dict[str, Any]
+) -> dict[str, Any]:
+    """The optional transcript fields that pass their rule against the same body."""
+    result: dict[str, Any] = {}
+    ids = set(segment_ids)
+    language = fields.get("language")
+    if isinstance(language, str) and (language == "auto" or _LANGUAGE.fullmatch(language)):
+        result["language"] = language
+    detected = fields.get("language_detected")
+    if isinstance(detected, str) and _DETECTED.fullmatch(detected):
+        result["language_detected"] = detected
+    if fields.get("confidence_availability") == "none":
+        result["confidence_availability"] = "none"
+    ranges = coverage.get("source_ranges", [])
+    clips = {
+        item["clip"]
+        for item in (ranges if isinstance(ranges, list) else [])
+        if isinstance(item, dict) and isinstance(item.get("clip"), str)
+    }
+    sources = fields.get("segment_sources")
+    if (
+        isinstance(sources, dict)
+        and sources
+        and all(
+            isinstance(key, str)
+            and key in ids
+            and isinstance(value, (list, tuple))
+            and value
+            and all(isinstance(clip, str) and clip in clips for clip in value)
+            and len(set(value)) == len(value)
+            for key, value in sources.items()
+        )
+    ):
+        result["segment_sources"] = {key: list(value) for key, value in sources.items()}
+    edited = fields.get("edited_segment_id")
+    if isinstance(edited, str) and edited in ids:
+        result["edited_segment_id"] = edited
+    return result
 
 
 def _coverage(value: dict[str, Any] | None, units: list[str]) -> tuple[dict[str, Any], bool]:
@@ -619,6 +715,8 @@ class ContentStore:
         partial: bool = False,
         allow_draft_selection: bool = False,
         expected_version: int | None = None,
+        fields: dict[str, object] | None = None,
+        producer: dict[str, str] | None = None,
     ) -> str:
         self._live(connection, session_id)
         if parent_revision_id is not None:
@@ -645,6 +743,10 @@ class ContentStore:
             "coverage": normalized,
             "audio_revision_id": audio_revision_id,
         }
+        if fields:
+            body.update(_body_fields(fields, [item.segment_id for item in segments], normalized))
+        if producer is not None:
+            body["producer"] = producer
         self._save(connection, body, "transcript", selected)
         connection.execute(
             "INSERT OR IGNORE INTO content_selections(session_id) VALUES(?)", (session_id,)
@@ -728,6 +830,19 @@ class ContentStore:
                 else item
                 for item in segments
             )
+            # GS-P09b: an edit keeps the language facts, drops the edited segment's audio
+            # source (the field goes when nothing is left) and writes no producer.
+            inherited: dict[str, object] = {
+                key: source[key]
+                for key in ("language", "language_detected", "confidence_availability")
+                if key in source
+            }
+            sources = source.get("segment_sources")
+            if isinstance(sources, dict):
+                inherited["segment_sources"] = {
+                    key: value for key, value in sources.items() if key != segment_id
+                }
+            inherited["edited_segment_id"] = segment_id
             return self._create_transcript(
                 connection,
                 session_id,
@@ -738,6 +853,7 @@ class ContentStore:
                 audio_revision_id=source.get("audio_revision_id"),
                 coverage=source.get("coverage"),
                 partial=not source["complete"],
+                fields=inherited,
             )
 
     def search(self, session_id: str, query: str) -> list[Segment]:
@@ -775,6 +891,7 @@ class ContentStore:
         expected_transcript_version: int | None = None,
         expected_summary_version: int | None = None,
         settings_key: str | None = None,
+        producer: dict[str, str] | None = None,
     ) -> str:
         self._live(connection, session_id)
         source = self._load(connection, transcript_revision_id, "transcript")
@@ -829,6 +946,8 @@ class ContentStore:
         }
         if settings_key is not None:
             body["settings_key"] = settings_key
+        if producer is not None:
+            body["producer"] = producer
         self._save(connection, body, "summary", selected)
         if selected:
             connection.execute(
@@ -875,12 +994,21 @@ class ContentStore:
         audio_revision_id: str | None = None,
         coverage: dict[str, Any] | None = None,
         expected_transcript_version: int | None = None,
+        producer: dict[str, str] | None = None,
+        language: str | None = None,
+        language_detected: str | None = None,
+        confidence_availability: str | None = None,
+        segment_sources: dict[str, Sequence[str]] | None = None,
+        edited_segment_id: str | None = None,
     ) -> str:
         """Atomic fenced result, or an inactive draft checkpoint when incomplete.
 
         expected_transcript_version, captured with selection_state() when the work
         was planned, keeps a late result a candidate after the selection moved,
         including a move away and back to the same revision ID.
+
+        GS-P09b: the optional body fields are checked here; a value outside its rule
+        (a provider outside the Job kind's literal set included) omits that field only.
         """
         values = self._segments(segments)
         self._transcript_arguments(kind, parent_revision_id, expected_active)
@@ -892,7 +1020,16 @@ class ContentStore:
         if not isinstance(jobs, JobStore):
             raise ValidationError("INVALID_CONTENT_JOB_CONTEXT")
         self._publication_preflight(jobs, attempt, session_id)
-        streaming = jobs.get(attempt.job_id).kind == "streaming_transcription"
+        job_kind = jobs.get(attempt.job_id).kind
+        streaming = job_kind == "streaming_transcription"
+        made = _producer(producer, job_kind)
+        fields: dict[str, object] = {
+            "language": language,
+            "language_detected": language_detected,
+            "confidence_availability": confidence_availability,
+            "segment_sources": segment_sources,
+            "edited_segment_id": edited_segment_id,
+        }
         if complete and kind == "draft" and not streaming:
             raise ValidationError("PARTIAL_TRANSCRIPT_REQUIRES_CHECKPOINT")
 
@@ -911,6 +1048,8 @@ class ContentStore:
                 partial=not complete,
                 allow_draft_selection=streaming and complete,
                 expected_version=expected_transcript_version,
+                fields=fields,
+                producer=made,
             )
 
         _, revision_id = jobs._publish_with(
@@ -934,6 +1073,7 @@ class ContentStore:
         expected_transcript_version: int | None = None,
         expected_summary_version: int | None = None,
         settings_key: str | None = None,
+        producer: dict[str, str] | None = None,
     ) -> str:
         """Selected only if IDs, both captured selection versions and settings still match.
 
@@ -949,6 +1089,7 @@ class ContentStore:
         if type(complete) is not bool or not isinstance(jobs, JobStore):
             raise ValidationError("INVALID_CONTENT_JOB_CONTEXT")
         self._publication_preflight(jobs, attempt, session_id)
+        made = _producer(producer, jobs.get(attempt.job_id).kind)  # GS-P09b: producer only
 
         def publisher(connection: sqlite3.Connection) -> str:
             self._publication_session(connection, attempt, session_id)
@@ -972,6 +1113,7 @@ class ContentStore:
                 expected_transcript_version=expected_transcript_version,
                 expected_summary_version=expected_summary_version,
                 settings_key=settings_key,
+                producer=made,
             )
 
         _, revision_id = jobs._publish_with(
@@ -1285,7 +1427,9 @@ class ContentStore:
     def export_transcript(self, revision_id: str, format: str) -> str:
         value = self.transcript(revision_id)
         if format == "json":
-            return _encode(value)
+            # GS-P09b: an allowlist projection of the transcript() result; producer,
+            # sources, language facts and unknown keys never leave in a user file.
+            return _encode({key: value[key] for key in _EXPORT_KEYS if key in value})
         if format == "txt":
             return "\n".join(item["text"] for item in value["segments"])
         if format not in ("srt", "vtt"):
@@ -1300,6 +1444,40 @@ class ContentStore:
                 text = html.escape(text)
             cues.append(f"{number}\n{start} --> {end}\n{text}\n")
         return ("WEBVTT\n\n" if format == "vtt" else "") + "\n".join(cues)
+
+    def job_record(self, job_id: str, *, final: bool) -> dict[str, Any] | None:
+        """GS-P09b: the stored record of a content Job for ``job_progress`` (DDL 0).
+
+        ``final`` reads the ``attempts`` link (a SUCCEEDED Job's result); otherwise the
+        last ``job_checkpoints`` link in insertion order. Read-only on the open read
+        connection with no JobStore lock. A missing table is no record; any other
+        SQLite failure is the closed ``JOB_ORIGIN_UNAVAILABLE``.
+        """
+        identifier(job_id)
+        link = "attempts" if final else "job_checkpoints"
+        with self._connection_read():
+            self._ensure_open()
+            try:
+                rows = _jobs._origin_rows(
+                    self._db,
+                    f"SELECT l.result_ref,r.revision_type FROM {link} l "
+                    "JOIN content_revisions r ON r.revision_id=l.result_ref "
+                    "WHERE l.job_id=? ORDER BY l.rowid DESC LIMIT 1",
+                    (job_id,),
+                )
+            except sqlite3.Error as error:
+                if "no such table" in str(error):
+                    return None
+                raise ValidationError("JOB_ORIGIN_UNAVAILABLE") from error
+            if not rows:
+                return None
+            revision_id, revision_type = rows[0]
+            value = self._load(self._db, revision_id, revision_type)
+            return {
+                "revision_id": revision_id,
+                "revision_type": revision_type,
+                "coverage": value.get("coverage"),
+            }
 
     @property
     def _db(self) -> sqlite3.Connection:
