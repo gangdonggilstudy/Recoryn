@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import threading
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
@@ -15,7 +16,7 @@ from uuid import uuid4
 from recoryn.app.media import prepare_clips
 from recoryn.content import Claim, ContentStore, Segment
 from recoryn.domain import SessionState, StateConflict, ValidationError
-from recoryn.jobs import AttemptRecord, JobRecord, JobStore
+from recoryn.jobs import AttemptRecord, JobRecord, JobState, JobStore
 from recoryn.models import ResourceRequest, ResourceScheduler, plan_static
 from recoryn.models.resource_catalog import PROVIDER_BACKENDS
 from recoryn.models.resources import NO_SOURCE, ResourceSource, check_facts
@@ -37,6 +38,16 @@ from recoryn.security.cost import CostRequest
 from recoryn.storage import Library
 from recoryn.storage._safe import safe_path
 from recoryn.storage.chunks import scan_prefix, verify_bundle
+
+# GS-P09b: job_progress units and the facts written into new transcript bodies.
+_PROGRESS_UNITS = {
+    "transcription": "clips",
+    "streaming_transcription": "clips",
+    "summarization": "spans",
+}
+_LIVE = frozenset({JobState.RUNNING, JobState.CANCEL_REQUESTED})  # A-10
+_HEX64 = re.compile(r"[0-9a-f]{64}")
+_DETECTED = re.compile(r"[A-Za-z-]{2,32}")
 
 
 def _key(parts: object) -> str:
@@ -302,6 +313,52 @@ class AIService:
         with self._progress_lock:
             return dict(self._progress)
 
+    def job_progress(self, job_id: str) -> dict[str, Any]:
+        """GS-P09b: progress with its source, first match wins.
+
+        ``live``: this service's in-memory event of a RUNNING or CANCEL_REQUESTED Job.
+        ``checkpoint``: the stored coverage of a transcription or summarization Job
+        (its final result when SUCCEEDED, else its last checkpoint). ``none``: no
+        record (diarization included). A Job read failure is the closed
+        ``JOB_ORIGIN_UNAVAILABLE``; it is never reported as ``none``.
+        """
+        job = self.jobs.get(job_id)
+        with self._progress_lock:
+            event = self._progress.get(job_id)
+        if event is not None and job.state in _LIVE:
+            return {
+                "job_id": job_id,
+                "source": "live",
+                "completed": event.completed,
+                "total": event.total,
+                "unit": event.unit,
+                "revision_id": None,
+            }
+        unit = _PROGRESS_UNITS.get(job.kind)
+        record = (
+            None
+            if unit is None
+            else self.content.job_record(job_id, final=job.state == JobState.SUCCEEDED)
+        )
+        coverage = record.get("coverage") if record is not None else None
+        if record is None or not isinstance(coverage, dict):
+            return {
+                "job_id": job_id,
+                "source": "none",
+                "completed": None,
+                "total": None,
+                "unit": None,
+                "revision_id": None,
+            }
+        return {
+            "job_id": job_id,
+            "source": "checkpoint",
+            "completed": len(coverage.get("completed", [])) + len(coverage.get("failed", [])),
+            "total": len(coverage.get("planned", [])),
+            "unit": unit,
+            "revision_id": record["revision_id"],
+        }
+
     def _execution_context(
         self, attempt: AttemptRecord, cancel: threading.Event, supplied: ExecutionContext
     ) -> ExecutionContext:
@@ -440,6 +497,14 @@ class AIService:
             if cancel.is_set():
                 raise ProviderError("CANCELLED")
             segments = [Segment(**item) for item in base["segments"]] if base else []
+            # GS-P09b: the result DTOs this run received, and each added segment's clip.
+            results: list[Any] = []
+            base_sources = base.get("segment_sources") if base else None
+            segment_sources: dict[str, list[str]] = (
+                {key: list(value) for key, value in base_sources.items()}
+                if isinstance(base_sources, dict)
+                else {}
+            )
             completed = list(old["completed"])
             failed = list(old["failed"])
             planned = list(old["planned"])
@@ -491,6 +556,49 @@ class AIService:
                     }
                 return value
 
+            def fields() -> dict[str, Any]:
+                # The store checks every value again; outside its rule it omits the field.
+                # A-11: a non-str DTO value omits the field instead of failing the publish.
+                providers = (
+                    {item.provider_id for item in results}
+                    if all(isinstance(item.provider_id, str) for item in results)
+                    else set()
+                )
+                producer: dict[str, str] | None = None
+                if len(providers) == 1:
+                    producer = {"provider_id": next(iter(providers))}
+                    if producer["provider_id"] == "faster_whisper":
+                        identity = resources.model_identity  # never the folder name
+                        if isinstance(identity, str) and _HEX64.fullmatch(identity):
+                            producer["model_label"] = identity[:12]
+                    else:
+                        models = {item.model for item in results if isinstance(item.model, str)}
+                        if len(models) == 1 and all(
+                            isinstance(item.model, str) for item in results
+                        ):
+                            producer["model_label"] = next(iter(models))
+                detected: str | None = None
+                if language is None:  # a requested language comes back as an echo
+                    seen_languages = {
+                        item.language
+                        for item in results
+                        if isinstance(item.language, str) and _DETECTED.fullmatch(item.language)
+                    }
+                    inherited = base.get("language_detected") if base else None
+                    if isinstance(inherited, str):
+                        seen_languages.add(inherited)
+                    if len(seen_languages) == 1:
+                        detected = next(iter(seen_languages))
+                    elif seen_languages:
+                        detected = "mixed"
+                return {
+                    "producer": producer,
+                    "language": "auto" if language is None else language,
+                    "language_detected": detected,
+                    "confidence_availability": "none",
+                    "segment_sources": dict(segment_sources) or None,
+                }
+
             with _OutcomeGuard() as observed:
                 for unit, clip in zip(units, clips, strict=True):
                     if cancel.is_set():
@@ -513,6 +621,7 @@ class AIService:
                         ),
                         self._execution_context(attempt, cancel, supplied),
                     )
+                    results.append(result)
                     observed.known = observed.known and result.outcome_known
                     if cancel.is_set() or result.complete and not observed.known:
                         raise ProviderError(
@@ -539,6 +648,7 @@ class AIService:
                             )
                         )
                         ids.add(identifier)
+                        segment_sources[identifier] = [unit]
                     segments.sort(key=lambda item: (item.start_ms, item.end_ms, item.segment_id))
                     (completed if result.complete else failed).append(unit)
                     partial = self.content.publish_transcript(
@@ -553,6 +663,7 @@ class AIService:
                         parent_revision_id=base["revision_id"] if base else None,
                         coverage=coverage(False),
                         expected_transcript_version=expected_version,
+                        **fields(),
                     )
                     selected = self.content.active_transcript(session_id)
                     if selected and selected["revision_id"] == partial:
@@ -578,6 +689,7 @@ class AIService:
                         audio_revision_id=audio_snapshot,
                         coverage=coverage(False),
                         expected_transcript_version=expected_version,
+                        **fields(),
                     )
                     raise ProviderError("CAPTURE_CLOCK_UNVERIFIED")
                 return self.content.publish_transcript(
@@ -592,6 +704,7 @@ class AIService:
                     parent_revision_id=base["revision_id"] if base else None,
                     coverage=coverage(True),
                     expected_transcript_version=expected_version,
+                    **fields(),
                 )
 
         self._submit(job, task, created=created, priority=resources.priority)
@@ -735,6 +848,7 @@ class AIService:
                     expected_transcript_version=selection["transcript_version"],
                     expected_summary_version=selection["summary_version"],
                     settings_key=settings_key,
+                    producer={"provider_id": result.provider_id, "model_label": result.model},
                 )
                 if not result.complete:
                     raise ProviderError(
