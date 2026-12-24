@@ -58,6 +58,8 @@ from ._coordination import (
     unregister_intent_check,
 )
 from ._safe import (
+    MAX_JSON_BYTES,
+    SCHEMA_VERSION,
     atomic_json,
     canonical,
     check_path,
@@ -4437,7 +4439,20 @@ class Library:
         descriptor_path = staging / "descriptor.json"
         check_path(descriptor_path)
         if descriptor_path.exists():
-            schema(read_json(descriptor_path))
+            # STG-TORN-01: the staging descriptor carries no authority; the synced journal
+            # does. A crash inside ChunkWriter._prepare leaves it empty or torn. The path
+            # check, open_file's safety refusals and read errors stay refusals; only bytes
+            # that do not parse (or are no object) are treated as no descriptor. Of a
+            # parsed one, only an integer schema_version above the highest supported one
+            # refuses (GS-P08 decisions-r4); 0 or below, bool and non-integers are malformed.
+            with open_file(descriptor_path, "rb") as stream:
+                raw = stream.read(MAX_JSON_BYTES + 1)
+            try:
+                version = strict_json(raw).get("schema_version")
+            except ValidationError:
+                version = None
+            if type(version) is int and version > SCHEMA_VERSION:
+                raise ValidationError("Unsupported schema version")
         prefix = scan_prefix(staging)
         if prefix.blocks[0]["metadata"]["session_id"] != session_id:
             raise ValidationError("Staging session identity mismatch")
