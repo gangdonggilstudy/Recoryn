@@ -137,6 +137,11 @@ class AIService:
         # The resource intent each admitted attempt runs with (G-P11a). A merged
         # duplicate never overwrites it; an explicit continue replaces it.
         self._resource_requests: dict[str, ResourceRequest] = {}
+        # DEF-G13B-LIVESEL (B2): per session, the transcript this service's own live job
+        # selected and the selection version right after it. RAM only: a new service (an
+        # app restart) has no record and so never follows (the conservative old rule).
+        self._live_lock = threading.Lock()
+        self._live_owned: dict[str, tuple[str, int]] = {}
         self._closed = False
         self.runner.on_admission_refused = self._admission_refused
         self.runner.start()
@@ -381,6 +386,36 @@ class AIService:
             progress=lambda event: self._observe(attempt.job_id, event),
         )
 
+    def _follows_live(
+        self, session_id: str, selected: dict[str, Any], version: int, scope: dict[str, Any]
+    ) -> bool:
+        """B2: the selection is this service's own live result of another scope, untouched.
+
+        ``version`` is the selection version this job captured at admission: it equals the
+        recorded one only if no selection changed between that live result and this job.
+        """
+        checkpoint = selected.get("coverage", {}).get("checkpoint", {})
+        with self._live_lock:
+            owned = self._live_owned.get(session_id)
+        return (
+            owned == (selected["revision_id"], version)
+            and selected.get("kind") == "draft"
+            and "stream_scope" in checkpoint
+            and checkpoint["stream_scope"] != scope
+        )
+
+    def _note_live_selection(self, session_id: str, revision_id: str, version: int) -> None:
+        """Record a live result that its own publish selected (version + 1, nothing since)."""
+        try:
+            state = self.content.selection_state(session_id)
+        except Exception:
+            # Advisory only: the result is published either way; an unreadable state just
+            # leaves no record, so a later scope keeps the old rule (a candidate).
+            return
+        if state["transcript_id"] == revision_id and state["transcript_version"] == version + 1:
+            with self._live_lock:
+                self._live_owned[session_id] = (revision_id, version + 1)
+
     def transcribe(
         self,
         session_id: str,
@@ -541,6 +576,10 @@ class AIService:
             if provisional and selected:
                 if base and selected["revision_id"] == base["revision_id"]:
                     expected_active = base["revision_id"]
+                elif self._follows_live(session_id, selected, expected_version, scope):
+                    # B2: the head of an earlier scope chain that this service's live job
+                    # selected itself, unchanged since; edits and user choices never match.
+                    expected_active = selected["revision_id"]
                 else:
                     expected_active = uuid4().hex
 
@@ -692,7 +731,7 @@ class AIService:
                         **fields(),
                     )
                     raise ProviderError("CAPTURE_CLOCK_UNVERIFIED")
-                return self.content.publish_transcript(
+                revision = self.content.publish_transcript(
                     self.jobs,
                     attempt,
                     session_id,
@@ -706,6 +745,9 @@ class AIService:
                     expected_transcript_version=expected_version,
                     **fields(),
                 )
+                if provisional:
+                    self._note_live_selection(session_id, revision, expected_version)
+                return revision
 
         self._submit(job, task, created=created, priority=resources.priority)
         return job.job_id

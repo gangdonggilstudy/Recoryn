@@ -1073,3 +1073,62 @@ G-P13b 후보는 모두 S3이고 제품 결함이 아닌 시험 범위다. 같�
   | RC-SKIP | KILLED(A-23만) |
 
 - 실행 전 L34를 확인했다. 최저값은 RAM 12.8 GB, commit 8.6 GB였다. TEMP 잔여는 0이다.
+
+## §DEF-G13B-LIVESEL (live 결과의 scope 전환 따름, B2 + A, 기준 `d11b5ae` + GS-P09a + GS-P09b)
+
+상태: **WIP 구현(작성자 게이트 진행 중)**.
+- 작성 rcy-claude-p9(root 배정 r192). 근거는 판정 `build/def-g13b-livesel/decision-r1.json`(B2 + A, S3, 사용자 결정 불필요)과 메모 `memo.md`다.
+- 경우의 수는 코드보다 먼저 봉인했다(`build/def-g13b-livesel/impl/case-space.md`). 추록은 A-1~A-5다(A-5는 r2, pB 검토 R1 PB-LS-01과 판정 r2).
+- 위의 모든 절은 bytes 그대로 두고 이 절만 더했다. §G-P13b-c-f 3절의 "현재 의도된 선택 규칙"은 이 절이 대체한다.
+
+### 1. 바뀐 규칙
+
+- **이전:** 자동 live 결과는 자기가 잇는 선택(같은 scope의 base)만 대체했다. 녹음 중 모델·장치·제공업체·원격 설정이 바뀌어 scope가 바뀌면, 새 사슬은 녹음이 끝날 때까지 후보로만 쌓였다. 화면은 바뀌기 전 draft에서 멈췄다.
+- **이제(B2):** `AIService`는 자기 live job이 스스로 선택한 transcript와 그 직후의 선택 version을 세션별 RAM에 기록한다.
+  - 새 scope job은 선택된 것이 그 기록과 같을 때만 그것을 대체한다. 같다는 것은 id가 같고, 접수 때 version이 기록과 같다는 뜻이다.
+  - 편집본, 전체 정정본, 사용자가 고른 revision은 대체하지 않는다. 같은 revision을 떠났다 돌아온 경우도 사용자 선택으로 보고 대체하지 않는다.
+  - 새 서비스(앱 재시작)는 기록이 없어 따르지 않는다(이전 규칙).
+- **바뀌지 않는 것:**
+  - 저장소 선택 CAS와 version 보호
+  - base 찾기
+  - 비 provisional 전체 전사
+  - 녹음 경로·원본·동의·전송
+- **표기와 안내(A):**
+  - 버전 목록의 live draft 항목에 scope 단서를 붙인다. producer가 있으면 `provider_id model_label`, 없으면 `설정 n`이다.
+  - 화면이 활성을 따라가다 다른 scope의 live draft로 바뀌면, 상태 문구에 "임시 전사 설정이 바뀌어 새 결과로 전환했습니다 · 이전 결과는 버전 목록에 보존합니다"를 붙인다.
+  - 스크린리더 낭독(G12 kind `LIVE_SCOPE_SWITCHED`)은 root 결정 대기라 아직 없다.
+
+### 2. 행과 결과(작성자, 이 PC, `build/def-g13b-livesel/impl/runs/`)
+
+| 묶음 | 행 | 후보 | BASE |
+| --- | --- | --- | --- |
+| 서비스(`tests/integration/test_live_scope_follow.py`) | L-00~04, S-01~07, R-01~04, P-01, F-01 = 18 + 분모 행 | 19/19. r2 LF 2회, CRLF 1회 | 8 failed / 11 passed(L-01~04, S-03, R-03, P-01, F-01) |
+| 화면(`tests/ui/test_live_scope_ui.py`) | U-01, U-02a, U-03, U-04 = 4 + 분모 행 | 5/5. LF 3회, CRLF 1회 | 3 failed / 2 passed(U-01, U-02a, U-04) |
+
+- **BASE 추가 실패(S-03·F-01·U-04):** 준비 단계가 따름을 전제로 둔다(추록 A-3·A-4).
+- **변이:**
+
+  | 변이 | 내용 | 검출 행 |
+  | --- | --- | --- |
+  | MV-1 | version 없이 id만 | S-04 |
+  | MV-2 | 소유 확인 없음 | L-00·S-01·S-03·S-04·S-05·S-06·S-07·R-01·R-04 |
+  | MV-3 | 관측 version 기록 | R-04 |
+  | MV-4 | 세션 키 없음 | P-01 |
+  | MV-5 | 서비스 간 공유 | L-00·S-05 |
+  | MV-6 | 표기 없음 | U-01 |
+  | MV-7 | 같은 scope에도 안내 | U-03 |
+  | MV-8 | 안내 없음 | U-02a |
+  | MV-9 | `kind == "draft"` 조건 제거 | 생존. 소유 기록이 live draft만 담으므로 동치 |
+  | PB-V1(검토 변이, r2 필수) | 소유 기록 조건 제거(매 게시 기록) | S-06·S-07(사용자가 나중에 고른 live 후보가 뒤 scope 전환에서 대체되지 않음) |
+
+- **관련 회귀:** 12모듈 318 passed. 대상은 `test_ai_independent`, `test_g13b_live_terms_ui`, `test_live_ui`, `test_content_deletion_slots_ui`, `test_gsp01b_safe_reads_ui`, GS-P09a·P09b 새 시험, 새 두 파일이다.
+- **정적 검사:** ruff check·format, mypy(strict, 제품 두 파일) 통과
+- **관찰:** job은 게시 순간 SUCCEEDED가 되고, 소유 기록은 그 뒤 worker에서 이어진다. 시험은 worker 작업 종료까지 기다린다. 제품은 worker가 하나라 다음 job의 따름 판정이 언제나 앞 job의 기록 뒤에 돈다(판독). worker가 늘어나면 따르지 않는 쪽으로 닫힌다.
+
+### 3. 남은 것
+
+- G12 낭독 kind 결정(`ui/a11y.py`, GS-P09a-FU와 같은 표)과 U-02b 행
+- 비작성자 검토
+- GS-P09a·GS-P09b 공개 뒤 BASE 재정렬과 정확 tree CI
+- 실제 화면·스크린리더 확인은 하지 않았다(D06 예외).
+- DEF-LIVE-RESEND(제공업체 전환 때 이전 청크 재전송)는 판정 r1이 분리한 별도 관찰이다.

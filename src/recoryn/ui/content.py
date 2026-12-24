@@ -152,6 +152,35 @@ _KIND_TITLE = {
 }
 
 
+# DEF-G13B-LIVESEL (A): a live draft's scope hint in the version list and the one notice
+# when the selection followed a live result of another scope (decision r1, B2 + A).
+_LIVE_SWITCH_TEXT = (
+    "임시 전사 설정이 바뀌어 새 결과로 전환했습니다 · 이전 결과는 버전 목록에 보존합니다"
+)
+LIVE_SWITCH_KIND = "LIVE_SCOPE_SWITCHED"
+
+
+def _live_scope(revision: dict[str, Any] | None) -> Any:
+    """The stream scope of a live (provisional) draft, else None."""
+    if not revision or revision.get("kind") != "draft":
+        return None
+    checkpoint = (revision.get("coverage") or {}).get("checkpoint") or {}
+    return checkpoint.get("stream_scope")
+
+
+def _scope_hint(revision: dict[str, Any], scopes: list[Any]) -> str:
+    """Producer when present (GS-P09b), otherwise the scope's first-seen ordinal."""
+    scope = _live_scope(revision)
+    if scope is None:
+        return ""
+    producer = revision.get("producer")
+    provider = producer.get("provider_id") if isinstance(producer, dict) else None
+    if isinstance(producer, dict) and isinstance(provider, str):
+        label = producer.get("model_label")
+        return provider + (f" {label}" if isinstance(label, str) else "")
+    return f"설정 {scopes.index(scope) + 1}"
+
+
 def timestamp(milliseconds: int) -> str:
     seconds, millis = divmod(milliseconds, 1000)
     minutes, seconds = divmod(seconds, 60)
@@ -472,12 +501,31 @@ class ContentPanel(QWidget):
         revisions = [
             item for item in listed if item.get("revision_type", "transcript") != "summary"
         ]
+        scopes: list[Any] = []
+        for revision in revisions:
+            scope = _live_scope(revision)
+            if scope is not None and scope not in scopes:
+                scopes.append(scope)
+        # A: the view followed the active result from one live scope chain to another.
+        switched = (
+            same_session
+            and following_active
+            and viewed is not None
+            and displayed is not None
+            and viewed["revision_id"] != displayed["revision_id"]
+            and _live_scope(viewed) is not None
+            and _live_scope(displayed) is not None
+            and _live_scope(viewed) != _live_scope(displayed)
+        )
         self._loading = True
         self.versions.clear()
         selected = -1
         for index, revision in enumerate(revisions):
             identifier = revision["revision_id"]
             label = f"{revision.get('kind', 'transcript')} · {identifier[:10]}"
+            hint = _scope_hint(revision, scopes)
+            if hint:
+                label += " · " + hint
             if active and identifier == active["revision_id"]:
                 label += " · 선택됨"
             if displayed and identifier == displayed["revision_id"]:
@@ -493,6 +541,16 @@ class ContentPanel(QWidget):
             or self._load_refused
         ):
             self.show_transcript(displayed)
+        if switched and displayed is not None:
+            self.status.setText(self.status.text() + " · " + _LIVE_SWITCH_TEXT)
+            if LIVE_SWITCH_KIND in a11y.ANNOUNCEMENTS:  # the G12 kind awaits root approval
+                self.announcer.announce(
+                    "content",
+                    self.status,
+                    LIVE_SWITCH_KIND,
+                    _LIVE_SWITCH_TEXT,
+                    version=(session_id, displayed["revision_id"]),
+                )
         self._load_refused = False
         self._refresh_candidates(
             [item for item in listed if item.get("revision_type") == "summary"], state=state
