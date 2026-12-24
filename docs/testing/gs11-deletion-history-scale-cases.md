@@ -207,6 +207,8 @@ J8은 `(monotonic age, UTC age)`의 `(0,0)`, `(L−1,L−1)`, `(L,L)`, `(L+1,L+1
 5. GUI thread에서 worker를 Event로 멈춘 채 선택·refresh·tick이 완료해야 한다. Qt 객체 반영은 GUI thread이고 stale 결과는 적용 0. 성공 0건과 실패/미조회는 다르다.
 6. 압축 전후 정확한 사전·필수 근거가 같다. 개수/hash 일치만으로 승인하지 않는다. 실패 주입 후 원본 바이트·삭제 권위·비용 노출은 줄지 않는다. backup 목록은 manifest의 canonical 구성요소와 실제 bundle 목록으로 대조한다.
 
+**U2 개정(G04-F3-HOLD-U2 FIX-R25, 결정 R30·R31):** 4의 H 비례 판정 가운데 owner thread의 OS·SQL 호출 수를 H=1,000과 10,000에서 정확히 같게 보는 구조 oracle(§16.1·§17.1)은, U2부터 history를 건드리는 범주만 exact로 비교하고 stat과 lstat에는 각각 경합 예산 128을 둔다. 상세와 실패 분류 규칙은 끝 절 'U2 FIX-R25: H 호출 수 oracle 개정'에 있다.
+
 ### 7.2 E11 크래시 checkpoint
 
 | 번호 | kill/실패 주입 위치 | 재시작 oracle |
@@ -1005,3 +1007,40 @@ X00은 최종 공유3파일과 실행 사본의 해시 일치, AUTH14 PASS·원 
 원7+재매핑3의 단일10변이는 최종 정상본 뒤 각각 목표 call assertion에서 실패했고 INVALID/생존0이다. Ruff·format·mypy, 원 core.yml flags의 coverage85와 `scripts/check_coverage.py` 7묶음, offline wheel을 모두 통과했다. Storage line95.20%/branch90.16%, 전체 line94.14%/branch88.79%다. wheel SHA-256은 `62c3c2174aca0881bf29c38f3f13143bc3b8fd63c17002a5961e655e89ba9d17`이며 package Python85개와 모든 package member가 검사한 source bytes와 일치한다. 부모/실제spawn9모듈 출처는 사본 src이고 archive 비소유426파일 raw bytes와 공유 GS05 원32는 불변이다.
 
 작성자 증거는 `build/gs11a-f3-r3/report.md` LF `af93c570595b93aba7a67e0672a83e93afe553b9e5349e9ba2f0062a5051193c`, `evidence.json` LF `adf4905d1f02c4ad0db006867504276b05bbbd6787f431d9205dc71cae5c5cda`다. X00은 실제 XML/수집/선택·변이·제품 해시·wheel을 읽어 `build/gs11a-x00-review/recovery-final-acceptance.json`에 인수 결과를 남겼다. 이는 로컬 완료이며 정확 commit tree·정상 push·복구본 원격3job 성공은 별도 게이트다. Python3.11 로컬, 실장비·실음성·모델·vault·실서비스·전원 장애 검증은 하지 않았다.
+
+## U2 FIX-R25: H 호출 수 oracle 개정(gate 기준 `44fa342`, U2와 함께 공개)
+
+- **근거:** U2 문서 r6d(작성 rcy-claude-p9, root 배정 r139, r6e에서 결정 R32대로 다듬음)가 결정 `build/g04-f3-hold-u2-scope/decision-r31.json`의 S3-1·S3-2·S3-3으로 이 절을 쓴다. 시험 변경은 G04-F3-HOLD-U2 FIX-R25(작성 rcy-claude-pa)의 `tests/integration/test_deletion_history_races.py`다. 분류와 수정 조건은 결정 R30(`decision-r30.json`)이 정했고, 비작성자 재확인은 `build/g04-f3-hold-u2-implementation/fix-r25/review-root-r1/report.md`(ACCEPTABLE S3 3)다.
+- **왜 바뀌나:** U2(R17의 U2P-R-12 이후)는 Library R 연결 pool(`_READ_POOL_LIMIT = 2`)을 owner thread와 RecordingService writer thread가 함께 쓴다. 또 D permit을 기다리는 `_WriteCoordinator.acquire`가 10 ms마다 `identity.check()`를 부른다. 그래서 owner thread의 stat·lstat 수가 capture 타이밍에 따라 바뀐다. 이 추가 비용은 상한이 있고 history 수와 무관하므로 제품 회귀가 아니다(결정 R30, 분류 B). R23 gate CI에서 GS11-H-029가 stat 413 대 435로 실패한 것이 이 경우다.
+
+### 범주 exact와 경합 예산
+
+| 범주 | 비교 |
+| --- | --- |
+| open, fstat, scandir, names, sql, body, full_sql | exact(H=1,000과 10,000에서 같음) |
+| `journal_meta`(새 범주): owner의 os.stat·os.lstat 가운데 deletion-journal 디렉터리와 그 항목에 대한 것 | exact |
+| stat, lstat(각각) | 두 H 사이 차이 Δ의 절댓값 ≤ `CONTENTION_BUDGET` = 128(stat과 lstat에 따로 적용) |
+
+- 위 8범주가 HISTORY_EXACT다. `journal_meta`는 경로에 `deletion-journal`이 든 호출을 세므로 디렉터리 자체도 센다(결정 R31 S3-2 문구). 타이밍 잡음원(pool miss의 `_open`, D polling)은 deletion-journal 경로를 건드리지 않으므로 `journal_meta`는 타이밍과 무관하다(재확인 R1 §4). 자연 값은 job 12, delete 54였다.
+- **예산 128의 근거(규칙 H3):** 관측 최대 Δ 절댓값의 2배 이상이고, 변이 M2의 Δ 846보다 작아야 한다. 대상은 oracle 쌍 8행(job·delete × tracks 1·2 × 1,000·10,000)이고, 섭동은 비교 행(10,000)에만 걸었다.
+
+| 섭동 | 회차 | 결과 | 관측 Δ(쌍별) |
+| --- | ---: | --- | --- |
+| P0 자연 | 1 | 8 passed | 모두 0 |
+| P1 writer health checkpoint 강제 | 3 | 8 passed × 3 | lstat +1~+4 |
+| P2 다른 thread가 R loan 2개를 쥠(owner pool miss) | 3 | 8 passed × 3 | job 쌍 stat +24·lstat +2, delete 쌍 0 |
+| P1+P2 | 3 | 8 passed × 3 | stat +24 이하, lstat +2 이하 |
+
+- 관측 최대는 stat 24, lstat 4다. CI 깊이 11에서 pool miss 1회는 +22/+2다.
+- **변이(모두 KILLED):** M1(history 1,000개마다 journal 항목 stat) → `journal_meta` 72 ≠ 18(stat Δ는 예산 안). M2(history 64개마다 db stat) → stat 846 > 128. M3(`deleted_sessions` 전체 조회) → full_sql 6(기존 단언).
+- **민감도:** 예산 때문에 journal 밖의 history 비례 비용은 history·호출당 약 1/422 이상부터 검출된다(재확인 R1 §4). 이 trade-off는 결정 R30이 정했다.
+- **main 대조:** main `ad4a7b1` 제품 + 새 시험에서 H 16행이 16 passed였다.
+- **게이트(작성자):** H 16행이 LF ×3·CRLF ×3 각 16 passed였다. 작성자 실행은 Python 3.13.1뿐이고, 3.11은 R25 gate 원격 CI가 본다.
+
+### 실패의 분류 규칙(결정 R31 S3-1)
+
+- HISTORY_EXACT 8범주가 모두 같고 **lstat만** 예산을 넘으면, 그 실패는 history 회귀가 아니라 경합으로 분류한다.
+  - lstat 예산은 시간에 비례한다. owner가 D를 기다리는 10 ms마다 lstat이 1회 늘므로, 128은 owner의 D 대기 누적 약 1.28초까지만 견딘다.
+  - 측정은 로컬 고속 디스크뿐이다. CI 디스크의 꼬리는 대표하지 못한다.
+- HISTORY_EXACT 범주 가운데 하나라도 다르거나 stat이 예산을 넘으면, 이 규칙에 해당하지 않는다.
+- 선택 사항으로, writer health commit 0.7초 지연(P3) 실측을 나중에 더한다.

@@ -1466,3 +1466,57 @@ CI 동등 2회차(사본 `%TEMP%\recoryn-g15-ci-d8f15f43aafb4ef0bfd1e215a15dadd5
 - 빈틈 G(SQLite 안 대기)는 HB4·IDX-UI에서도 시간으로 잡지 않는다. MT3와 재확인 K5가 실측으로 보인다. root가 판정 r1에서 수용했다(§19.2).
 - SQLite 밖 off-CPU 대기(파일 시스템, GIL, 선점)는 여전히 귀속 보유로 판정된다. tick의 흔들림 위험은 이전과 거의 같다(§19.2). 다음 흔들림 때 SQLite·CPU 열로 원인을 가른 뒤 tick 상한을 따로 본다(D-2, 채택).
 - 미실행: 원격 CI, 3.11, Windows runner 디스크, 부하 상태에서의 tick 보유 재현
+
+## 20. U2(G04-F3-HOLD-U2 FIX-R25): CI-TIMING 배선의 U2판(gate 기준 `44fa342`, U2와 함께 공개)
+
+- **배정과 근거:** U2 문서 r6d(작성 rcy-claude-p9, root 배정 r139, r6e에서 결정 R32대로 다듬음)가 결정 `build/g04-f3-hold-u2-scope/decision-r31.json`의 S3-3으로 이 절을 쓴다. 시험 변경은 G04-F3-HOLD-U2 FIX-R25(작성 rcy-claude-pa, `build/g04-f3-hold-u2-implementation/fix-r25/report.md`)이고, 비작성자 재확인은 `fix-r25/review-root-r1/report.md`(ACCEPTABLE S3 3)다. 이 절은 §18·§19를 바꾸지 않는다. §18·§19는 main(U2 전) 기준의 기록이다.
+- **왜 바뀌나:** U2는 native SQL을 `root_mutex` 밖의 lane 연결에서 실행한다(`_sql_call`이 root를 놓는다). §18.2의 "SQLite 호출은 `library._connection`을 감싼 `SQLiteCallMeter`가 잰다"와 §19.1 (b)의 배선 판정(판정 thread 보유 중 SQLite 시간이 0보다 큰 보유 ≥ 1)은 root 안 SQL을 전제로 한다. 그래서 U2 tree에서 HB4 9·LATQ·IDX-UI 4가 결정적으로 실패했다(R24 gate `e7d0aa5`, U2P-R-26).
+
+### 20.1 측정기와 계측(U2판)
+
+- `RootHoldMeter`:
+  - `__enter__`/`__exit__`뿐 아니라 `acquire`/`release`로 얻은 보유도 기록한다(RLock 깊이 0↔1 경계). U2는 root를 `acquire(blocking=False/timeout)`와 `release()`로 다룬다.
+  - `_is_owned`를 실제 lock에 위임한다. 그래야 측정 중에도 U2의 `_sql_root_owned()`가 실제와 같다.
+  - root 밖 SQLite 호출을 thread별로 기록한다(`outside_calls`, `longest_outside`).
+  - patch 지점(`library._mutex`와 coordination의 root 표)은 U2의 모든 root 사용처를 덮는다(재확인 R1 §2.1).
+- `sql_meter`: bootstrap 연결뿐 아니라 이 Library owner의 lane 연결 loan(`_ConnectionLoan._check`)도 계측한다. 선택 인자 `delay`는 계측한 호출 안에서 돈다. 어느 호출을 늦출지는 시험이 고른다. LATQ의 `slow_commit`은 sealer thread의 `commit`에만 지연을 넣으므로, 지연은 sealer의 lane COMMIT(등록 COMMIT)에 걸린다.
+
+### 20.2 판정과 배선(U2판)
+
+| 행 | 판정 | 배선(U2판) |
+| --- | --- | --- |
+| HB4 9(관리·sealer), IDX-UI 4(tick·sealer) | 귀속 보유 < 0.5초, 보유별 CPU < 0.5초(그대로) | 판정 가족의 보유가 기록됨(≥ 1). 그 가족의 root 밖 SQL이 계측됨(≥ 1). 판정·대상 가족 보유 안의 SQLite = 0 |
+| LAT 정상 행 | sealer 귀속·CPU 판정(그대로) | 모든 LAT 행에서 sealer 보유가 기록됨 |
+| LATQ(`G15-LATQ-seal0-commit700ms`) | 귀속·CPU < 0.5초(그대로) + sealer 벽시계 보유 < 0.5초(새) | `slow_commit`이 지연을 sealer lane COMMIT에만 주입. 주입 ≥ 1회이고 모두 root 밖(`holding()` False)(새). root 밖 최장 SQL ≥ 0.65초(새) |
+
+- root 안 SQLite가 0이므로 HB4·IDX-UI의 귀속 보유는 벽시계와 같다. main의 "벽시계 − SQLite"보다 엄격하다(재확인 R1 §2.2).
+- §18.2의 LATQ 기대 두 개가 바뀌었다. 'sealer 보유 안 SQLite ≥ 0.65초'는 '주입이 모두 root 밖'과 'root 밖 최장 SQL ≥ 0.65초'로 바뀌었다. 'sealer 벽시계 보유 ≥ 0.65초'는 '< 0.5초'로 뒤집혔다. 지연이 root 밖으로 나갔기 때문이다. 귀속·CPU < 0.5초 판정은 그대로다. 대체 없이 지운 단언은 없다(재확인 R1의 diff 전수 확인).
+- U2에서는 root 안 SQL이 제품 guard(`ROOT_SQL_REENTRY`)로 막힌다(아래 변이 MS-1·MS-1b). 그래서 §19.2의 빈틈 G(root 안 SQLite 대기)는 root 보유에 생기지 않는다. SQL 지연은 root 밖(lane)에서 관측되고, 그 영향은 sealer FIFO 역압 쪽이다(§20.4).
+- **main 코드에서:** 이 시험 파일은 main(U2 전)에서 실패한다. main은 root 안에서 SQL을 실행하기 때문이다. 이 파일은 U2 경로 집합(27)에 들어가 U2와 함께 공개된다(재확인 R1 §2.2).
+
+### 20.3 실행과 검출력(작성자·재확인 기록)
+
+- **봉인 전 사실(작성자 probe):** root 안 SQLite는 HB4·IDX-UI·LATQ 모두 0이었다.
+  - HB4 finalize × 3: 관리 339·sealer 35~36 보유, 최대 3.6 ms
+  - IDX-UI n0 tracks2: tick 493·sealer 373 보유, 최대 14.2 ms
+  - LATQ: sealer 194 보유, 최대 4.5 ms. 주입 6회가 모두 root 밖이었다(root 밖 최장 0.7015초)
+- **게이트:** 모듈 전체 LF ×3·CRLF ×3 각 104 passed다. 모듈 node 수는 §19.1과 같은 104다. 작성자 실행은 Python 3.13.1뿐이고, 3.11은 R25 gate 원격 CI가 본다.
+- **변이(노드 15: HB4 9, LATQ, IDX-UI 4, V4b):**
+
+| 변이 | 주입 | 결과 |
+| --- | --- | --- |
+| MS-1 | `_without_root`가 root를 놓지 않음 | 15 FAIL. 단, 제품 guard(lane `_check` → `ROOT_SQL_REENTRY` → `DELETION_HISTORY_UNAVAILABLE`)로 |
+| MS-1b | `_sql_call`의 native 호출만 root 안 | 15 FAIL, 같은 guard |
+| MS-2 | 측정기가 보유를 기록하지 않음 | 14 FAIL(HB4·IDX-UI·LATQ 배선) |
+| MS-3 | lane 계측 없음 | 14 FAIL(root 밖 SQL 0, 지연 미주입) |
+| MS-4 | 주입 지연을 root를 쥔 채 실행 | LATQ FAIL(귀속 0.70초 ≥ 0.5) |
+| RX-1(재확인 R1의 제품 측 변이) | `_SQLAccess.commit`이 `run` fence 없이 COMMIT하고 그 COMMIT의 `owner.outside()` guard를 건너뜀 | LATQ FAIL(sealer 보유 0.7025초 중 SQLite 0.7024초), HB4 FAIL(root 안 SQLite = 0 단언). main 시대 판정이었다면 둘 다 통과했다 |
+
+- MS-1·MS-1b는 guard에서 죽어 판정의 민감도를 직접 보이지 못했다. 시간 판정의 민감도는 MS-2·3·4와 RX-1이 보인다.
+- **재확인 R1의 재현(gate `813f35b` tree):** LATQ(주입 6, 보유 중 주입 0, root 밖 최장 0.7195초, sealer 최대 보유 3.7 ms, fifo 0, 거부 0), HB4-finalize-before-register, U23-V4b가 통과했다.
+
+### 20.4 남는 것
+
+- 지연이 root 밖(lane)으로 옮겨가면서, 느린 등록 COMMIT은 소비자를 직접 막지 않는다. 대신 sealer FIFO 역압으로 QUEUE_DROP이 날 수 있다(DEF-G15-SLOWDISK R3, `build/def-g15-slowdisk/decisions-r2.json`: U2 공개 뒤 G04 sealer 계열 첫 단위). 이 시험 정정은 그 위험을 해결하지 않는다(§18.3과 같음).
+- U2 전 코드의 CI에서도 이 모듈의 LAT 행이 귀속 판정에 걸린 기록이 있다. GS-P06b 공개 후보 `4431ac2`(GS-P06b 공개 commit `4837b90`과 같은 tree)의 CI run 51409050446에서 `G15-LAT-seal0-append5ms`가 core3.13 귀속 0.5488초 > 0.5로 실패했다. root는 이를 CI-TIMING-OBS-03으로 기록하고 U2 뒤 다시 보기로 했다(2026-12-23T19:47:34Z).
+- 미실행은 Python 3.11 로컬(R25 gate의 원격 CI가 본다), Windows runner 디스크, 부하 상태의 재현이다.
