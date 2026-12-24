@@ -150,7 +150,7 @@ QT_S3_CASES = {
 
 @pytest.mark.parametrize("case", sorted(QT_S3_CASES), ids=sorted(QT_S3_CASES))
 def test_close_completion_never_touches_a_destroyed_window(
-    application, monkeypatch, tmp_path: Path, case: str
+    application, monkeypatch, request, tmp_path: Path, case: str
 ) -> None:
     import sys
 
@@ -172,6 +172,10 @@ def test_close_completion_never_touches_a_destroyed_window(
     with Library(tmp_path / "library") as library:
         window = MainWindow(library)
         timer, power_filter = window.timer, window._power_filter
+        # TEST-QT-LIFETIME-01: a window destroyed before its failed shutdown completes
+        # (QT-S3-07/08) never removes its application-level filter; remove it after the
+        # row, past the counting `remove` (a no-op when the filter is already gone).
+        request.addfinalizer(lambda: real_remove(QApplication.instance(), power_filter))
         if timer_state == "stopped":
             timer.stop()
         if outcome == "failed":

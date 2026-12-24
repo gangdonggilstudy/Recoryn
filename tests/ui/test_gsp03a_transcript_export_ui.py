@@ -243,6 +243,8 @@ class Env:
         self.panel.export()
 
     def close(self) -> None:
+        # TEST-QT-LIFETIME-01: a row's closure keeps env (and its widget tree) in a cycle
+        self.dialog.during = None
         residue = self.library.root / "deletion-journal" / ".tmp-gsp03a"
         if residue.exists():
             residue.unlink()
@@ -558,6 +560,7 @@ def real(app: QApplication, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
             "vault": vault,
         }
     finally:
+        dialog.during = None  # TEST-QT-LIFETIME-01: a row's closure over `real`
         window.close()
         pump(app, lambda: window._closing)
         window.deleteLater()

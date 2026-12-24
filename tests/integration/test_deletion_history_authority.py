@@ -761,4 +761,10 @@ def test_GS11_X_POWER_window_revokes_before_suspend_and_rechecks_after_resume(
             assert "검증됨" in window.history_status.text()
         finally:
             window.close()
-            history_application.processEvents()
+            # TEST-QT-LIFETIME-01: the shutdown is asynchronous; finish it here, while
+            # the library is open, not during a later module's tests.
+            deadline = time.monotonic() + 10
+            while not window._closing and time.monotonic() < deadline:
+                history_application.processEvents()
+                time.sleep(0.001)
+            assert window._closing
