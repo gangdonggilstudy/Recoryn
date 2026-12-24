@@ -581,10 +581,42 @@ def test_external_sqlite_lock_does_not_own_the_capture_root(tmp_path, monkeypatc
             health = persisted["epochs"][-1]["tracks"]
             persisted_drops = sum(v["dropped_frames"] for v in health.values())
             # G-P08b (G17R-03, G17R-05): the lock's write deferral (errorcode 5) is now
-            # resolved, so the persisted cut is exact per track. The unknown branch is the
-            # deterministic H rows' (tests/integration/test_health_deferral_resolution.py);
-            # known_loss_frames is not asserted (its 256-range cap).
-            assert persisted["has_unknown"] is False
+            # resolved, so the persisted counts are exact per track. G-P08b r4: each refused
+            # block is one pending gap event, and the recorder keeps at most 256 of them
+            # (both tracks together) until a health write succeeds. Past that it drops the
+            # detail, sets its RAM detail_complete False and keeps counting. So a window
+            # without a successful health write (the lock's deferral, a stalled consumer)
+            # that refuses more than 256 blocks is a legitimate unknown; no other unknown is.
+            # The other unknown branches are the deterministic H rows'
+            # (tests/integration/test_health_deferral_resolution.py); known_loss_frames is
+            # not asserted (its 256-range cap).
+            # Independent oracle: the stored QUEUE_DROP events against the refusals counted
+            # here (no actor is left, so the read needs no root).
+            stored_drops = sum(
+                json.loads(payload)["reason"] == "QUEUE_DROP"
+                for (payload,) in library._db.execute(
+                    "SELECT payload FROM capture_health_events WHERE session_id=?", ("s",)
+                )
+            )
+            refused = sum(rejected.values())
+            detail_lost = stored_drops < refused
+            diagnosis = {
+                "rejected": rejected,
+                "stored_drop_events": stored_drops,
+                "ram_detail_complete": {
+                    t: v["detail_complete"] for t, v in service._track_health.items()
+                },
+                "observation_unknown": sorted(service._observation_unknown_runs),
+                "has_unknown": persisted["has_unknown"],
+                "detail_complete": persisted.get("detail_complete"),
+            }
+            assert stored_drops <= refused, diagnosis
+            assert persisted["has_unknown"] is detail_lost, diagnosis
+            # The recorder flags exactly that loss, and only its 256 cap can cause it.
+            assert all(diagnosis["ram_detail_complete"].values()) is not detail_lost, diagnosis
+            if detail_lost:
+                assert refused > 256 and persisted["detail_complete"] is False, diagnosis
+            assert not service._observation_unknown_runs, diagnosis
             assert not {"health_status", "deferred_run_id", "deferred_prior"} & set(persisted)
             for track in service.formats:
                 assert persisted["tracks"][track]["dropped_frames"] == rejected[track] * 480
@@ -619,6 +651,8 @@ def test_external_sqlite_lock_does_not_own_the_capture_root(tmp_path, monkeypatc
                     v["dropped_frames"] for v in observed["tracks"].values()
                 ),
                 "persisted_has_unknown": persisted.get("has_unknown"),
+                "stored_drop_events": stored_drops,
+                "detail_lost": detail_lost,
                 "stored_frames": result["frame_count"],
             }
             request.node.user_properties.append(

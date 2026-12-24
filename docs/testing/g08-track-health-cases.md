@@ -1095,3 +1095,34 @@ C:/Users/gangd/AppData/Local/Temp/recoryn-g08-fix3-34k3mgso/final
 | BASE(813f35b 제품 + r3 시험) | 27 passed |
 | D01 ×20 | 20/20 passed(3.6~3.8초) |
 | D08 ×20(mark-first·fence-first 둘 다) | 20/20 passed(11.2~11.7초) |
+
+### 19.6 r4(root r213, 판정 decision-ci-flake-r3)
+
+- **근거:** 종결 후보 `bb1192a` CI의 G17-R-02 간헐 실패(`has_unknown` True). 원인 분석과 G17-R 판정 정정은 g17 문서 §26.1에 있다. 이 절은 원인 2(제품)의 수정과 행을 적는다.
+- **고친 것(`src/recoryn/storage/library.py`):**
+  - 소비자의 건강 쓰기에서 health try-only bound가 의도 조회 안의 root 재획득에 거부되면 `_HealthDeferred`가 난다. 이것이 `ValueError` 계열이라 `_writer_intent`와 `_health_authority` capture 갈래의 넓은 except가 `DELETION_HISTORY_UNAVAILABLE`로 바꿨다. recorder는 이를 관측 실패로 분류해 그 run을 끝까지 해소하지 않았다(계약 §3.2와 어긋남).
+  - 이제 `_health_bound()`가 참이면 두 except 앞에서 `_HealthDeferred`를 그대로 내보낸다. 쓰기 연기로 분류되고 B1·B2·B3이 해소한다. health bound 밖(bound 없음, register·read bound)은 예전과 같다.
+  - DEF-G15-R1 후보의 P와 같은 세 hunk다. R1이 이 commit 위로 재정렬하면 그 hunk는 빠진다.
+- **행(`test_health_deferral_resolution.py`, 6 노드).** 모든 행은 실제 Library·RecordingService·SQLite이고, 소비자 건강 checkpoint의 health bound 안에서 한 번 일어난다.
+
+| 행 | 자리 | oracle | BASE(`c8b9833` 제품) |
+|---|---|---|---|
+| G08B-C-5a | 의도 조회(`_writer_target`)가 `_HealthDeferred` | run은 쓰기 연기이고 관측 unknown이 아님. B1이 해소. 영속 `has_unknown` False·연기 키 없음·트랙별 계수 정확. stop FINALIZED, 원본 bytes 일치 | FAIL |
+| G08B-C-5b | 실제 root 경합. 의도 조회의 `_without_root` 동안 helper가 root를 잡아 진짜 try-only 재획득이 거부됨(클래스 주입 없음) | 같음 | FAIL |
+| G08B-C-5c | commit guard(`_health_commit_guard`)의 의도 조회 | 같음 | FAIL |
+| G08B-C-5e | capture 갈래의 `_writer_intent` 자체 | 같음 | FAIL |
+| G08B-C-5d-none / -register | health bound 밖에서 같은 인스턴스 | ValidationError("Cannot verify writer deletion intent") | PASS |
+
+| 게이트(이 PC, offscreen, 한 번에 pytest 하나, L34. 다른 작업자 Recoryn 시험 4~12개와 함께 돌았다) | 결과 |
+|---|---|
+| C 행 후보 ×3 | 6/6 ×3 |
+| BASE(`c8b9833` 제품 + r4 시험) | 4 failed(5a·5b·5c·5e: 관측 unknown) / 2 passed(5d). 추록 AD-5 예상과 같다 |
+| 변이(library) | MP-I(의도 hunk 제거) 5a·5b·5c 실패. MP-C(capture hunk 제거) 5a·5b·5e 실패. MP-B(술어가 아무 bound) 5d-register 실패. 셋 다 지정 행 전부 실패, error 0 |
+| G-P08b 모듈 LF / CRLF | 64 / 64 passed |
+| 원인 2 진단(g17 §26.1) | 원 제품 11/30 관측 unknown → 고친 제품 0/30 |
+| 회귀 LF | `test_append_fencing` 183, isolation 27, `test_track_health`+`test_health_crash` 425, `test_append_durability_crash` 134, `test_seal_mutex` 104, unit `test_library_db_lanes` 86 passed |
+| 정적 | ruff check·format(275파일), mypy `src/recoryn scripts packaging` 103 source files 0 issue |
+
+- **남는 것:**
+  - DEF-G15-R1은 이 commit 위로 재정렬할 때 P 세 hunk를 뺀다. R1의 F5a~F5d 행과 변이 MP1·MP2는 앵커를 다시 맞춘다.
+  - 전체 suite·coverage는 정확 commit의 CI가 맡는다(L35).

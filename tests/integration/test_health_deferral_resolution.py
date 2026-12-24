@@ -4,6 +4,9 @@
 Real Library, RecordingService and SQLite. Seams only choose when a real refusal happens:
 a held root mutex (A1), an external BEGIN EXCLUSIVE (A2), or a library call that raises a
 chosen error class. Hand counts: rejected blocks per track x 480 frames.
+
+G-P08b r4 (build/g-p08b/r4/case-space-addenda.md AD-4/AD-5): rows G08B-C-5* keep a health
+bound's own refusal resolvable through the capture authority.
 """
 
 from __future__ import annotations
@@ -23,7 +26,7 @@ import pytest
 
 import recoryn.storage.library as library_module
 from recoryn.app.recording import RecordingService
-from recoryn.domain import AudioFormat, PCMBlock, StateConflict
+from recoryn.domain import AudioFormat, PCMBlock, StateConflict, ValidationError
 from recoryn.storage import Library
 
 pytestmark = pytest.mark.integration
@@ -1610,3 +1613,146 @@ def test_a_drain_resolution_never_waits_for_an_external_writer(rec: Any) -> None
         n == "resolve_capture_health_deferral" and o == "OperationalError" for _, n, o in r.log
     )
     assert result["state"] == "FINALIZED"
+
+
+# === C: a health bound's own refusal through the capture authority (G-P08b r4) ===========
+
+
+def _health_bound_now(library: Library) -> bool:
+    bound = getattr(library._sql_bounds, "current", None)
+    return bound is not None and bound.kind == "health"
+
+
+def _arm_authority_site(r: Rec, patch: pytest.MonkeyPatch, site: str) -> dict[str, Any]:
+    """One refusal inside the consumer's health bound, at the chosen site (AD-5).
+
+    intent: the intent query raises the bound's class; contention: the intent query's real
+    off-root step lets a helper take root, so the real try-only retake refuses (no class
+    injection); guard: the intent query of the commit guard; capture: the capture authority
+    branch's own intent call."""
+    library, service = r.library, r.service
+    state: dict[str, Any] = {"armed": True, "guard": False, "fired": None}
+    real_target = library._writer_target
+    real_guard = library._health_commit_guard
+    real_intent = library._writer_intent
+
+    def due(guard: bool) -> bool:
+        return (
+            state["armed"]
+            and threading.current_thread() is service._thread
+            and _health_bound_now(library)
+            and state["guard"] is guard
+        )
+
+    def commit_guard(session_id: str, capture: bool) -> None:
+        state["guard"] = True
+        try:
+            real_guard(session_id, capture)
+        finally:
+            state["guard"] = False
+
+    def target(session_id: str) -> Any:
+        if (site == "intent" and due(False)) or (site == "guard" and due(True)):
+            state["armed"], state["fired"] = False, site
+            raise library_module._HealthDeferred("HEALTH_WRITE_DEFERRED")
+        if site == "contention" and due(False):
+            state["armed"], state["fired"] = False, site
+            held, release = threading.Event(), threading.Event()
+
+            def hold() -> None:
+                with library._mutex:
+                    held.set()
+                    release.wait(10)
+
+            helper = threading.Thread(target=hold, name="g08b-c-root")
+            try:
+                with library._without_root():  # the real retake at its exit refuses
+                    helper.start()
+                    assert held.wait(10)
+            finally:
+                release.set()
+                helper.join(10)
+        return real_target(session_id)
+
+    def intent(session_id: str) -> bool:
+        if site == "capture" and due(False):
+            state["armed"], state["fired"] = False, site
+            raise library_module._HealthDeferred("HEALTH_WRITE_DEFERRED")
+        return real_intent(session_id)
+
+    patch.setattr(library, "_writer_target", target)
+    patch.setattr(library, "_health_commit_guard", commit_guard)
+    patch.setattr(library, "_writer_intent", intent)
+    return state
+
+
+C_SITES = [
+    pytest.param("intent", id="G08B-C-5a"),
+    pytest.param("contention", id="G08B-C-5b"),
+    pytest.param("guard", id="G08B-C-5c"),
+    pytest.param("capture", id="G08B-C-5e"),
+]
+
+
+@pytest.mark.parametrize("site", C_SITES)
+def test_a_health_bound_refusal_in_the_capture_authority_stays_resolvable(
+    rec: Any, monkeypatch: pytest.MonkeyPatch, site: str
+) -> None:
+    """G08B-C-5a/5b/5c/5e (MP-I, MP-C): the refusal is a write deferral (contract section
+    3.2), not "deletion history unavailable"; B1 resolves it and the cut is exact."""
+    r = rec(TWO)
+    service = r.service
+    r.start()
+    r.first_checkpoint(("mic",))
+    run = r.run
+    r.suppress_b1()
+    state = _arm_authority_site(r, monkeypatch, site)
+    r.checkpoint_now()
+    r.feed(1, ("mic",))
+    until(
+        lambda: run in service._write_deferred_runs or run in service._observation_unknown_runs,
+        "the checkpoint deferred",
+    )
+    assert state["fired"] == site
+    assert run not in service._observation_unknown_runs, site
+    assert run in service._write_deferred_runs, site
+    r.allow_b1()
+    r.wait_resolved(run)
+    r.assert_resolved(r.raw())
+    r.assert_flags_clear(run)
+    result = r.stop()
+    assert result["state"] == "FINALIZED"
+    r.assert_bytes()
+    assert r.library.capture_health(r.sid)["has_unknown"] is False
+
+
+@pytest.mark.parametrize(
+    "bound", ["none", "register"], ids=["G08B-C-5d-none", "G08B-C-5d-register"]
+)
+def test_outside_a_health_bound_the_refusal_stays_an_unverifiable_intent(
+    rec: Any, monkeypatch: pytest.MonkeyPatch, bound: str
+) -> None:
+    """G08B-C-5d (MP-B): only a health bound keeps its class; elsewhere the intent query
+    still refuses with its public error."""
+    r = rec(("mic",))
+    r.start()
+    r.service.pause(timeout=30)  # quiet: no consumer or sealer competes
+    library = r.library
+    real_target = library._writer_target
+    fired: list[bool] = []
+
+    def target(session_id: str) -> Any:
+        if not fired:
+            fired.append(True)
+            raise library_module._HealthDeferred("HEALTH_WRITE_DEFERRED")
+        return real_target(session_id)
+
+    monkeypatch.setattr(library, "_writer_target", target)
+    with pytest.raises(ValidationError, match="Cannot verify writer deletion intent"):
+        if bound == "none":
+            library._writer_intent(r.sid)
+        else:
+            deadline = library_module._registration_clock() + 5
+            with library._sql_bound_scope("register", deadline):
+                library._writer_intent(r.sid)
+    assert fired
