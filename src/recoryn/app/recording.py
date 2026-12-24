@@ -7,12 +7,14 @@ audio devices and makes no hard real-time or power-loss durability guarantees.
 from __future__ import annotations
 
 import copy
+import math
 import queue
 import sqlite3
 import threading
 import time
 import uuid
 from collections.abc import Callable
+from fractions import Fraction
 from typing import Any
 
 from recoryn.capture import BoundedCaptureQueue
@@ -35,11 +37,208 @@ from recoryn.domain.capture_health import (
 from recoryn.storage import ChunkWriter, Library
 from recoryn.storage.library import CaptureControlContext, _HealthDeferred
 
-# Full chunks waiting for the sealer (about 10 s at the default chunk size).
-# When it is full the consumer waits; the capture queue records any drops.
-SEAL_CAPACITY = 5
+# DEF-G15-R3 (F): full chunks waiting for the sealer hold about SEAL_SECONDS of audio over
+# all tracks, between these bounds. When the FIFO is full the consumer waits; the capture
+# queue records any drops.
+SEAL_CAPACITY_MIN = 5
+SEAL_CAPACITY_MAX = 32
+SEAL_SECONDS = 10.0
+# H2 (notice before loss): stage 1 from about half of the FIFO's audio (at least 2 s) or a
+# FIFO depth of C - K + 1 for 1 s; stage 2 after 0.5 s of hand-off wait; down after 2 s calm.
+# Stage 1 also needs more than the longest track's one chunk in flight plus a margin, so a
+# 16 kHz or 8 kHz device (6 s / 12 s chunks) does not warn in normal recording; 48 kHz and
+# 44.1 kHz keep W1 = 5 s (decisions-r4, SD-9 (a)).
+_BACKLOG_W1 = max(2.0, SEAL_SECONDS / 2)
+_BACKLOG_CHUNK_MARGIN_S = 2.0
+_backlog_clock = time.monotonic
 _STOP = object()
 _PROCESS_CLOCK_ID = uuid.uuid4().hex
+
+
+def seal_capacity_for(formats: dict[str, AudioFormat], chunk_frames: int) -> int:
+    """C = clamp(ceil(SEAL_SECONDS x sum(rate / chunk_frames)), MIN, MAX); MIN on failure."""
+    try:
+        per_second = sum(
+            (Fraction(fmt.sample_rate, chunk_frames) for fmt in formats.values()), Fraction(0)
+        )
+        value = math.ceil(Fraction(SEAL_SECONDS) * per_second)
+        return min(SEAL_CAPACITY_MAX, max(SEAL_CAPACITY_MIN, value))
+    except Exception:
+        return SEAL_CAPACITY_MIN
+
+
+class _Backlog:
+    """DEF-G15-R3 H2: RAM-only sealer backlog facts and the notice level.
+
+    One leaf lock (contract r2 I7): while it is held nothing else is taken, awaited or
+    called, and it is never held while waiting for the FIFO or a registration. History is
+    updated only at consumer/sealer events; level() is a pure function of (state, now), so
+    callers and their intervals never change it. Any failure sets broken (level null) and
+    never reaches the recording path.
+    """
+
+    def __init__(
+        self, rates: dict[str, int], capacity: int, tracks: int, chunk_frames: int
+    ) -> None:
+        self.lock = threading.Lock()
+        self.rates = dict(rates)
+        self.capacity = capacity
+        self.tracks = max(1, tracks)
+        self.chunk_frames = chunk_frames
+        self.w1 = _BACKLOG_W1
+        self.reset()
+
+    def reset(self) -> None:
+        """Epoch start: W1 from this recording's track formats (decisions-r4, SD-9 (a))."""
+        with self.lock:
+            longest = max(
+                (self.chunk_frames / rate for rate in self.rates.values() if rate > 0),
+                default=0.0,
+            )
+            self.w1 = max(_BACKLOG_W1, longest + _BACKLOG_CHUNK_MARGIN_S)
+            # id(writer) -> (track, frames): handed to the sealer path, not yet taken.
+            self.pending: dict[int, tuple[str, int]] = {}
+            self.in_flight: tuple[str, int] | None = None
+            self.registered = 0
+            self.handoff_since: float | None = None
+            self.deep_since: float | None = None
+            self.calm_since: float | None = None
+            self.latch = False
+            self.broken = False
+            self.stop_deadline: float | None = None
+
+    def _waiting_audio(self) -> float:
+        frames: dict[str, int] = {}
+        for track, count in self.pending.values():
+            frames[track] = frames.get(track, 0) + count
+        if self.in_flight is not None:
+            track, count = self.in_flight
+            frames[track] = frames.get(track, 0) + count
+        return max(
+            (count / self.rates[track] for track, count in frames.items() if self.rates.get(track)),
+            default=0.0,
+        )
+
+    def _raw1(self, now: float) -> bool:
+        return self._waiting_audio() >= self.w1 or (
+            self.deep_since is not None and now - self.deep_since >= 1.0
+        )
+
+    def _settle(self, now: float) -> None:
+        """After an event changed the counts: history from the previous period first."""
+        if self.calm_since is not None and now - self.calm_since >= 2.0:
+            self.latch = False  # calm lasted 2 s before this event
+        if self.deep_since is not None and now - self.deep_since >= 1.0:
+            self.latch = True  # the depth condition held 1 s up to this event
+        if len(self.pending) >= self.capacity - self.tracks + 1:
+            self.deep_since = now if self.deep_since is None else self.deep_since
+        else:
+            self.deep_since = None
+        if self._waiting_audio() < self.w1 / 2 and self.handoff_since is None:
+            self.calm_since = now if self.calm_since is None else self.calm_since
+        else:
+            self.calm_since = None
+        if self._raw1(now):
+            self.latch = True
+
+    def level(self, now: float, storage_failed: bool) -> int | None:
+        """Pure: lock held by the caller; never changes the state."""
+        if storage_failed or self.broken:
+            return None
+        if self.handoff_since is not None and now - self.handoff_since >= 0.5:
+            return 2
+        if self._raw1(now) or (
+            self.latch and (self.calm_since is None or now - self.calm_since < 2.0)
+        ):
+            return 1
+        return 0
+
+    def clock(self) -> float | None:
+        try:
+            return _backlog_clock()
+        except Exception:
+            self.broken = True
+            return None
+
+    def _event(self, update: Callable[[float], None]) -> None:
+        try:
+            with self.lock:
+                now = _backlog_clock()
+                update(now)
+                self._settle(now)
+        except Exception:
+            self.broken = True  # I1: the notice becomes unknown, the recording goes on
+
+    def handing(self, writer: ChunkWriter) -> None:
+        """Consumer, before the first put: counted before the sealer can take it."""
+
+        def update(now: float) -> None:  # the entry is read inside the guard too (O-1)
+            self.pending[id(writer)] = (writer.track_id, int(getattr(writer, "_frames", 0)))
+
+        self._event(update)
+
+    def blocked(self, since: float | None) -> None:
+        """Consumer: the first put timed out; the wait began at since (just before it)."""
+
+        def update(now: float) -> None:
+            if self.handoff_since is None:
+                self.handoff_since = now if since is None else since
+
+        self._event(update)
+
+    def handed(self) -> None:
+        self._event(lambda now: setattr(self, "handoff_since", None))
+
+    def withdrawn(self, writer: ChunkWriter) -> None:
+        """Consumer: the put never succeeded (the sealer failed)."""
+
+        def update(now: float) -> None:
+            self.pending.pop(id(writer), None)
+            self.handoff_since = None
+
+        self._event(update)
+
+    def taken(self, writer: object, sealing: bool) -> None:
+        """Sealer: out of the FIFO; in flight until its registration returns or fails."""
+
+        def update(now: float) -> None:
+            entry = self.pending.pop(id(writer), None)
+            self.in_flight = entry if sealing else None
+
+        self._event(update)
+
+    def finished(self, registered: bool) -> None:
+        def update(now: float) -> None:
+            self.in_flight = None
+            if registered:
+                self.registered += 1
+
+        self._event(update)
+
+    def note_stop(self, deadline: float | None) -> None:
+        self._event(lambda now: setattr(self, "stop_deadline", deadline))
+
+    def snapshot(self, storage_failed: bool) -> dict[str, Any]:
+        try:
+            with self.lock:
+                now = _backlog_clock()
+                return {
+                    "seal_waiting": len(self.pending),
+                    "seal_in_flight": 0 if self.in_flight is None else 1,
+                    "seal_capacity": self.capacity,
+                    "waiting_audio_s": round(self._waiting_audio(), 1),
+                    "handoff_wait_s": 0.0
+                    if self.handoff_since is None
+                    else round(now - self.handoff_since, 3),
+                    "registered": self.registered,
+                    "level": self.level(now, storage_failed),
+                    "stop_retry_left_s": None
+                    if self.stop_deadline is None
+                    else max(0, math.ceil(self.stop_deadline - now)),
+                }
+        except Exception:
+            self.broken = True
+            return {"seal_capacity": self.capacity, "level": None, "stop_retry_left_s": None}
 
 
 def _copy_track(value: dict[str, Any]) -> dict[str, Any]:
@@ -125,6 +324,13 @@ class RecordingService:
         self._persisted_checkpoint: dict[str, Any] | None = None
         self._open_observation_gaps: dict[str, dict[str, Any]] = {}
         self._cutoff_ns: int | None = None
+        self._seal_capacity = seal_capacity_for(self.formats, self.chunk_frames)
+        self._backlog = _Backlog(
+            {track: fmt.sample_rate for track, fmt in self.formats.items()},
+            self._seal_capacity,
+            len(self.formats),
+            self.chunk_frames,
+        )
         library.create_session(self.session_id)
         # Recovery and finalization refuse a session this service may still write.
         library.register_live_owner(self.session_id, self)
@@ -132,6 +338,15 @@ class RecordingService:
         self._control_instance = library.deletion_history_instance
         self._control_session = self.session_id
         self._control_registration = library.register_capture_controller(self.session_id, self)
+
+    @property
+    def seal_capacity(self) -> int:
+        """DEF-G15-R3: this recording's FIFO capacity C (public, read only)."""
+        return self._seal_capacity
+
+    def note_stop_retry(self, deadline: float | None) -> None:
+        """DEF-G15-R3: the desktop's automatic stop retry deadline (monotonic) or None."""
+        self._backlog.note_stop(deadline)
 
     def is_live(self) -> bool:
         """Accepting input, or a consumer or sealer still holds unregistered chunks.
@@ -246,6 +461,8 @@ class RecordingService:
             }
             for track, value in result["track_health"].items()
         }
+        # DEF-G15-R3 H2: built outside the gate with its own leaf lock only (SD-10).
+        result["storage_backlog"] = self._backlog.snapshot(result["storage_failed"])
         return result
 
     @property
@@ -541,7 +758,8 @@ class RecordingService:
             self._persisted_checkpoint = None
             self._open_observation_gaps = {}
             self._cutoff_ns = None
-            self._seals = queue.Queue(maxsize=SEAL_CAPACITY)
+            self._seals = queue.Queue(maxsize=self._seal_capacity)
+            self._backlog.reset()  # leaf lock under the gate (I7 allows; never reversed)
             self._sealer = threading.Thread(
                 target=self._seal_loop,
                 args=(self._seals,),
@@ -929,14 +1147,24 @@ class RecordingService:
 
     def _hand_off(self, seals: queue.Queue[Any], writer: ChunkWriter) -> None:
         """Give a full chunk to the sealer; wait while its FIFO is full."""
-        while True:
-            if self._writer_error is not None:
-                raise RecordingError("SEALER_FAILED")
-            try:
-                seals.put(writer, timeout=0.1)
-                return
-            except queue.Full:
-                continue
+        self._backlog.handing(writer)  # counted first: the sealer may take it at once
+        started, blocked = self._backlog.clock(), False
+        try:
+            while True:
+                if self._writer_error is not None:
+                    raise RecordingError("SEALER_FAILED")
+                try:
+                    seals.put(writer, timeout=0.1)
+                    break
+                except queue.Full:
+                    if not blocked:
+                        blocked = True
+                        self._backlog.blocked(started)  # SD-2: since the first put
+                    continue
+        except BaseException:
+            self._backlog.withdrawn(writer)
+            raise
+        self._backlog.handed()
 
     def _consume(self) -> None:
         writers: dict[tuple[str, str], ChunkWriter] = {}
@@ -1002,11 +1230,13 @@ class RecordingService:
             if item is _STOP:
                 return
             if failed or self._writer_error is not None:
+                self._backlog.taken(item, sealing=False)
                 try:
                     item.abort()  # staging stays for recovery
                 except Exception:
                     pass
                 continue
+            self._backlog.taken(item, sealing=True)
             item.hold()
             try:
                 item.seal()
@@ -1019,7 +1249,9 @@ class RecordingService:
                     self, self._control_registration, capability
                 ):
                     self.library.register_chunk(capability)
+                self._backlog.finished(registered=True)
             except Exception as error:
+                self._backlog.finished(registered=False)
                 failed = True
                 self._fail(error)
                 try:

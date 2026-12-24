@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import threading
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from functools import partial
@@ -13,6 +14,14 @@ from recoryn.app.status import CaptureProgress
 from recoryn.capture.queue import CaptureItem, packet_blocks
 from recoryn.domain import AudioFormat, PCMBlock, SessionState, StateConflict
 from recoryn.storage import Library
+
+# DEF-G15-R3 R3F-3: a stop that only waits for the sealer is retried while a registration
+# completed within STOP_RETRY_WINDOW (longer than U2's admission limit of 60 s plus a
+# slice, so a bounded wait behind another D holder is not a stall; SD-1), at most
+# STOP_RETRY_CAP in all. Only WRITER_ACK_PENDING is retried (SD-3).
+STOP_RETRY_WINDOW = 65.0
+STOP_RETRY_CAP = 120.0
+_stop_clock = time.monotonic
 
 
 class CaptureSource(Protocol):
@@ -68,6 +77,18 @@ class DesktopRecorder:
         self._failure = False
         self._ack_pending = False
         self._manifest_sync_pending = False
+        self._stop_cancel = threading.Event()
+
+    def cancel_stop_retry(self) -> None:
+        """DEF-G15-R3: end the automatic stop retry at the next attempt boundary."""
+        self._stop_cancel.set()
+
+    @staticmethod
+    def _registered(recording: RecordingService) -> int:
+        try:
+            return int(recording.health_snapshot()["storage_backlog"]["registered"])
+        except Exception:
+            return 0
 
     def _begin_run(self) -> None:
         with self._lock:
@@ -342,12 +363,34 @@ class DesktopRecorder:
                 "backend_events": list(self._health),
                 "native_formats": dict(self._native_formats),
             }
+        recording = self.recording
+        self._stop_cancel.clear()
+        started = _stop_clock()
+        last_progress, registered = started, self._registered(recording)
+        recording.note_stop_retry(started + STOP_RETRY_CAP)
         try:
-            result = self.recording.stop(health_extra=extra)
+            while True:
+                try:
+                    result = recording.stop(health_extra=extra)
+                    break
+                except RecordingError as error:
+                    if error.args != ("WRITER_ACK_PENDING",):
+                        raise
+                    now, current = _stop_clock(), self._registered(recording)
+                    if current > registered:  # progress = a registration completed
+                        registered, last_progress = current, now
+                    if (
+                        self._stop_cancel.is_set()
+                        or now - last_progress >= STOP_RETRY_WINDOW
+                        or now - started >= STOP_RETRY_CAP
+                    ):
+                        raise
         except Exception:
             with self._lock:
                 self._ack_pending = True
             raise
+        finally:
+            recording.note_stop_retry(None)
         with self._lock:
             self._control_mode = "ENDED"
             self._ack_pending = False

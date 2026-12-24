@@ -421,7 +421,7 @@
   - 복구의 비공개 `_seal()`은 잠금 없는 전체 seal 의미를 유지한다. HEAD `library.py`의 `_salvage`가 이 비공개 메서드를 직접 부르고, `library.py`는 G-P05 뒤에만 바꿀 수 있기 때문이다.
   - capability: `SealedChunk`는 모듈 `WeakSet` `_issued`에 등록된 **바로 그 객체**이고, writer의 `_capability`가 같은 객체일 때만 `is_issued()`가 참이다. descriptor, 직접 생성한 객체, 복사본, release된 객체는 거짓이다(단위 시험 CAP 4행).
 - **`app/recording.py`:**
-  - 소비자는 append만 한다. 청크가 차면 `SEAL_CAPACITY=4` FIFO로 넘긴다.
+  - 소비자는 append만 한다. 청크가 차면 `SEAL_CAPACITY=4` FIFO로 넘긴다(PART1 당시 값. 이후 5, DEF-G15-R3부터 형식별 C: §21).
   - sealer thread는 FIFO 순서로 `hold()` → `seal()` → `register_chunk()` → `unhold()`를 한다.
   - `is_live`와 `worker_alive`는 두 thread를 모두 본다. `_drain`과 `join_writer`는 두 thread를 같은 시간 제한으로 join한다(`WRITER_ACK_PENDING` 의미 유지).
   - 오류는 첫 오류만 `_writer_error`에 남기고 수락을 멈춘다. 이후 FIFO의 writer는 abort(staging 보존), 상태는 INTERRUPTED다.
@@ -1520,3 +1520,119 @@ CI 동등 2회차(사본 `%TEMP%\recoryn-g15-ci-d8f15f43aafb4ef0bfd1e215a15dadd5
 - 지연이 root 밖(lane)으로 옮겨가면서, 느린 등록 COMMIT은 소비자를 직접 막지 않는다. 대신 sealer FIFO 역압으로 QUEUE_DROP이 날 수 있다(DEF-G15-SLOWDISK R3, `build/def-g15-slowdisk/decisions-r2.json`: U2 공개 뒤 G04 sealer 계열 첫 단위). 이 시험 정정은 그 위험을 해결하지 않는다(§18.3과 같음).
 - U2 전 코드의 CI에서도 이 모듈의 LAT 행이 귀속 판정에 걸린 기록이 있다. GS-P06b 공개 후보 `4431ac2`(GS-P06b 공개 commit `4837b90`과 같은 tree)의 CI run 51409050446에서 `G15-LAT-seal0-append5ms`가 core3.13 귀속 0.5488초 > 0.5로 실패했다. root는 이를 CI-TIMING-OBS-03으로 기록하고 U2 뒤 다시 보기로 했다(2026-12-23T19:47:34Z).
 - 미실행은 Python 3.11 로컬(R25 gate의 원격 CI가 본다), Windows runner 디스크, 부하 상태의 재현이다.
+
+## 21. DEF-G15-R3: sealer back-pressure의 보존·사전 알림·FIFO 용량·정지 재시도(기준 G-P08b 공개 후보 `c8b9833`. 처음 준비는 U2 R25 gate `813f35b`)
+
+- **근거:** 계약 r2(pB), 판정 `decisions-r2`. 경우의 수는 봉인본과 부록 r1~r3이다(`build/def-g15-r3/`).
+- **범위:**
+  - R3-C: back-pressure 아래 보존
+  - H2: 손실 전 알림과 상태 줄
+  - F: FIFO 용량
+  - R3F-3: desktop 정지 자동 재시도
+  - H2-UI(경고 칸, 닫기 → 취소 연결)는 UI 사슬의 별도 단위다.
+
+### 21.1 바꾼 것
+
+| 파일 | 내용 |
+|---|---|
+| `app/recording.py` | 상수 `SEAL_CAPACITY_MIN` 5, `SEAL_CAPACITY_MAX` 32, `SEAL_SECONDS` 10(`SEAL_CAPACITY` 삭제). `seal_capacity_for()`. 공개 `RecordingService.seal_capacity`·`note_stop_retry()`. `health_snapshot()["storage_backlog"]`. RAM 전용 `_Backlog`(leaf 잠금 하나) |
+| `app/status.py` | `track_health_lines`가 `storage_backlog_lines`를 덧붙인다. 고정 literal과 정수만 쓴다 |
+| `app/desktop.py` | `STOP_RETRY_WINDOW` 65 s, `STOP_RETRY_CAP` 120 s, `cancel_stop_retry()` |
+| `tests/integration/test_seal_mutex.py` | U-LAT 11행: `service.seal_capacity == C_hand`(1트랙 10, 2트랙 20), `fifo_max <= C_hand` |
+| `tests/integration/test_seal_backpressure.py` | 새 32행(r2에서 H2-11~14 추가, r6에서 H2-7 판정식 강화) |
+| `tests/ui/test_capture_start_ui.py` | 판정 r6: `FakeRecording`에 빈 `note_stop_retry`(하위 가짜 셋이 상속). G07-FIX1-WINDOW-03·ACK-03(둘 다 stop 갈래)은 `STOP_RETRY_WINDOW`를 0으로 두고 ACK 포기 뒤 상태·표시를 본다. 가짜 stop이 곧바로 `WRITER_ACK_PENDING`을 내고 진행이 없어, 창이 열려 있으면 WINDOW-03은 대기 15 s를 넘기고 ACK-03은 65 s가 걸린다(부록 r8). 정지 재시도 동안의 화면은 H2-UI 단위가 본다 |
+| `tests/integration/test_management_commit_isolation.py` | case 11이 w1 FIFO를 literal 5가 아니라 `seal_capacity`까지 채운다. 기록 필드 `free`도 같은 용량으로 센다. 판정 r3: U2 → G-P08b r2 → R3 순서로, 재정렬 때 G-P08b r2 bytes 위에 다시 적용한다 |
+
+- §12.1의 `SEAL_CAPACITY=4`는 PART1 당시 값이다. 이후 5였고, 이 절부터 형식별 C다.
+
+### 21.2 규칙
+
+- **FIFO 용량:** C = clamp(⌈10 s × Σ(rate / chunk_frames)⌉, 5, 32)
+  - 정확 산술(`Fraction`)로 계산하고, 실패하면 5다.
+  - 시작 전에도 읽을 수 있다.
+  - 예: 1트랙 2 s chunk 5, 2트랙 10, 48k+44.1k 10, LATQ 1트랙 10, LATQ 2트랙 20, 0.1 s chunk 32(상한)
+- **`storage_backlog`:** `seal_waiting`, `seal_in_flight`, `seal_capacity`, `waiting_audio_s`, `handoff_wait_s`, `registered`, `level`, `stop_retry_left_s`
+  - `seal_waiting`은 FIFO와 소비자가 넣으려고 기다리는 하나를 합한 수다.
+  - `waiting_audio_s`는 트랙별 (대기 + 처리 중) 오디오의 최댓값이다.
+  - 건강 schema와 영속 기록은 바뀌지 않는다.
+- **사건과 잠금:**
+  - 사건(hand-off 시작·첫 put 실패·성공·철회, sealer 꺼냄, 등록 반환·실패, 정지 마감 알림) 때만 leaf 잠금 안에서 계수와 이력을 고친다.
+  - leaf 잠금은 가장 안쪽이다. `_gate` 안에서 잡을 수 있고, 반대는 없다. 쥔 동안 대기·SQL·콜백은 0이다.
+  - FIFO 대기와 등록은 leaf를 쥐지 않는다.
+  - 스냅샷은 `_gate` 구간 밖에서 만든다.
+- **단계(`level`, 순수 함수):**
+  - 저장 실패나 알림 계산 실패 → null
+  - hand-off 대기 ≥ 0.5 s → 2
+  - 다음 중 하나면 1: 대기 오디오 ≥ W1, 깊이 ≥ C − K + 1이 1 s 이상, 래치가 있고 calm(대기 오디오 < W1/2이고 hand-off 대기 없음)이 2 s 미만
+  - W1 = max(2 s, 10 s/2, 가장 긴 트랙 chunk 길이 + 2 s)다(판정 r4, 부록 r5 F1). epoch 시작 때 트랙 형식에서 정한다. 48k·44.1k·32k는 5 s, 22.05k는 6.35 s, 16k는 8 s, 8k는 14 s다. 처리 중 chunk 하나는 backlog가 아니므로, 낮은 표본율 장치도 정상 녹음에서 경고하지 않는다.
+  - 그 밖은 0
+  - 읽기는 상태를 바꾸지 않는다. 래치는 사건 때 이전 기간의 calm·깊이로 먼저 정리한다.
+- **상태 줄:**
+  - `저장 지연 · 봉인 대기 오디오 약 {s}초 · 계속되면 오디오가 유실될 수 있습니다`
+  - `저장 지연 · 오디오 큐 대기 중 · 곧 오디오가 유실될 수 있습니다`
+  - `정지 중 · 봉인 대기 {n}개 · 최대 {m}초 남음`
+  - level null이면 알림 줄은 0이다. 손실 사실 줄과 따로 있다.
+- **정지 자동 재시도:**
+  - `WRITER_ACK_PENDING`만 다시 부른다. 그 밖의 예외는 그대로 전파한다.
+  - 진행은 `registered` 증가다. 마지막 진행에서 65 s, 전체 120 s, 또는 취소 때 멈추고 `_ack_pending`을 남긴다(손실 0, 소유 유지).
+  - 65 s는 U2 admission 상한 60 s + 조각이다. publication 상한과 겹치는 드문 경우는 전체 상한과 사용자 재정지가 맡는다.
+  - 취소는 진행 중 시도 하나가 끝난 뒤 보인다(≤ 5 s + 여유).
+
+### 21.3 경우의 수와 oracle
+
+- **분모:** 43 = 새 32 + 기존 11(U-LAT)
+  - R3-C 5: R3C-1a·1b·2a·2b·3
+  - H2 14: H2-1~10, H2-11·12(16 kHz·8 kHz 정상 녹음 경고 0), H2-13(16 kHz 실제 정체는 T_tol 안에 경고), H2-14(고정 시계 `_Backlog` 래치 순서)
+  - P 2: P1·P2
+  - F·R3F 11: R3F-0·1·2·3·3b·3c(기록)·3d·3e·4·5·6
+- **지연 주입:**
+  - `sqlite3.connect` factory의 연결 subclass가 sealer thread의 쓰기 COMMIT(직전 COMMIT 뒤 `total_changes` 변화)에만 sleep이나 Event를 건다.
+  - 등록 붙잡기는 `Library.register_chunk` 앞이다(D 비보유).
+- **T_tol(부록 r1 정정식):** (⌈(C+2)/K⌉ − 1) × d + 256/(100K)
+  - 처리 중 1 + FIFO C + 막힘 1이다.
+  - 기본 2트랙 C = 10이면 11.28 s다. 측정한 첫 거부는 정체 시작 + 10.9 s였다.
+  - **기준점(O-3):** 식은 정체된 chunk의 **경계**부터 센다. 행은 정체를 그 chunk의 쓰기 COMMIT 시작(경계 + p, 이 PC p ≈ 0.43 s)부터 잰다. 그래서 R3C-2a·H2-3(정체 T_tol − 1.5)의 실제 여유는 1.5 − p다. p가 1.5 s를 넘는 runner에서는 두 행이 back-pressure 거부로 실패할 수 있다.
+- **거부의 원인 분리(부록 r2 B5):**
+  - 거부 순간 소비자가 hand-off에서 1 s 이상 기다리고 있었으면 back-pressure 거부다. 빈 queue가 차는 데는 1.28 s 이상 걸린다.
+  - 그 밖은 소비자 블록별 fsync 지연(§17의 CI 디스크 항목)이다.
+  - 보존 단언(저장 + 계수 = 생산, QUEUE_DROP gap 좌표 = 시험이 거부한 sequence)에는 모든 거부가 들어간다.
+  - "거부 0"과 "첫 거부 시각"은 back-pressure 거부만 본다.
+- **순서 단언:**
+  - H2-1: level 1 < hand-off 대기 시작 < 첫 back-pressure 거부
+  - H2-2: level 2 < 첫 back-pressure 거부
+  - H2-3: 기준점 s는 끝까지 이어지는 level 0 구간 z 직전까지 끊김 없이 이어진 calm 구간의 시작이다. [s, s + 1.8] 동안 1이고, z − s ≤ 2.5다. 앞의 끊긴 calm 구간마다 끊기기 전에 0이 되지 않았다(부록 r5 F3).
+  - 초 단위 값은 기록이나 0.8 × 모형 하한이다.
+- **구조 단언:**
+  - H2-7: hand-off 대기 중 `_gate`·leaf 비차단 획득, `submit` 반환
+  - H2-10: 고정 시계에서 1 ms·500 ms 두 thread 읽기가 같고, 시간만 넘기면 사건 없이 0이 된다.
+
+### 21.4 결과(작성자, 이 PC, `git archive c8b9833` + 후보)
+
+| 실행 | 결과 |
+|---|---|
+| BASE(BASE 제품 + 후보 시험) | `813f35b`: FAIL 11 / FAIL-S 22 / PASS 9 / 기록 1(봉인 예상과 행 단위로 같음). `c8b9833`: 새 H2-11~14 4행 FAIL-S(`storage_backlog`·`_backlog_clock` 없음) |
+| 모듈 `test_seal_backpressure.py` 32행 | LF×3·CRLF×1 매회 32 passed |
+| 모듈 `test_seal_mutex.py`(U-LAT 11 포함) | LF×3·CRLF×1 매회 104 passed |
+| case 9·10·11(`c8b9833` bytes 위 case 11) | 3 passed, 관련 회귀에서도 통과 |
+| 변이 26(지정 행만) | 26 KILLED, 기대 누락 0, error 0 |
+| 관련 회귀 53모듈(48 + `c8b9833`에서 새로 바뀐 제품을 쓰는 5) | LF·CRLF 모두 통과(g1 1,614 + 836, g2 1,006, g3 2,387, g4 235 + 317, g5 1,191, g6 133) |
+| 정적 | ruff 0, format, mypy 103 OK |
+| 낮은 표본율(r2 probe, 고정 시계, 봉인 비용 0.4 s) | 48k~8k × 1·2트랙 알림 비율 0. W1은 48k·44.1k·32k 5.0 s |
+| 측정 | 첫 back-pressure 거부 13.28 s(정체 12.78 s). 단계 1 앞섬 7.28 s, hand-off 대기보다 6.11 s 먼저. 단계 2 앞섬 0.78 s |
+| 측정(정지) | R3F-3 정지 4회 시도 42.5 s, R3F-3b 시도 3회, R3F-3d 취소 → 끝 3.0 s, R3F-3e 시도 2회 |
+
+- **경과:**
+  - HEAVY 중 시험 판정식 둘을 고쳤다. 부록 r6은 H2-7을 20 표본 중 15 이상으로 바꿨고(MH7 생존 때문), 부록 r7은 H2-6을 사건 기준으로 바꿨다(벽시계 2.5 s가 경합에서 깨짐).
+  - 판정 r6은 `test_capture_start_ui.py`를 이 집합에 넣었다.
+  - 결과 표는 그 뒤의 최종 bytes 결과다. 먼저 `813f35b` 위에서도 같은 묶음이 모두 통과했다.
+
+### 21.5 남는 것
+
+- **실제 봉인 비용:** 이 PC에서 2 s chunk당 약 0.36~0.41 s다(부록 r2 B2). 매 쓰기 지연 S에 대해 S + s_real ≥ d/K이면 sealer가 따라가지 못하고 알림이 정당하게 켜진다. H2-4b는 S = 0.3 s다.
+- **R3F-2:** s_real가 약 1 s까지 느린 runner에서는 C = 10의 24 s 판정이 흔들릴 수 있다(부록 r3 C1).
+- **case 11:** 판정 r3으로 이 단위가 고친다(§21.1). `c8b9833` bytes 위에 같은 span 5개로 다시 적용했다.
+- H2-UI 단위와 DEF-G15-R1(건강 thread)은 순서상 뒤다. R1 봉인이 진행 정의(`registered`)와 65 s 창을 인용한다.
+- **R1 경계(O-4):** R1 WIP의 `_join_workers`도 건강 thread가 살아 있으면 같은 `WRITER_ACK_PENDING`을 낸다. R3 재시도는 code만 보므로, 등록 진행이 없는 그 경우를 최대 65 s 이어받은 뒤 `_ack_pending`으로 간다. code 구분은 R1 단위의 몫이다.
+- **경합 표시(O-2):** 측정 줄의 `latency_rejections`가 0이 아니면 그 run은 소비자 디스크 경합 중이었다. "back-pressure 거부 0" 행의 주장이 그만큼 약하다.
+- **경합에 약한 행:** 같은 PC에서 다른 pytest가 디스크를 크게 쓰면 소비자 지연 거부(`latency_rejections` 230~1,166)가 back-pressure보다 먼저 나서, H2-1·H2-2·R3C-2b가 back-pressure 분류 0으로 실패할 수 있다. 그런 run은 O-2 기준으로 무효로 보고 다시 돌렸다(1회).
+- 원격 CI, 3.11, 실장비 디스크는 확인하지 않았다.

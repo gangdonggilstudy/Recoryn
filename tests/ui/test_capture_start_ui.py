@@ -107,6 +107,10 @@ class FakeRecording:
     def join_writer(self):
         pass
 
+    def note_stop_retry(self, deadline):
+        # DEF-G15-R3 (decisions-r6): RecordingService's stop-retry note; nothing to keep here.
+        pass
+
 
 class Source:
     def __init__(self, *, gated=False):
@@ -325,6 +329,9 @@ def test_actual_capture_ack_failures_keep_pending_facts(monkeypatch, action):
     second.fail_start = True
     created = iter((first, second))
     monkeypatch.setattr(desktop, "RecordingService", Recording)
+    if action == "stop":
+        # DEF-G15-R3 (SD-3): no retry window; the ACK is given up at once.
+        monkeypatch.setattr(desktop, "STOP_RETRY_WINDOW", 0.0)
     controller = DesktopRecorder(FakeLibrary(), lambda *_: next(created))
     choices = tuple(
         TrackSelection(track, "fake", track == "system", AudioFormat(48000, 1))
@@ -447,6 +454,9 @@ def test_control_failure_and_suspend_indicators_survive_real_window_ticks(
                         raise RecordingError("WRITER_ACK_PENDING")
 
                     monkeypatch.setattr(controller.recording, action, no_writer_ack)
+                    if action == "stop":
+                        # DEF-G15-R3 (SD-3): no retry window; the ACK is given up at once.
+                        monkeypatch.setattr("recoryn.app.desktop.STOP_RETRY_WINDOW", 0.0)
                     (window.pause_resume if action == "pause" else window.stop_recording)()
                     _spin(app, lambda: not window.busy)
                 assert window._capture_request is None
