@@ -1572,3 +1572,91 @@ HEAVY 범위는 `test_seal_mutex.py`·`test_append_fencing.py`·`test_library_db
 ### 현재 상태와 남은 게이트
 
 마지막 작성자 제출은 FIX-R27(`fix-r27/report.md` `717aad2f…`, 시험 1개, 재확인 R1 ACCEPTABLE S3 2, 결정 R44)이다. 그 앞 FIX-R26(`fix-r26/report.md` `2eed8eca…`)은 재확인 R1(root 하위 에이전트, `fix-r26/review-root-r1/report.md` `2bf56334…`)이 ACCEPTABLE(OPEN S3 0)로 판정했고, 결정 R36이 U2P-R-28·29를 닫았다. 그 조건이던 R26 gate CI는 실패했다(U2P-R-30·31, 결정 R42·R43). 그보다 앞 FIX-R25(`fix-r25/report.md` `3071e66e…`)는 재확인 R1(`fix-r25/review-root-r1/report.md` `75e2655f…`)에서 ACCEPTABLE(OPEN S3 3)였고, 결정 R31이 U2P-R-25·26·27을 닫았다. 그 조건이던 R25 gate CI는 실패했다(U2P-R-28·29). 그 앞의 FIX-R24(`fix-r24/report.md` `735b480a…`)는 재확인 R1(`fix-r24/review-root-r1/report.md` `27c3dd08…`)에서 ACCEPTABLE(OPEN S3 3)이었다. FIX-R22(`fix-r22/report.md` `6ee51542…`)는 r12(`recheck-r12.md` `1889e999…`)에서 ACCEPTABLE(조건부) OPEN0이었다. U2P-R-01~04는 독립 검토 이력상 CLOSED, U2P-R-05는 r6에서 writer 중단 원인 정정이 확인돼 OPEN 집계에서 빠졌다. U2P-R-06은 r7, U2P-R-07~10·U2P-PERF-01은 r8, U2P-R-11·13·14는 r9, U2P-R-15~17은 r10, U2P-R-18은 r11, U2P-R-19~21은 r12에서 CLOSED다. U2P-R-12(S2)는 r12에서 조건부 CLOSED였다(조건: R22 gate core3.11). R22 gate `9135500`의 core3.11은 success여서(root 기록) 그 조건의 HOLD 사유는 생기지 않았지만, core3.13이 GS06-W-020에서 실패했다. sealer의 `register_chunk` commit이 U2의 `_without_root` 경로에서 `_PermitExpired`를 내 녹음 저장이 멈췄다(DELETION_HISTORY_UNAVAILABLE → STORAGE_FAILED_PARTIAL_MEDIA_PRESERVED). R21 gate `18f9ca0`의 core3.11도 G17-C-076 actor ready timeout과 C-077·078 FileExistsError 연쇄로 실패했다(core3.13 success). root는 U2를 HOLD로 되돌렸다(2026-12-23T09:06:27Z). U2P-R-23(S1)은 FIX-R23이 고쳤고 결정 R25가 CLOSED로 두었다(R23 gate `4998604` CI run 51318040331은 core3.13·optional success, core3.11 1건 실패 GS11-H-029). 그 검토에서 재분류된 U2P-R-24(S1)는 FIX-R24가 고쳤고 결정 R27이 CLOSED로 두었다. 후속 결함 DEF-U2-U24MC-SENSITIVITY·DEF-U2-PR12-ROWS(S3, 공개 비차단)와 남는 위험 셋(stop 기본 5초와 `WRITER_ACK_PENDING`, back-pressure 손실 계수, 60초 상한)은 경계 문서 'FIX-R23~R24' 절에 있고, 넷째 U2-OBS-2(소비자 건강 쓰기의 끈적한 fence)는 'FIX-R25 결과와 비작성자 재확인' 절에 있다. 결정 R28은 R23 gate CI의 GS11-H-029 실패(동시 capture에서 소유 thread 호출 수 stat 413 대 435)를 새 보류 항목 U2P-R-25로 열었고, 결정 R30이 S1·분류 B(제품 회귀 아님, 시험 oracle)로 정했다. R24 gate `e7d0aa5`의 CI(run 51366883333)는 core3.11·3.13 모두 같은 15건으로 실패했고(optional success), 결정 R29가 U2P-R-26(S1)·U2P-R-27(S2)을 열었다. 셋 다 FIX-R25(시험 쪽, 경로 집합 27)가 고쳤고 결정 R31이 닫았다. U2는 R27 gate `810bec5`(parent main `b4a340d`, 29경로)의 CI(run 51481310133, success3) 뒤 공개 commit `d11b5ae`로 main에 들어갔다. 앞선 R25 gate `813f35b`(run 51432264067, 결정 R34)와 R26 gate `26dfadc`(run 51461380149, 결정 R42)의 CI는 실패했다(문서 r6d의 비작성자 검토는 ACCEPTABLE S3 5였고, 결정 R32로 r6e가 반영). 정확25 QA(`fix-r15/qa-exact25-r1`)는 정적 단계 뒤 메모리 부족으로 강제 중단됐고(RESOURCE, fleet 2026-12-22T15:01:39Z 진행 기록·15:15:32Z 자원 기록) 다시 실행하지 않았다. FIX-R16부터는 root가 정확 tree gate를 원격 CI로 돌렸다(gate 표는 경계 문서의 'FIX-R16~R22' 절, R23~R27 행 포함). 공개 SHA `d11b5ae`의 같은 SHA CI(run 51485765182)는 성공했다(core3.11·core3.13 각 32,585 passed, optional-runtime success, 결정 R49). 문서 r6의 비작성자 검토(ACCEPTABLE S3 3)는 r6b가 반영했고, 이 판(r6k)의 확인은 별도이며, 실장비·음성·모델·vault·전원 장애 검증은 이 절 작성 시점 NOT RUN이다. **G04-F3-HOLD CLOSED**(종결 단위 G04-F3-HOLD-CLOSURE의 기준 대조, 결정 R50). 공개 inspector는 별도 U0 PARTIAL·UD-INSPECTOR-01 사용자 결정 대기/P1 HOLD다.
+
+## 20. DEF-FINALIZE-RECEIPT — 관리 작업의 삭제 이력 수신증 갱신
+
+- **근거:**
+  - 결정 R35(U2P-R-29를 S3 분류 A로: 30초 수신증 만료로 정당한 DEFERRED, 후속 DEF-FINALIZE-RECEIPT)
+  - 계약 `build/def-finalize-receipt-contract/r2/contract.md`와 판정 r1~r6(`decisions-r6.json`이 r2 범위)
+- **봉인:** `build/def-finalize-receipt/case-space.md`(`dcb44218…`)와 부록 r1~r3(같은 폴더). r2 부록 r4는 `build/def-finalize-receipt/r2/case-space-addendum-r4.md`(코드보다 먼저)다.
+- **작성:** 제품·시험 rcy-claude-pa, G-P08b 위 재정렬 rcy-claude-p9(`build/def-finalize-receipt/seq/`), r2 rcy-claude-pb(판정 r6: DFR-R1-01~03과 이 절)
+- **결함:** 앱의 주기 감사가 없을 때(CLI `finalize`·`recover` 등) recover의 매체 검증이 30초 수신증 수명을 넘기면, 건강 복구가 만료로 DEFERRED가 된다. 재시도마다 같았다(main에도 있었음).
+
+### 20.1 바뀐 동작
+
+- **문턱 M = 15 s(`MANAGEMENT_RENEW_MARGIN_NS`):** 관리 작업의 갱신 지점 셋에서 수신증의 남은 수명이 M보다 적으면, 다시 검증해 새 수신증을 받는다(D-6). 전에는 만료됐을 때만 갱신했다.
+  - **지점 셋:** recover의 건강 복구 바로 앞(새 지점), `finalize_unfinished`, 확정 commit
+  - **M의 근거:** 갱신 지점 뒤 수신증이 필요한 창은 이 PC에서 최대 1.67 s였다. 15 s는 수명의 절반이고, 데이터 증가와 느린 runner를 덮는다.
+- **그대로인 조건:**
+  - capture scope(녹음 정지 recover)에서는 갱신하지 않는다.
+  - 수신증 없음, `needs_fresh`, 다른 instance에서는 갱신하지 않는다.
+  - 시계 연속성 검사와 `can_publish` 바인딩은 그대로다.
+- **새 지점의 예외 사상(`_renewed_capture_health`, 봉인 §1.4 + 부록 r4):**
+
+  | 순서 | 갱신에서 나온 것 | 처리 |
+  | --- | --- | --- |
+  | 0 | `_PublicationStalled`, `_AdmissionStalled`, `_HealthDeferred` | 전파한다(manifest 처리 없음). r2에서 바로잡았다 |
+  | 1 | `ValidationError` | DEFERRED(`DELETION_HISTORY_UNAVAILABLE`) |
+  | 2 | `StateConflict` | DEFERRED. code가 {`DELETE_PENDING`, `DELETION_HISTORY_UNAVAILABLE`, `HEALTH_RECOVERY_PENDING`}이면 그대로, 그 밖은 `HEALTH_RECOVERY_PENDING` |
+  | 3 | `OSError`, `sqlite3.Error` | DEFERRED(`HEALTH_RECOVERY_PENDING`) |
+  | — | 그 밖 | 전파한다(manifest 처리 없음) |
+
+  - DEFERRED이면 건강 복구는 건너뛰고 manifest 단계는 이어간다.
+- **D-3(CLI):** `recover_session`(CLI `recover`, UI 복구)에도 같은 `_recover_session`이라 자동으로 적용된다. **CLI `recover`·`finalize`의 종료 코드 2는 실제 거부(무효화, journal 실패, 삭제 의도, 건강 판독 실패)에만 남는다.**
+- **바뀌지 않는 것:**
+  - 녹음 경로
+  - admission 거부(만료된 수신증으로 관리 작업에 바로 들어오는 경우)
+  - 기존 두 지점의 binding 사용
+  - SQL 문(diff에 0개), 네트워크
+
+### 20.2 행(`tests/integration/test_finalize_receipt.py`, 25행 28 node)
+
+| 묶음 | 행 | 뜻 |
+| --- | --- | --- |
+| 긴 검증 | FR-1, 1b, 1c, 11, 12 | 긴 검증 뒤 확정된다. 새 수신증 재시도는 확정이다. 만료 수신증의 직접 진입은 admission에서 거부된다. CLI `finalize`도 긴 검증 뒤 성공한다. 이미 확정이면 확정으로 보고한다 |
+| 거부는 그대로 | FR-2, 2b, 3, 4, 4b, 13 | 다음 경우는 거부 판정이 그대로다.<br>• 갱신 전 무효화 → DEFERRED<br>• 갱신 도중 무효화 → 게시 0<br>• 갱신 때 journal 읽기 불가 → DEFERRED·manifest 지속·건강 복구 안 함<br>• 삭제 의도<br>• 건강 권위 판정<br>• 검증기 sqlite 오류 → DEFERRED·manifest 지속. 다음 호출은 +35 s **만료**로 거부(r2 정정) |
+| 범위 | FR-5, 6, 7, 8, 9, 10 | 녹음 정지·새 수신증·다른 instance는 갱신하지 않는다. `recover_session`도 건강을 복구한다. 동시 감사가 연기시키지 않는다. 갱신은 root와 SQL section 밖에서 한다 |
+| 문턱과 세 지점 | FR-14, 15a, 15b, 16, 16b, 17 | 유효하지만 짧은 수신증을 건강 앞에서 갱신한다. M 경계(±2 s)를 본다. 확정 commit 지점과 `finalize_unfinished` 지점이 갱신한다. FR-16·17은 그 지점의 남은 수명 0.5~1.5 s 전제를 단언한다(r2). commit binding은 epoch 변경을 거부한다 |
+| 전파 | FR-18, 18b(3) | 예상 못한 검증기 오류와 stall 세 가지(r2)는 전파된다. manifest 단계는 0이다 |
+
+- **BASE(`c8b9833` 제품 + 새 시험):** 행 FAIL 14 / PASS 7 / 기록 4. node로는 18 failed / 10 passed다.
+- **변이 15:**
+  - MR-1 갱신 없음
+  - MR-2 `needs_fresh` 무시
+  - MR-3 capture scope에서도 갱신
+  - MR-4 갱신 `ValidationError` 무시(FR-3 구조 단언)
+  - MR-5 건강 권위 고정
+  - MR-6 늘 갱신
+  - MR-7 instance 비교 없음
+  - MR-8 잡은 실패 전파
+  - MR-9 `can_publish` 무시
+  - MR-10 recover 시작에서 갱신
+  - MR-11 만료 때만(세 지점)
+  - MR-12 잡은 실패 뒤 manifest 생략
+  - MR-13 기존 두 지점만 만료 때만(r2: 호출 stack 판별로 정정)
+  - MR-14 commit binding 비교 없음
+  - MR-15 stall 재전파 없음(r2)
+
+### 20.3 결과
+
+| 실행 | 결과 |
+| --- | --- |
+| pA r1(`813f35b` + STG 후보) | 25/25(LF·CRLF), 변이 14 KILLED |
+| p9 재정렬(`c8b9833` + 병합 `library.py`) | 25/25(LF·CRLF), 관련 177 + 1,076 passed |
+| r2 후보(`c8b9833` + r2) LF / CRLF | 28 / 28 passed |
+| r2 BASE | 18 failed / 10 passed(부록 r4 예상과 같음) |
+| r1 제품 위의 r2 시험 | FR-18b 3 node만 실패 |
+| MR-13(정정) × FR-14·15b·16·17 | FR-16·17 KILLED, FR-14·15b PASS |
+| 옛 MR-13 정의 × 같은 넷 | 4 failed(MR-11과 같음, 증거 정정의 근거) |
+| MR-11 × 같은 넷 / MR-15 × FR-18b | 4 failed / 3 failed |
+| 관련(`test_unfinished_recovery` 63, STG 29, G-P08b 58) | 150 passed |
+| ruff check·format(2파일), mypy(103) | 통과 |
+
+### 20.4 남는 위험·미검증
+
+- **M = 15 s:** 상세 사건이 아주 많아 갱신 지점 뒤 창이 M보다 길어지면, 그 창 안에서 만료될 수 있다. 행은 이 PC의 창을 잰 것이다.
+- **FR-4:** "검증 도중 생긴 새 삭제 의도를 갱신된 수신증이 본다"는 실제 journal로 고정하지 못했다. FR-4b는 주입한 판정이 갱신 뒤에도 지켜진다는 것만 고정한다.
+- **MR-4:** 이 입력에서는 출력 등가다. 구조 관측(`probe.health`)으로만 고정된다.
+- **stall 세 가지:** 지금 관리 경로에서는 닿지 않는다(판독). FR-18b가 helper 경계에서 고정한다.
+- **r2 재실행 범위:** 기존 변이 14는 r2 bytes에서 span 1회만 정적으로 확인했다. 전체 재실행은 HEAVY다.
+- 실장비·느린 디스크·실제 CLI 장시간 검증은 하지 않았다.

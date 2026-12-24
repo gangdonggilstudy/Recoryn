@@ -156,6 +156,11 @@ _UNFINISHED = frozenset(
 )
 _DELETION_STATUSES = frozenset({"DELETE_PENDING", "DELETED_LOCAL"})
 _HISTORY_UNAVAILABLE = "DELETION_HISTORY_UNAVAILABLE"
+# DEF-FINALIZE-RECEIPT (decisions-r1..r3, sealed case-space section 1.1): management
+# work renews a receipt with less than this left at its refresh points. The receipt-
+# dependent windows after a refresh point measured at most 1.67 s here; 15 s is half the
+# lifetime and covers data growth and slower runners (a refresh costs one journal check).
+MANAGEMENT_RENEW_MARGIN_NS = 15_000_000_000
 # FIX-R23 (U2P-R-23, F2): once a registration COMMIT has returned, publication waits for
 # root on its own clock in slices up to this safety limit; never the registration
 # deadline (the chunk is already durable). Beyond it: REGISTRATION_PUBLICATION_STALLED.
@@ -3991,6 +3996,33 @@ class Library:
             with self._deferred_health_lock:
                 self._deferred_health_facts.pop(session_id, None)
 
+    def _renewed_capture_health(self, session_id: str) -> dict[str, Any]:
+        """DEF-FINALIZE-RECEIPT: renew a short receipt, then recover the capture health.
+
+        The media verification before this point needs no receipt; the health recovery
+        does. The returned binding is not needed: the health writes check the receipt
+        again at decision and commit time. The three stalls are StateConflicts, so they are
+        re-raised before the StateConflict branch (like _recover_session's own re-raise);
+        they and what no branch catches (another ValueError, TypeError, KeyError, an
+        unknown _LaneError) propagate as an unexpected verifier failure, unlike
+        _recover_capture_health's health-parsing failures.
+        """
+        try:
+            self._refresh_finalization_history()  # None under a capture scope
+        except (_PublicationStalled, _AdmissionStalled, _HealthDeferred):
+            raise  # never a DEFERRED verdict (sealed section 1.4, DFR-R1-01)
+        except ValidationError:
+            code = _HISTORY_UNAVAILABLE
+        except StateConflict as error:
+            code = str(error)
+            if code not in {"DELETE_PENDING", _HISTORY_UNAVAILABLE, "HEALTH_RECOVERY_PENDING"}:
+                code = "HEALTH_RECOVERY_PENDING"
+        except (OSError, sqlite3.Error):
+            code = "HEALTH_RECOVERY_PENDING"
+        else:
+            return self._recover_capture_health(session_id)
+        return {"status": "DEFERRED", "code": code, "has_unknown": True}
+
     def _recover_capture_health(self, session_id: str) -> dict[str, Any]:
         """Called under the existing session claim, after deletion/live admission."""
         try:
@@ -4460,7 +4492,10 @@ class Library:
                 raise ValidationError(_HISTORY_UNAVAILABLE)
 
     def _refresh_finalization_history(self) -> tuple[str, int] | None:
-        """Revalidate a coherently expired receipt before continuing management work."""
+        """Revalidate a coherent receipt that expired or has less than the renewal margin
+        left before continuing management work (DEF-FINALIZE-RECEIPT: every refresh point,
+        so a window after it that is shorter than the margin never starts with a receipt
+        shorter than itself)."""
         if getattr(self._capture_scopes, "current", None) is not None:
             return None
         with self._mutex:
@@ -4476,9 +4511,10 @@ class Library:
                 now.monotonic_ns - receipt.started.monotonic_ns + now.span_ns,
                 now.utc_ns - receipt.started.utc_ns,
             )
-            # Use the existing clock continuity comparison, only to classify the expired
-            # sample. A newly published ordinary receipt still has its normal lifetime.
-            if elapsed < LIFETIME_NS or not now.within(receipt.started, elapsed + 1):
+            # Use the existing clock continuity comparison, only to classify the sample.
+            # A newly published ordinary receipt still has its normal lifetime.
+            renew = LIFETIME_NS - elapsed < MANAGEMENT_RENEW_MARGIN_NS
+            if not renew or not now.within(receipt.started, elapsed + 1):
                 return None
             observed = state.instance, state.epoch
 
@@ -4867,7 +4903,7 @@ class Library:
                 )
             result["state"] = session.state.value
             result["verified_chunk_ids"] = sorted(verified)
-            result["health_recovery"] = self._recover_capture_health(session_id)
+            result["health_recovery"] = self._renewed_capture_health(session_id)
             try:
                 self.write_manifest(session_id)
             except (OSError, ValueError, sqlite3.Error):
