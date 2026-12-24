@@ -37,6 +37,7 @@ from recoryn.domain import AudioFormat, PCMBlock, SessionState, StateConflict, V
 from recoryn.providers import ProviderCapabilities, STTResult, TranscriptSegment
 from recoryn.storage import ChunkWriter, Library
 from recoryn.storage import _coordination as coordination_module
+from recoryn.storage import _library_db as sql_module
 from recoryn.storage import chunks as chunk_module
 from recoryn.storage import library as library_module
 from recoryn.storage.chunks import has_active_writer
@@ -53,12 +54,27 @@ FMT = AudioFormat(48000, 1)
     "operation", ["recover", "finalize"], ids=["G04-F4-LIVE-recover", "G04-F4-LIVE-finalize"]
 )
 def test_repeated_live_refusals_preserve_every_recording_block(
-    tmp_path: Path, operation: str
+    tmp_path: Path, operation: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """QUEUE_DROP은 G-P15 seal 지연 측정값이며 claim 거부는 publications·writer_error로 판정한다."""
     with Library(tmp_path / "library") as library:
         service = RecordingService(library, {"mic": FMT}, session_id="rec", chunk_frames=480)
         service.start()
+        control_trace: list[dict[str, Any]] = []
+        checkpoint_control = library._checkpoint_control_health
+
+        def observed_control(session_id: str, snapshot: dict[str, Any], **kwargs: Any) -> int:
+            entry = {"snapshot": json.loads(json.dumps(snapshot)), "returned": False}
+            control_trace.append(entry)
+            try:
+                result = checkpoint_control(session_id, snapshot, **kwargs)
+                entry.update(returned=True, version=result)
+                return result
+            except BaseException as error:
+                entry.update(error_type=type(error).__name__, error_args=error.args)
+                raise
+
+        monkeypatch.setattr(library, "_checkpoint_control_health", observed_control)
         claims = ClaimRecorder()
         library._claims = claims
         stop = threading.Event()
@@ -108,6 +124,9 @@ def test_repeated_live_refusals_preserve_every_recording_block(
             stop.set()
             worker.join(30)
         before_stop = service.health_snapshot()
+        with service._gate:
+            pending_ram_events = [dict(event) for event in service._pending_events]
+            before_deferred = service._health_deferred
         publications = list(claims.publications)
         measurement = {
             "operation": operation,
@@ -120,6 +139,9 @@ def test_repeated_live_refusals_preserve_every_recording_block(
             if service._writer_error is not None
             else None,
             "dropped_frames": before_stop["tracks"]["mic"]["dropped_frames"],
+            "pending_ram_events": pending_ram_events,
+            "before_deferred": before_deferred,
+            "control_flush": control_trace,
         }
         measurement_path = tmp_path / "live-measurement.json"
         measurement_path.write_text(json.dumps(measurement), encoding="utf-8")
@@ -230,6 +252,25 @@ class RootHoldMeter:
     def holding(self) -> bool:
         return getattr(self.local, "depth", 0) > 0
 
+    def _is_owned(self) -> bool:
+        return self.holding()
+
+    def acquire(self, blocking: bool = True, timeout: float = -1) -> bool:
+        acquired = self.lock.acquire(blocking, timeout)
+        if not acquired:
+            return acquired
+        depth = getattr(self.local, "depth", 0)
+        if depth == 0:
+            self.local.started = time.perf_counter()
+            self.local.sqlite_seconds = 0.0
+            self.local.sql_depth = 0
+            self.local.sqlite_calls = {}
+        self.local.depth = depth + 1
+        return True
+
+    def release(self) -> None:
+        self.__exit__(None, None, None)
+
     def sqlite_call(self, name: str, call: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:
         if not self.active or not self.holding():
             return call(*args, **kwargs)
@@ -261,14 +302,7 @@ class RootHoldMeter:
             counts[name] = counts.get(name, 0) + 1
 
     def __enter__(self) -> RootHoldMeter:
-        self.lock.acquire()
-        depth = getattr(self.local, "depth", 0)
-        if depth == 0:
-            self.local.started = time.perf_counter()
-            self.local.sqlite_seconds = 0.0
-            self.local.sql_depth = 0
-            self.local.sqlite_calls = {}
-        self.local.depth = depth + 1
+        self.acquire()
         return self
 
     def __exit__(self, *exc: Any) -> None:
@@ -464,7 +498,12 @@ def test_management_never_blocks_another_recording(
         meter = RootHoldMeter(library._mutex)
         monkeypatch.setattr(library, "_mutex", meter)
         monkeypatch.setitem(coordination_module._roots, library.root, meter)
-        monkeypatch.setattr(library, "_connection", SQLiteCallMeter(library._connection, meter))
+        native_check = sql_module._ConnectionLoan._check
+
+        def metered(loan):
+            return SQLiteCallMeter(native_check(loan), meter)
+
+        monkeypatch.setattr(sql_module._ConnectionLoan, "_check", metered)
         watch_management_work(monkeypatch, library, meter)
         service = RecordingService(library, {"mic": FMT}, session_id="rec")
         service.start()
@@ -493,6 +532,15 @@ def test_management_never_blocks_another_recording(
                 done.set()
 
         worker = threading.Thread(target=management, name="g04-management")
+        audit_stop = threading.Event()
+        audits: list[str] = []
+
+        def audit() -> None:
+            # The desktop HistoryAuditCoordinator renews the 30 s receipt when due (5 s).
+            while not audit_stop.wait(5):
+                audits.append(library.verify_deletion_history()["status"])
+
+        auditor = threading.Thread(target=audit, name="g04-history-audit")
         epoch = service.epochs["mic"]
         rejected = 0
         index = 0
@@ -504,6 +552,7 @@ def test_management_never_blocks_another_recording(
                 )
                 if index == 50:
                     worker.start()
+                    auditor.start()
                 stamp = 1_000_000 + index * 10_000_000
                 sample = PCMBlock(
                     "rec",
@@ -525,6 +574,22 @@ def test_management_never_blocks_another_recording(
             worker.join(30)
         finally:
             meter.active = False
+            audit_stop.set()
+            if auditor.ident is not None:
+                auditor.join(60)
+            print("AUDITS", audits)
+            (tmp_path / "perf-writer-primary.json").write_text(
+                json.dumps(
+                    {
+                        "type": type(service._writer_error).__name__
+                        if service._writer_error
+                        else None,
+                        "args": service._writer_error.args if service._writer_error else None,
+                        "capture_control": service.capture_control_state(),
+                    }
+                ),
+                encoding="utf8",
+            )
             service.stop(timeout=60)
             if worker.ident is not None:
                 worker.join(60)
@@ -1600,13 +1665,19 @@ def test_f3_finalization_refresh_requires_current_coherent_expiry(
         reached = False
         damaged = library.root / "deletion-journal" / "broken.json"
         original_audit = library.verify_deletion_history
+        inside_audit = False
 
         def audit(**kwargs: Any) -> dict[str, str]:
+            nonlocal inside_audit
             assert not library._mutex._is_owned()
             assert not library._db.in_transaction
             if cut == "audit-entry":
                 library.invalidate_deletion_history()
-            result = original_audit(**kwargs)
+            inside_audit = True
+            try:
+                result = original_audit(**kwargs)
+            finally:
+                inside_audit = False
             observed.append(result["status"])
             if cut in {"new-epoch", "recovery-audit-new-epoch"}:
                 library.invalidate_deletion_history()
@@ -1731,7 +1802,8 @@ def test_f3_finalization_refresh_requires_current_coherent_expiry(
             original_read = library._read_journal
 
             def read_journal() -> dict[str, int]:
-                library.invalidate_deletion_history()
+                if inside_audit:
+                    library.invalidate_deletion_history()
                 return original_read()
 
             monkeypatch.setattr(library, "_read_journal", read_journal)
@@ -1780,3 +1852,61 @@ def test_f3_finalization_refresh_requires_current_coherent_expiry(
             "seal-entry-gap",
         }:
             assert library._authority.valid()
+    if cut == "audit-read":
+        _health_preflight_read_subtrace(tmp_path, monkeypatch)
+
+
+def _health_preflight_read_subtrace(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    payload = b"\x10\x00" * 480
+    calls = []
+    with Library(tmp_path / "health-preflight") as library:
+        library.create_session("s")
+        library.transition("s", SessionState.RECORDING, 0)
+        block = PCMBlock("s", "mic", "e1", 0, FMT, 480, payload, 1_000_000, 1_000_000)
+        writer = ChunkWriter(library.root, block)
+        writer.append(block)
+        descriptor = writer.seal()
+        library.register_chunk(descriptor)
+        library.transition("s", SessionState.INTERRUPTED, 1)
+        assert library.verify_deletion_history(fresh=True) == {"status": "READY", "code": ""}
+
+        def read_denied():
+            assert not library._sql_root_owned()
+            calls.append("EXPLICIT_PREFLIGHT_READ_FAILURE")
+            raise PermissionError("R7 explicit health preflight read denial")
+
+        with monkeypatch.context() as patch:
+            patch.setattr(library, "_read_journal", read_denied)
+            result = library.finalize_unfinished("s")
+        assert calls
+        assert result["state"] == "INTERRUPTED" and result["finalized"] is False
+        assert result["health_recovery"] == {
+            "status": "DEFERRED",
+            "code": "DELETION_HISTORY_UNAVAILABLE",
+            "has_unknown": True,
+        }
+        with closing(sqlite3.connect(library.db_path)) as connection:
+            state = connection.execute(
+                "SELECT state,state_version,finalized_chunks FROM sessions WHERE session_id='s'"
+            ).fetchone()
+            events = connection.execute(
+                "SELECT count(*) FROM storage_events WHERE session_id='s' AND kind='FINALIZED'"
+            ).fetchone()[0]
+        assert state == ("INTERRUPTED", 2, None) and events == 0
+        media = library.root / descriptor.relative_path / "audio.pcm"
+        assert media.read_bytes() == payload
+        (tmp_path / "AUTH08-health-preflight-subtrace.json").write_text(
+            json.dumps(
+                {
+                    "explicit_read_failure": True,
+                    "calls": calls,
+                    "state": state,
+                    "finalized": result["finalized"],
+                    "health_recovery": result["health_recovery"],
+                    "FINALIZED_events": events,
+                    "PCM_bytes_unchanged": len(payload),
+                },
+                indent=2,
+            ),
+            encoding="utf8",
+        )

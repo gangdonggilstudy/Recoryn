@@ -1439,18 +1439,21 @@ def test_ordered_capture_boundaries(row, tmp_path, monkeypatch):
                 from contextlib import contextmanager
 
                 entered, release = threading.Event(), threading.Event()
-                original_authority, original_store = library.job_authority, library._store_health
+                original_authority, original_store = (
+                    library._health_authority,
+                    library._store_health,
+                )
                 errors = []
                 inside_store = [False, 0]
 
                 @contextmanager
-                def held_authority(db, sid):
+                def held_authority(sid, *, capture=False):
                     if threading.current_thread().name == "health-recovery" and inside_store[0]:
                         inside_store[1] += 1
                     if not first and inside_store[0] and inside_store[1] == 2:
                         entered.set()
                         assert release.wait(5)
-                    with original_authority(db, sid) as authority:
+                    with original_authority(sid, capture=capture) as authority:
                         yield authority
 
                 def held_store(*args, **kwargs):
@@ -1464,7 +1467,7 @@ def test_ordered_capture_boundaries(row, tmp_path, monkeypatch):
                         assert release.wait(5)
                     return result
 
-                monkeypatch.setattr(library, "job_authority", held_authority)
+                monkeypatch.setattr(library, "_health_authority", held_authority)
                 monkeypatch.setattr(library, "_store_health", held_store)
 
                 def recover():

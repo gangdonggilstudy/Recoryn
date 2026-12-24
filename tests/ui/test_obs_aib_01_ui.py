@@ -96,17 +96,10 @@ def test_obs_aib_01_transient_history_refusal_loads_again_after_verification(
     library, bridge, panel = lone.library, lone.bridge, lone.bridge.panel
     loads = counted_loads(panel, monkeypatch)
     painted = counted_paints(panel, monkeypatch)
-    original = library._writer_intent
-    broken = {"on": True}
-
-    def writer_intent(session_id: str) -> bool:
-        if broken["on"]:
-            raise OSError("journal unreadable for this tick")
-        return bool(original(session_id))
-
-    monkeypatch.setattr(library, "_writer_intent", writer_intent)
+    broken = break_journal_names(library, monkeypatch, "journal unreadable for this tick")
     bridge._last_snapshot = ""  # a new tick key: the next tick loads
     bridge.tick()
+    assert broken["hits"] >= 1  # the injection reached the history check
     assert loads == [lone.session]
     assert panel.status.text() == HISTORY_REFUSED
     assert library.deletion_history_status()["status"] == "UNAVAILABLE"
@@ -127,15 +120,39 @@ def test_obs_aib_01_permanent_refusal_is_not_read_again_every_tick(
 ) -> None:
     library, bridge, panel = lone.library, lone.bridge, lone.bridge.panel
     loads = counted_loads(panel, monkeypatch)
-    monkeypatch.setattr(library, "_writer_intent", lambda session_id: True)
+    hits: list[int] = []
+
+    def journal_names() -> frozenset[str]:
+        hits.append(1)
+        return frozenset({lone.session + ".json"})  # this session's deletion intent
+
+    monkeypatch.setattr(library, "_writer_names", journal_names)
     bridge._last_snapshot = ""
     bridge.tick()
+    assert hits  # the injection reached the intent check
     assert loads == [lone.session]
     assert panel.status.text() == DELETED_REFUSED
     assert library.deletion_history_status()["status"] == "READY"
     for _ in range(3):
         bridge.tick()
     assert loads == [lone.session]
+
+
+def break_journal_names(
+    library: Any, monkeypatch: pytest.MonkeyPatch, reason: str
+) -> dict[str, Any]:
+    """While ``on``, the deletion-intent journal names read raises OSError; counts hits."""
+    original = library._writer_names
+    state: dict[str, Any] = {"on": True, "hits": 0}
+
+    def writer_names() -> Any:
+        if state["on"]:
+            state["hits"] += 1
+            raise OSError(reason)
+        return original()
+
+    monkeypatch.setattr(library, "_writer_names", writer_names)
+    return state
 
 
 def refuse_once(panel: Any, monkeypatch: pytest.MonkeyPatch, error: BaseException) -> None:
@@ -167,15 +184,7 @@ def test_obs_aib_01_a_jobs_own_history_refusal_keeps_its_notice(
     bridge.tick()  # the job-status key and a READY receipt are remembered
     assert library.deletion_history_status()["status"] == "READY"
     loads = counted_loads(panel, monkeypatch)
-    original = library._writer_intent
-    broken = {"on": True}
-
-    def writer_intent(session_id: str) -> bool:
-        if broken["on"]:
-            raise OSError("journal unreadable inside the operation")
-        return bool(original(session_id))
-
-    monkeypatch.setattr(library, "_writer_intent", writer_intent)
+    broken = break_journal_names(library, monkeypatch, "journal unreadable inside the operation")
     raised: list[BaseException] = []
     failed: list[str] = []
 
@@ -188,6 +197,7 @@ def test_obs_aib_01_a_jobs_own_history_refusal_keeps_its_notice(
 
     assert bridge.operation(action, failed=failed.append) is True
     spin(app, lambda: not bridge.busy)
+    assert broken["hits"] >= 1  # the injection reached the job's own read
     assert [type(e).__name__ for e in raised] == ["ValidationError"]
     assert raised[0].args == (HISTORY,)
     assert library.deletion_history_status()["status"] == "UNAVAILABLE"
@@ -278,15 +288,9 @@ def test_obs_aib_01_a_busy_tick_defers_the_content_reload(
     assert library.deletion_history_status()["status"] == "READY"
     job_status = panel.job_status.text()
     loads = counted_loads(panel, monkeypatch)
-    original = library._writer_intent
-    broken = {"on": True}
-
-    def writer_intent(session_id: str) -> bool:
-        if broken["on"]:
-            raise OSError("journal unreadable for the panel's own read")
-        return bool(original(session_id))
-
-    monkeypatch.setattr(library, "_writer_intent", writer_intent)
+    broken = break_journal_names(
+        library, monkeypatch, "journal unreadable for the panel's own read"
+    )
     with pytest.raises(ValidationError) as refused:
         panel.store.active_transcript(lone.session)  # this read invalidates the receipt
     assert refused.value.args == (HISTORY,)

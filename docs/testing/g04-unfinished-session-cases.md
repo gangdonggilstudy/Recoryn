@@ -1194,3 +1194,381 @@ KILLED6=구조5+산술1, MASKED/SURVIVED/CONTROL_BROKEN/실행 INVALID0이다. M
 원 CI 실패, 진단의 원 시간 FAIL, 작성자 outside06 기대 FAIL, pA의 변이 FAIL을 정상 PASS로 소급하지 않는다. pA seal 읽기의 최초 상대 경로 FileNotFoundError1은 static-read-invalid1.json으로 보존·경로만 정정했으며 제품/시험 호출·재실행0이다. 이번 문서 작성은 저장 근거 읽기일 뿐 시험/QA 재실행이 아니다.
 
 정확4파일은 이 시험1+이 §18 문서·검토 원문 문서·배정표3이다. 문서 검토·정확 tree QA/full·coverage·wheel·지원 Python·새 CI/공개는 별도 gate다. 원 CI3.54초의 직접 원인과 G04-F3-HOLD의 제품 경계 해결도 남는다. 결함 ID·책임자·기한·영향·해소 조건을 배정표에 계속 OPEN으로 기록하며, 이 시험 정정이나 이후 CI 성공만으로 S2를 닫지 않는다.
+
+## 19. G04-F3-HOLD U2 — 관리 commit 경계 재설계
+
+R24까지의 공개 범위는 runtime7+시험14+문서4=정확25파일이다(`fix-r24/spec-exact25-r24.json` 3aca92e7…, 경로 집합은 R22·R23 spec과 같다). FIX-R25 뒤에는 `tests/integration/test_seal_mutex.py`와 `tests/integration/test_deletion_history_races.py`가 더해져 시험16·정확27파일이 된다(결정 R29·R30, `fix-r25/spec-exact27-r25.json` 5a5da027…). 시험14는 FIX-R5의 8에 U2-AM3의 관측 적응3, U2-AM4의 관측 적응1, root 결정 R20의 depth-4 분할 파일(`tests/property/test_pending_deletion_case_space.py`), R21의 T1 파일(`tests/integration/test_append_durability_crash.py`)을 더한 수다. root 정확 tree gate는 R17~R22 `ddbb909`, R23 `49f257c`, R24 `ad4a7b1` 위에 만들었고(작성자 실행 기준은 FIX-R23·R24도 `ddbb909` + overlay), 공개 때 root가 그때의 main HEAD 위에 공개 경로 31(FIX-R27 뒤 정확 29 + S3-3 문서 2)을 얹는다(25파일 겹침 확인은 당시의 것: `ddbb909` 이후 main·공개 대기 사슬과 겹침0, 2026-12-23T08:18:08Z. R24 gate 기록에서도 25경로는 `ddbb909..ad4a7b1`에서 그대로다). 이 판(r6k)의 사실 기준은 지금 main `b4a340d`(OBS-AIB-01 `44fa342`의 5경로, GS-P06b `4837b90`의 6경로, UI-S3-AB `6df4ce0`의 8경로, G-P16b-2 `a108589`의 4경로, GS-P07 `2237acb`의 8경로, GS-P07-FU `b4a340d`의 4경로 가운데 공개 경로 31과 겹치는 것은 U2가 FIX-R26에서 이어 고친 `tests/ui/test_obs_aib_01_ui.py`와 FIX-R27에서 이어 고치는 `tests/ui/test_ui_s3a_ui.py` 둘)와 결정 R29~R45이며, 이 절은 U2 공개 시점의 main 위를 전제로 쓴다. 공개 경로 집합은 FIX-R27 뒤 정확 29에 결정 R31의 S3-3 문서 2개(`docs/testing/g15-seal-mutex-cases.md`, `docs/testing/gs11-deletion-history-scale-cases.md`)를 더한 31이다(R25까지는 27 + 2 = 29, R26은 28 + 2 = 30). 아래 FIX-R15까지의 U2 실행 증거는 `cf1e561` 기준 그대로다. 의존 단위 TEST-G16S-AUDIT-01(시험1·사례 문서1·검토 문서1)은 별도 단위로 main `fb6c500`으로 공개됐다(parent `cf1e561`, 3파일, root 공개 기록 fleet 2026-12-22T17:38:59Z, 같은 SHA 후보 CI `51096229121` success3). 구현은 단계①~④·FIX-R1~R13·FIX-R16~R27이 pA, FIX-R14·R15가 root(D05 직접 작성)다. 제품 검토는 pB(r1~r6 D04 당시 Codex 세션, r7~r12 D06 Claude 세션)와 root 하위 에이전트(FIX-R23 검토 R1, FIX-R24·FIX-R25·FIX-R26·FIX-R27 재확인 R1), 문서 초안 p9(final은 같은 pane의 이전 Codex 세션, r3~r6은 D06 새 Claude 세션)/검토 p8, 공개는 root다. 같은 모델 사이의 검토는 D06 예외이며 인간 전문가나 실장비 검증을 대체하지 않는다. FIX-R22(`fix-r22/report.md` `6ee51542…`)는 r12(`recheck-r12.md` `1889e999…`)에서 ACCEPTABLE(조건부) OPEN0이었다(조건: U2P-R-12, R22 gate core3.11). 그 뒤 R22 gate의 core3.13 실패(GS06-W-020, U2가 들여온 경로의 permit 만료로 녹음 저장 중단)로 root가 U2를 HOLD로 되돌렸다(2026-12-23T09:06:27Z). FIX-R23(`fix-r23/report.md` `f23cf4d0…`)이 U2P-R-23을, FIX-R24(`fix-r24/report.md` `735b480a…`)가 그 검토에서 재분류된 U2P-R-24를 고쳤다. FIX-R24는 재확인 R1(`fix-r24/review-root-r1/report.md` `27c3dd08…`) ACCEPTABLE과 결정 R27로 닫혔다. 그 뒤 R24 gate CI의 15건 실패와 U2P-R-25 분석으로 FIX-R25(시험 쪽)가 이어졌다. 마지막 작성자 제출인 FIX-R27(`fix-r27/report.md` `717aad2f…`, 시험 1개, 재확인 R1 ACCEPTABLE S3 2, 결정 R44)의 조건은 R27 gate `810bec5`(parent main `b4a340d`, 29경로)의 CI이고, 그 CI는 [공개 대기]다. 그 앞 FIX-R26은 재확인 R1(`fix-r26/review-root-r1/report.md` `2bf56334…`) ACCEPTABLE과 결정 R36으로 닫혔지만, 그 조건이던 CI는 실패했다(run 51461380149, 결정 R42). 그보다 앞 FIX-R25는 재확인 R1(`fix-r25/review-root-r1/report.md` `75e2655f…`) ACCEPTABLE과 결정 R31로 닫혔지만, 그 조건이던 R25 gate CI는 실패했다(run 51432264067, 결정 R34)(아래 'FIX-R23~R24와 비작성자 검토', 'R24 gate CI와 FIX-R25', 'FIX-R25 결과와 비작성자 재확인', 'R25 gate CI와 FIX-R26', 'R26 gate CI와 FIX-R27', '현재 상태'). FIX-R15 `fix-r15/candidate/`19파일과 report 현재 raw `bc3228b284c80c1abe30cf7e7229e88bbf08075bd5ece7f2ac62a948093782c9`(작성 시점 판 `63b7af5f…`는 D08 백업 commit `fa4c3e0`), FIX-R5 `fix-r5/candidate/`15파일과 report `f706ed4ec4235bd3fa3358f9d0cd31c6daefaadfaf2047f0a544403ffa1bd080`은 아래 이력의 당시 입력이다. 이 절은 BASE 뒤 append이고 §16 FIX5·§18 B안 및 원 실패를 소급 고치지 않는다. final 단계의 문서 1단계 p8 `04362291…`(조립 전 후보3·행 조각·메시지)와 2단계 `e6daf44a…`(최종 문서 delta와 원문 조립, fleet 2026-12-03T05:38Z)는 ACCEPTABLE OPEN0이었다. 그 뒤의 r3은 p8 검토 `b843c012…` CHANGES_REQUESTED, r4·r4b는 p8 재확인 `ee5f1d71…` CHANGES_REQUESTED(S3 8)였다. r5(`9c3a2044…`)는 FIX-R23 결정 전까지 검토를 미뤘다. r6(`028775af…`)은 root 하위 에이전트 검토(`build/g04-f3-hold-u2-docs-review/r6-root/report.md` `ee66f880…`)에서 ACCEPTABLE S3 3이었고, r6b(`203d5b9b…`)가 그 셋을 고쳤고(결정 R28), r6c(`e31f5bf0…`)는 R24 gate CI와 결정 R29·R30을, r6d(`f58dd458…`)는 FIX-R25 결과·재확인, 결정 R31과 S3-3 문서 항목을 더했다. r6d의 비작성자 검토(root 하위 에이전트)는 ACCEPTABLE S3 5였고, r6e가 결정 R32대로 반영했다. r6f는 결정 R33의 네 구절을 고쳤고, r6g는 R25 gate CI와 결정 R34~R36, FIX-R26을 더했으며, r6h는 결정 R37대로 남은 현재형 문장을 고쳤고, r6i는 결정 R38대로 세 구절을 고쳤으며(결정 R39 수락), r6j는 R26 gate CI 실패와 결정 R40~R44, FIX-R27과 그 재확인을 더했고, 이 판(r6k)은 결정 R45대로 두 구절을 고친다.
+
+### 계약·손 oracle
+
+관리 SQLite transaction을 root 밖의 소유 connection/lane으로 분리하고 capture 우선 arbiter를 적용한다. PER_BLOCK/FULL·원 ACK·F3 동시 관리·단일 단조 등록 deadline·authority receipt는 유지한다(capture 등록의 COMMIT 전 대기와 native 예산 시작점은 결정 R26의 U2-D06 변경, 경계 문서 '등록 deadline·예산' 절). seal FIFO만 root 범위 개정 U2-AM2로 4→5다. [관리 commit 경계](../implementation/g04-management-commit-boundary.md)에 lane/rank/연결 수명·commit 불명 fence·별도 R snapshot·진입 재조정을 설명했다. G15 선행 결과와 구별하며 예산 밖 저장 지연은 FIX5 저장 계층 한계다. G04-F3-HOLD는 **OPEN_S2**, 해소 후보 공개/같은 SHA CI 성공 뒤 다음 기록 단위에서 종결한다.
+
+| 분할 | 기능 수 | 독립 기대/핵심 입력 |
+| --- | ---: | --- |
+| L lane | 24 | 소유·thread/identity·중첩/rollback/readonly/close·실제 store 연결 수명. L14 fetch-primary/cleanup, L18 owner 수명 subtrace 포함 |
+| A arbiter | 12 | capture 우선/FIFO·같은 token/deadline·rank/하위 try 실패 역반납·foreign owner/run/capability 거부 |
+| D deadline | 12 | prepare/D/H/K/C의 단일 원 deadline, permit/native 출처, 실제 production BUSY5와 명시 주입 extended LOCKED262 분리 |
+| I isolation | 14 | BEGIN/UPDATE/COMMIT barrier 동안 PCM·readonly 진행, 실제 worker ACK/health debt, 1·2트랙 profile 및 4초 한계 |
+| P publication | 24 | TTL/epoch/삭제/COMMIT 전후·RAM 반영/close·crash cut·별도 R committed tuple/event 재조정 |
+| 감사 | 3 | 손 literal/선택 목록, F03 map·rank/밖 양성 관측, BASE 회귀·기존 API/DDL/원 oracle 대조 |
+
+합계 **기능86+감사3=89**다. 파일별37/27/25와 formal 분모는 유지하고 named subtrace·내부 call·phase를 새 고유 ID로 세지 않는다. 신규89와 최종 회귀2338은56개 중복, 고유합2371이다. 회귀에서 신규를 뺀 순수 BASE 공통 집합은2282다. 선택 수를 단순 더해2427개의 독립 검증이라고 쓰지 않는다.
+
+기대는 채택 설계 r3·scope r2·선고정 plan/손 literal·BASE 상태 전이/표준 hash 식에서 온다. 제품 반환을 역생성하지 않는다. 최초 `hand-oracle.json`의 HISTORY_R1_ONLY 기대와 plan r1~r4/후속 손 자료는 계보별로 보존한다. **U2PLAN04**는 BASE의 필수 FINALIZING 전이를 복원해 direct FIN v3/g4→v4/g5로 정정했다. **U2OBS10**은 direct FIN(I01~06), health의 g+1(I07), 실제 health-aware finalize_unfinished(I09~11)의 FINALIZED v4/g6을 BASE 전이로 손 유도했다. pB는 BASE `library.py:1554~1563,1994~2344,2794~2851`로 대조했다. 원 손식 실패를 현재 기대로 소급하지 않았다.
+
+U2-AM1은 root가 허용한 Library private 접점 관측 적응이다. 전수 목록에서 A=실제 production connection으로 충실한 private 위임, B=같은 입력/원 예외·상태 oracle를 유지한 observer 적응을 나눴다. BadClose·authorizer·내장 child hook·RootHoldMeter 등이 해당하며 Job/Consent의 unrelated private 접점을 함께 바꾸지 않았다. FIX-R5까지 기존 함수12개 적응과 추가 시험3개 때문에 원16에서 **19파일**이 됐다. 이후 root 범위 개정 U2-AM3(외부 시험3 관측 적응)과 U2-AM4(외부 시험1 UI close ACK 관측 적응)로 **23파일**이 됐다. `test_seal_phases.py`는 적응하지 않고 제품이 정상 append 연결0을 복원했다. 공개 API/분모/기대 약화 허가가 아니다.
+
+### 단계별 이력과 실패 보존
+
+| 단계/발견 | 정정과 보존 경계 |
+| --- | --- |
+| 설계 HOLDD-01 | 단일 관리 Δ와 전체 E를 분리. root의 과한 `≤Δ+자기 서비스` 표현을 정정한 r3·pB 재확인 뒤 채택 |
+| U1 PARTIAL | F01 readonly 진행/우선 grant/F02 두 순서/M9는 수용, F03은318 multiset/307 고유 map 정적 증거. root Δ를1.5초로 채택. 제품 통합·모든 interleaving 완료 아님 |
+| ① primitive | production BASE native BUSY5 선행 probe, private lane/arbiter와 손 unit 준비. 원 archive/정적 INVALID 보존 |
+| ② 연결·권위 | U2-AM1/수명·별도 R 재조정·closed 우선·BASE 손식 정정. 중간1224 PASS는 해당 당시 후보의 결과 |
+| ③ 실제 capture | 단일 deadline/health try-only·RAM QUEUE_DROP의 원 CAS/event 저장·충실 RLock observer·실제 seal 포함 profile. 원1251의8 FAIL과 r7 신규27/중간1251 PASS를 별도 보존 |
+| U2S4-01 | health COMMIT 뒤 root try 실패 fence의 control 재조정. 실제 committed 결과와 미확정 원 호출을 구별 |
+| U2S4-02 | Library/JobStore 생성자 DDL SQL bytes 복원. 의미상 동등한 공백 변경도 FP/quota 기대 변경으로 덮지 않음 |
+| U2S4-03 | stop/control 입장 경계 일관화. 실제 fence 뒤 drain·ACK→S/R 재조정→원 `_live`/admission. 정정 전 실제 call FAIL/후 실제 PASS, 초기 barrier 미도달 실험은 반례로 세지 않음 |
+| U2P-R-01 | pB r1 CRLF loader hash로 collection ERROR. FIX-R1은 고정 LF 정본31430B·CR0·SHA d810bd64…와 실제 raw 출처를 분리. 원 CRLF ERROR 보존 |
+| U2P-R-02 | pB의 실제 native fetch primary가 close secondary에 덮인 call FAIL. FIX-R1은 scalar/materialize/executemany/durable-check·bootstrap 정리의 primary 보존을 감사/정정. 실제 native 오류와 주입 close 오류 분리 |
+| FIX1-STATIC01/META01 | 초기 mypy 변수 충돌은 실행 전 정정, L14/L18을 회귀에도 있다고 잘못 센 후단 집계 오류는 원본 보존 뒤 범위별 감사만 정정. 제품 재실행으로 집계 오류를 덮지 않음 |
+
+원 단계별 FAIL/INVALID XML·source/plan/hand·도구 준비/인용/집계 오류는 해당 build 폴더에 보존했다. 현재 성공을 옛 실패의 PASS로 확대하지 않는다. 위 FIX-R1 당시 작성자 보고 `1482b39810c698be7733b9da37e20060b5b5394b1caa99db0b800e364f86f774`와 후보는 후속 제출의 prior-submission에 보존돼 있으며 현재 FIX-R5 해시로 옮기지 않는다.
+
+### FIX-R1 당시 실행과 원 독립 검토
+
+| FIX-R1 실행 | 수집/고유 | PASS / FAIL | failure/error/skip | child wall / parent wall(s) |
+| --- | ---: | --- | --- | --- |
+| LF 신규 | 89 | 89 / 0 | 0/0/0 | 102.311383 / 102.622877 |
+| LF 회귀 | 2338 | 2302 / 36 | 36/0/0 | 564.859601 / 565.592779 |
+| CRLF 신규 | 89 | 89 / 0 | 0/0/0 | 102.341818 / 102.655084 |
+| CRLF 회귀 | 2338 | 2302 / 36 | 36/0/0 | 546.297369 / 546.860758 |
+
+각 run setup/call/teardown은 각각 수집 수와 같으며 실패36은 call 단계다. LF·CRLF 각각 새 사본에서 한 번 실행했고 정적 Ruff/format/mypy PASS다. Python 파일의 CRLF 조건과 fixture/LICENSE 등 비Python 원 bytes를 구분했다. 동일 LF 정본15해시·부모 product import0·실spawn PPID·사본 origin·cwd/config·no network를 확인한 작성자 증거의 전사다. 문서 작성자가 다시 실행한 수치가 아니다.
+
+**U2OBS17: 회귀36 FAIL은 순수 BASE에서도 같은 node·최종 assertion 위치로 실패한 선택 순서 의존 환경 상호작용**이다. codec lazy import가 no-I/O guard 안에서 발생했다. 독립 r1의 순수 BASE 공통2282도2246 PASS/36 FAIL이었다. 제품 U2의 새 회귀가 아니며 공개 CI 순서에서는 통과했다는 사실만 기록한다. 원인 해소·대상 codec 의미 목표 도달을 주장하지 않고 PASS/xfail/skip으로 바꾸지 않는다. 후속 `TEST-CODEC-ORDER-S3`(제안 ID), 책임 root/후속 작업자 배정(D06 전 세션 Claude), 영향=특정 선택 순서36 FAIL·공개 CI 순서 통과, 기한=v1 release candidate 전을 등록한다.
+
+pB 원 r1 `4a59a42e…`는 LF 신규89 PASS/회귀2302 PASS+36 FAIL, CRLF는 각각 예정89/2338 중 collection ERROR1로 실행0이었다. raw 수집62/2311을 예정 시험 PASS로 쓰지 않는다. 원 r1의 cleanup 반례와 변이·profile은 당시 후보의 독립 증거다. FIX-R1 작성자 정정과 pB 재확인 r2/r3/r4의 입력·결과는 각각 구분한다.
+
+### FIX-R1 당시 profile·변이
+
+관리 기여 Δ≤1.5초와 capture 우선, `E_max=Δ+Γ+s_own+r`, `Γ≤n_ahead×s_cap`, `F≥b+ceil(λE_max)`를 각각 판정한다. 정상 주입1.0초와 실제 D 반환을 구분하며 r은 seal 시작부터의 준비를 포함한다. FIX-R1 최종 회귀의 관측 Δ 최대는 LF I09/I10 0.667231/0.615480초, CRLF 0.681757/0.667876초였다. E_max는 각1.847749/1.904811·1.829763/1.854353초, 필요F는1트랙2/2트랙4이고 실제FIFO4였다. **이 컴퓨터의 유한 profile이며 미래 장치/부하의 상한 보장은 아니다.** I11 4초는 예산 밖 저장 계층 한계·정직한 QUEUE_DROP/거부·수락 데이터 보존·drain 뒤 ACK를 보는 별도 실험이다. 무손실·정상 예산 통과로 쓰지 않는다.
+
+원 pB r1 단일 변이10건은 **KILLED7/MASKED2/정책 감사1/SURVIVED0**이었다. RM05(owner count)는 독립 retire guard, RM07(root 안 COMMIT)은 ROOT_SQL_REENTRY guard가 먼저 막아 원 목표에 미도달했다. 두 건을 목표 KILLED로 올리지 않는다. RM10은 DDL byte 감사만의 검출이다. RM01/02는 목표 call FAIL 뒤 teardown ERROR도 원 XML에 보존했다. FIX-R1은 L18의 실제 Library close 뒤 Job 사용, L14 native fetch/close subtrace를 보강했지만 작성자 변이 실행0이며 과거 kill을 새 source에 소급하지 않는다. 재확인 변이 결과는 도착한 원문으로만 추가 결속한다.
+
+### FIX-R2~R5와 root의 시험 계약 결정
+
+| 이력/발견 | 실제 정정·독립 판단·원본 보존 |
+| --- | --- |
+| U2P-R-03 → FIX-R2 | pB r2 `ced07782…`: 원01/02 CLOSED, 새03 S2. 바깥 except의 ambient exception이 정상 body 뒤 cleanup-only 실패를 삼킴. root가 같은 여섯 지점을 local primary로 정정하도록 판정. outer-handled17 subtrace, 원 반례 FAIL→PASS와 원 source/예외 보존 |
+| FIX2-OBS01/02 | BASE JobStore의 row_factory=sqlite3.Row와 Library의 같은 설정/loan 상속을 근거로 새 관측을 `tuple(row)`로 정정. OBS01은 실제 새 시험 FAIL, OBS02는 실행 전 정적 지적이므로 실패 재현으로 세지 않음. hand 상태/제품 반환을 역생성하지 않음 |
+| FIX2-CONT-01 → FIX-R3 | CRLF 회귀에서 `chunks()`가 남은 target fence에 거부된 새 D08 실패. U2S4-03 이후 capture 외 공개 입장에도 공통 try-only root/S·별도 R·1초 예산/재시도0 재조정을 결속 |
+| FIX3-OBS01 | 상태 기대를 BASE `_seal_loop`/`_mark_interrupted`의 INTERRUPTED/v2 전이로 정정. 제품 관측 결과에 기대를 맞춘 것이 아니며 `fix-r3/base-state-proof.json`의 BASE source 근거·원 FAIL 보존 |
+| FIX3-CONT-01 / 계약 결정① | LF 신규89의 P10/P11/P13/P14 네 실패에서 root가 후속 공개 호출 계약을 재판정. P10/13/14는 재조정 후 진행, 미확정이면 거부로 적응. P11은 원 read-error/closed 부정 유지 |
+| ADAPT-REG-01 / 계약 결정② → FIX-R4 | 다른 target fence가 전역 권위 무효화/검증·목록을 막는 새 S2. root가 target 단위 원칙·명시 none/best_effort를 채택.9함수16지점과 durable SQL·원 오류 채널 보존. blanket strict 재조정으로 되돌리지 않음 |
+| R4OBS01 | 실제 목록 SQL이 _SQLAccess.materialize를 통해 실행되는 후보의 실제 호출 근거로 observer만 정정. 원목표 통과 뒤 관측 누락 FAIL을 보존하고 정상 함수/SQL/결과 위임 |
+| pB r3 / U2P-R-04 S1 → FIX-R5 | 원01~03 CLOSED, 새04: COMMIT/rollback effect 전 오류 뒤 M transaction 잔존을 다음 요청 중첩으로 오인해 committed 행 없는 성공 반환. 순수 BASE counterpart는 다음 쓰기를 거부. 논리 fence와 native debt·명시 frame 분리, 새 loan 전 rollback/recheck 또는 업무 SQL0 거부 |
+| FIX5-OBS01 | repair의 committed 행 단언 뒤 빈 coordinator snapshot tuple을 list와 비교한 관측 오류. snapshot 원 구현/annotation 근거로 `[]` 두 곳만 `()`로 정정. 정정 전 false-success oracle·원 FAIL/XML 보존 |
+
+**계약 결정①**의 근거는 fleet `2026-12-03T02:32Z` U2 VERDICT다. 원 실패 COMMIT primary identity와 FINALIZED/v4/g5·pending1·event/media/CAS 손 기대는 유지하되, P10/P13/P14의 후속 `get_session`은 R committed snapshot·권위/owner/instance/epoch/삭제·동일 stamp를 확인하면 진행한다. P14는 restart/fresh identity/멱등 후속까지 확인한다. P11은 실제 R read-error와 close-after-R의 원 부정 기대를 유지한다. P10에1초 초과·동시 새 fence stamp의 부정 subtrace를 추가했다. 무조건 거부 기대를 바꾼 **명시 계약 적응**이지 “기존 모든 단언 무수정”이 아니다.
+
+**계약 결정②**의 근거는 fleet `2026-12-03T02:59Z` U2 VERDICT다. target이 없는 전역 진입에서 다른 target의 S/ACK 재조정을 강요하지 않는다. none11지점(상태1·무효화1·verify7·catalog1·management history1), best_effort5지점(sessions_page1·pending_deletions2·inventory1·private transaction compatibility1)으로 총9함수/16지점이다. optional repair의 Exception만 격리하고 BaseException·원 목록 SQL/journal 오류는 전파한다. 미재조정 target의 durable 값을 RAM-only tuple/빈 값으로 만들지 않는다.
+
+공통 target 재조정은 root/S try-only·R timeout0·공유1초 monotonic 예산을 쓴다. 재시도는 FIX-R3 당시0이었고, FIX-R12부터 비capture의 실제 root/S try 경합만 1 ms 간격·추가≤1000·원 1초 안에서 재시도한다(아래 FIX-R10~R13 절). 초과/미확정이면 원 거부와 stamp를 유지한다. 이 예산은 **native I/O를 선점 취소하는 hard timeout이 아니다.** native debt는 별도다. R이 committed tuple로 논리 fence를 풀어도 native cleanup 완료가 아니다. FIX-R5의 L14 repair/refuse/control/nested는 성공 반환이면 독립 R 행 존재, 정리 실패면 같은 원 오류·업무 SQL0/행 없음, 같은 loan/token 정상 중첩의 BEGIN/COMMIT 각1을 손 oracle로 삼았다. 원 P12의 rollback 완료 후 주입과 새 effect 전 주입을 구분한다.
+
+위 계약 판단은 pB r3에서도 채택 설계·BASE 공개 조회 의도와 양립한다고 확인했지만, 그때 새 U2P-R-04 S1 때문에 전체 판정은 CHANGES_REQUESTED였다. 작성자 FIX-R5만으로 S1 CLOSED를 선언하지 않는다. ADAPT-TOOL-CACHE01의 공유 Ruff cache 쓰기는 root가 별도 인수한 범위 이탈 기록이며 이후 정적 cache는 소유 폴더로 고정했다. 문서 작성자의 공유 쓰기는0이다. ADAPT 회귀의 미종결 자식 process 종료·원 XML/returncode도 원 보고에 남아 있고 정상 종료/ACK로 소급하지 않는다.
+
+### FIX-R5 당시 작성자 실행
+
+| 실행 | 수집/고유 | PASS / FAIL | error/skip/xfail | child wall / parent wall(s) |
+| --- | ---: | --- | --- | --- |
+| LF 신규89 | 89 | 89 / 0 | 0/0/0 | 103.667444 / 103.977467 |
+| CRLF 신규89 | 89 | 89 / 0 | 0/0/0 | 103.073141 / 103.378394 |
+| CRLF 회귀2338 | 2338 | 2302 / 36 | 0/0/0 | 558.113267 / 558.883526 |
+| CRLF 민감4모듈 반복1회 | 288 | 288 / 0 | 0/0/0 | 370.083384 / 370.554888 |
+
+FAIL36은 call failure36이며 error0와 구분한다. 순수 BASE 동일 ID·최종 assertion 위치·E 문구 대조가 유지된다. 신규89/회귀2338 교집합56·고유합2371, 반복288과 named subtrace는 formal 분모86+감사3를 늘리지 않는다. FIX-R4의 민감4모듈 CRLF 반복3회 각288 PASS는 당시 R4 결과이고 위 R5 반복1회로 소급하지 않는다. R5의 LF 회귀2338은 실행하지 않았으며 과거 R1의 LF 성공/실패 수치를 옮기지 않는다.
+
+같은 R5의 Ruff/format/mypy(src/scripts/packaging)는 LF·CRLF 각각PASS다. archive469+후보15/비소유458·Python-only 줄끝 변환·사본 origin/실spawn/PPID/cwd/config·전후 raw/LF를 작성자 증거로 결속했다. 문서 작성자가 제품이나 probe를 실행한 결과는 아니다. before-debt-r1은0 PASS/1 FAIL, 정정 후 after-debt-r1은 관측 오류0/1, 순수 관측 정정 후 after-debt-r2는1/0이었다. 원 FAIL을 지우지 않는다.
+
+| R5 run/행 | 관측 관리 Δ 최대(s) | E_max(s) | 필요/실제 F |
+| --- | ---: | ---: | --- |
+| LF 신규 I09/I10 | 0.667342 / 0.663448 | 1.834164 / 1.852305 | 2/4 · 4/4 |
+| CRLF 신규 I09/I10 | 0.667534 / 0.663662 | 1.838566 / 1.847930 | 2/4 · 4/4 |
+| CRLF 회귀 I09/I10 | 0.657366 / 0.666506 | 1.853351 / 1.843713 | 2/4 · 4/4 |
+| CRLF 민감4모듈 I09/I10 | 0.640867 / 0.673850 | 1.868626 / 1.837788 | 2/4 · 4/4 |
+
+주입hold1.0과 실제 기여Δ≤1.5/FIFO·capture 추월0을 별도로 판정했다. 같은 capability의 seal 포함 E_max와 Γ_bound/s_own/r를 clamp하지 않았다. 유한 로컬 관측이며 미래 부하/장치·native I/O의 보장 상한이 아니다. I11 4초 한계/거부·QUEUE_DROP·수락 데이터/ACK 경계는 정상 무손실 보장이 아니다.
+
+### 독립 재확인과 변이 계보
+
+| 판정/대상 | 실제 검증과 변이 | 한계·원 결과 |
+| --- | --- | --- |
+| r1 `4a59a42e…` / R4 최초 | KILLED7·MASKED2·정책감사1, LF89/2338 실행·CRLF 수집 ERROR | 원01/02 S2 CHANGES_REQUESTED. RM05/RM07 원 목표 미도달 |
+| recheck-r2 `ced07782…` / FIX-R1 | LF/CRLF89 PASS, 원cleanup·scalar/bootstrap7 PASS·handled-outer 반례FAIL. 새 변이 KILLED3·정책감사1, 원MASKED 보호2 재확인은 별도 | 원01/02 CLOSED·새03 S2. 회귀2338은 이 재확인에서 미실행 |
+| recheck-r3 `8122358f…` / FIX-R4 | LF89/CRLF89 PASS, CRLF2338=2302/36, CRLF 민감288 PASS·cleanup12 PASS. 변이 KILLED3/MASKED2/INVALID1 | 원01~03 CLOSED·새04 S1. M01(P10) barrier 미도달 MASKED, M05 독립deadline guard에 MASKED, M06 잘못된 ambient recipe는INVALID |
+| FIX-R5 작성자 M01 / D08 | 원 단일 span·L01 control PASS→D08 공개 target 재조정 생략 assertion 직접FAIL, KILLED1 | 원 P10 MASKED 보존. 승인된 이1건만 실행했고 독립 pB r4의 결과로 쓰지 않음 |
+| recheck-r4 `e8a49128…` / FIX-R5 | LF/CRLF 신규89 PASS, 원반례2+추가8의 최초실행9 PASS/1 harness INVALID·올바른frame 단독1회PASS. 단일변이4 KILLED | RECHECKED_ACCEPTABLE OPEN0·U2P-R-04 CLOSED. root 후보15 인수. 회귀2338/288·전체QA/CI는 이 재확인에서 미실행 |
+| recheck-r5 `5fbec379…` / FIX-R9-CONT | 독립 손6+원 native-debt2 8 PASS, LF/CRLF 신규89 PASS, 영향13모듈 CRLF 4385 중 4384 PASS/1 FAIL, GS02 한정8 7 PASS/1 FAIL. 변이6 KILLED | 원01~04 CLOSED 유지, 새05 S2 CHANGES_REQUESTED. 전체·coverage·wheel은 이 재확인에서 미실행 |
+| recheck-r6 `381ee677…` / FIX-R11 | 독립 손12+원 native-debt2 14 PASS, 원 GS02 3사본 24회 중 23 PASS/1 FAIL, LF/CRLF 신규89 PASS, 영향14모듈 CRLF 3068 PASS. 변이 4 KILLED/1 MASKED | 05 원인 정정 확인, 새06 S2 CHANGES_REQUESTED. 전체·coverage·wheel은 이 재확인에서 미실행 |
+| recheck-r7 `92c082d4…` / FIX-R15 | LF/CRLF 신규89 PASS, 원 GS02 3사본 24 PASS, capture probe R15 0/3·R11 library 3/3, race probe 0/2, harness 오류 무효 probe 5건 보존. 변이 4 KILLED/1 SURVIVED(M05) | 06 CLOSED, 새07 S2·PERF-01 S2·08~10 S3 CHANGES_REQUESTED. root R16-RECHECK-R7 수락. 전체·coverage·wheel은 이 재확인에서 미실행 |
+| recheck-r8 `2b84d217…` / FIX-R16 | probes18 18/18, r8 probe 55/57(실패 2건 = U2P-R-11), 원 GS02 24/24, 독립 M05 KILLED, D08 20/20, 신규89 CRLF 89/89 | 07~10·PERF-01 CLOSED, 새 R-11·13·14 S3·R-12 S2 CHANGES_REQUESTED. 전체·coverage·wheel은 root의 gate 원격 CI |
+| recheck-r9~r12 / FIX-R17~R22 | 아래 'FIX-R16~R22와 재확인 r8~r12' 절 | 같은 절 |
+
+각 변이는 단일 span/정역복구·정상 control·실제 첫 실패와 목표 도달을 구별했다. 과거 서로 다른 source의 kill 수를 최종 source의 합계로 쓰지 않는다. pB r3의 M06 INVALID를 SURVIVED/kill로 바꾸지 않으며 원 runtime target FAIL 수와 의미 kill 수는 별도다.
+
+### 재확인 r4의 종결 근거와 관측 한계
+
+원 독립 native-debt 반례2행의 bytes와 성공 반환→독립 R의 committed 행 존재 oracle를 유지했다. 추가6행은 Library M / Job L / Content L × rollback 원 예외·정상반환/no-effect다. 모두 실제 transaction을 남긴 연결에서 loan body/업무 SQL0 거부, 같은 OSError 또는 정확 TRANSACTION_CLEANUP_PENDING, native 부채 유지와 주입 해제 후 실제 rollback/재사용을 확인했다. 공개 Job/Content callback 전체를 이6행으로 대체한 검증은 아니다.
+
+frame은 같은 loan/thread/request token의 깊이1→2→1→0, 다른 실제 thread의 SQL_LOAN_OWNER_INVALID·다른 pending request의 TRANSACTION_OWNER_MISMATCH를 확인했다. legacy 같은 connection 중첩/다른 실제 connection 거부·종료 후 threadlocal None도 확인했다. 최초 frame 표본은 root 안 coordinator.request로 ROOT_SQL_REENTRY에 막혀 **9 PASS/1 call FAIL(harness INVALID1)**이었다. 요청 생성/finish만 root 밖의 올바른 선행조건으로 바꾼 새 사본에서 단독1회 PASS했다. 원 실행을10 PASS로 바꾸지 않았고 자동 retry로 세지 않는다.
+
+r4 LF89/CRLF89는 각각89 PASS·error/skip0, 부모 wall106.228/107.212초였다. 최초10행 표본3.812초와 올바른frame 단독3.617초를 구별한다. 정적 Ruff/format/mypy는 모두exit0이다. 다음4변이는 control L01 PASS→실제 목표 call assertion FAIL이고 정역복구/원 raw를 확인했다.
+
+| r4 변이 | 목표/검출 의미 | 판정 |
+| --- | --- | --- |
+| M01 target entry repair 생략 | D08 chunks error가 None 대신 SESSION_OPERATION_IN_PROGRESS | KILLED. 원 r3 M01/P10 barrier MASKED 이력은 그대로 |
+| M02 fresh-loan 실제 rollback만 생략 | L14 repair 양성 실패. 재확인이 남아 안전하게 거부해도 필요한 회복을 잃음 | KILLED |
+| M03 rollback 뒤 native 재확인 제거 | 독립 library/no-effect, CLEANUP_BEFORE_LOAN_BODY | KILLED |
+| M04 fresh write-loan debt guard 전체 생략 | 같은 no-effect 목표, loan body 진입 금지 | KILLED |
+
+4 KILLED·MASKED/감사만/SURVIVED/변이INVALID0이며 앞선 harness INVALID1과 섞지 않는다. source 전체 ambient 호출0과 DDL/권위·전역 정책/Δ gate 불변을 확인한 범위다. 실제 디스크 장애·모든 rollback/close 실패 전수·native I/O hard timeout 보장은 아니다.
+
+r4 원문 raw SHA256은 `e8a491287bb15ca95bf4f321bf72c4f324d478f7db26cc1e6b36445f06272b49`다. root는 이 판정으로 FIX-R5 후보15를 제품 후보로 인수했고 U2P-R-01~04는 독립 검토 이력상 CLOSED다. 그 뒤 정확19 QA-R1이 실패해 아래 FIX-R6~R16이 이어졌다.
+
+### QA-R1과 FIX-R6~R9-CONT: 전체 suite 실패 분류와 범위 개정
+
+| 단계/발견 | 실제 결과·정정과 원본 보존 |
+| --- | --- |
+| QA-R1 `2878875155f5…` (p9, 이전 Codex 세션) | 정확19 tree 전체 CRLF 31,328 = 24,834 PASS/6,150 FAIL/344 ERROR/skip0. coverage jobs/storage/content FAIL. 신규89 중 I10의 `PERFORMANCE_FIFO_INSUFFICIENT`(필요5≤4 실패). 지정 명령1회, 수정·재실행 없이 보존 |
+| FIX-R6 R6-CAP01 `76c7bfca…` → U2-AM2 | 제품·시험 변경0, I10의 F 부족을 clamp하지 않고 지시된 지점에서 정지. root가 `SEAL_CAPACITY` 4→5 채택(2026-12-03T07:14Z) |
+| FIX-R6-CONT R6-OBS-SCOPE01 `d384bcf5…` → U2-AM3 | AM2 적용: I09/I10 손 profile을 F5·free=5−qsize로, I11 warm 대기 조건을 식에서 다시 유도. memory 단일 연결 수명·monotonic 결속·Job lock 아래 검사·RAM health/오류 literal·timeout 복원. 외부 시험4파일의 9 FAIL로 BLOCKED. root가 3파일 관측 적응을 채택하고, `test_seal_phases.py`는 적응하지 않고 제품이 정상 append 연결0을 복원하도록 판정(07:28Z) |
+| FIX-R6-AM3 `1989d81d…` | 정확22. 정상 append당 SQLite 연결0 복원(seal_phases byte 불변), AM3P-01 게시 전 D 예약 누락 수정. 전체 31328 = 31200 PASS/126 FAIL/0 ERROR/skip2. root가 AM3-R01~R06을 원인별로 판정(09:51Z) |
+| FIX-R7 `8af243c4…` | AM3-R01~R06 적용, 원126+추가 L21 한정127 PASS. 전체 31323 PASS/3 FAIL/skip2, storage coverage line92.66/branch85.20 FAIL. R7-FULL-01(GS02 writer 오류)·R7-THREAD-01·R7-COV-01 OPEN. R7-DEAD-01 채택(10:20Z) |
+| FIX-R8 `8c68a040…` → U2-AM4 | dead code 삭제 적용. 원 R7 전체 시작→GS02 동일 prefix 3,737 PASS, GS02 writer primary 미재현. START census thread는 GS11-X-UI 시험의 비동기 close에서 생김. root AM4(13:09Z): R8SCOPE01 `test_deletion_history_authority.py` close ACK 관측 적응(23파일), R8HAND01, R8DIAG01 |
+| FIX-R9 `b53792a0…` | AM4 적용, UI close ACK 보강4 PASS, 정적3·wheel PASS. 새 same-event 행의 선행 domain 오류 기대 착오(R9HAND02) 원 FAIL 보존, root 채택(13:47Z) |
+| FIX-R9-CONT `071a881b…` | REVIEW_READY. 전체 CRLF 31328 = 31326 PASS/0 FAIL/0 ERROR/skip2, coverage7 PASS(storage line95.6460/branch90.1001). GS02 OPEN-UNREPRODUCED |
+
+손 기대 변경은 root가 채택한 것뿐이다. 기존 시험의 원 oracle 변경은 U2-AM2의 F 의존 손 값과 R13HAND01이고, 새 subtrace·행의 첫 기대 정정은 R8HAND01·R9HAND02와 R8/R9 사전 승인이다. 신규 관측의 가정 정정(R7OBS01, R11OBS02 등)과 작성자 구현 오류 정정(R11P01 등)은 원 oracle 변경이 아니며, 작성자가 정정하고 원 FAIL을 보존했다. U2-AM2에 따른 F 의존 손 값 재유도는 FIX-R6-CONT가 했다. R8HAND01은 새 `_r8_health_conflicts` subtrace의 첫 기대 오류를, CAS보다 앞선 BASE domain 검사가 내는 `ValidationError('HEALTH_EVENT_CONFLICT')`로 고쳤다. R9HAND02는 새 same-event 행의 첫 기대를 변경 없는 BASE `domain/capture_health.py:133~136`의 `ValidationError("HEALTH_UNREADABLE")`로 고쳤다. EXACT_SOURCE 규칙상 21−10=11≠lost10이라 CAS 전에 거부된다. end와 lost를 함께 바꾼 별도 유효8행이 CAS StateConflict를 확인하므로 두 경계를 섞지 않는다(pB r5 대조). 두 건 모두 입력·제품·다른 행은 그대로이고 원 FAIL을 보존했다. root는 FIX-R9 판정에서 pA의 새 R8/R9 coverage subtrace의 첫 오류 정정도, 변경 없는 BASE 코드가 먼저 검사하는 경우에 한해 입력 불변·BASE 행 인용을 조건으로 사전 승인했다(fleet 13:47Z). 외부 시험4파일은 BASE의 test 함수·parameter decorator·ID가 그대로이며 관측 지점만 바뀌었다(pB r5 대조).
+
+### FIX-R10~R13: GS02·등록 재관측과 query-only 읽기
+
+| 단계/발견 | 실제 결과·정정과 원본 보존 |
+| --- | --- |
+| pB r5 `5fbec379…` U2P-R-05 S2 | GS02가 현재 후보에서 재현됐다. r5는 두 관찰을 따로 기록했다. (a) 영향13모듈 CRLF 4385 중 1 FAIL: 원 stop 호출이 `RecordingError('STOP_REQUIRES_ACTIVE_SESSION')`로 실패했고, 실패한 합성 DB는 INTERRUPTED/v2/g3·catalog chunk0이었다. (b) 별도 한정8행 7 PASS/1 FAIL: 투명 관찰이 첫 `ValidationError('Cannot verify writer deletion intent')`와 뒤의 `RecordingError('SEALER_FAILED')`를 기록했다. r5는 관찰자 유무가 다른 두 실행을 같은 interleaving 증명으로 합치지 않았다. 둘을 한 사슬로 묶은 것은 root 요약(fleet 15:29Z)이며, root는 일시적 삭제 검증 불확실이 녹음을 멈추면 안 되고 실제 target intent는 거부해야 한다고 판정했다 |
+| FIX-R10 `5f4f1093…` | stale names를 RetryWriteObservation으로 구분. GS02 원 함수20행 20 PASS, 신규89 LF/CRLF PASS, 전체 31326 PASS/skip2·coverage PASS. 실제 stamp 경쟁의 register-names-cut-r2는 1 FAIL(REG01 S2: private 예외 공개 유출). 최초 1ns utime PASS는 R10OBS01 도구 가정 오류로 목적 증거에서 제외 |
+| FIX-R11 `10a74d7c…` | REG01 정정(16:40Z 판정): 단일 deadline 안 재관측·permit code5·capture 3회/10ms·register 4cut×3회/10ms·target child loan·호출점45 감사. R11P01(관리 조회까지 재시도한 최초 helper)·R11OBS02 등 원 FAIL 보존. 전체 31326 PASS/skip2, coverage7 PASS(storage line95.6897/branch90.1940), 신규89 LF/CRLF·GS02 20행 3회 PASS. REVIEW_READY |
+| pB r6 `381ee677…` U2P-R-06 S2 | 05의 writer 중단 원인 정정 확인(GS02 24회 `_fail`0). 원 GS02 3사본×8행 중 셋째가 7/8: tick의 `chunks('rec')`가 `StateConflict('SESSION_OPERATION_IN_PROGRESS')`. root는 GS02 계약을 유지하고 try-only 경합은 '미확정'이 아니라고 명확화(20:07Z) |
+| FIX-R12 `0c25954c…` | 활성 녹음의 post-COMMIT health fence와 drain ACK 요구가 원인인 충분 반례를 확인. 비capture 진입의 root/S try 실패 재시도(1ms 간격·추가≤1000·원1초) 구현, before-contention 4 FAIL 원본 보존. R12-ACK01 판정이 필요해 BLOCKED |
+| FIX-R13 `e2594b7b…` | R12-ACK01 query-only 구현, L21에 named subtrace6. 원 pB GS02 raw `7f23da58…` 3사본×8행 24 PASS. 신규89 LF/CRLF 각 84 PASS/5 FAIL(L14·P10·P13·P14·D08의 읽기 쪽 기대 충돌) → R13HAND01(2026-12-06T12:01Z) |
+
+R12-ACK01의 query-only 읽기는 별도 readonly R committed snapshot에서 값을 반환하고 drain ACK를 요구하지 않으며 fence를 지우지 않는다. 제어·쓰기·admission과 fence 해제는 기존 엄격 규칙을 유지한다. R13HAND01이 승인한 시험 계약 귀결은 ① 읽기 뒤 stamp 유지 ② stamp0은 엄격 제어/쓰기 뒤에만 ③ 읽기는 단일 stamp 변경 뒤 새 stable R cut이면 성공, 옛 snapshot이 새 fence를 지우지 못한다는 oracle는 엄격 진입에서 유지 ④ R12 경합 subtrace의 query/strict 분리다. 입력·ID·분모와 다른 손 값, GS02 계약은 그대로다.
+
+### FIX-R14~R15: root 직접 작성(D05)과 UI fixture 분류
+
+pA가 Codex 한도로 FIX-R14를 시작하지 못해 root가 D05에 따라 직접 작성했다(fleet 2026-12-08T06:32Z). 자기 최종 승인은0이며 비작성자 검토는 r7이다. FIX-R14 `f53517790657…`은 제품 src 변경0, 시험3파일의 기대만 R13HAND01 조항에 따라 바꿨다.
+
+| ID / 위치 | 변경 | 조항 |
+| --- | --- | --- |
+| L14 `_native_debt_case` | get_session 뒤 `version('old') == 0` → `== stamp`(읽기 전 값>0). refuse에서 capture_health 뒤 stamp0 추가. 끝에 엄격 쓰기 `transition("old", RECORDING, 0)` 뒤 stamp0·committed RECORDING/1 단언 | ①② |
+| P10/13/14 `assert_public_reconciled` | 읽기 뒤 `== 0` → `== stamp`, JSON `query_only: true` | ① |
+| P10 `reconciliation_negative_subtraces` | (query, strict)×(budget, stamp) 4개로 분리. query·stamp는 새 stable R cut으로 성공(FINALIZED/4, R cut 2). strict는 원 oracle(budget 거부·stamp 즉시 거부·옛 snapshot이 새 fence를 못 지움) | ③④ |
+| P10 case10 본류·P13 `ram_error_case` | 엄격 finalize 전 fence>0, 뒤 stamp0(P13은 FINALIZED·pending0 포함) | ② |
+| P10 `_r12_entry_wait_case` | mode별 strict/query 2변형. strict는 원 R12 기대 유지, query는 결과 [CHUNK]·stamp 유지 | ①④ |
+| D08 공개 fence·전역 목록 | create_session만 stamp0, 조회3은 `== stamp_before_entry > 0`. `query_page_repair_attempts == [0]`, 전체 시도 하한 3→2, `_ConnectionLoan.execute` 관측 hook | ①② |
+| D08 `_load_publish_hand` | P 파일 고정값 재결속 45639/`1a12f783…`→48690/`7ab6a6c4…`(P 변경의 기계적 결과) | ①~④ |
+
+R14 실행에서 중간 실패3(five-lf-r1 수집 ERROR1, five-lf-r2 D08 1 FAIL, d08-lf-r3 1 FAIL)은 원 결과를 두고 새 label로 다시 실행했다. 신규89 LF/CRLF 각 89 PASS, pB GS02 raw 3회×8 24 PASS였다. 정확23 QA(tree `958beea0611da76dd598c4412188acc10470afca`)는 정적3 PASS, 전체 31311 PASS/17 FAIL, storage branch 89.10%(1741/1954) FAIL, wheel PASS로 BLOCKED였다.
+
+FIX-R15(report 현재 raw `bc3228b2…`. 작성 시점 판 `63b7af5f…`는 D08 백업 commit `fa4c3e0`에 있다)는 `test_library_db_lanes.py` 하나만 +260/−0 바꿨다. 기존 L21 노드 안 `_r15_query_only_branches`가 R12/R13 query-only 분기(오류·경합·page 경로)를 손 oracle로 덮는다. fence 없는 plain(차등 oracle)과 명시 fence를 건 library를 비교한다. 잘못된 id, 미래 catalog version, fence 걸린 미존재 target, 2번째 cut의 clock 이동, fence 제거 수렴, query 4방식 교란, page 증명, 삭제 이력 불가·instance 교체, native `user_version=2`, catalog meta 행 삭제, deleted_sessions 행을 다룬다. 새 ID와 분모(신규89=기능86+감사3) 변화는0이다. r7은 R14·R15 시험 적응이 엄격 oracle을 약화하지 않았음을 확인했다. 다만 R15 부분 경로의 판별력에는 공백이 있다고 판정했다(U2P-R-10, 아래 r7 절). L21 단독 LF 3회와 신규89 LF/CRLF 각 89가 PASS였다. 정확23 QA(tree `00665b74a1730fb762564b7a5bfff8226628ca0a`)는 정적3 PASS, 전체 31323 PASS/5 FAIL, coverage7 PASS(storage line95.71%·branch90.12%=1761/1954, all line93.95%·branch87.61%), offline wheel PASS였다.
+
+작성자 root는 R14의 17 FAIL과 R15의 5 FAIL(`tests/ui/test_device_policy_ui.py`의 G16-S)을 같은 원인으로 분류했다. 모듈 범위 fixture `senv`가 창 타이머를 멈춰 5초 주기 삭제 이력 감사가 돌지 않는다. 그래서 초기화 때 만든 30초 영수증 하나만 남는다. S 구간이 영수증 시작 후 30초를 넘는 실행에서는 Job 전이 일부(claim, block_pending, 명시 계속)가 HISTORY_UNAVAILABLE로 거부된다. fail은 acknowledgement 경로라 거부되지 않는다(AUD-R1-01에 따른 원 기록 정정). 첫 실패의 S 구간 누적 시간은 R14 29.93초, R15 29.92초였다. 수명을 줄인 기제 시험에서 6초 BASE 원 시험은 26 FAIL(실행 속도에 따라 달라지는 1회 수치, pA 독립 재현은 53), BASE 수정 시험은 180 PASS, U2 수정 시험은 180 PASS였고 8초 U2 원 시험은 78 FAIL이었다. BASE부터 있던 시험 fixture 결함이며 U2 정확성 회귀가 아니다. 작성자는 U2가 이 경로를 약 2.5배 느리게 만들어 드러났다고 보았다(r7의 S 모듈 측정은 BASE 대비 약 3.2배). 의존 단위 TEST-G16S-AUDIT-01(report 현재 raw `24039009…`. 작성 시점 판 `cfaf44a9…`는 `fa4c3e0`에 있다)은 S case가 시작할 때마다 창의 `_request_history()`를 그대로 불러 coordinator의 5초 주기 판단을 따르고, 감사가 시작됐으면 응답 전달까지 기다린 뒤 READY를 단언한다. 입력·ID·분모(S180, 파일 263 node)·oracle은 그대로다. 그 단위의 정확1 QA(tree `2239303c…`)는 31239 passed·coverage7 PASS·wheel PASS였다. 비작성자 검토는 pA R1 CHANGES_REQUESTED(S3 3: AUD-R1-01 fail 제외, -02 조건·1회 수치, -03 8 s 표기) → R2 ACCEPTABLE(모두 CLOSED)이고, 보고 첫 줄은 'REVIEW_READY r2'다. 첫 공개 후보 `0174143`에 대한 문서 검토 p8 R1(S3 2) 뒤 정정한 새 후보 `fb6c500`(parent `cf1e561`, 3파일: 시험·g16 사례 문서·검토 문서)을 R2가 ACCEPTABLE로 판정했다. 그 commit이 main `fb6c500`으로 공개됐다(parent `cf1e561`, 3파일, root 공개 기록 fleet 2026-12-22T17:38:59Z, 같은 SHA 후보 CI `51096229121` success3).
+
+U2P-PERF-01: S 구간 누적 시간은 U2 이전 QA 11회(원 보고 표기 'exact8 QA 11회'. p8 검토에 따르면 그중 1회는 exact4)에서 7.0~11.9초, U2 R1~R11에서 20.6~22.7초, R14/R15에서 32.4/30.2초였다(R14/R15는 기계 부하 섞임). 모듈 단독 cProfile(S 180 case, 수정 시험)은 BASE 11.8초, U2 34.9초였다. 원 보고는 최대 항목을 U2에서 새로 생긴 `_library_db._DatabaseIdentity.read`(DATABASE_REPLACED 확인) 30,424회·누적16.3초로 적었다. p8 재집계로는 `read` 30,424회·cum 16.00초, `check` 30,415회·cum 16.32초로 두 함수의 수치가 섞여 있었다(원 기록 정정은 root 몫). 작성자 root는 정확성 문제가 아닌 관찰로 분류했다. r7은 이를 S2 OPEN 성능 회귀로 판정했고, root는 S2로 수락해 U2 공개 전에 P2(감사 `fetchall` 1회)와 P1(`sessions_page` 페이지당 한 문장)을 고치기로 했다(아래 r7 절). FIX-R16이 P1·P2를 적용했고 r8이 CLOSED로 판정했다. 남은 읽기당 R 연결 비용은 U2P-R-12다(아래 'FIX-R16~R22와 재확인 r8~r12' 절).
+
+### 재확인 r5~r7의 변이
+
+| 재확인 / 변이 | 첫 실제 실패와 판정 |
+| --- | --- |
+| r5 M01 Job 초기 `_ensure_open` lock 밖 | JOB_ENSURE_OPEN_REQUIRES_LOCK, KILLED |
+| r5 M02 memory를 physical owner로 결속 | 유효 memory 생성 call의 WinError123 OSError, KILLED |
+| r5 M03 정상 append index를 R fallback으로 | NORMAL_APPEND_ZERO_SQLITE_READ_CONNECTIONS, KILLED |
+| r5 M04 capture stale에서 authority 전역 무효화 | CAPTURE_STALE_IS_NOT_MANAGEMENT_REVOCATION, KILLED |
+| r5 M05 old-cut 동일 비교 제거 | OLD_OBSERVATION_CANNOT_CANCEL_NEW_READY, KILLED |
+| r5 M06 stage publish의 write 예약 생략 | INTENT_PUBLISH_REQUIRES_REAL_D_RESERVATION, KILLED |
+| r6 M01 stale names를 ValidationError로 복귀 | capture clear 진행 oracle 실패, KILLED |
+| r6 M02 stale 경로의 재관측 상한 제거 | CAPTURE_NAMES_BOUND_MAX3, KILLED(hang/timeout 검출로 세지 않음) |
+| r6 M03 target verdict의 journal entry 무시 | ACTUAL_TARGET_OR_CORRUPTION_MUST_REFUSE, KILLED |
+| r6 M04 외부 register permit adapter를 private Retry로 교체 | 내부 `_register_chunk` adapter가 먼저 정규화해 바꾼 branch 미도달, MASKED |
+| r6 M05 child 반환 때 parent 복원 삭제 | CHILD_MUST_RESTORE_EXACT_REAL_PARENT, KILLED |
+| r7 M01 query-only 성공 시 fence 삭제(비page) | 작성자 L14·L21·P10·P13/P14·D08과 r7 probe(D·C·S·Q1) 단언 실패, KILLED |
+| r7 M02 query-only가 stamp 변화를 무시 | 작성자 L21·P10, r7 Q1·Q2 실패, KILLED |
+| r7 M03 엄격 discard가 현재 stamp 사용 | 작성자 P10 DID NOT RAISE, r7 S 실패, KILLED |
+| r7 M04 비page 삭제 거부 제거 | 작성자 L21 DID NOT RAISE, r7 D[db_row_only], KILLED |
+| r7 M05 capture scope에서도 경합 재시도 | 선택 범위에서 SURVIVED(U2P-R-10) |
+| r8 독립 M05(capture에서도 경합 재시도) | L21 FAIL, KILLED. 작성자 묶음 23/23 요약도 직접 대조 |
+| r10 M-a·M-b·M-c | KILLED |
+| r11 M-A6((A)의 의미 변형) | SURVIVED. 사실상 동치로 보아 발견으로 세지 않음 |
+| r11 M-P9·M-P10((P) 조건 제거) | 작성자 행 14개를 모두 통과해 SURVIVED → U2P-R-20 |
+| r12 M-P9·M-P10·M-T1·M-T1b·M-T1c | 의도한 행에서만 FAIL, KILLED |
+
+r5는 control6 PASS·target6 call FAIL로 6 KILLED, r6은 control5 PASS로 4 KILLED/1 MASKED, r7은 control L01 모두 PASS로 4 KILLED/1 SURVIVED였다(r7은 정상본에서 실패하는 D[corrupt_row]·D[user_version2]를 kill 집계에서 뺐다). 서로 다른 source의 결과이며 앞선 r1~r4 수와 합산하지 않는다. r6 M04를 독립 보호에 가린 것으로 보존했다. 변이 성공은 같은 재확인의 GS02 실패나 새 발견을 덮지 않는다.
+
+### 재확인 r7과 R16 결정
+
+| ID | r7 판정(`recheck-r7.md` `92c082d4…`) | root 결정(`decision-r16-recheck-r7.json` `75a575c6…`) |
+| --- | --- | --- |
+| U2P-R-06 | S2 → **CLOSED(재확인)**. 원 GS02 harness 3사본×8행 24 PASS, 24행 모두 `_fail`0·`writer_error=None`. 24행 통과가 경쟁 부재 증명은 아님 | — |
+| U2P-R-07 | **S2 OPEN.** capture scope 안의 최상위 get_session·chunks가 재조정을 잃어, R11 library에서 성공하던 조회(`recover_session(capture_control=…)` 포함)가 거부된다. ACK01 "Capture paths unchanged"와 어긋남 | 수락. `_sql_section`의 재조정 생략을 "query_only이고 capture scope와 sql_capture가 모두 없을 때"로 좁힘. r7 capture probe 모양이 R11처럼 성공하고, 조건을 되돌린 변이가 실패해야 함 |
+| U2P-R-08 | S3 OPEN. 일반 조회 거부 직후 fence가 지워지면 두 번째 proof가 None이 되어 원 거부를 다시 던짐(R11 대비 회귀 아님) | 수락. 두 번째 proof가 None이면 같은 1초 예산 안에서 일반 읽기를 한 번 더 함. 결정적 순서 시험이 성공해야 함 |
+| U2P-R-09 | S3 OPEN. `user_version=2`와 손상 deletion status에서 fence 유무에 따라 공개 오류 literal이 다름. R15 손 oracle #8·#10이 fence 쪽 literal을 고정 | 수락. proof의 공개 오류를 fence 없는 일반 경로 literal로 정규화. #8·#10 기대는 fence 없는 Library와의 차등 비교로 정함 |
+| U2P-R-10 | S3 OPEN. M05 생존, R15 경로 1·5·6a·7 비판별(경로 1은 코드 확인, 5·6a·7은 정적 추정), 경로 8 미도달, 경로 10 복원 불완전, R14 보고 줄 수 차이(TA-04) | 수락. M05를 실제 `_sql_section` 경로로 죽이는 시험, 경로 1·5·6a·7 판별 또는 주장 철회, 경로 8 도달 또는 주장 철회, 경로 10 완전 복원. TA-04 줄 수는 root가 R14/R15 기록에서 정정 |
+| U2P-PERF-01 | **S2 OPEN** 성능 회귀(정확성 아님). 확인이 문장·fetch·커서 행마다 돌고, loan 없는 읽기는 문장마다 새 R 연결. 1,000 세션 `list_sessions` 0.217→2.93초, 감사 20,000 0.12→8.9~9.2초, 8,000 세션 생성자 직후 `list_sessions` 실패 | S2로 수락, U2 공개 전 수정. DATABASE_REPLACED 탐지 약화 금지. P2·P1, 호출 수 단언과 N 확장 probe(예: 1,000·8,000). P3·P4·P5는 독립 안전 검토가 붙는 별도 단위. S1 상향 임계는 미정 |
+
+r7 실행은 다음과 같다(각 사본 1회, 자동 retry 0).
+- 신규89 LF/CRLF 각 89 PASS, 원 GS02 3사본 24 PASS
+- capture probe: R15 0/3, R11 library 3/3
+- race probe: R15 0/2
+- 정적3 PASS
+- harness 오류로 무효인 r1 S/Q probe 5건(LF·CRLF 각)은 원 로그를 보존하고 제품 결과로 세지 않았으며, 고친 r7b로 다시 실행했다
+
+전체 suite·coverage·wheel은 실행하지 않았다(root 정확25 QA 진행 중이던 시점). FIX-R16~R22와 재확인 r8~r12는 다음 절에 있다.
+
+### FIX-R16~R22와 재확인 r8~r12
+
+설계·성능·CI 측면의 경과는 [관리 commit 경계](../implementation/g04-management-commit-boundary.md)의 'FIX-R16~R22' 절에 있다. 이 절은 시험·변이·재확인 결과만 적는다.
+
+| 작성자 제출(pA) | 첫 줄 | 시험 변화 | 작성자 실행·변이 |
+| --- | --- | --- | --- |
+| FIX-R16 `a886ca0a…` | REVIEW_READY | 새 node 0(분모89 불변). lanes L21에 부분 경로 R16-C/Q/D/P/N/R/T/M05, isolation I10 강제 순서 | 신규89 LF·CRLF 89/89, 변이 23/23 KILLED·CONTROL 5/5, probe 18/18·r7b 5/5. 관찰 R16-OBS-D08 1회 실패 |
+| FIX-R17 `39a336b2…`(r9 인용판 `da77bea3…` BLOCKED) | REVIEW_READY | RP 28 node, L21 안의 R-11 52행, isolation R-13(Δ)·R-14(D08 두 순서)·lane_map_audit | 관련 18 모듈 2,754 LF·CRLF PASS, 변이 23/24 KILLED(MP8 동치) |
+| FIX-R18 `caf4626f…` | REVIEW_READY | 새 node 0, 바뀐 node 2(RP-C05 확장, lane-audit 단계별 양성 단언) | rows LF 2/2·CRLF 3/3, modA 638/638·modD 383/383, 변이 MR15·MR16a·MR16b 3/3 KILLED |
+| FIX-R19 `4d4ab019…` | BLOCKED(결정 요청 3건) | 새 node 6, 바뀐 node 1(RP-H01) | A~E 2,760/2,760 LF·CRLF, 변이 7/7 KILLED(CONTROL 34/34) |
+| FIX-R20 `678758e6…` | REVIEW_READY | (P) P1~P8, depth-4 census 1, depth-4 1 node → shard 4(depth node 5→8, 선언 분모 2,801 불변), 24번째 파일 | rows 16/16, A~E 2,768/2,768 LF·CRLF, 변이 KILLED 9·SURVIVED 1(MR20-P4 동치), HEAVY shard 47.3~48.8초(합 191.3초) |
+| FIX-R21 `dfcf3c59…`(analysis `d8bee15f…`) | BLOCKED → root T1 채택 | 새 node 0, 25번째 파일에 T1 | G17 모듈 LF 120/120·CRLF 120/120, probe의 checkpoint 뒤 생성 비율 BASE 0/30·R19 18/30·R20 18/30 |
+| FIX-R22 `6ee51542…` | REVIEW_READY | 새 node 4(R20-P9·P10, G17-T1-NEG 2) | rows-lf 132/132, G17 CRLF 122/122, mod-A 654/654 LF·CRLF, 변이 M-P9·M-P10·M-T1 3/3 KILLED(CONTROL 132/132) |
+
+formal 기능86+감사3 분모와 손 기대는 FIX-R22까지 그대로다. 위 새 node는 그 밖의 회귀·조건 행이다. T1은 시험 oracle의 공백을 메운 root 결정 R21이며, 기존 G17 손 기대의 약화가 아니다(기록이 있는 writer는 여전히 파일이 있어야 하고, 그 음성 대조가 R22의 `T1_REFUSAL` 행이다).
+
+| 재확인(pB) | 첫 줄 | CLOSED | 새 발견 |
+| --- | --- | --- | --- |
+| r8 `2b84d217…` / FIX-R16 | CHANGES_REQUESTED S2 1/S3 3 | U2P-R-07~10, U2P-PERF-01(P1·P2 범위) | U2P-R-11·13·14(S3), U2P-R-12(S2) |
+| r9 `d7f03b69…` / FIX-R17 | CHANGES_REQUESTED S2 1/S3 3 | U2P-R-11·13·14 | U2P-R-15·16·17(S3), R-12 검증 대기 |
+| r10 `7bed2446…` / FIX-R18 | HOLD(U2P-R-12 원격 CI 대기) S2 1/S3 1 | U2P-R-15~17, MP8 동치 수용 | U2P-R-18(S3) |
+| r11 `4822b05f…` / FIX-R19·R20 | HOLD(U2P-R-12: R20·R21 gate 3.11 대기) S2 1/S3 3 | U2P-R-18, (A)·E1·W·(P)·분할 수용 | U2P-R-19·20·21(S3) |
+| r12 `1889e999…` / FIX-R22 | ACCEPTABLE(조건부) OPEN0 | U2P-R-19~21, U2P-R-12 조건부 | 없음 |
+
+r8 실행은 probes18 18/18, r8 probe 55/57(실패 2건이 U2P-R-11), 원 GS02 24/24, 독립 M05 KILLED, D08 20/20, 신규89 CRLF 89/89였다. r12 실행은 R22 gate tree LF·CRLF 132/132, M-P9·M-P10·M-T1·M-T1b·M-T1c KILLED, r11 대조 16행 16/16 PASS였다. pB는 `gh` 인증이 없어 원격 CI 결과를 root 통지로 받았다(`recheck-r12.md` :103). R21·R22 gate 실패와 U2 HOLD는 경계 문서의 절과 아래 '현재 상태'에 있다.
+
+### FIX-R23~R24와 비작성자 검토
+
+제품 의미와 결정의 경위는 경계 문서의 '등록 deadline·예산'과 'FIX-R23~R24' 절에 있다. 이 소절에는 행·변이·실행만 적는다.
+
+FIX-R23의 경우의 수(`fix-r23/case-space.md` `8fef5109…`)는 코드 0인 상태에서 봉인했다(r3 봉인본). 새 행 U23 6개는 다음 두 파일에 있다.
+
+- `tests/unit/test_library_db_lanes.py`: U23-V4a·S1·L1
+- `tests/integration/test_append_fencing.py`: U23-V4b·R1·R2
+
+R22 product에서는 6/6이 의미 FAIL이었다. 봉인본은 L1의 R22 기대를 '정상 반환'으로 적었지만 실제는 HISTORY_UNAVAILABLE이었고, 보고가 그대로 적었다. 후보에서는 LF 6 passed ×3, CRLF 6 passed다. 필수 변이 MF1-1(F1)·MF2-1~4(F2)는 5/5 KILLED, CONTROL 6 passed다. G17 하네스 B는 분모·기대를 바꾸지 않았고, G17은 LF·CRLF 122/122다. 진단 probe V4는 8 chunk였고 U23-V4b 행은 6 chunk를 단언한다. 검토 R1은 이를 작성자 설명과 행의 차이로 적었다. 검토 R1의 자체 변이 MO-1(commit_returned → commit_attempted)은 생존해 S3-a가 됐다.
+
+FIX-R24의 경우의 수(`fix-r24/case-space.md` `c1db9f8e…`)와 부록(`fix-r24/case-space-addendum-obs1.md` `3d9a2e8a…`, U2-OBS-1)은 코드·시험 변경 전에 봉인했다. 봉인본은 U24 8행이었고, 부록이 U24-BT를 더해 9행이 됐다. 9행의 자극과 결과는 경계 문서 'FIX-R23~R24' 절의 표에 있다. BASE(R23 product)에서 23행(U24 9 + D01~D12 + I09·I10)은 22 failed/1 passed다(U24-A가 고정 행). 기존 행의 기대는 이렇게 바뀌었다(`fix-r24/report.md` §5).
+
+- 재기대: D01·D08·D10·D12와 D01·D08 subtrace
+- 단언 추가: D04
+- 공통 단언만 바뀜: D02·D03·D05~D07·D09·D11
+
+결정 R26 8-4가 승인한 목록은 D01·D02·D08·D10·D12와 공통 deadline 단언이다. 그 목록 밖의 판단 넷은 결정 R27이 수용했다: I09·I10의 비교 기준(`register_entry + 5.0`), U23-V4b 고리 비교 축소, S3-b의 `_session_operation` 확대, D08 subtrace의 `_ADMISSION_LIMIT` 1.0초 실패 경로다. 작성자가 밝힌 미고정 지점은 셋이다. S3-b staging 재전파, `_without_root` 보조 묶음의 `_AdmissionStalled`, reservation 어댑터의 `proof` 조건이다. 재확인 R1은 이를 대칭 또는 도달 불가로 판단했다.
+
+변이 15개는 모두 KILLED다(CONTROL 29 passed).
+
+| 변이 | 결함 |
+| --- | --- |
+| MF4-1 | capture 요청 deadline 복원 |
+| MF4-2 | writer 관측 기한 복원 |
+| MF4-3 | COMMIT 전 root 대기에 기한 |
+| MF4-4 | gate 대기에 기한 |
+| MF4-5 | D 상한 없음 |
+| MF4-5b | root·gate 상한 없음 |
+| MF4-6 | 고리 기록 없음 |
+| MF4-7 | 비capture에도 admission |
+| MF4-8 | recover bundle 재전파 제거 |
+| MF4-8b | `_session_operation` 재전파 제거 |
+| MF4-9 | native 예산을 진입부터 |
+| MF4-10a~c | U2-OBS-1 세 지점을 고정 5000으로 |
+| MO-1 | commit_returned → commit_attempted(U24-A가 검출) |
+
+변이 15는 봉인본 10(MF4-1~9, MO-1)에 부록 3(MF4-10a~c)과 지점 분리 2(MF4-5b·8b, 둘 다 봉인본에 없음)를 더한 수다. 봉인본 §5의 기대 검출 행과 최종 판정표는 MF4-3·MF4-5·MF4-6에서 다르지만, 판정은 모두 KILLED다. 행 29는 LF 29 ×3·CRLF 29이고, 모듈 A~E는 LF·CRLF 모두 PASS(A 659, B 608, C1 298, C2 200, D 383, E 637), G17은 122/122다.
+
+재확인 R1(root 하위 에이전트, `fix-r24/review-root-r1/report.md` `27c3dd08…`)은 정확 tree `e7d0aa5`에서 LF로 16 passed를 얻었다(U24 9, U23-V4b, D01·D08·D12, 검토자 probe 3). 검토자 probe에는 PR-1(거래 중 root 정체)과 PR-2(gate 정체)가 들어 있다. 결정 R27의 S3-2·S3-3은 후속 결함 둘로 남는다.
+
+- DEF-U2-U24MC-SENSITIVITY: U24-M·C의 `any(seconds >= 4.0)` 단언은 실측 여유가 0.36초다. 다음 `test_append_fencing.py` 변경 때 `max(seconds) >= 5.0`(또는 정체 시작 직후 submit)을 단언한다.
+- DEF-U2-PR12-ROWS: PR-1·PR-2를 이후 단위에서 행으로 채택한다.
+
+둘 다 공개를 막지 않는다.
+
+### R24 gate CI와 FIX-R25
+
+경위와 결정은 경계 문서 'R24 gate CI와 FIX-R25' 절에 있다. 이 소절에는 행과 고칠 기대만 적는다.
+
+R24 gate `e7d0aa5`의 CI(run 51366883333)는 core3.11·3.13 모두 15 failed/32,318 passed였고 실패 집합이 같았다. optional은 success였다. 실패한 node는 다음과 같다.
+
+- `tests/integration/test_seal_mutex.py`의 G15-HB4 9개: inventory·finalize·recover × before-verify·after-verify·before-register
+- 같은 파일의 G15-LATQ-seal0-commit700ms
+- 같은 파일의 G15-IDX-UI 4개: n0·n1000 × tracks1·tracks2
+- `tests/integration/test_append_fencing.py`의 G04-HU2-U23-V4b
+
+FIX-R25(pA, 시험 쪽)가 고칠 기대는 결정 R29·R30이 정했다.
+
+- U2P-R-26: `test_seal_mutex.py`의 배선 검사를 U2 설계(native SQL은 `root_mutex` 밖)에 맞게 다시 기대한다. CI-TIMING의 의도는 그대로다: sealer 귀속·CPU 보유 < `HOLD_LIMIT_SECONDS`, 700 ms commit 주입에서도 sealer root 보유는 한도 아래이고 지연은 root 밖에서 관측된다.
+- U2P-R-27: U23-V4b는 past_deadline True 게시 기록을 정확히 하나 요구한다. 다른 게시 기록은 acquired·past_deadline False이고 stalled가 없을 때만 허용한다.
+- U2P-R-25: GS11-H-029와 같은 행들은 history를 건드리는 범주와 새 `journal_meta`를 정확 비교하고, 총 stat/lstat은 history 무관 경합 예산 안에서만 허용한다(출발점 128). 변이 M1(journal 항목 일부 os.stat)·M2(64 history마다 root/db os.stat 1회)·M3(hot 경로 전체 조회)를 죽이고, 섭동 P1(health checkpoint 강제)·P2(owner pool miss 강제)는 PASS해야 한다.
+
+HEAVY 범위는 `test_seal_mutex.py`·`test_append_fencing.py`·`test_library_db_lanes.py`의 LF·CRLF ×3과 oracle 민감도의 새 변이다(결정 R29). 경로 집합은 `test_seal_mutex.py`·`test_deletion_history_races.py`를 더해 27이 된다. 결과는 아래 'FIX-R25 결과와 비작성자 재확인' 소절에 있다.
+
+### FIX-R25 결과와 비작성자 재확인
+
+경위·원인·결정은 경계 문서 'FIX-R25 결과와 비작성자 재확인' 절에 있다. 이 소절에는 행과 결과만 적는다.
+
+- **작성자 제출:** FIX-R25(pA, `fix-r25/report.md` `3071e66e…`, REVIEW_READY). 시험 쪽만 바꿨고 제품 변경은 0이다. 봉인은 `fix-r25/case-space.md`(`d7d2dc0a…`, T1~T7)와 부록 `fix-r25/case-space-addendum-r25.md`(`c6af06fd…`, H1~H4, P·M)다.
+- **시험 3개:** `test_seal_mutex.py`(main 판 대비 +97/−31, 작성자 보고 §1의 +88/−29는 오기), `test_deletion_history_races.py`(main 판 대비 +24/−4), `test_append_fencing.py`(R24 판 대비 +8/−3). spec은 `fix-r25/spec-exact27-r25.json`(`5a5da027…`, 27경로)이다.
+- **고친 기대:**
+  - G15-HB4 9·G15-IDX-UI 4: 판정(귀속·CPU < 0.5초)은 그대로다. 배선은 판정 가족 보유 기록 ≥ 1, 그 가족의 root 밖 SQL ≥ 1, 판정·대상 가족 보유 안 SQLite = 0이다.
+  - G15-LATQ-seal0-commit700ms: `slow_commit`이 지연을 sealer의 lane COMMIT에만 넣는다. 주입 ≥ 1회이고 모두 root 밖, root 밖 최장 SQL ≥ 0.65초, sealer 벽시계 보유 < 0.5초다(main의 0.65초 이상 기대를 뒤집음, 귀속·CPU 판정은 그대로). 모든 LAT 행에 sealer 보유가 기록돼야 한다.
+  - G04-HU2-U23-V4b: past_deadline True 게시 기록은 정확히 1건이고 (register, acquired)다. 나머지는 (register, acquired, False)만이고 stalled는 0이다.
+  - GS11-H(job·delete × tracks 1·2 × 1000·10000): HISTORY_EXACT 8범주(open, fstat, scandir, names, sql, body, full_sql, `journal_meta`)는 exact이고, stat과 lstat은 각각 두 H 사이 차이의 절댓값 128 이하만 허용한다. `journal_meta`는 owner의 os.stat·os.lstat 가운데 deletion-journal 디렉터리와 그 항목에 대한 것이다.
+- **결과(작성자, 최종 bytes):**
+  - `test_seal_mutex.py` 104, `test_append_fencing.py` + `test_library_db_lanes.py` 269, H 16행 16. 각각 LF ×3·CRLF ×3 PASS다. main 대조에서 H16은 16 passed였다. 작성자는 R24 tree에서 CI 실패 15건 가운데 `test_seal_mutex.py` 14건을 로컬에서 재현했고, U23-V4b는 로컬에서 PASS였다. 작성자 실행은 Python 3.13.1뿐이고, 3.11은 R25 gate 원격 CI가 본다.
+  - 기록된 변이 10개(seal 7: MS-1·MS-1b·MS-2·MS-3·MS-4·MV4b-1·MF2-1, history 3: M1~M3)가 모두 KILLED다(작성자 첫 줄은 "11/11"). MS-1·MS-1b는 제품 guard(`ROOT_SQL_REENTRY`)로 죽었다.
+  - 섭동 10회(P0 1, P1 3, P2 3, P1+P2 3)가 모두 PASS였다. 관측 최대 차이는 stat 24, lstat 4다.
+- **비작성자 재확인 R1**(root 하위 에이전트, `fix-r25/review-root-r1/report.md` `75e2655f…`): ACCEPTABLE, OPEN S3 3.
+  - gate `813f35b` 27경로의 bytes가 spec과 같고, 제품 7파일은 `e7d0aa5`와 같다.
+  - 재현 5 passed. 검토자의 제품 측 변이 RX-1(COMMIT의 `owner.outside()` guard 우회)을 LATQ와 HB4가 잡았다.
+  - S3는 셋이다: S3-1 lstat 예산의 시간 비례(분류 규칙), S3-2 `journal_meta` 문구, S3-3 문서 후속.
+- **결정 R31:** U2P-R-25·26·27은 CLOSED다(R25 gate CI 대기). S3-1 분류 규칙과 S3-3 문서 항목(G15 사례 문서 §20, GS11 사례 문서 §7.1과 끝 절, 경계 문서)은 U2 문서(r6d부터)가 담는다. 공개 경로 집합은 27에 S3-3 문서 2개를 더한 29다.
+- **남는 위험:** U2-OBS-2(소비자 건강 COMMIT 뒤 root 재획득 실패의 끈적한 fence)를 경계 문서의 남는 위험에 더했다. DEF-G15-R1 규칙 (i)가 U2 공개 뒤에 닫을 예정이다.
+- R25 gate `813f35b`(parent main `44fa342`, 27경로)의 원격 CI는 실패했다(run 51432264067, 아래 'R25 gate CI와 FIX-R26' 소절).
+
+### R25 gate CI와 FIX-R26
+
+경위·원인·결정은 경계 문서 'R25 gate CI와 FIX-R26' 절에 있다. 이 소절에는 행과 결과만 적는다.
+
+- **R25 gate CI(run 51432264067, 결정 R34):** core3.13은 5 failed / 32,338 passed, core3.11은 6 failed / 32,337 passed, optional은 성공이다. 실패 행은 두 Python의 `tests/ui/test_obs_aib_01_ui.py` 03·04·05·09-bridge·09-window와 core3.11의 `G04-F3-PERF-finalize-900`이다.
+- **결정 R35:** U2P-R-28은 S2(시험 rig 불일치, 제품 회귀 없음)이고, U2P-R-29는 S3 분류 A(30초 수신증 만료로 정당한 DEFERRED)다. DEF-FINALIZE-RECEIPT는 후속 S3이고 main에도 있다.
+- **작성자 제출:** FIX-R26(pA, `fix-r26/report.md` `2eed8eca…`). 시험 2개만 바뀌었고 제품 bytes는 불변이며, 경로 집합은 28이다(`spec-exact28-r26.json` `57e78e96…`).
+  - PERF 행(`G04-F3-PERF-*`)의 최종 oracle은 그대로다. 관리 작업 동안 감사 thread가 5초마다 이력을 확인한다.
+  - 두 파일 LF·CRLF는 각 73 passed다. BASE obs 5행은 CI와 같게 FAIL이고, M1·M2는 KILLED다.
+- **재확인 R1과 결정 R36:** 재확인 R1(`fix-r26/review-root-r1/report.md` `2bf56334…`)은 ACCEPTABLE S3 0이다. U2P-R-28·29는 CLOSED였고, 조건이던 R26 gate `26dfadc`(parent main `a108589`, 28경로)의 CI는 실패했다(run 51461380149, 결정 R42, 아래 'R26 gate CI와 FIX-R27' 소절).
+
+### R26 gate CI와 FIX-R27
+
+경위·원인·결정은 경계 문서 'R26 gate CI와 FIX-R27' 절에 있다. 이 소절에는 행과 결과만 적는다.
+
+- **R26 gate CI(run 51461380149, 결정 R42):** core3.11은 2 failed / 32,494 passed, core3.13은 1 failed / 32,495 passed, optional은 성공이다. 실패 행은 두 Python의 `tests/ui/test_ui_s3a_ui.py` S3A-G1-V-REAL과 core3.11의 `G17-C-076`이다.
+- **결정 R43:** U2P-R-30은 S3(시험 rig 불일치, 제품 회귀 없음)이고 FIX-R27이 고친다. U2P-R-31은 S4(CI-TIMING-OBS-04)이고 U2에서 고치지 않는다. OBS-U2-M2-ABORT는 후속 관찰이다.
+- **FIX-R27(pA, `fix-r27/report.md` `717aad2f…`, REVIEW_READY):** `fix-r27-s3a-v-real.diff`(`ec3bd2a3…`)를 적용한다. 시험 1개만 바뀌고 제품 bytes는 불변이다. 경로 집합은 29(runtime7 + 시험18 + 문서4, `spec-exact29-r27.json` `e2900b0f…`)이고, 공개는 31이다. 재확인 R1(`fix-r27/review-root-r1/report.md` `747b5b9a…`)은 ACCEPTABLE S3 2이고, 결정 R44가 U2P-R-30을 닫았다(R27 gate CI가 조건).
+- R27 gate `810bec5`(parent main `b4a340d`, 29경로)의 원격 CI는 [공개 대기]다.
+
+### 현재 상태와 남은 게이트
+
+마지막 작성자 제출은 FIX-R27(`fix-r27/report.md` `717aad2f…`, 시험 1개, 재확인 R1 ACCEPTABLE S3 2, 결정 R44)이다. 그 앞 FIX-R26(`fix-r26/report.md` `2eed8eca…`)은 재확인 R1(root 하위 에이전트, `fix-r26/review-root-r1/report.md` `2bf56334…`)이 ACCEPTABLE(OPEN S3 0)로 판정했고, 결정 R36이 U2P-R-28·29를 닫았다. 그 조건이던 R26 gate CI는 실패했다(U2P-R-30·31, 결정 R42·R43). 그보다 앞 FIX-R25(`fix-r25/report.md` `3071e66e…`)는 재확인 R1(`fix-r25/review-root-r1/report.md` `75e2655f…`)에서 ACCEPTABLE(OPEN S3 3)였고, 결정 R31이 U2P-R-25·26·27을 닫았다. 그 조건이던 R25 gate CI는 실패했다(U2P-R-28·29). 그 앞의 FIX-R24(`fix-r24/report.md` `735b480a…`)는 재확인 R1(`fix-r24/review-root-r1/report.md` `27c3dd08…`)에서 ACCEPTABLE(OPEN S3 3)이었다. FIX-R22(`fix-r22/report.md` `6ee51542…`)는 r12(`recheck-r12.md` `1889e999…`)에서 ACCEPTABLE(조건부) OPEN0이었다. U2P-R-01~04는 독립 검토 이력상 CLOSED, U2P-R-05는 r6에서 writer 중단 원인 정정이 확인돼 OPEN 집계에서 빠졌다. U2P-R-06은 r7, U2P-R-07~10·U2P-PERF-01은 r8, U2P-R-11·13·14는 r9, U2P-R-15~17은 r10, U2P-R-18은 r11, U2P-R-19~21은 r12에서 CLOSED다. U2P-R-12(S2)는 r12에서 조건부 CLOSED였다(조건: R22 gate core3.11). R22 gate `9135500`의 core3.11은 success여서(root 기록) 그 조건의 HOLD 사유는 생기지 않았지만, core3.13이 GS06-W-020에서 실패했다. sealer의 `register_chunk` commit이 U2의 `_without_root` 경로에서 `_PermitExpired`를 내 녹음 저장이 멈췄다(DELETION_HISTORY_UNAVAILABLE → STORAGE_FAILED_PARTIAL_MEDIA_PRESERVED). R21 gate `18f9ca0`의 core3.11도 G17-C-076 actor ready timeout과 C-077·078 FileExistsError 연쇄로 실패했다(core3.13 success). root는 U2를 HOLD로 되돌렸다(2026-12-23T09:06:27Z). U2P-R-23(S1)은 FIX-R23이 고쳤고 결정 R25가 CLOSED로 두었다(R23 gate `4998604` CI run 51318040331은 core3.13·optional success, core3.11 1건 실패 GS11-H-029). 그 검토에서 재분류된 U2P-R-24(S1)는 FIX-R24가 고쳤고 결정 R27이 CLOSED로 두었다. 후속 결함 DEF-U2-U24MC-SENSITIVITY·DEF-U2-PR12-ROWS(S3, 공개 비차단)와 남는 위험 셋(stop 기본 5초와 `WRITER_ACK_PENDING`, back-pressure 손실 계수, 60초 상한)은 경계 문서 'FIX-R23~R24' 절에 있고, 넷째 U2-OBS-2(소비자 건강 쓰기의 끈적한 fence)는 'FIX-R25 결과와 비작성자 재확인' 절에 있다. 결정 R28은 R23 gate CI의 GS11-H-029 실패(동시 capture에서 소유 thread 호출 수 stat 413 대 435)를 새 보류 항목 U2P-R-25로 열었고, 결정 R30이 S1·분류 B(제품 회귀 아님, 시험 oracle)로 정했다. R24 gate `e7d0aa5`의 CI(run 51366883333)는 core3.11·3.13 모두 같은 15건으로 실패했고(optional success), 결정 R29가 U2P-R-26(S1)·U2P-R-27(S2)을 열었다. 셋 다 FIX-R25(시험 쪽, 경로 집합 27)가 고쳤고 결정 R31이 닫았다. U2 공개는 R27 gate `810bec5`(parent main `b4a340d`, 29경로)의 CI [공개 대기] 성공 뒤다. 앞선 R25 gate `813f35b`(run 51432264067, 결정 R34)와 R26 gate `26dfadc`(run 51461380149, 결정 R42)의 CI는 실패했다(문서 r6d의 비작성자 검토는 ACCEPTABLE S3 5였고, 결정 R32로 r6e가 반영). 정확25 QA(`fix-r15/qa-exact25-r1`)는 정적 단계 뒤 메모리 부족으로 강제 중단됐고(RESOURCE, fleet 2026-12-22T15:01:39Z 진행 기록·15:15:32Z 자원 기록) 다시 실행하지 않았다. FIX-R16부터는 root가 정확 tree gate를 원격 CI로 돌렸다(gate 표는 경계 문서의 'FIX-R16~R22' 절, R23~R27 행 포함). 공개 SHA·같은 SHA CI는 [공개 대기]다. 문서 r6의 비작성자 검토(ACCEPTABLE S3 3)는 r6b가 반영했고, 이 판(r6k)의 확인은 별도이며, 실장비·음성·모델·vault·전원 장애 검증은 이 절 작성 시점 NOT RUN이다. **G04-F3-HOLD OPEN_S2 유지**, 해소 후보는 이 단위 공개 예정이며 공개 tree·같은 SHA CI 성공 뒤 다음 단위에서 종결 기록한다. 공개 inspector는 별도 U0 PARTIAL·UD-INSPECTOR-01 사용자 결정 대기/P1 HOLD다.
