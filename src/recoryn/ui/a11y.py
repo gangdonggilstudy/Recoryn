@@ -34,6 +34,8 @@ ANNOUNCEMENTS = {
     "FAILED": ASSERTIVE,
     # FIX1 G12R-03: a new active summary arrived (the view may be kept as it was).
     "NEW_ACTIVE_SUMMARY": POLITE,
+    # GS-P09a-FU (decisions-r9 (a)): a new machine transcript is waiting, not selected.
+    "NEW_MACHINE_RESULT": POLITE,
 }
 ACTIVATION_KEYS = (Qt.Key.Key_Return, Qt.Key.Key_Enter, Qt.Key.Key_Space)
 

@@ -174,3 +174,53 @@
 
 - 실제 GUI 표시, 화면 낭독기, Windows 실장비는 자동 검증하지 않는다.
 - 원격 제공업체 호출, 모델 다운로드, 실제 음성은 쓰지 않았다(손 대역).
+
+## GS-P09a-FU — 새 기계 결과 낭독(decisions-r9 (a))
+
+- **근거:** pA 검토 GSP09A-PA-01. 판정 `build/gs-p09-contract/decisions-r9.json` (a)안. r2는 pA 검토 R1 `build/gs-p09a-fu/review-pa-r1/report.md`와 판정 `build/gs-p09a-fu/decisions-r1.json`(PA-01~03)이다
+- **봉인:** `build/gs-p09a-fu/case-space.md`(`e767caee…`, 코드보다 먼저)와 추록 `seal-addenda.md`(A-1~A-3). r2 덧붙임 A-4~A-9는 `build/gs-p09a-fu/r2/seal-addenda.md`(r2 코드보다 먼저)다
+- **작성:** rcy-claude-pb(root r185, r2는 r205). BASE는 GS-P09a가 공개된 main `7795855`다.
+
+### 바뀐 동작
+
+- **낭독 표:** G12 표 `ui/a11y.py` `ANNOUNCEMENTS`에 `NEW_MACHINE_RESULT`(polite)를 더했다. 기존 13 항목(G12 Job 상태 12 + `NEW_ACTIVE_SUMMARY`)은 그대로다. G12 N 분모(`N_STATES` 12, 96행)도 바뀌지 않는다.
+- **낭독 조건:** 같은 세션 안에서 기계 latest 전사 revision이 새 값으로 바뀌고, 그것이 선택되지 않았으면 한 번 낭독한다.
+  - 대상은 "자동 전사 결과 안내" 칸이다. 문구는 그 안내 literal과 같다.
+  - version은 (세션, revision)이고, 초점은 옮기지 않는다.
+- **낭독하지 않는 것:**
+  - 세션에 들어가 처음 보는 상태(이미 결과가 있어도. `NEW_ACTIVE_SUMMARY`와 같음). **세션 진입은 읽기 성공 여부와 상관없이 기록을 비운다**(r2). 사이에 본 세션을 읽지 못했어도(pointers만 실패, 또는 load 전체 실패) 돌아온 세션의 첫 관측은 기록만 한다.
+  - 같은 결과의 poll 반복
+  - 선택된 새 결과
+  - 사용자의 선택 변경만으로 안내가 다시 보이는 경우
+- **같은 세션 안의 읽기 실패:** 안내만 비우고 관측 기록은 그대로다. 낭독은 0이다. 실패 중에 생긴 새 결과는 회복 poll에서 한 번 낭독한다.
+
+### 행(`tests/ui/test_gsp09a_fu_announce_ui.py`, 11행, 실제 MainWindow)
+
+| ID | 내용 | BASE |
+|---|---|---|
+| GS09AFU-01 | 미선택 새 결과 → 낭독 1건(polite, 안내 칸, 안내 literal), 초점 불변 | FAIL |
+| GS09AFU-02 | poll 3번 더 → 그대로 1건 | FAIL |
+| GS09AFU-03 | 더 새 미선택 결과 → 합 2건 | FAIL |
+| GS09AFU-04 | 선택된 새 결과 → 0건 | PASS |
+| GS09AFU-05 | V 진입·U 복귀는 0건, 그 뒤 U의 새 결과 1건 | FAIL |
+| GS09AFU-05b | V의 pointers를 읽지 못함 → U 복귀 때 그사이 결과 0건, 안내 글은 보임(r2) | PASS |
+| GS09AFU-05c | V의 load 전체를 읽지 못함(`_show_unavailable`) → U 복귀 때 0건, slot 밖 예외 0(r2) | PASS |
+| GS09AFU-06 | 선택 변경만으로 안내가 보임 → 0건 | PASS |
+| GS09AFU-07 | 읽기 실패 poll 0건·안내 ""·slot 밖 예외 0, 회복 뒤에도 1건 | FAIL |
+| GS09AFU-07b | 실패 중 생긴 결과 → 회복 poll에서 1건 더(합 2건)(r2) | FAIL |
+| GS09AFU-08 | 표 = 손 dict 14개 | FAIL |
+
+- **변이:**
+  - MA-1(낭독 없음)·MA-2(poll마다)·MA-3(글 기준)·MA-4(선택된 결과도)·MA-5(첫 관측도)·MA-6b(실패 때 안내 유지)·MA-7(assertive)은 지정 행에서 죽는다.
+  - MA-6(실패가 관측 기록을 (세션, None)으로)은 Announcer의 (generation, version, kind) 기억 때문에 등가다(추록 A-1).
+  - r2: MA-6'(실패가 기록을 비움, pA)는 GS09AFU-07b, MA-8(진입 때 기록 비우기 없음)은 GS09AFU-05b·05c에서 죽는다.
+
+### 결과(작성자, 이 PC, BASE = `7795855`)
+
+| 실행 | 결과 |
+|---|---|
+| 새 11행 후보 LF / CRLF | 11 / 11 passed |
+| 새 11행 BASE | 7 failed / 4 passed(추록 A-7 예상과 같음) |
+| 변이 9(MA-6 제외) | 모두 KILLED |
+| 관련: G-P12c slot 47, OBS-AIB-01 10, GS-P09a UI 7, content UI 3, G12 속성 7, G12 a11y UI 1,254 | 1,328 passed |
+| ruff check·format(3파일), mypy(103) | 통과 |
