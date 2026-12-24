@@ -32,6 +32,7 @@ from recoryn.domain import PCMBlock, StateConflict, ValidationError
 from recoryn.jobs import JobStore
 from recoryn.storage import ChunkWriter, Library
 from recoryn.storage import _coordination as coordination_module
+from recoryn.storage import _library_db as sql_module
 from recoryn.storage import library as library_module
 from tests.unit.test_pending_deletions import (
     FMT,
@@ -209,15 +210,23 @@ def test_retry_completes_only_after_confirmed_removal(
 
             monkeypatch.setattr(library_module, "remove_tree", partial)
         elif outcome == "metadata_commit":
-            monkeypatch.setattr(
-                library, "_connection", FailingConnection(library._connection, "DELETE FROM chunks")
-            )
+            check_native = sql_module._ConnectionLoan._check
+            failure = FailingConnection(None, "DELETE FROM chunks")
+
+            def checked(loan):
+                native = check_native(loan)
+                if loan.owner is library._sql_owner and loan.lane == "M":
+                    failure.real = native
+                    return failure
+                return native
+
+            monkeypatch.setattr(sql_module._ConnectionLoan, "_check", checked)
         before = snapshot(library, root)
         if outcome == "metadata_commit":
             with pytest.raises(ValidationError) as failed:
                 library.retry_deletion(SID, expected_generation=generation)
             assert failed.value.args == ("DELETION_METADATA_PENDING",)
-            monkeypatch.setattr(library, "_connection", library._connection.real)
+            monkeypatch.setattr(sql_module._ConnectionLoan, "_check", check_native)
             assert not (root / "sessions" / SID).exists()
             assert deleted_row(library) == (generation, "DELETE_PENDING")  # rolled back
             assert journal_generation(root) == generation
@@ -365,7 +374,20 @@ def install(library, checkpoint, reach):
 
         patch(pathlib.Path, "unlink", unlink)
     else:
-        patch(library, "_connection", _CommitProxy(library._connection, checkpoint == "C6", reach))
+        from recoryn.storage import _library_db as _sql_module
+
+        native_check = _sql_module._ConnectionLoan._check
+        proxies = {}
+
+        def checked(loan):
+            native = native_check(loan)
+            if loan.owner is library._sql_owner and loan.lane == "M":
+                if native not in proxies:
+                    proxies[native] = _CommitProxy(native, checkpoint == "C6", reach)
+                return proxies[native]
+            return native
+
+        patch(_sql_module._ConnectionLoan, "_check", checked)
     return undo
 '''
 
@@ -1054,6 +1076,22 @@ class RootHoldMeter:
     def holding(self) -> bool:
         return getattr(self.local, "depth", 0) > 0
 
+    def _is_owned(self) -> bool:
+        return self.holding()
+
+    def acquire(self, blocking: bool = True, timeout: float = -1) -> bool:
+        acquired = self.lock.acquire(blocking, timeout)
+        if not acquired:
+            return acquired
+        depth = getattr(self.local, "depth", 0)
+        if depth == 0:
+            self.local.started = time.perf_counter()
+        self.local.depth = depth + 1
+        return True
+
+    def release(self) -> None:
+        self.__exit__(None, None, None)
+
     def note_fs(self, name: str) -> None:
         # Folder walks and removal must run outside the root mutex (GC-P02).
         if threading.current_thread().name != "g05-management":
@@ -1064,11 +1102,7 @@ class RootHoldMeter:
             self.management_fs_outside += 1
 
     def __enter__(self) -> RootHoldMeter:
-        self.lock.acquire()
-        depth = getattr(self.local, "depth", 0)
-        if depth == 0:
-            self.local.started = time.perf_counter()
-        self.local.depth = depth + 1
+        self.acquire()
         return self
 
     def __exit__(self, *exc: Any) -> None:
@@ -1277,6 +1311,18 @@ def test_pending_management_never_blocks_another_recording(
             worker.join(30)
         finally:
             meter.active = False
+            (tmp_path / "perf-writer-primary.json").write_text(
+                json.dumps(
+                    {
+                        "type": type(service._writer_error).__name__
+                        if service._writer_error
+                        else None,
+                        "args": service._writer_error.args if service._writer_error else None,
+                        "capture_control": service.capture_control_state(),
+                    }
+                ),
+                encoding="utf8",
+            )
             service.stop(timeout=60)
             if worker.ident is not None:
                 worker.join(60)

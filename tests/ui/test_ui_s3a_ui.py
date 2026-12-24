@@ -151,6 +151,38 @@ class Refusal:
         setattr(store, name, refusing)
 
 
+class ClosedUnder:
+    """S3A-G1-V-REAL: the store's own read meets its connection closed underneath it.
+
+    ``store._db`` is closed as before; since U2 each ContentStore read borrows its own readonly
+    connection (``store._db`` names it only during that read), so the first ``_load`` also
+    closes the connection it was handed -- sqlite3 itself then raises ProgrammingError. The
+    real ``transcript`` is observed, not replaced: ``raised`` is the reach oracle.
+    """
+
+    def __init__(self, store: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+        self.closed_store_db: list[bool] = []
+        self.raised: list[BaseException] = []
+        store._db.close()  # the real store raises sqlite3.ProgrammingError
+        load, transcript = store._load, store.transcript
+
+        def closing_load(connection: Any, *args: Any, **kwargs: Any) -> Any:
+            if not self.closed_store_db:
+                self.closed_store_db.append(connection is store._db)
+                connection.close()
+            return load(connection, *args, **kwargs)
+
+        def observed(*args: Any, **kwargs: Any) -> Any:
+            try:
+                return transcript(*args, **kwargs)
+            except BaseException as error:
+                self.raised.append(error)
+                raise
+
+        monkeypatch.setattr(store, "_load", closing_load)
+        monkeypatch.setattr(store, "transcript", observed)
+
+
 def for_session(name: str) -> Callable[..., bool]:
     return lambda session_id, *args, **kwargs: session_id == name
 
@@ -450,11 +482,12 @@ def g1_panel(
         cand_index = panel.summary_candidates.findData(ids["cand"])
     before_status = panel.status.text()
     refusal: Refusal | None = None
+    closed: ClosedUnder | None = None
     lc_view: dict[str, Any] | None = None
     if site == "V":
         shown, shown_index = view(panel)["revision"], panel.versions.currentIndex()
         if real:
-            store._db.close()  # the real store raises sqlite3.ProgrammingError
+            closed = ClosedUnder(store, monkeypatch)
         else:
             refusal = Refusal(store, "transcript", error)
         action: Callable[[], Any] = partial(panel.versions.setCurrentIndex, 1 - shown_index)
@@ -530,6 +563,11 @@ def g1_panel(
     deliver(app, action)
     assert world.slot_errors[errors:] == []
     assert real or (refusal is not None and refusal.hits == 1)
+    if real:  # reach: the real read failed in sqlite3 itself, once, on its own connection
+        assert closed is not None and closed.closed_store_db == [True]
+        assert [(type(e), str(e)) for e in closed.raised] == [
+            (sqlite3.ProgrammingError, "Cannot operate on a closed database.")
+        ]
     assert world.raw() == snapshot
     seen = said.unreadable(announced)
     if site == "V":
