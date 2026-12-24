@@ -1267,3 +1267,55 @@ G17R-06의 작성자 수정 결과를 제출하며, 독립 검토와 최종 수�
   - 후보 LF 2/2, CRLF 2/2
   - BASE 제품에서는 2/2 FAIL이다. 연기가 해소되지 않아 `has_unknown` True로 남는다.
   - 모듈 전체 회귀는 183 passed다.
+
+### 26.1 r4 — CI 간헐 실패의 두 원인(root r213)
+
+- **증상:** 종결 후보 `bb1192a`의 CI에서 G17-R-02가 3.11·3.13 모두 `assert persisted["has_unknown"] is False`에서 True로 실패했다. STG-FU 후보 `9793644`의 3.11에서는 통과했다. CI 로그에는 진단이 없다.
+- **근거:** 판정 `build/orchestrator-resource/decision-ci-flake-r3.json`. 경우의 수는 `build/g-p08b/r4/case-space.md`(시험 수정 전 봉인)와 추록 AD-1~5(제품 수정 전 기록)다.
+- **원인 1(시험, 정당한 보수 결과): 미기록 사건 상한.**
+  - recorder는 거부 block 하나마다 `QUEUE_DROP` 사건 하나를 `_pending_events`에 쌓는다. 두 트랙이 함께 쓰고 상한은 256이다. 건강 쓰기가 성공할 때만 이 목록이 빈다.
+  - 상한을 넘으면 세부를 버리고 메모리 `detail_complete`를 False로 둔다. 계수는 그대로 센다. 그 뒤 쓰기는 `has_unknown` True다.
+  - 건강 쓰기가 성공하지 못하는 창(외부 잠금의 연기 창, 멈춘 소비자)에서 거부가 256을 넘으면 이 갈래로 간다. 두 트랙은 약 2.56초, 한 트랙은 약 5.1초 정지가 필요하다.
+  - G-P08b r1 root 검토 §4의 관찰과 같다. G-P08b 전 시험은 이 갈래를 허용했다.
+- **원인 2(제품, G-P08b 결함): health bound 거부의 오분류.**
+  - 소비자의 건강 쓰기는 `_health_input` → `_health_authority`(capture) → `_writer_intent` 순으로 간다. 의도 조회 안의 `_without_root`가 root를 다시 잡을 때, health try-only bound가 sealer의 root 보유에 거부되면 `_HealthDeferred`가 난다.
+  - `_HealthDeferred`는 `StateConflict`, 곧 `ValueError`다. 그래서 `_writer_intent`의 `except (ValueError, OSError, sqlite3.Error)`가 이를 ValidationError로 바꾸고, capture 갈래가 다시 `HISTORY_UNAVAILABLE`로 바꾼다. 결과는 `StateConflict(DELETION_HISTORY_UNAVAILABLE)`이다.
+  - 이 예외는 recorder의 닫힌 허용 목록(계약 §3.2) 밖이다. 그래서 run은 관측 unknown이 되고, 끝까지 해소되지 않아 `has_unknown` True로 남는다. 거부 0에서도 생긴다.
+  - sealer가 첫 chunk를 등록하는 때(잠금 시작 약 0.5초 뒤)와 건강 checkpoint가 겹쳐야 하므로 간헐이다. 부하가 확률을 키운다.
+- **CI 실패가 어느 원인인지:** 로그로는 가를 수 없다. 둘 다 같은 서명이다. 고친 판정은 둘을 가르는 진단을 단언 메시지에 남긴다.
+- **바뀐 것:**
+  - `src/recoryn/storage/library.py`: `_health_bound()` 술어를 두고, `_writer_intent`와 `_health_authority` capture 갈래의 넓은 except 앞에서 health bound의 `_HealthDeferred`를 그대로 내보낸다. health bound 밖에서는 예전처럼 공개 거부다. DEF-G15-R1 후보의 P와 같은 세 hunk다. health bound에서 닿는 넓은 except는 이 둘뿐이다.
+  - `tests/integration/test_append_fencing.py`(G17-R-01·02): `has_unknown` 판정을 독립 oracle로 바꿨다. 영속된 이 세션의 `QUEUE_DROP` 사건 수를 시험이 센 거부 수와 비교한다.
+    - (1) 저장 사건 ≤ 거부
+    - (2) `has_unknown`은 "저장 사건 < 거부(세부 손실)"와 같다
+    - (3) 메모리 `detail_complete`가 모두 True인 것은 세부 손실이 없는 것과 같다
+    - (4) 세부 손실이면 거부 > 256이고 영속 `detail_complete` False다
+    - (5) 관측 unknown run 0
+    - 연기 키 없음, 트랙별 계수 정확, OBSERVED는 그대로 단언한다. 실패하면 거부·저장 사건·메모리 상태·관측 unknown run을 메시지에 남긴다.
+  - `tests/integration/test_health_deferral_resolution.py`: 원인 2의 결정적 행 G08B-C-5a·5b·5c·5e·5d(g08 문서 §19.6)
+- **결과(이 PC):**
+
+- probe(scratch `build/g-p08b/r4/probes/`)는 원 시험 함수를 그대로 부르고 진단을 붙인다. 정지는 외부 잠금 안의 소비자 정지 한 번이다.
+
+| 조건 | 원 시험(`c8b9833`) | r4 시험 |
+|---|---|---|
+| 정지 없음 R01·R02 ×5 | 10/10 통과(거부 0) | 10/10 |
+| 정지 2초 ×2 | 4/4(R02 거부 175·180, 상한 아래) | 4/4(저장 사건 = 거부) |
+| 정지 3초 ×2(첫 연기 전) | R02 2/2 실패(거부 369·370, 미기록 최고 256). CI와 같은 서명 | 4/4(R02 저장 257 < 거부 373, `has_unknown` True 허용) |
+| 정지 3초 ×2(첫 연기 뒤, 연기 창 안) | R02 2/2 실패(거부 376·378, 해소 쓰기 성공 뒤 True) | 4/4(저장 256·258 < 거부 382·375) |
+
+- **원인 2 실측(다른 작업자 Recoryn 시험 4~12개가 함께 돈 부하):**
+  - 원 제품 + r4 시험의 G17-R-02 실행 70회(반복 10 + hunt 60) 가운데 3회 실패. 모두 거부 0, 관측 unknown이었다(`r4-g17r-10`, `probe-hunt-3·4`).
+  - 진단 tree(원래 예외 기록, sealer 보유 +30 ms)에서 원 제품은 11/30이 관측 unknown이었다. 원래 예외는 `_HealthDeferred`(의도 조회 안 `_without_root` 재획득)였다.
+  - 고친 제품은 같은 진단에서 0/30이었다. 18번의 `_HealthDeferred` 연기가 모두 쓰기 연기로 분류되어 해소됐다.
+  - 고친 제품의 G17-R-01·02 ×10은 20/20이었다.
+- **변이:**
+  - TM1(원 시험): 정지 3초 R02에서 실패
+  - RM1(해소 끔): 정지 없음 2/2 실패, (2)
+  - RM2(표시 없이 세부를 버림): 정지 3초 2/2, 연기 창 1/1 실패, (2)
+  - RM3(상한 8): 정지 2초 2/2 실패, (4)
+  - library 변이 MP-I·MP-C·MP-B는 g08 문서 §19.6에 있다.
+- **모듈:** 고친 제품에서 `test_append_fencing` LF 183 / CRLF 183 passed.
+- **남는 것:**
+  - CI 실패 두 건이 원인 1·2 가운데 어느 것이었는지는 확정하지 않았다(로그에 진단 없음).
+  - 미기록 사건 상한(256)은 그대로다. 사건을 합쳐 상한을 늦추는 것은 제품 변경이라 범위 밖이다.

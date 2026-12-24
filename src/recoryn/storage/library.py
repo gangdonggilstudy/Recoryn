@@ -1285,6 +1285,10 @@ class Library:
                 if bound is not None and bound.kind == "read":
                     raise  # Only the private capture fence consumes a root-contention signal.
                 raise ValidationError("Cannot verify writer deletion intent") from None
+            except _HealthDeferred:
+                if self._health_bound():
+                    raise  # G-P08b r4: a health bound's contention stays resolvable
+                raise ValidationError("Cannot verify writer deletion intent") from None
             except (ValueError, OSError, sqlite3.Error):
                 raise ValidationError("Cannot verify writer deletion intent") from None
             return (
@@ -3286,6 +3290,10 @@ class Library:
                         state = "VALID"
                     else:
                         state = "MISSING"
+                except _HealthDeferred:
+                    if self._health_bound():
+                        raise  # G-P08b r4: contention, not missing history
+                    state = "HISTORY_UNAVAILABLE"
                 except (ValueError, OSError, sqlite3.Error):
                     state = "HISTORY_UNAVAILABLE"
             else:
@@ -5951,6 +5959,11 @@ class Library:
     def _sql_outside(self) -> None:
         if self._sql_root_owned():
             raise StateConflict("ROOT_SQL_REENTRY")
+
+    def _health_bound(self) -> bool:
+        """G-P08b r4: this thread's SQL bound is a health bound (its refusal is resolvable)."""
+        bound: _SQLBound | None = getattr(self._sql_bounds, "current", None)
+        return bound is not None and bound.kind == "health"
 
     def _defer_sql_bound(self) -> BaseException:
         state: _SQLBound | None = getattr(self._sql_bounds, "current", None)
