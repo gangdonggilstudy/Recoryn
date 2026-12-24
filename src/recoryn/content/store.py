@@ -15,7 +15,7 @@ from typing import Any, NoReturn
 from uuid import uuid4
 
 from recoryn.domain import StateConflict, ValidationError
-from recoryn.jobs import AttemptRecord, JobStore
+from recoryn.jobs import AttemptRecord, ContentOrigin, JobStore, content_origins
 from recoryn.storage import Library
 from recoryn.storage import _library_db as _sql
 
@@ -267,6 +267,45 @@ def summary_is_current(summary: dict[str, Any], expected: SummarySelectionExpect
         and expected.summary_settings_key is not None
         and key == expected.summary_settings_key
     )
+
+
+def summary_freshness(
+    summary: dict[str, Any],
+    active_transcript_id: str | None,
+    requested_settings_key: str | None,
+) -> tuple[str, str | None]:
+    """GS-P09a: (freshness, reason) of a summary; the transcript axis comes first.
+
+    OUTDATED/TRANSCRIPT when there is no active transcript or the summary was built from
+    another one; then CURRENT when both settings keys exist and agree, OUTDATED/SETTINGS
+    when both exist and differ, and UNVERIFIED/KEY_MISSING when either is missing.
+    """
+    if (
+        active_transcript_id is None
+        or summary.get("transcript_revision_id") != active_transcript_id
+    ):
+        return "OUTDATED", "TRANSCRIPT"
+    key = summary.get("settings_key")
+    if key is not None and requested_settings_key is not None:
+        return ("CURRENT", None) if key == requested_settings_key else ("OUTDATED", "SETTINGS")
+    return "UNVERIFIED", "KEY_MISSING"
+
+
+def _origin(
+    jobs_present: bool, link: ContentOrigin | str | None, body: dict[str, Any]
+) -> tuple[str, str | None, str | None]:
+    """GS-P09a publisher classification (contract r4 §2.2, first matching rule wins)."""
+    if not jobs_present:
+        return "unknown", None, None
+    if isinstance(link, ContentOrigin):
+        return link.kind, link.job_id, link.attempt_id  # a Job link precedes the kind
+    if link is not None:
+        return "unknown", None, None  # a dangling link or an unknown jobs.kind
+    if "edited_segment_id" in body:
+        return "user", None, None
+    if body.get("kind") == "edited":
+        return "user_or_direct", None, None
+    return "direct", None, None
 
 
 class ContentStore:
@@ -946,6 +985,7 @@ class ContentStore:
         with self._connection_read():
             self._live(self._db, session_id)
             active_transcript, active_summary = self._selection(self._db, session_id)
+            requested = self._requested_settings(self._db, session_id)
             values = []
             for row in self._db.execute(
                 "SELECT revision_id,revision_type FROM content_revisions "
@@ -958,7 +998,124 @@ class ContentStore:
                 value["selected"] = value["revision_id"] in (active_transcript, active_summary)
                 if row[1] == "summary":
                     value["stale"] = value["transcript_revision_id"] != active_transcript
+                    value["freshness"], value["freshness_reason"] = summary_freshness(
+                        value, active_transcript, requested
+                    )
                 values.append(value)
+            return values
+
+    def content_pointers(self, session_id: str) -> dict[str, Any]:
+        """GS-P09a: active and machine-latest pointers, computed from rows (DDL 0).
+
+        The machine latest is the last complete corrected transcript a ``transcription``
+        Job published as its final result; the partial is the last checkpoint of such a
+        Job and is shown only after that latest. Streaming, diarization, edits, direct
+        creation and unknown origins never count. Without a jobs table the machine
+        values are None and ``origin_known`` is false. A Job read failure is the closed
+        ``JOB_ORIGIN_UNAVAILABLE`` (never a guessed None).
+        """
+        with self._connection_read():
+            self._live(self._db, session_id)
+            active_transcript, active_summary = self._selection(self._db, session_id)
+            rows = self._db.execute(
+                "SELECT revision_id,revision_type FROM content_revisions "
+                "WHERE session_id=? ORDER BY rowid",
+                (session_id,),
+            ).fetchall()
+            present, links = content_origins(self._db, [row[0] for row in rows])
+            loaded: dict[str, dict[str, Any]] = {}
+
+            def body(revision_id: str, revision_type: str) -> dict[str, Any]:
+                if revision_id not in loaded:
+                    loaded[revision_id] = self._load(
+                        self._db, revision_id, revision_type, checked_session=session_id
+                    )
+                return loaded[revision_id]
+
+            latest: tuple[int, str] | None = None
+            partial: tuple[int, str] | None = None
+            if present:
+                for index, (revision_id, revision_type) in enumerate(rows):
+                    link = links.get(revision_id)
+                    if (
+                        revision_type != "transcript"
+                        or not isinstance(link, ContentOrigin)
+                        or link.kind != "transcription"
+                    ):
+                        continue
+                    value = body(revision_id, revision_type)
+                    if link.link == "attempts":
+                        if value.get("complete") is True and value.get("kind") == "corrected":
+                            latest = (index, revision_id)
+                    else:
+                        partial = (index, revision_id)
+                if partial is not None and latest is not None and partial[0] < latest[0]:
+                    partial = None
+
+            def view(revision_id: str | None, revision_type: str) -> dict[str, Any] | None:
+                if revision_id is None:
+                    return None
+                value = body(revision_id, revision_type)
+                link = links.get(revision_id)
+                coverage = value.get("coverage")
+                planned = coverage.get("planned", []) if isinstance(coverage, dict) else []
+                return {
+                    "revision_id": revision_id,
+                    "job_id": link.job_id if isinstance(link, ContentOrigin) else None,
+                    "audio_revision_id": value.get("audio_revision_id"),
+                    "planned": list(planned) if isinstance(planned, list) else [],
+                }
+
+            return {
+                "session_id": session_id,
+                "origin_known": present,
+                "active_transcript": view(active_transcript, "transcript"),
+                "active_summary": view(active_summary, "summary"),
+                "machine_latest_transcript": view(latest[1] if latest else None, "transcript"),
+                "machine_latest_partial": view(partial[1] if partial else None, "transcript"),
+            }
+
+    def event_log(self, session_id: str) -> list[dict[str, Any]]:
+        """GS-P09a: content events in order with the publisher classification.
+
+        A selection is actor ``user``, cause ``selection``. A publication carries the
+        origin (Job kind, ``user``, ``user_or_direct``, ``direct`` or ``unknown``) with
+        its job and attempt IDs. A Job read failure is the closed JOB_ORIGIN_UNAVAILABLE.
+        """
+        with self._connection_read():
+            self._live(self._db, session_id)
+            events = self._db.execute(
+                "SELECT revision_id,revision_type FROM content_events "
+                "WHERE session_id=? ORDER BY event_id",
+                (session_id,),
+            ).fetchall()
+            present, links = content_origins(self._db, [row[0] for row in events])
+            loaded: dict[str, dict[str, Any]] = {}
+            values = []
+            for revision_id, event_type in events:
+                selected = event_type.startswith("select_")
+                revision_type = event_type.removeprefix("select_")
+                if selected:
+                    origin, job_id, attempt_id = None, None, None
+                else:
+                    if revision_id not in loaded:
+                        loaded[revision_id] = self._load(
+                            self._db, revision_id, revision_type, checked_session=session_id
+                        )
+                    origin, job_id, attempt_id = _origin(
+                        present, links.get(revision_id), loaded[revision_id]
+                    )
+                values.append(
+                    {
+                        "revision_id": revision_id,
+                        "revision_type": revision_type,
+                        "cause": "selection" if selected else "publication",
+                        "actor": "user" if selected else None,
+                        "origin": origin,
+                        "job_id": job_id,
+                        "attempt_id": attempt_id,
+                    }
+                )
             return values
 
     def _select(
@@ -1114,6 +1271,9 @@ class ContentStore:
             value = self._load(self._db, revision_id, "summary")
             active, _ = self._selection(self._db, value["session_id"])
             value["stale"] = value["transcript_revision_id"] != active
+            value["freshness"], value["freshness_reason"] = summary_freshness(
+                value, active, self._requested_settings(self._db, value["session_id"])
+            )
             return value
 
     def active_summary(self, session_id: str) -> dict[str, Any] | None:

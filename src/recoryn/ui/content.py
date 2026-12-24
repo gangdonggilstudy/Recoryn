@@ -61,6 +61,18 @@ _MISSING_CODES = frozenset({"CONTENT_SESSION_MISSING"})
 _NO_SESSION_TEXT = (
     "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었을 수 있습니다. 새로고침하세요."
 )
+# GS-P09a: the summary notice follows its freshness reason (CURRENT shows none). A store
+# without freshness (a minimal double) keeps the stale axis: TRANSCRIPT when stale.
+_FRESHNESS_NOTICE = {
+    "TRANSCRIPT": "이전 전사의 요약입니다. 근거는 당시 버전에 연결됩니다.",
+    "SETTINGS": "이전 요약 설정의 결과입니다. 지금 요청한 설정으로 다시 요약하면 달라질 수 있습니다.",
+    "KEY_MISSING": "요약 설정 기록이 없어 지금 설정과 같은지 확인할 수 없습니다.",
+}
+# GS-P09a: a newer machine transcript that is not the selected one. A Job read failure
+# drops only this notice; the freshness notice reads no Job table.
+_MACHINE_LATEST_NOTICE = (
+    "선택되지 않은 새 자동 전사 결과가 있습니다 · 판 목록에서 비교한 뒤 선택하세요."
+)
 
 
 # GS-P03a (G01BR-15): the transcript export's closed results, each with one fixed text on
@@ -243,6 +255,10 @@ class ContentPanel(QWidget):
         self.status = QLabel("세션을 선택하세요.")
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
+        self.machine_notice = QLabel("")
+        self.machine_notice.setWordWrap(True)
+        self.machine_notice.setAccessibleName("자동 전사 결과 안내")
+        layout.addWidget(self.machine_notice)
         self.job_status = QLabel("AI 대기 · 녹음 조작과 독립적으로 실행합니다.")
         self.job_status.setWordWrap(True)
         self.job_status.setAccessibleName("AI 작업·취소·원격 결과 상태")
@@ -477,6 +493,30 @@ class ContentPanel(QWidget):
         self._refresh_candidates(
             [item for item in listed if item.get("revision_type") == "summary"], state=state
         )
+        self._show_machine_notice(session_id)
+
+    def _show_machine_notice(self, session_id: str) -> None:
+        """GS-P09a: name a newer machine transcript that is not selected.
+
+        Any unreadable result, the closed JOB_ORIGIN_UNAVAILABLE included, is handled
+        inside this slot path: only this notice is dropped (G-P12c slot rule).
+        """
+        reader = getattr(self.store, "content_pointers", None)
+        text = ""
+        if callable(reader):
+            try:
+                pointers = reader(session_id)
+            except _UNREADABLE_ERRORS:
+                pointers = None
+            if pointers:
+                latest = pointers.get("machine_latest_transcript")
+                active = pointers.get("active_transcript")
+                if latest is not None and (
+                    active is None or active.get("revision_id") != latest.get("revision_id")
+                ):
+                    text = _MACHINE_LATEST_NOTICE
+        if self.machine_notice.text() != text:
+            self.machine_notice.setText(text)
 
     # --- summary candidates (browse != select) -------------------------------------
     def _refresh_candidates(
@@ -776,6 +816,10 @@ class ContentPanel(QWidget):
     def show_transcript(self, revision: dict[str, Any] | None) -> None:
         self._unsaved_edit = False
         self.revision = revision
+        if revision is None and self.machine_notice.text():
+            # GS-P09a: a reset or an unreadable session keeps no earlier session's notice;
+            # a successful load sets it again afterwards.
+            self.machine_notice.setText("")
         self._loading = True
         self.diarization_ranges.clear()
         for source in (revision or {}).get("coverage", {}).get("source_ranges", []):
@@ -975,8 +1019,14 @@ class ContentPanel(QWidget):
             self.review_claims.setPlainText("해당 없음")
             return
         # Revisions are immutable: within one view generation the same summary and
-        # staleness render the same evidence, so an unchanged poll rebuilds nothing.
-        key = (self.view_generation, summary["revision_id"], summary.get("stale"))
+        # freshness render the same evidence, so an unchanged poll rebuilds nothing.
+        # GS-P09a: the freshness (and its reason) is part of the key, so a new requested
+        # settings key on the same revision repaints its notice.
+        freshness = summary.get("freshness")
+        reason = summary.get("freshness_reason")
+        if freshness is None:  # a store without GS-P09a (a minimal double): stale only
+            reason = "TRANSCRIPT" if summary.get("stale") else None
+        key = (self.view_generation, summary["revision_id"], freshness, reason)
         if key == self._rendered_summary:
             return  # the same poll does not rebuild the HTML or its links (focus stays)
         self._rendered_summary = key
@@ -990,8 +1040,13 @@ class ContentPanel(QWidget):
         kind = claim_kind(summary.get("template"))
         title = _KIND_TITLE.get(kind, "AI 요약 — 미확정")
         header = [f"<p><b>{html.escape(title)}</b> · 사실성과 근거의 의미는 검토가 필요합니다.</p>"]
-        if summary.get("stale"):
-            header.append("<p><b>이전 전사의 요약입니다. 근거는 당시 버전에 연결됩니다.</b></p>")
+        notice = (
+            _FRESHNESS_NOTICE.get(reason)
+            if freshness != "CURRENT" and isinstance(reason, str)
+            else None
+        )
+        if notice is not None:
+            header.append(f"<p><b>{html.escape(notice)}</b></p>")
         if not summary.get("complete"):
             header.append("<p><b>부분 결과입니다. 처리되지 않은 범위가 있습니다.</b></p>")
         areas: dict[str, list[str]] = {TRANSCRIPT_AREA: [], REVIEW_AREA: []}
