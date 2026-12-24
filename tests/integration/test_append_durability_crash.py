@@ -167,6 +167,32 @@ def finish(*args,**kwargs):
  return original_finish(*args,**kwargs)
 library.finish_capture_health=finish
 
+# CI-TIMING-04-FIX A-2: the recorder's own health debt, seen after every worker join (before a
+# G-P08b B3 close clears it) and at every recover; plus which path closed it. In this actor
+# these calls happen only inside stop().
+def debt():
+ return bool(service._health_deferred or service._deferred_health_runs or getattr(service,'_write_deferred_runs',()))
+debt_seen=[];recover_calls=[];resolved_calls=[]
+original_join=service._join_workers
+def join_workers(*args,**kwargs):
+ value=original_join(*args,**kwargs)
+ debt_seen.append(debt())
+ return value
+service._join_workers=join_workers
+original_recover=library.recover_session
+def recover(*args,**kwargs):
+ recover_calls.append(1)
+ debt_seen.append(debt())
+ return original_recover(*args,**kwargs)
+library.recover_session=recover
+original_resolve=getattr(library,'resolve_capture_health_deferral',None)
+if original_resolve is not None:
+ def resolve(*args,**kwargs):
+  value=original_resolve(*args,**kwargs)
+  resolved_calls.append(1)
+  return value
+ library.resolve_capture_health_deferral=resolve
+
 service.start()
 for track in tracks:
  item=block(0,track=track,epoch=service.epochs[track]);assert service.submit(item)
@@ -180,7 +206,20 @@ for track in tracks:
  item=block(1,track=track,epoch=service.epochs[track]);assert service.submit(item)
  accepted.append([track,1])
 offered.set()
-if stage==13:service.stop(timeout=30)
+if stage==13:
+ result=service.stop(timeout=30)
+ if not marked:
+  # CI-TIMING-04-FIX: the checkpoint blocks inside stop() (finish_capture_health hook), so a
+  # returned stop() never reached it (e.g. a deferred try-only health write). Fail now.
+  note={'phase':'after-stop','stage':stage,'stop_result':result,'health_deferred':any(debt_seen),
+        'stop_recovered':len(recover_calls),'deferral_resolved':len(resolved_calls),
+        'worker_alive':service.worker_alive,'threads':[t.name for t in threading.enumerate()],
+        'storage_failed':service.health_snapshot()['storage_failed']}
+  target=root.parent/'no-checkpoint.json';temporary=target.with_suffix('.tmp')
+  temporary.write_text(json.dumps(note,default=str),encoding='utf-8');os.replace(temporary,target)
+  sys.stderr.write('G17-HARNESS-NO-SIGNAL '+json.dumps(note,default=str)+'\n');sys.stderr.flush()
+  faulthandler.cancel_dump_traceback_later()
+  os._exit(3)
 while True:
  assert not service.health_snapshot()['storage_failed']
  time.sleep(.01)
@@ -216,9 +255,13 @@ def checkpoint_image(checkpoints, tracks, stage):
 START_GUARD, WORK_GUARD = 120.0, 60.0
 
 
-def _checkpoint_attempt(artifact, tracks, stage):
+class HarnessNoSignal(AssertionError):
+    """CI-TIMING-04-FIX: the stage-13 actor's stop() returned without the checkpoint."""
+
+
+def _checkpoint_attempt(artifact, tracks, stage, *, child=CHILD, work_guard=WORK_GUARD):
     root, script = artifact / "library", artifact / "actor.py"
-    script.write_text(CHILD, encoding="utf-8")
+    script.write_text(child, encoding="utf-8")
     tree = Path(__file__).resolve().parents[2]
     # Windows venv python.exe is a launcher; own the actual interpreter handle.
     interpreter = getattr(sys, "_base_executable", sys.executable)
@@ -252,9 +295,26 @@ def _checkpoint_attempt(artifact, tracks, stage):
                     break
                 except (FileNotFoundError, PermissionError):
                     if phase == "start" and (artifact / "started.json").exists():
-                        phase, deadline = "work", time.monotonic() + WORK_GUARD
+                        phase, deadline = "work", time.monotonic() + work_guard
                     if time.monotonic() >= deadline or process.poll() is not None:
                         text = (artifact / "actor.log").read_text(errors="replace")
+                        note = artifact / "no-checkpoint.json"
+                        if note.exists():
+                            # The attempt directory is removed on failure: carry the note.
+                            body = note.read_text(encoding="utf-8")
+                            cause = (
+                                "[recorder health deferral observed]"
+                                if json.loads(body).get("health_deferred")
+                                else "[NO recorder health deferral: finish_capture_health was "
+                                "skipped on a non-deferred stop; check the product path]"
+                            )
+                            raise HarnessNoSignal(
+                                "HARNESS_NO_SIGNAL: stage-13 stop() returned without the "
+                                f"checkpoint {cause} (exit {process.poll()}, "
+                                f"{round(time.monotonic() - started, 1)} s): {body}"
+                                + "\n"
+                                + text[-2000:]
+                            ) from None
                         raise AssertionError(
                             (
                                 command,
@@ -600,3 +660,134 @@ def test_strict_media_faults_keep_prefix_and_never_ack_pending_handles(
     finally:
         h.io.sync_hook = None
         h.close()
+
+
+# CI-TIMING-04-FIX (U2 R26 analysis B, decision R43 U2P-R-31 follow-up): a stage-13 actor
+# whose stop() returns without the checkpoint reports and exits at once; the harness names it.
+NO_SIGNAL_KEYS = {
+    "phase",
+    "stage",
+    "stop_result",
+    "health_deferred",
+    "stop_recovered",
+    "deferral_resolved",
+    "worker_alive",
+    "threads",
+    "storage_failed",
+}
+DEFER_ANCHOR = "if stage==13:\n result=service.stop(timeout=30)\n"
+EXIT_ANCHOR = (
+    "(root.parent/'started.json').write_text(json.dumps({'pid':os.getpid()}),encoding='utf-8')\n"
+)
+FINISH_HOOK = "library.finish_capture_health=finish\n"
+DEFERRAL_OBSERVED = "[recorder health deferral observed]"
+NO_DEFERRAL = "[NO recorder health deferral: finish_capture_health was skipped"
+# A-2 G17-NS-06: a real write deferral that stop() itself closes. With the G-P08b product the
+# stop path B3 (_resolve_closing) closes it (B1 is disabled first); without it, the U2 path
+# sets the same direct flags as the CI path (_drain/worker) and stop() recovers it.
+B3_PRODUCT = hasattr(RecordingService, "_resolve_closing")
+WRITE_DEFERRAL = (
+    "from recoryn.storage.library import _HealthDeferred\n"
+    "service._next_resolve_attempt=float('inf')\n"
+    "service._defer_health(_HealthDeferred('HEALTH_WRITE_DEFERRED'))\n"
+    if B3_PRODUCT
+    else "service._health_deferred=service._defer_marker_pending=True\n"
+)
+
+
+def _child_with(anchor, before="", after=""):
+    assert CHILD.count(anchor) == 1
+    return CHILD.replace(anchor, before + anchor + after)
+
+
+def _no_signal(tmp_path, tracks, child):
+    """One stage-13 attempt that must end as HarnessNoSignal; the shared literal checks."""
+    artifact = tmp_path / "attempt"
+    artifact.mkdir()
+    started = time.monotonic()
+    with pytest.raises(HarnessNoSignal) as caught:
+        _checkpoint_attempt(artifact, tracks, 13, child=child, work_guard=20.0)
+    elapsed = time.monotonic() - started
+    message = str(caught.value)
+    assert message.startswith("HARNESS_NO_SIGNAL: stage-13 stop() returned without the checkpoint")
+    assert "(exit 3, " in message
+    note = json.loads((artifact / "no-checkpoint.json").read_text(encoding="utf-8"))
+    assert set(note) == NO_SIGNAL_KEYS
+    assert (
+        note["phase"],
+        note["stage"],
+        note["worker_alive"],
+        note["threads"],
+        note["storage_failed"],
+    ) == ("after-stop", 13, False, ["MainThread"], False)
+    assert note["stop_result"]["state"] == "FINALIZED"
+    assert note["stop_result"]["chunk_count"] == 2 * tracks
+    assert elapsed < 20.0
+    assert not (artifact / "ready.json").exists()
+    return message, note
+
+
+@pytest.mark.parametrize("tracks", [2, 1], ids=["G17-NS-01", "G17-NS-02"])
+def test_stage13_stop_without_checkpoint_is_harness_no_signal(tmp_path, tracks):
+    """G17-NS-01/02: the recorder's own deferral path (probe B) runs once before stop()."""
+    child = _child_with(DEFER_ANCHOR, before="service._defer_health()\n")
+    message, note = _no_signal(tmp_path, tracks, child)
+    assert (note["health_deferred"], note["stop_recovered"], note["deferral_resolved"]) == (
+        True,
+        1,
+        0,
+    )
+    assert DEFERRAL_OBSERVED in message
+    assert NO_DEFERRAL not in message
+
+
+def test_g17_ns_05_skipped_finish_without_deferral_is_not_a_deferral(tmp_path):
+    """G17-NS-05 (A-2, reviewer mutant PB-P1 shape): finish never runs and nothing deferred."""
+    assert CHILD.count(FINISH_HOOK) == 1
+    child = CHILD.replace(
+        FINISH_HOOK, "library.finish_capture_health=lambda *a,**k:k['expected_health_version']\n"
+    )
+    message, note = _no_signal(tmp_path, 2, child)
+    assert (note["health_deferred"], note["stop_recovered"], note["deferral_resolved"]) == (
+        False,
+        1,
+        0,
+    )
+    assert NO_DEFERRAL in message
+    assert DEFERRAL_OBSERVED not in message
+
+
+def test_g17_ns_06_write_deferral_closed_inside_stop_is_a_deferral(tmp_path):
+    """G17-NS-06 (A-2): a real write deferral closed by stop() (G-P08b B3, else U2 recover)."""
+    child = _child_with(DEFER_ANCHOR, before=WRITE_DEFERRAL)
+    message, note = _no_signal(tmp_path, 2, child)
+    closed_by = (0, 1) if B3_PRODUCT else (1, 0)
+    assert (note["health_deferred"], (note["stop_recovered"], note["deferral_resolved"])) == (
+        True,
+        closed_by,
+    )
+    assert DEFERRAL_OBSERVED in message
+    assert NO_DEFERRAL not in message
+
+
+def test_g17_ns_03_control_still_reaches_the_checkpoint(tmp_path):
+    """G17-NS-03: without the deferral the stage-13 checkpoint is ready as before."""
+    artifact = tmp_path / "attempt"
+    artifact.mkdir()
+    _, value = _checkpoint_attempt(artifact, 2, 13, work_guard=20.0)
+    assert value["stage"] == 13 and value["worker_alive"] is False
+    assert not (artifact / "no-checkpoint.json").exists()
+
+
+def test_g17_ns_04_other_actor_failure_keeps_the_generic_report(tmp_path):
+    """G17-NS-04: any other non-zero exit is not classified as a missing harness signal."""
+    artifact = tmp_path / "attempt"
+    artifact.mkdir()
+    child = _child_with(EXIT_ANCHOR, after="raise SystemExit(2)\n")
+    with pytest.raises(AssertionError) as caught:
+        _checkpoint_attempt(artifact, 1, 13, child=child, work_guard=20.0)
+    assert not isinstance(caught.value, HarnessNoSignal)
+    command, phase, seconds, poll, text = caught.value.args[0]
+    assert (phase, poll) == ("work", 2)
+    assert "HARNESS_NO_SIGNAL" not in str(caught.value)
+    assert not (artifact / "no-checkpoint.json").exists()

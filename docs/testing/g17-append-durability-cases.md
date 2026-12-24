@@ -1194,3 +1194,62 @@ G17R-06의 작성자 수정 결과를 제출하며, 독립 검토와 최종 수�
 - 17b(batch) stage 14는 이 단위 밖이다.
 - 실제 전원 차단에서 디렉터리 entry·파일 생성 순서가 어떻게 남는지는 외부 게이트다. stage 14는 프로세스 kill만 다룬다.
 - U2 공개 HEAD에서 이 시험 파일이나 `chunks.py`가 바뀌면 다시 대조한다.
+
+## 25. CI-TIMING-04-FIX — stage-13 "하네스 신호 없음"의 진단과 분류
+
+- **근거:** U2 R26 분석 `build/g04-f3-hold-u2-ci-r26/analysis-root/report.md`(`7e53561b…`) §B, 결정 R43(U2P-R-31 → CI-TIMING-OBS-04 후속)
+- **작성:** rcy-claude-p9(root 배정 r179, r2는 r184).
+  - 봉인은 `build/ci-timing-04-fix/case-space-sealed.md`(`c437382c…`, 2026-12-24T01:57:03Z)다.
+  - 추록 A-1과 A-2(`r2/seal-addendum-a2.md` `f0b2121b…`, pB 검토 R1 PB-CT04-01과 판정 `decisions-r1.json`)를 각각 코드보다 먼저 썼다.
+- **BASE:** U2 R27 정확 tree gate `810bec5` + G17-C-STAGE14 후보. 관련 6파일은 `813f35b`와 blob이 같다.
+- **바꾼 것:** 이 시험 파일(CHILD actor, 하네스 `_checkpoint_attempt`, 새 6행)과 이 절이다. 제품 bytes는 0이다.
+
+### 25.1 결함과 동작
+
+- **결함:** stage-13 checkpoint는 `library.finish_capture_health` hook 한 곳에서만 발동한다. U2의 try-only 건강 쓰기가 유예되면 `_drain`이 그 호출을 건너뛴다. 그러면 `service.stop()`은 보류 복구 뒤 정상 FINALIZED로 돌아오는데, actor는 stop 뒤 무한 루프에 남는다. 하네스는 WORK_GUARD 60 s 뒤 "phase work, poll None"으로 실패했고, 원인이 보이지 않았다(CI 3.11 G17-C-076).
+- **actor:**
+  - 정상 경로에서는 checkpoint가 stop() 안에서 영원히 멈춘다. 그래서 stop()이 돌아오고 `marked`가 거짓이면 checkpoint가 없었던 것이다.
+  - 이때 actor는 `no-checkpoint.json`을 쓴다. key 9개는 `phase`·`stage`·`stop_result`·`health_deferred`·`stop_recovered`·`deferral_resolved`·`worker_alive`·`threads`·`storage_failed`다.
+  - 이어서 stderr에 `G17-HARNESS-NO-SIGNAL` 줄을 쓰고 `os._exit(3)`으로 끝낸다.
+- **`health_deferred`(추록 A-2):** stop() 동안 recorder에 실제 건강 보류(부채)가 있었는지다.
+  - CHILD가 worker join이 반환될 때마다와 `recover_session`에 들어갈 때마다 `_health_deferred`·`_deferred_health_runs`·`_write_deferred_runs`(G-P08b)를 보고, 하나라도 참이었으면 참이다.
+  - join 직후에 보므로 G-P08b의 B3가 보류를 닫아 표시를 지우기 전이다.
+  - 보류 없이 finish만 빠진 회귀는 recover가 불려도 거짓이다.
+  - `stop_recovered`는 `recover_session` 호출 수, `deferral_resolved`는 `resolve_capture_health_deferral` 정상 반환 수(없으면 0)다.
+- **하네스:**
+  - ready.json 없이 끝났을 때 `no-checkpoint.json`이 있으면 `HarnessNoSignal`(`AssertionError` 하위)을 낸다.
+  - 메시지는 `HARNESS_NO_SIGNAL: stage-13 stop() returned without the checkpoint` 뒤에 원인 조각을 붙이고 진단을 싣는다. 조각은 둘 중 하나다.
+    - `[recorder health deferral observed]`
+    - `[NO recorder health deferral: … check the product path]`
+  - 그 밖의 실패는 지금과 같은 튜플이다.
+
+### 25.2 행(새 6, 기존 128 그대로)
+
+| ID | 입력 | 기대 |
+| --- | --- | --- |
+| G17-NS-01 | tracks 2, stage 13, stop 전 `_defer_health()`(R26 probe B 방식) | `HarnessNoSignal`, 조각 observed.<br>진단 key 9개, `phase` after-stop, `worker_alive` False, `threads` `["MainThread"]`.<br>(`health_deferred`, `stop_recovered`, `deferral_resolved`) = (True, 1, 0).<br>`stop_result` FINALIZED·chunk 4, 종료 코드 3, 20 s 안, ready.json 없음 |
+| G17-NS-02 | tracks 1, 같은 주입 | 같고, chunk 2 |
+| G17-NS-03 | tracks 2, stage 13, 주입 없음 | READY(지금과 같음), 진단 파일 없음 |
+| G17-NS-04 | tracks 1, `started.json` 직후 `SystemExit(2)` | 기존 튜플(phase work, poll 2), `HARNESS_NO_SIGNAL` 아님 |
+| G17-NS-05 | tracks 2, hook 설치 줄을 finish를 실행하지 않는 대역으로 바꿈(보류 없음, 검토 변이 PB-P1 모양) | `HarnessNoSignal`, 조각 NO.<br>(False, 1, 0), FINALIZED·chunk 4, 나머지는 NS-01과 같음 |
+| G17-NS-06 | tracks 2, stop 안에서 닫히는 실제 쓰기 보류.<br>G-P08b 제품이면 B1을 막고 `_defer_health(_HealthDeferred('HEALTH_WRITE_DEFERRED'))`.<br>아니면 CI 경로의 직접 표시(`_health_deferred`·`_defer_marker_pending`) | `HarnessNoSignal`, 조각 observed, `health_deferred` True.<br>닫는 경로는 G-P08b면 (`stop_recovered`, `deferral_resolved`) = (0, 1), U2면 (1, 0).<br>FINALIZED·chunk 4 |
+
+### 25.3 결과(작성자 r2, `git archive 810bec5` + 후보, L34)
+
+| 실행 | 결과 |
+| --- | --- |
+| 새 6행 LF × 3 / CRLF | 6 passed × 4(약 6 s) |
+| 새 6행, G-P08b r2 제품 overlay LF / CRLF | 6 passed / 6 passed. probe 진단에서 NS-06은 (True, 0, 1)이다 |
+| 모듈 후보 LF / CRLF | 134 passed / 134 passed |
+| 모듈 후보, G-P08b overlay LF | 134 passed |
+| BASE(G17-C-STAGE14 후보) 수집 | 128(r1 보고의 122는 `810bec5` 자체 시험 파일의 수였다) |
+| MT-1(계속 루프) / MT-2(진단 무시) / MT-3(종료 코드 0) / MT-4(`health_deferred` 뺌) | 모두 NS-01·02·05·06 실패 |
+| MT-5(모든 비0 종료를 신호 없음으로) | NS-04 실패 |
+| MT-6(`health_deferred`를 A-1 정의로) | NS-05 실패. G-P08b overlay에서는 NS-05·06 실패 |
+| MT-7(진단을 쓰는 시점의 관측식으로) | NS-01·02·06 실패(U2·G-P08b 모두) |
+| MT-8(조각이 항상 observed) | NS-05 실패 |
+| 검토 변이 PB-P1(제품, 보류 없이 finish 건너뜀) × NS-03·C-037·C-076 | 세 행 모두 실패. 모두 `HarnessNoSignal`이고, 진단 `health_deferred` false·`stop_recovered` 1, 조각 NO |
+| ruff check·format | 통과 |
+
+- 이 단위는 그 경우의 진단과 분류만 바꾼다. 행은 여전히 실패로 남는다(통과 처리 아님).
+- 다른 지점에서 checkpoint를 대신 발동하는 방식은 범위 밖이다. G-P08b의 B3 경로에서도 hook이 불리지 않아 "신호 없음"이 남는다(pB O-2, 공개 순서에 따라 root 결정).
