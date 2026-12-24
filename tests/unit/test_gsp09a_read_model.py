@@ -117,6 +117,47 @@ def raw_revision(w: World, body: dict[str, Any], revision_type: str = "transcrip
         db.commit()
 
 
+def old_edit_row(w: World, parent: str) -> str:
+    """An edit body as written before GS-P09b: kind edited, no edited_segment_id.
+
+    GS-P09b (decisions-r5 A-7): edit_segment now writes edited_segment_id, so an old edit
+    row is inserted by hand. The GS-P09a meaning (old edit row -> user_or_direct) is kept.
+    """
+    revision = other_id()
+    raw_revision(
+        w,
+        {
+            "schema_version": 1,
+            "revision_id": revision,
+            "session_id": S,
+            "kind": "edited",
+            "segments": [
+                {
+                    "segment_id": "a",
+                    "start_ms": 0,
+                    "end_ms": 10,
+                    "text": "edited",
+                    "speaker": None,
+                    "provenance": "user_assertion",
+                    "track_id": None,
+                    "timing_quality": "unverified",
+                }
+            ],
+            "parent_revision_id": parent,
+            "complete": True,
+            "coverage": {
+                "schema_version": 1,
+                "planned": ["a"],
+                "completed": ["a"],
+                "failed": [],
+                "missing": [],
+            },
+            "audio_revision_id": None,
+        },
+    )
+    return revision
+
+
 # PI-3 (sealed oracle): read-model output carries no local path, folder name, endpoint or
 # API-key-shaped string. The list is written by hand.
 SECRET_SHAPES = ("api_key", "sk-", "Bearer ", "http://", "https://", ":\\", "\\\\")
@@ -429,11 +470,14 @@ def test_e05_candidate_selection(tmp_path: Path) -> None:
 
 
 def test_e06_old_edit_row(tmp_path: Path) -> None:
-    """GS09A-E-06: an edit today has no new field; kind edited without a link."""
+    """GS09A-E-06: an old edit row (no new field, kind edited) without a link (A-7)."""
     with world(tmp_path) as w:
         c1 = w.content.create_transcript(S, SEGMENTS)
-        e1 = w.content.edit_segment(S, c1, "a", "edited", expected_active=c1)
+        e1 = old_edit_row(w, c1)
         assert w.content.event_log(S)[-1] == publication(e1, "transcript", "user_or_direct")
+        # GS-P09b A-12: a real edit_segment result carries edited_segment_id -> "user".
+        e2 = w.content.edit_segment(S, c1, "a", "edited again", expected_active=c1)
+        assert w.content.event_log(S)[-1] == publication(e2, "transcript", "user")
 
 
 def test_e07_direct_create(tmp_path: Path) -> None:
@@ -601,12 +645,16 @@ def test_j0_05_no_checkpoint_table(tmp_path: Path) -> None:
     with world(tmp_path) as w:
         a = w.attempt("transcription")
         r1 = w.publish(a)
-        e1 = w.content.edit_segment(S, r1, "a", "edited", expected_active=r1)
+        e1 = old_edit_row(w, r1)  # an old edit row by hand (A-7)
         with closing(w.raw()) as db:
             names = {
                 row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")
             }
+            events = db.execute(
+                "SELECT COUNT(*) FROM content_events WHERE revision_id=?", (e1,)
+            ).fetchone()[0]
         assert "jobs" in names and "job_checkpoints" not in names
+        assert events == 1  # A-12: the hand row writes its content_events row
         assert origins(w, [r1, e1]) == (
             True,
             {r1: (a.job_id, a.attempt_id, "transcription", "attempts")},

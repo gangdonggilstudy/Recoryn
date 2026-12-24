@@ -219,6 +219,25 @@ def announcement_text(kind: str, job: Any) -> str:
     return text
 
 
+# GS-P09b: diarization copies these facts of its source revision (never its producer).
+_COPIED_FIELDS = (
+    "language",
+    "language_detected",
+    "confidence_availability",
+    "segment_sources",
+    "edited_segment_id",
+)
+
+
+def _diarization_producer(snapshot: object) -> dict[str, str]:
+    """The diarization producer; the label is the first 12 hex of the snapshot digest."""
+    producer = {"provider_id": "sherpa_onnx"}
+    digest = getattr(snapshot, "artifact_digest", None)
+    if isinstance(digest, str) and len(digest) == 64 and set(digest) <= set("0123456789abcdef"):
+        producer["model_label"] = digest[:12]
+    return producer
+
+
 class OwnedSTT:
     """Creates one LocalSTTProcess per Job attempt from the lease's plan (G11 5.1).
 
@@ -1092,6 +1111,7 @@ class DesktopAI:
             if preparation_cancel.is_set():
                 raise StateConflict("CANCELLED")
             snapshot = self._diarization_snapshot(config)  # strict: manifest/models/licenses
+            producer = _diarization_producer(snapshot)  # GS-P09b: this snapshot's digest
             evidence = self._model_evidence(snapshot)
             if evidence is None:
                 return confirmation_status(snapshot)  # not admitted, nothing loaded
@@ -1158,6 +1178,9 @@ class DesktopAI:
                         audio_revision_id=revision.get("audio_revision_id"),
                         coverage=coverage,
                         expected_transcript_version=expected_version,
+                        producer=producer,
+                        # GS-P09b: copy the source's facts; segment IDs do not change.
+                        **{key: revision[key] for key in _COPIED_FIELDS if key in revision},
                     )
 
             if not service.runner.submit(job.job_id, task):
