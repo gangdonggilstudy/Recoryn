@@ -1660,3 +1660,137 @@ HEAVY 범위는 `test_seal_mutex.py`·`test_append_fencing.py`·`test_library_db
 - **stall 세 가지:** 지금 관리 경로에서는 닿지 않는다(판독). FR-18b가 helper 경계에서 고정한다.
 - **r2 재실행 범위:** 기존 변이 14는 r2 bytes에서 span 1회만 정적으로 확인했다. 전체 재실행은 HEAVY다.
 - 실장비·느린 디스크·실제 CLI 장시간 검증은 하지 않았다.
+
+## 21. U2-FOLLOWUP-S3 — U24 정체 행 보강과 journal_meta 주석
+
+이 절은 U2-FOLLOWUP-S3(작성 rcy-claude-pb, 시험만, 제품 bytes 0)의 경우의 수 기록 둘을 봉인 순서대로 바이트 그대로 잇는다(두 원문 모두 작성자가 쓴 LF 파일이다). 이 단위는 §19 'FIX-R23~R24와 비작성자 검토' 소절이 남긴 후속 결함 DEF-U2-U24MC-SENSITIVITY(결정 R27 S3-2)·DEF-U2-PR12-ROWS(결정 R27 S3-3)와 DEF-U2-DHR-COMMENT(결정 R32 O7)를 닫는다. 공개 생성기가 더한 것은 이 머리말과 각 원문 앞의 `### … 원문` 제목뿐이다. 검토자는 이 이은 절이 아니라 아래 원본 파일을 보았다. 비작성자 검토(rcy-claude-p9, ACCEPTABLE S3 0)가 두 원본의 sha를 적었다. 원문의 `#`·`##` 제목과 §0~§6, P-1.1·P-1.2는 원문 자신의 번호이고 이 문서의 절 번호가 아니다. 후보 시험의 주석이 가리키는 `build/u2-followup-s3/case-space.md` §2는 아래 봉인 원문의 §2다. 원문이 가리키는 `build/…` 경로와 상대 경로(`runs/…`, `probe/…`, `candidate/…`, `tools/…`, `fix-r24/…`)는 작업 기록이며 저장소에 없다. 봉인 §5의 MS-FENCE 기대는 P-1.1에 따라 U24-SR만으로 읽고, 봉인 §6의 더한 이름에는 P-1.2의 `STALLED`가 더해진다. 행 분모는 `tests/integration/test_append_fencing.py` 183 → 185(U24-SR·SG)이고 `tests/integration/test_deletion_history_races.py`는 그대로다. 결과와 검토 원문은 `docs/reviews/u2-followup-s3-review.md`에 있다.
+
+- 봉인(case-space.md): `build/u2-followup-s3/case-space.md` SHA256 `0843a1837a40f8bf05b67f605629013003f709f778056b994cada17e1e5c7193`. 봉인 기록 `case-space-seal.txt`(SHA256 `9c43bab63caa85b37d5adf84d53585f2aa72dadee8baba2ad01830e8ef5e3e77`): 2026-12-24T11:42:23Z, 후보 파일 0.
+- 봉인 뒤 관측 P-1(case-space-post-1.md): `build/u2-followup-s3/case-space-post-1.md` SHA256 `f2805e50766c13dc05f93cf53f9bf6b288d86cf4c4d82dabee571edb23b614d5`. 봉인 기록 없음. 제목에 '실행 뒤, 봉인 `case-space.md` `0843a183`은 그대로'라 적혀 있고, 본문은 변이 실행(`runs/mut-*`) 뒤의 관측이라 적었다.
+
+### 봉인(case-space.md) 원문
+
+# U2-FOLLOWUP-S3 경우의 수(봉인, 시험 변경 전)
+
+- **작성:** rcy-claude-pb(root 배정 r225, 작성자). 비작성자 검토는 root가 배정한다. 제품 bytes는 0이다.
+- **근거:**
+  - **DEF-U2-U24MC-SENSITIVITY:** `build/g04-f3-hold-u2-scope/decision-r27.json` S3-2, `build/g04-f3-hold-u2-implementation/fix-r24/review-root-r1/report.md` `27c3dd08…` §4 S3-2
+  - **DEF-U2-PR12-ROWS:** decision-r27 S3-3, 같은 재확인 §4 S3-3·§5, 검토자 probe `fix-r24/review-root-r1/tools/test_review_r24_probe.py` `ab041ab4…`(PR-1·PR-2)
+  - **DEF-U2-DHR-COMMENT:** `decision-r32.json` O7, `fix-r25/review-root-r1/report.md` `75e2655f…` S3-2
+- **기준:**
+  - tree: `c8b9833` + G-P08b r4 파일(`library.py` `85ba5ef2`, `test_append_fencing.py` `eae2fddc`, `test_health_deferral_resolution.py` `c3e3230d`)
+  - 바꿀 파일 두 개:
+    - `tests/integration/test_append_fencing.py`: G-P08b r4 판 `eae2fddc`
+    - `tests/integration/test_deletion_history_races.py`: `c8b9833` 판 `f2a4c132`(main `7795855`와 같고, r4가 바꾸지 않음)
+- **범위:** U24-M·C의 helper, 새 행 둘(U24-SR·SG)과 그 helper, journal_meta 주석 한 줄. 다른 행과 제품은 바꾸지 않는다.
+
+## 0. 봉인 전 관측(기준 tree, `runs/obs-base`, `runs/rv-base`, `runs/u24-base`; 후보 없음)
+
+- **검토자 probe(PR-1·PR-2·PR-3):** 3 passed. U24 행 7개도 7 passed.
+- **PR-1 지점(첫 capture registration의 `SELECT descriptor FROM chunks WHERE chunk_id`):** registration 연결이 거래 안이다(`library._db.in_transaction` True, 두 번 다).
+- **두 지점의 정체 뒤(`_ADMISSION_LIMIT` 0.4, slice 0.1, 보유 1.5 s):**
+  - 원인 사슬은 `_AdmissionStalled('REGISTRATION_ADMISSION_STALLED')` 하나다.
+  - `_sql_fenced`에 세션 없음, catalog 행 0
+  - 고리는 [(admission, root|gate, stalled, ≈0.40 s)]
+  - 회복은 adopted 1, recovered 1, quarantined 0이다.
+  - stop 예외는 SR이 `STORAGE_FAILED_PARTIAL_MEDIA_PRESERVED`, SG가 `STOP_REQUIRES_ACTIVE_SESSION`이었다. 이 값은 행의 대상이 아니다(검토자 probe처럼 `RecordingError`만 허용한다).
+- **U24-M의 D 대기:** 평소 **5.362 s**, sealer의 `ChunkWriter.seal`을 0.6 s 늦춘 느린 host 모형에서 **4.772 s**다.
+
+## 1. DEF-U2-U24MC-SENSITIVITY
+
+- **공백:**
+  - `u24_precommit`은 느린 COMMIT이 시작된 뒤 0.1 s를 쉬고 block 1을 submit한다. 그래서 D 대기 = 5.5 s − (0.1 s + writer·sealer 지연)이다.
+  - 단언은 `any(seconds >= 4.0)`뿐이고, warning 단언은 "5.0 이상일 때만"이다.
+  - 느린 host(§0의 4.77 s)에서는 R23처럼 capture에 5 s 예산을 두는 제품에서도 행이 통과한다. 판별력을 잃는 것이다.
+- **고침(정체를 사건에 묶음):**
+  - `u24_slow_commit`에 선택 인자 `pin`(Event)을 둔다. 기본 None이면 지금과 같다(U24-L과 검토자 PR-3은 그대로).
+  - `pin`이 주어지면 정체하는 COMMIT은 `began` 뒤 `pin`을 최대 10 s 기다린 다음 `stall`초 잔다.
+  - `u24_precommit`은 block 0의 두 등록 뒤에 coordinator의 `request`를 감싼다. 첫 capture 요청이 만들어지면 `pin`을 세운다. 감싸기는 끝나면 되돌린다.
+  - 그러면 capture의 D 대기는 host 속도와 무관하게 요청 직후부터 약 5.5 s다.
+- **단언(손 literal과 관계):**
+  - 전제: `pin`이 세워졌다(정체가 capture 요청에 묶였다).
+  - `max(seconds) >= 5.0`(판정 r27의 값). 옛 `any(seconds >= 4.0)`를 함의하므로 더 엄격하다.
+  - `REGISTRATION_ADMISSION_WAIT point=D outcome=acquired` warning을 조건 없이 단언한다(`_PUBLICATION_WARN_SECONDS` 5.0). 옛 조건부 단언보다 엄격하다.
+  - 나머지 단언(mgmt ok, FINALIZED, frame 24, chunk 6, stalled 없음)은 그대로다.
+- **"`max >= 5.0`만 넣기"를 택하지 않은 이유:** 느린 host에서는 행이 조용히 통과하는 대신 실패하게 된다(CI 간헐 실패). 사건 고정이 판정의 두 번째 선택지("정체 시작 직후 submit")를 더 엄밀하게 한 것이다.
+
+## 2. DEF-U2-PR12-ROWS: 새 행 G04-HU2-U24-SR · U24-SG
+
+| ID | 입력(검토자 PR-1·PR-2와 같음) | 전제 |
+|---|---|---|
+| U24-SR | `_ADMISSION_LIMIT` 0.4, slice 0.1. 첫 capture registration의 catalog SELECT에서 JUMP + 다른 thread가 root를 1.5 s 보유 → 거래 중 root 재획득 정체 | 그 지점에서 registration 연결이 거래 안(`in_transaction` True) |
+| U24-SG | 같은 상한. capture 요청 생성 때 JUMP + gate dict 잠금 1.5 s 보유 → gate 정체 | 그 지점에서 발화(1회) |
+
+- **기대(손 literal, 두 행 공통, point만 다름):**
+  - 원인 사슬에 `StateConflict("REGISTRATION_ADMISSION_STALLED")`가 있고 `sqlite3.OperationalError`는 없다.
+  - `_sql_fenced`에 `"s"`가 없다(COMMIT 시도 없음).
+  - 보유 thread가 끝나고, stop은 `RecordingError`를 허용한다.
+  - coordinator `_requests`·`_proofs` 비어 있음, `_active` None
+  - 고리 마지막 = (admission, `root`|`gate`, stalled)
+  - `REGISTRATION_ADMISSION_WAIT` warning 정확히 1줄, `point=<point> outcome=stalled seconds=\d+\.\d{3}`
+  - catalog 행 0
+  - 회복 `(adopted, recovered, quarantined) == (1, 1, 0)`, `INVALID_` warning 없음
+    - 두 트랙 block 0 = chunk 2개다. 첫 chunk는 봉인·게시 뒤 등록이 정체해 catalog 밖 bundle이 되고, adopt된다. 둘째는 sealer `failed` 뒤 abort되어 staging이 남고, recover된다.
+    - 검토자 probe의 `≥ 1`보다 엄격하다. §0 관측과 같다.
+- **helper:**
+  - `u24_jump_rig`의 `fire()`가 `events["in_transaction"] = library._db.in_transaction`을 기록한다. 기존 행은 이 값을 읽지 않는다.
+  - 새 helper `u24_stall`과 새 시험 함수 `test_capture_admission_stall_points`(id `G04-HU2-U24-SR`·`-SG`)를 둔다. `test_capture_admission_waits`와 `U24_CASES`는 그대로다.
+
+## 3. DEF-U2-DHR-COMMENT
+
+- `HISTORY_EXACT` 위 주석의 "journal_meta is its os.stat/os.lstat of deletion-journal entries"를 "of the deletion-journal directory and its entries"로 바꾼다.
+- 필터 `"deletion-journal" in path`는 디렉터리 자체도 센다. 주석만 바꾸므로 AST가 같아야 한다.
+
+## 4. 행·분모
+
+- **`test_append_fencing.py`:** 183 → **185**(U24-SR·SG)
+- **`test_deletion_history_races.py`:** 행 수 그대로
+
+## 5. 변이(scratch tree만, 정확히 한 번 편집)
+
+| ID | 대상 | 변이 | 기대 |
+|---|---|---|---|
+| MU-5S | `library.py` | `_ADMISSION_LIMIT = 60.0` → `5.0`(R23처럼 capture 대기 5 s) | 후보: U24-M·C가 평소·느린 sealer 모두 실패. BASE(r4 시험): 평소는 실패, **느린 sealer(0.6 s)에서는 통과**(§1 공백의 실측) |
+| MS-RT | `library.py` | `_acquire_sql_root`의 capture 갈래를 끔(등록 deadline 갈래로) | U24-SR 실패(기존 U24-R도) |
+| MS-GT | `library.py` | `_sql_gate`의 capture 갈래를 끔 | U24-SG 실패(기존 U24-G도) |
+| MS-FENCE | `library.py` | `_sql_section` except의 fence 조건에서 `state.view.commit_attempted`를 뺌(예외면 늘 fence) | U24-SR·SG 실패(`"s" not in _sql_fenced`) |
+| MS-POINT | `library.py` | gate의 admission 기록 point를 `"root"`로 | U24-SG 실패(고리·warning point) |
+
+- 묶음은 MU-5S 4회(후보·BASE × 평소·느린 sealer) + 나머지 4 = 8회로, L35의 10 초과가 아니다.
+- 느린 sealer는 scratch 전용 plugin(`probe/u2fs3_slow_seal.py`, `-p`)이 `ChunkWriter.seal` 앞에 0.6 s를 넣는다.
+
+## 6. 실행 계획(L35: 시작 직전 RAM·commit ≥ 6 GB, 한 번에 하나)
+
+- U24 행 9개: LF 3회, CRLF 1회
+- `test_append_fencing.py` 모듈 LF·CRLF(185)
+- `test_deletion_history_races.py` 모듈 LF·CRLF
+- 느린 sealer plugin × U24-M·C(후보·BASE)
+- §5 변이 8회
+- ruff check·format(두 파일, tree 안)
+- AST 대조(기준 → 후보)
+  - fencing: 바뀐 이름이 `u24_slow_commit`·`u24_jump_rig`·`u24_precommit`뿐이고, 더한 것은 `U24_STALL_CASES`·`u24_stall`·`test_capture_admission_stall_points`
+  - races: AST 같음
+- 제품 bytes 0, `candidate.diff` 왕복
+
+### 봉인 뒤 관측 P-1(case-space-post-1.md) 원문
+
+# U2-FOLLOWUP-S3 봉인 뒤 관측 P-1(실행 뒤, 봉인 `case-space.md` `0843a183`은 그대로)
+
+- **시점:** 변이 실행(`runs/mut-*`) 뒤. 행·oracle·후보 bytes는 바꾸지 않았다.
+
+## P-1.1 MS-FENCE는 U24-SR만 죽인다(봉인 §5는 SR·SG 둘 다로 예상)
+
+- **관측:** `mut-MS-FENCE`(예외면 늘 fence)는 1 failed: U24-SR이다. U24-SG는 통과했다.
+- **기제(판독, `library.py` r4):**
+  - gate 정체는 `_sql_reservation_impl`이 `_sql_gate(session_id)`를 부르는 자리(:6289 위)에서 난다. 이것은 `_sql_section`이 `_without_root()` 안에서 reservation에 들어가는 단계다.
+  - 그래서 section의 `try: with self._sql_root(): yield / except: … self._sql_fenced.add(...)` 블록에 들어가기 전이다. fence 갈래 자체에 닿지 않는다.
+  - SR의 정체는 그 `try` 안(거래 중 root 재획득)이라 변이가 fence를 세운다.
+- **판단:**
+  - SG의 `"s" not in library._sql_fenced` 단언은 참인 oracle이다. 다만 이 변이로는 판별되지 않는다(그 자리에서는 동치).
+  - SG의 판별은 MS-GT(gate의 capture 갈래)와 MS-POINT(고리·warning point)가 맡는다.
+- **봉인 §5 표의 MS-FENCE 기대는 "U24-SR"로 읽는다.**
+
+## P-1.2 AST 대조의 더한 이름에 `STALLED`가 있다
+
+- 봉인 §6은 더한 이름을 `U24_STALL_CASES`·`u24_stall`·`test_capture_admission_stall_points`로 적었다.
+- 실제로는 닫힌 code 문자열 상수 `STALLED = "REGISTRATION_ADMISSION_STALLED"`도 더했다. 검토자 probe의 `STALL`과 같은 값이고, 행의 손 literal이다.

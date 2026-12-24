@@ -1273,9 +1273,10 @@ def u24_capture_registering(library):
     )
 
 
-def u24_slow_commit(library, stall, target):
+def u24_slow_commit(library, stall, target, pin=None):
     """probe_precommit: the first COMMIT of the thread named mgmt sleeps ``stall`` s (fsync
-    stall model) on another session; nothing of the product is replaced."""
+    stall model) on another session; nothing of the product is replaced. U2-FOLLOWUP-S3: with
+    ``pin`` (an Event) that COMMIT first waits for it, so the stall starts at that event."""
     armed, began, result = [True], threading.Event(), {}
     content = None
     if target == "content":
@@ -1290,6 +1291,8 @@ def u24_slow_commit(library, stall, target):
         ):
             armed[0] = False
             began.set()
+            if pin is not None:
+                pin.wait(10)  # the stall starts when the pinned event happens
             time.sleep(stall)
 
     library._db.set_trace_callback(trace)
@@ -1322,6 +1325,7 @@ def u24_jump_rig(library, monkeypatch, *, at, lock=None, hold=0.3):
     def fire():
         armed[0] = False
         jump[0] = 6.0
+        events["in_transaction"] = library._db.in_transaction  # U2-FOLLOWUP-S3: U24-SR premise
         if lock is None:
             return
         target = library._mutex if lock == "root" else library._sql_gates_lock
@@ -1374,23 +1378,39 @@ def u24_causes(error):
 
 
 def u24_precommit(library, caplog, target):
-    """U24-M/C: a 5.5 s COMMIT of an unrelated D holder while the recording registers."""
+    """U24-M/C: a 5.5 s COMMIT of an unrelated D holder while the recording registers.
+    U2-FOLLOWUP-S3 (DEF-U2-U24MC-SENSITIVITY): the stall starts when the capture registration
+    requests D, so its D wait passes the old 5 s budget on any host (a slow writer or sealer no
+    longer shortens it)."""
     caplog.set_level(logging.WARNING, logger="recoryn.storage.library")
     service = u24_recording(library)
+    coordinator = library._sql_owner.coordinator
+    requested = threading.Event()
+    original_request = coordinator.request
+
+    def request(*args, **kwargs):
+        result = original_request(*args, **kwargs)
+        if result.kind == "capture":  # only a registration with a capture proof
+            requested.set()
+        return result
+
     worker = content = None
     try:
         u24_submit(service, 0)
         await_condition(lambda: len(library.chunks("s")) >= 2, deadline=10)
-        worker, result, content = u24_slow_commit(library, 5.5, target)
+        coordinator.request = request  # block 1's registrations come after this
+        worker, result, content = u24_slow_commit(library, 5.5, target, pin=requested)
         time.sleep(0.1)
         u24_submit(service, 1)
         worker.join(30)
         assert result["mgmt"] == "ok"
+        assert requested.is_set()  # the stall was pinned to the capture's D request
         library._db.set_trace_callback(None)
         u24_submit(service, 2)
         stop = service.stop(timeout=30)
         assert stop["state"] == "FINALIZED" and stop["frame_count"] == 24
     finally:
+        vars(coordinator).pop("request", None)
         library._db.set_trace_callback(None)
         if worker is not None:
             worker.join(30)
@@ -1400,11 +1420,12 @@ def u24_precommit(library, caplog, target):
     ids = [descriptor.chunk_id for descriptor in library.chunks("s")]
     assert len(ids) == 6 and len(set(ids)) == 6
     waits = u24_waits(library, "D", "acquired")
-    assert any(w["seconds"] >= 4.0 for w in waits), list(library._publication_waits)
+    # decision-r27 S3-2: the wait itself passed the old 5 s budget (implies the former >= 4.0)
+    longest = max((w["seconds"] for w in waits), default=0.0)
+    assert longest >= 5.0, list(library._publication_waits)
     assert not [w for w in library._publication_waits if w["outcome"] == "stalled"]
     lines = [r.getMessage() for r in caplog.records if r.name == "recoryn.storage.library"]
-    if any(w["seconds"] >= 5.0 for w in waits):
-        assert any("REGISTRATION_ADMISSION_WAIT point=D outcome=acquired" in m for m in lines)
+    assert any("REGISTRATION_ADMISSION_WAIT point=D outcome=acquired" in m for m in lines)
     return {"waits": waits}
 
 
@@ -1523,6 +1544,75 @@ def test_capture_admission_waits(tmp_path, monkeypatch, caplog, case):
             record = u24_limit(library, monkeypatch, caplog)
         else:
             record = u24_recovery_stall(library, monkeypatch)
+    (tmp_path / f"U24-{case}.json").write_text(
+        json.dumps(record, indent=2, sort_keys=True, default=str), encoding="utf8"
+    )
+
+
+# --- U2-FOLLOWUP-S3 (DEF-U2-PR12-ROWS, decision-r27 S3-3): the two pre-COMMIT stall points --
+# Reviewer probes PR-1/PR-2 (build/g04-f3-hold-u2-implementation/fix-r24/review-root-r1/tools/
+# test_review_r24_probe.py) as rows; sealed case-space build/u2-followup-s3/case-space.md 2.
+U24_STALL_CASES = {"SR": ("select", "root"), "SG": ("request", "gate")}
+STALLED = "REGISTRATION_ADMISSION_STALLED"
+
+
+def u24_stall(library, monkeypatch, caplog, *, at, lock):
+    """U24-SR/SG: a capture admission stall in the registration transaction (root re-acquired
+    after the first catalog SELECT) or at the gate dict lock keeps the closed code, commits
+    nothing (no fence, no chunk row), leaves the coordinator empty, and recovery takes both."""
+    monkeypatch.setattr(library_module, "_ADMISSION_LIMIT", 0.4)
+    monkeypatch.setattr(library_module, "_PUBLICATION_ROOT_SLICE", 0.1)
+    caplog.set_level(logging.WARNING, logger="recoryn.storage.library")
+    service = u24_recording(library)
+    events = u24_jump_rig(library, monkeypatch, at=at, lock=lock, hold=1.5)
+    try:
+        u24_submit(service, 0)
+        await_condition(lambda: service.storage_failed, deadline=10)
+        if at == "select":
+            assert events["in_transaction"] is True  # the stall is inside the transaction
+        causes = u24_causes(service._writer_error)
+        assert any(isinstance(c, StateConflict) and c.args == (STALLED,) for c in causes), causes
+        assert not any(isinstance(c, sqlite3.OperationalError) for c in causes), causes
+        assert "s" not in library._sql_fenced  # no COMMIT was attempted
+        events["holder"].join(10)
+        assert not events["holder"].is_alive()
+        library._db.set_trace_callback(None)
+        try:
+            service.stop(timeout=30)
+        except RecordingError:
+            pass  # the storage failure is the row's subject, not the stop result
+    finally:
+        library._db.set_trace_callback(None)
+        service.join_writer()
+    queue = library._sql_owner.coordinator
+    with queue._condition:
+        assert queue._requests == {} and queue._proofs == {} and queue._active is None
+    last = list(library._publication_waits)[-1]
+    assert (last["phase"], last["point"], last["outcome"]) == ("admission", lock, "stalled")
+    lines = [r.getMessage() for r in caplog.records if r.name == "recoryn.storage.library"]
+    stalled = [line for line in lines if "REGISTRATION_ADMISSION_WAIT" in line]
+    assert len(stalled) == 1
+    assert re.fullmatch(
+        rf"REGISTRATION_ADMISSION_WAIT point={lock} outcome=stalled seconds=\d+\.\d{{3}}",
+        stalled[0],
+    )
+    assert u23_catalog_rows(library, "s") == 0
+    recovered = library.recover_session("s")
+    # two tracks, block 0: the stalled registration's published bundle is adopted and the
+    # chunk the failed sealer aborted is recovered from its staging
+    assert (recovered["adopted"], recovered["recovered"], recovered["quarantined"]) == (1, 1, 0)
+    assert not [w for w in recovered["warnings"] if w.startswith("INVALID_")]
+    return {"message": stalled[0], "last": last}
+
+
+@pytest.mark.parametrize(
+    "case", tuple(U24_STALL_CASES), ids=[f"G04-HU2-U24-{c}" for c in U24_STALL_CASES]
+)
+def test_capture_admission_stall_points(tmp_path, monkeypatch, caplog, case):
+    """U2-FOLLOWUP-S3: the pre-COMMIT stalls U24 left without rows (decision-r27 S3-3)."""
+    at, lock = U24_STALL_CASES[case]
+    with Library(tmp_path) as library:
+        record = u24_stall(library, monkeypatch, caplog, at=at, lock=lock)
     (tmp_path / f"U24-{case}.json").write_text(
         json.dumps(record, indent=2, sort_keys=True, default=str), encoding="utf8"
     )

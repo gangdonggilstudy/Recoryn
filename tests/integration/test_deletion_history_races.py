@@ -185,7 +185,8 @@ H_ROWS = [
 ]
 # FIX-R25 (U2P-R-25, decision-r30): the owner thread's history-touching calls are compared
 # exactly between the 1000- and 10000-history rows; journal_meta is its os.stat/os.lstat of
-# deletion-journal entries. The total stat/lstat may differ only within a contention budget
+# the deletion-journal directory and its entries (DEF-U2-DHR-COMMENT: the filter counts the
+# directory too). The total stat/lstat may differ only within a contention budget
 # independent of the history count: U2's shared Library R pool (a pool miss adds
 # stat 2 x path depth + lstat 2) and D permit polling (lstat 1 per 10 ms) depend on capture
 # timing. Detection: 9000 more histories and six job authority calls per row, so a cost of
