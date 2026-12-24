@@ -1319,3 +1319,132 @@ G17R-06의 작성자 수정 결과를 제출하며, 독립 검토와 최종 수�
 - **남는 것:**
   - CI 실패 두 건이 원인 1·2 가운데 어느 것이었는지는 확정하지 않았다(로그에 진단 없음).
   - 미기록 사건 상한(256)은 그대로다. 사건을 합쳐 상한을 늦추는 것은 제품 변경이라 범위 밖이다.
+
+## 27. CI-TIMING-04b — 건강 쓰기가 유예된 stage-13 actor의 신호
+
+- **근거:**
+  - G17-C-STAGE14 CI run 51498965392 3.11(`build/ci-evidence/g17-ef31494-core311.log`)에서 G17-C-076~078이 stage-13 신호 없음으로 실패했다(CI-TIMING-OBS-04, U2 R26과 같은 서명). root 배정 r202, r2는 알림 r208이다.
+  - r3: GS-P09b 후보 `46ce863` core3.11의 유일한 실패(`build/ci-evidence/gs-p09b-46ce863-core311.log`)는 주입 없는 대조 G17-NS-03이었다. `HARNESS_NO_SIGNAL … [recorder health deferral observed]`, `health_deferred: true`. root 배정 r212, pB 재확인 PB-CT04B-01, 판정 `decisions-r2.json`.
+  - r4: pB 재확인 r3(`build/ci-timing-04b/review-pb-r3/report.md`)의 PB-CT04B-02·03, 판정 `decisions-r3.json`, root 배정 r215.
+  - r5: root 비작성자 재확인 r4(`build/ci-timing-04b/review-root-r4/report.md`)의 RR-CT04B-01·02, 관찰 O-2·N-3, 판정 `decisions-r4.json`, root 배정 r217.
+    - G-P08b 제품에서는 try-only 쓰기 거절(`_HealthDeferred`)이 **해소 가능**하다. 그래서 자발 유예가 B1(join 전·도중)이나 B3(stop)로 닫힐 수 있다.
+    - `46ce863`에는 B1·B3가 없어 이 경로가 CI에 나타나지 않았다.
+- **작성:**
+  - r1~r3은 rcy-claude-p9, r4·r5는 rcy-claude-pb다.
+  - 봉인은 `build/ci-timing-04b/case-space.md`(`a93801e9…`, 2026-12-24T05:05:55Z)이고, 코드보다 먼저 썼다.
+  - 추록:
+    - A-1~A-3: 실행 뒤 관측
+    - A-4(`r2/case-space-addendum-a4.md`): pA 검토 R1 CT04B-PA-01, 시험 변경 전
+    - A-5(`r3/case-space-addendum-a5.md`): PB-CT04B-01, 시험 변경 전
+    - 실행 뒤 기록 P-1(`r3/case-space-addendum-a5-post.md`): 갈래 기록 방법만 바꿈
+    - A-6(`r4/case-space-addendum-a6.md`): PB-CT04B-02·03, 시험·문서 변경 전
+    - A-7(`r5/case-space-addendum-a7.md`): RR-CT04B-01, O-2, 시험·문서 변경 전
+- **BASE:** r1은 CI-TIMING-04-FIX 공개 후보 `0c79d80`이다. r2~r5 실행 tree는 G-P08b 공개 후보 `c8b9833`이다. 이 시험 파일은 두 commit에서 같다.
+- **바꾼 것:** 이 시험 파일(CHILD actor, 행 helper, 새 행)과 이 절이다. 제품 bytes는 0이다.
+
+### 27.1 결함과 동작
+
+- **결함:** stage-13 checkpoint는 `finish_capture_health` hook에서만 났다. 건강 쓰기가 유예되면 finish가 오지 않는다.
+  - U2: try-only 쓰기 실패가 보류 표시를 세우면 `_drain`이 finish를 건너뛴다.
+  - G-P08b: B3가 finish 없이 닫는다.
+  - 그래서 actor는 신호 없이 끝났다. §25 진단은 빨리 실패하게 할 뿐이었다.
+- **유예 경로 trigger:** CHILD가 감싼 `service._join_workers`의 **반환 직후**에 recorder의 건강 부채(§25.1 관측식)가 있으면, 그 자리에서 stage-13 checkpoint를 낸다.
+  - 정상 경로에서 join과 finish 사이에는 DB 쓰기가 없다. 그래서 이미지는 정상 stage-13 이미지와 같은 "worker 정지, 모든 writer 봉인·카탈로그, 건강 확정 쓰기 직전"이다.
+  - 부채가 없으면 신호를 내지 않는다. 보류 없이 finish만 빠진 제품 회귀는 §25 진단(`HARNESS_NO_SIGNAL`, 조각 NO)으로 남는다.
+- **ready 값과 진단:**
+  - `via`(`finish` / `deferral` / `stage`)
+  - r3에서 `debt`를 더했다. 그때까지 관측한 부채 `any(debt_seen)`이고, `no-checkpoint.json`의 `health_deferred`와 같은 식이다.
+  - r4에서 ready 값과 `no-checkpoint.json` 모두에 `resolved_at`을 더했다. 성공한 해소 수를 두 시점에서 적는다.
+    - `join`: 감싼 join이 반환한 직후
+    - `row`: 행이 자기 부채를 주입한 직후
+- **자발 유예를 견디는 판정(r3·r4):**
+  - 부하 아래에서는 주입 없는 actor도 스스로 유예할 수 있다(`46ce863` core3.11).
+  - 대조 행 NS-03은 `(via, debt)`가 {`("finish", False)`, `("deferral", True)`} 가운데 하나이면 통과한다.
+  - finish 없는 행 NS-05는 READY `("deferral", True)`이거나, 다음을 모두 만족하는 신호 없음이면 통과한다.
+    - `(health_deferred, stop_recovered) == (False, 1)`
+    - `deferral_resolved == resolved_at['join']`(r4)
+    - 조각 NO
+  - **NS-05 해소 수의 이유(r4):** 부채를 관측하지 않았으면 B3는 닫을 것이 없다. 그래서 신호 없음 갈래의 해소는 모두 join 전 B1이고, 기대 해소 수는 join이 관측한 수다. stop 자신은 아무것도 닫지 않는다.
+  - deferral 갈래는 부채를 관측했을 때만 허용된다. 해당 행은 어느 갈래였는지를 junit property `branch`로 남긴다(oracle 아님).
+- **주입 행의 부채(r4):**
+  - NS-01·02, DF-01~06, NS-07은 오류 없는 `_defer_health()` 대신 `ROW_DEFERRAL`을 쓴다. 이것은 `_defer_health(OSError('G17 row deferral'))`다.
+  - 오류 없는 주입은 먼저 있던 해소 가능 쓰기 유예에 합쳐진다. 그러면 B1·B3가 그것을 닫아 갈래가 바뀐다.
+  - `OSError`는 해소 불가라 run이 관측 불명이 되고, B1·B3 모두 닫지 않는다. 자발 유예가 없을 때의 RAM 상태는 오류 없는 주입과 같다.
+  - **항목별 단언:**
+    - actor 안: 주입 직후 그 run이 관측 불명이고 부채가 있다.
+    - 시험 쪽: 그 항목 뒤로 해소가 없다.
+      - READY 행: `resolved_at['row'] == resolved_at['join']`
+      - NS-07 계열: `deferral_resolved`도 같다.
+  - **진행 중 B1(r5):** `_resolvable_run`을 이미 지난 B1은 run이 관측 불명이 된 뒤에도 해소를 끝낸다. 그래서 CHILD가 `_try_resolve_open`을 감싸 진행 중인 수를 세고, `ROW_DEFERRAL`은 관측 불명 표시 뒤 그 수가 0이 되면(`b1_settled`) `row`를 적는다. 그 뒤의 새 B1은 그 run을 닫지 않는다.
+  - **NS-06(r5):** `WRITE_DEFERRAL`은 B1 막기(`_next_resolve_attempt` inf)와 `b1_settled`를 막기가 남을 때까지 되풀이한 뒤 주입한다. 끝난 B1의 `_resolved`가 막기를 0.0으로 되돌리기 때문이다. NS-10은 consumer가 loop를 끝낸 뒤 같은 상수를 쓰므로 대기는 바로 지난다.
+- **C 행 본문:** `_assert_crash_recovery` helper로 옮겼다. 문장 7개가 AST로 같다(`build/ci-timing-04b/ast-proof.json`).
+- **stage-13 helper:**
+  - r3의 `_stage13`이 READY와 신호 없음을 한 번에 받는다.
+  - r2 `_no_signal`·`_signal_via`의 단언 11개를 순서 그대로 옮겼다(`r3/ast-proof.json`).
+- **한계(pA PA-03):** 관측식에는 이전 run의 `_deferred_health_runs`도 들어간다. 그래서 여러 run을 가진 actor라면 finish가 오는 경우에도 join에서 `via` deferral로 찍을 수 있다(이미지는 여전히 finish 전 상태다). 이 actor는 run이 하나라 닿지 않는다.
+- **갈래를 결정적으로 만드는 행:**
+  - **NS-03b·05b(r3):** 모든 try-only 건강 쓰기를 `OSError`로 거절해 **해소 불가** 유예를 만든다. 부채가 join까지 남으므로 deferral 갈래가 시간과 부하에 무관하게 정해진다.
+    - 이것은 B1·B3가 없던 `46ce863`의 결과 모양(부채가 stop까지 남음)과 같다. 그러나 G-P08b의 CI 오류 종류(`_HealthDeferred`, 해소 가능)는 아니다.
+  - **해소 가능 종류를 맡는 행:**
+    - NS-06·NS-10: B1을 막는다.
+    - NS-03c·05c(r4): B1이 join 전에 닫는다.
+    - NS-01c·02c·07c·DF-01c(r4): 합쳐짐 모양에 B1 기회를 준다.
+  - **부채 없는 갈래(r4):** NS-03c·05c는 실제 유예가 있은 뒤 제품 자신의 B1이 그것을 닫은 부채 없는 갈래를 제품 대역 없이 만든다. 이 PC에서는 결정적이다.
+    - 부하 아래에서 B1이 3 s 내내 거절되면 부채가 join까지 가서 deferral 갈래가 된다. 두 판정은 그 갈래도 받는다. 그래서 이 행들은 부채 없는 갈래를 CI에서도 강제하지는 않는다.
+    - 그 갈래의 판정이 살아 있음은 변이가 보인다: MB-2·MO-05r·MR-J(r4 실행), MD-T(r3 실행, r4는 span 정적 확인).
+
+### 27.2 행(모듈 152 = 기존 128 + NS 17 + DF 7)
+
+| ID | 입력 | 기대 |
+| --- | --- | --- |
+| G17-NS-01·02 | tracks 2·1, stop 전 `ROW_DEFERRAL`(r4) | **READY**, `via` deferral, stage 13, `worker_alive` False, 진단 파일 없음, 20 s 안, `row == join`(r4) |
+| G17-NS-01c·02c(r4) | tracks 2·1. arming 전에 해소 가능 유예(B1 붙잡음) + `ROW_DEFERRAL` + B1 기회 | NS-01·02와 같다. 행의 부채가 남아 deferral 갈래, `row == join` |
+| G17-NS-03 | 주입 없음 | READY, `(via, debt)` ∈ {`("finish", False)`, `("deferral", True)`}(r3) |
+| G17-NS-03b(r3) | NS-03 + 모든 try-only 건강 쓰기 `OSError`(해소 불가 유예, pB probe 모양) | NS-03 판정이 deferral 갈래: `("deferral", True)` |
+| G17-NS-03c(r4) | NS-03 + `start()` 직후 해소 가능 유예. 제품 B1이 block 0 전에 닫는다(최대 3 s 대기) | NS-03 판정. finish 갈래이면 `resolved_at['join'] >= 1`. 이 PC: `("finish", False)`, 해소 1 |
+| G17-NS-04 | `started.json` 직후 `SystemExit(2)` | 기존 튜플(그대로) |
+| G17-NS-05 | finish를 실행하지 않는 대역 | `HarnessNoSignal`, `(False, 1)`, `deferral_resolved == resolved_at['join']`(r4), 조각 NO. 또는 READY `("deferral", True)`(r3) |
+| G17-NS-05b(r3) | NS-05 + 강제 유예(해소 불가) | NS-05 판정이 deferral 갈래: READY `("deferral", True)` |
+| G17-NS-05c(r4) | NS-05 + NS-03c와 같은 join 전 B1 해소 | NS-05 판정. 신호 없음 갈래이면 `resolved_at['join'] >= 1`. 이 PC: 신호 없음, `(False, 1, 1)`, `resolved_at == {'join': 1}` |
+| G17-NS-06 | stop 전 실제 쓰기 보류(U2 직접 표시 / G-P08b B1 막고 진행 중 B1이 끝난 뒤(r5) `_HealthDeferred`) | **READY**, `via` deferral(G-P08b에서는 B3보다 먼저) |
+| G17-NS-07 | 새 trigger 줄을 뺀 actor(04-FIX 판) + `ROW_DEFERRAL`(r4) | `HarnessNoSignal`, `(True, 1)`, `deferral_resolved == row == join`(r4), 조각 observed. §25 진단이 그대로다 |
+| G17-NS-07c(r4) | NS-07 actor + NS-01c와 같은 합쳐짐 모양 | NS-07과 같다. stop이 행의 부채를 회복하고 아무것도 닫지 않는다 |
+| G17-NS-08·09·10(r2) | writer thread 함수 `_consume`가 끝나기 직전(armed)에 제품 자신의 유예를 부른다. 08·09는 `_defer_health()`(tracks 2·1), 10은 쓰기 보류(CI 모양). 부채가 stop의 join **도중**에 생긴다. consumer가 끝난 뒤라 B1 기회가 없다 | READY, `via` deferral. join 직후 관측만 보는 부채다 |
+| G17-DF-01~06 | tracks (1, 2) × (kill, sync-prefix, tear), 유예 경로로 찍은 stage-13 이미지, `ROW_DEFERRAL`(r4) | `via` deferral, `row == join`(r4), C 행과 같은 복구 단언(helper) 전부 |
+| G17-DF-01c(r4) | DF-01(tracks 1, kill) + NS-01c와 같은 합쳐짐 모양 | DF-01과 같다 |
+
+### 27.3 결과(이 PC, L34)
+
+| 실행 | 결과 |
+| --- | --- |
+| r1 / r2 / r3 모듈 LF·CRLF | 141 / 144 / 146 passed(각 판의 작성자 실행) |
+| r4 모듈 LF / CRLF | 152 / 152 passed |
+| **r5 모듈 LF / CRLF(`c8b9833` + r5 후보)** | **152 / 152 passed** |
+| r5 주입 없는 NS·DF 24, 반복 3회 | 3회 모두 24 passed. 갈래는 매번 NS-03 finish, NS-05 no-signal, NS-03c finish, NS-05c no-signal |
+| r5 × pB probe `f2f7e687`(모든 try-only 쓰기 `OSError`) | 24 passed. NS-03·05·03c·05c 모두 deferral |
+| r5 × pB probe `blocked`(모든 try-only 쓰기 `_HealthDeferred`, B1 꺼짐) | 24 passed. NS-03·05·03c·05c 모두 deferral |
+| r5 × pB probe `resolved-early`(start 직후 해소 가능 유예 + B1 해소) | 24 passed. NS-03·03c finish, NS-05·05c no-signal |
+| r5 × pB probe `once`(첫 쓰기만 `_HealthDeferred`, B1 자유) | 2회 모두 24 passed. NS-03·05·03c·05c는 deferral 갈래 |
+| 진행 중 B1 증폭 probe(root 검토 `rr_inflight_probe.py`: 해소 호출 앞 0.3 s, arming 직전 해소 가능 유예) × NS·DF 24 | r4: 8 failed(NS-01·02·07, DF-01·03~06. `assert 0 == 1`, NS-07 `(True, 1, 1)`, `row` 0 / `join` 1). r5: LF 3회·CRLF 1회 모두 24 passed, 대상 행은 매번 `row == join == 1` |
+| NS-06 진행 중 B1 증폭 probe(pB `pb_inflight_ns06_probe.py`, 같은 증폭) × NS·DF 24 | r4: NS-06 failed(`'finish' == 'deferral'`, 진행 중 B1이 합쳐진 부채를 닫음). r5: LF 3회·CRLF 1회 모두 24 passed, NS-06 `via` deferral |
+| r3 × 같은 probe(pB r3 재확인 기록) | `resolved-early`: NS-05·NS-07 failed. `blocked`: NS-07 failed. `once`: NS-02·DF-01~03(때로 NS-07) failed |
+| p9 느린 환경 probe(기본 CHILD, C-037~039·C-076~078) | r1 후보 11회, r2 3회, r3 1회, r4 1회, r5 1회 모두 6 passed. 이미지는 모두 `via` deferral. BASE(`0c79d80` 시험)는 6 failed, 모두 `HarnessNoSignal` "deferral observed" |
+| MB-1(trigger 없음 = 이전 actor) | 19 failed: NS-01·02·01c·02c·03b·05b·06·07·07c·08·09·10, DF-01~06·01c(r4·r5) |
+| MB-2(부채 조건 없음) | 6 failed: NS-03·03c·05·05c·07·07c(r4) |
+| MB-3(join 전 trigger) | 17 failed: NS-01·02·01c·02c·03b·05b·06·08·09·10, DF-01~06·01c(r4) |
+| MB-4(via를 finish로) | 19 failed(MB-1과 같은 행, r4) |
+| MR-PRE(join 전에 부채를 잼, pA 검토 변이) | 3 failed: NS-08·09·10(r4) |
+| MD-F(ready 값 `debt` 고정 거짓) | 2 failed: NS-03b·05b(r4) |
+| MO-05(NS-05 판정을 r2로 되돌림) | 1 failed: NS-05b(r4) |
+| MO-05r(r4: NS-05 해소 단언을 r3의 0으로) | 1 failed: NS-05c(`assert 1 == 0`, r4) |
+| MI-R3(r4: 행 주입을 r3의 `_defer_health()`로) | 4 failed: NS-01c·02c·DF-01c `'finish' == 'deferral'`, NS-07c READY(`'ready' == 'no-signal'`)(r4·r5) |
+| MR-J(r4: `resolved_at['join']`을 0으로) | 2 failed: NS-03c·05c(r4·r5) |
+| MS-ROW(r5: `ROW_DEFERRAL`의 `b1_settled()`를 지움) × root 증폭 probe | 8 failed: NS-02·07, DF-01~06 |
+| MS-W(r5: `WRITE_DEFERRAL`의 대기 loop를 r4의 inf 한 줄로) × NS-06 증폭 probe | 1 failed: NS-06 |
+| MD-T·MO-03 | 대상 줄이 r4·r5에서 바뀌지 않아 span 1회 정적 확인만 했다(r3 실행: NS-03만 / NS-03b만) |
+| ruff check·format | 통과(실행 tree 안) |
+
+- 실제 3.11 runner에서 유예가 일어나는 빈도와 시점은 재지 않았다.
+  - NS-08~10은 drain 중에 생기는 유예를 결정적으로 만든다.
+  - NS-03b·05b는 해소 불가 유예가 join까지 남는 갈래를 결정적으로 만든다.
+  - NS-03c·05c는 해소 가능 유예가 join 전 B1로 닫히는 모양을, NS-01c·02c·07c·DF-01c는 그 유예에 행의 해소 불가 부채가 합쳐져 B1 기회에도 닫히지 않는 모양을 이 PC에서 결정적으로 만든다.

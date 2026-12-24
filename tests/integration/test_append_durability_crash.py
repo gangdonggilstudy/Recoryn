@@ -47,7 +47,7 @@ armed=False;marked=False;infos={};accepted=[]
 library=Library(root);io=IOTrace(library.root,patch,library=library)
 service=RecordingService(library,{t:FORMAT for t in tracks},session_id='s',chunk_frames=4)
 
-def checkpoint():
+def checkpoint(via='stage'):
  global marked
  if marked:return
  marked=True
@@ -56,8 +56,11 @@ def checkpoint():
  for info in infos.values():
   writer=info['writer'];location=writer.path if writer.path.exists() else writer.staging_path
   rows.append({k:v for k,v in info.items() if k!='writer'}|{'location':location.relative_to(root).as_posix()})
+ # CI-TIMING-04b A-5: the recorder debt seen so far (debt_seen, below) rides on the value;
+ # A-6: so do the resolution counts at the join and at a row's own deferral (resolved_at)
  value={'stage':stage,'pid':os.getpid(),'origin':recoryn.__file__,'accepted':accepted,
-        'writers':rows,'worker_alive':service.worker_alive}
+        'resolved_at':dict(resolved_at),
+        'writers':rows,'worker_alive':service.worker_alive,'via':via,'debt':any(debt_seen)}
  target=root.parent/'ready.json';temporary=target.with_suffix('.tmp');deadline=time.monotonic()+5
  while True:
   try:
@@ -163,7 +166,7 @@ patch.setattr(queue.Queue,'get',seal_get)
 original_finish=library.finish_capture_health
 def finish(*args,**kwargs):
  if armed and stage==13:
-  with freeze:checkpoint()
+  with freeze:checkpoint('finish')
  return original_finish(*args,**kwargs)
 library.finish_capture_health=finish
 
@@ -172,13 +175,33 @@ library.finish_capture_health=finish
 # these calls happen only inside stop().
 def debt():
  return bool(service._health_deferred or service._deferred_health_runs or getattr(service,'_write_deferred_runs',()))
-debt_seen=[];recover_calls=[];resolved_calls=[]
+debt_seen=[];recover_calls=[];resolved_calls=[];resolved_at={}
 original_join=service._join_workers
 def join_workers(*args,**kwargs):
  value=original_join(*args,**kwargs)
  debt_seen.append(debt())
+ # CI-TIMING-04b A-6: the resolutions this join has seen (B1 before it or while it drained)
+ resolved_at['join']=len(resolved_calls)
+ # CI-TIMING-04b: with a health debt at this join, finish_capture_health never comes (U2
+ # skips it, G-P08b B3 closes without it); this join is the deferral path's stage-13 point.
+ if armed and stage==13 and not marked and debt_seen[-1]:
+  with freeze:checkpoint('deferral')
  return value
 service._join_workers=join_workers
+# CI-TIMING-04b A-7 (RR-CT04B-01): B1 calls in flight. One that passed _resolvable_run before a
+# row marked its run unknown still resolves; a row's record and NS-06's deferral wait for none.
+b1_inflight=[0];b1_lock=threading.Lock();original_b1=service._try_resolve_open
+def try_resolve_open():
+ with b1_lock:b1_inflight[0]+=1
+ try:return original_b1()
+ finally:
+  with b1_lock:b1_inflight[0]-=1
+service._try_resolve_open=try_resolve_open
+def b1_settled():
+ deadline=time.monotonic()+10
+ while b1_inflight[0]:
+  assert time.monotonic()<deadline,'G17: an in-flight B1 did not end'
+  time.sleep(.005)
 original_recover=library.recover_session
 def recover(*args,**kwargs):
  recover_calls.append(1)
@@ -213,6 +236,7 @@ if stage==13:
   # returned stop() never reached it (e.g. a deferred try-only health write). Fail now.
   note={'phase':'after-stop','stage':stage,'stop_result':result,'health_deferred':any(debt_seen),
         'stop_recovered':len(recover_calls),'deferral_resolved':len(resolved_calls),
+        'resolved_at':resolved_at,
         'worker_alive':service.worker_alive,'threads':[t.name for t in threading.enumerate()],
         'storage_failed':service.health_snapshot()['storage_failed']}
   target=root.parent/'no-checkpoint.json';temporary=target.with_suffix('.tmp')
@@ -407,6 +431,11 @@ def test_strict_crash_prefix_recovery_and_no_original_overwrite(
     tmp_path, checkpoints, tracks, stage, persistence
 ):
     source, observed = checkpoint_image(checkpoints, tracks, stage)
+    _assert_crash_recovery(tmp_path, source, observed, tracks, stage, persistence)
+
+
+def _assert_crash_recovery(tmp_path, source, observed, tracks, stage, persistence):
+    """The C rows' recovery oracle on one checkpoint image (CI-TIMING-04b: DF rows too)."""
     root = tmp_path / "copy"
     shutil.copytree(source, root)
     if stage == 14:
@@ -671,6 +700,7 @@ NO_SIGNAL_KEYS = {
     "health_deferred",
     "stop_recovered",
     "deferral_resolved",
+    "resolved_at",
     "worker_alive",
     "threads",
     "storage_failed",
@@ -682,13 +712,20 @@ EXIT_ANCHOR = (
 FINISH_HOOK = "library.finish_capture_health=finish\n"
 DEFERRAL_OBSERVED = "[recorder health deferral observed]"
 NO_DEFERRAL = "[NO recorder health deferral: finish_capture_health was skipped"
+# CI-TIMING-04b: the CHILD's deferral-path stage-13 trigger (removed in G17-NS-07).
+DEFERRAL_TRIGGER = (
+    " if armed and stage==13 and not marked and debt_seen[-1]:\n"
+    "  with freeze:checkpoint('deferral')\n"
+)
 # A-2 G17-NS-06: a real write deferral that stop() itself closes. With the G-P08b product the
 # stop path B3 (_resolve_closing) closes it (B1 is disabled first); without it, the U2 path
 # sets the same direct flags as the CI path (_drain/worker) and stop() recovers it.
 B3_PRODUCT = hasattr(RecordingService, "_resolve_closing")
 WRITE_DEFERRAL = (
     "from recoryn.storage.library import _HealthDeferred\n"
-    "service._next_resolve_attempt=float('inf')\n"
+    "while True:\n"
+    " service._next_resolve_attempt=float('inf');b1_settled()\n"
+    " if service._next_resolve_attempt==float('inf'):break\n"
     "service._defer_health(_HealthDeferred('HEALTH_WRITE_DEFERRED'))\n"
     if B3_PRODUCT
     else "service._health_deferred=service._defer_marker_pending=True\n"
@@ -700,82 +737,234 @@ def _child_with(anchor, before="", after=""):
     return CHILD.replace(anchor, before + anchor + after)
 
 
-def _no_signal(tmp_path, tracks, child):
-    """One stage-13 attempt that must end as HarnessNoSignal; the shared literal checks."""
+def _stage13(tmp_path, tracks, child):
+    """CI-TIMING-04b A-5: one stage-13 attempt taken as HarnessNoSignal or as READY, each with
+    its shared literal checks (the r2 _no_signal and _signal_via assertions, unchanged)."""
     artifact = tmp_path / "attempt"
     artifact.mkdir()
     started = time.monotonic()
-    with pytest.raises(HarnessNoSignal) as caught:
-        _checkpoint_attempt(artifact, tracks, 13, child=child, work_guard=20.0)
-    elapsed = time.monotonic() - started
-    message = str(caught.value)
-    assert message.startswith("HARNESS_NO_SIGNAL: stage-13 stop() returned without the checkpoint")
-    assert "(exit 3, " in message
-    note = json.loads((artifact / "no-checkpoint.json").read_text(encoding="utf-8"))
-    assert set(note) == NO_SIGNAL_KEYS
-    assert (
-        note["phase"],
-        note["stage"],
-        note["worker_alive"],
-        note["threads"],
-        note["storage_failed"],
-    ) == ("after-stop", 13, False, ["MainThread"], False)
-    assert note["stop_result"]["state"] == "FINALIZED"
-    assert note["stop_result"]["chunk_count"] == 2 * tracks
-    assert elapsed < 20.0
-    assert not (artifact / "ready.json").exists()
+    try:
+        source, value = _checkpoint_attempt(artifact, tracks, 13, child=child, work_guard=20.0)
+    except HarnessNoSignal as caught:
+        elapsed = time.monotonic() - started
+        message = str(caught)
+        assert message.startswith(
+            "HARNESS_NO_SIGNAL: stage-13 stop() returned without the checkpoint"
+        )
+        assert "(exit 3, " in message
+        note = json.loads((artifact / "no-checkpoint.json").read_text(encoding="utf-8"))
+        assert set(note) == NO_SIGNAL_KEYS
+        assert (
+            note["phase"],
+            note["stage"],
+            note["worker_alive"],
+            note["threads"],
+            note["storage_failed"],
+        ) == ("after-stop", 13, False, ["MainThread"], False)
+        assert note["stop_result"]["state"] == "FINALIZED"
+        assert note["stop_result"]["chunk_count"] == 2 * tracks
+        assert elapsed < 20.0
+        assert not (artifact / "ready.json").exists()
+        return "no-signal", message, note
+    assert time.monotonic() - started < 20.0
+    assert (value["stage"], value["worker_alive"]) == (13, False)
+    assert not (artifact / "no-checkpoint.json").exists()
+    return "ready", source, value
+
+
+def _no_signal(tmp_path, tracks, child):
+    """One stage-13 attempt that must end as HarnessNoSignal; the shared literal checks."""
+    kind, message, note = _stage13(tmp_path, tracks, child)
+    assert kind == "no-signal", note  # READY: did not raise HarnessNoSignal
     return message, note
 
 
-@pytest.mark.parametrize("tracks", [2, 1], ids=["G17-NS-01", "G17-NS-02"])
-def test_stage13_stop_without_checkpoint_is_harness_no_signal(tmp_path, tracks):
-    """G17-NS-01/02: the recorder's own deferral path (probe B) runs once before stop()."""
-    child = _child_with(DEFER_ANCHOR, before="service._defer_health()\n")
-    message, note = _no_signal(tmp_path, tracks, child)
-    assert (note["health_deferred"], note["stop_recovered"], note["deferral_resolved"]) == (
-        True,
-        1,
-        0,
-    )
-    assert DEFERRAL_OBSERVED in message
-    assert NO_DEFERRAL not in message
+def _signal_via(tmp_path, tracks, child):
+    """CI-TIMING-04b: one stage-13 attempt that must be READY; the shared literal checks."""
+    kind, source, value = _stage13(tmp_path, tracks, child)
+    assert kind == "ready", value
+    return source, value
 
 
-def test_g17_ns_05_skipped_finish_without_deferral_is_not_a_deferral(tmp_path):
-    """G17-NS-05 (A-2, reviewer mutant PB-P1 shape): finish never runs and nothing deferred."""
-    assert CHILD.count(FINISH_HOOK) == 1
-    child = CHILD.replace(
-        FINISH_HOOK, "library.finish_capture_health=lambda *a,**k:k['expected_health_version']\n"
-    )
-    message, note = _no_signal(tmp_path, 2, child)
-    assert (note["health_deferred"], note["stop_recovered"], note["deferral_resolved"]) == (
-        False,
-        1,
-        0,
-    )
+# CI-TIMING-04b A-5 (PB-CT04B-01): under load the recorder may defer by itself in any stage-13
+# actor (46ce863 core3.11, G17-NS-03). The deferral path is accepted only with the debt seen.
+VIA_DEBT = {("finish", False), ("deferral", True)}
+# The reviewer's forced deferral (pB probe, the same bytes): every try-only health write fails.
+FORCE_ANCHOR = (
+    "service=RecordingService(library,{t:FORMAT for t in tracks},session_id='s',chunk_frames=4)\n"
+)
+FORCED_DEFERRAL = (
+    "def _always_deferred(*args,**kwargs):\n"
+    " raise OSError('probe: forced try-only health write deferral')\n"
+    "service._write_health_checkpoint=_always_deferred\n"
+)
+SKIPPED_FINISH = "library.finish_capture_health=lambda *a,**k:k['expected_health_version']\n"
+
+
+def _forced(child):
+    assert child.count(FORCE_ANCHOR) == 1
+    return child.replace(FORCE_ANCHOR, FORCE_ANCHOR + FORCED_DEFERRAL)
+
+
+def _control_branch(value):
+    """G17-NS-03's judgment (A-5): finish without a debt, or the deferral path with one."""
+    pair = (value["via"], value["debt"])
+    assert pair in VIA_DEBT, pair
+    return pair[0]
+
+
+def _skipped_finish_branch(outcome):
+    """G17-NS-05's judgment (A-5): no signal and no debt, or the deferral path with a debt.
+    A-6 (PB-CT04B-02): with no debt seen B3 has nothing to close, so every resolution was B1's
+    before the join; the count is the one the join saw, and stop itself resolves nothing."""
+    kind, first, second = outcome
+    if kind == "ready":
+        assert (second["via"], second["debt"]) == ("deferral", True), second
+        return "deferral"
+    message, note = first, second
+    assert (note["health_deferred"], note["stop_recovered"]) == (False, 1)
+    assert note["deferral_resolved"] == note["resolved_at"]["join"]
     assert NO_DEFERRAL in message
     assert DEFERRAL_OBSERVED not in message
+    return "no-signal"
 
 
-def test_g17_ns_06_write_deferral_closed_inside_stop_is_a_deferral(tmp_path):
-    """G17-NS-06 (A-2): a real write deferral closed by stop() (G-P08b B3, else U2 recover)."""
-    child = _child_with(DEFER_ANCHOR, before=WRITE_DEFERRAL)
-    message, note = _no_signal(tmp_path, 2, child)
-    closed_by = (0, 1) if B3_PRODUCT else (1, 0)
-    assert (note["health_deferred"], (note["stop_recovered"], note["deferral_resolved"])) == (
-        True,
-        closed_by,
-    )
+# CI-TIMING-04b A-6 (PB-CT04B-03): a row's own deferral stands alone. With no error it would join
+# a pending resolvable (try-only write) deferral that B1 or B3 may then close, which changes the
+# branch; an observation failure marks the run unknown, and neither closes that. The actor
+# asserts the item right after the injection and, once no B1 is in flight (A-7: one that
+# passed _resolvable_run before the mark still resolves), records the resolutions seen so far.
+ROW_DEFERRAL = (
+    "service._defer_health(OSError('G17 row deferral'))\n"
+    "assert service._capture_run_id in service._observation_unknown_runs and debt()\n"
+    "b1_settled()\n"
+    "resolved_at['row']=len(resolved_calls)\n"
+)
+
+
+def _row_item_kept(resolved_at):
+    """A-6: nothing was resolved after the row's own deferral, up to the join."""
+    assert resolved_at["row"] == resolved_at["join"], resolved_at
+
+
+def _row_deferral_diagnosed(message, note):
+    """G17-NS-07/07c (A-6): the row's debt seen and recovered by stop, which resolved nothing (B3
+    cannot close an unknown run); resolutions before the row's deferral are as observed."""
+    assert (note["health_deferred"], note["stop_recovered"]) == (True, 1)
+    _row_item_kept(note["resolved_at"])
+    assert note["deferral_resolved"] == note["resolved_at"]["row"]
     assert DEFERRAL_OBSERVED in message
     assert NO_DEFERRAL not in message
 
 
-def test_g17_ns_03_control_still_reaches_the_checkpoint(tmp_path):
-    """G17-NS-03: without the deferral the stage-13 checkpoint is ready as before."""
+@pytest.mark.parametrize("tracks", [2, 1], ids=["G17-NS-01", "G17-NS-02"])
+def test_stage13_deferred_health_still_reaches_the_checkpoint(tmp_path, tracks):
+    """G17-NS-01/02 (CI-TIMING-04b): the recorder's own deferral (probe B) before stop() now
+    reaches the stage-13 checkpoint on the deferral path, at the worker join. A-6: that
+    deferral is an unknown observation, so B1/B3 closing a spontaneous one cannot move it."""
+    child = _child_with(DEFER_ANCHOR, before=ROW_DEFERRAL)
+    _, value = _signal_via(tmp_path, tracks, child)
+    assert value["via"] == "deferral"
+    _row_item_kept(value["resolved_at"])
+
+
+def test_g17_ns_07_without_the_deferral_trigger_is_still_diagnosed(tmp_path):
+    """G17-NS-07 (CI-TIMING-04b): the CI-TIMING-04-FIX actor (no deferral trigger) with the
+    same deferral still fails fast as HarnessNoSignal with the deferral observed."""
+    assert CHILD.count(DEFERRAL_TRIGGER) == 1
+    child = CHILD.replace(DEFERRAL_TRIGGER, "")
+    child = child.replace(DEFER_ANCHOR, ROW_DEFERRAL + DEFER_ANCHOR, 1)
+    _row_deferral_diagnosed(*_no_signal(tmp_path, 2, child))
+
+
+def test_g17_ns_05_skipped_finish_without_deferral_is_not_a_deferral(tmp_path, request):
+    """G17-NS-05 (A-2, reviewer mutant PB-P1 shape): finish never runs and nothing deferred.
+    A-5: if the recorder defers by itself (CI load), the deferral path with the debt seen."""
+    assert CHILD.count(FINISH_HOOK) == 1
+    child = CHILD.replace(FINISH_HOOK, SKIPPED_FINISH)
+    branch = _skipped_finish_branch(_stage13(tmp_path, 2, child))
+    request.node.user_properties.append(("branch", branch))  # a record, not an oracle
+
+
+def test_g17_ns_05b_a_forced_deferral_takes_the_deferral_branch(tmp_path):
+    """G17-NS-05b (A-5): NS-05's actor with every try-only health write refused (the
+    reviewer's probe shape); NS-05's own judgment takes the deferral branch."""
+    child = _forced(CHILD.replace(FINISH_HOOK, SKIPPED_FINISH))
+    assert _skipped_finish_branch(_stage13(tmp_path, 2, child)) == "deferral"
+
+
+START_ANCHOR = "service.start()\n"
+
+
+def _writer_exit(body):
+    """A CHILD prefix: when armed, the writer thread runs ``body`` right before it exits, so
+    the debt is born inside the stop's worker join (A-4, pA probe)."""
+    lines = "".join("  " + line + "\n" for line in body.strip("\n").split("\n"))
+    return (
+        "_ns_consume=service._consume\n"
+        "def _ns_consume_then_defer():\n"
+        " _ns_consume()\n"
+        " if armed:\n" + lines + "service._consume=_ns_consume_then_defer\n"
+    )
+
+
+@pytest.mark.parametrize(
+    "tracks,body",
+    [(2, "service._defer_health()"), (1, "service._defer_health()"), (2, WRITE_DEFERRAL)],
+    ids=["G17-NS-08", "G17-NS-09", "G17-NS-10"],
+)
+def test_g17_ns_08_a_debt_born_inside_the_join_reaches_the_checkpoint(tmp_path, tracks, body):
+    """G17-NS-08..10 (CI-TIMING-04b A-4, CT04B-PA-01): the writer itself defers while it
+    drains (NS-10 is the CI shape, a refused try-only write); the debt is only visible after
+    the join, so a trigger that looked before the join (MR-PRE) misses it."""
+    child = _child_with(START_ANCHOR, before=_writer_exit(body))
+    _, value = _signal_via(tmp_path, tracks, child)
+    assert value["via"] == "deferral"
+
+
+def test_g17_ns_06_write_deferral_reaches_the_checkpoint_before_stop_closes_it(tmp_path):
+    """G17-NS-06 (CI-TIMING-04b): a real write deferral (G-P08b: before B3; U2: before the
+    stop recover) reaches the stage-13 checkpoint on the deferral path."""
+    child = _child_with(DEFER_ANCHOR, before=WRITE_DEFERRAL)
+    _, value = _signal_via(tmp_path, 2, child)
+    assert value["via"] == "deferral"
+
+
+DF = list(product((1, 2), ("kill", "sync-prefix", "tear")))
+
+
+@pytest.mark.parametrize("tracks,persistence", DF, ids=[f"G17-DF-{i:02}" for i in range(1, 7)])
+def test_g17_df_the_deferral_image_recovers_like_stage_13(tmp_path, tracks, persistence):
+    """G17-DF-01..06 (CI-TIMING-04b): the stage-13 image taken on the deferral path passes the
+    same recovery oracle as the C rows (the shared _assert_crash_recovery). A-6: the row's
+    deferral is an unknown observation (ROW_DEFERRAL)."""
+    child = _child_with(DEFER_ANCHOR, before=ROW_DEFERRAL)
+    source, value = _signal_via(tmp_path, tracks, child)
+    assert value["via"] == "deferral"
+    _row_item_kept(value["resolved_at"])
+    _assert_crash_recovery(tmp_path, source, value, tracks, 13, persistence)
+
+
+def test_g17_ns_03_control_still_reaches_the_checkpoint(tmp_path, request):
+    """G17-NS-03: without an injected deferral the stage-13 checkpoint is ready as before.
+    A-5: the recorder may still defer by itself under load (46ce863 core3.11); then only the
+    deferral path with the debt seen is accepted."""
     artifact = tmp_path / "attempt"
     artifact.mkdir()
     _, value = _checkpoint_attempt(artifact, 2, 13, work_guard=20.0)
     assert value["stage"] == 13 and value["worker_alive"] is False
+    request.node.user_properties.append(("branch", _control_branch(value)))  # a record
+    assert not (artifact / "no-checkpoint.json").exists()
+
+
+def test_g17_ns_03b_a_forced_deferral_takes_the_deferral_branch(tmp_path):
+    """G17-NS-03b (A-5): NS-03's actor with every try-only health write refused (the
+    reviewer's probe shape, the CI 3.11 condition); NS-03's own judgment, deferral branch."""
+    artifact = tmp_path / "attempt"
+    artifact.mkdir()
+    _, value = _checkpoint_attempt(artifact, 2, 13, child=_forced(CHILD), work_guard=20.0)
+    assert value["stage"] == 13 and value["worker_alive"] is False
+    assert _control_branch(value) == "deferral"
     assert not (artifact / "no-checkpoint.json").exists()
 
 
@@ -791,3 +980,89 @@ def test_g17_ns_04_other_actor_failure_keeps_the_generic_report(tmp_path):
     assert (phase, poll) == ("work", 2)
     assert "HARNESS_NO_SIGNAL" not in str(caught.value)
     assert not (artifact / "no-checkpoint.json").exists()
+
+
+# CI-TIMING-04b A-6 (PB-CT04B-03): a resolvable (try-only write) deferral already pending when
+# the row injects its own, then the next B1 opportunity. Before arming: block 0 is registered and
+# the lane is quiet, and B1 is held until the row's deferral is in, so the order is fixed.
+ARM_ANCHOR = "armed=True\n"
+MERGE = (
+    "from recoryn.storage.library import _HealthDeferred\n"
+    "service._next_resolve_attempt=float('inf')\n"
+    "service._defer_health(_HealthDeferred('HEALTH_WRITE_DEFERRED'))\n"
+    + ROW_DEFERRAL
+    + "service._next_resolve_attempt=0.0\n"
+    "service._try_resolve_open()\n"
+)
+
+
+@pytest.mark.parametrize("tracks", [2, 1], ids=["G17-NS-01c", "G17-NS-02c"])
+def test_g17_ns_01c_a_pending_resolvable_deferral_does_not_absorb_the_row_debt(tmp_path, tracks):
+    """G17-NS-01c/02c (A-6): NS-01/02 with a resolvable deferral pending before the row's own and
+    a B1 opportunity after it; the row's debt stays, so the deferral path holds."""
+    child = _child_with(ARM_ANCHOR, before=MERGE)
+    _, value = _signal_via(tmp_path, tracks, child)
+    assert value["via"] == "deferral"
+    _row_item_kept(value["resolved_at"])
+
+
+def test_g17_ns_07c_a_pending_resolvable_deferral_keeps_the_diagnosis(tmp_path):
+    """G17-NS-07c (A-6): NS-07's actor (no deferral trigger) with the same pending deferral and
+    B1 opportunity; stop still recovers the row's debt and resolves nothing."""
+    assert CHILD.count(DEFERRAL_TRIGGER) == 1
+    child = CHILD.replace(DEFERRAL_TRIGGER, "")
+    assert child.count(ARM_ANCHOR) == 1
+    child = child.replace(ARM_ANCHOR, MERGE + ARM_ANCHOR)
+    _row_deferral_diagnosed(*_no_signal(tmp_path, 2, child))
+
+
+def test_g17_df_01c_the_image_with_a_pending_resolvable_deferral_recovers(tmp_path):
+    """G17-DF-01c (A-6): DF-01 (tracks 1, kill) with the same pending deferral and B1
+    opportunity; the deferral image passes the shared recovery oracle."""
+    child = _child_with(ARM_ANCHOR, before=MERGE)
+    source, value = _signal_via(tmp_path, 1, child)
+    assert value["via"] == "deferral"
+    _row_item_kept(value["resolved_at"])
+    _assert_crash_recovery(tmp_path, source, value, 1, 13, "kill")
+
+
+# CI-TIMING-04b A-6 (PB-CT04B-02): right after start(), a resolvable deferral that the product's
+# own B1 (the consumer's idle checkpoint) closes before block 0; the actor waits up to 3 s. Under
+# load B1 may keep refusing and the debt then reaches the join, so the rows' judgments take
+# either branch; a debt-free branch must show the resolution.
+EARLY_RESOLUTION = (
+    "from recoryn.storage.library import _HealthDeferred\n"
+    "service._defer_health(_HealthDeferred('HEALTH_WRITE_DEFERRED'))\n"
+    "_g17_wait=time.monotonic()+3\n"
+    "while debt() and time.monotonic()<_g17_wait:time.sleep(.01)\n"
+)
+
+
+def _early(child):
+    assert child.count(START_ANCHOR) == 1
+    return child.replace(START_ANCHOR, START_ANCHOR + EARLY_RESOLUTION)
+
+
+def test_g17_ns_03c_a_deferral_closed_before_the_join_takes_the_finish_branch(tmp_path, request):
+    """G17-NS-03c (A-6): NS-03's actor whose own resolvable deferral B1 closes before block 0;
+    NS-03's judgment, and on the finish branch the resolution the join saw."""
+    artifact = tmp_path / "attempt"
+    artifact.mkdir()
+    _, value = _checkpoint_attempt(artifact, 2, 13, child=_early(CHILD), work_guard=20.0)
+    assert value["stage"] == 13 and value["worker_alive"] is False
+    branch = _control_branch(value)
+    if branch == "finish":
+        assert value["resolved_at"]["join"] >= 1, value["resolved_at"]
+    request.node.user_properties.append(("branch", branch))  # a record, not an oracle
+    assert not (artifact / "no-checkpoint.json").exists()
+
+
+def test_g17_ns_05c_a_deferral_closed_before_the_join_keeps_the_count(tmp_path, request):
+    """G17-NS-05c (A-6): NS-05's actor (finish skipped) whose own resolvable deferral B1 closes
+    before block 0; NS-05's judgment, and on the no-signal branch the resolution the join saw."""
+    child = _early(CHILD.replace(FINISH_HOOK, SKIPPED_FINISH))
+    outcome = _stage13(tmp_path, 2, child)
+    branch = _skipped_finish_branch(outcome)
+    if branch == "no-signal":
+        assert outcome[2]["resolved_at"]["join"] >= 1, outcome[2]["resolved_at"]
+    request.node.user_properties.append(("branch", branch))  # a record, not an oracle
