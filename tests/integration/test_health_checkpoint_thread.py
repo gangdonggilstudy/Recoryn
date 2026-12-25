@@ -1273,10 +1273,25 @@ def test_normal_recording_has_no_root_caused_health_deferral(
             assert in_window >= F4_CHECKPOINTS, (repeat, in_window)
 
 
-def test_the_consumer_writes_no_health_sql(rig: Any) -> None:
-    """R1-F6a (I5 b; MT1, MI1): no consumer health transaction, and its other SQL
-    transactions are no more than the health attempts of the same window."""
+def test_the_consumer_writes_no_health_sql(rig: Any, request: pytest.FixtureRequest) -> None:
+    """R1-F6a (I5 b; MT1, MI1, MF6a): no consumer health transaction, and every other consumer
+    transaction is a U2 target replacement snapshot (Library._read_target_snapshot), each begun
+    after a health attempt began (decision-ci-flake-r15-addendum: the I5(b) reading).
+    write_fence may replace per block, so their count grows with the time a health attempt
+    holds root; the bound "no more than the health attempts of the window" is asserted only
+    with STRICT_TIMING (DEF-G15-R1-FU-F6A) and the counts are always recorded."""
     r = rig()
+    targets: list[tuple[str, float, float]] = []  # (thread, began, ended) of each snapshot
+    real_target = r.library._read_target_snapshot
+
+    def target(*args: Any, **kwargs: Any) -> Any:
+        started = time.monotonic()
+        try:
+            return real_target(*args, **kwargs)
+        finally:
+            targets.append((threading.current_thread().name, started, time.monotonic()))
+
+    r.patch.setattr(r.library, "_read_target_snapshot", target)
     r.service.start()
     began = time.monotonic()
     r.produce(6.0)
@@ -1287,7 +1302,25 @@ def test_the_consumer_writes_no_health_sql(rig: Any) -> None:
     r.common()
     assert [name for name, health in rows if health and name.startswith(CONSUMER)] == []
     other = [name for name, health in rows if not health and name.startswith(CONSUMER)]
-    assert len(other) <= len(attempts), (len(other), len(attempts))
+    replaced = [s for name, s, _ in targets if name.startswith(CONSUMER) and began <= s < ended]
+    request.node.user_properties.append(
+        ("r1_f6a_counts", [len(other), len(replaced), len(attempts)])
+    )
+    # G2: a consumer transaction outside every target snapshot of its own thread is another path.
+    outside = [
+        at
+        for name, health, at in r.seam.transactions
+        if not health
+        and name.startswith(CONSUMER)
+        and not any(t == name and s <= at <= e for t, s, e in targets)
+    ]
+    assert outside == [], outside
+    # G3: a replacement needs a contended root; none before the first health attempt began.
+    first = min((at for name, at in r.attempts if name.startswith(HEALTH)), default=math.inf)
+    early = [s for name, s, _ in targets if name.startswith(CONSUMER) and s < first]
+    assert early == [], (first, early)
+    if STRICT_TIMING:
+        assert len(other) <= len(attempts), (len(other), len(attempts))
 
 
 class HeldRoot:
