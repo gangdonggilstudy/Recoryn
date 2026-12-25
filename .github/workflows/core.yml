@@ -15,7 +15,13 @@ jobs:
     # After G-P06 the tests alone took 38m28s on 3.11 and 27m54s on 3.13
     # (run 45190482741, 15,031 tests). That left under two minutes of the old
     # 40 min limit, and approved units still add large case-space suites.
-    timeout-minutes: 120
+    # By 2026-12-24 the suite had about 32,600 to 32,900 tests, and its pytest
+    # step took 53 to 113 min on 3.11 (60 to 77 min on 3.13) depending on the
+    # runner. The 3.11 job of 10820e2b took about 70 min. The extra 30 min is
+    # a temporary margin until the suite is split before G-P09a a-3, and
+    # --durations=50 records which tests take the time
+    # (build/ci-time-budget/proposal.md, decisions-r1.json there).
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
@@ -45,7 +51,7 @@ jobs:
           QT_QPA_PLATFORM: offscreen
           HF_HUB_OFFLINE: '1'
           HF_HUB_DISABLE_TELEMETRY: '1'
-        run: python -m pytest -q -p no:cacheprovider -W error::ResourceWarning --cov=recoryn --cov-branch --cov-report=term-missing --cov-report=json:coverage.json --cov-fail-under=85
+        run: python -m pytest -q -p no:cacheprovider -W error::ResourceWarning --durations=50 --cov=recoryn --cov-branch --cov-report=term-missing --cov-report=json:coverage.json --cov-fail-under=85
       - name: Check separate line and branch budgets
         run: python scripts/check_coverage.py coverage.json
       - name: Build wheel without runtime dependencies
