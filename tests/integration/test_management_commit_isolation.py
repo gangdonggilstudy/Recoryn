@@ -1512,7 +1512,8 @@ def profile_case(tmp_path, patch, case):
         if case == 11:
             accepted[1].extend(sources[1].feed([199], tracks))
             wait(warm_entered, "real held sealer reaches pre-API warm barrier")
-            while recorders[1]._seals.qsize() < 5:
+            capacity = recorders[1].seal_capacity  # DEF-G15-R3: C, not a literal 5
+            while recorders[1]._seals.qsize() < capacity:
                 rows = sources[1].feed(range(next_sequence, next_sequence + 10), tracks)
                 assert all(ok for _, _, ok in rows)
                 accepted[1].extend(rows)
@@ -1520,7 +1521,7 @@ def profile_case(tmp_path, patch, case):
                 expected_warm = next_sequence * len(tracks)
                 until(
                     lambda n=expected_warm: (
-                        len(watches[1][1]) == n or recorders[1]._seals.qsize() == 5
+                        len(watches[1][1]) == n or recorders[1]._seals.qsize() == capacity
                     ),
                     "actual warm append/FIFO cut before the four-second input",
                     timeout=60,
@@ -1528,11 +1529,15 @@ def profile_case(tmp_path, patch, case):
             sample_free.append(
                 {
                     "at": "warm-before-M1",
-                    "free": 5 - recorders[1]._seals.qsize(),
+                    "free": capacity - recorders[1]._seals.qsize(),
                     "queue": recorders[1]._queue.snapshot(),
                 }
             )
             assert sample_free[-1]["free"] == 0
+        # DEF-G15-R3 r5 (addendum r9 F5): the warm setup (C chunks in case 11) can outlast,
+        # on a slow runner, the deletion-history authority audited when the Library opened;
+        # M1's admission needs it current, so renew it as a management caller does.
+        assert library.verify_deletion_history(fresh=True) == {"status": "READY", "code": ""}
         armed[0] = True
         actors.append(_actor(lambda: library.finalize_unfinished("old")))
         wait(entered, "actual M1 native commit hold")
@@ -1562,7 +1567,7 @@ def profile_case(tmp_path, patch, case):
             sample_free.append(
                 {
                     "at": "warm-pressure",
-                    "free": 5 - recorders[1]._seals.qsize(),
+                    "free": capacity - recorders[1]._seals.qsize(),
                     "queue": recorders[1]._queue.snapshot(),
                 }
             )
@@ -1581,7 +1586,7 @@ def profile_case(tmp_path, patch, case):
                 sample_free.append(
                     {
                         "sid": recorders[index].session_id,
-                        "free": 5 - recorders[index]._seals.qsize(),
+                        "free": recorders[index].seal_capacity - recorders[index]._seals.qsize(),
                         "queue": recorders[index]._queue.snapshot(),
                     }
                 )
@@ -1768,13 +1773,21 @@ def profile_case(tmp_path, patch, case):
         sampled.set()  # a failed run must not keep the injected M1 hold open
         for source in sources:
             source.stop()
+        # DEF-G15-R3 r5 (addendum r9 F6): every actor is joined and every recorder's workers
+        # are stopped before an actor failure is raised; a failed row leaves no worker behind.
+        failures = []
         for actor in actors:
-            _join(actor)
+            try:
+                _join(actor)
+            except AssertionError as error:
+                failures.append(error)
         for recorder in recorders:
             recorder.join_writer()
         content.close()
         jobs.close()
         library.close()
+        if failures:
+            raise failures[0]
 
 
 def acknowledgement_case(tmp_path, patch, case):

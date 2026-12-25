@@ -108,6 +108,31 @@ def track_health_lines(snapshot: dict[str, Any]) -> list[str]:
         lines.append("장치 유실/UNKNOWN_TAIL 미상 구간 있음 · 앱 큐 유실과 합산하지 않습니다")
     if snapshot.get("detail_complete") is False:
         lines.append("상세 일부 미조회 · 전체 이력은 건강 상세에서 확인하세요")
+    lines.extend(storage_backlog_lines(snapshot))
+    return lines
+
+
+def storage_backlog_lines(snapshot: dict[str, Any]) -> list[str]:
+    """DEF-G15-R3 H2: fixed literals with integers only (no track, device, path or id).
+
+    A null level (unknown, or the storage already failed) writes no notice.
+    """
+    backlog = snapshot.get("storage_backlog")
+    if not isinstance(backlog, dict):
+        return []
+    lines = []
+    level, seconds = backlog.get("level"), backlog.get("waiting_audio_s")
+    if level == 1:
+        rounded = int(round(seconds)) if isinstance(seconds, int | float) else 0
+        lines.append(
+            f"저장 지연 · 봉인 대기 오디오 약 {rounded}초 · 계속되면 오디오가 유실될 수 있습니다"
+        )
+    elif level == 2:
+        lines.append("저장 지연 · 오디오 큐 대기 중 · 곧 오디오가 유실될 수 있습니다")
+    left = backlog.get("stop_retry_left_s")
+    if type(left) is int:
+        waiting = int(backlog.get("seal_waiting") or 0) + int(backlog.get("seal_in_flight") or 0)
+        lines.append(f"정지 중 · 봉인 대기 {waiting}개 · 최대 {left}초 남음")
     return lines
 
 

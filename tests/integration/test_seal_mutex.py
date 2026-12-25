@@ -23,7 +23,7 @@ from typing import Any
 
 import pytest
 
-from recoryn.app.recording import SEAL_CAPACITY, RecordingService
+from recoryn.app.recording import SEAL_CAPACITY_MIN, RecordingService
 from recoryn.domain import AudioFormat, PCMBlock, SessionState, StateConflict, ValidationError
 from recoryn.storage import ChunkWriter, Library, chunks
 from recoryn.storage import _coordination as coordination
@@ -1099,7 +1099,11 @@ def test_injected_latency_keeps_the_root_mutex_short(
             assert delayed and not any(delayed)
             assert measured.longest_outside("recoryn-sealer-") >= commit_delay - 0.05
             assert measured.longest("recoryn-sealer-") < HOLD_LIMIT_SECONDS
-        assert fifo_max <= SEAL_CAPACITY
+        # DEF-G15-R3 (U-LAT): the FIFO holds this recording's C, written here by hand:
+        # ceil(10 s x tracks x 48,000 / 48,000) for 1 s chunks = 10 per track, in [5, 32].
+        expected_capacity = {1: 10, 2: 20}[track_count]
+        assert service.seal_capacity == expected_capacity >= SEAL_CAPACITY_MIN
+        assert fifo_max <= expected_capacity
         assert_conserved(
             library, "rec", dict.fromkeys(tracks, 600), rejected, result["frame_count"]
         )
