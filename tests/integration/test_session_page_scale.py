@@ -397,7 +397,14 @@ S_COUNTS = (32, 300, 3000)
 class SLibraries:
     """The S fixtures (s-0000 ...), one Library per size. A CLI row releases one so the
     command can open the same root (the Library holds the root's process lock); the next
-    library access reopens it."""
+    library access reopens it.
+
+    GS-P11b-FU-HISTORY (decision-ci-flake-r13): the deletion-history authority a Library
+    holds is valid for LIFETIME_NS (30 s) from its last full validation, and this module
+    fixture is used again minutes after it opened on a slow runner. Every access first
+    re-establishes the authority the way opening does (a fresh full validation) and
+    requires it to be READY, so each row starts from an authority it just established.
+    """
 
     def __init__(self, factory: pytest.TempPathFactory) -> None:
         self.roots: dict[int, Path] = {}
@@ -412,7 +419,9 @@ class SLibraries:
     def __getitem__(self, count: int) -> Library:
         if count not in self.opened:
             self.opened[count] = Library(self.roots[count])
-        return self.opened[count]
+        library = self.opened[count]
+        assert library.verify_deletion_history(fresh=True) == {"status": "READY", "code": ""}
+        return library
 
     def release(self, count: int) -> Path:
         library = self.opened.pop(count, None)

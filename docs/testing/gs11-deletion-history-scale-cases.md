@@ -1290,3 +1290,68 @@ X00은 최종 공유3파일과 실행 사본의 해시 일치, AUTH14 PASS·원 
 - **시간:** 새 시험 단위 60 s 게이트를 넘는다(약 110 s). 대부분 H = 10000 실제 열기 검증이다. 판정 r1이 행을 줄이지 않는 기록된 예외로 받았다(AD-8). 공개 commit의 CI 시간을 본다.
 - **CLI cursor:** 실행을 넘는 page 이어가기는 지원하지 않는다(AD-1).
 - **미확인:** 실장비 성능, 원격 CI, 3.11. HDD·백신·대량 S(10,000 이상)의 GUI 체감은 측정하지 않았다.
+
+### 21.11 GS-P11b-FU-HISTORY: 모듈 fixture의 삭제 이력 권한 수명(시험만, 판정 `decision-ci-flake-r13`)
+
+- **증상:** `24bde6da` CI core에서 같은 `DELETION_HISTORY_UNAVAILABLE` 실패가 났다.
+  - 3.13(pytest 1:34:39, `build/ci-evidence/24bde6da-313.log` `7e19303c`): X-CLI-007~009 3행
+  - **3.11**(1:51:46, `24bde6da-311.log` `3c7d62e6`): X-PAGE-001~003과 X-CLI-007~009 **6행**. 그 밖의 1건(`test_seal_backpressure.py` h2_13)은 별개다.
+  - **X-PAGE-001 setup(S fixture 생성)**은 3.11 **37.20 s**, 3.13 27.04 s였다. 3.11에서는 처음 연 S=32 Library의 권한이 생성자 안에서 이미 30 s를 넘겼다.
+  - 같은 일이 `c661d6b7`(07) CI 3.13 X-CLI-007/008에서도 났다(`decision-ci-flake-r13-addendum2.json`).
+  - 경로: `list_sessions → sessions_page → _require_history`(`library.py:2473`)
+  - 원인: 모듈 fixture `s_libraries`가 모듈 앞(X-PAGE-001 준비)에서 실제 시계로 연 Library의 권한이, 수명 `LIFETIME_NS` 30 s를 넘겨 쓰였다.
+  - 제품은 설계대로 닫힌 실패다.
+- **고친 것:**
+  - `SLibraries.__getitem__`이 돌려주기 전마다 `verify_deletion_history(fresh=True) == {"status": "READY", "code": ""}`를 요구한다. 여는 때와 같은 새 전체 검증이다(`library.py:466`, 선례 `test_commit_publish_races.py:88`).
+  - 단언은 하나도 약해지지 않았고 READY 단언 하나가 늘었다.
+
+**입력 분할과 분모**
+
+| 축 | 값 |
+|---|---|
+| fixture(모듈 감사) | `s_libraries`(module, 실제 시계) / `scale`(module, `fixed_clock`) / `call_oracle`(module, Library 없음) / `cli_root`(function) / 시험 안 `with Library(...)` |
+| 마지막 전체 검증 뒤 시간 | < 30 s / ≥ 30 s |
+| 접근 | 생성자가 연 Library의 첫 사용 / CLI 행의 `release` 뒤 다시 열기 / 같은 행 안의 참조 접근(X-PAGE-003의 `[300]`) |
+
+- **`s_libraries` 사용 분모:** 행 6(X-PAGE-001~003, X-CLI-007~009), 접근 7(행마다 1 + X-PAGE-003의 `[300]`)
+- **감사 결과:**
+  - `scale`은 `history_clock=fixed_clock`이다. 시작 표본과 지금 표본이 같아 차이 0이고, 수명 밖이 될 수 없다.
+  - `call_oracle`은 Library가 없다.
+  - `cli_root`와 시험 안 Library는 그 행 안에서 열고 닫는다.
+  - 그래서 오래 사는 실제 시계 Library는 `s_libraries` 하나뿐이다.
+
+**독립 oracle(느린 runner 모형)**
+
+- **모형:** `build/gs-p11b-fu-history/tools/slow_history_clock.py`(pytest plugin)
+  - 시험마다 fixture 준비 전에 `HistoryClockSample.now`가 읽는 두 시계(`deletion_history._monotonic_ns`·`_utc_ns`, 다른 사용 0)를 함께 +31 s 민다.
+  - 두 시계의 일치 검사는 그대로다. 시험 안에서는 그대로 흐른다.
+  - **모형 한계(검토 S3-1):** 기본 모형은 **시험 사이에서만** 시계를 민다. 그래서 BASE에서 X-PAGE-001이 통과하는 것은 모형의 한계다. 3.11처럼 생성자(setup) 안에서 만료되는 것은 재현하지 않는다.
+  - **생성자 변형**(`SLOW_HISTORY_CONSTRUCTOR=1`): `SLibraries` 생성자가 Library를 하나 열 때마다 두 시계를 +31 s 더 민다. 다른 곳(CLI 명령, 행 안 Library)의 열기는 밀지 않는다. 이것이 3.11 집합을 재현한다.
+- **기대(fixture 순서에서 손으로 낸 것, 제품 결과 아님):**
+  - BASE(`c71281ec`)에서 정확히 {X-PAGE-002, X-PAGE-003, X-CLI-007, X-CLI-008, X-CLI-009}가 `library.py:2473`의 `DELETION_HISTORY_UNAVAILABLE`로 실패한다.
+  - X-PAGE-001은 같은 준비에서 연 직후라 통과한다(모형 한계).
+  - **생성자 변형:** BASE에서 정확히 6행(위 5 + X-PAGE-001, 3.11 집합)이 실패하고, 후보는 0 실패다.
+  - 후보는 0 실패다. 모형 없이도 후보는 BASE와 같이 통과한다.
+
+**변이(후보 위, 정확히 한 번 편집)**
+
+| ID | 변이 | 죽일 것 |
+|---|---|---|
+| FH-1 | 검증 줄 삭제(= BASE) | 모형 행 5 |
+| FH-2 | 검증을 다시 열 때만(`if count not in self.opened` 안) | 모형 행 5(생성자가 연 Library는 다시 열리지 않음) |
+| FH-3 | `fresh=False` | **동치:** `needs_fresh`는 검증 실패 뒤에만 켜진다(`deletion_history.py:390`). 만료만으로는 꺼진 채라 결과가 같다 |
+| FH-4 | 결과 단언 없이 호출만 | **동치(이 입력):** 검증이 늘 READY다. 단언은 READY가 아닐 때 그 자리에서 실패하게 할 뿐이다 |
+
+**결과(작성자 pB, 이 PC, `c71281ec` + 후보, 한 번에 pytest 하나, 시작마다 commit 여유 4.92~5.18 GB, 판정 r1의 슬롯 없는 순차 단일 모듈 실행)**
+
+| 실행 | LF | CRLF |
+|---|---|---|
+| 후보, 모형 없음(전체 모듈) | 48 passed | 48 passed |
+| 후보, 기본 모형(전체 모듈) | 48 passed | 48 passed |
+| BASE, 기본 모형(전체 모듈) | 5 failed / 43 passed. 기대 집합과 정확히 같고 5건 모두 `library.py:2473` | 같음 |
+| FH-2, 기본 모형(S 행 6) | 5 failed(기대 집합, 죽음) / 1 passed | — |
+| BASE, 생성자 변형(S 행 6) | **6 failed**(3.11 집합, 모두 `:2473`), 생성자 이동 3회 | — |
+| 후보, 생성자 변형(S 행 6) | 6 passed | — |
+
+- 그 전의 짧은 부분 실행(S 행 6)도 같은 결과였다: 후보 모형 없음 6 passed, BASE 모형 5 failed, 후보 모형 6 passed.
+- 비작성자 검토(`review-root-r1` `fc4daf14`)도 LF 48 passed였다.
