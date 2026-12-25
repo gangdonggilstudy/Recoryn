@@ -1,32 +1,38 @@
-name: Recoryn offline validation
+name: Recoryn writer measurement (task branch only, never merge)
+
+# DEF-WRITER-THROUGHPUT measurement branch only (decisions-r5 Q2, r6 RV-WT-01). This file
+# replaces core.yml on task/def-writer-throughput-measure, a branch that is never merged.
+# It runs only there (branch filter), and its first step fails on any other ref, so it can
+# never pass in place of the offline validation workflow. It installs exactly as the core
+# job does and runs only tests/integration/test_writer_throughput_measure.py with
+# RECORYN_MEASURE_WRITER=1, three times without coverage (product-like) and three times with
+# the core job's coverage tracing (the suite's condition). Results are the WRITER_MEASURE
+# JSON lines in the job log.
 
 on:
   push:
-  pull_request:
+    branches: ['task/def-writer-throughput-measure']
 
 permissions:
   contents: read
 
 jobs:
-  core:
+  measure:
     runs-on: windows-latest
-    # After G-P02 the offline suite took 10m21s on 3.13; on 3.11 the job hit the
-    # 15 min limit at 93% and was cancelled with no failures (run 45098064324).
-    # After G-P06 the tests alone took 38m28s on 3.11 and 27m54s on 3.13
-    # (run 45190482741, 15,031 tests). That left under two minutes of the old
-    # 40 min limit, and approved units still add large case-space suites.
-    # By 2026-12-24 the suite had about 32,600 to 32,900 tests, and its pytest
-    # step took 53 to 113 min on 3.11 (60 to 77 min on 3.13) depending on the
-    # runner. The 3.11 job of 10820e2b took about 70 min. The extra 30 min is
-    # a temporary margin until the suite is split before G-P09a a-3, and
-    # --durations=50 records which tests take the time
-    # (build/ci-time-budget/proposal.md, decisions-r1.json there).
-    timeout-minutes: 150
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         python: ["3.11", "3.13"]
     steps:
+      - name: Branch guard (task branch only, never merge)
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF -ne 'refs/heads/task/def-writer-throughput-measure') {
+            "WRITER_MEASURE_GUARD refused ref=${env:GITHUB_REF}: this measurement workflow runs only on task/def-writer-throughput-measure and must never be merged"
+            exit 1
+          }
+          "WRITER_MEASURE_GUARD ok ref=$env:GITHUB_REF"
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
@@ -37,49 +43,35 @@ jobs:
         run: |
           python -m pip install --require-hashes -r requirements-dev.txt
           python -m pip install --no-deps --no-build-isolation -e .
-      - name: Lint
-        run: python -m ruff check src tests scripts packaging
-      - name: Formatting
-        run: python -m ruff format --check src tests scripts packaging
-      - name: Types
+      - name: Runner facts
         shell: pwsh
         run: |
-          $env:MYPYPATH = 'src'
-          python -m mypy src/recoryn scripts packaging
-      - name: Offline core tests
+          $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
+          $os = Get-CimInstance Win32_OperatingSystem
+          "WRITER_MEASURE_RUNNER cpu=$($cpu.Name.Trim()) cores=$($cpu.NumberOfCores) logical=$($cpu.NumberOfLogicalProcessors) free_mb=$([int]($os.FreePhysicalMemory/1024))"
+      - name: Writer measurement without coverage (3 runs)
+        shell: pwsh
         env:
+          RECORYN_MEASURE_WRITER: '1'
           QT_QPA_PLATFORM: offscreen
           HF_HUB_OFFLINE: '1'
           HF_HUB_DISABLE_TELEMETRY: '1'
-        run: python -m pytest -q -p no:cacheprovider -W error::ResourceWarning --durations=50 --cov=recoryn --cov-branch --cov-report=term-missing --cov-report=json:coverage.json --cov-fail-under=85
-      - name: Check separate line and branch budgets
-        run: python scripts/check_coverage.py coverage.json
-      - name: Build wheel without runtime dependencies
-        run: python -m pip wheel --no-deps --no-build-isolation --wheel-dir dist .
-
-  optional-runtime:
-    runs-on: windows-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
-        with:
-          python-version: '3.13'
-      - name: Install pinned optional runtimes without model weights
         run: |
-          python -m pip install --require-hashes -r requirements-dev.txt
-          python -m pip install '.[local-ai,packaging,diarization]'
-      - name: Optional runtime contracts and release fixtures
+          foreach ($run in 1..3) {
+            "WRITER_MEASURE_RUN coverage=false run=$run"
+            python -m pytest -q -p no:cacheprovider -W error::ResourceWarning tests/integration/test_writer_throughput_measure.py
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Writer measurement with coverage tracing as the core job (3 runs)
+        shell: pwsh
         env:
+          RECORYN_MEASURE_WRITER: '1'
           QT_QPA_PLATFORM: offscreen
           HF_HUB_OFFLINE: '1'
           HF_HUB_DISABLE_TELEMETRY: '1'
-        run: python -m pytest -q -p no:cacheprovider -W error::ResourceWarning tests/contract tests/release tests/unit/test_diarization.py tests/integration/test_diarization_independent.py tests/integration/test_release_independent.py
-      - name: Synthetic source release smoke without inference
-        env:
-          QT_QPA_PLATFORM: offscreen
-          HF_HUB_OFFLINE: '1'
-          HF_HUB_DISABLE_TELEMETRY: '1'
-        run: python packaging/entry_cli.py --release-smoke
+        run: |
+          foreach ($run in 1..3) {
+            "WRITER_MEASURE_RUN coverage=true run=$run"
+            python -m pytest -q -p no:cacheprovider -W error::ResourceWarning --cov=recoryn --cov-branch --cov-report= tests/integration/test_writer_throughput_measure.py
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
