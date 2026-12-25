@@ -161,6 +161,10 @@ _HISTORY_UNAVAILABLE = "DELETION_HISTORY_UNAVAILABLE"
 # dependent windows after a refresh point measured at most 1.67 s here; 15 s is half the
 # lifetime and covers data growth and slower runners (a refresh costs one journal check).
 MANAGEMENT_RENEW_MARGIN_NS = 15_000_000_000
+# DEF-HISTORY-CLOCK-STEP (decisions r1 (b)): the ordinary time-sync range. A receipt whose two
+# elapsed values are non-negative and differ by at most this is renewed at the management refresh
+# point; a larger skew or a regression keeps the closed failure (GS11a, amended by addendum).
+MANAGEMENT_CLOCK_SKEW_RENEW_NS = 1_000_000_000
 # FIX-R23 (U2P-R-23, F2): once a registration COMMIT has returned, publication waits for
 # root on its own clock in slices up to this safety limit; never the registration
 # deadline (the chunk is already durable). Beyond it: REGISTRATION_PUBLICATION_STALLED.
@@ -4212,7 +4216,8 @@ class Library:
         except (ValueError, TypeError, KeyError, OSError, sqlite3.Error) as error:
             code = (
                 str(error)
-                if str(error) in {"HEALTH_VERSION_UNSUPPORTED", "HEALTH_UNREADABLE"}
+                if str(error)
+                in {"HEALTH_VERSION_UNSUPPORTED", "HEALTH_UNREADABLE", _HISTORY_UNAVAILABLE}
                 else "HEALTH_RECOVERY_PENDING"
                 if isinstance(error, (OSError, sqlite3.Error))
                 else "HEALTH_UNREADABLE"
@@ -4522,8 +4527,16 @@ class Library:
             # Use the existing clock continuity comparison, only to classify the sample.
             # A newly published ordinary receipt still has its normal lifetime.
             renew = LIFETIME_NS - elapsed < MANAGEMENT_RENEW_MARGIN_NS
-            if not renew or not now.within(receipt.started, elapsed + 1):
-                return None
+            if now.within(receipt.started, elapsed + 1):
+                if not renew:
+                    return None
+            else:
+                # DEF-HISTORY-CLOCK-STEP: only a small skew (both elapsed values non-negative,
+                # |mono - wall| within the time-sync range) is renewed here, once.
+                mono = now.monotonic_ns - receipt.started.monotonic_ns
+                wall = now.utc_ns - receipt.started.utc_ns
+                if mono < 0 or wall < 0 or abs(mono - wall) > MANAGEMENT_CLOCK_SKEW_RENEW_NS:
+                    return None
             observed = state.instance, state.epoch
 
         def can_publish() -> bool:

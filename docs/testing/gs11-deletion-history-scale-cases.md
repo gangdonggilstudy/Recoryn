@@ -950,6 +950,8 @@ G12 publication 모듈의 공용 Library는 실제30초 뒤 정상 Job claim을 
 
 확정900묶음의 38.33초 작업은 마지막 일반 권위 검사에서 기간 만료로 거부됐다. 관리 finalize 작업의 두 경계(복구 반환 뒤와 최종 manifest 검증 뒤)에서 기존 권위가 두 clock 연속성을 만족한 채 L30에 도달한 경우만 root·DB transaction 밖의 실제 전역 검사를 수행한다. 새로운 scan의 시작 시각과 일반 L30을 그대로 적용한다. 최초 일반 입장의 만료·명시 무효화·clock 역행/불일치·fresh 필요는 자동 회복하지 않는다. 감사 자체가 권한을 발급하지 못하면 확정을 보류하고 정본을 보존한다.
 
+> **추록(DEF-HISTORY-CLOCK-STEP 판정 r1 (b), `docs/testing/history-clock-step-cases.md` §6.1):** 1 s 안의 skew(두 경과값이 음수 아님)는 관리 갱신 지점에서 1회 갱신한다. 그 밖의 불일치와 역행은 자동 회복하지 않는다.
+
 첫 자동 재감사의 instance/epoch binding은 동일 확정 작업의 seal 입장과 최종 commit까지 보존한다. 감사 시작/게시의 can_publish 및 마지막 root 안 binding·현재 권위·I1·generation/version·live 검사를 유지한다. 다른 epoch에 별도 새 READY가 생겨도 옛 작업의 binding을 대체하지 않는다. 자기 capture 종료는 기존 실제 owner/run/ACK 문맥으로 동작한다.
 
 ### 입력 공간·독립 손 oracle

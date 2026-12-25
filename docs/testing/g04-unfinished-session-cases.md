@@ -1591,6 +1591,7 @@ HEAVY 범위는 `test_seal_mutex.py`·`test_append_fencing.py`·`test_library_db
   - capture scope(녹음 정지 recover)에서는 갱신하지 않는다.
   - 수신증 없음, `needs_fresh`, 다른 instance에서는 갱신하지 않는다.
   - 시계 연속성 검사와 `can_publish` 바인딩은 그대로다.
+    - **추록(DEF-HISTORY-CLOCK-STEP 판정 r1 (b), `docs/testing/history-clock-step-cases.md` §6.1):** 1 s 안의 skew(두 경과값이 음수 아님)는 관리 갱신 지점에서 1회 갱신한다. 그 밖의 불일치와 역행은 자동 회복하지 않는다.
 - **새 지점의 예외 사상(`_renewed_capture_health`, 봉인 §1.4 + 부록 r4):**
 
   | 순서 | 갱신에서 나온 것 | 처리 |

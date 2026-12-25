@@ -522,10 +522,16 @@ def test_management_never_blocks_another_recording(
                     assert warnings == {"skipped_entries": 0}
                 elif action == "finalize":
                     sealed = library.finalize_unfinished("old")
-                    assert (sealed["chunk_count"], sealed["frame_count"]) == (900, 86_400_000)
+                    # DEF-HISTORY-CLOCK-STEP T-A: a DEFERRED result names its code here.
+                    assert (sealed.get("chunk_count"), sealed.get("frame_count")) == (
+                        900,
+                        86_400_000,
+                    ), {key: sealed.get(key) for key in ("finalized", "health_recovery")}
                 else:
                     recovered = library.recover_session("old")
-                    assert len(recovered["verified_chunk_ids"]) == 900
+                    assert len(recovered["verified_chunk_ids"]) == 900, recovered.get(
+                        "health_recovery"
+                    )
                 result["ok"] = True
             except BaseException as error:
                 result["error"] = repr(error)
