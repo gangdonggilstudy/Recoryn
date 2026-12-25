@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import threading
+import time
 import wave
 from collections.abc import Callable
 from pathlib import Path
@@ -536,6 +537,19 @@ def test_ui_model_ack_failure_does_not_close_content_store_or_resume_polling(
         assert closed_ai == [True]
 
 
+def page_loaded(window: Any) -> None:
+    from PySide6.QtWidgets import QApplication
+
+    deadline = time.monotonic() + 10
+    while (window._inventory_loading or window.sessions.count() == 0) and (
+        time.monotonic() < deadline
+    ):
+        QApplication.processEvents()
+        time.sleep(0.001)
+    QApplication.processEvents()
+    assert window.sessions.count() > 0
+
+
 def test_b21_recording_stop_is_independent_of_held_ai_preparation(tmp_path: Path) -> None:
     application()
     from recoryn.ui.main import MainWindow
@@ -677,6 +691,7 @@ def test_b21_delete_keeps_pending_capture_handle_then_clears_stale_polling(
             session = recorder.start(choices("mic"))
             assert source.emit()
             window.refresh_sessions()
+            page_loaded(window)  # GS-P11b: the page arrives from the reader worker
             window.sessions.setCurrentRow(0)
             monkeypatch.setattr(
                 QMessageBox, "question", lambda *args: QMessageBox.StandardButton.Yes
@@ -836,6 +851,7 @@ def test_b21_delete_pending_reader_is_visible_as_pending_not_silent_disappearanc
                 outcome_known=False,
             )
             window.refresh_sessions()
+            page_loaded(window)  # GS-P11b: the page arrives from the reader worker
             window.sessions.setCurrentRow(0)
             monkeypatch.setattr(
                 QMessageBox, "question", lambda *args: QMessageBox.StandardButton.Yes

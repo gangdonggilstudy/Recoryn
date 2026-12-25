@@ -50,6 +50,7 @@ from recoryn.app.device_policy import (
 )
 from recoryn.app.device_policy import label as policy_label
 from recoryn.app.history import HistoryAuditCoordinator, HistoryAuditRequest
+from recoryn.app.library_view import PAGE_LIMIT, PageRequest, SessionPageView
 from recoryn.app.power import PowerCoordinator
 from recoryn.app.recording import RecordingError
 from recoryn.app.recovery import (
@@ -67,6 +68,13 @@ from recoryn.ui.tasks import Task
 # The one safe read-failure set: StateConflict and ValidationError are ValueErrors.
 _SAFE_READ_ERRORS: tuple[type[BaseException], ...] = (KeyError, ValueError, OSError, sqlite3.Error)
 _SELECTION_SAFE = "세션 상태 확인 필요 · 삭제 중이거나 목록이 바뀌었습니다. 새로고침하세요."
+# GS-P11b session page status (literal oracle in gs11-deletion-history-scale-cases.md §21.2).
+PAGE_LOADING = "세션 목록 확인 중"
+PAGE_HISTORY = "삭제 이력 확인 불가 — 검사/수선 필요"
+PAGE_FAILED = "세션 목록을 확인하지 못했습니다"
+PAGE_KEPT = " · 표시된 목록은 마지막 확인 결과(미확인)"
+PAGE_NONE = " · 세션 목록 미확인"
+PAGE_RETRY = " · ‘새로고침’으로 다시 확인하세요"
 _SELECTION_PENDING = "세션 상태 확인 중 · 원본과 상태를 변경하지 않습니다"
 # DEF-GS01-R9S: neither storage nor recorder memory says pause or resume; nothing starts.
 _PAUSE_UNKNOWN = (
@@ -241,7 +249,14 @@ class MainWindow(QMainWindow):
         self._inventory_tasks: set[Task] = set()
         self._inventory_generation = 0
         self._inventory_requested: int | None = None
+        # True while the inventory part of a refresh (or a history check) runs; the shared
+        # _inventory_loading also stays up while a session page read runs (GS-P11b).
+        self._inventory_busy = False
         self._inventory_loading = False
+        # GS-P11b: the session list is one keyset page read on the inventory pool; the GUI
+        # thread never lists sessions itself and draws at most PAGE_LIMIT rows a callback.
+        self.session_view = SessionPageView(library)
+        self._page_tasks: set[Task] = set()
         self._history_needs_refresh = library.deletion_history_status()["status"] != "READY"
         self.history = HistoryAuditCoordinator(
             library, initially_verified=not self._history_needs_refresh
@@ -404,6 +419,21 @@ class MainWindow(QMainWindow):
         self.sessions.setAccessibleName("녹음 세션 목록")
         self.sessions.currentItemChanged.connect(self._session_selected)
         sidebar_layout.addWidget(self.sessions)
+        self.session_page_status = QLabel(PAGE_LOADING)
+        self.session_page_status.setWordWrap(True)
+        self.session_page_status.setAccessibleName("세션 목록 상태")
+        sidebar_layout.addWidget(self.session_page_status)
+        pages = QHBoxLayout()
+        self.previous_page_button = QPushButton("이전 세션 목록")
+        self.previous_page_button.setAccessibleName("이전 세션 목록")
+        self.previous_page_button.clicked.connect(self.previous_session_page)
+        self.next_page_button = QPushButton("다음 세션 목록")
+        self.next_page_button.setAccessibleName("다음 세션 목록")
+        self.next_page_button.clicked.connect(self.next_session_page)
+        for button in (self.previous_page_button, self.next_page_button):
+            button.setEnabled(False)
+            pages.addWidget(button)
+        sidebar_layout.addLayout(pages)
         self.finalize_button = QPushButton("세션 확정")
         self.finalize_button.setAccessibleName("선택한 미확정 세션을 확정")
         self.finalize_button.clicked.connect(self.finalize_selected)
@@ -524,6 +554,8 @@ class MainWindow(QMainWindow):
             self.library.invalidate_deletion_history()
             self._history_needs_refresh = True
             self._inventory_generation += 1
+            self.session_view.invalidate()  # no page read from before the notice applies
+            self._show_page_status()
             self.history_status.setText("삭제 이력 확인 보류 · 절전 알림")
             if kind == "resume":
                 self.history.set_suspended(False)
@@ -740,22 +772,105 @@ class MainWindow(QMainWindow):
         self.operation(self.recorder.stop, done)
 
     def refresh_sessions(self, *, fresh_history: bool = False) -> None:
-        """Refresh cheap catalog rows now; inspect folders off the GUI thread."""
+        """Read the session page and inspect folders off the GUI thread; redraw from memory."""
         if self._closing_requested:
             return
         if fresh_history:
             self._history_needs_refresh = True
-            self._inventory_loading = True
+            self._inventory_busy = True
+            # The authority is being replaced: a page read already running never applies.
+            self.session_view.invalidate()
             self.library.invalidate_deletion_history()
             self._request_history(fresh=True)
+            self._sync_loading()
+            self._show_page_status()
             return
         self._inventory_generation += 1
         self._inventory_requested = self._inventory_generation
-        self._inventory_loading = True
+        self._inventory_busy = True
         self.recovery_status.setText("미확정 세션 확인 중")
-        self._render_sessions(list(self._inventory.values()))
+        self._request_page("refresh")
+        # No redraw from memory here: the shown rows are unchanged until a result applies,
+        # and re-selecting a row that may just have been deleted would re-read it.
+        self._update_controls()
         self._start_inventory()
         self._refresh_pending()
+
+    def _sync_loading(self) -> None:
+        self._inventory_loading = self._inventory_busy or self.session_view.loading
+
+    def _page_anchor(self) -> str | None:
+        """Keep the page that holds the selected (else the first shown) catalog row."""
+        listed = [session.session_id for session in self.session_view.rows]
+        selected = self.selected_session()
+        if selected in listed:
+            return selected
+        return listed[0] if listed else None
+
+    def _request_page(self, kind: str) -> None:
+        view = self.session_view
+        if kind == "next":
+            request = view.next_page()
+        elif kind == "previous":
+            request = view.previous_page()
+        else:
+            request = view.refresh(self._page_anchor())
+        if request is not None:
+            self._start_page(request)
+        self._sync_loading()
+        self._show_page_status()
+
+    def _start_page(self, request: PageRequest) -> None:
+        view = self.session_view
+        task = Task(lambda: view.execute(request))
+        self._page_tasks.add(task)
+
+        def complete(outcome: Any, *, failed: bool = False) -> None:
+            self._page_tasks.discard(task)
+            applied, following = view.completed(request, None if failed else outcome)
+            if following is not None:
+                self._start_page(following)  # only the newest coalesced request remains
+            if self._closing_requested:
+                return
+            self._sync_loading()
+            if applied:
+                self._render_sessions(list(self._inventory.values()))
+            else:
+                self._show_page_status()
+
+        task.signals.finished.connect(complete, Qt.ConnectionType.QueuedConnection)
+        task.signals.failed.connect(
+            lambda code: complete(None, failed=True), Qt.ConnectionType.QueuedConnection
+        )
+        # The same serial reader pool as the inventory: closing waits for both.
+        self._inventory_pool.start(task)
+
+    def next_session_page(self) -> None:
+        if not self._closing_requested:
+            self._request_page("next")
+
+    def previous_session_page(self) -> None:
+        if not self._closing_requested:
+            self._request_page("previous")
+
+    def _show_page_status(self) -> None:
+        view = self.session_view
+        if view.loading or view.status == "LOADING":
+            text = PAGE_LOADING
+        elif view.status == "READY":
+            text = f"세션 목록 {view.index + 1}쪽 · {len(view.rows)}개"
+            if view.has_next:
+                text += " · 다음 쪽 있음"
+        else:
+            tail = PAGE_KEPT if view.rows else PAGE_NONE
+            if view.status == "HISTORY_UNAVAILABLE":
+                text = PAGE_HISTORY + tail
+            else:
+                text = PAGE_FAILED + tail + PAGE_RETRY
+        self.session_page_status.setText(text)
+        idle = not view.loading and not self._closing_requested
+        self.previous_page_button.setEnabled(idle and view.has_previous)
+        self.next_page_button.setEnabled(idle and view.confirmed and view.has_next)
 
     def _request_history(self, *, fresh: bool = False, force: bool = False) -> None:
         request = self.history.request(fresh=fresh, force=force)
@@ -784,7 +899,10 @@ class MainWindow(QMainWindow):
                     self._history_needs_refresh = False
                     self.refresh_sessions()
                 elif not ready:
-                    self._inventory_loading = False
+                    self._inventory_busy = False
+                    self.session_view.unavailable()  # rows stay, marked unconfirmed
+                    self._sync_loading()
+                    self._show_page_status()
             if following is not None:
                 self._start_history(following)
 
@@ -808,7 +926,8 @@ class MainWindow(QMainWindow):
             if self._closing_requested:
                 return
             if generation == self._inventory_generation:
-                self._inventory_loading = False
+                self._inventory_busy = False
+                self._sync_loading()
                 if failed:
                     self._inventory = {}
                     self.recovery_status.setText(
@@ -838,14 +957,10 @@ class MainWindow(QMainWindow):
         recording = self.recorder.session_id
         blocker = QSignalBlocker(self.sessions)
         self.sessions.clear()
-        try:
-            sessions = self.library.list_sessions()
-        except _SAFE_READ_ERRORS:
-            sessions = []
-            self.recovery_status.setText(
-                "미확정 세션을 확인하지 못했습니다. ‘새로고침’으로 다시 확인하세요."
-            )
-        for session in sessions:
+        # GS-P11b: one page from memory (<= PAGE_LIMIT rows); never a Library list read here.
+        # A failed page read keeps these rows, marked unconfirmed in the page status.
+        view = self.session_view
+        for session in view.rows:
             entry = self._inventory.get(session.session_id)
             unfinished = entry is not None and not entry["live"] and session.session_id != recording
             label = session.state.value + (" · 미확정" if unfinished else "")
@@ -856,9 +971,15 @@ class MainWindow(QMainWindow):
             self.sessions.addItem(item)
             if session.session_id == current:
                 self.sessions.setCurrentItem(item)
-        for entry in items:
-            if entry["state"] != "DIRECTORY_ONLY":
-                continue
+        # An inventory read from before a recovery may still call a catalog row folder-only.
+        catalog = {session.session_id for session in view.rows}
+        folders = [
+            entry
+            for entry in items
+            if entry["state"] == "DIRECTORY_ONLY" and entry["session_id"] not in catalog
+        ]
+        # Folder-only rows are no catalog page: the first page shows at most PAGE_LIMIT.
+        for entry in folders[:PAGE_LIMIT] if view.index == 0 else ():
             label = (
                 "검사할 수 없음(" + str(entry["inspection_error"]) + ")"
                 if entry.get("inspection_error")
@@ -876,6 +997,7 @@ class MainWindow(QMainWindow):
             self.sessions.currentItemChanged.emit(self.sessions.currentItem(), None)
         else:
             self._session_selected()
+        self._show_page_status()
         self._update_controls()
 
     def selected_session(self) -> str | None:
@@ -917,7 +1039,12 @@ class MainWindow(QMainWindow):
                 f"세션: {session_id}\n" + _REFUSALS[str(entry["inspection_error"])]
             )
             return
-        if entry is not None and entry["state"] == "DIRECTORY_ONLY":
+        if (
+            entry is not None
+            and entry["state"] == "DIRECTORY_ONLY"
+            # GS-P11b: a page row proves a catalog row; an older inventory read may lag.
+            and all(session.session_id != session_id for session in self.session_view.rows)
+        ):
             # No catalog row yet: show the inventory, never the AI panel for it.
             # Preserve previous edit input, but make every AI/edit control inert.
             self.ai_bridge.panel.setEnabled(False)
@@ -1779,6 +1906,7 @@ class MainWindow(QMainWindow):
         self._policy_retry.stop()
         self._closing_requested = True
         self.history.close()
+        self.session_view.close()  # a page read still running is never applied
         self.policy.close()  # a late load/save answer is ignored from now on
         self._inventory_generation += 1
         self._inventory_requested = None

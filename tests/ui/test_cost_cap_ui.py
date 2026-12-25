@@ -398,6 +398,15 @@ def test_main_window_cost_failure_never_blocks_the_recording_controls(
 
         window = MainWindow(library, recorder=DesktopRecorder(library, no_device))
         try:
+            # The privacy panel loads its cost view on its own worker; this row read it
+            # after one processEvents, which held only while the GUI listed sessions.
+            import time
+
+            deadline = time.monotonic() + 5
+            balance = window.privacy_panel.controls["stt"].balance
+            while balance.text() == "비용 정보 확인 중" and time.monotonic() < deadline:
+                app.processEvents()
+                time.sleep(0.001)
             app.processEvents()
             assert window.record_button.isEnabled()
             assert window.ledger.availability() == (

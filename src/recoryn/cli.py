@@ -43,7 +43,14 @@ def _parser() -> argparse.ArgumentParser:
     commands.add_parser("gui", help="open the optional desktop; recording requires user action")
     simulate = commands.add_parser("simulate", help="record two deterministic synthetic tracks")
     simulate.add_argument("--seconds", type=_duration, default=1.0)
-    listing = commands.add_parser("list", help="list stored sessions")
+    listing = commands.add_parser(
+        "list",
+        help="list stored sessions (stdout is incomplete on a non-zero exit code)",
+        description=(
+            "Print stored sessions as JSON, read one keyset page at a time. "
+            "stdout is incomplete whenever the exit code is non-zero."
+        ),
+    )
     which = listing.add_mutually_exclusive_group()
     which.add_argument(
         "--unfinished", action="store_true", help="only sessions that are not finalized"
@@ -52,6 +59,13 @@ def _parser() -> argparse.ArgumentParser:
         "--delete-pending",
         action="store_true",
         help="hidden sessions whose deletion is not complete (read only)",
+    )
+    # GS-P11b: keyset pages streamed one JSON line each; the default output stays one list.
+    # A page cursor is bound to this command's Library, so paging happens in one command.
+    listing.add_argument(
+        "--page-size",
+        type=_page_size,
+        help="print the stored sessions as one JSON line per page of N (1-128)",
     )
     for name in ("inspect", "recover", "export", "delete", "finalize"):
         command = commands.add_parser(name)
@@ -81,13 +95,104 @@ def _generation(value: str) -> int:
     return number
 
 
+def _page_size(value: str) -> int:
+    if not value.isascii() or not value.isdigit() or not 1 <= int(value) <= 128:
+        raise argparse.ArgumentTypeError("page size must be an integer from 1 to 128")
+    return int(value)
+
+
 def _arguments(argv: Sequence[str] | None) -> argparse.Namespace:
     parser = _parser()
     args = parser.parse_args(argv)
     # Rejected before any Library or ConsentStore is opened.
     if args.command == "delete" and args.expected_generation is not None and not args.retry_only:
         parser.error("--expected-generation requires --retry-only")
+    if (
+        args.command == "list"
+        and args.page_size is not None
+        and (args.unfinished or args.delete_pending)
+    ):
+        parser.error("--page-size pages the stored sessions only")
     return args
+
+
+def _paged(args: argparse.Namespace) -> bool:
+    return args.command == "list" and args.page_size is not None
+
+
+def _stream_pages(library: Any, size: int) -> None:
+    """One line per keyset page; memory is one page, never the whole catalog."""
+    cursor = None
+    page_number = 0
+    while True:
+        page = library.sessions_page(cursor=cursor, limit=size)
+        cursor = page["next"]
+        _print(
+            {
+                "page": page_number,
+                "sessions": [
+                    {"session_id": item.session_id, "state": item.state.value}
+                    for item in page["sessions"]
+                ],
+                "catalog_version": page["catalog_version"],
+                "last": cursor is None,
+            }
+        )
+        if cursor is None:
+            return
+        page_number += 1
+
+
+def _stream_list(library: Any) -> None:
+    """The default `list` line, written one keyset page at a time (gs11 §4.1, AD-10).
+
+    The bytes are those of ``_print`` on the whole list (same separators, key order and
+    order), but memory holds one page. Nothing is written before the first page is read,
+    so a first-page failure prints only the closed error line, as before. A later failure
+    ends the unclosed line (never a closing bracket, so a partial list is never valid
+    JSON) and the closed error line follows.
+    """
+    cursor = None
+    opened = False
+    try:
+        while True:
+            page = library.sessions_page(cursor=cursor)
+            items = ", ".join(
+                json.dumps(
+                    {"session_id": item.session_id, "state": item.state.value},
+                    ensure_ascii=False,
+                    sort_keys=True,
+                    allow_nan=False,
+                )
+                for item in page["sessions"]
+            )
+            if items:
+                print(("[" if not opened else ", ") + items, end="")
+                opened = True
+            cursor = page["next"]
+            if cursor is None:
+                break
+    except BaseException:
+        if opened:
+            try:
+                print()  # end the unclosed line; the closed error line follows
+            except Exception:
+                pass  # e.g. a closed stdout: the original error still decides the exit
+        raise
+    print("]" if opened else "[]")
+
+
+def _page_error_code(error: BaseException) -> str:
+    """Closed code set for a session page; never the exception text."""
+    from recoryn.domain import StateConflict, ValidationError
+
+    code = error.args[0] if len(error.args) == 1 else None
+    if isinstance(error, StateConflict):
+        return "STALE_SESSION_VERSION" if code == "STALE_SESSION_VERSION" else "STATE_CONFLICT"
+    if isinstance(error, ValidationError):
+        if code == "DELETION_HISTORY_UNAVAILABLE":
+            return code
+    return "STORAGE_ERROR"
 
 
 def _print(value: object) -> None:
@@ -418,11 +523,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                 result = library.pending_deletions()
             elif args.command == "delete" and args.retry_only:
                 result = _retry_deletion(library, args.session_id, args.expected_generation)
+            elif _paged(args):
+                _stream_pages(library, args.page_size)
+                return 0
             elif args.command == "list":
-                result = [
-                    {"session_id": item.session_id, "state": item.state.value}
-                    for item in library.list_sessions()
-                ]
+                _stream_list(library)
+                return 0
             elif args.command == "finalize":
                 result = library.finalize_unfinished(args.session_id)
             elif args.command == "inspect":
@@ -466,6 +572,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         payload = {"error": type(error).__name__, "message": "Operation failed; media preserved"}
         if deletion:
             payload["code"] = _deletion_error_code(error)
+        elif _paged(args):
+            payload["code"] = _page_error_code(error)
         elif args.command in {"finalize", "recover"} or (
             args.command == "list" and args.unfinished
         ):
@@ -477,6 +585,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         payload = {"error": "INTERNAL_ERROR", "message": "Operation failed; media preserved"}
         if deletion:
             payload["code"] = _deletion_error_code(error)
+        elif _paged(args):
+            payload["code"] = _page_error_code(error)
         elif args.command in {"finalize", "recover"} or (
             args.command == "list" and args.unfinished
         ):

@@ -7,6 +7,11 @@
   - S3-2: 모든 catch-all 행에 caplog 단언(`exc_info`나 canary를 가진 record 0)
   - S3-3: MC-06 문구를 좁히고, 첫 인자로 함수 선택을 관측하는 보강 행 X-02·X-03을 더함
   - O-3: 시험 설계 메모(§4)
+- **GS-P11b(2026-12-25, `build/gs-p11b/` 판정 r3~r5).**
+  - 기본 `list`가 keyset page를 하나씩 읽어 같은 bytes를 흘려 쓴다(gs11 §21, AD-10).
+  - CE-LIST-TYPE의 주입 지점이 첫 `sessions_page`로 옮겼다(시험 1줄, AD-14). 기대는 그대로다.
+  - C-C1에 예외 하나, §4 주입 표의 LIST 행, §2 뒤 지금 줄 번호를 고쳤다.
+  - §7의 "결과 줄과 INTERNAL_ERROR 줄이 둘 다"는 기본 `list`에서 실제로 일어난다. 기본 `list`는 `_print(result)` 대신 page마다 쓴다. 둘째 page 이후 실패면 닫히지 않은 행 줄 + 오류 줄, 완전한 목록 뒤 닫기 실패면 닫힌 목록 줄 + 오류 줄이다(r5).
 
 - **계약.** GS-P03 계약 r4 단위 c(`build/gs-p03-contract/r4/`)이고, root 판정 `decisions-r5.json`이 받아들였다(`unit_c`: b 뒤, G-P09b 전). 경우의 수는 코드보다 먼저 봉인했다(`build/gs-p03c/case-space.md`).
 - **BASE.** main `8a11ecf`다. `src/recoryn/cli.py`는 sha256 `67e538bb…`이고, 마지막 변경은 `494342a`다. GS-P03b(`7a849e2`)가 main에 있다.
@@ -20,7 +25,7 @@
 
 | ID | 요구 | 행 |
 | --- | --- | --- |
-| C-C1 | 잡히는 5종 밖의 `Exception`을 최상위에서 잡는다. stdout은 JSON 한 줄 `{"error": "INTERNAL_ERROR", "message": "Operation failed; media preserved"}`, 종료 1, stdout·stderr의 canary·`Traceback` 0 | CE-TYPE 10 |
+| C-C1 | 잡히는 5종 밖의 `Exception`을 최상위에서 잡는다. stdout은 JSON 한 줄 `{"error": "INTERNAL_ERROR", "message": "Operation failed; media preserved"}`, 종료 1, stdout·stderr의 canary·`Traceback` 0. **예외(GS-P11b AD-10):** 기본 `list`가 첫 page 뒤에 실패하면 이미 쓴 행이 닫히지 않은 줄로 오류 줄 앞에 남는다. 완전한 목록을 쓴 뒤 `Library` 닫기가 실패하면 닫힌 유효 목록 줄 뒤에 오류 줄이 온다(종료 1, gs11 X-CLI-018). 종료 코드가 0이 아니면 stdout은 불완전하다. CE-LIST-TYPE은 첫 page에서 실패하므로 한 줄 그대로다 | CE-TYPE 10 |
 | C-C2 | `code` 키는 기존 닫힌 함수로 계산한다. 삭제 계열 2종은 `_deletion_error_code`, finalize·recover·`list --unfinished`는 `_error_code`, 그 밖은 키 없음. 새 code 값 0 | CE-TYPE 10(세 payload 분기 모두 키 집합 행이 있음) |
 | C-C3 | `gui` 분기 제외. `KeyboardInterrupt`·`SystemExit`는 그대로다. 기존 5종 출력은 바뀌지 않는다 | GS-P03b CE 41(회귀), 보강 X-01 |
 
@@ -45,6 +50,16 @@
 | 잡히는 5종 | `:464-474` | 같다 |
 | **catch-all** | 없음 | **`:475-485`** |
 
+**GS-P11b 뒤 위치(main `1872e6c` + GS-P11b, 2026-12-25).** 위 표는 `8a11ecf` 기준 기록이다. `cli.py`는 다음으로 옮겼다.
+
+- **오류 code:** `_error_code` `:213-222`, `_deletion_error_code` `:235-242`
+- **명령 준비:** `_retry_deletion` 첫 호출 `:247`, `_simulate` `:266`, `_export` 첫 호출 `:321`
+- **본문 앞부분:** `from recoryn.storage import Library` `:507`(§1의 `:402`), `deletion` 판정 `:509-511`, preflight `:517`
+- **명령별 고유 호출:**
+  - `:521`·`:523`·`:525`·`:533`·`:535`·`:544`·`:550`
+  - **LIST는 `:159`**(`_stream_list`의 첫 `sessions_page`). 옛 `:424`는 없어졌다(AD-14)
+- **출력과 예외 처리:** `_print(result)` `:553`(§7의 `:447`), 그 뒤 `:554-566`, KeyboardInterrupt `:567-569`, 잡히는 5종 `:570-582`, catch-all `:583-595`
+
 ## 3. 가족과 분모
 
 | 가족 | 분할 | 층 | Ω=F / E |
@@ -68,7 +83,7 @@
   | EXPORT | `export s1 --output <tmp>/out` | `get_session` | 키 없음 |
   | SIMULATE | `simulate --seconds 0.05` | `create_session` | 키 없음 |
   | INSPECT | `inspect s1` | `get_session` | 키 없음 |
-  | LIST | `list` | `list_sessions` | 키 없음 |
+  | LIST | `list` | `sessions_page`(첫 page, GS-P11b AD-14. 그 전에는 `list_sessions`) | 키 없음 |
   | LISTU | `list --unfinished` | `unfinished_sessions` | `code: STORAGE_ERROR` |
   | FINALIZE | `finalize s1` | `finalize_unfinished` | `code: STORAGE_ERROR` |
   | RECOVER | `recover s1` | `recover_session` | `code: STORAGE_ERROR` |

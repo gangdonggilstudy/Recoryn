@@ -3,6 +3,7 @@
 상태: **구현(시험만), 작성자 게이트 통과**. 2026-12-23, 작성 rcy-claude-p9(w5:p9, root 배정 r46). 자기 결과를 최종 승인하지 않는다. 같은 모델 사이의 작업이며, 인간 전문가나 실장비 검증을 대체하지 않는다(D06 예외). 52행은 모두 실행했다(실행 집합 E = Ω = 52).
 
 - **r2(2026-12-23).** 비작성자 검토 r1(`build/gs-p03b/review-root-r1/`, ACCEPTABLE S3 5)과 root 판정 `decisions-r1.json`에 따라 시험의 oracle을 보강했다. 행 수·ID·제품은 그대로다.
+- **GS-P11b(2026-12-25, `build/gs-p11b/` 판정 r3~r5).** 기본 `list`가 keyset page를 하나씩 읽어 같은 bytes를 흘려 쓴다(gs11 §21, AD-10). 그래서 CE-LIST 행의 주입 지점이 `list_sessions`에서 첫 `sessions_page`로 옮겼다(시험 1줄, AD-14). 기대는 그대로다. C-B2·C-B3에 예외를 적고(r5: 닫기 실패, Ctrl+C), §2 뒤에 지금 줄 번호를 더했다.
 
 - **계약.** GS-P03 계약 r4 단위 b(`build/gs-p03-contract/r4/`)이고, root 판정 `decisions-r5.json`이 받아들였다. 경우의 수는 코드보다 먼저 봉인했다(`build/gs-p03b/case-space.md`).
 - **BASE.** main `e76cf56`이다. 이 단위가 읽는 제품·fixture 파일은 `9b7ad0a`와 bytes가 같다. `cli.py`는 `ddbb909`와도 같다.
@@ -15,8 +16,8 @@
 | ID | 요구 | 행 |
 | --- | --- | --- |
 | C-B1 | 기본 root 현행 고정. CLI는 설정·없음·빈 문자열, GUI는 설정·없음 | CR-01~05 |
-| C-B2 | 잡히는 예외 5종 × 명령 8의 출력: JSON 한 줄, 손 표의 키·`error`·`code`, 종료 1, stdout·stderr canary·traceback·root 경로 0 | CE 40행 |
-| C-B3 | KeyboardInterrupt: `{"error": "INTERRUPTED", "recovery_available": true}`, 종료 130 | CE-KBI |
+| C-B2 | 잡히는 예외 5종 × 명령 8의 출력: JSON 한 줄, 손 표의 키·`error`·`code`, 종료 1, stdout·stderr canary·traceback·root 경로 0. **예외(GS-P11b AD-10):** 기본 `list`가 첫 page 뒤에 실패하면 이미 쓴 행이 닫히지 않은 줄로 오류 줄 앞에 남는다. 완전한 목록을 쓴 뒤 `Library` 닫기가 실패하면 닫힌 유효 목록 줄 뒤에 오류 줄이 온다(종료 1, gs11 X-CLI-018). 종료 코드가 0이 아니면 stdout은 불완전하다. CE-LIST는 첫 page에서 실패하므로 한 줄 그대로이고, 둘째 page 실패는 gs11 X-CLI-015가 본다 | CE 40행 |
+| C-B3 | KeyboardInterrupt: `{"error": "INTERRUPTED", "recovery_available": true}`, 종료 130. **예외(GS-P11b AD-10):** 기본 `list`가 첫 page 뒤에 Ctrl+C를 받으면 이미 쓴 행이 닫히지 않은 줄로 INTERRUPTED 줄 앞에 남는다(종료 130, gs11 X-CLI-017). CE-KBI는 목록 전 preflight에서 멈추므로 한 줄 그대로다 | CE-KBI |
 | C-B4 | 오디오 반복 export: `export.json`을 뺀 사상이 같고 `export.json` parse가 같으며 원본 미디어가 불변 | RE-01, RE-02 |
 | C-B5 | 거부 분기: 같은 대상, UNC(무네트워크 spy), junction 조상, 미리 있는 빈 디렉터리 | RE-03~06 |
 
@@ -46,6 +47,18 @@
 | `Library(…defer_history=True)` | `:1539` |
 | `create_session` | `src/recoryn/app/recording.py:112` |
 | UI 격리 | `tests/ui/conftest.py:18-35` |
+
+**GS-P11b 뒤 위치(main `1872e6c` + GS-P11b, 2026-12-25).** 위 표는 `e76cf56` 기준 기록이다. GS-P11b가 `cli.py`·`ui/main.py`를 바꿔 다음으로 옮겼다.
+
+- `cli.py`:
+  - 그대로: `_default_root` `:21-23`, parser default `:40`
+  - 옮김: UNC 검사 `:298`, 링크 거부 `:309`, `mkdir` `:313`, `_export` 첫 호출 `:321`, `check_management_history` `:517`, KBI `:567`, payload `:572`
+- 명령별 주입 지점(위 표의 행):
+  - LISTU `:521`, FINALIZE `:533`, RECOVER `:544`, DELETE `:550`
+  - **LIST는 `:159`**(`_stream_list`의 첫 `sessions_page`)다. 옛 `:424`의 `list_sessions` 호출은 없어졌다(AD-14)
+- `ui/main.py`: `export_selected` `:1330`, `time_ns` `:1337`, `_export` 호출 `:1342`, `run` `:1953`, `Library(…defer_history=True)` `:1956`
+  - 위 표의 `:1011`~`:1539`는 `1872e6c`에서도 이미 맞지 않았다. 그때는 `:1203`·`:1210`·`:1215`·`:1825`·`:1828`이었다
+- 이 단위가 바꾸지 않은 `app/recording.py`·`tests/ui/conftest.py` 참조는 다시 보지 않았다.
 
 ## 3. 가족과 분모
 

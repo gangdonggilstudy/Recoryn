@@ -124,6 +124,8 @@ def ui(tmp_path, monkeypatch):
         session = recorder.start((TrackSelection("mic", "fake", False, AudioFormat(8000, 1)),))
         recorder.recording.chunk_frames = 8000
         window.refresh_sessions()
+        # GS-P11b: the session page arrives from the reader worker.
+        spin(app, lambda: not window._inventory_loading and window.sessions.count() > 0)
         window.sessions.setCurrentRow(0)
         window._update_controls()
         try:

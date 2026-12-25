@@ -1044,3 +1044,249 @@ X00은 최종 공유3파일과 실행 사본의 해시 일치, AUTH14 PASS·원 
   - 측정은 로컬 고속 디스크뿐이다. CI 디스크의 꼬리는 대표하지 못한다.
 - HISTORY_EXACT 범주 가운데 하나라도 다르거나 stat이 예산을 넘으면, 이 규칙에 해당하지 않는다.
 - 선택 사항으로, writer health commit 0.7초 지연(P3) 실측을 나중에 더한다.
+
+## 21. GS-P11b — 세션 목록 page worker·GUI bounded 반영·CLI 페이지(기준 main `42e23f41`)
+
+작성 w5:pB(root 배정 r263, 병행 허락 `build/v1-remaining-survey/root-decision-r2.json`). 계약 §4.1·§4.2·§6 D/H/I·§9 M15~M19·§10.2·§13.4를 따른다. 줄 참조 재고정은 `build/gs-p11b/repin/repin.md`이다. 이 절은 구현 전에 봉인한다.
+
+### 21.1 바꾸는 것(6파일, §10.2와 같음)
+
+| 파일 | 바뀜 |
+|---|---|
+| 신규 `src/recoryn/app/library_view.py` | Qt 없는 page 상태기 `SessionPageView`. worker·pool·parser를 만들지 않는다. 실행은 호출자(GUI inventory pool)가 준다 |
+| `src/recoryn/ui/main.py` | `_render_sessions`가 Library를 부르지 않고 view의 rows(≤128)를 그린다. page 읽기는 기존 `_inventory_pool`의 `Task`로 한다. 상태 줄과 이전/다음 버튼을 둔다 |
+| `src/recoryn/cli.py` | `list --limit N [--cursor C]`가 한 page를 낸다. 기본 `list`는 그대로 |
+| 신규 `tests/ui/test_deletion_history_scale_ui.py` | D 60, X-UI |
+| 신규 `tests/integration/test_session_page_scale.py` | H 8, I 4, X-PAGE·X-CLI·X-VIEW |
+| `docs/testing/gs11-deletion-history-scale-cases.md` | 이 절 |
+
+- `storage/library.py`는 바꾸지 않는다. `sessions_page`(keyset·k ≤ 128·instance/version cursor·`STALE_SESSION_VERSION`·`DELETION_HISTORY_UNAVAILABLE`)는 11a 것을 그대로 쓴다.
+
+### 21.2 계약(제품)
+
+**`SessionPageView(source, *, limit=128)`**
+- **요청 종류:** `refresh(anchor)`, `next_page()`, `previous_page()`
+- **합치기:** 실행 중 1, 대기 최신 1이다. 새 요청마다 generation이 오른다. 결과는 그 요청의 generation이 지금 최신일 때만 적용하고, 아니면 버린 뒤 대기 요청을 넘긴다. `invalidate()`(권위 교체)와 `close()`도 generation을 올린다. close 뒤 결과는 적용하지 않는다.
+- **실행 `execute(request)`(worker):**
+  - next·previous는 저장한 cursor로 바로 읽는다.
+  - cursor가 없거나 `STALE_SESSION_VERSION`이면 첫 page부터 walk한다. 목표는 anchor id(그 id 이상인 행이 처음 나오는 page, 또는 마지막 page)이고, anchor가 없으면 목표 index(마지막 page로 자름)다.
+  - walk 중 다시 stale이면 처음부터 다시 하고, 3번이면 `failed("STALE_SESSION_VERSION")`이다.
+  - 첫 page(cursor 없음, 기대 version 없음)는 정의상 stale이 아니다.
+- **결과 분류:**
+  - `ok(rows, index, cursors, next, version)`
+  - `unavailable`(`ValidationError("DELETION_HISTORY_UNAVAILABLE")`)
+  - `failed(code)`: 그 밖의 `ValidationError`·`StateConflict`·`OSError`·`sqlite3.Error`·`KeyError`·`ValueError`. 문구 없이 code만
+  - 다른 예외는 위로 올린다(GUI는 `Task.failed`로 받아 failed로 다룬다)
+- **적용:**
+  - ok는 rows·index·has_next·has_previous·version을 바꾸고 confirmed=True다.
+  - unavailable·failed는 **rows를 유지**하고 confirmed=False, 상태를 바꾼다. 빈 목록 성공으로 바꾸지 않는다.
+  - rows는 언제나 page 한 장(≤ limit)이다.
+
+**GUI(`ui/main.py`)**
+- **GUI thread 0:** GUI thread에서 `list_sessions`·`sessions_page` 호출 0이다. `_render_sessions`는 view rows와 inventory dict만 쓴다.
+- **refresh:** 기존 inventory·pending 요청과 함께 page refresh를 요청한다. anchor = 선택한 catalog 행 id → 없으면 표시 중 첫 catalog 행 id → 없으면 index.
+- **pool:** page `Task`는 `_inventory_pool`(직렬, 종료 때 ACK 대기)에서 돈다. 새 pool은 없다.
+- **`_inventory_loading`:** inventory와 page 결과가 모두 적용될 때 내린다(기존 settle 도우미의 뜻 보존).
+- **한 render:** catalog 행 ≤ 128이다. DIRECTORY_ONLY inventory 행은 index 0 page에서만, 최대 128개다.
+- **선택 유지 규칙은 기존과 같다:** 같은 선택이면 `_session_selected()`, 사라지면 `currentItemChanged(None)`.
+- **새 위젯:**
+  - `session_page_status` QLabel(접근 이름 "세션 목록 상태")
+  - 버튼 "이전 세션 목록"·"다음 세션 목록"(접근 이름 같음). has_previous·has_next와 page 읽기 중이 아닐 때만 켠다
+- **상태 문구(손 literal, oracle):**
+
+  | 상태 | 문구 |
+  |---|---|
+  | 읽는 중 | `세션 목록 확인 중` |
+  | 성공 | `세션 목록 {index+1}쪽 · {len(rows)}개`, has_next면 끝에 ` · 다음 쪽 있음` |
+  | 권위 없음 | `삭제 이력 확인 불가 — 검사/수선 필요` + 꼬리 |
+  | 그 밖의 실패 | `세션 목록을 확인하지 못했습니다` + 꼬리 + ` · ‘새로고침’으로 다시 확인하세요` |
+  | 꼬리 | rows가 있으면 ` · 표시된 목록은 마지막 확인 결과(미확인)`, 없으면 ` · 세션 목록 미확인` |
+
+- **명시 이력 재검사(`refresh_sessions(fresh_history=True)`):** `view.invalidate()`를 부르고 상태를 `세션 목록 확인 중`으로 한다. 감사가 READY가 아니면 권위 없음 문구다.
+- **닫기:** `view.close()`
+
+**CLI(`cli.py`)**
+- `list`(옵션 없음)는 지금과 같은 출력이다(`list_sessions`, 배열 한 줄).
+- `list --limit N`(1..128)과 선택 `--cursor C`는 `{"sessions": [{"session_id","state"}...], "next": C|null, "catalog_version": v}` 한 줄을 낸다. `--cursor`만 주면 limit 128이다.
+- `--unfinished`·`--delete-pending`과 함께 쓸 수 없다(argparse 오류).
+- 실패는 기존 오류 JSON에 `code`를 단다. `STALE_SESSION_VERSION`·`DELETION_HISTORY_UNAVAILABLE`·`STATE_CONFLICT`·`STORAGE_ERROR` 가운데 하나이고 exit 1이다.
+
+### 21.3 입력 분할과 분모(canonical 72 = D 60 + H 8 + I 4, §6)
+
+- **D 자료6:**
+
+  | ID | 자료 | 내용 |
+  |---|---|---|
+  | d1 | 빈 | 세션 0, H 0 |
+  | d2 | 일반 | `s-001`~`s-003` |
+  | d3 | 대기 혼합 | 보이는 `s-001`~`s-003` + reader Job으로 삭제 대기(DELETE_PENDING) 둘 `p-001`·`p-002`(숨음) |
+  | d4 | 큰 현재 목록 | `s-000`~`s-299`(3쪽: 128·128·44) |
+  | d5 | 큰 과거 삭제 이력 | 보이는 셋 + 완료 tombstone H = 256(11a 형식 template, 고정 이력 시계) |
+  | d6 | 권위 보류 | `s-001`~`s-003`, `defer_history=True`, 창의 초기 감사를 막거나 실패시킴 |
+
+- **D UI 열5:**
+
+  | ID | 열 | 동작 |
+  |---|---|---|
+  | u1 | 새로고침 | `refresh_sessions()` |
+  | u2 | 선택 변경 | page 읽기가 막힌 동안 키보드 선택 이동 |
+  | u3 | 조회 역전 | 막힌 읽기 A 뒤 자료 변경과 새 요청 B |
+  | u4 | 권위 교체 | 막힌 읽기 A 중 `refresh_sessions(fresh_history=True)`. 이 GUI에서 root instance는 바뀌지 않으므로 권위 receipt 교체를 root 교체 열로 쓴다 |
+  | u5 | 닫기 | 막힌 읽기 A 중 창 닫기 |
+
+- **D 결과2:**
+  - 성공: page 읽기가 성공한다. d6은 감사가 READY가 된다.
+  - 실패: 해당 읽기가 OSError로 실패한다. d6은 감사가 실패한다.
+- **장벽:** page 읽기는 시험의 `sessions_page` 감싸개가 **실제 호출 뒤** Event에서 기다리게 한다. 그래서 A의 결과는 변경 전 자료다.
+- **D 분모:** 6 × 5 × 2 = 60이다. 제외 없음. d1의 선택 변경은 "선택할 행이 없다"가 기대다.
+- **H 8 = H4(0/100/1000/10000) × 트랙2(1/2) × 관리 "page":** 11a `H_GLOBAL`(`test_deletion_history_races.py:180`)의 page 행이다.
+  - Library는 H마다 module 하나를 공유한다(11a template 형식, 고정 이력 시계, S = 300).
+  - 관리 thread가 녹음 중 전체 page walk를 3번 한다.
+- **I 4 = H4 × "목록 페이지":** 같은 Library에서 첫 page hot 호출 100번과 전체 walk 1번이다.
+- **X(분모 밖, 감사용):**
+
+  | ID | 내용 |
+  |---|---|
+  | X-PAGE-001~003 | S = 32·300·3000, 각 page·전체 시간과 SQLite VM 단계 |
+  | X-PAGE-CURSOR-001~003 | page 사이 삭제 의도·새 세션·변경 없음 |
+  | X-CLI-001~006 | 기본 출력, page, cursor 이어짐, stale, limit 경계, 다른 옵션과의 충돌 |
+  | X-VIEW-001~008 | 가짜 source로 상태기 |
+  | X-UI-NAV-001~004 | 다음, 이전, stale 뒤 다음, 2쪽 선택과 refresh |
+
+  - 합계 X 24행
+
+### 21.4 독립 oracle
+
+1. **기대 행 집합:** 시험이 만든 id 목록에서 숨은 것(대기·삭제)을 뺀 손 집합을 정렬한 것과 page 경계(128)로 정한다. 제품의 page·list 결과로 기대값을 만들지 않는다.
+2. **GUI thread spy:** `sessions_page`·`list_sessions` 감싸개가 호출 thread를 적는다. GUI thread 호출 0이다(M16).
+3. **막힘 중 반환:** page 읽기를 Event로 막은 채 `refresh_sessions`·선택 이동·tick이 반환한다. 그동안 표시는 이전 행 그대로이고 상태는 `세션 목록 확인 중`이다.
+4. **render 기록:** `_render_sessions` 뒤 표시 id 목록을 적는다. 다음을 단언한다.
+   - 매 render 행 수 ≤ 128(+DIRECTORY_ONLY ≤ 128)
+   - 역전의 옛 결과 집합이 한 번도 표시되지 않음(M18)
+   - 실패 뒤 빈 목록이 표시되지 않음(이전 행이 있을 때, M17)
+5. **상태 문구:** §21.2의 손 literal과 `==`로 비교한다.
+6. **page 읽기 안 journal I/O 0:** 감싸개 안에서 켠 thread-local 표시 동안 `deletion-journal` 경로의 open·scandir·stat이 0이다(d5, H, I).
+7. **선택:** 막힘 중 옮긴 선택이 결과 적용 뒤에도 같은 id다. 그 사이 `currentItemChanged(None)`이 0이다.
+8. **닫기:** 닫은 뒤 render 0, 예외 0, shutdown의 pool ACK 완료(`_closing` 참)다.
+9. **H:** 11a와 같은 OS·SQL 호출 계수(owner thread)다.
+   - page walk에서 scandir·names·full_sql·body·journal_meta가 0이다.
+   - H 1000과 10000의 history 범주가 exact로 같다.
+   - stat·lstat 차이는 128 이하다(§U2 FIX-R25 규칙).
+   - 녹음 수락 PCM의 바이트가 트랙마다 같고 건강 회계가 맞는다.
+10. **I:** page 한 번당 SQL 문 수가 H에 관계없이 같다(exact). VM 단계는 H = 10000이 H = 0의 1.1배 + 200 이하다. hot 시간 median·p95·p99·max는 기록만 한다(§8.2 목표 p95 ≤ 10 ms는 이 PC 측정값으로 보고하고 CI 단언으로 쓰지 않음).
+11. **X-PAGE:** page VM 단계는 S = 3000이 S = 300의 1.2배 이하다(M15).
+12. **X-PAGE-CURSOR:** stale에서 처음부터 다시 읽은 page 합집합이 기대 집합과 정확히 같다(누락·중복 0, M19).
+
+### 21.5 변이(5, §9 분담 M15~M19, 정확히 한 번 편집, 지정 행만, LF)
+
+| M | 변이 | 자리 | 지정 행 |
+|---|---|---|---|
+| M15 | page가 LIMIT 없이 전체를 읽고 잘라 반환 | `storage/library.py` `sessions_page`의 정상 경로 SELECT | X-PAGE-003, I-004 |
+| M16 | GUI가 `list_sessions`를 직접 불러 전체를 그림 | `ui/main.py` `_render_sessions` | D(d4·u1·성공), D(d1·u1·성공) |
+| M17 | 실패를 성공 빈 목록으로 | `app/library_view.py` 적용부 | D(d2·u1·실패), X-VIEW 실패 행 |
+| M18 | generation을 보지 않고 늦은 결과도 적용 | `app/library_view.py` 적용부 | D(d2·u3·성공), X-VIEW 합치기 행 |
+| M19 | keyset 대신 OFFSET, version 대조 없음 | `storage/library.py` `sessions_page` | X-PAGE-CURSOR-001, -002 |
+
+- **KILLED:** 지정 행 가운데 하나 이상이 단언에서 실패해야 KILLED다. collection 오류·시간 초과는 검출로 세지 않는다.
+
+### 21.6 실행 계획(L34, 한 번에 하나)
+
+- **tree:** `git archive 42e23f41`(core.autocrlf=false) + 6파일
+- **BASE:** 같은 tree에서 제품 3파일만 `42e23f41`판. BASE에서는 새 시험의 D·X-UI·X-CLI·X-VIEW가 실패하는 것이 기대다(`library_view` 없음은 collection 오류이므로 그 경우는 따로 적는다).
+- **새 2모듈:** LF·CRLF. 단독 시간을 따로 잰다.
+  - §8.2 단위 60초 게이트가 목표다. H = 10000 Library 한 번 열기(이 PC 52 s)가 그 안에 들어가지 않으면 측정값과 예산안을 보고한다. 행을 줄이지 않는다.
+- **변이 5:** 지정 행만, 한 묶음
+- **영향 기존 모듈:** `tests/ui`의 목록·refresh 사용 모듈 약 20개를 11개 이하 묶음으로 돈다. 그 밖에 `tests/e2e/test_cli*.py`.
+- **정적:** ruff check·format, mypy `src/recoryn scripts packaging`
+
+### 21.7 미리 알려진 기존 시험 충돌(범위 밖, 고치기 전에 보고)
+
+- **충돌 둘:** 다음 두 행은 "GUI thread `list_sessions` 실패 → `recovery_status` LIST_FAILED, 0행"을 **즉시** 단언한다. 이것은 계약 §4.2(GUI thread 조회 0, 실패 시 마지막 행 미확인 유지)와 M16·M17이 바꾸는 동작이다.
+  - `tests/ui/test_gsp01b_safe_reads_ui.py`의 `test_t1_list_failure_is_reported`(:975~)
+  - `tests/ui/test_ui_s3a_ui.py`의 S3A-R23-03(:279~)
+- **처리:** 구현 뒤 실제 실패 목록과 최소 diff를 root에 먼저 보고한다. 승인 전에는 고치지 않는다.
+- 그 밖의 영향 모듈은 `_inventory_loading`을 기다리는 settle 도우미를 쓴다. §21.2의 loading 규칙으로 호환을 목표로 하고, 실제 결과로 확인한다.
+
+### 21.8 결과(작성자 pB, 이 PC, `git archive 204a880f` + 15파일, r5)
+
+- **봉인:** §21.1~21.7은 `build/gs-p11b/case-space.md` `33608e43`이다. 2026-12-25T06:39:00Z, 시험·제품 편집 전에 봉인했다.
+- **봉인 뒤 추록(`build/gs-p11b/r5/case-space-addenda.md`):**
+  - AD-1: CLI `--page-size` 줄 흐름
+  - AD-2: 자원 oracle을 tracemalloc peak로
+  - AD-3: journal stamp stat exact
+  - AD-4: M15 지정 행
+  - AD-5: X-PAGE-CURSOR 단언 순서
+  - AD-6: H 비교 범주
+  - AD-7: 제품 보완 둘
+  - AD-8: 60 s 게이트 기록 예외
+  - AD-9: 기존 시험 5파일 승인
+  - AD-10: 기본 `list` page 스트리밍, 실패 경로 부분 출력
+  - AD-11: 상태 문구 손 literal
+  - AD-12: S3A 공통 꼬리
+  - AD-13: X-CLI 행 추가
+  - AD-14: 기존 CLI 오류 시험 2파일
+  - AD-15: 판정 r3. AD-10 수락, CLI 도움말, AD-14 승인
+  - AD-16: 판정 r4. 문서 이행, GS-P03b·c 사례 문서
+  - AD-17: 판정 r5. 여러 줄 실패 출력 셋, X-CLI-016 폭 독립, X-CLI-017·018
+- **기준:** main `204a880f`다. 이 단위 15파일은 `42e23f41`·`1872e6c6`과 blob이 같다.
+
+| 실행 | 결과 |
+|---|---|
+| 새 2모듈(112행) LF / CRLF | 112 passed / 112 passed(109.5 s / 111.3 s) |
+| | 가장 긴 행은 H = 10000이다(그 Library 한 번 열기 50~60 s) |
+| 새 2모듈 + 수정 시험 7모듈 LF / CRLF(r5) | 400 passed / 400 passed |
+| X-CLI 행을 `COLUMNS=120` / `COLUMNS=60`으로 | 22 passed / 22 passed |
+| | r4판 X-CLI-016은 `COLUMNS=120`에서 실패한다(재현). argparse가 "non-"에서 줄을 끊는다 |
+| 사슬 머리 `f04acb9d` + 15파일(r4) | 665 passed |
+| 영향 56모듈(r4, `1872e6c6`) | 7,138 passed |
+| | r5는 제품이 같고 통합 시험 모듈과 문서만 바뀌었다. 그 모듈은 위 r5 실행에 들어 있다 |
+| BASE(제품 `42e23f41`) | 새 두 모듈 모두 collection 오류(`recoryn.app.library_view` 없음). 행 단위 BASE 비교는 변이로 대신했다 |
+| H 8 | 모든 H에서 page walk(3쪽) 5.5~9.3 ms |
+| | 관리 thread 호출 open 0·sql 36·stat 898·lstat 44·journal_meta 36이 H 0~10000에서 같다 |
+| | body·scandir·names·full_sql은 0이다 |
+| | 녹음 1·2트랙 거부 0, 트랙별 저장 PCM bytes 일치 |
+| I 4 | 첫 page 100번의 p95가 1.86~2.58 ms(r1 1.71~1.84 ms, §8.2 목표 ≤ 10 ms, 이 PC) |
+| | SQL 4/호출, peak 약 52 KB |
+| X-PAGE | 한 page peak가 S = 300과 3000에서 52.2 KB다 |
+| | 호환 `list_sessions` 전체는 S = 3000에서 42 ms(O(S) 출력) |
+| X-CLI 기본 `list` | S = 32/300/3000과 0/1/128/129에서 출력 bytes가 손 줄과 BASE 식에 같다 |
+| | `list_sessions` 0번, page 읽기 ⌊S/128⌋+1번 |
+| | 첫 page 읽기부터의 peak: S = 300에서 81 KB, S = 3000에서 98 KB(BASE 방식 RV-3는 S = 3000에서 1,003 KB) |
+| | 실패 출력 넷을 행으로 고정한다: X-CLI-014(첫 page), 015(첫 page 뒤), 017(첫 page 뒤 Ctrl+C), 018(닫기) |
+| 변이 M15~M19 | **5/5 KILLED**(r1). 지정 행과 제품 `library_view.py`·`ui/main.py`는 r1과 같다 |
+| 검토 변이 RV-1a~f(상태 문구 여섯) | **6/6 KILLED**(r3) |
+| 검토 변이 RV-3~6(기본 `list`) | **4/4 KILLED**(r3). 이후 `cli.py` 차이는 도움말 문자열뿐이다 |
+| 정적(r5 tree) | ruff check·format 285파일, mypy `src/recoryn scripts packaging` 104파일 통과 |
+
+### 21.9 기존 시험 파일과 사례 문서
+
+| 파일 | 실패 node(수정 전) | 원인 | 수정(최소) | 근거 |
+|---|---|---|---|---|
+| `tests/ui/test_gsp01b_safe_reads_ui.py` | T1-R8 3 | "GUI thread `list_sessions` 실패 → LIST_FAILED, 0행"이라는 옛 동작을 단언했다. 계약 §4.2·M16·M17이 바꾸는 동작이다 | 같은 오류를 worker의 `sessions_page`에 주입한다. page 상태 문구(손 literal), 행 유지, GUI thread 목록 호출 0을 단언한다 | 판정 r1, r2 |
+| `tests/ui/test_ui_s3a_ui.py` | S3A-R23-03 | 위와 같다 | 행·선택 유지, 실패 문구(손 literal), 중립 문구 알림 0 | 판정 r1, r2 |
+| `tests/ui/test_live_ui.py` | fixture를 쓰는 6 | `refresh_sessions()` 바로 뒤 `setCurrentRow(0)`. 동기 목록을 가정했다 | page가 올 때까지 `spin` 한 줄 | 판정 r1 |
+| `tests/integration/test_desktop_independent.py` | b21 3 | 같다(두 곳) | 같은 대기 도우미 | 판정 r1 |
+| `tests/ui/test_cost_cap_ui.py` | 1 | privacy 비용 보기를 `processEvents()` 한 번 뒤 읽는 경합이다 | 상한 5 s 대기 | 판정 r1 |
+| `tests/e2e/test_gsp03b_cli_output.py` | `CE-LIST-*` 5 | 기본 `list` 오류를 `Library.list_sessions`에 주입했다. 이제 CLI가 부르지 않는다 | `"LIST"` 주입 지점을 `sessions_page`로(1줄) | 판정 r3(AD-14) |
+| `tests/e2e/test_gsp03c_cli_catch_all.py` | `CE-LIST-TYPE` 1 | 같다 | 같다(1줄) | 판정 r3(AD-14) |
+| `docs/testing/gs-p03b-cli-output-cases.md` | — | C-B2 "JSON 한 줄"과 C-B3 "INTERRUPTED"에 AD-10 예외가 없었다. §2 줄 번호가 `cli.py` 변경으로 옮겼다 | C-B2 예외(첫 page 뒤 실패, 닫기 실패), C-B3 예외(첫 page 뒤 Ctrl+C), 상태 bullet, §2 뒤 지금 줄 번호(LIST `_stream_list:159`) | 판정 r4, r5(AD-16·17) |
+| `docs/testing/gs-p03c-cli-catch-all-cases.md` | — | C-C1에 같은 예외가 없었고, §4 주입 표 LIST가 `list_sessions`였다 | C-C1 예외(첫 page 뒤 실패, 닫기 실패), 주입 표, 상태 bullet, §2 뒤 지금 줄 번호 | 판정 r4, r5(AD-16·17) |
+
+### 21.10 결정과 남는 것
+
+- **불완전한 stdout(판정 r3 수락, r5 보강, AD-10·15·17):** 종료 코드가 0이 아니면 stdout은 불완전하다. 완전한 목록 줄이 있어도 결과로 쓰지 않는다. 기본 `list`의 출력은 다음 다섯이다.
+
+  | 경우 | stdout | 종료 | 행 |
+  |---|---|---|---|
+  | 성공 | 닫힌 목록 한 줄(BASE와 같은 bytes) | 0 | X-CLI-007~013 |
+  | 첫 page 실패 | 닫힌 오류 줄 하나 | 1 | X-CLI-014 |
+  | 첫 page 뒤 실패 | 닫히지 않은 행 줄(유효 JSON 아님) + 닫힌 오류 줄 | 1 | X-CLI-015 |
+  | 첫 page 뒤 Ctrl+C | 닫히지 않은 행 줄 + INTERRUPTED 줄 | 130 | X-CLI-017 |
+  | 완전한 목록 뒤 `Library.close` 실패 | 닫힌 유효 목록 줄 + 오류 줄 | 1 | X-CLI-018 |
+
+  - `--page-size`는 실패 전까지의 page 줄 뒤에 오류 줄을 낸다(AD-1).
+  - **도움말:** 전체 문장 "stdout is incomplete whenever the exit code is non-zero."는 `recoryn list --help`의 description에 있다. `recoryn --help`의 `list` 줄은 같은 뜻의 짧은 문장이다.
+  - **사례 문서:** GS-P03b C-B2·C-B3, GS-P03c C-C1에 같은 예외를 적었다.
+- **시간:** 새 시험 단위 60 s 게이트를 넘는다(약 110 s). 대부분 H = 10000 실제 열기 검증이다. 판정 r1이 행을 줄이지 않는 기록된 예외로 받았다(AD-8). 공개 commit의 CI 시간을 본다.
+- **CLI cursor:** 실행을 넘는 page 이어가기는 지원하지 않는다(AD-1).
+- **미확인:** 실장비 성능, 원격 CI, 3.11. HDD·백신·대량 S(10,000 이상)의 GUI 체감은 측정하지 않았다.

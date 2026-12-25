@@ -127,7 +127,7 @@ COMMANDS: dict[str, tuple[list[str], str]] = {
     "EXPORT": (["export", "s1", "--output", "{out}"], "get_session"),
     "SIMULATE": (["simulate", "--seconds", "0.05"], "create_session"),
     "INSPECT": (["inspect", "s1"], "get_session"),
-    "LIST": (["list"], "list_sessions"),
+    "LIST": (["list"], "sessions_page"),
     "LISTU": (["list", "--unfinished"], "unfinished_sessions"),
     "FINALIZE": (["finalize", "s1"], "finalize_unfinished"),
     "RECOVER": (["recover", "s1"], "recover_session"),

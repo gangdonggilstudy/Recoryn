@@ -35,7 +35,7 @@ COMMANDS: dict[str, tuple[list[str], str, bool]] = {
     "EXPORT": (["export", "s1", "--output", "{out}"], "get_session", False),
     "SIMULATE": (["simulate", "--seconds", "0.05"], "create_session", False),
     "INSPECT": (["inspect", "s1"], "get_session", False),
-    "LIST": (["list"], "list_sessions", False),
+    "LIST": (["list"], "sessions_page", False),
     "LISTU": (["list", "--unfinished"], "unfinished_sessions", True),
     "FINALIZE": (["finalize", "s1"], "finalize_unfinished", True),
     "RECOVER": (["recover", "s1"], "recover_session", True),

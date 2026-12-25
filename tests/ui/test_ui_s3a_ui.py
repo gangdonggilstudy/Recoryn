@@ -277,22 +277,32 @@ def test_s3a_disappeared_selection_leaves_no_session(
         assert listed(window) == ["o"]  # an intent hides the session
     else:
         assert row == "S3A-R23-03", row
-        real = rig.library.list_sessions
+        # GS-P11b (gs11 §21.2, M17): a failed page read keeps the shown rows, marked
+        # unconfirmed; the selection does not disappear and the GUI reads no list.
+        real = rig.library.sessions_page
         left = [1]
 
         def failing(*args: Any, **kwargs: Any) -> Any:
             if left[0]:
                 left[0] -= 1
-                raise OSError("fixture: list read failed")
+                raise OSError("fixture: page read failed")
             return real(*args, **kwargs)
 
-        monkeypatch.setattr(rig.library, "list_sessions", failing)
+        monkeypatch.setattr(rig.library, "sessions_page", failing)
         window.refresh_sessions()
-        assert window.recovery_status.text() == LIST_FAILED
-        assert window.sessions.count() == 0
-        assert window.selected_session() is None
-        assert_no_session(rig)  # at once, before the inventory renders again
         assert rig.settle(15) and pump(app, lambda: selection_idle(window))
+        assert left == [0]  # the injected failure was reached
+        assert listed(window) == ["o", "s"]
+        # GS-P11b seal §21.2 failure text + kept tail + retry tail, typed from the seal.
+        assert window.session_page_status.text() == (
+            "세션 목록을 확인하지 못했습니다"
+            " · 표시된 목록은 마지막 확인 결과(미확인)"
+            " · ‘새로고침’으로 다시 확인하세요"
+        )
+        assert window.selected_session() == "s" and panel.session_id == "s"
+        assert rig.said.unreadable(announced) == []  # the shared tail's check (S3-2)
+        assert rig.slot_errors[errors:] == []
+        return
     assert window.selected_session() is None
     if row == "S3A-R23-05":
         # Its oracle is the next selection only (a regression row): the panel comes back.

@@ -53,6 +53,11 @@ pytestmark = pytest.mark.ui
 
 MIC = AudioFormat(48000, 1)
 SYSTEM = AudioFormat(44100, 1)
+# GS-P11b seal §21.2 page status texts, typed from the seal (not product constants).
+PAGE_HISTORY_TEXT = "삭제 이력 확인 불가 — 검사/수선 필요"
+PAGE_FAILED_TEXT = "세션 목록을 확인하지 못했습니다"
+PAGE_KEPT_TAIL = " · 표시된 목록은 마지막 확인 결과(미확인)"
+PAGE_RETRY_TAIL = " · ‘새로고침’으로 다시 확인하세요"
 LOUD = b"\x00\x40"  # one int16 sample 0x4000: the meter shows 50 (hand: 16384 / 32768)
 MARK = "A-ONLY"  # every piece of session A's AI content carries it
 RESIDUE = ".tmp-gsp01b"
@@ -576,7 +581,7 @@ class Reads:
     and thread all match; ``times`` limits it (one-shot by default).
     """
 
-    METHODS = ("get_session", "chunks", "capture_health", "list_sessions")
+    METHODS = ("get_session", "chunks", "capture_health", "list_sessions", "sessions_page")
 
     def __init__(self, library: Library, monkeypatch: pytest.MonkeyPatch) -> None:
         self.lock = threading.Lock()
@@ -981,23 +986,35 @@ def test_t1_list_failure_is_reported(
     monkeypatch: pytest.MonkeyPatch,
     reported: list[str],
 ) -> None:
-    """R8: _render_sessions' list_sessions fails once (C-R9 adds sqlite3.Error)."""
+    """R8 (GS-P11b, gs11 §21.2): the page read fails once on the reader worker; the shown
+    rows stay, marked unconfirmed, and the GUI thread reads no list (C-R9 adds sqlite3.Error)."""
     rig = rigs.open(tmp_path / "library", content=False)
     window = rig.window
     receipt(rig)
+    shown = window.sessions.count()
     reads = Reads(rig.library, monkeypatch)
-    reads.fail("list_sessions", ERRORS[x], callers={"_render_sessions"}, gui=True)
+    reads.fail("sessions_page", ERRORS[x], callers={"_walk"}, gui=False)
     escaped = attempt(window.refresh_sessions)
-    status, listed = window.recovery_status.text(), window.sessions.count()
     settled = wait(application, lambda: idle(window), timeout=5)  # an escape strands loading
+    status, listed = window.session_page_status.text(), window.sessions.count()
     expect = Expect()
-    expect.equal("recovery status", status, LIST_FAILED)
-    expect.equal("listed sessions", listed, 0)
+    expected = (
+        PAGE_HISTORY_TEXT + PAGE_KEPT_TAIL
+        if x == "X1"
+        else PAGE_FAILED_TEXT + PAGE_KEPT_TAIL + PAGE_RETRY_TAIL
+    )
+    expect.equal("page status", status, expected)
+    expect.equal("listed sessions", listed, shown)  # kept, unconfirmed (never an empty list)
     expect.equal("escaped exceptions", (escaped, reported), ("", []))
     expect.true("the refresh settles", settled, seen(window))
     expect.equal("controls", controls(window), IDLE)
-    reached = reads.count("list_sessions", callers={"_render_sessions"}, gui=True)
+    reached = reads.count("sessions_page", callers={"_walk"}, gui=False)
     expect.true("injection site reached", reached >= 1, reached)
+    gui = sum(
+        reads.count(m, callers={"_render_sessions", "_walk", "list_sessions"}, gui=True)
+        for m in ("list_sessions", "sessions_page")
+    )
+    expect.equal("GUI-thread list reads", gui, 0)
     expect.done()
 
 
