@@ -179,7 +179,7 @@ def rig(tmp_path: Path) -> Iterator[Rig]:
                 service.close()
             # A failed row still ends the capture, so its library closes (no hang).
             with suppress(Exception):
-                recorder.stop()
+                recorder.stop(timeout=60)
 
 
 def test_l00_a_new_service_keeps_the_old_rule(tmp_path: Path) -> None:
@@ -486,7 +486,7 @@ def test_p01_ownership_is_per_session(tmp_path: Path) -> None:
                 one.live(service, "A", Provider("a"))
                 rigs.append(one)
                 if len(rigs) == 1:
-                    recorder.stop()
+                    recorder.stop(timeout=60)
             x, y = rigs
             ax1, ay1 = x.head("A")["revision_id"], y.head("A")["revision_id"]
             x.live(service, "B", Provider("b"))
@@ -502,7 +502,7 @@ def test_p01_ownership_is_per_session(tmp_path: Path) -> None:
             service.close()
             for one in rigs:
                 with suppress(Exception):
-                    one.recorder.stop()
+                    one.recorder.stop(timeout=60)
 
 
 def test_f01_the_final_transcription_after_stop_is_unchanged(tmp_path: Path) -> None:
@@ -512,7 +512,7 @@ def test_f01_the_final_transcription_after_stop_is_unchanged(tmp_path: Path) -> 
         r.live(service, "A", Provider("a"))
         r.chunk()
         r.live(service, "B", Provider("b"))
-        r.recorder.stop()
+        r.recorder.stop(timeout=60)
         job = service.transcribe(
             r.session, Provider("final"), config_key="final", resource_request=STT
         )

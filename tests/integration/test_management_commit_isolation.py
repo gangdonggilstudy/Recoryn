@@ -1343,7 +1343,7 @@ def isolation_cut(tmp_path, patch, case):
                 assert health["health_version"] == 1 and health["has_unknown"] is True
         assert publish.media(library.root) == originals
         source.acknowledge()
-        ack = recorder.stop()
+        ack = recorder.stop(timeout=60)
         assert ack["state"] == "FINALIZED" and ack["frame_count"] == 480
         assert not recorder.worker_alive
         assert recorder._writer_error is None
@@ -1772,10 +1772,10 @@ def profile_case(tmp_path, patch, case):
                 with pytest.raises(
                     RecordingError, match="STOP_REQUIRES_ACTIVE_SESSION|STORAGE_FAILED"
                 ):
-                    recorder.stop()
+                    recorder.stop(timeout=60)
                 outcomes.append({"finalized": False, "storage_failed": True})
             else:
-                result = recorder.stop()
+                result = recorder.stop(timeout=60)
                 assert result["state"] == "FINALIZED"
                 chunks = library.chunks(recorder.session_id)
                 rows = []
@@ -1878,7 +1878,7 @@ def acknowledgement_case(tmp_path, patch, case):
             recorder.join_writer()
         assert registered.is_set()
         assert issued_descriptor(capabilities[0], library.root) is None
-        result = recorder.stop()
+        result = recorder.stop(timeout=60)
         assert result["state"] == "FINALIZED" and result["frame_count"] == 480
         assert recorder.capture_control_state()[1:] == (True, True, True)
         assert not recorder.worker_alive
@@ -2018,7 +2018,7 @@ def health_case(tmp_path, patch):
         events.append("ROOT_TRY_RETURNED_WITHOUT_WAIT")
         resume_health()
         source.acknowledge()
-        result = recorder.stop()
+        result = recorder.stop(timeout=60)
         assert result["state"] == "FINALIZED"
         assert result["frame_count"] == 960
         assert recorder.capture_control_state()[1:] == (True, True, True)

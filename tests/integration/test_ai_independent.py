@@ -67,7 +67,7 @@ def _record(library: Library, *, frames: int = 800, quality: str = "DEVICE_CORRE
             clock_quality=quality,
         )
     )
-    recording.stop()
+    recording.stop(timeout=60)
     return recording.session_id
 
 

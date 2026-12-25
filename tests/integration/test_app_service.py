@@ -59,7 +59,7 @@ def test_pause_resume_preserves_separate_track_epochs_and_privacy(tmp_path: Path
                 block = block_for(service, 1, track)
                 assert service.submit(block)
                 expected[(track, block.epoch_id)] = block.payload
-            stopped = service.stop()
+            stopped = service.stop(timeout=60)
             assert stopped["frame_count"] == 12
             assert not service.submit(block_for(service, 2))
             assert not service.worker_alive
@@ -109,7 +109,7 @@ def test_full_queue_close_preserves_last_drop_and_cutoff(
                 service.resume()
             release.set()
             service.join_writer()
-            result = service.stop()
+            result = service.stop(timeout=60)
             assert result["frame_count"] == 6
             epoch = library.capture_health(service.session_id)["epochs"][0]
             assert epoch["queue"]["accepted_frames"] == 6
@@ -143,7 +143,7 @@ def test_storage_failure_interrupts_without_claiming_finalized(
             service.start()
             service.submit(block_for(service, 0))
             with pytest.raises(RecordingError, match="STORAGE_FAILED"):
-                service.stop()
+                service.stop(timeout=60)
             assert library.get_session(service.session_id).state is SessionState.INTERRUPTED
             assert not service.worker_alive
         finally:
@@ -162,7 +162,7 @@ def test_capture_health_write_failure_cannot_leave_recording_state(
             service.start()
             assert service.submit(block_for(service, 0))
             monkeypatch.setattr(library, "finish_capture_health", fail_health)
-            result = service.stop()
+            result = service.stop(timeout=60)
             assert result["state"] == "FINALIZED"
             assert library.capture_health(service.session_id)["has_unknown"] is True
             assert not service.storage_failed and not service.worker_alive
@@ -206,7 +206,7 @@ def test_job_failure_and_cancel_do_not_end_recording(tmp_path: Path) -> None:
                 jobs.cancel(cancelled.job_id)
             assert library.get_session(service.session_id).state is SessionState.RECORDING
             assert service.submit(block_for(service, 1))
-            assert service.stop()["frame_count"] == 6
+            assert service.stop(timeout=60)["frame_count"] == 6
         finally:
             service.join_writer()
 
@@ -226,7 +226,7 @@ def test_cli_export_samples_no_overwrite_and_original_invariance(
                 block = block_for(service, 0, track)
                 expected[track] = block.payload
                 assert service.submit(block)
-            service.stop()
+            service.stop(timeout=60)
             originals = {
                 root / chunk.relative_path / "audio.pcm": (
                     root / chunk.relative_path / "audio.pcm"
@@ -316,7 +316,7 @@ def test_rotation_waits_for_the_complete_fragment_group(tmp_path: Path) -> None:
                 for fragment in range(3)
             )
             assert service.submit(packet)
-            assert service.stop()["frame_count"] == 6
+            assert service.stop(timeout=60)["frame_count"] == 6
             chunks = library.chunks(service.session_id)
             assert len(chunks) == 1
             assert (tmp_path / chunks[0].relative_path / "audio.pcm").read_bytes() == (
@@ -340,7 +340,7 @@ def test_threshold_seal_failure_releases_writer_and_preserves_prefix(
                 patch.setattr(ChunkWriter, "seal", fail_seal)
                 assert service.submit(block_for(service, 0))
                 with pytest.raises(RecordingError, match="STORAGE_FAILED"):
-                    service.stop()
+                    service.stop(timeout=60)
             assert not service.worker_alive
             assert library.get_session(service.session_id).state is SessionState.INTERRUPTED
             library.recover_session(service.session_id)

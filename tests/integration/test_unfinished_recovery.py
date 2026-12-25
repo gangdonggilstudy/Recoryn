@@ -927,7 +927,7 @@ elif phase in ("stop_finalizing", "finalized_before_manifest"):
         library.finalize_session = lambda session_id, *, capture_control: pause()
     else:
         library.write_manifest = lambda session_id: pause()
-    service.stop()
+    service.stop(timeout=60)
 elif phase in ("recovery_work", "finalize_committing"):
     session = library.create_session(SESSION)
     library.transition(SESSION, SessionState.RECORDING, session.state_version)
@@ -1244,13 +1244,13 @@ def _storage_failure(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, cause: str
                 for index in range(count):
                     assert service.submit(block("s", service.epochs["mic"], index))
                 if cause == "health_failed":
-                    result = service.stop()
+                    result = service.stop(timeout=60)
                     assert result["state"] == "FINALIZED"
                     assert library.capture_health("s")["has_unknown"] is True
                     assert not service.storage_failed
                 else:
                     with pytest.raises(RecordingError):
-                        service.stop()
+                        service.stop(timeout=60)
             assert library.get_session("s").state is (
                 SessionState.FINALIZED if cause == "health_failed" else SessionState.INTERRUPTED
             )
@@ -1500,7 +1500,7 @@ def test_h4_live_recording_refuses_recovery_and_finalize(tmp_path: Path, positio
                 library.finalize_unfinished("s")
             assert library.get_session("s").state is SessionState.RECORDING
             assert service.submit(block("s", epoch, 1))  # the recording continues
-            assert service.stop()["state"] == "FINALIZED"
+            assert service.stop(timeout=60)["state"] == "FINALIZED"
             assert sum(chunk.frame_count for chunk in library.chunks("s")) in {4, 8}
             assert len({c.chunk_id for c in library.chunks("s")}) == len(library.chunks("s"))
         finally:

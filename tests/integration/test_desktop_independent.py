@@ -231,7 +231,7 @@ def store_block(
                 clock_quality=quality,
             )
         )
-        recorder.stop()
+        recorder.stop(timeout=60)
         return recorder.session_id
     finally:
         recorder.join_writer()
@@ -430,7 +430,7 @@ def test_pause_resume_keeps_simulated_suspend_gap_and_epoch_source_map(tmp_path:
                     0,
                 )
             )
-            service.stop()
+            service.stop(timeout=60)
             _, clips = prepare_clips(library, service.session_id)
             assert [clip.offset_ms for clip in clips] == [0, 60_000]
             assert [clip.duration_ms for clip in clips] == [1, 1]
@@ -812,7 +812,7 @@ def test_b21_incremental_stt_reuses_origin_across_gap_epochs_and_preserves_origi
             assert tuple(chunk.sha256 for chunk in library.chunks(recorder.session_id)) == original
         finally:
             service.close()
-            recorder.stop()
+            recorder.stop(timeout=60)
             recorder.join_writer()
 
 

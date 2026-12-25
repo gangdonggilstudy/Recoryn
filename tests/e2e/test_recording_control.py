@@ -88,7 +88,7 @@ def test_pause_is_acknowledged_after_drain_and_resume_uses_new_epoch(
         with pytest.raises(ValidationError):
             service.submit(original)
         assert service.submit(block(service))
-        service.stop()
+        service.stop(timeout=60)
         assert sum(item.frame_count for item in library.chunks(service.session_id)) == 1440
         assert len({item.epoch_id for item in library.chunks(service.session_id)}) == 2
 
@@ -105,7 +105,7 @@ def test_storage_failure_is_not_reported_as_finalized(
         service.start()
         assert service.submit(block(service))
         with pytest.raises(RecordingError, match="STORAGE_FAILED"):
-            service.stop()
+            service.stop(timeout=60)
         service.join_writer()
         assert library.get_session(service.session_id).state == SessionState.INTERRUPTED
         assert not service.submit(block(service, 1))
@@ -139,7 +139,7 @@ def test_pause_timeout_keeps_gate_closed_until_actual_writer_ack(
             release.set()
             service.pause()
             assert library.get_session(service.session_id).state == SessionState.PAUSED
-            assert service.stop()["frame_count"] == 480
+            assert service.stop(timeout=60)["frame_count"] == 480
         finally:
             release.set()
             service.join_writer()
@@ -159,7 +159,7 @@ def test_rotation_failure_releases_writer_for_prefix_recovery(
         monkeypatch.setattr(ChunkWriter, "seal", fail_seal)
         assert service.submit(block(service))
         with pytest.raises(RecordingError, match="STORAGE_FAILED"):
-            service.stop()
+            service.stop(timeout=60)
         service.join_writer()
         monkeypatch.setattr(ChunkWriter, "seal", original_seal)
         recovered = library.recover_session(service.session_id)
@@ -175,8 +175,8 @@ def test_empty_session_and_idempotent_stop_keep_finalized_state(tmp_path: Path) 
         service = RecordingService(library, {"mic": AudioFormat(48000, 1)})
         with pytest.raises(RecordingError, match="PAUSE_REQUIRES_RECORDING"):
             service.pause()
-        assert service.stop()["frame_count"] == 0
-        assert service.stop()["frame_count"] == 0
+        assert service.stop(timeout=60)["frame_count"] == 0
+        assert service.stop(timeout=60)["frame_count"] == 0
         with pytest.raises(RecordingError, match="START_REQUIRES_CREATED"):
             service.start()
 
@@ -190,7 +190,7 @@ def test_rotation_does_not_split_a_fragmented_packet(tmp_path: Path) -> None:
         try:
             # GS-P06b: a split packet is offered whole, never fragment by fragment.
             assert service.submit((first, second))
-            service.stop()
+            service.stop(timeout=60)
             chunks = library.chunks(service.session_id)
             assert len(chunks) == 1
             assert chunks[0].frame_count == 960
@@ -210,7 +210,7 @@ def test_export_splits_a_source_gap_inside_one_chunk(tmp_path: Path) -> None:
         service.start()
         assert service.submit(block(service, 0))
         assert service.submit(block(service, 2))
-        service.stop()
+        service.stop(timeout=60)
         assert len(library.chunks(service.session_id)) == 1
     output = tmp_path / "output"
     assert main(["--root", str(root), "export", service.session_id, "--output", str(output)]) == 0

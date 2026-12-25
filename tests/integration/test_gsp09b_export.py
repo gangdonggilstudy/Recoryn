@@ -120,7 +120,7 @@ def _record(library: Library) -> str:
             clock_quality="DEVICE_CORRELATED",
         )
     )
-    recording.stop()
+    recording.stop(timeout=60)
     return recording.session_id
 
 

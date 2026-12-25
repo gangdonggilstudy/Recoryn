@@ -466,7 +466,7 @@ def record(library: Library) -> str:
             device_frame_position=0,
         )
     )
-    service.stop()
+    service.stop(timeout=60)
     return service.session_id
 
 

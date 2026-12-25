@@ -143,7 +143,7 @@ def _record(library: Library, clips: int) -> str:
                 clock_quality="DEVICE_CORRELATED",
             )
         )
-    recorder.stop()
+    recorder.stop(timeout=60)
     return recorder.session_id
 
 
@@ -167,7 +167,7 @@ def _record_speech(library: Library) -> str:
             device_frame_position=0,
         )
     )
-    recorder.stop()
+    recorder.stop(timeout=60)
     return recorder.session_id
 
 

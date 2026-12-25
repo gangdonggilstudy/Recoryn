@@ -285,7 +285,7 @@ def test_streaming_accumulates_only_fresh_chunks_and_protects_edits_and_config(t
             assert finished(service, other).state.value == "SUCCEEDED"
             candidate = content.transcript(service.jobs.get(other).result_ref)
             assert len(candidate["segments"]) == 1  # Different scope never merges.
-            recorder.stop()
+            recorder.stop(timeout=60)
             full = service.transcribe(session, provider, config_key="full", resource_request=STT)
             assert finished(service, full).state.value == "SUCCEEDED"
             assert content.transcript(service.jobs.get(full).result_ref)["complete"]
