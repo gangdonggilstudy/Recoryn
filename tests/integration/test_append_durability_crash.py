@@ -794,16 +794,26 @@ FORCE_ANCHOR = (
     "service=RecordingService(library,{t:FORMAT for t in tracks},session_id='s',chunk_frames=4)\n"
 )
 FORCED_DEFERRAL = (
+    "_forced_calls=[]\n"
     "def _always_deferred(*args,**kwargs):\n"
+    " _forced_calls.append(1)\n"
     " raise OSError('probe: forced try-only health write deferral')\n"
     "service._write_health_checkpoint=_always_deferred\n"
+)
+# DEF-G15-R1: the health writes run on a health thread whose first attempt comes a period after
+# start; the forced actor waits (bounded) for one refused attempt before its stage-13 stop.
+# On BASE the consumer's first block has already made it, so nothing waits.
+FORCED_WAIT = (
+    "_forced_deadline=time.monotonic()+10\n"
+    "while not _forced_calls and time.monotonic()<_forced_deadline:time.sleep(.01)\n"
 )
 SKIPPED_FINISH = "library.finish_capture_health=lambda *a,**k:k['expected_health_version']\n"
 
 
 def _forced(child):
-    assert child.count(FORCE_ANCHOR) == 1
-    return child.replace(FORCE_ANCHOR, FORCE_ANCHOR + FORCED_DEFERRAL)
+    assert child.count(FORCE_ANCHOR) == 1 and child.count(DEFER_ANCHOR) == 1
+    child = child.replace(FORCE_ANCHOR, FORCE_ANCHOR + FORCED_DEFERRAL)
+    return child.replace(DEFER_ANCHOR, FORCED_WAIT + DEFER_ANCHOR)
 
 
 def _control_branch(value):

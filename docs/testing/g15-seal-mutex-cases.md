@@ -1776,3 +1776,108 @@ CI 동등 2회차(사본 `%TEMP%\recoryn-g15-ci-d8f15f43aafb4ef0bfd1e215a15dadd5
 
 - 빠른 모형의 r5 실행(`f-r5-changed`)에서도 latency 거부가 많았다(R3C-2a 780개). 앞 측정 `l0-r4-stall`보다 이 PC가 바빴다.
 - 사건 해제로 판정은 섰다. 다른 세션의 실행과 겹친 것으로 읽는다.
+
+## 22. DEF-G15-R1 — 건강 checkpoint 전용 thread(SLOW-4), W·`T_post`·K(구현)
+
+- **배정:** root r152·r172·r205·r219. 계약 작성 rcy-claude-pb, 구현 rcy-claude-p8(G-P08b B1 작성자).
+- **근거:**
+  - 계약 r2 `build/def-g15-r1-contract/r2/contract.md`, 경우의 수 계획 r2
+  - 재확인 R2(R2R-01~06은 봉인에서 닫음), 판정 r1·r2·r3(`build/def-g15-r1-contract/decisions-r3.json`)
+  - pB 사전 검토 pre1 `build/def-g15-r1/review-pb-pre1/report.md`(PB-R1P-01~03)
+  - G-P08b 판정 r7(`build/g-p08b-contract/decisions-r7.json`: P는 G-P08b r4로 앞당김)
+  - D-9 (i) `T_post`(U2 작성자 pA 검토 요청)
+- **경우의 수:** `build/def-g15-r1/case-space.md` `2ac4c70a…`(2026-12-23T22:51:44Z, 코드보다 먼저 봉인). 구현 중 차이는 `case-space-addenda.md`(AD-1~39)에 있다.
+- **BASE:** 구현과 HEAVY는 `c8b9833` + G-P08b r4에서 했다(AD-31). 공개 기준은 사슬 위 tree다. 공개 부모는 CI-TIMING-06-FIX -r2 `f04acb9d`다(`42e23f41` 위 사슬: C4-DOCS -r2 `22efcfbd` → AM-3 `76f5c1d3` → G-P09a a-1 `10820e2b` → C4-LOCK r5.1 `1872e6c6` → DEF-G15-R3 -r2 `204a880f` → CI-TIMING-06-FIX -r2 `f04acb9d`). R1이 바꾸는 아홉 경로 가운데 이 부모의 blob이 seq-top r4 기준(main `42e23f41` + R3 r4 제품 + R3 r5 시험 2파일 + 06-FIX)과 다른 것은 이 문서(R3 -r2가 21.6을 덧붙임)뿐이다(새 시험 파일은 양쪽 모두 없다). 다시 맞춘 기록은 22.5에 있다. 공개 순서는 DEF-G15-R3 -r2 → CI-TIMING-06-FIX -r2 → 이 단위다. 이 단위 위로 TEST-QT-LIFETIME-02가 온다(판정 r7: 그 conftest 변경이 이 단위를 막지 않도록 이 단위 위로 옮김). 그 밖의 뒤 순서는 DEF-DESKTOP-RETRY-SPIN → CI-TIMING-07 → 07B다(`build/ci-timing-07-sweep/decisions-r1.json`).
+- **P(계약 r2):** health bound의 `_HealthDeferred`를 capture 권위 확인이 지우지 않는 것. G-P08b r4가 같은 코드로 BASE에 넣었으므로 이 단위의 diff에는 없다. 행 F5a~F5d와 변이 MP1·MP2는 남는다(AD-32).
+
+### 22.1 바꾼 것
+
+| 파일 | 내용 |
+|---|---|
+| `src/recoryn/app/recording.py` | 건강 thread `recoryn-health-<sid>`: 시작은 `_accepting` 블록 뒤의 별도 try(시작 실패 = 쓰기 연기). 끝나는 조건은 Event·queue 닫힘·writer_error·소비자 종료·run id 변경이고 0.1초 조각으로 본다. K = max(1초, 2 × 직전 시도). Event를 세우는 곳은 `_drain`·`join_writer`·`_begin_epoch` 실패 두 곳이다. ACK 셋째 원소·`worker_alive`·`_join_workers`에 건강 thread가 들어간다. 비정상 종료는 drain이 쓰기 연기로 분류한다. 소비자의 `_checkpoint_health` 두 호출을 지웠다 |
+| `src/recoryn/storage/library.py` | W(건강 thread bound만: 획득마다 `T_root` 50 ms, bound 누적 `W_cap` 150 ms), `T_post`(모든 health bound: COMMIT 반환 뒤 0.5초 조각으로 1.0초) |
+| `tests/integration/test_health_checkpoint_thread.py`(신규) | 45행(노드 47). S 행의 실시간 문턱은 엄격 모드에서만 단언한다(아래). 변이 첫 실행 뒤 F1·F2는 R1에서 건강 thread가 살아 있음을 직접 단언하고(AD-36), F2는 기회 본문 밖으로 새는 예외도 넣는다(AD-38). rig 정리는 최대 30초 watchdog으로 join한다(AD-36) |
+| `tests/integration/test_health_deferral_resolution.py` | G-P08b r4 행 C-5의 주입 조건이 건강 쓰기 주체를 건강 thread로 본다(AD-34). oracle은 그대로다 |
+| `tests/integration/test_packet_split.py` | GS06-G: "마지막 fragment에서만 checkpoint" → "어느 fragment에서든 셀 frame은 packet 전체 또는 0" |
+| `tests/integration/test_management_commit_isolation.py` | `_d08_order`: fence 게시자 = 건강 thread. fence-first는 사건으로 고정한다. 건강 쓰기 주체가 아닌 thread의 marking은 첫 capture fence 게시를 기다린다(AD-27, PB-R1P-03 (가)). `_ADMISSION_LIMIT`은 1.0초 그대로다. CI-TIMING-05-FIX가 공개되면 그 위로 재정렬하며 이 부분을 뺀다(AD-33) |
+| `tests/unit/test_library_db_lanes.py` | L21(`_r13_query_only_case`)의 관측 창에 I14 방식 정지: `start()` 전부터 건강 기회 진입을 세고, 시작 직후 다음 시도 시각 셋을 inf로 두고 진행 중 연산을 기다린다. 정리 전에 되돌리고, 실패하면 건강 상태를 남긴다(AD-28, 판정 r3 L21 (A)). 다른 lanes 행은 그대로다 |
+
+- **S 행 판정(AD-29, PB-R1P-02 (나)):** "거부 0"·`checkpoint_seq ≥ 4`·S11의 n ≥ 4·duty ≤ 0.4는 `RECORYN_R1_STRICT_TIMING=1`일 때만 단언한다. 이 변수는 로컬 HEAVY(S 행 묶음, 변이 MT1·MK1·MK2)에서만 켠다. CI suite에서는 같은 값을 junit 속성(`r1_strict_timing`·`r1_rejected`·`r1_checkpoint_seq`·`r1_attempt_starts`·`r1_duty`·`r1_deferrals_s`)으로 기록하는 특성으로 둔다. bytes·손실·영속 분기 같은 공통 단언은 늘 단언한다. `pyproject.toml`은 바꾸지 않는다.
+- **정지 지연 상한(R2R-03 a):** n × (`W_cap` + d_COMMIT + `T_post`). 시도당 bound 수 n ≤ 4다(G-P08b r2 P08bI-05 뒤).
+- **R3 인계(R2R-03 b):** R3 r1 §7.2의 정지 자동 재시도는 건강 thread만 남은 경우를 이어받지 않는다. 그 경우는 desktop의 `_ack_pending`으로 간다.
+- **I5 (a):** "COMMIT 반환 뒤 root 재획득에서 생기는 fence 0"이다. `T_post`를 넘는 root 보유(F10)만 잔여다.
+- **동작 변화(R2R-06 b):** 기존 seam(`_real_health_fence`, lanes `_real_health_fence` 계열)은 `T_post` 만료 1.0초 뒤에 같은 `_HealthDeferred`·fence를 낸다. 호출마다 1.0초가 는다. G-P08b 시험 모듈도 느려진다(아래).
+
+### 22.2 행과 결과(이 PC, offscreen, 한 번에 pytest 하나, L34)
+
+| 게이트(다른 작업자 Recoryn 시험 0~19개가 함께 돌았다) | 결과 |
+|---|---|
+| 새 모듈 후보 LF / CRLF(CI 방식) | 47 / 47 passed(약 5분 20초. S 12행과 F4 5회 반복이 대부분) |
+| 적응 후보 | `test_packet_split` 117, `test_management_commit_isolation` 27, unit `test_library_db_lanes` 86. CRLF 230(세 모듈 합) |
+| G-P08b 모듈 on R1(AD-34 적응) LF / CRLF | 64 / 64 passed(약 210초, `T_post` 영향). 적응 전에는 C-5a·5b·5c·5e 4개가 실패했다(주입 thread 전제) |
+| D08 ×10 / L21 ×10(후보) | 10/10 / 10/10 |
+| 회귀 LF | `test_append_fencing` 183, `test_track_health`+`test_health_crash` 425, `test_append_durability_crash` 134, `test_seal_mutex` 104 passed |
+| 정적 | ruff check·format 276파일, mypy `src/recoryn scripts packaging` 103 source files 0 issue |
+| HEAVY 엄격 S(H-R1-S, 후보) | 14/14(S1~S12 엄격 + F4 + O2). 다른 Recoryn 시험 0. 거부 0을 단언하는 행은 모두 0, S1 seq 5, S11 시도 시작 4·duty 0.33 |
+| HEAVY 변이 24(root r228: L35, 묶음마다 함께 돈 Recoryn pytest 0~2개) | **24/24 KILLED.** 첫 실행은 18 KILLED였다. 봉인 기대와 다른 여섯은 한 번 다시 돌려도 같았다. 원인은 셋이다. 변이 구현이 계획 정의보다 약했던 것(MT1·MT3, AD-35), 시험 약점(MF1·MJ1, AD-36·38), 지정 행이 가를 수 없던 것(MT1 S5·MT3·MT4·MO2, AD-37·37b)이다. 고친 뒤 다시 돌린 결과는 `runs/mutants-final.json`이다. MJ1은 행이 모두 실패한 뒤 프로세스가 끝나지 않았다(AD-39) |
+
+| BASE(`c8b9833` + G-P08b r4 제품 + R1 시험) | 봉인 예상 FAIL | 관측 FAIL(엄격 모드, `runs/w3-base-strict`) |
+|---|---|---|
+| S | S3·S4·S5·S10·S11 | 같음 + S1·S2·S7(부하에 따라 실패, AD-30: BASE 거부 50·352·228, 다른 시험 10개) |
+| L | L6·L10(FAIL-S) | 같음 |
+| T | T5(FAIL-S) | 같음 |
+| F | F5a·F5b·F5d·F6a·F9·F12 | F6a·F9·F12. F5a·F5b·F5d는 BASE가 P를 갖춰 통과한다(AD-32) |
+| D | D1 | 같음 |
+
+- 엄격 모드 BASE는 15 failed / 32 passed다.
+- CI 방식 BASE(`runs/w3-base-ci`)는 7 failed / 40 passed다(L6·L10·T5·F6a·F9·F12·D1). S 행은 문턱을 단언하지 않으므로 BASE에서도 통과한다. 대신 기록한 특성으로 갈린다. 같은 날 CI 방식 거부 수는 다음과 같다.
+  - BASE: S2 45, S3 275, S4 461, S5 45, S10 254, S11 1,148
+  - 후보: 같은 행 모두 0. 다만 다른 시험 10개가 겹친 한 실행에서 S11이 574였다. 이어 S11을 3회 다시 돌렸을 때(다른 시험 10~19개)는 모두 0이었다.
+  - 경계·기록 행 S8·S9는 두 쪽 모두 거부가 있다(설계상).
+
+### 22.3 D08과 L21(판정 r3)
+
+- **D08(PB-R1P-03 (가), AD-27):** WIP 2는 fence-first의 등록 대기 기한을 `T_post` 뒤로 늘렸다(AD-26). 이것을 사건 고정으로 바꿨다. `_d08_order`의 `add` 감싸기가 첫 `capture` fence에서 `fenced`를 세우고, 건강 쓰기 주체가 아닌 thread의 `mark()`는 그것을 기다린다. mark-first가 writer checkpoint를 park해 반대 순서를 강제하는 것과 대칭이다. BASE에서는 건강 writer(소비자)가 자기 marking 전에 fence를 내므로 기다리지 않는다. 이것으로 CI-TIMING-OBS-05(PB-P08b-02, BASE에서 드문 fence-first 실패)의 D08 경쟁도 닫는다. 같은 고정은 별도 단위 CI-TIMING-05-FIX(pB)가 출처를 밝혀 재사용한다. 새 BASE 후보에서 ×10 통과했다. 옛 BASE에서는 후보 ×20·BASE ×20이 통과했다(`runs/r3b-summary.txt`).
+- **L21(판정 r3 (A), AD-28):** WIP 2에서 후보는 단독 10/10 실패, BASE는 10/10 통과였다. 원인은 관측 창에 끼어드는 건강 thread의 쓰기였다(G-P08b B1 포함, W·`T_post`로 성공이 늘어남). 정지를 넣은 뒤 결과: 새 BASE 후보에서 lanes 모듈 86/86, L21 ×10 통과(약 21초, `T_post` 대기가 늘림).
+
+### 22.4 남는 것
+
+- O2의 p99 문턱은 드문 긴 막힘(1,200여 submit 가운데 몇 번)을 보지 못한다(AD-37, 관찰). MO2는 L5·T4·S 행이 잡는다
+- pA의 D-9 (i) 검토, 비작성자 검토
+- 공개 순서상 앞 단위(CI-TIMING-04b r5, CI-TIMING-05-FIX, TEST-QT-LIFETIME-01 r2, DEF-G13B-LIVESEL, DEF-FINALIZE-RECEIPT, DEF-G15-R3) 위 재정렬. `recording.py` 겹침은 R3의 `_begin_epoch`·`_join_workers`·`health_snapshot`이다
+- 실제 장치·느린 디스크·백신 환경, fsync 경합(G-P17)은 확인하지 않았다. S 행의 지연은 sleep 모형이다.
+
+### 22.5 사슬 위 재정렬(seq-top r1~r4, root r240·r254·r262·r275)
+
+- **기준(판마다):**
+  - r1(root r240): `42e23f4`(U2-FOLLOWUP-S3 후보) 위에 DEF-G15-R3 r4 후보(600d831c 병합본)를 얹은 tree다. R1이 바꾸는 파일마다 3-way 병합했다. base는 R1의 이전 BASE(`c8b9833` + G-P08b r4), ours는 이 기준, theirs는 R1이다. 증거는 `build/def-g15-r1/seq-top/`다.
+  - r2(root r254): 기준에 CI-TIMING-06-FIX(isolation `lane_map_audit`의 `stop(timeout=60.0)`)를 더했다. 그 hunk는 R1 diff에 없다. 증거는 `seq-top/r2/`다.
+  - r3(root r262): S2-1(mark-first에서 sealer가 아닌 marking은 sealer의 marking을 기다리고 기다렸는지 기록한다)과 S3-2(건강 writer 문구). 증거는 `seq-top/r3/`다.
+  - r4(root r275): 기준을 main `42e23f41` + R3 r4 제품(`4eea3ec`의 src) + R3 r5 시험 2파일 + 06-FIX로 바꿨다. 이 기준은 dd16430c와 시험 두 파일만 다르다. isolation은 R3 r5판(F5 M1 전 권한 갱신, F6 worker를 남기지 않는 정리) 위에 06-FIX를 3-way로 얹고, 그 위에 R1 r3을 3-way로 얹었다(base는 dd16430c판). 두 병합 모두 충돌 0, 대칭이다. R1의 문장 변경은 두 기준에서 같다(docstring 제외, assert 235 유지). 나머지 R1 일곱 파일은 기준이 dd16430c와 같아 r3 bytes 그대로다. mark-first의 `hand_off` 주석과 docstring은 R1 전제로 고쳤다(BASE에서는 handoff 때 건강 쓰기가 없고, R1에서는 이미 진행 중인 건강 thread 쓰기가 끝날 수 있다; seq-top r3 확인 관찰). 증거는 `seq-top/r4/`다. 공개 판은 부모 `f04acb9d` 위다. 이 문서만 root 확인자가 3-way로 병합했다(base는 r4 기준 문서, 양쪽이 21.5 끝에 덧붙여 충돌 1, 21.6 다음 22로 풀었다). 나머지 여덟 파일은 부모 blob이 r4 기준과 같아(새 시험 파일은 양쪽 모두 없다) r4 bytes 그대로다.
+    - 21.6의 isolation 줄 번호: R1이 그 앞의 `_d08_order`·`_d08_order_facts`를 고쳐 줄이 33줄 늘어, 21.6 '남는 틈'의 `recorder.start()`(1369행)와 `try:`(1498행)는 R1 공개 뒤 1402행과 1531행이다. 21.6 본문(DEF-G15-R3 -r2)은 그대로 둔다.
+- **병합:** `recording.py`(R3)·`library.py`(FINALIZE)·isolation 시험(600d831c + R3)은 충돌 0이다. 셋 다 대칭이고 재생이 일치한다. 나머지 시험 셋은 기준이 R1의 BASE와 같아 R1 bytes 그대로다.
+- **적응(seq-top 부록):**
+  - AD-40: isolation의 D08 고정은 600d831c의 것을 쓰고 R1의 AD-27은 뺐다. 그 줄의 "건강 쓰기 주체"를 R1 전제(건강 thread)로 맞췄다.
+  - AD-41: R3가 sealer FIFO를 녹음마다 정한다(`seal_capacity`, 모듈 상수 `SEAL_CAPACITY` 없음). 그래서 S8은 이 녹음의 C로 `T_tol(C)`를 잡고, 관측 창을 지연 + 2초 이상으로 늘렸다.
+  - AD-42: CI-TIMING-04b의 forced 행 G17-NS-03b·05b는 BASE에서는 소비자의 첫 block에서 강제 거부가 일어난다. R1에서는 건강 thread의 첫 시도(시작 1초 뒤) 전에 짧은 actor가 stop한다. 그래서 forced 장치가 stage-13 stop 직전에 거부 한 번을 기다리게 했다(최대 10초). BASE에서는 기다리지 않는다. 이 파일이 R1 파일 집합에 들어온다.
+- **결과:**
+
+| 실행(이 PC, 한 번에 pytest 하나, L34, 함께 돈 Recoryn pytest 0~1개) | 결과 |
+|---|---|
+| 새 모듈 LF / CRLF(CI 방식) | 47 / 47 |
+| isolation LF / D08 | 27. D08 ×5와 ×10이 모두 통과했다. ×10은 두 순서를 기록했다. mark-first는 sealer가 fence 0에서 marking하고 끝났다. fence-first는 첫 capture fence를 건강 thread가 냈고, 소비자와 sealer의 marking이 모두 그 fence를 기다린 뒤 거부됐다 |
+| D08 대조(isolation만 600d831c·R3 판) | 실패. 붙잡을 건강 COMMIT이 소비자 thread에서 오지 않아 15초 대기가 끝났다(PB-R1-01의 실측과 같다) |
+| resolution / packet_split + lanes LF | 64 / 203. CRLF는 isolation 포함 네 모듈 합 294 |
+| R3·FINALIZE·UI | `test_seal_backpressure` + `test_finalize_receipt` + `tests/ui/test_capture_start_ui.py` 553, `test_seal_mutex` 104 |
+| 회귀 | `test_append_fencing` + `test_track_health` + `test_health_crash` 610. `test_append_durability_crash`는 AD-42 전 2 failed, 뒤 152(LF·CRLF), 같은 시험을 BASE 제품에서 돌려도 152 |
+| Qt 모듈 다음 R1 모듈(한 세션, conftest의 `gc.freeze` 경로) | 540 passed |
+| BASE(기준 tree + R1 시험, CI 방식) | 8 failed / 39 passed. 일곱(L6·L10·T5·F6a·F9·F12·D1)은 예상대로다. L5는 모듈 실행에서 실패했고 단독 3회는 통과했다(BASE 쪽 시점, AD-39) |
+| 정적 | ruff check·format 283파일, mypy 103 source files 0 issue |
+
+- **r4 실행(r4 기준 tree, 이 PC, 한 번에 pytest 하나, L34, 함께 돈 Recoryn pytest 0~2개):**
+  - isolation LF / CRLF 27 / 27
+  - D08 ×5 두 순서: mark-first는 sealer가 fence 0에서 marking하고 끝났다. fence-first는 첫 capture fence를 건강 thread가 냈고, 두 marking이 그 fence를 기다린 뒤 거부됐다
+  - 확인자 탐침 P1 ×3: 3/3. 소비자가 sealer의 marking을 기다린 뒤(`waited_for_sealer_mark` true) 전이 없이 끝났다
+  - 새 모듈 LF / CRLF 47 / 47
+  - R3 back-pressure(R3 r5 시험) LF / CRLF 32 / 32
+- **COMMIT 뒤 D 보유(U2 작성자 pA의 D-9 (i) 검토 RD9-01, 판정 r8):** `T_post`는 root 재획득마다 새로 쓰는 예산이고 health section은 COMMIT 뒤 root를 두 번(COMMIT 반환 뒤와 PRAGMA busy_timeout 복원 때) 다시 잡으므로, COMMIT 뒤 D 보유의 최악은 약 2 × `T_post`(약 2초)로 G09D-01의 10초 안이며, 계약 §5.7의 문언과 R2R-03(a)의 정지 지연식(22.1)은 이 배수를 넣어 n × (`W_cap` + d_COMMIT + 2 × `T_post`)로 읽는다.

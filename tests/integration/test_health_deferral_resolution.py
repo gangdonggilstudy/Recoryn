@@ -1637,9 +1637,11 @@ def _arm_authority_site(r: Rec, patch: pytest.MonkeyPatch, site: str) -> dict[st
     real_intent = library._writer_intent
 
     def due(guard: bool) -> bool:
+        # DEF-G15-R1: the recorder's health writes run on its health thread when it has one.
+        writer = getattr(service, "_health_thread", None) or service._thread
         return (
             state["armed"]
-            and threading.current_thread() is service._thread
+            and threading.current_thread() is writer
             and _health_bound_now(library)
             and state["guard"] is guard
         )

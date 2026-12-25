@@ -476,8 +476,11 @@ def test_health_checkpoint_counts_packet_once_and_finishes_at_its_last_fragment(
         appended.append(value)
 
     def checkpoint(self, *args, **kwargs):
-        if threading.current_thread().name.startswith("recoryn-writer") and appended:
-            checkpoints.append(appended[-1].fragment_index)
+        # DEF-G15-R1: the health thread (BASE: the consumer, after a packet's last fragment)
+        # checkpoints; at any fragment the counted frames are the whole packet's or none.
+        name = threading.current_thread().name
+        if name.startswith(("recoryn-writer", "recoryn-health")) and appended:
+            checkpoints.append(self._health_record()["tracks"]["mic"]["accepted_frames"])
             if after and accepted and len(appended) == count:
                 at_last.set()
                 assert control_done.wait(5)
@@ -525,7 +528,7 @@ def test_health_checkpoint_counts_packet_once_and_finishes_at_its_last_fragment(
             assert len(queue_gaps) == (0 if accepted else 1)
             if queue_gaps:
                 assert queue_gaps[0]["lost_frames"] == frames
-            assert all(index == count - 1 for index in checkpoints)
+            assert all(value in (0, frames) for value in checkpoints), checkpoints
             if accepted:
                 assert len(appended) == count and appended[-1].fragment_index == count - 1
                 d = library.chunks("s")[-1]

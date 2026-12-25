@@ -347,7 +347,7 @@ pA의 FIX-R25(`fix-r25/report.md` 3071e66e…, REVIEW_READY)는 세 항목을 �
   - U2(R24, FIX-R25에서도 제품은 같음)에서 소비자 thread 자신의 건강 checkpoint COMMIT이 반환된 뒤, `_without_root` 끝의 root 재획득은 health 비차단(try-only)이다.
   - 그때 다른 thread가 root를 쥐고 있으면 `_HealthDeferred`가 나고, COMMIT을 시도했으므로 세션 fence가 게시되어 남는다.
   - 그러면 소비자는 append마다 R lane 읽기 transaction을 쓴다. 실행 중에는 이 fence를 풀 수 없다.
-  - DEF-G15-R1 계약 r2 §5.7의 규칙 (i)가 이를 닫을 예정이다. COMMIT 반환 뒤의 건강 root 재획득에 별도 상한 `T_post`(제안 1.0초, F2와 같은 모양, D 보유 상한 포함)를 두고, 모든 health bound에 적용한다(DEF-G15-R1 판정 r1 `decisions-r1.json` abcb68cc…의 D-9 (i)와 U2-OBS-2 항목). 구현은 U2 공개 뒤의 DEF-G15-R1 단위이고, U2 작성자 pA가 검토한다.
+  - DEF-G15-R1(계약 r2 §5.7의 규칙 (i))이 이를 닫았다. `T_post`는 root 재획득마다 1.0초이고, 남는 것은 `T_post`를 넘는 장기 root 보유가 남기는 fence다(행 F10). U2 작성자 pA가 검토했다(`build/def-g15-r1/review-pa-d9/report.md`, ACCEPTABLE S3 3, 판정 r8). COMMIT 반환 뒤의 건강 root 재획득에 별도 상한 `T_post`(F2와 같은 모양)를 두고, 모든 health bound에 적용한다(DEF-G15-R1 판정 r1 `decisions-r1.json` abcb68cc…의 D-9 (i)와 U2-OBS-2 항목). 구현은 U2 공개 뒤의 DEF-G15-R1 단위다.
 - 결정 R27의 둘째 위험(긴 대기 중 seal FIFO와 capture queue 포화로 인한 손실 계수, 행 미고정)의 관련 후속은 DEF-G15-SLOWDISK R3 판정(`build/def-g15-slowdisk/decisions-r2.json` 86050acd…)이다. 그 판정은 U2 공개 뒤 G04 sealer 계열 첫 단위(DEF-G15-R3)가 행 R3C-1~3으로 지금 동작을 고정하고, 손실 전 고지(H2)와 초·트랙 수를 반영한 FIFO 용량·정지 drain을 더하도록 정했다.
 
 ## R25 gate CI와 FIX-R26: U2P-R-28·29

@@ -6,6 +6,7 @@ import json
 import sqlite3
 import sys
 import threading
+import time
 from contextlib import ExitStack, contextmanager
 from dataclasses import replace
 from pathlib import Path
@@ -4151,8 +4152,58 @@ def _r11_target_lifecycle_inputs(tmp_path, monkeypatch):
     )
 
 
+_HEALTH_TIMES = ("_next_resolve_attempt", "_next_defer_retry", "_last_checkpoint")
+
+
+def _recorder_health_quiet(patch, recorder):
+    """DEF-G15-R1 (I14 style): count the recorder's health opportunities from before start();
+    the returned pause() sets their next times to infinity, waits for one in flight and
+    returns (resume, state). A health thread (R1) or the consumer (BASE) runs them."""
+    active = [0]
+    real = recorder._checkpoint_health
+
+    def counted(*, force=False):
+        active[0] += 1
+        try:
+            return real(force=force)
+        finally:
+            active[0] -= 1
+
+    patch.setattr(recorder, "_checkpoint_health", counted)
+
+    def state():
+        thread = getattr(recorder, "_health_thread", None)
+        return {
+            "in_flight": active[0],
+            "health_thread_alive": None if thread is None else thread.is_alive(),
+            "health_deferred": recorder._health_deferred,
+            "write_deferred_runs": sorted(getattr(recorder, "_write_deferred_runs", ())),
+            "times": {name: getattr(recorder, name, None) for name in _HEALTH_TIMES},
+        }
+
+    def pause():
+        saved = {name: getattr(recorder, name, None) for name in _HEALTH_TIMES}
+        for name in _HEALTH_TIMES:
+            setattr(recorder, name, float("inf"))
+        deadline = time.monotonic() + 15
+        while active[0]:
+            assert time.monotonic() < deadline, ("a recorder health operation in flight", state())
+            time.sleep(0.005)
+
+        def resume():
+            for name, value in saved.items():
+                setattr(recorder, name, value)
+
+        return resume
+
+    return pause, state
+
+
 def _r13_query_only_case(tmp_path, monkeypatch, mode):
-    """L21: real active fence; hand state and committed-only query values."""
+    """L21: real active fence; hand state and committed-only query values.
+
+    DEF-G15-R1: the recorder's own health writes (its health thread, with G-P08b's B1) stay
+    out of the observation window: they would move the fence, the stamp and the write lock."""
     from recoryn.app.recording import RecordingService
     from recoryn.domain import StateConflict
 
@@ -4165,8 +4216,11 @@ def _r13_query_only_case(tmp_path, monkeypatch, mode):
     held, release = threading.Event(), threading.Event()
     peers, commits, fences, facts = [], [], [], []
     actual_error = None
+    quiet, health_state = _recorder_health_quiet(monkeypatch, recorder)
+    resume_health = None
     try:
         recorder.start()
+        resume_health = quiet()  # the whole observation window, until cleanup
         assert library.chunks("rec") == []
         assert recorder.capture_control_state()[1:] == (False, False, False)
         real_call, real_add = library._sql_call, library._sql_fenced.add
@@ -4394,11 +4448,15 @@ def _r13_query_only_case(tmp_path, monkeypatch, mode):
         assert recorder._writer_error is None
     except BaseException as error:
         actual_error = error
+        if isinstance(error, Exception):
+            error.add_note(f"recorder health: {health_state()}")
         raise
     finally:
         release.set()
         for worker in peers:
             worker.join(5)
+        if resume_health is not None:
+            resume_health()
         try:
             response = recorder.stop(timeout=30)
             assert response["state"] == "FINALIZED"
@@ -4415,6 +4473,7 @@ def _r13_query_only_case(tmp_path, monkeypatch, mode):
                         if actual_error
                         else None,
                         "ACK_after_cleanup": recorder.capture_control_state(),
+                        "recorder_health_after_cleanup": health_state(),
                         "worker_alive_after_cleanup": recorder.worker_alive,
                         "proof_never_clears_fence": True,
                         "strict_control_after_actual_drain": True,

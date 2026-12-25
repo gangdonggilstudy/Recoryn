@@ -129,28 +129,38 @@ def _d08_order(library, recorder, order):
 
     The only fence publisher is ``Library._sql_section``'s except branch (a section on
     "capture" that raised after its COMMIT was attempted). Before the D08 public
-    subtraces the only such sections are the writer thread's health writes
-    (``_consume`` -> ``_checkpoint_health`` -> ``_health_call`` under the try-only
-    ``_sql_bound_scope("health")``): when another thread owns root as the native COMMIT
-    returns, the root reacquisition is refused, ``_HealthDeferred`` propagates and the
-    fence is published. A fence that precedes ``_mark_interrupted`` makes its strict
+    subtraces the only such sections are the health writer's health writes
+    (``_checkpoint_health`` -> ``_health_call`` under the try-only
+    ``_sql_bound_scope("health")``; the health writer, ``health_writer`` below, is the
+    writer thread's ``_consume`` on BASE and the health thread on DEF-G15-R1): when
+    another thread owns root as the native COMMIT returns, the root reacquisition is
+    refused, ``_HealthDeferred`` propagates and the fence is published. A fence that
+    precedes ``_mark_interrupted`` makes its strict
     transition wait for a drained ACK that the still-running workers cannot give, and
     the refusal is swallowed (recording.py:294-299, 785-791, 824-829). Both orders are
     legitimate schedules, so each is forced and has its own hand expectation:
 
-    - "mark-first": no writer health write runs from the chunk handoff until the
-      workers are joined (the periodic checkpoint is parked until the sealer marked,
-      then its throttle counts as not elapsed), so no fence exists when the sealer
-      marks: INTERRUPTED/2, and the first public fence has stamp 0 -> 1.
-    - "fence-first": once the sealer waits at its proof cut, the writer's next periodic
-      health COMMIT is held after it returned until the test owns root (the production
+    - "mark-first": from the chunk handoff the health writer starts no periodic
+      checkpoint until the sealer marked (it is parked, then its throttle counts as not
+      elapsed). On BASE the health writer is the consumer, so no health write is in
+      flight at the handoff; on R1 a health-thread write already in flight may still
+      finish. No fence exists when the sealer marks: INTERRUPTED/2, and the first
+      public fence has stamp 0 -> 1.
+      DEF-G15-R1 seq-top r3 (S2-1): on BASE the parked health writer is the consumer;
+      on R1 it is the health thread, so the consumer is free and may mark on its own
+      failure path while the sealer marks. A marking from any thread but the sealer
+      waits for the sealer's marking (the mirror of the fence-first wait below), so the
+      sealer's transition is the first. The order is pinned by that event.
+    - "fence-first": once the sealer waits at its proof cut, the health writer's next
+      periodic health COMMIT is held after it returned until the test owns root (the production
       race at the test's root acquisition, forced): the product publishes the fence
       before any marking, every marking is refused: committed RECORDING/1.
       CI-TIMING-05-FIX (PB-R1P-03 (a); design from p8's DEF-G15-R1 work
       build/def-g15-r1/work/edit_isolation.py): the sealer's admission stall may still come
       first (its 1.0 s limit counts from before the proof cut, and the test waits for the
-      periodic COMMIT before it takes root), so a marking from any thread but the writer
-      waits for the fence event. The order is pinned by that event, not by a time margin.
+      periodic COMMIT before it takes root), so a marking from any thread but the health
+      writer waits for the fence event. The order is pinned by that event, not by a time
+      margin.
     """
     events = {
         "quiet": threading.Event(),
@@ -161,13 +171,23 @@ def _d08_order(library, recorder, order):
         "taken": threading.Event(),
         "fenced": threading.Event(),
     }
-    log = {"order": order, "fences": [], "marks": [], "parked_health_commit": None}
+    # DEF-G15-R1: the recorder's health writes run on its health thread when it has one.
+    health_writer = "health" if hasattr(recorder, "_health_thread") else "writer"
+    log = {
+        "order": order,
+        "fences": [],
+        "marks": [],
+        "parked_health_commit": None,
+        "health_writer": health_writer,
+    }
     order_patch = pytest.MonkeyPatch()
 
     def who():
         current = threading.current_thread()
         if current is recorder._thread:
             return "writer"
+        if current is getattr(recorder, "_health_thread", None):
+            return "health"
         return "sealer" if current is recorder._sealer else "other"
 
     real_add, real_mark = library._sql_fenced.add, recorder._mark_interrupted
@@ -192,14 +212,23 @@ def _d08_order(library, recorder, order):
 
     def mark():
         waited = None
-        if order == "fence-first" and who() != "writer":
-            # CI-TIMING-05-FIX (PB-R1P-03 (a)): no marking but the writer's own enters
-            # before the writer's health section published the first capture fence.
+        if order == "fence-first" and who() != health_writer:
+            # CI-TIMING-05-FIX (PB-R1P-03 (a)): no marking but the health writer's own
+            # enters before the health writer's section published the first capture
+            # fence (DEF-G15-R1: the health writer is the health thread, so the consumer
+            # waits too).
             waited = not events["fenced"].is_set()
-            wait(events["fenced"], "the writer's health section published the capture fence")
+            wait(events["fenced"], "the health writer's section published the capture fence")
+        elif order == "mark-first" and who() != "sealer":
+            # DEF-G15-R1 seq-top r3 (S2-1): no marking but the sealer's own enters before
+            # the sealer's marking ended (on R1 the consumer is not parked and its own
+            # failure path would otherwise race the sealer's transition).
+            waited = not events["marked"].is_set()
+            wait(events["marked"], "the sealer marked first under mark-first")
         row = {"thread": who(), "fence_at_entry": library._sql_fenced.version("capture")}
         if waited is not None:
-            row["waited_for_fence"] = waited  # a record, not an oracle
+            key = "waited_for_fence" if order == "fence-first" else "waited_for_sealer_mark"
+            row[key] = waited  # a record, not an oracle
         try:
             real_mark()
             row["outcome"] = "returned"
@@ -217,15 +246,16 @@ def _d08_order(library, recorder, order):
         real_checkpoint, real_hand_off = recorder._checkpoint_health, recorder._hand_off
 
         def hand_off(seals, writer):
-            # Writer thread, between two of its own health calls: none is in flight.
+            # Writer thread. On BASE it is the health writer, so no health call is in
+            # flight here; on R1 a health-thread write may still be in flight (seq-top r4).
             events["quiet"].set()
             return real_hand_off(seals, writer)
 
         def checkpoint(*args, **kwargs):
-            if events["quiet"].is_set() and who() == "writer":
-                # The writer's periodic checkpoint has not run before the sealer marked;
-                # afterwards its one-second throttle counts as not yet elapsed (no-op).
-                wait(events["release"], "sealer marked before the next writer health write")
+            if events["quiet"].is_set() and who() == health_writer:
+                # The health writer's periodic checkpoint has not run before the sealer
+                # marked; afterwards its one-second throttle counts as not yet elapsed.
+                wait(events["release"], "sealer marked before the next health write")
                 return None
             return real_checkpoint(*args, **kwargs)
 
@@ -243,7 +273,7 @@ def _d08_order(library, recorder, order):
                 if (
                     events["armed"].is_set()
                     and not events["committed"].is_set()
-                    and who() == "writer"
+                    and who() == health_writer
                     and current is not None
                     and current.purpose == "_health_authority"
                     and current.view.commit_returned
@@ -421,14 +451,17 @@ def _d08_order_facts(tmp_path, order, log):
     capture = [row for row in log["fences"] if row["sid"] == "capture"]
     if order == "mark-first":
         assert capture == [], log
+        # seq-top r3 (S2-1): a marking by any other thread waited for this one
+        # (waited_for_sealer_mark records whether it had to).
         assert sealer[0] == {"thread": "sealer", "fence_at_entry": 0, "outcome": "returned"}
     else:
-        # The writer's parked health section published the first fence, before any mark;
-        # every marking then saw a fence and none of them committed. CI-TIMING-05-FIX: a
-        # non-writer marking waited for that fence (waited_for_fence records whether it had to).
+        # The health writer's parked health section published the first fence, before any
+        # mark; every marking then saw a fence and none of them committed. CI-TIMING-05-FIX:
+        # a marking by any other thread waited for that fence (waited_for_fence records
+        # whether it had to).
         assert log["parked_health_commit"] is not None, log
         first = capture[0] if capture else {}
-        assert first.get("thread") == "writer", log
+        assert first.get("thread") == log["health_writer"], log
         assert first["purpose"] == "_health_authority" and first["marks_before"] == 0, log
         assert all(row["fence_at_entry"] > 0 for row in log["marks"]), log
         assert all(row["outcome"] != "returned" for row in log["marks"]), log

@@ -35,7 +35,12 @@ from recoryn.domain.capture_health import (
     transition_track,
 )
 from recoryn.storage import ChunkWriter, Library
-from recoryn.storage.library import CaptureControlContext, _HealthDeferred
+from recoryn.storage.library import (
+    _HEALTH_ROOT_BUDGET,
+    _HEALTH_ROOT_WAIT,
+    CaptureControlContext,
+    _HealthDeferred,
+)
 
 # DEF-G15-R3 (F): full chunks waiting for the sealer hold about SEAL_SECONDS of audio over
 # all tracks, between these bounds. When the FIFO is full the consumer waits; the capture
@@ -52,6 +57,11 @@ _BACKLOG_W1 = max(2.0, SEAL_SECONDS / 2)
 _BACKLOG_CHUNK_MARGIN_S = 2.0
 _backlog_clock = time.monotonic
 _STOP = object()
+# DEF-G15-R1 K: the health thread's next attempt starts max(1 s, 2 x the last attempt's
+# wall time) after it ended; it checks its end conditions every 0.1 s.
+_HEALTH_PERIOD = 1.0
+_HEALTH_FACTOR = 2.0
+_HEALTH_SLICE = 0.1
 _PROCESS_CLOCK_ID = uuid.uuid4().hex
 
 
@@ -321,6 +331,11 @@ class RecordingService:
         self._observation_unknown_runs: set[str] = set()
         self._next_resolve_attempt = 0.0
         self._display_unknown_latch = False
+        # DEF-G15-R1: health checkpoints run on one thread per run, never the consumer.
+        self._health_thread: threading.Thread | None = None
+        self._health_stop = threading.Event()
+        self._health_local = threading.local()
+        self._health_abnormal: str | None = None
         self._persisted_checkpoint: dict[str, Any] | None = None
         self._open_observation_gaps: dict[str, dict[str, Any]] = {}
         self._cutoff_ns: int | None = None
@@ -366,7 +381,9 @@ class RecordingService:
         return (
             self._capture_run_id,
             self._sources_ack and not self._accepting,
-            self._thread is None or not self._thread.is_alive(),
+            # Format unchanged: the consumer and the health thread have both ended.
+            (self._thread is None or not self._thread.is_alive())
+            and (self._health_thread is None or not self._health_thread.is_alive()),
             self._sealer is None or not self._sealer.is_alive(),
         )
 
@@ -415,7 +432,8 @@ class RecordingService:
     @property
     def worker_alive(self) -> bool:
         return any(
-            thread is not None and thread.is_alive() for thread in (self._thread, self._sealer)
+            thread is not None and thread.is_alive()
+            for thread in (self._thread, self._health_thread, self._sealer)
         )
 
     def _fail(self, error: Exception) -> None:
@@ -474,7 +492,14 @@ class RecordingService:
     ) -> Any:
         if force:
             return operation(*args, **kwargs)
-        with self.library._sql_bound_scope("health"):
+        if getattr(self._health_local, "on", False):
+            # DEF-G15-R1 W: the health thread may wait briefly for root (bounded).
+            scope = self.library._sql_bound_scope(
+                "health", root_wait=_HEALTH_ROOT_WAIT, root_budget=_HEALTH_ROOT_BUDGET
+            )
+        else:
+            scope = self.library._sql_bound_scope("health")
+        with scope:
             return operation(*args, **kwargs)
 
     @staticmethod
@@ -493,6 +518,61 @@ class RecordingService:
         """Caller holds _gate: an observation fact is missing, so this run never resolves."""
         self._observation_unknown_runs.add(self._capture_run_id)
         self._health_deferred = self._defer_marker_pending = True
+
+    def _health_write_deferred(self) -> None:
+        """A health thread that could not start or ended abnormally: RAM facts are
+        complete and only persistence is missing (write deferral). No SQL here; the
+        drain's blocking marker retry writes the marker."""
+        with self._gate:
+            run_id = self._capture_run_id
+            self._write_deferred_runs.add(run_id)
+            self._health_deferred = True
+            self._deferred_health_runs.add(run_id)
+            self._pending_health_markers.add(run_id)
+            self._defer_marker_pending = True
+        try:
+            self.library.note_capture_health_deferred(self.session_id, run_id)
+        except Exception:
+            pass
+
+    def _health_loop(
+        self,
+        run_id: str,
+        stop: threading.Event,
+        consumer: threading.Thread,
+        pending: BoundedCaptureQueue,
+    ) -> None:
+        """DEF-G15-R1: one run's health checkpoints, never longer than its consumer."""
+        self._health_local.on = True
+        try:
+            next_at = time.monotonic() + _HEALTH_PERIOD
+            while True:
+                while True:
+                    if (
+                        stop.is_set()
+                        or self._writer_error is not None
+                        or self._capture_run_id != run_id
+                        or not consumer.is_alive()
+                        or pending.snapshot()["closed"]
+                    ):
+                        return
+                    left = next_at - time.monotonic()
+                    if left <= 0:
+                        break
+                    stop.wait(min(_HEALTH_SLICE, left))
+                started = time.monotonic()
+                try:
+                    self._checkpoint_health()
+                except Exception as error:  # classified, never ends the thread
+                    try:
+                        self._defer_health(error)
+                    except Exception:
+                        pass
+                ended = time.monotonic()
+                next_at = ended + max(_HEALTH_PERIOD, _HEALTH_FACTOR * (ended - started))
+        except BaseException:
+            # Abnormal end: the drain classifies it as a write deferral (no excepthook).
+            self._health_abnormal = run_id
 
     def _defer_health(self, error: BaseException | None = None) -> None:
         """Ancillary observation failure never closes the PCM gate."""
@@ -776,6 +856,7 @@ class RecordingService:
             # G15R-02: a thread that cannot start leaves nothing running that keeps
             # the session live. The sealer only stops on _STOP, which the consumer
             # would have sent; the handles go so join and is_live see no workers.
+            self._health_stop.set()
             if self._sealer.is_alive():
                 self._seals.put(_STOP)
                 self._sealer.join()
@@ -794,6 +875,7 @@ class RecordingService:
                 if self._capture_session().state != SessionState.RECORDING:
                     self._transition(SessionState.RECORDING)
             except BaseException:
+                self._health_stop.set()
                 self._queue.close()
                 self._thread.join()
                 self._sealer.join()
@@ -809,6 +891,24 @@ class RecordingService:
                 }
             self._gate_open_ns = time.monotonic_ns()
             self._accepting = True
+        # DEF-G15-R1: the health thread starts after begin (I6), in its own try; a
+        # failure is a write deferral and start() still succeeds.
+        stop = threading.Event()
+        assert self._thread is not None and self._queue is not None
+        health = threading.Thread(
+            target=self._health_loop,
+            args=(self._capture_run_id, stop, self._thread, self._queue),
+            name=f"recoryn-health-{self.session_id}",
+            daemon=False,
+        )
+        self._health_stop, self._health_abnormal = stop, None
+        try:
+            health.start()
+        except Exception:
+            self._health_thread = None
+            self._health_write_deferred()
+        else:
+            self._health_thread = health
 
     def _health_record(self) -> dict[str, Any]:
         with self._gate:
@@ -1179,7 +1279,6 @@ class RecordingService:
                 try:
                     block = pending.get(timeout=0.1)
                 except queue.Empty:
-                    self._checkpoint_health()
                     continue
                 except EOFError:
                     break
@@ -1188,8 +1287,6 @@ class RecordingService:
                     writers[key] = ChunkWriter(self.library.root, block)
                     frames[key] = 0
                 writers[key].append(block)
-                if block.fragment_index + 1 == block.fragment_count:
-                    self._checkpoint_health()
                 frames[key] += block.frame_count
                 if (
                     frames[key] >= self.chunk_frames
@@ -1267,7 +1364,7 @@ class RecordingService:
 
     def _join_workers(self, timeout: float | None) -> None:
         deadline = None if timeout is None else time.monotonic() + timeout
-        for thread in (self._thread, self._sealer):
+        for thread in (self._thread, self._health_thread, self._sealer):
             if thread is None:
                 continue
             thread.join(None if deadline is None else max(0.0, deadline - time.monotonic()))
@@ -1325,6 +1422,7 @@ class RecordingService:
             # successful known-fact CAS is not a fabricated CLOSED receipt.
 
     def _drain(self, timeout: float | None) -> None:
+        self._health_stop.set()
         with self._gate:
             self._accepting = False
             if self._queue is not None:
@@ -1345,6 +1443,8 @@ class RecordingService:
                 except Exception:
                     self._observation_failed()
         self._join_workers(timeout)
+        if self._health_abnormal == self._capture_run_id:
+            self._health_write_deferred()  # DEF-G15-R1: an abnormal health thread end
         # B3: resolution and the PAUSE/STOP close in one write; a success skips the
         # marker retry, the control flush and the finish below (P08bR3-01).
         resolved = self._resolve_closing(
@@ -1513,6 +1613,7 @@ class RecordingService:
 
     def join_writer(self) -> None:
         """Retain the Library lock until a timed-out writer has actually stopped."""
+        self._health_stop.set()
         with self._gate:
             self._accepting = False
             if self._queue is not None:

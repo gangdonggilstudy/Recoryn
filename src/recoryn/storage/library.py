@@ -166,6 +166,14 @@ MANAGEMENT_RENEW_MARGIN_NS = 15_000_000_000
 # deadline (the chunk is already durable). Beyond it: REGISTRATION_PUBLICATION_STALLED.
 _PUBLICATION_ROOT_LIMIT = 60.0
 _PUBLICATION_ROOT_SLICE = 0.5
+# DEF-G15-R1: the recorder's health thread waits briefly for root (W: per acquisition,
+# and a cumulative budget per bound); every health bound waits for root after its
+# COMMIT returned (T_post, decision D-9 (i)) so a short root holder never leaves a
+# sticky session fence. Beyond either limit the bound defers (_HealthDeferred).
+_HEALTH_ROOT_WAIT = 0.05
+_HEALTH_ROOT_BUDGET = 0.15
+_HEALTH_POST_COMMIT_LIMIT = 1.0
+_HEALTH_POST_COMMIT_SLICE = 0.5
 _PUBLICATION_WARN_SECONDS = 5.0
 # FIX-R24 (U2P-R-24): a sealer's capture registration waits for D, root and the gate
 # dict lock before its COMMIT without the registration deadline, up to this limit from
@@ -6015,7 +6023,13 @@ class Library:
 
     @contextmanager
     def _sql_bound_scope(
-        self, kind: str, deadline: float | None = None, *, capture: bool = False
+        self,
+        kind: str,
+        deadline: float | None = None,
+        *,
+        capture: bool = False,
+        root_wait: float = 0.0,
+        root_budget: float = 0.0,
     ) -> Iterator[None]:
         previous = getattr(self._sql_bounds, "current", None)
         if previous is not None:
@@ -6023,7 +6037,15 @@ class Library:
             return
         if self._sql_root_owned() or getattr(self._sql_current, "value", None) is not None:
             raise StateConflict("ROOT_SQL_REENTRY")
-        state = _SQLBound(kind, deadline, [], capture=capture, admitted=_publication_clock())
+        state = _SQLBound(
+            kind,
+            deadline,
+            [],
+            capture=capture,
+            admitted=_publication_clock(),
+            root_wait=root_wait,
+            root_budget=root_budget,
+        )
         self._sql_bounds.current = state
         try:
             if kind == "health":
@@ -6145,11 +6167,38 @@ class Library:
             self._admission_record(state, "D", since, "stalled")
         return since
 
+    def _acquire_post_commit_root(self) -> None:
+        """D-9 (i): after a health COMMIT returned, wait for root up to T_post in slices.
+
+        Same shape as F2 (no root holder waits on what this bound holds: D, lanes). The
+        COMMIT is durable; beyond T_post the bound defers and the section's commit fence
+        stays (the only residual, I5 (a))."""
+        started = _publication_clock()
+        while True:
+            left = _HEALTH_POST_COMMIT_LIMIT - (_publication_clock() - started)
+            if left <= 0:
+                raise self._defer_sql_bound()
+            if self._mutex.acquire(timeout=min(_HEALTH_POST_COMMIT_SLICE, left)):
+                return
+
     def _acquire_sql_root(self, state: _SQLBound) -> None:
         if state.failed:
             raise self._defer_sql_bound()
         if self._mutex.acquire(blocking=False):
             return
+        if state.kind == "health" and self._sql_commit_returned():
+            self._acquire_post_commit_root()
+            return
+        if state.kind == "health" and state.root_wait > 0:
+            # W: a short wait per acquisition within the bound's cumulative budget.
+            wait = min(state.root_wait, state.root_budget - state.root_waited)
+            if wait > 0:
+                started = _publication_clock()
+                acquired = self._mutex.acquire(timeout=wait)
+                state.root_waited += _publication_clock() - started
+                if acquired:
+                    return
+            raise self._defer_sql_bound()
         if state.kind == "register" and self._sql_commit_returned():
             self._acquire_publication_root(state)
             return
@@ -6838,6 +6887,9 @@ class _SQLBound:
     failed: bool = False
     capture: bool = False  # FIX-R24: a sealer's capture registration
     admitted: float = 0.0  # its entry on the admission clock
+    root_wait: float = 0.0  # DEF-G15-R1 W: per root acquisition (health thread only)
+    root_budget: float = 0.0  # its cumulative budget for this bound
+    root_waited: float = 0.0
 
 
 class _TargetFences:
