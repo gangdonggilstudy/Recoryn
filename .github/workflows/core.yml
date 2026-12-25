@@ -28,7 +28,9 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Install development dependencies
-        run: python -m pip install -r requirements-dev.txt
+        run: |
+          python -m pip install --require-hashes -r requirements-dev.txt
+          python -m pip install --no-deps --no-build-isolation -e .
       - name: Lint
         run: python -m ruff check src tests scripts packaging
       - name: Formatting
@@ -47,7 +49,7 @@ jobs:
       - name: Check separate line and branch budgets
         run: python scripts/check_coverage.py coverage.json
       - name: Build wheel without runtime dependencies
-        run: python -m pip wheel --no-deps --wheel-dir dist .
+        run: python -m pip wheel --no-deps --no-build-isolation --wheel-dir dist .
 
   optional-runtime:
     runs-on: windows-latest
@@ -61,7 +63,7 @@ jobs:
           python-version: '3.13'
       - name: Install pinned optional runtimes without model weights
         run: |
-          python -m pip install -r requirements-dev.txt
+          python -m pip install --require-hashes -r requirements-dev.txt
           python -m pip install '.[local-ai,packaging,diarization]'
       - name: Optional runtime contracts and release fixtures
         env:

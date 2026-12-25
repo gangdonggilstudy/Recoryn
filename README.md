@@ -6,11 +6,12 @@ Recoryn은 Windows에서 마이크와 시스템 소리를 분리 녹음하고, �
 
 ## 실행
 
-Python 3.11 이상이 필요하며 로컬 개발 검증은 Windows의 Python 3.13.1에서 수행합니다. 기본 녹음 코어는 표준 라이브러리를 사용하고, 데스크톱과 로컬 AI는 선택 의존성입니다. 개발 도구 설치는 인터넷을 사용하지만 아래 합성 CLI 명령은 오디오 장치나 외부 API에 연결하지 않습니다.
+Python 3.11 이상이 필요하며 로컬 개발 검증은 Windows의 Python 3.13.1에서 수행합니다. 기본 녹음 코어는 표준 라이브러리를 사용하고, 데스크톱과 로컬 AI는 선택 의존성입니다. 개발 도구 설치는 인터넷을 사용하지만 아래 합성 CLI 명령은 오디오 장치나 외부 API에 연결하지 않습니다. `requirements-*.txt`는 버전과 함께 wheel SHA-256을 고정합니다(`--require-hashes`). 고정한 wheel은 CI와 같은 Windows x64 CPython 3.11·3.13용뿐이라, 다른 Python 버전이나 OS에서는 이 설치가 실패합니다. 그 환경은 개발 검증 범위 밖입니다. 앱 자체는 잠금 설치 뒤 의존성 없이 편집 가능 모드로 따로 설치합니다.
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pip install --require-hashes -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pip install --no-deps --no-build-isolation -e .
 
 $recorynData = Join-Path $env:TEMP ('recoryn-demo-' + [guid]::NewGuid().ToString('N'))
 $recorded = .\.venv\Scripts\python.exe -m recoryn --root $recorynData simulate --seconds 2 | ConvertFrom-Json

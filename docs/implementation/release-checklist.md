@@ -50,7 +50,7 @@
 - **빠진 pin:** PyAV(`av`)는 L-P02에서 빌더 pin에서 빠졌다.
 - **개발 설치와의 차이:** 개발·소스 설치의 `local-ai` extra(`pyproject.toml:16-19`)에는 아직 `av==16.1.0`과 PyPI `ctranslate2==4.9.0`이 있다. 이것은 재배포가 아니다. CI의 optional-runtime 작업도 이 extra를 설치하므로, source smoke는 PyPI판 CTranslate2로 돈다.
 - **CTranslate2 빌드 스크립트:** Python 3.13.1을 정확히 요구한다(`scripts/build_ctranslate2_cpu.py:43`). 빌드 의존 4개(pybind11, setuptools, wheel, packaging)는 `--require-hashes`로 받는다. 자체 빌드 wheel(`62149b88…`, [라이선스 결과](license-results.md) L-P06)을 빌드 venv에 넣는 절차 문서는 아직 없다.
-- **전이 패키지 hash lock(R3):** 아직 0건이다(§6).
+- **전이 패키지 hash lock(R3):** 개발·CI 설치(`requirements-dev.txt`, `requirements-desktop.txt`)는 Windows x64 CPython 3.11·3.13 wheel의 sha256으로 잠갔고, README의 개발 설치와 CI는 `--require-hashes`로 설치한다. 다만 CI optional-runtime 작업의 extras 설치와 README의 데스크톱 설치(`-e '.[desktop]'`)는 hash 없이 설치한다. 릴리스 빌드 lock(`requirements-release.txt`, CPython 3.13)은 아직 frozen 빌드에 쓰이지 않았다(§6).
 
 ## 4. 산출물과 provenance 게이트
 
@@ -111,7 +111,7 @@ python scripts/gpu_frozen_smoke.py --bundle "$candidate/dist/Recoryn" --runtime-
 | --- | --- | --- |
 | R1 | 최종 commit에서 frozen 빌드와 frozen smoke(CI는 source smoke만 한다) | L-P08 정확 tree까지 PASS. **현재 main 기준은 없다** |
 | R2 | 파일 변경·서명 뒤 inventory 재생성과 smoke 재실행 | 절차는 그대로 유효하다. 서명이 없어 아직 해당 없음 |
-| R3 | 전이 패키지 wheel hash lock | 0건. 요구 파일·README·CI를 함께 바꾸는 `--hash` 안과 릴리스 빌드 lock 초안은 C4 산출이다(root 결정 대기) |
+| R3 | 전이 패키지 wheel hash lock | 개발·CI 요구 파일은 hash로 잠갔고 CI가 `--require-hashes`로 설치한다(optional-runtime 작업의 extras 설치는 hash 없음). 릴리스 빌드 lock(`requirements-release.txt`)은 아직 frozen 빌드에 쓰이지 않았다 |
 | R4 | 깨끗한 commit에서 빌드 | L 후보는 정확 tree를 추출해 만들었다. 게이트 `fixed_clean_commit`은 `NOT_RUN` 그대로다 |
 | R5 | native 직접 귀속 | UNMAPPED 0, CONDITIONS_UNCONFIRMED 0(L-P06 후보). 두 EXE의 attribution `REVIEW_REQUIRED`는 남는다 |
 | R6 | 확장자를 바꾸거나 새 형식으로 위장한 weights의 공급망 검토 | 미실행. suffix 거부는 위장 bytes의 부재를 증명하지 않는다 |
