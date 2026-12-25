@@ -479,3 +479,347 @@
 | MW-3 | 가둔 뒤 exit status를 바꾸지 않음 | R3-W2(rc 0) |
 
 - MG-1~MG-5는 r2 변이를 r3 bytes에 다시 적용한 것이다. 변이는 모두 9개다(10 이하).
+
+## TEST-QT-LIFETIME-02 경우의 수(Qt 모듈 끝 숨은 최상위 위젯 삭제)
+
+이 절은 TEST-QT-LIFETIME-02 공개 commit이 덧붙였다. 위의 TEST-QT-LIFETIME-01 부분은 한 바이트도 바꾸지 않았다. 두 단위가 같은 두 시험 파일(`tests/conftest.py`, `tests/ui/test_qt_lifetime_guard_ui.py`)을 바꾸므로 사례를 이 문서에 이어 둔다. 아래는 TEST-QT-LIFETIME-02 구현 작성자 p9의 경우의 수 기록 5개를 봉인 순서대로 바이트 그대로 잇는다(원문 모두 LF). 공개 생성기가 더한 것은 이 절 제목과 머리말, 각 원문 앞의 `## … 원문` 제목뿐이다. 검토자는 이 이은 문서가 아니라 아래 원본 파일을 보았다. 구현 검토 r1(root 하위 검토자)은 봉인 `87debbc7`을, 재확인 r2는 부록 r2 `2d59c6a5`를, 재확인 r3는 부록 r3 `03ee2309`와 r3b `ca7057eb`를 적었다. 원문 안의 상대 경로(`pre-seal/`, `probe/`, `mutants/`, `runs/`, `tools/`, `impl/…` 등)는 원본이 있던 `build/test-qt-lifetime-02/impl/`(부록 r2는 `r2/`, 부록 r3·r3b는 `r3/`)의 작업 기록을 가리키며, 그 기록은 저장소에 없다. 설계(pA의 `design-r3.md`)와 probe 22행의 코드도 저장소에 없다. 봉인 §0의 DV-1(fixture 소유 hook을 `pytest_configure`에서 등록하는 plugin 객체로 둠)은 root 판정 r3가 설계 r3를 받으며 묶어 바꾼 것이다. 봉인 뒤 관측 기록 1의 P-4는 봉인 §5의 변이 묶음 수 '8 + 7'을 '7 + 8'로 바로잡는다. 부록 r3의 P-1 원인 정정은 r2 보고의 읽기('tooltip label 재사용')를 근거 없음으로 돌리고, 지워진 MainWindow의 대기 콜백이라는 읽기를 추정으로 적는다. 검토 원문과 판정 요약은 `docs/reviews/test-qt-lifetime-02-review.md`에 있다.
+
+- TEST-QT-LIFETIME-02 봉인(impl/case-space.md): `build/test-qt-lifetime-02/impl/case-space.md` SHA256 `87debbc7cf45233ff9d54f01867b241d2c785f78b05e92bf30e0d42fa2fcef47`. 봉인 기록 `case-space-seal.txt`: 2026-12-24T14:35:55Z, conftest·guard 편집 전.
+- TEST-QT-LIFETIME-02 봉인 뒤 관측 기록 1(impl/case-space-post-1.md): `build/test-qt-lifetime-02/impl/case-space-post-1.md` SHA256 `13e1cbc6dd8ebcb7a98f348d3910172f06cc1dea7cf27d2490a4f0a9647aa55d`. 봉인 기록 없음. 첫 항목이 봉인 `87debbc7cf45233f`(14:35:55Z)를 바꾸지 않았다고 적고, r1 보고(판정 r4의 입력)가 이 파일의 sha(`13e1cbc6`)를 적었다.
+- TEST-QT-LIFETIME-02 부록 r2(impl/r2/case-space-addendum-r2.md): `build/test-qt-lifetime-02/impl/r2/case-space-addendum-r2.md` SHA256 `2d59c6a58a6ada6f219208cd0fcb80abd09119cd60b2d6d7f90e963c530a61b9`. 봉인 기록 `r2/case-space-addendum-r2-seal.txt`: 2026-12-25T07:54:02Z, guard 편집 전.
+- TEST-QT-LIFETIME-02 부록 r3(impl/r3/case-space-addendum-r3.md): `build/test-qt-lifetime-02/impl/r3/case-space-addendum-r3.md` SHA256 `03ee230925486428476359aeecda6cacf6650562707cfff56970dc03204324ea`. 봉인 기록 `r3/case-space-addendum-r3-seal.txt`: 2026-12-25T09:17:17Z, guard 편집 전.
+- TEST-QT-LIFETIME-02 부록 r3b(impl/r3/case-space-addendum-r3b.md): `build/test-qt-lifetime-02/impl/r3/case-space-addendum-r3b.md` SHA256 `ca7057eb6af9ff532e4b9f913e1b310316a6243380f3b039a809eb605f11b3b6`. 봉인 기록 `r3/case-space-addendum-r3b-seal.txt`: 2026-12-25T09:18:41Z, guard 편집 뒤·r3 실행 전.
+
+## TEST-QT-LIFETIME-02 봉인(impl/case-space.md) 원문
+
+# TEST-QT-LIFETIME-02 구현 경우의 수(rcy-claude-p9, root r253) — 코드 변경 전 봉인
+
+- **설계:** `build/test-qt-lifetime-02/design-r3.md` `986e4236ca03417b`(pA). 판정 `decisions-r3.json`이 D-1b 하나를 묶어 바꿨다.
+  - 이 문서는 설계의 규칙 B + Q1 + G, fixture 소유 보호, 행 22·변이 15·H-2 8묶음을 구현 단위로 내린 것이다.
+  - 설계와 다른 곳은 §0의 DV로 적는다.
+- **기준:** main `b14bf09a`. `tests/conftest.py` `ee860aa67eef87b8`, `tests/ui/test_qt_lifetime_guard_ui.py` `e3db9cb7fd2b9209`는 TQL-01 그대로다.
+  - 판정 r3 이후 main에 더해진 5f90435(LIVESEL)·b14bf09(FINALIZE)는 두 파일을 건드리지 않는다.
+- **바뀔 파일:** `tests/conftest.py`, `tests/ui/test_qt_lifetime_guard_ui.py`. 제품 bytes 0
+- **환경:** pytest 9.2.0, PySide6 6.12.0, Python 3.13.1(이 PC). 3.11·CI runner·실제 GUI는 확인하지 않는다.
+- **봉인 전 관측(`pre-seal/`):**
+  - `k4_probe.py`: k4 실례가 있다. `QToolTip.showText(QPoint, text)`가 만드는 `QTipLabel`은 C++가 만든 부모 없는 최상위다. 그 wrapper로 `hide()`하면 숨은 채 산다. 지워도 다음 `showText`가 새 label을 만든다.
+  - `qt-modules-b14bf09a.txt`: TQL-01 판별로 다시 센 Qt 모듈은 59개다(c8b9833의 57에서 3개 더하고 1개 빠짐).
+
+## 0. 설계와 다른 곳(DV)
+
+| ID | 내용 | 근거 |
+|---|---|---|
+| DV-1 | D-1b는 `pytest_fixture_setup` hookwrapper를 가진 `_FixtureOwner` 객체다. `tests/conftest.py`의 `pytest_configure`에서 `config.pluginmanager.register(_FixtureOwner(), "test-qt-lifetime-02-fixture-owner")`로 등록한다 | 판정 r3. p9 r3 재확인의 실제 배치 실행 |
+| DV-2 | guard 새 행 이름은 `test_qtl2_guard_*`(설계 G-02~05)다. TQL-01 행(`test_qtl_guard_01`·`02a`·`02b`)은 바꾸지 않는다 | 이름 충돌 회피 |
+| DV-3 | 건너뜀 항목은 둘이다. G는 `("busy-ui", thread 이름, 접두 표지)`, Q1은 `("pool", 위젯 표지)`. 위젯 표지는 `objectName()`이고, 비면 class 이름이다 | 설계 표의 tuple을 하나로 정함 |
+| DV-4 | Q2-10은 `QTipLabel` 실례로 한다. 그래서 MQ2-9는 동치가 아니라 Q2-10이 판별한다 | 봉인 전 관측 |
+| DV-5 | MQ2-8("모듈 fixture 정리 전")은 "모듈 마지막 시험의 protocol 시작(그 시험 setup 전)에 넓힌 삭제"로 정의한다 | 한 번 편집으로 만들 수 있는 정의 |
+| DV-6 | conftest가 모듈 끝마다 `_last_module_end = {"module", "deleted", "skipped"}`를 남긴다. probe가 건너뜀 tuple을 읽는 기록이다. 판정은 probe가 따로 본 유효·무효로 한다 | 설계 §5.3 "건너뜀 기록" |
+| DV-7 | Q2-16a·16b의 key 변경은 제품 `PrivacyPanel._action(kind, "save")`로 한다. 막는 곳은 probe의 `DummyVault` 하위 클래스 `write`(`CredentialVault` backend)다 | 설계 "제품 `key_done`" |
+| DV-8 | H-2 모듈 집합은 59(b14bf09a 재계수). 묶음 규칙은 TQL-01과 같다: integration / property·unit / ui 앞 17 / ui 나머지 | 설계 §6.4 "공개 commit에서 다시 센다" |
+
+## 1. 구현 명세(`tests/conftest.py`)
+
+- **상수(모듈 속성, 호출 때 읽음):**
+  - `_END_BUDGET_S = 10.0`, `_BUSY_WAIT_S = 5.0`, `_BUSY_POLL_S = 0.05`
+  - `_BUSY_PREFIXES = (("ui", <recoryn/ui/ 정규화 절대 경로>), ("security", <recoryn/security/ 정규화 절대 경로>))`
+  - 경로는 `importlib.util.find_spec("recoryn")`의 `submodule_search_locations`에서 만든다(Qt를 import하지 않음). 정규화는 `os.path.normcase(os.path.abspath(...))`이고 끝에 `os.sep`를 붙인다.
+- **`_busy_threads(prefixes)`** → `[(thread 이름, 표지)]`
+  - `sys._current_frames()`에서 주 thread가 아닌 각 thread의 frame 사슬을 본다. `co_filename`의 정규화 경로가 어느 접두로 시작하면, 처음 맞은 표지로 그 thread를 하나 센다.
+  - 이름은 `threading` 등록 이름이고, 없으면 ident 문자열이다.
+  - 접두가 디렉터리면 끝 `os.sep`까지 비교한다. 접두가 파일이면(G-03) 같은 경로를 비교한다.
+- **`_delete_hidden_top_levels(protected, *, budget_s, busy, busy_wait_s)`** → `(지운 수, 건너뜀 목록)`
+  1. 앱(`sys.modules`의 `PySide6.QtWidgets.QApplication.instance()`)이 없으면 `(0, [])`
+  2. 기한 = 지금 + `budget_s`
+  3. **G:** `names = busy()`. 비어 있지 않으면 `min(busy_wait_s, 남은 예산)` 동안 `_BUSY_POLL_S` 간격으로 다시 본다. 끝까지 있으면 `(0, [("busy-ui", 이름, 표지) …])`
+  4. **후보:** `topLevelWidgets()` 가운데 다음을 모두 만족하는 것
+     - ① `not isVisible()`, ② `parent() is None`, ③ `shiboken6.createdByPython`
+     - ④ `protected`의 어느 집합에도 없음
+     - ⑤ `recoryn.ui.main.MainWindow` 인스턴스가 아님(`sys.modules`에 있을 때)
+  5. **Q1:** 후보마다 자식 `QThreadPool`(`findChildren`) 가운데 `activeThreadCount() > 0`인 것이 있으면 남은 예산(ms, 0 이상)으로 `waitForDone`
+     - 그래도 활성이면 그 후보만 `("pool", 표지)`로 건너뛴다.
+     - 예산이 0이면 기다리지 않고 활성 여부만 본다. 한가한 후보는 대기 없이 지운다.
+  6. 남은 후보 `deleteLater()`. 지운 수는 그 개수다.
+- **D-1:** freeze 갈래에서 `_module_start_tops[0] = _top_level_set()`. `_top_level_set()`은 앱이 없으면 빈 `weakref.WeakSet()`이다.
+- **D-1b(DV-1):** `_FixtureOwner.pytest_fixture_setup`(hookwrapper)
+  - `fixturedef.scope`가 `"session"`·`"package"`이면 setup 전 `_top_level_set()`을 찍는다(조건에 `sys.modules`를 쓰지 않음).
+  - `yield` 뒤 새로 생긴 최상위를 `_fixture_owned_tops`(session 동안의 `WeakSet`)에 더한다.
+  - 다른 범위는 그냥 지난다.
+- **D-2(모듈 끝, `_watched` 안):**
+  - `_deliver_deferred_deletes()` → `_delete_closed_windows()` → `_last_module_end = …_delete_hidden_top_levels((_module_start_tops[0], _fixture_owned_tops), budget_s=_END_BUDGET_S, busy=lambda: _busy_threads(_BUSY_PREFIXES), busy_wait_s=_BUSY_WAIT_S)` → `_deliver_deferred_deletes()` → `_unfrozen[0] = None` → (블록 밖) `gc.collect()`
+- **바꾸지 않는 것:** Qt 판별, 시험마다 배달·수거, freeze, session 끝 처리, `_watched`, TQL-01 guard 셋
+
+## 2. guard 행(`tests/ui/test_qt_lifetime_guard_ui.py`, 손 literal)
+
+| 행 | 내용 | 기대 |
+|---|---|---|
+| `test_qtl2_guard_02_rule` | 시험 시작에 (d)를 만든다. 보호 집합 S = `WeakSet(topLevelWidgets())`을 찍고, 그 뒤 (a)(b)(c)(e)(f)(g)(h)를 만든다. (g)는 따로 만든 `WeakSet` O에 넣는다. `_delete_hidden_top_levels((S, O), budget_s=0.05, busy=lambda: [], busy_wait_s=0.0)` 뒤 배달 | 반환 `(2, [("pool", "qtl2-f")])`. 무효 {a, e}, 유효 {b, c, d, f, g, h} |
+| | (a) 숨은 부모 없는 `QWidget` · (b) 보이는 부모 없는 `QWidget` · (c) (b)를 부모로 한 숨은 `QDialog` · (d) S 전에 만든 숨은 `QWidget` · (e) 한가한 자식 `QThreadPool`을 가진 숨은 `QWidget` · (f) 자식 pool 작업이 Event로 막힌 숨은 `QWidget`(`objectName` "qtl2-f", Event는 1 s 뒤 `threading.Timer`가 품) · (g) O에 넣은 숨은 `QWidget` · (h) 숨은 열린 `MainWindow(Library)` | 시험 끝에 (h) `close()`·정착, 나머지 정리 |
+| `test_qtl2_guard_03a_busy_stays` | 이 파일의 함수를 도는 thread를 Event로 막는다. 숨은 후보 하나를 만들고, 접두 `(("guard", 이 파일 정규화 경로),)`, `busy_wait_s=0.2`, `budget_s=5.0` | `(0, [("busy-ui", thread 이름, "guard")])`, 후보 유효 |
+| `test_qtl2_guard_03b_busy_clears` | 같은 모양, 0.1 s 뒤 Timer가 풂, `busy_wait_s=2.0` | `(1, [])`, 후보 무효 |
+| `test_qtl2_guard_03c_prefixes` | `_BUSY_PREFIXES`를 guard가 따로 계산한 `recoryn` 패키지 경로(`Path(recoryn.__file__).parent`)와 비교 | 표지 `("ui", "security")`와 각 경로가 같음 |
+| `test_qtl2_guard_04_wiring` | conftest AST | 모듈 끝 블록이 `_delete_closed_windows` → `_delete_hidden_top_levels` → `_deliver_deferred_deletes` 순서로 부르고, 넓힌 삭제 호출의 첫 인자에 `_module_start_tops`와 `_fixture_owned_tops`가 있다. 블록 뒤 `gc.collect`. freeze 갈래가 `_module_start_tops`에 대입한다. `pytest_configure`가 `_FixtureOwner()`를 `register`한다. `_FixtureOwner.pytest_fixture_setup`이 `_fixture_owned_tops`에 `add`한다 |
+| `test_qtl2_guard_05a_fixture_owned` | 이 모듈의 session 범위 fixture `qtl2_session_widget`(앱을 스스로 만들고 숨은 `QWidget` "qtl2-session"을 돌려줌, finalizer는 `deleteLater`·배달) | 그 위젯이 conftest `_fixture_owned_tops`에 있다 |
+| `test_qtl2_guard_05b_owned_is_protected` | 같은 fixture. P = 그 위젯만 뺀 지금 최상위의 `WeakSet` | `_delete_hidden_top_levels((P, conftest._fixture_owned_tops), budget_s=0.05, busy=lambda: [], busy_wait_s=0.0)` = `(0, [])`, 위젯 유효 |
+
+- guard는 CI에서 저장소 배치(rootdir = `pyproject.toml`, conftest = `tests/conftest.py`)로 돈다. 그래서 05a가 실제 배치의 등록을 본다.
+
+## 3. probe 행(설계 §5.2의 22행, scratch 전용)
+
+- **배치(R-L 실제 배치 행):**
+  - tree는 `git archive b14bf09a`에 후보 두 파일과 probe 파일을 얹은 것이다.
+  - rootdir는 tree의 `pyproject.toml`이고, conftest는 `tests/conftest.py`(후보 또는 BASE)다.
+  - probe 모듈은 `tests/ui/qtl2probe/test_qtl2p_*.py`, probe conftest는 `tests/ui/qtl2probe/conftest.py`(session `qapp`·`shared`), plugin은 tree root `qtl2_probe.py`(`-p qtl2_probe`)다.
+  - 판정 모듈은 마지막에 도는 `test_qtl2p_99_check.py`다. 행마다 시험 하나(id = 행 ID)로, 기대 literal(env `QTL2_EXPECT=cand|base`)을 단언한다.
+- **plugin(`qtl2_probe.py`):**
+  - `track(row, label, obj)`로 weakref와 `destroyed` 기록기(thread ident·시각)를 쥔다.
+  - 가장 바깥 hookwrapper(tryfirst)가 모듈 끝 정리 뒤에 추적 객체의 `shiboken6.isValid`, conftest `_last_module_end`(있으면), Qt 경고(메시지 처리기, "thread" 포함)를 그 모듈 이름으로 적는다.
+  - `pytest_collection_finish`에서 앱과 Q2-05c 위젯을 만든다.
+- **실행 묶음:**
+  - **P-main:** Q2-01~06, 08b, 09~17(20행)
+  - **P-risk:** Q2-07·08a. BASE는 따로 된 pytest 프로세스로 기록만 한다.
+
+| 행 | 모듈(차례) | CAND 기대 | BASE 기대 |
+|---|---|---|---|
+| Q2-01 | m01: 실제 PrivacyPanel, `close_privacy` 뒤 숨김(자기 연결), 저장소 닫힘 | m01 끝 뒤 무효, `destroyed` 1회 주 thread | 유효 |
+| Q2-02 | m02: 실제 `ModelPanel(tmp)`(자식 pool 한가), 숨김 | 무효, `destroyed` 주 thread | 유효 |
+| Q2-03 | m03: 자기 연결 `Window` + 자식 `QComboBox`(popup 한 번 열고 닫음) + 자기 참조 lambda 연결로 사는 부모 없는 `QListWidget`·`QTabWidget`, 숨김 | 셋 무효, popup 무효. m03 `deleted == 3` | 모두 유효 |
+| Q2-04 | m04: `Window` + `QComboBox`, 보임 | 유효(다음 모듈이 닫음) | 유효 |
+| Q2-05a | m05a·m05b·m05c가 session `shared`를 요청(m05a가 처음, Qt 모듈) | m05a·m05b 끝 뒤 유효, m05c 메서드 호출 성공 | 유효·성공 |
+| Q2-05b | m05a가 보이는 위젯 V를 stash, m05b가 숨김, m05c가 씀 | m05a·m05b 끝 유효, m05c 성공 | 같음 |
+| Q2-05c | plugin `pytest_collection_finish`가 만든 숨은 위젯 | 모든 모듈 끝 유효 | 유효 |
+| Q2-06 | m06a가 숨은 위젯을 stash(자기 연결 없음), m06b가 씀 | m06a 끝 뒤 무효, m06b 접근 `RuntimeError` | 유효, 접근 성공 |
+| Q2-08b | m08a: 숨은 위젯을 holder가 쥐고, 제품 `Task`가 holder `QThreadPool`에서 그 위젯을 쥔 채 Event로 막힘. m08a 마지막 시험이 `_BUSY_WAIT_S = 0.5`. m08b가 풂·복원 | m08a 끝 건너뜀 `[("busy-ui", *, "ui")]`, 위젯 유효 | 유효 |
+| Q2-09 | m09: 자기 연결 위젯 + 자식 pool의 probe runnable(200 ms, probe 파일 안, G 밖), 마지막 시험 끝에 시작 | 무효, `task_end <= destroyed` | 유효("파괴 0") |
+| Q2-10 | m10: `QToolTip.showText` 뒤 `QTipLabel` wrapper `hide()` | 유효(③) | 유효 |
+| Q2-11 | m11: module fixture 숨은 자기 연결 위젯, 시험 둘과 finalizer가 메서드 호출 | 둘째 시험·finalizer 성공, m11 끝 뒤 무효 | 앞은 성공, 끝 뒤 유효 |
+| Q2-12 | m12: 참조 0인 숨은 위젯(만든 시험 끝에 이미 무효) | m12 `deleted == 0`, 무효 | 무효 |
+| Q2-13 | m13: 보이는 `Window` W + `QDialog(W)` 숨김 | dialog·W 유효(다음 모듈이 닫음) | 유효 |
+| Q2-14a | m14a: 실제 PrivacyPanel(닫지 않음)에 `backend.submit(op, reply=panel.work_ready.emit)`. op는 probe 함수로, 300 ms Timer가 풀 때까지 막힘 | 무효, `job_end <= destroyed`, 주 thread, m14a 건너뜀 `[]` | 유효 |
+| Q2-14b | m14b1: 같은 모양, op가 m14b2에서 풀림. 마지막 시험이 `_BUSY_WAIT_S = 0.5`. m14b2가 풂, `backend.idle`까지 기다림, 복원 | m14b1 끝 건너뜀 `[("busy-ui", "recoryn-privacy*", "ui")]`, 패널 유효. m14b2에서 패널 `work_ready` 수신 1 | 유효, 수신 1 |
+| Q2-15 | m15a: k1 모양 X(자식 pool의 probe runnable이 m15b까지 막힘, objectName "qtl2-15x") + Q2-01 모양 Y. 마지막 시험이 `_END_BUDGET_S = 0.3`. m15b가 풂·복원 | X 유효, Y 무효, m15a 건너뜀 `[("pool", "qtl2-15x")]` | X·Y 유효 |
+| Q2-16a | m16a: 실제 PrivacyPanel(`configure`), key 텍스트 뒤 `_action("stt", "save")`. vault backend `write`가 300 ms Timer까지 막힘 | 무효, `key_end <= destroyed`, 주 thread, 건너뜀 `[]` | 유효 |
+| Q2-16b | m16b1: 같은 모양, write가 m16b2에서 풀림. `_BUSY_WAIT_S = 0.5`. m16b2가 풂, `backend.idle`까지 기다림 | m16b1 끝 건너뜀 `[("busy-ui", "recoryn-key*", "security")]`, 패널 유효. m16b2에서 패널 `work_ready` 수신 ≥ 1 | 유효 |
+| Q2-17 | m17: `MainWindow(Library)` 숨김(닫지 않음). 다음 모듈이 `close()`·정착 | 유효(⑤) | 유효 |
+| Q2-07 | P-risk m07a: 자기 연결 없는 위젯 + probe executor 작업(위젯과 `sig.emit`을 쥐고 m07b까지 막힘). 시험은 참조를 버림 | m07a 끝 뒤 무효, `destroyed` 주 thread, m07b에서 풀린 작업의 `emit`이 `RuntimeError`(작업이 기록), Qt thread 경고 0 | 기록(rc·경고·파괴 thread) |
+| Q2-08a | P-risk m08x: 같은 모양, holder `QThreadPool`의 probe `QRunnable` | 무효, 주 thread, 경고 0 | 기록 |
+
+- **기대 기호:** `*`는 접두 일치다. thread 이름이 정해지지 않는 W2(Qt pool thread)는 `*` 하나로 둔다.
+- **판정 모듈:** `QTL2_EXPECT=base`이면 conftest 건너뜀 기록은 보지 않는다. BASE conftest에는 그 속성이 없다.
+
+## 4. oracle 독립성
+
+- 유효·무효는 probe가 쥔 객체의 `shiboken6.isValid`이고, 파괴 thread는 probe가 이은 `destroyed` 기록기다. 둘 다 conftest를 읽지 않는다.
+- 사건 순서는 probe 작업이 남긴 `monotonic` 시각과 `destroyed` 시각의 비교다.
+- 기대는 모두 손 literal(수·tuple·예외형)이다.
+- 건너뜀 tuple만 conftest 기록(DV-6)이다. 같은 행의 유효 기대가 그것을 따로 확인한다.
+
+## 5. 변이(후보 위, 정확히 한 번 편집, `mutants/MQ2-*.json`)
+
+| ID | 편집 | 죽여야 할 행 |
+|---|---|---|
+| MQ2-1 | 모듈 끝 블록의 `_delete_hidden_top_levels(...)` 호출 제거 | Q2-01·02·03·06·09·11·14a·15(Y)·16a, guard 04 |
+| MQ2-2 | ② `parent() is None` 조건 제거 | Q2-13, guard 02 (c) |
+| MQ2-3a | 넓힌 삭제 호출에서 `_module_start_tops[0]` 제거(보호 = 소유만) | Q2-05b·05c, guard 04 |
+| MQ2-3b | `pytest_configure`의 `register` 제거 | Q2-05a, guard 05a |
+| MQ2-4 | ① `not isVisible()` 조건 제거 | Q2-04·05b·13, guard 02 (b) |
+| MQ2-5 | 넓힌 삭제 뒤 `_deliver_deferred_deletes()` 제거 | Q2-01(바깥 hook 시점에 유효), guard 04 |
+| MQ2-6 | Q1(`waitForDone`·건너뜀) 제거 | Q2-09·15, guard 02 (f) |
+| MQ2-7 | 넓힌 삭제를 모듈 끝 조건 밖(시험마다)으로 | Q2-11 |
+| MQ2-8 | DV-5: 마지막 시험 protocol 시작에 넓힌 삭제 | Q2-11 |
+| MQ2-9 | ③ `createdByPython` 조건 제거 | Q2-10 |
+| MQ2-10 | G 제거(`busy()` 결과 무시) | Q2-08b·14b·16b, guard 03a |
+| MQ2-11 | G가 기다리지 않음(첫 `busy()`가 비지 않으면 바로 건너뜀) | Q2-14a·16a, guard 03b |
+| MQ2-12 | Q1 초과해도 지움(건너뜀 없이 `deleteLater`) | Q2-15(멈춤 → faulthandler 20 s 종료), guard 02 (f) |
+| MQ2-13 | `_BUSY_PREFIXES`에서 `security` 제거 | Q2-16b(·16a), guard 03c |
+| MQ2-14 | ⑤ MainWindow 제외 제거 | Q2-17, guard 02 (h) |
+
+- **묶음:** 8(MQ2-1~6, 3a·3b) + 7(MQ2-7~14)이다. 변이마다 P-main과 guard 모듈을 돈다.
+- MQ2-12는 `-o faulthandler_timeout=20 -o faulthandler_exit_on_timeout=true`로 돈다.
+- 각 변이는 표의 행 가운데 하나 이상에서 실패해야 KILLED다. 표의 행을 모두 기록한다.
+
+## 6. 실행 계획
+
+- **자원:** 가벼운 실행은 한 번에 하나, 시작 직전 RAM ≥ 6 GB·commit ≥ 6 GB를 runner가 단언한다.
+- **H-2:** HEAVY 조건이다(묶음 10분 안팎, 시작 직전 RAM·commit ≥ 6 GB, 다른 HEAVY 없음을 python 프로세스 목록으로 확인).
+- **정적:** ruff check·format(두 파일, 저장소 root stdin 방식), CR 0, `candidate.diff`(b14bf09a 대비) 왕복
+- **guard:** 후보 guard 모듈 LF·CRLF. BASE에서 새 행이 실패하는 것도 한 번 본다(이름 없는 helper → 실패).
+- **probe:** P-main CAND·BASE, P-risk CAND·BASE(따로 된 프로세스)
+- **변이:** §5
+- **회귀(가벼움):** `test_privacy_ui.py`·`test_consent_scope_ui.py` CAND
+- **H-2 8묶음(HEAVY):**
+  - 59모듈, CAND·BASE 각 4묶음
+  - census: pA `census_x.py` 위에 CAND 필드(건너뜀, fixture 소유 크기, 정리 전 후보의 `destroyed` thread)를 더한 `probe/census_x3.py`
+  - **판정:** CAND 모든 Qt 모듈 끝에서 다음이 0이다.
+    - 규칙 B 후보(유효), 건너뜀, 바쁜 thread(ui·security), 보이는 최상위
+    - 주 thread 밖 `destroyed`
+    - TQL-01 항목: 닫힌·열린 유효 창, 필터, 활성 타이머
+  - 끝 freeze 0, 묶음 통과, Fatal 0
+  - BASE는 기록만 한다.
+
+## 7. 위험·미검증
+
+- **Q2-07·08a BASE:** worker thread 파괴는 abort나 경고를 낼 수 있다. 그래서 따로 된 프로세스이고 기록만 한다.
+- **Q2-14·16:** `_on_work_ready`가 probe 응답(`tag="probe"`)과 늦은 key 응답을 어떻게 다루는지는 판독 범위만큼만 안다. 수신 수는 probe 기록기로 센다.
+- **H-2 CAND:** 넓힌 삭제가 다른 행을 깨는지는 H-2와 회귀 실행으로만 본다.
+- **fixture 소유:** setup 뒤에 만든 위젯은 B의 한계다(설계 §3.2). 지금 tree에 0이다.
+
+## TEST-QT-LIFETIME-02 봉인 뒤 관측 기록 1(impl/case-space-post-1.md) 원문
+
+# TEST-QT-LIFETIME-02 구현 봉인 뒤 관측 기록 1(p9)
+
+- **봉인:** `case-space.md` `87debbc7cf45233f`(14:35:55Z)는 바꾸지 않았다.
+- **바뀐 것:** probe 구성만 바뀌었다. 후보 두 파일, 행 기대, oracle은 그대로다.
+
+## P-1. bound method 연결은 PySide6 위젯을 살리지 않는다(probe의 h1 구성)
+
+- **관측:** 첫 `p-main-cand-lf`에서 Q2-02·03·09가 전제 단계에서 실패했다. 모듈 끝 정리 전(`before`)에 이미 무효였다.
+  - probe `Window`의 자기 연결은 `self.poked.connect(self.on_poke)`(bound method)였다. 그런 위젯(Window, PoolWidget)은 시험 끝에 사라졌다.
+  - 같은 시험의 `QListWidget`·`QTabWidget`(lambda closure 연결)은 살아 있었다.
+  - 연결 없는 `ModelPanel`도 시험 끝에 사라졌다.
+- **읽기:** PySide6는 bound method 연결의 수신자를 약하게 쥔다. 위젯을 끝까지 살리는 것은 C++ 연결이 쥔 Python closure다.
+  - 그래서 설계 §1이 P-3 생존 원인의 예로 든 `privacy.py:824` `work_ready.connect(self._on_work_ready)`(bound method)는 그 자체로는 원인이 아니다.
+  - 실제 PrivacyPanel은 살아남았다(Q2-01 `before` 유효). 다른 closure 연결이 쥐는 것으로 읽힌다. 어느 연결인지는 재지 않았다.
+- **고친 것:** probe 구성만 바꿨다.
+  - `Window`는 `self.poked.connect(lambda: self.on_poke())`(closure)
+  - ModelPanel 행은 `rows.hold_self(panel)`(자기 `objectNameChanged`에 closure)
+  - 행 기대(k1·k2, 숨김, h1)는 그대로다.
+
+## P-2. 응답 계수는 그 행의 tag만
+
+- **관측:** Q2-14b의 패널 `work_ready` 수신이 3이었다. 패널 자신의 view 응답이 섞였다.
+- **고친 것:** 계수기는 행의 tag만 센다. 14b는 `"probe"`, 16a·16b는 `"key"`다. 기대(14b 수신 1, 16b ≥ 1)는 그대로다.
+
+## P-3. `RuntimeError` 분류는 예외형으로
+
+- **관측:** Q2-07 후보에서 늦은 `emit`이 `RuntimeError("Signal source has been deleted")`를 냈다. probe의 `call` 분류기는 "already deleted" 문구만 `RuntimeError`로 셌다.
+- **고친 것:** 예외형으로 분류하고, 문구는 `<name>:message`에 따로 둔다. 기대(`RuntimeError`)는 그대로다.
+
+## P-4. 봉인 §5의 묶음 수
+
+- §5는 "8(MQ2-1~6, 3a·3b) + 7(MQ2-7~14)"이라고 적었다. 실제 수는 7(MQ2-1·2·3a·3b·4·5·6)과 8(MQ2-7~14)이다.
+- 두 묶음 모두 L35 기준(10 이하)이다.
+
+## P-6. 최종 probe로 다시 돈 주 묶음
+
+- `p-main-cand-lf`·`p-main-cand-crlf`·`p-main-base-lf`의 처음 판은 P-3 이전 probe(`qtl2_probe.py`)로 돌았다. 그래서 셋을 최종 bytes로 다시 돌렸다. 결과는 각 47 passed이고 판정은 같다.
+- 첫 재시도에서 `p-main-cand-lf` 하나는 묶음 스크립트의 대기를 지난 직후, runner의 자체 확인에서 commit 5.9 GB로 막혔다(실행 0).
+  - runner가 결과 폴더를 먼저 지우는 순서라 이전 결과도 없어졌다.
+  - 바로 다시 돌렸다(RAM 17.6 GB, commit 7.3 GB, 47 passed).
+
+## P-5. guard BASE 실행
+
+- 봉인 §6은 "BASE에서 새 행이 실패하는 것도 본다"였다. 처음 `g-base-lf`는 main의 guard 파일(3행)로 돌아 이를 보지 못했다.
+- 그래서 main conftest에 후보 guard만 얹어(`probe/guard-extra/`) 다시 돌렸다. 결과는 3 passed(TQL-01 행), 7 failed(새 행 전부)다.
+
+## TEST-QT-LIFETIME-02 부록 r2(impl/r2/case-space-addendum-r2.md) 원문
+
+# TEST-QT-LIFETIME-02 구현 r2 부록(guard만, 코드 변경 전 봉인) — rcy-claude-p9
+
+- **근거:**
+  - 판정 `decisions-r4.json`(root r273)
+  - 비작성자 검토 `review-root-r1/report.md` `fbb46a6166154f09`(S3 3, N-1~N-3)
+- **이전:** 구현 봉인 `impl/case-space.md` `87debbc7`, 관측 `impl/case-space-post-1.md`
+- **기준:** main `42e23f41`. `tests/conftest.py`·guard는 r1 기준 `b14bf09a`와 blob이 같다.
+- **바뀌는 파일:** `tests/ui/test_qt_lifetime_guard_ui.py` 하나. conftest는 r1 후보 `377864d669da0ff3` 그대로이고, 제품 bytes 0이다.
+
+## 1. 행
+
+| ID | 근거 | 내용 | 기대(손 literal) |
+|---|---|---|---|
+| G-04 보강 | S3-1 | 모듈 끝 `_delete_hidden_top_levels(...)` 호출의 keyword를 `ast.unparse`로 고정 | `budget_s` = `_END_BUDGET_S`, `busy` = `lambda: _busy_threads(_BUSY_PREFIXES)`, `busy_wait_s` = `_BUSY_WAIT_S`. keyword 이름 집합은 정확히 이 셋 |
+| 03d(새) | S3-2 | `recoryn` 패키지 경로에서 `ui/qtl2_synthetic_ui.py`, `security/qtl2_synthetic_security.py`, `app/qtl2_synthetic_app.py`라는 **이름만**(파일은 만들지 않음) 가진 함수를 `compile()`로 만든다. 각각을 이름 있는 thread(`qtl2-ui-busy`·`qtl2-security-busy`·`qtl2-app-busy`)에서 Event로 막는다 | conftest `_busy_threads(_BUSY_PREFIXES)` 결과 가운데 `qtl2-`로 시작하는 것 = `[("qtl2-security-busy", "security"), ("qtl2-ui-busy", "ui")]`. app 경로는 접두 밖(음성 대조) |
+| 02c(새) | N-1 | `QToolTip.showText` 뒤 `QTipLabel` wrapper를 `hide()`. 보호 집합 = 그 label을 뺀 지금 최상위 | helper `(0, [])`, label 유효(③). 시험 끝에 label 정리 |
+
+- **02 정리(N-2·N-3):**
+  - `finally`의 `window.close()`와 정착은 `shiboken6.isValid(window)`일 때만 한다. MQ2-14에서 그 `RuntimeError`가 단언 diff를 가리지 않게 한다.
+  - Timer는 `gate.set()` 뒤 `release.cancel()`을 한다. 행 기대는 그대로다.
+
+## 2. 변이(후보 위, 정확히 한 번 편집)
+
+| ID | 편집 | 죽여야 할 guard 행 |
+|---|---|---|
+| R-M1 | conftest 모듈 끝 호출 `busy=lambda: _busy_threads(_BUSY_PREFIXES)` → `busy=lambda: []` | 04 |
+| R-M2 | `_busy_threads`의 `filename == path or filename.startswith(path)` → `filename == path` | 03d |
+| MQ2-9 | ③ `createdByPython` 조건 제거(r1과 같은 편집) | 02c |
+| MQ2-14 | ⑤ 제거(r1과 같은 편집) | 02((h) 무효). N-2로 실패 메시지가 단언 diff다 |
+| MQ2-1 | 넓힌 삭제 호출 제거(r1) | 04(여전히) |
+| MQ2-13 | security 접두 제거(r1) | 03c와 03d |
+
+- 6개로, L34의 묶음 10 이하다. 각 변이마다 guard 모듈 LF를 돈다.
+
+## 3. 실행
+
+- guard 모듈 LF·CRLF(후보)
+- guard + `test_consent_scope_ui.py`·`test_privacy_ui.py` LF(r1 검토자 재실행과 같은 묶음)
+- main conftest에 r2 guard만 얹은 BASE 1회(새 행 실패 확인)
+- 변이 6
+- ruff check·format, CR 0, AST(바뀐·더한 정의, TQL-01 정의 불변), `candidate.diff`(main 대비) 왕복
+
+## 4. 보고 정정(S3-3)
+
+- r1 보고 §4의 "conftest가 센 삭제 수는 876이다. 차이 10은 시험이 이미 `deleteLater`를 걸어 둔 것" 가운데 10은 다음 둘이다.
+  - 9: 시험이 걸어 둔 `deleteLater`. 모듈 끝 첫 배달이 지운다.
+  - 1: guard의 session fixture 위젯 `qtl2-session`. session 끝 finalizer가 지운다.
+- r2 보고에 적는다. r1 보고 파일은 바꾸지 않는다.
+
+## TEST-QT-LIFETIME-02 부록 r3(impl/r3/case-space-addendum-r3.md) 원문
+
+# TEST-QT-LIFETIME-02 구현 r3 부록(guard만, 코드 변경 전 봉인) — rcy-claude-p9
+
+- **근거:**
+  - 판정 `decisions-r5.json`(root r282)
+  - 재확인 `review-root-r2/report.md` `be9beadaae02317f`(S3 1, N-R2-1~4)
+- **이전:** r2 부록 `impl/r2/case-space-addendum-r2.md` `2d59c6a5`, r2 guard `d8cdddaf`
+- **기준:** main `42e23f41`
+- **바뀌는 파일:** `tests/ui/test_qt_lifetime_guard_ui.py` 하나. conftest는 r1 `377864d669da0ff3` 그대로이고, 제품 bytes 0이다.
+
+## 1. 바꾸는 것
+
+| ID | 근거 | 내용 | 기대 |
+|---|---|---|---|
+| 02c 정리 | S3-R2-1 | `finally`: `QToolTip.hideText()`와 배달 뒤, `if shiboken6.isValid(tip): tip.deleteLater()`, 다시 `deliver()` | 이어서 `topLevelWidgets()` 가운데 `metaObject().className() == "QTipLabel"`인 것이 0개. 행 기대(`(0, [])`, label 유효)는 그대로 |
+| 02c 주석 | N-R2-1 | 시작부의 "앞 행이 남긴 label" 주석을 바로잡는다 | 문구만. "앞 행의 대기 사건(지워진 MainWindow의 콜백 등)을 먼저 비운다. 새 label은 앱 전역 event filter를 걸어 그런 사건에 닫힐 수 있다" |
+| 03e(새) | N-R2-2 | conftest 상수 둘을 손 literal로 | `_END_BUDGET_S == 10.0`, `_BUSY_WAIT_S == 5.0` |
+
+- **P-1 원인 정정(N-R2-1):** r2 보고 §3 P-1의 "tooltip label은 하나를 재사용한다. 앞 행이 남긴 label 상태가 02c에 들어왔다"는 근거가 없다.
+  - guard 앞 행과 main src·tests의 `QToolTip` 사용은 0이다(재확인 r2).
+  - 더 맞는 읽기(추정)는 이렇다. MQ2-14에서 지워진 MainWindow의 대기 콜백(`main.py:826`·`:1398`)이 02c가 만든 새 label의 전역 event filter에 닿아 label을 닫았다.
+  - r2에서 고친 "시작에서 `hideText()`·배달"은 그 사건들을 label이 생기기 전에 비워서 맞게 작동했다.
+  - r3 보고에 적고, r2 보고 파일은 바꾸지 않는다.
+
+## 2. 변이(후보 위, 정확히 한 번 편집, guard 모듈 LF)
+
+| ID | 편집 | 죽여야 할 행 |
+|---|---|---|
+| R-M3 | conftest `_END_BUDGET_S = 10.0` → `20.0` | 03e |
+| R-M4 | conftest `_BUSY_WAIT_S = 5.0` → `0.0` | 03e |
+| R-M1, R-M2 | r2와 같음 | 04, 03d |
+| MQ2-9, MQ2-14, MQ2-1, MQ2-13 | r1과 같음 | 02c, 02, 04, 03c·03d |
+
+- 모두 8개로, L34 묶음 10 이하다.
+
+## 3. 실행
+
+- guard LF·CRLF
+- guard + `test_live_ui.py` + `test_cost_cap_ui.py` LF(재확인 r2의 smoke와 같은 묶음)
+- main conftest + r3 guard(BASE)
+- 변이 8
+- 02c 뒤 QTipLabel 0개: 행 자신의 단언, 그리고 guard 모듈 실행 뒤 다음 모듈 시작에 label이 없음(guard + `test_live_ui.py` 묶음에서 행 단언으로)
+- `runs.sh`·`runs.log`는 이 r3의 모든 최종 실행을 담는다(N-R2-4).
+- 정적: ruff, CR 0, AST(r2 대비), `candidate.diff`(main 대비) 왕복
+
+## TEST-QT-LIFETIME-02 부록 r3b(impl/r3/case-space-addendum-r3b.md) 원문
+
+# TEST-QT-LIFETIME-02 구현 r3 부록 b(확인만 더함, 실행 전 봉인) — rcy-claude-p9
+
+- **근거:** r3 부록 `case-space-addendum-r3.md` `03ee230925486428`(09:17:17Z 봉인)
+- **목적:** guard 편집 뒤, 실행 전에 확인 둘을 더한다. 행·기대·후보 bytes는 바꾸지 않는다.
+
+| ID | 내용 | 기대 |
+|---|---|---|
+| R-M5(변이) | guard 02c `finally`의 `if shiboken6.isValid(tip): tip.deleteLater()` 두 줄을 지운다(r2 동작) | 02c가 끝의 `left == []`에서 실패한다(S3-R2-1 수정이 단언으로 지켜짐) |
+| 다음 모듈 탐침 | 후보가 아닌 탐침 `probe/next-module/tests/ui/test_qtl2_r3_next_module_ui.py`를 guard 뒤에 돌린다(QTipLabel 0개 단언) | 후보: 통과. R-M5: 02c와 탐침 둘 다 실패(탐침이 남은 label을 실제로 보는지 대조) |
+
+- 변이는 r3 부록 8개와 합쳐 9개다. L34 묶음 10 이하다.
+- 탐침 파일은 runner의 `--extra`로만 얹는다. 후보·diff에는 들어가지 않는다.
