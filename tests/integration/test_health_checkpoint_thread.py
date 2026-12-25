@@ -39,6 +39,10 @@ LATQ, DEFAULT_CHUNK = 48_000, 96_000  # 1 s and 2 s chunks (contract §7)
 # duty) are asserted only in the local HEAVY run that sets this; elsewhere (the CI suite)
 # they are recorded as characteristics. The common invariants are asserted everywhere.
 STRICT_TIMING = os.environ.get("RECORYN_R1_STRICT_TIMING") == "1"
+# DEF-G15-R1-FU-F4 (decisions-r1): a numeric deadline that polls for a condition is a wait
+# budget (until's 15 s); a latency bound under test (F4's 4 within 6 s, F8 W_cap, F11's
+# cumulative wait, O2 p99) is asserted only with STRICT_TIMING, and a structural assertion of
+# the same property stays in the default run.
 _WRITES = ("INSERT", "UPDATE", "DELETE", "REPLACE")
 
 
@@ -54,6 +58,8 @@ class CommitSeam:
         self.after_commit: Any = None  # one-shot, right after a health COMMIT returned
         self.on_commit: Any = None  # every health COMMIT, after `after_commit`
         self.commits: list[tuple[str, float, float]] = []  # (thread, began, ended)
+        # FU-F4: every health COMMIT's begin time, appended before its hold/delay is read
+        self.begins: list[float] = []
         self.transactions: list[tuple[str, bool, float]] = []  # (thread, health, at)
 
 
@@ -84,6 +90,7 @@ class SeamConnection(sqlite3.Connection):
         self.r1_health = False
         began = time.monotonic()
         if seam is not None and health:
+            seam.begins.append(began)
             if seam.hold is not None:
                 seam.holding.set()
                 assert seam.hold.wait(30)
@@ -125,21 +132,27 @@ def health_threads() -> list[threading.Thread]:
 
 
 @contextmanager
-def held_root(library: Library, seconds: float) -> Any:
-    """A helper thread owns the actual root mutex for a fixed time."""
+def held_root(library: Library, seconds: float, release: threading.Event | None = None) -> Any:
+    """A helper thread owns the actual root mutex for a fixed time, or until `release` is set
+    (then `seconds` is only a safety bound). Yields the holder thread."""
     taken = threading.Event()
 
     def hold() -> None:
         with library._mutex:
             taken.set()
-            time.sleep(seconds)
+            if release is None:
+                time.sleep(seconds)
+            else:
+                release.wait(seconds)
 
     thread = threading.Thread(target=hold, name="r1-root-holder")
     thread.start()
-    assert taken.wait(5)
+    assert taken.wait(15)
     try:
-        yield
+        yield thread
     finally:
+        if release is not None:
+            release.set()
         thread.join(10)
 
 
@@ -182,6 +195,7 @@ class Rig:
         # Attempt starts: every _checkpoint_health entry (thread, time); `local.attempt` is
         # set on the attempting thread for the attempt's duration.
         self.attempts: list[tuple[str, float]] = []
+        self.ends: list[tuple[str, float]] = []  # FU-F4: attempt ends (thread, time)
         self.local = threading.local()
         real_checkpoint = self.service._checkpoint_health
 
@@ -192,6 +206,7 @@ class Rig:
                 return real_checkpoint(*args, **kwargs)
             finally:
                 self.local.attempt = False
+                self.ends.append((threading.current_thread().name, time.monotonic()))
 
         patch.setattr(self.service, "_checkpoint_health", checkpoint)
 
@@ -425,7 +440,7 @@ def test_a_held_health_commit_holds_the_stop(rig: Any) -> None:
     run = r.run
     r.hold = threading.Event()
     r.holding.clear()
-    until(lambda: r.holding.is_set(), "a health COMMIT held", 5)
+    until(lambda: r.holding.is_set(), "a health COMMIT held")
     done: list[Any] = []
     stopper = threading.Thread(target=lambda: done.append(r.service.stop(timeout=30)))
     stopper.start()
@@ -449,7 +464,9 @@ def test_resume_starts_a_new_health_thread_for_the_new_run(rig: Any) -> None:
     assert r.run != first
     assert old_thread is None or health_thread(r.service) is not old_thread
     r.feed(2)
-    until(lambda: (r.service._persisted_checkpoint or {}).get("checkpoint_seq", 0) >= 2, "new", 6)
+    # FU-F4: the new run's second checkpoint ends about 1 s + 4 x COMMIT after resume
+    # (gap max(1 s, 2 x attempt)); a fixed 6 s fails once a COMMIT takes ~1.2 s
+    until(lambda: (r.service._persisted_checkpoint or {}).get("checkpoint_seq", 0) >= 2, "new")
     assert r.service.stop(timeout=30)["state"] == "FINALIZED"
 
 
@@ -470,7 +487,7 @@ def test_a_control_health_write_never_overlaps_the_health_thread(rig: Any) -> No
     r.wait_checkpoint()
     r.hold = threading.Event()
     r.holding.clear()
-    until(lambda: r.holding.is_set(), "a health COMMIT held", 5)
+    until(lambda: r.holding.is_set(), "a health COMMIT held")
     with pytest.raises(RecordingError, match="WRITER_ACK_PENDING"):
         r.service._flush_control_health()
     r.hold.set()
@@ -483,7 +500,10 @@ def test_a_stop_timeout_during_a_health_commit_leaves_the_writer_ack_pending(rig
     r.start()
     r.wait_checkpoint()
     r.delay = 3.0
-    time.sleep(1.1)  # the next attempt starts its delayed COMMIT
+    mark = time.monotonic()
+    # FU-F4: the next attempt's delayed COMMIT has begun (an event; the gap to it is
+    # max(1 s, 2 x the last attempt), longer than a fixed 1.1 s on a slow runner)
+    until(lambda: any(at >= mark for at in r.seam.begins), "a delayed health COMMIT began")
     with pytest.raises(RecordingError, match="WRITER_ACK_PENDING"):
         r.service.stop(timeout=0.5)
     assert r.calls("finish_capture_health") == 0
@@ -584,8 +604,8 @@ def test_an_abnormal_health_thread_end_is_classified(
     monkeypatch.setattr(
         r.service, "_checkpoint_health", lambda **k: (_ for _ in ()).throw(SystemExit(3))
     )
-    until(lambda: r.service._health_abnormal == run, "abnormal end", 5)
-    r.service._health_thread.join(2)
+    until(lambda: r.service._health_abnormal == run, "abnormal end")
+    r.service._health_thread.join(15)
     assert not r.service._health_thread.is_alive()
     monkeypatch.setattr(
         r.service, "_checkpoint_health", RecordingService._checkpoint_health.__get__(r.service)
@@ -641,7 +661,7 @@ def test_the_health_capture_ack_waits_for_the_health_thread(rig: Any) -> None:
     r.wait_checkpoint()
     r.hold = threading.Event()
     r.holding.clear()
-    until(lambda: r.holding.is_set(), "a health COMMIT held", 5)
+    until(lambda: r.holding.is_set(), "a health COMMIT held")
     joiner = threading.Thread(target=r.service.join_writer)
     joiner.start()
     if health_thread(r.service) is not None:  # BASE: the consumer itself holds the COMMIT
@@ -667,7 +687,7 @@ def test_a_changed_run_id_ends_the_health_thread(rig: Any) -> None:
     thread, run = r.service._health_thread, r.run
     writes = r.calls("checkpoint_capture_health")
     r.service._capture_run_id = "e" * 32
-    thread.join(0.3)
+    thread.join(15)
     assert not thread.is_alive()
     time.sleep(1.2)
     assert r.calls("checkpoint_capture_health") == writes
@@ -685,7 +705,7 @@ def test_a_refused_health_write_defers_and_recording_goes_on(rig: Any) -> None:
     r.faults["checkpoint_capture_health"] = [
         library_module._HealthDeferred("HEALTH_WRITE_DEFERRED")
     ]
-    until(lambda: r.run in r.service._write_deferred_runs, "write deferral", 5)
+    until(lambda: r.run in r.service._write_deferred_runs, "write deferral")
     r.feed(3)
     snap = r.service.health_snapshot()
     assert snap["accepting"] and not snap["storage_failed"]
@@ -703,7 +723,7 @@ def test_an_unexpected_health_error_never_ends_the_thread(rig: Any) -> None:
     r.start()
     r.wait_checkpoint()
     r.faults["checkpoint_capture_health"] = [RuntimeError("unexpected")]
-    until(lambda: r.calls("checkpoint_capture_health", "fault:RuntimeError") == 1, "fault", 5)
+    until(lambda: r.calls("checkpoint_capture_health", "fault:RuntimeError") == 1, "fault")
     if hasattr(r.service, "_health_thread"):  # R1 only: BASE has no health loop
         escaped: list[float] = []
         inner = r.service._checkpoint_health
@@ -715,7 +735,7 @@ def test_an_unexpected_health_error_never_ends_the_thread(rig: Any) -> None:
             inner(force=force)
 
         r.patch.setattr(r.service, "_checkpoint_health", body)
-        until(lambda: bool(escaped), "an error escaped the opportunity body", 5)
+        until(lambda: bool(escaped), "an error escaped the opportunity body")
     attempts = len(r.log)
     time.sleep(1.3)
     if hasattr(r.service, "_health_thread"):  # R1: the run's own thread lives on (AD-36)
@@ -822,7 +842,7 @@ def test_real_root_contention_in_the_intent_query_stays_resolvable(
                         release.wait(2)
 
                 threading.Thread(target=hold, name="r1-f5d", daemon=True).start()
-                assert taken.wait(5)
+                assert taken.wait(15)
                 threading.Timer(0.25, release.set).start()  # > W_cap
             return result
 
@@ -843,24 +863,33 @@ def test_real_root_contention_in_the_intent_query_stays_resolvable(
     assert type(caught.value) is library_module._HealthDeferred
 
 
-def test_a_long_root_holder_defers_the_health_thread_within_w_cap(rig: Any) -> None:
-    """R1-F8 (MW2)"""
+def test_a_long_root_holder_defers_the_health_thread_within_w_cap(
+    rig: Any, request: pytest.FixtureRequest
+) -> None:
+    """R1-F8 (MW2). FU-F4 (decisions-r1): the default run asserts it structurally - the health
+    call returns its _HealthDeferred while the holder still owns root (it gave up; it did not
+    wait for root); with STRICT_TIMING also within W_cap + 50 ms."""
     r = rig(("mic",))
     r.service.start()
     r.service.pause(timeout=30)
     if not hasattr(r.service, "_health_local"):  # BASE: no W
         r.service._health_local = threading.local()
     r.service._health_local.on = True
+    release = threading.Event()
     try:
-        with held_root(r.library, 2.0):
+        with held_root(r.library, 15.0, release) as holder:
             started = time.monotonic()
             with pytest.raises(StateConflict) as caught:
                 r.service._health_call(r.library.capture_health, r.sid, for_capture=True)
             took = time.monotonic() - started
+            holding = holder.is_alive() and not release.is_set()
     finally:
         r.service._health_local.on = False
+    request.node.user_properties.append(("r1_f8_took_s", round(took, 4)))
     assert type(caught.value) is library_module._HealthDeferred
-    assert took <= getattr(library_module, "_HEALTH_ROOT_BUDGET", 0.15) + 0.05
+    assert holding  # returned while root was still owned (structural)
+    if STRICT_TIMING:
+        assert took <= getattr(library_module, "_HEALTH_ROOT_BUDGET", 0.15) + 0.05
 
 
 def _root_after_commit(r: Rig, seconds: float) -> None:
@@ -876,7 +905,7 @@ def _root_after_commit(r: Rig, seconds: float) -> None:
                 time.sleep(seconds)
 
         threading.Thread(target=hold, name="r1-post-commit", daemon=True).start()
-        assert taken.wait(5)
+        assert taken.wait(15)
 
     r.after_commit = hook
 
@@ -892,14 +921,13 @@ def test_a_root_holder_at_commit_return_and_t_post(rig: Any, seconds: float, fen
     r.wait_checkpoint()
     before = r.calls("checkpoint_capture_health", "ok")
     _root_after_commit(r, seconds)
-    until(lambda: r.after_commit is None, "the hook fired", 5)
+    until(lambda: r.after_commit is None, "the hook fired")
     until(
         lambda: (
             r.calls("checkpoint_capture_health") > before + (0 if fenced else 0)
             and r.log[-1][2] == "checkpoint_capture_health"
         ),
         "the attempt ended",
-        5,
     )
     time.sleep(seconds + 0.2)
     last = [
@@ -950,11 +978,11 @@ def test_a_b1_resolution_runs_on_the_health_thread(rig: Any) -> None:
     connection = sqlite3.connect(r.library.db_path, timeout=1, isolation_level=None)
     try:
         connection.execute("BEGIN EXCLUSIVE")
-        until(lambda: r.run in r.service._write_deferred_runs, "deferred under the lock", 6)
+        until(lambda: r.run in r.service._write_deferred_runs, "deferred under the lock")
     finally:
         connection.rollback()
         connection.close()
-    until(lambda: r.run not in r.service._write_deferred_runs, "resolved", 8)
+    until(lambda: r.run not in r.service._write_deferred_runs, "resolved")
     names = {w for _, w, n, o in r.log if n == "resolve_capture_health_deferral" and o == "ok"}
     assert names and all(w.startswith(HEALTH) for w in names)
     assert not any(w.startswith("recoryn-writer-") for _, w, _, _ in r.log)
@@ -970,7 +998,7 @@ def test_a_drain_resolution_runs_after_the_health_thread_ended(rig: Any) -> None
     r.faults["checkpoint_capture_health"] = [
         ("always", library_module._HealthDeferred("HEALTH_WRITE_DEFERRED"))
     ]
-    until(lambda: r.run in r.service._write_deferred_runs, "deferred", 6)
+    until(lambda: r.run in r.service._write_deferred_runs, "deferred")
     r.faults["checkpoint_capture_health"] = []
     thread = health_thread(r.service) or r.service._thread
     seen: list[bool] = []
@@ -1108,11 +1136,13 @@ def test_the_health_thread_starts_after_a_slow_begin(rig: Any) -> None:
 
 
 def test_a_writer_error_ends_the_health_thread_before_another_attempt(
-    rig: Any, monkeypatch: pytest.MonkeyPatch
+    rig: Any, monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest
 ) -> None:
     """R1-T1 (R2R-02 b; MJ1, MJ3): a sealer writer_error while the consumer is held alive
-    for max(1, 2d) + 0.5 s; no health attempt starts after it, the health thread ends within
-    0.5 s, and join_writer() alone (no drain) returns within 5 s."""
+    for max(1, 2d) + 0.5 s; no health attempt starts after it, the health thread ends and
+    join_writer() alone (no drain) returns. With STRICT_TIMING the health thread ends within
+    0.5 s of the observed error and join_writer() returns within 5 s; the default run waits
+    up to 15 s for each (DEF-G15-R1-FU-F4 r2, RF-03)."""
     r = rig(("mic",), chunk_frames=10 * FRAMES)
     r.start()
     r.wait_checkpoint()
@@ -1142,17 +1172,25 @@ def test_a_writer_error_ends_the_health_thread_before_another_attempt(
             lambda: held.is_set() and r.service._writer_error is not None,
             "a sealer writer_error while the consumer is held",
         )
-        until(lambda: health_threads() == [], "the health thread ended", 0.5)
+        observed = time.monotonic()
+        until(lambda: health_threads() == [], "the health thread ended")
+        ended_s = time.monotonic() - observed
         attempt = max((e - s for _, s, e in r.seam.commits), default=0.0)
         time.sleep(max(1.0, 2 * attempt) + 0.5)
         late = [at for name, at in r.attempts if name.startswith(HEALTH) and at > marks["error"]]
     finally:
         release.set()
     joiner = threading.Thread(target=r.service.join_writer)
+    began = time.monotonic()
     joiner.start()
-    joiner.join(5)
+    joiner.join(15)
+    joined_s = time.monotonic() - began
+    request.node.user_properties.append(("r1_t1_ended_s", round(ended_s, 4)))
+    request.node.user_properties.append(("r1_t1_joined_s", round(joined_s, 4)))
     assert not joiner.is_alive()
     assert late == []
+    if STRICT_TIMING:
+        assert ended_s <= 0.5 and joined_s <= 5.0, (ended_s, joined_s)
 
 
 def test_a_deletion_close_ends_the_health_thread(rig: Any) -> None:
@@ -1168,18 +1206,30 @@ def test_a_deletion_close_ends_the_health_thread(rig: Any) -> None:
     assert not deleter.is_alive() and outcome
     joiner = threading.Thread(target=r.service.join_writer)
     joiner.start()
-    joiner.join(5)
+    joiner.join(15)
     assert not joiner.is_alive() and health_threads() == []
 
 
 # === F4, F6a, F11: W, consumer SQL and the attempt cap =====================================
 
 
+F4_SECONDS = 6.0  # every repeat records at least this long (the exposure)
+F4_CHECKPOINTS = 4  # persisted checkpoints each repeat reaches (an event)
+F4_DEADLINE = 30.0  # real-time recording allowed to reach them
+
+
+def _persisted_seq(r: Rig) -> int:
+    return int((r.service._persisted_checkpoint or {}).get("checkpoint_seq", 0))
+
+
 def test_normal_recording_has_no_root_caused_health_deferral(
-    rig: Any, monkeypatch: pytest.MonkeyPatch
+    rig: Any, monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest
 ) -> None:
-    """R1-F4 (R2R-04, MW1): five 6 s runs; no health deferral caused by root, and >= 4
-    persisted checkpoints each."""
+    """R1-F4 (R2R-04, MW1): five runs of at least 6 s; no health deferral caused by root.
+    DEF-G15-R1-FU-F4: each run records on until 4 checkpoints persisted (an event, within
+    30 s), so the count does not depend on how many attempts fit in 6 s on this runner (the
+    gap is max(1 s, 2 x attempt)). '4 within the 6 s' is a real-time threshold: asserted only
+    with STRICT_TIMING and recorded otherwise (PB-R1P-02, AD-29)."""
     for repeat in range(5):
         r = rig()
         library = r.library
@@ -1204,13 +1254,23 @@ def test_normal_recording_has_no_root_caused_health_deferral(
 
             monkeypatch.setattr(library, name, wrapped)
         r.service.start()
-        r.produce(6.0)
-        seq = (r.service._persisted_checkpoint or {}).get("checkpoint_seq", 0)
+        began = time.monotonic()
+        r.produce(F4_SECONDS)
+        in_window = _persisted_seq(r)
+        while _persisted_seq(r) < F4_CHECKPOINTS and time.monotonic() - began < F4_DEADLINE:
+            r.produce(0.25)
+        seq = _persisted_seq(r)
+        elapsed = round(time.monotonic() - began, 3)
         during = list(refusals)
         assert r.service.stop(timeout=30)["state"] == "FINALIZED"
         r.common()
+        request.node.user_properties.append(
+            (f"r1_f4_repeat_{repeat}", {"seq_in_6s": in_window, "seq": seq, "elapsed_s": elapsed})
+        )
         assert during == [], (repeat, during)
-        assert seq >= 4, (repeat, seq)
+        assert seq >= F4_CHECKPOINTS, (repeat, seq, elapsed)
+        if STRICT_TIMING:
+            assert in_window >= F4_CHECKPOINTS, (repeat, in_window)
 
 
 def test_the_consumer_writes_no_health_sql(rig: Any) -> None:
@@ -1240,6 +1300,8 @@ class HeldRoot:
         self.library, self.local, self.left = library, local, holds
         self.bound: Any = None
         self.waits: list[float] = []
+        # FU-F4: (requested W wait, the bound's remaining budget then), T_post waits excluded
+        self.requests: list[tuple[float, float]] = []
 
     def _owned(self) -> bool:
         inspect = getattr(self.real, "_is_owned", None)
@@ -1263,7 +1325,12 @@ class HeldRoot:
                     time.sleep(0.04)
 
             threading.Thread(target=hold, name="r1-f11", daemon=True).start()
-            assert taken.wait(5)
+            assert taken.wait(15)
+        budget = getattr(bound, "root_budget", None)
+        returned = getattr(self.library, "_sql_commit_returned", None)
+        if blocking and timeout is not None and timeout >= 0 and budget is not None:
+            if returned is None or not returned():
+                self.requests.append((timeout, budget - bound.root_waited))
         started = time.monotonic()
         try:
             return bool(self.real.acquire(blocking, timeout))
@@ -1285,23 +1352,36 @@ class HeldRoot:
 
 
 def test_repeated_root_holders_stay_within_the_bound_cap(
-    rig: Any, monkeypatch: pytest.MonkeyPatch
+    rig: Any, monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest
 ) -> None:
     """R1-F11 (R2R-05, MW3): with a 40 ms holder before each root try (up to six), one
     health bound waits for root at most W_cap + 50 ms in all; it ends in success or
-    _HealthDeferred."""
+    _HealthDeferred. FU-F4 (decisions-r1): the default run asserts the cap structurally - no
+    root wait the bound requests exceeds its remaining budget then; the 50 ms sum bound is
+    STRICT_TIMING only."""
     r = rig(("mic",))
     r.start()
     r.wait_checkpoint()
     seam = HeldRoot(r.library, r.local)
     monkeypatch.setattr(r.library, "_mutex", seam)
-    until(lambda: seam.bound is not None, "an attempt's health bound met the holder", 5)
+    until(lambda: seam.bound is not None, "an attempt's health bound met the holder")
     bound = seam.bound
-    until(lambda: getattr(bound, "frames", None) is not None, "bound", 1)
-    time.sleep(1.0)  # the attempt of that bound ends (later bounds pass through)
+    until(lambda: getattr(bound, "frames", None) is not None, "bound")
+    # FU-F4: the attempt of that bound has ended (an event; later bounds pass through)
+    detected = time.monotonic()
+    until(
+        lambda: any(at >= detected for name, at in r.ends if name.startswith((HEALTH, CONSUMER))),
+        "the attempt of that bound ended",
+    )
     cap = getattr(library_module, "_HEALTH_ROOT_BUDGET", 0.15)
+    request.node.user_properties.append(
+        ("r1_f11", {"waits_s": [round(w, 4) for w in seam.waits], "requests": seam.requests})
+    )
     assert seam.left < 6, "the holder ran at least once"
-    assert sum(seam.waits) <= cap + 0.05, seam.waits
+    over = [(wait, left) for wait, left in seam.requests if wait > left + 1e-9]
+    assert over == [], over  # no requested wait beyond the remaining budget (structural cap)
+    if STRICT_TIMING:
+        assert sum(seam.waits) <= cap + 0.05, seam.waits
     assert r.service.stop(timeout=30)["state"] == "FINALIZED"
 
 
@@ -1389,14 +1469,33 @@ def test_control_operations_under_management_writes_finish(rig: Any) -> None:
     assert len(services) == 5 and errors == []
 
 
-def test_a_slow_health_commit_never_delays_submit(rig: Any) -> None:
-    """R1-O2 (R2R-04, MO2): submit p99 with 1.5 s health COMMITs <= the same PC's no-delay
-    p99 + 20 ms (the no-delay phase of this run is the reference)."""
+def test_a_slow_health_commit_never_delays_submit(rig: Any, request: pytest.FixtureRequest) -> None:
+    """R1-O2 (R2R-04, MO2): a health COMMIT never delays submit. FU-F4 (decisions-r1): the
+    default run asserts it structurally - while a health COMMIT is held (not finished), 100
+    submits complete and are accepted; with STRICT_TIMING also submit p99 with 1.5 s health
+    COMMITs <= the same PC's no-delay p99 + 20 ms (the no-delay phase is the reference)."""
     r = rig()
     r.service.start()
     reference: list[float] = []
     slow: list[float] = []
     r.produce(3.0, reference)
+    r.hold = threading.Event()
+    r.holding.clear()
+    until(lambda: r.holding.is_set(), "a health COMMIT held")
+    commits = len(r.seam.commits)
+    fed = threading.Event()
+
+    def feed() -> None:
+        r.feed(100)
+        fed.set()
+
+    feeder = threading.Thread(target=feed, name="r1-o2-feeder")
+    feeder.start()
+    finished = fed.wait(15)  # a wait budget: nothing should block submit meanwhile
+    held = len(r.seam.commits) == commits  # the held COMMIT had not finished meanwhile
+    r.hold.set()
+    r.hold = None
+    feeder.join(15)
     r.seam.delay = 1.5
     r.produce(6.0, slow)
     r.seam.delay = 0.0
@@ -1406,7 +1505,12 @@ def test_a_slow_health_commit_never_delays_submit(rig: Any) -> None:
     def p99(values: list[float]) -> float:
         return sorted(values)[max(0, math.ceil(0.99 * len(values)) - 1)]
 
-    assert p99(slow) <= p99(reference) + 0.020, (p99(reference), p99(slow))
+    request.node.user_properties.append(
+        ("r1_o2_p99_ms", [round(p99(reference) * 1000, 3), round(p99(slow) * 1000, 3)])
+    )
+    assert finished and held, (finished, held)
+    if STRICT_TIMING:
+        assert p99(slow) <= p99(reference) + 0.020, (p99(reference), p99(slow))
 
 
 def test_each_persisted_checkpoint_moves_forward(rig: Any) -> None:

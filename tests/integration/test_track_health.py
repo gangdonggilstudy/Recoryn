@@ -4,6 +4,7 @@ import copy
 import json
 import sqlite3
 import threading
+import time
 from itertools import product
 from pathlib import Path
 from types import SimpleNamespace
@@ -14,9 +15,66 @@ from recoryn.app.recording import RecordingService
 from recoryn.domain import AudioFormat, PCMBlock, SessionState, StateConflict
 from recoryn.domain.capture_health import CaptureReceipt
 from recoryn.storage import ChunkWriter, Library
+from recoryn.storage.library import _HealthDeferred
 from tests.unit.test_track_health import seed, snapshot
 
 pytestmark = pytest.mark.integration
+
+
+class HealthThreadGate:
+    """DEF-G15-R1-FU-F4 (r315; r2 RF-02): park a recording's health thread for a single-writer
+    read-modify-write of capture_health. One health-thread attempt is one window: an outermost
+    _checkpoint_health or _defer_health call on the health thread (so the loop's deferral marker
+    after a failed attempt is covered too); a nested call inside a window passes. Closing waits for
+    a window in flight; while closed, a new window waits at its entry; the control thread passes
+    through. The capture_health CAS (record_capture_health) still refuses any other writer."""
+
+    def __init__(self, service: RecordingService) -> None:
+        self._cond = threading.Condition()
+        self._parked = False
+        self._active = 0
+        self._depth = threading.local()
+        for name in ("_checkpoint_health", "_defer_health"):
+            setattr(service, name, self._window(getattr(service, name)))
+
+    def _window(self, real):
+        def call(*args, **kwargs):
+            if not threading.current_thread().name.startswith("recoryn-health-"):
+                return real(*args, **kwargs)
+            depth = getattr(self._depth, "n", 0)
+            if depth == 0:
+                self._enter()
+            self._depth.n = depth + 1
+            try:
+                return real(*args, **kwargs)
+            finally:
+                self._depth.n = depth
+                if depth == 0:
+                    self._leave()
+
+        return call
+
+    def _enter(self) -> None:
+        with self._cond:
+            while self._parked:
+                self._cond.wait()
+            self._active += 1
+
+    def _leave(self) -> None:
+        with self._cond:
+            self._active -= 1
+            self._cond.notify_all()
+
+    def __enter__(self) -> "HealthThreadGate":
+        with self._cond:
+            self._parked = True
+            assert self._cond.wait_for(lambda: self._active == 0, 30), "a health attempt in flight"
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        with self._cond:
+            self._parked = False
+            self._cond.notify_all()
 
 
 @pytest.mark.parametrize(
@@ -753,6 +811,7 @@ def test_compatibility_projection_has_a_byte_budget(case, tmp_path):
         service = RecordingService(
             library, {t: AudioFormat(48000, 1) for t in ("mic", "system")}, session_id="s"
         )
+        gate = HealthThreadGate(service)
         original = {
             "epochs": [
                 {"tracks": {"mic": {"epoch_id": f"old-{i}", "dropped_frames": i}}}
@@ -779,17 +838,24 @@ def test_compatibility_projection_has_a_byte_budget(case, tmp_path):
                                 )
                             )
                         service._queue.offer = offer
-                service._checkpoint_health(force=True)
-                health = library.capture_health("s")
-                health["backend_events"] = [
-                    {"code": ("경고" if case == 10 else "X") * (300 if case == 8 else 100), "n": i}
-                    for i in range(256)
-                ]
-                failures = []
-                try:
-                    library.record_capture_health("s", health)
-                except ValueError as error:
-                    failures.append(type(error).__name__)
+                # DEF-G15-R1-FU-F4 (r315): a single-writer read-modify-write of capture_health;
+                # R1's health thread is parked (an attempt in flight finishes first), so its
+                # checkpoint cannot stale this snapshot. Writes, order and asserts are unchanged.
+                with gate:
+                    service._checkpoint_health(force=True)
+                    health = library.capture_health("s")
+                    health["backend_events"] = [
+                        {
+                            "code": ("경고" if case == 10 else "X") * (300 if case == 8 else 100),
+                            "n": i,
+                        }
+                        for i in range(256)
+                    ]
+                    failures = []
+                    try:
+                        library.record_capture_health("s", health)
+                    except ValueError as error:
+                        failures.append(type(error).__name__)
                 assert failures == []
                 service.pause(timeout=30)
                 raw = library._db.execute(
@@ -808,6 +874,64 @@ def test_compatibility_projection_has_a_byte_budget(case, tmp_path):
             assert original in archived
             assert len(library.chunks("s")) == 24
             service.stop(timeout=30)
+        finally:
+            service.join_writer()
+
+
+def test_the_gate_parks_the_health_thread_deferral_marker(tmp_path):
+    """FU-F4-GATE-01 (DEF-G15-R1-FU-F4 r2, RF-02): the health loop's deferral after a failed
+    attempt (_defer_health -> defer_capture_health marker) waits while the gate is closed, so a
+    read-modify-write inside the gate is not refused; the marker follows once the gate opens."""
+    with Library(tmp_path) as library:
+        service = RecordingService(
+            library, {t: AudioFormat(48000, 1) for t in ("mic", "system")}, session_id="s"
+        )
+        entered = threading.Event()
+        faulted: list[str] = []
+        real_checkpoint = service._checkpoint_health
+
+        def first_attempt_faults(*args, **kwargs):
+            thread = threading.current_thread().name
+            if thread.startswith("recoryn-health-") and not faulted:
+                faulted.append(thread)
+                entered.set()
+                deadline = time.monotonic() + 15
+                while not gate._parked and time.monotonic() < deadline:
+                    time.sleep(0.001)
+                raise _HealthDeferred("HEALTH_WRITE_DEFERRED")
+            return real_checkpoint(*args, **kwargs)
+
+        service._checkpoint_health = first_attempt_faults
+        gate = HealthThreadGate(service)
+        markers: list[tuple[str, bool]] = []
+        marked = threading.Event()
+        real_marker = library.defer_capture_health
+
+        def marker(*args, **kwargs):
+            markers.append((threading.current_thread().name, gate._parked))
+            marked.set()
+            return real_marker(*args, **kwargs)
+
+        library.defer_capture_health = marker
+        try:
+            service.start()
+            assert entered.wait(15), "the first health attempt"
+            with gate:
+                health = library.capture_health("s")
+                marked.wait(2.5)  # SW 2.5: a slow runner's read-modify-write window
+                inside = list(markers)
+                health["backend_events"] = [{"code": "X", "n": 0}]
+                failures = []
+                try:
+                    library.record_capture_health("s", health)
+                except (StateConflict, ValueError) as error:
+                    failures.append(type(error).__name__)
+            assert inside == [] and failures == [], (inside, failures)
+            assert marked.wait(15), "the deferral marker after the gate opened"
+            name, parked = markers[0]
+            assert name.startswith("recoryn-health-") and not parked, markers
+            assert faulted and faulted[0] == name, (faulted, markers)
+            service.stop(timeout=60)
         finally:
             service.join_writer()
 
