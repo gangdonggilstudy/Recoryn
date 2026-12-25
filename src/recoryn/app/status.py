@@ -8,6 +8,31 @@ from typing import Any
 from recoryn.jobs import JobRecord
 from recoryn.jobs.failures import BLOCK_REASONS, CODE_GROUPS, NormalizedFailure
 
+# UI-STATUS-WORDING (docs/testing/ui-status-wording-cases.md §1.3): say only what is
+# assured and give one action; a failure text keeps its code at the end.
+ACK_PENDING_STATUS = "종료 확인 대기 · 다시 시도해 확인 필요"
+_FAILURE_TEXTS = {
+    "WRITER_ACK_PENDING": (
+        "종료 확인이 늦어지고 있습니다 · 잠시 뒤 다시 시도하세요. (WRITER_ACK_PENDING)"
+    ),
+    "CAPTURE_ACK_PENDING": (
+        "장치 종료를 확인하지 못했습니다 · 잠시 뒤 다시 시도하세요. (CAPTURE_ACK_PENDING)"
+    ),
+}
+RETRY_CODES = frozenset(_FAILURE_TEXTS)
+PAUSE_RESOLVED = "앞의 일시정지는 다시 시도해 완료됐습니다."
+STOP_RESOLVED = "앞의 정지는 다시 시도해 종료 확인을 마쳤습니다."
+PAUSE_STOP_RESOLVED = "앞의 종료 확인은 정지로 마쳤습니다."
+CLOSE_RESOLVED = "작업 확인이 끝났습니다 · 이제 닫을 수 있습니다."
+
+
+def failure_text(code: str) -> str:
+    """An operation failure (GS-P01c C-O1, C-O4b): a retry code says what is pending."""
+    text = _FAILURE_TEXTS.get(code)
+    return (
+        text if text is not None else f"작업 실패: {code} · 보존된 원본과 복구 정보를 확인하세요."
+    )
+
 
 @dataclass(frozen=True, slots=True)
 class CaptureProgress:
@@ -29,7 +54,7 @@ def capture_status(facts: CaptureProgress) -> str:
     if facts.storage_failed:
         return "저장 오류 · 확정된 원본 보존 · 종료 확인 필요"
     if facts.ack_pending:
-        return "종료 확인 대기 · 일부 원본 보존"
+        return ACK_PENDING_STATUS
     if facts.failure:
         return "장치 오류 · 일부 원본 보존 · 상태 확인 필요"
     if facts.control_mode == "START_FAILED":

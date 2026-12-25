@@ -10,7 +10,7 @@ import time
 from collections.abc import Callable, Mapping
 from dataclasses import replace
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 from PySide6.QtCore import QSignalBlocker, Qt, QThreadPool, QTimer, Signal
 from PySide6.QtGui import QAction, QCloseEvent, QFocusEvent, QKeyEvent, QKeySequence, QWheelEvent
@@ -59,6 +59,14 @@ from recoryn.app.recovery import (
     recovery_view,
     unfinished_notice,
 )
+from recoryn.app.status import (
+    CLOSE_RESOLVED,
+    PAUSE_RESOLVED,
+    PAUSE_STOP_RESOLVED,
+    RETRY_CODES,
+    STOP_RESOLVED,
+    failure_text,
+)
 from recoryn.domain import SessionState, StateConflict, ValidationError
 from recoryn.storage import Library
 from recoryn.ui import a11y
@@ -80,6 +88,33 @@ _SELECTION_PENDING = "세션 상태 확인 중 · 원본과 상태를 변경하�
 _PAUSE_UNKNOWN = (
     "녹음 상태를 확인하지 못해 일시정지·재개를 하지 않았습니다 · 새로고침한 뒤 다시 시도하세요."
 )
+
+
+class WarningTag(NamedTuple):
+    """UI-STATUS-WORDING W0: what the warning slot shows and the write number."""
+
+    kind: str
+    action: str | None
+    code: str | None
+    text: str
+    seq: int
+
+
+_PAUSE_ACTIONS = frozenset({"pause", "suspend"})
+_W5_ACTIONS = frozenset({"resume", "stop", "start"})  # user actions that end the guidance
+
+
+def _resolution(prior: str | None, now: str) -> str | None:
+    """W3: the same control action retried (a paused failure may end by a stop)."""
+    if prior in _PAUSE_ACTIONS and now in _PAUSE_ACTIONS:
+        return PAUSE_RESOLVED
+    if now == "stop" and prior == "stop":
+        return STOP_RESOLVED
+    if now == "stop" and prior in _PAUSE_ACTIONS:
+        return PAUSE_STOP_RESOLVED
+    return None
+
+
 # GD-09a alpha-M: the two closed deletion-history codes, matched by exact type and args.
 _DELETION_CODES: tuple[tuple[type[Exception], str], ...] = (
     (ValidationError, "DELETION_HISTORY_UNAVAILABLE"),
@@ -226,6 +261,8 @@ class MainWindow(QMainWindow):
         self._tasks: set[Task] = set()
         self.busy = False
         self._capture_request: str | None = None
+        self._warning_seq = 0  # UI-STATUS-WORDING W0
+        self._w5_carry: str | None = None  # R4A-01: a user action across a drained suspend
         self._started_at: float | None = None
         self._closing = False
         self._closing_requested = False
@@ -396,6 +433,7 @@ class MainWindow(QMainWindow):
         )
         self.warning.setWordWrap(True)
         self.warning.setAccessibleName("경고 및 처리 결과")
+        self._warning_tag = WarningTag("initial", None, None, self.warning.text(), 0)
         layout.addWidget(self.warning)
         # GS-P01c C-O1: the last completed operation's result; it never yields to alerts.
         self.operation_status = QLabel("")
@@ -563,11 +601,13 @@ class MainWindow(QMainWindow):
         if kind == "suspend":
             self._pending_suspend = True
             self.live_stt.setChecked(False)
-            self.warning.setText("절전 알림 · 캡처와 저장 종료 확인 중입니다.")
+            self._set_warning("절전 알림 · 캡처와 저장 종료 확인 중입니다.", "notice", "suspend")
         elif kind == "resume":
-            self.warning.setText(
+            self._set_warning(
                 "절전 복귀 · 자동 녹음 재개 없음. 종료 확인 후 재개를 직접 선택하세요. "
-                "중단 구간은 복원되지 않습니다."
+                "중단 구간은 복원되지 않습니다.",
+                "notice",
+                "resume-guidance",
             )
         self._drain_power()
 
@@ -581,42 +621,53 @@ class MainWindow(QMainWindow):
                 self.indicator.setText("Ⅱ 절전 일시정지 · 재개는 사용자 동작이 필요합니다")
             self.refresh_sessions()
 
-        self.operation(self.power.suspend, paused)
+        self.operation(self.power.suspend, paused, action="suspend")
 
     def operation(
-        self, action: Callable[[], Any], done: Callable[[Any], None] | None = None
+        self,
+        work: Callable[[], Any],
+        done: Callable[[Any], None] | None = None,
+        *,
+        action: str = "library",
     ) -> None:
+        """Run ``work`` off the GUI thread. ``action`` names the control it is (start, pause,
+        resume, stop, suspend) or "library"; UI-STATUS-WORDING W1 keeps the warning tag seen
+        when it starts and applies W3/W4a before ``done`` and W4b/W5 after the drain."""
         if self.busy:
             return
         self.busy = True
         try:
-            task = Task(action)
+            task = Task(work)
         except BaseException:
             self.busy = False  # nothing was started, so no completion would clear it
             raise
         self._tasks.add(task)
+        start = self._warning_tag
 
         def success(result: Any) -> None:
             self._tasks.discard(task)
             self.busy = False
             if a11y.alive(self):  # C-O7 LT-B: a completed operation starts from no result
                 self.operation_status.setText("")
+                self._supersede(start, action)
             if done:
                 done(result)
             if a11y.alive(self):  # deleteLater/GC can destroy the window while its task runs
                 self._update_controls()
                 self._drain_power()
+                self._after_drain(action, result)
 
         def failure(code: str) -> None:
             self._tasks.discard(task)
             self.busy = False
+            self._w5_carry = None  # R5-01: a failed operation drops a carried user action
             if not a11y.alive(self):
                 return  # destroyed while the task ran: no warning or control remains
             if self._capture_request is not None:
                 self._capture_request = None
                 self._show_capture_status()
             # C-O1/C-O2: the result area, and the warning unless an alert shows.
-            self._announce("작업 실패: " + code + " · 보존된 원본과 복구 정보를 확인하세요.")
+            self._announce(failure_text(code), "failure", action, code)
             self._update_controls()
             self._drain_power()
 
@@ -703,8 +754,10 @@ class MainWindow(QMainWindow):
             ("system", self.system.currentData(), True),
         ]
         if not any(device for _, device, _ in choices):
-            self.warning.setText(
-                "장치를 새로고침한 뒤 녹음할 마이크 또는 시스템 출력을 선택하세요."
+            self._set_warning(
+                "장치를 새로고침한 뒤 녹음할 마이크 또는 시스템 출력을 선택하세요.",
+                "notice",
+                "start-hint",
             )
             return
 
@@ -724,12 +777,12 @@ class MainWindow(QMainWindow):
             self._show_capture_status()
             # GD-11a (b), the I2 exception: a started recording ends the old alert source.
             self.operation_status.setText("AI 실패는 원본 저장을 중단시키지 않습니다.")
-            self.warning.setText("AI 실패는 원본 저장을 중단시키지 않습니다.")
+            self._set_warning("AI 실패는 원본 저장을 중단시키지 않습니다.", "started", "start")
             self.refresh_sessions()
 
         self._capture_request = "STARTING"
         self._show_capture_status()
-        self.operation(start, started)
+        self.operation(start, started, action="start")
 
     def pause_resume(self) -> None:
         if self.busy or not self.recorder.session_id:
@@ -740,7 +793,7 @@ class MainWindow(QMainWindow):
             # C-R5: recorder memory decides, as the control read model does (OBS1-FIX).
             mode = self.recorder.capture_progress().control_mode
             if mode not in {"PAUSED", "ACTIVE", "STARTING"}:
-                self._announce(_PAUSE_UNKNOWN)  # DEF-GS01-R9S: said, never silent
+                self._announce(_PAUSE_UNKNOWN, "refusal", "pause")  # DEF-GS01-R9S: said
                 return
             paused = mode == "PAUSED"
 
@@ -751,7 +804,11 @@ class MainWindow(QMainWindow):
 
         self._capture_request = "STARTING" if paused else "PAUSING"
         self._show_capture_status()
-        self.operation(self.power.resume if paused else self.recorder.pause, done)
+        self.operation(
+            self.power.resume if paused else self.recorder.pause,
+            done,
+            action="resume" if paused else "pause",
+        )
 
     def stop_recording(self) -> None:
         if not self.stop_button.isEnabled():
@@ -769,7 +826,7 @@ class MainWindow(QMainWindow):
 
         self._capture_request = "STOPPING"
         self._show_capture_status()
-        self.operation(self.recorder.stop, done)
+        self.operation(self.recorder.stop, done, action="stop")
 
     def refresh_sessions(self, *, fresh_history: bool = False) -> None:
         """Read the session page and inspect folders off the GUI thread; redraw from memory."""
@@ -1164,7 +1221,7 @@ class MainWindow(QMainWindow):
         return {"refused": code} if code in _REFUSALS else None
 
     def _show_refusal(self, code: str) -> None:
-        self._announce(_REFUSALS[code])
+        self._announce(_REFUSALS[code], "refusal")
         self.refresh_sessions()
 
     def show_track_health_details(self, *, next_page: bool = False) -> None:
@@ -1379,9 +1436,7 @@ class MainWindow(QMainWindow):
         if "failed" in result:
             # C-O4b: the failure text in the result area (and the warning unless an alert
             # shows), then C-O3: re-query what the refused delete may have left behind.
-            self._announce(
-                "작업 실패: " + result["failed"] + " · 보존된 원본과 복구 정보를 확인하세요."
-            )
+            self._announce(failure_text(result["failed"]), "failure", "library", result["failed"])
             if self.recorder.recording is None:
                 self._started_at = None
             if not self._closing_requested:
@@ -1413,7 +1468,7 @@ class MainWindow(QMainWindow):
         elif not deleted:
             # NOT_FOUND (e.g. a folder-only entry): no intent was recorded, so never
             # call it a pending deletion (section 2.1).
-            self._announce(_REFUSALS["NOT_FOUND"])
+            self._announce(_REFUSALS["NOT_FOUND"], "refusal")
         if self.recorder.recording is None:
             self._started_at = None
         self.refresh_sessions()
@@ -1548,12 +1603,74 @@ class MainWindow(QMainWindow):
             )
         self._update_controls()
 
-    def _announce(self, text: str) -> None:
+    def _announce(
+        self,
+        text: str,
+        kind: str = "result",
+        action: str | None = "library",
+        code: str | None = None,
+    ) -> None:
         """An operation result: always in the result area; the warning yields to alerts."""
         self.operation_status.setText(text)  # C-O6: written before the alert guard
         if self._alert_text is not None and self.warning.text() == self._alert_text:
             return  # G05R-01: never hide frame-loss/device warnings behind deletion news
+        self._set_warning(text, kind, action, code)
+
+    def _set_warning(
+        self, text: str, kind: str, action: str | None = None, code: str | None = None
+    ) -> None:
+        """UI-STATUS-WORDING W0: every warning write carries its tag and a new number."""
+        self._warning_seq += 1
+        self._warning_tag = WarningTag(kind, action, code, text, self._warning_seq)
         self.warning.setText(text)
+
+    def _ack_settled(self) -> bool:
+        """W3 fact gate: the recorder no longer waits for a stop acknowledgement."""
+        try:
+            return self.recorder.capture_progress().ack_pending is False
+        except Exception:  # noqa: BLE001 - an unreadable fact only withholds the resolution
+            return False
+
+    def _supersede(self, start: WarningTag, action: str) -> None:
+        """W2-W4a before ``done``: only when nothing was written since the operation began.
+
+        W3: a retry-code failure of the same control action is resolved by this success when
+        the recorder confirms the stop acknowledgement. W4a: the suspend notice ends with the
+        suspend operation and the pause-unknown refusal with a pause."""
+        if self._warning_tag.seq != start.seq:
+            return
+        if start.kind == "failure" and start.code in RETRY_CODES:
+            text = _resolution(start.action, action)
+            if text is not None and self._ack_settled():
+                self._set_warning(text, "result", action)
+            return
+        if (start.kind, start.action, action) in {
+            ("notice", "suspend", "suspend"),
+            ("refusal", "pause", "pause"),
+        }:
+            self._set_warning("", "cleared")
+
+    def _after_drain(self, action: str, result: Any) -> None:
+        """W4b/W5 once nothing runs (R3A-02): a close refusal is answered and the resume
+        guidance ends after the user's resume, stop or start. When the drain started a
+        suspend, the user's action waits for that operation's own turn (R4A-01)."""
+        if self.busy:
+            if action in _W5_ACTIONS:
+                self._w5_carry = action
+            return
+        carried, self._w5_carry = self._w5_carry, None
+        tag = self._warning_tag
+        if (tag.kind, tag.action) == ("notice", "close"):
+            self._set_warning(CLOSE_RESOLVED, "notice", "close-resolved")
+        elif (tag.kind, tag.action) == ("notice", "resume-guidance") and (
+            action in _W5_ACTIONS
+            or (
+                action == "suspend"
+                and carried is not None
+                and (carried in {"stop", "start"} or result is False)
+            )
+        ):
+            self._set_warning("", "cleared")
 
     def _show_pending_deletions(self, *, announce: bool = False) -> None:
         """Pending deletions live in deletion_status; the warning slot only on announce."""
@@ -1582,7 +1699,7 @@ class MainWindow(QMainWindow):
             )
             parts.append(pending)
             if announce:
-                self._announce(pending)
+                self._announce(pending, "notice")
         self.deletion_status.setText(" ".join(parts))
 
     def retry_pending_deletions(self) -> None:
@@ -1889,7 +2006,7 @@ class MainWindow(QMainWindow):
 
     def _alert(self, text: str) -> None:
         self._alert_text = text
-        self.warning.setText(text)
+        self._set_warning(text, "alert")
 
     def closeEvent(self, event: QCloseEvent) -> None:
         if self._closing:
@@ -1897,7 +2014,7 @@ class MainWindow(QMainWindow):
             return
         event.ignore()
         if self.busy:
-            self.warning.setText("현재 작업의 확인을 기다린 뒤 닫아주세요.")
+            self._set_warning("현재 작업의 확인을 기다린 뒤 닫아주세요.", "notice", "close")
             return
 
         # G-P16b-2 (C-W3): a user's unconfirmed browse is confirmed by closing; the

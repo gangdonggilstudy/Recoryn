@@ -350,7 +350,7 @@ def test_actual_capture_ack_failures_keep_pending_facts(monkeypatch, action):
                 getattr(controller, action)()
         facts = controller.capture_progress()
         assert facts.ack_pending and controller.library.state == SessionState.RECORDING
-        assert capture_status(facts) == "종료 확인 대기 · 일부 원본 보존"
+        assert capture_status(facts) == "종료 확인 대기 · 다시 시도해 확인 필요"
         assert "REC" not in capture_status(facts) and "일시정지" not in capture_status(facts)
     finally:
         first.refuse = False
@@ -469,7 +469,7 @@ def test_control_failure_and_suspend_indicators_survive_real_window_ticks(
                 assert controller.capture_progress().ack_pending
                 for _ in range(3):
                     window._tick()
-                    assert window.indicator.text() == "종료 확인 대기 · 일부 원본 보존"
+                    assert window.indicator.text() == "종료 확인 대기 · 다시 시도해 확인 필요"
                     assert "REC" not in window.indicator.text()
         finally:
             for source in sources:

@@ -101,7 +101,7 @@ RESUME = (
     "절전 복귀 · 자동 녹음 재개 없음. 종료 확인 후 재개를 직접 선택하세요. "
     "중단 구간은 복원되지 않습니다."
 )
-ACK_STATUS = "종료 확인 대기 · 일부 원본 보존"  # the K3 indicator (U9)
+ACK_STATUS = "종료 확인 대기 · 다시 시도해 확인 필요"  # the K3 indicator (U9, UI-STATUS-WORDING)
 RESULT_NAME = "작업 결과"  # U1
 SENTINEL = "GSP01C sentinel"
 LIVE, REC, FIN, INSP = "live", "rec", "fin", "insp"  # S1 session ids
@@ -125,6 +125,11 @@ K1_CODES = {  # the deletion path (GD-09a alpha-M)
 
 
 def fail_text(code: str) -> str:
+    """UI-STATUS-WORDING §1.3 (hand literals): the two retry codes have their own text."""
+    if code == "WRITER_ACK_PENDING":
+        return "종료 확인이 늦어지고 있습니다 · 잠시 뒤 다시 시도하세요. (WRITER_ACK_PENDING)"
+    if code == "CAPTURE_ACK_PENDING":
+        return "장치 종료를 확인하지 못했습니다 · 잠시 뒤 다시 시도하세요. (CAPTURE_ACK_PENDING)"
     return "작업 실패: " + code + " · 보존된 원본과 복구 정보를 확인하세요."
 
 

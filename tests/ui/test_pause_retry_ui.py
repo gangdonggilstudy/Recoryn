@@ -26,15 +26,19 @@ pytestmark = pytest.mark.ui
 ACK = "WRITER_ACK_PENDING"
 PAUSED_TEXT = "Ⅱ 일시정지 · 중단 구간은 복원되지 않습니다"
 SUSPENDED_TEXT = "Ⅱ 절전 일시정지 · 재개는 사용자 동작이 필요합니다"
-PENDING_TEXT = "종료 확인 대기 · 일부 원본 보존"
+# UI-STATUS-WORDING (docs/testing/ui-status-wording-cases.md §3.2): the new status line,
+# the retry-code text and the W3/W4b resolutions; hand literals.
+PENDING_TEXT = "종료 확인 대기 · 다시 시도해 확인 필요"
 WAITING_TEXT = "일시정지 요청 · 정지 중 · 종료 확인 대기"
-FAILED = "작업 실패: WRITER_ACK_PENDING · 보존된 원본과 복구 정보를 확인하세요."
+FAILED = "종료 확인이 늦어지고 있습니다 · 잠시 뒤 다시 시도하세요. (WRITER_ACK_PENDING)"
 SUSPEND_NOTICE = "절전 알림 · 캡처와 저장 종료 확인 중입니다."
 RESUME_NOTICE = (
     "절전 복귀 · 자동 녹음 재개 없음. 종료 확인 후 재개를 직접 선택하세요. "
     "중단 구간은 복원되지 않습니다."
 )
 CLOSE_REFUSED = "현재 작업의 확인을 기다린 뒤 닫아주세요."
+RESOLVED = "앞의 일시정지는 다시 시도해 완료됐습니다."
+CLOSE_RESOLVED = "작업 확인이 끝났습니다 · 이제 닫을 수 있습니다."
 
 
 class Script:
@@ -169,7 +173,8 @@ def test_u2_a_suspend_notice_then_a_paused_retry(tmp_path, monkeypatch):
         pause_and_hold(r)
         r.window._power_event("suspend")
         release_and_settle(r)
-        assert screen(r) == (PAUSED_TEXT, "", SUSPEND_NOTICE)
+        # W4a: the drained suspend operation (False: already paused) ends the notice.
+        assert screen(r) == (PAUSED_TEXT, "", "")
         progress = r.controller.capture_progress()
         assert state(r) is SessionState.PAUSED and not progress.ack_pending
         assert r.window.power.resume_required is False
@@ -179,7 +184,7 @@ def test_u2_a_suspend_notice_then_a_paused_retry(tmp_path, monkeypatch):
 @pytest.mark.parametrize(
     ("suspend_fails", "expected"),
     [
-        (False, (SUSPENDED_TEXT, "", FAILED)),
+        (False, (SUSPENDED_TEXT, "", RESOLVED)),  # W3: the SUSPEND pause resolves it
         (True, (PENDING_TEXT, FAILED, FAILED)),
     ],
     ids=["DPA-U3S", "DPA-U3F"],
@@ -220,7 +225,7 @@ def test_u6g_a_resume_notice_during_a_given_up_retry(tmp_path, monkeypatch):
         r.window._power_event("suspend")
         r.window._power_event("resume")
         release_and_settle(r)
-        assert screen(r) == (SUSPENDED_TEXT, "", FAILED)
+        assert screen(r) == (SUSPENDED_TEXT, "", RESOLVED)  # W3
         progress = r.controller.capture_progress()
         assert state(r) is SessionState.PAUSED and not progress.ack_pending
         assert r.window.power.resume_required is True
@@ -234,7 +239,7 @@ def test_u7s_a_refused_close_then_a_paused_retry(tmp_path, monkeypatch):
         r.window.close()
         assert not r.window._closing
         release_and_settle(r)
-        assert screen(r) == (PAUSED_TEXT, "", CLOSE_REFUSED)
+        assert screen(r) == (PAUSED_TEXT, "", CLOSE_RESOLVED)  # W4b
         assert state(r) is SessionState.PAUSED
         assert not r.window._closing
         r.window.close()

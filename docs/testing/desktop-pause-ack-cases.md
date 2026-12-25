@@ -108,13 +108,13 @@
 | ID | 사건 | indicator | 결과 칸 | warning | 상태·그 밖 |
 |---|---|---|---|---|---|
 | DPA-U1(L1) | 시도 1 대기 중 `stop_recording()` | 대기 중: "일시정지 요청 · 정지 중 · 종료 확인 대기". 끝: "Ⅱ 일시정지 · 중단 구간은 복원되지 않습니다" | `""` | (단언 안 함) | 대기 중 시작·일시정지·정지 버튼 꺼짐, `DesktopRecorder.stop` 호출 0. 끝: PAUSED, 일시정지·정지 버튼 켜짐 |
-| DPA-U2(L2) | 절전 알림 → 재시도 PAUSED | "Ⅱ 일시정지 · 중단 구간은 복원되지 않습니다" | `""` | "절전 알림 · 캡처와 저장 종료 확인 중입니다." | PAUSED, ack False, `resume_required` False, SUSPEND pause 0 |
-| DPA-U3S(L3 성공) | 절전 알림 → 포기 → SUSPEND 성공 | "Ⅱ 절전 일시정지 · 재개는 사용자 동작이 필요합니다" | `""` | "작업 실패: WRITER_ACK_PENDING · 보존된 원본과 복구 정보를 확인하세요." | PAUSED, ack False, `resume_required` True, SUSPEND pause 1 |
-| DPA-U3F(L3 실패) | 절전 알림 → 포기 → SUSPEND 실패 | "종료 확인 대기 · 일부 원본 보존" | "작업 실패: WRITER_ACK_PENDING · 보존된 원본과 복구 정보를 확인하세요." | 결과 칸과 같음 | RECORDING, ack True, `resume_required` True, SUSPEND pause 1 |
+| DPA-U2(L2) | 절전 알림 → 재시도 PAUSED | "Ⅱ 일시정지 · 중단 구간은 복원되지 않습니다" | `""` | `""`(UI-STATUS-WORDING W4a: drain한 SUSPEND 작업이 알림을 푼다) | PAUSED, ack False, `resume_required` False, SUSPEND pause 0 |
+| DPA-U3S(L3 성공) | 절전 알림 → 포기 → SUSPEND 성공 | "Ⅱ 절전 일시정지 · 재개는 사용자 동작이 필요합니다" | `""` | "앞의 일시정지는 다시 시도해 완료됐습니다."(UI-STATUS-WORDING W3) | PAUSED, ack False, `resume_required` True, SUSPEND pause 1 |
+| DPA-U3F(L3 실패) | 절전 알림 → 포기 → SUSPEND 실패 | "종료 확인 대기 · 다시 시도해 확인 필요" | "종료 확인이 늦어지고 있습니다 · 잠시 뒤 다시 시도하세요. (WRITER_ACK_PENDING)" | 결과 칸과 같음 | RECORDING, ack True, `resume_required` True, SUSPEND pause 1 |
 | DPA-U6P(L6-P) | 절전 알림 → 복귀 알림 → 재시도 PAUSED | "Ⅱ 일시정지 · 중단 구간은 복원되지 않습니다" | `""` | "절전 복귀 · 자동 녹음 재개 없음. 종료 확인 후 재개를 직접 선택하세요. 중단 구간은 복원되지 않습니다." | PAUSED, `resume_required` False, SUSPEND pause 0 |
-| DPA-U6G(L6-G 성공) | 절전 알림 → 복귀 알림 → 포기 → SUSPEND 성공 | "Ⅱ 절전 일시정지 · 재개는 사용자 동작이 필요합니다" | `""` | "작업 실패: WRITER_ACK_PENDING · 보존된 원본과 복구 정보를 확인하세요." | PAUSED, ack False, `resume_required` True, SUSPEND pause 1 |
-| DPA-U7S(L7-S) | `close()` → 거절 → 재시도 PAUSED | "Ⅱ 일시정지 · 중단 구간은 복원되지 않습니다" | `""` | "현재 작업의 확인을 기다린 뒤 닫아주세요." | PAUSED, 창 열림(`_closing` False). 다시 `close()`하면 `_closing` True |
-| DPA-U7F(L7-F) | `close()` → 거절 → 포기 | "종료 확인 대기 · 일부 원본 보존" | "작업 실패: WRITER_ACK_PENDING · 보존된 원본과 복구 정보를 확인하세요." | 결과 칸과 같음 | RECORDING, ack True, 창 열림 |
+| DPA-U6G(L6-G 성공) | 절전 알림 → 복귀 알림 → 포기 → SUSPEND 성공 | "Ⅱ 절전 일시정지 · 재개는 사용자 동작이 필요합니다" | `""` | "앞의 일시정지는 다시 시도해 완료됐습니다."(UI-STATUS-WORDING W3) | PAUSED, ack False, `resume_required` True, SUSPEND pause 1 |
+| DPA-U7S(L7-S) | `close()` → 거절 → 재시도 PAUSED | "Ⅱ 일시정지 · 중단 구간은 복원되지 않습니다" | `""` | "작업 확인이 끝났습니다 · 이제 닫을 수 있습니다."(UI-STATUS-WORDING W4b) | PAUSED, 창 열림(`_closing` False). 다시 `close()`하면 `_closing` True |
+| DPA-U7F(L7-F) | `close()` → 거절 → 포기 | "종료 확인 대기 · 다시 시도해 확인 필요" | "종료 확인이 늦어지고 있습니다 · 잠시 뒤 다시 시도하세요. (WRITER_ACK_PENDING)" | 결과 칸과 같음 | RECORDING, ack True, 창 열림 |
 
 ### 3.5 L(실제 Library·RecordingService·DesktopRecorder)
 

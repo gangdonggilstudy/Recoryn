@@ -46,7 +46,7 @@
 | U2 R2·R3·R5 실패 때 패널 | 비활성으로 둔다. 선택이 바뀐 경우(마지막으로 적용된 선택과 다름)에는 초기화하고, 같은 선택이면 유지한다 | C-R2와 GD-25 P-b의 같은 선택 규칙 |
 | U3 R9 | 읽기가 실패하면 recorder 메모리 `control_mode`로 판단한다. PAUSED면 재개, ACTIVE·STARTING이면 일시정지, 그 밖이면 아무것도 하지 않는다. 새 문구는 만들지 않는다 | OBS1-FIX의 메모리 우선 원칙. 기존 `_capture_request` 표시가 진행을 알린다. 원 문서의 "안전 문구"는 리터럴이 정해지지 않았다. root가 문구를 원하면 추가한다 |
 | U3 R10 | done 안의 `get_session` 읽기가 실패하면 review를 고정하지 않는다(`_review_details=None`). 결과 문구와 warning은 그대로 쓰고, operation success의 나머지(`_update_controls`, `_drain_power`)도 그대로 진행한다 | "나머지 처리 수행"(C-R5) |
-| U4 C16P 플래그 문구 | BASE `app/status.py` 32·34의 리터럴을 손으로 옮긴다: `종료 확인 대기 · 일부 원본 보존`, `장치 오류 · 일부 원본 보존 · 상태 확인 필요`. storage_failed는 30행이다 | 회귀 방지 행이다. 제품 함수를 호출해 기대를 만들지 않는다 |
+| U4 C16P 플래그 문구 | BASE `app/status.py` 32·34의 리터럴을 손으로 옮긴다: `종료 확인 대기 · 다시 시도해 확인 필요`(UI-STATUS-WORDING 개정), `장치 오류 · 일부 원본 보존 · 상태 확인 필요`. storage_failed는 30행이다 | 회귀 방지 행이다. 제품 함수를 호출해 기대를 만들지 않는다 |
 | U5 Q4S 문구 | C 선택 직후(동기 표시) details를 시험이 저장해 두고, B를 해제한 뒤 그 값과 같은지 본다. `directory_only_lines`는 호출하지 않는다 | 독립 oracle(관측 대 관측) |
 | U6·U7 Q7·Q2 | Q7: 실제 잔여 상태에서 inventory·pending 요청이 진행 중일 때 새 요청을 더한다. settle 뒤 `_inventory_loading`·`_pending_loading` 고착이 0이고, 합친 최신 요청이 실행되며, excepthook은 0이다. Q2: Q1 뒤 `_tick()`을 3회 부른다. 매 tick excepthook이 0이고 details는 안전 문구를 유지한다 | 원문 한 줄 기대를 관측 가능한 단언으로 바꿨다 |
 | U8 Q4·Q4S late-fail | B의 worker 선택 읽기(`get_session`, 선택 worker thread에서만)에 X1을 1회 주입한다 | 실제 손상은 다른 세션 읽기까지 막는다 |
