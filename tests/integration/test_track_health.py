@@ -1019,7 +1019,7 @@ def test_control_cutoff_is_idempotent(case, tmp_path, monkeypatch):
             )
             reason = "PAUSE" if case == 30 else "SUSPEND"
             with pytest.raises(RecordingError):
-                service.pause(reason=reason)
+                service.pause(timeout=60, reason=reason)
             monkeypatch.setattr(service, "_join_workers", original)
             service.pause(timeout=30, reason=reason)
             events = [

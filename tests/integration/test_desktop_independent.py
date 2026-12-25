@@ -412,7 +412,7 @@ def test_pause_resume_keeps_simulated_suspend_gap_and_epoch_source_map(tmp_path:
                     0,
                 )
             )
-            service.pause()
+            service.pause(timeout=60)
             service.resume()
             next_epoch = service.epochs["mic"]
             assert next_epoch != first_epoch
@@ -772,7 +772,7 @@ def test_b21_incremental_stt_reuses_origin_across_gap_epochs_and_preserves_origi
                         0,
                     )
                 )
-                recorder.pause()
+                recorder.pause(timeout=60)
                 job = service.transcribe(
                     recorder.session_id,
                     provider,

@@ -234,7 +234,7 @@ def emit_epoch(recorder, *, stamp=1_000_000_000, silent=False):
             device_frame_position=0,
         )
     )
-    recorder.pause()
+    recorder.pause(timeout=60)
 
 
 def test_streaming_accumulates_only_fresh_chunks_and_protects_edits_and_config(tmp_path: Path):

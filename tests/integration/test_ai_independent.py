@@ -575,7 +575,7 @@ def test_live_vad_checkpoint_restores_absolute_origin_and_keeps_edit(tmp_path: P
                     device_frame_position=0,
                 )
             )
-            recorder.pause()
+            recorder.pause(timeout=60)
 
         try:
             seal(1_000_000_000, speech)

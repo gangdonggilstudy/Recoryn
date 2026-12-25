@@ -150,7 +150,7 @@ def record_two(library: Library) -> tuple[str, frozenset[str], frozenset[str]]:
                 device_frame_position=0,
             )
         )
-        recorder.pause()
+        recorder.pause(timeout=60)
         if not index:
             first = frozenset(item.chunk_id for item in library.chunks(recorder.session_id))
     recorder.stop(timeout=60)

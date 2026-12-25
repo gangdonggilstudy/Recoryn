@@ -1559,7 +1559,7 @@ def test_another_owner_cannot_hide_a_real_recording_service(tmp_path: Path, phas
         other = IdleOwner()
         try:
             if phase == "paused-resumed":
-                service.pause()
+                service.pause(timeout=60)
             library.register_live_owner("s", service if phase == "same-owner" else other)
             if phase == "paused-resumed":
                 service.resume()

@@ -417,7 +417,7 @@ def test_GS09B_Q_04_streaming_revision(tmp_path: Path) -> None:
                     device_frame_position=0,
                 )
             )
-            recorder.pause()
+            recorder.pause(timeout=60)
             job = service.transcribe(
                 session,
                 _HandSTT("faster_whisper", LOCAL_CANARY, "ko", (("live", 0, 500, "실시간"),)),

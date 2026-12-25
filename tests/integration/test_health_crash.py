@@ -125,19 +125,19 @@ elif stage==5:
     threading.Event().wait(300)
 elif stage==6:
     svc._join_workers=lambda _:park()
-    svc.pause()
+    svc.pause(timeout=60)
 elif stage==7:
     lib.finish_capture_health=lambda *a,**k:park()
-    svc.pause()
+    svc.pause(timeout=60)
 elif stage==8:
     transition=lib.transition
     def changed(sid,target,version):
         if target==SessionState.PAUSED: park()
         return transition(sid,target,version)
     lib.transition=changed
-    svc.pause()
+    svc.pause(timeout=60)
 else:
-    svc.pause()
+    svc.pause(timeout=60)
     park()
 """
 

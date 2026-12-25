@@ -106,7 +106,7 @@ class Rig:
             device_frame_position=0,
         )
         assert self.recorder.submit(block)
-        self.recorder.pause()  # seals the chunk
+        self.recorder.pause(timeout=60)  # seals the chunk
         self.stamp += 2_000_000_000
         if not self.originals:
             self.originals = self.pcm()

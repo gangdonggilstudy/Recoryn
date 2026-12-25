@@ -137,7 +137,7 @@ def test_pause_timeout_keeps_gate_closed_until_actual_writer_ack(
             with pytest.raises(RecordingError, match="RESUME_REQUIRES_PAUSED"):
                 service.resume()
             release.set()
-            service.pause()
+            service.pause(timeout=60)
             assert library.get_session(service.session_id).state == SessionState.PAUSED
             assert service.stop(timeout=60)["frame_count"] == 480
         finally:
@@ -174,7 +174,7 @@ def test_empty_session_and_idempotent_stop_keep_finalized_state(tmp_path: Path) 
         assert library.list_sessions() == []
         service = RecordingService(library, {"mic": AudioFormat(48000, 1)})
         with pytest.raises(RecordingError, match="PAUSE_REQUIRES_RECORDING"):
-            service.pause()
+            service.pause(timeout=60)
         assert service.stop(timeout=60)["frame_count"] == 0
         assert service.stop(timeout=60)["frame_count"] == 0
         with pytest.raises(RecordingError, match="START_REQUIRES_CREATED"):

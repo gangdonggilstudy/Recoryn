@@ -47,7 +47,7 @@ def test_pause_resume_preserves_separate_track_epochs_and_privacy(tmp_path: Path
                 block = block_for(service, 0, track)
                 assert service.submit(block)
                 expected[(track, block.epoch_id)] = block.payload
-            service.pause()
+            service.pause(timeout=60)
             assert library.get_session(service.session_id).state is SessionState.PAUSED
             assert not service.worker_alive
             assert not service.submit(old)
