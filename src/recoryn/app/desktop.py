@@ -7,7 +7,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from functools import partial
-from typing import Any, Protocol
+from typing import Any, Protocol, TypeVar
 
 from recoryn.app.recording import RecordingError, RecordingService
 from recoryn.app.status import CaptureProgress
@@ -25,7 +25,13 @@ STOP_RETRY_CAP = 120.0
 # attempt shorter than this waits only the remaining time on the cancel Event (a cancel wakes
 # it at once); a longer one, like every product attempt that joins its workers, waits nothing.
 STOP_RETRY_MIN_INTERVAL = 0.5
+# DEF-DESKTOP-PAUSE-ACK: a user pause waits for the writer ACK the same way, with its own
+# window and cap (the stop's values, patched separately). The interval above is shared.
+# A suspend pause and the start-failure cleanup pause stay single-shot.
+PAUSE_RETRY_WINDOW = 65.0
+PAUSE_RETRY_CAP = 120.0
 _stop_clock = time.monotonic
+_T = TypeVar("_T")
 
 
 class CaptureSource(Protocol):
@@ -84,9 +90,49 @@ class DesktopRecorder:
         self._stop_cancel = threading.Event()
 
     def cancel_stop_retry(self) -> None:
-        """DEF-G15-R3: end the automatic stop retry at the next attempt boundary, or at once
-        while it waits between attempts (DEF-DESKTOP-RETRY-SPIN)."""
+        """DEF-G15-R3: end the automatic writer-ACK retry (stop, and the user's pause since
+        DEF-DESKTOP-PAUSE-ACK) at the next attempt boundary, or at once while it waits
+        between attempts (DEF-DESKTOP-RETRY-SPIN)."""
         self._stop_cancel.set()
+
+    def _retry_writer_ack(
+        self,
+        call: Callable[[], _T],
+        *,
+        window: float,
+        cap: float,
+        on_start: Callable[[float], None] | None = None,
+    ) -> _T:
+        """Repeat `call` while it fails only with WRITER_ACK_PENDING and a registration
+        completed within `window`, for at most `cap` in all (DEF-G15-R3 R3F-3, shared by stop
+        and the user's pause). Any other error is raised at once, on any attempt. `on_start`
+        receives the retry deadline before the first attempt."""
+        recording = self.recording
+        assert recording is not None
+        self._stop_cancel.clear()
+        started = _stop_clock()
+        last_progress, registered = started, self._registered(recording)
+        if on_start is not None:
+            on_start(started + cap)
+        while True:
+            attempt = _stop_clock()
+            try:
+                return call()
+            except RecordingError as error:
+                if error.args != ("WRITER_ACK_PENDING",):
+                    raise
+                now, current = _stop_clock(), self._registered(recording)
+                if current > registered:  # progress = a registration completed
+                    registered, last_progress = current, now
+                if (
+                    self._stop_cancel.is_set()
+                    or now - last_progress >= window
+                    or now - started >= cap
+                ):
+                    raise
+                remaining = STOP_RETRY_MIN_INTERVAL - (now - attempt)
+                if remaining > 0 and self._stop_cancel.wait(remaining):
+                    raise
 
     @staticmethod
     def _registered(recording: RecordingService) -> int:
@@ -340,9 +386,19 @@ class DesktopRecorder:
     def pause(self, *, reason: str = "PAUSE") -> None:
         if self.recording is None:
             raise StateConflict("NO_RECORDING")
+        recording = self.recording
         self._close_sources()
         try:
-            self.recording.pause(reason=reason)
+            if reason == "PAUSE":
+                # DEF-DESKTOP-PAUSE-ACK: only the user's pause is retried like stop; the
+                # window and cap are read now, so a patched module value takes effect.
+                self._retry_writer_ack(
+                    lambda: recording.pause(reason="PAUSE"),
+                    window=PAUSE_RETRY_WINDOW,
+                    cap=PAUSE_RETRY_CAP,
+                )
+            else:
+                recording.pause(reason=reason)  # SUSPEND: single-shot
             self._persist_backend_health()
         except Exception:
             with self._lock:
@@ -369,31 +425,13 @@ class DesktopRecorder:
                 "native_formats": dict(self._native_formats),
             }
         recording = self.recording
-        self._stop_cancel.clear()
-        started = _stop_clock()
-        last_progress, registered = started, self._registered(recording)
-        recording.note_stop_retry(started + STOP_RETRY_CAP)
         try:
-            while True:
-                attempt = _stop_clock()
-                try:
-                    result = recording.stop(health_extra=extra)
-                    break
-                except RecordingError as error:
-                    if error.args != ("WRITER_ACK_PENDING",):
-                        raise
-                    now, current = _stop_clock(), self._registered(recording)
-                    if current > registered:  # progress = a registration completed
-                        registered, last_progress = current, now
-                    if (
-                        self._stop_cancel.is_set()
-                        or now - last_progress >= STOP_RETRY_WINDOW
-                        or now - started >= STOP_RETRY_CAP
-                    ):
-                        raise
-                    remaining = STOP_RETRY_MIN_INTERVAL - (now - attempt)
-                    if remaining > 0 and self._stop_cancel.wait(remaining):
-                        raise
+            result = self._retry_writer_ack(
+                lambda: recording.stop(health_extra=extra),
+                window=STOP_RETRY_WINDOW,
+                cap=STOP_RETRY_CAP,
+                on_start=recording.note_stop_retry,
+            )
         except Exception:
             with self._lock:
                 self._ack_pending = True

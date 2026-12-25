@@ -332,6 +332,9 @@ def test_actual_capture_ack_failures_keep_pending_facts(monkeypatch, action):
     if action == "stop":
         # DEF-G15-R3 (SD-3): no retry window; the ACK is given up at once.
         monkeypatch.setattr(desktop, "STOP_RETRY_WINDOW", 0.0)
+    if action == "pause":
+        # DEF-DESKTOP-PAUSE-ACK: no retry window; the ACK is given up at once.
+        monkeypatch.setattr(desktop, "PAUSE_RETRY_WINDOW", 0.0)
     controller = DesktopRecorder(FakeLibrary(), lambda *_: next(created))
     choices = tuple(
         TrackSelection(track, "fake", track == "system", AudioFormat(48000, 1))
@@ -457,6 +460,9 @@ def test_control_failure_and_suspend_indicators_survive_real_window_ticks(
                     if action == "stop":
                         # DEF-G15-R3 (SD-3): no retry window; the ACK is given up at once.
                         monkeypatch.setattr("recoryn.app.desktop.STOP_RETRY_WINDOW", 0.0)
+                    if action == "pause":
+                        # DEF-DESKTOP-PAUSE-ACK: no retry window; given up at once.
+                        monkeypatch.setattr("recoryn.app.desktop.PAUSE_RETRY_WINDOW", 0.0)
                     (window.pause_resume if action == "pause" else window.stop_recording)()
                     _spin(app, lambda: not window.busy)
                 assert window._capture_request is None
