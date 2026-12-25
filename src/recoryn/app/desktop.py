@@ -21,6 +21,10 @@ from recoryn.storage import Library
 # STOP_RETRY_CAP in all. Only WRITER_ACK_PENDING is retried (SD-3).
 STOP_RETRY_WINDOW = 65.0
 STOP_RETRY_CAP = 120.0
+# DEF-DESKTOP-RETRY-SPIN: neighbouring stop attempts start at least this far apart. A failed
+# attempt shorter than this waits only the remaining time on the cancel Event (a cancel wakes
+# it at once); a longer one, like every product attempt that joins its workers, waits nothing.
+STOP_RETRY_MIN_INTERVAL = 0.5
 _stop_clock = time.monotonic
 
 
@@ -80,7 +84,8 @@ class DesktopRecorder:
         self._stop_cancel = threading.Event()
 
     def cancel_stop_retry(self) -> None:
-        """DEF-G15-R3: end the automatic stop retry at the next attempt boundary."""
+        """DEF-G15-R3: end the automatic stop retry at the next attempt boundary, or at once
+        while it waits between attempts (DEF-DESKTOP-RETRY-SPIN)."""
         self._stop_cancel.set()
 
     @staticmethod
@@ -370,6 +375,7 @@ class DesktopRecorder:
         recording.note_stop_retry(started + STOP_RETRY_CAP)
         try:
             while True:
+                attempt = _stop_clock()
                 try:
                     result = recording.stop(health_extra=extra)
                     break
@@ -384,6 +390,9 @@ class DesktopRecorder:
                         or now - last_progress >= STOP_RETRY_WINDOW
                         or now - started >= STOP_RETRY_CAP
                     ):
+                        raise
+                    remaining = STOP_RETRY_MIN_INTERVAL - (now - attempt)
+                    if remaining > 0 and self._stop_cancel.wait(remaining):
                         raise
         except Exception:
             with self._lock:

@@ -1881,3 +1881,365 @@ CI 동등 2회차(사본 `%TEMP%\recoryn-g15-ci-d8f15f43aafb4ef0bfd1e215a15dadd5
   - 새 모듈 LF / CRLF 47 / 47
   - R3 back-pressure(R3 r5 시험) LF / CRLF 32 / 32
 - **COMMIT 뒤 D 보유(U2 작성자 pA의 D-9 (i) 검토 RD9-01, 판정 r8):** `T_post`는 root 재획득마다 새로 쓰는 예산이고 health section은 COMMIT 뒤 root를 두 번(COMMIT 반환 뒤와 PRAGMA busy_timeout 복원 때) 다시 잡으므로, COMMIT 뒤 D 보유의 최악은 약 2 × `T_post`(약 2초)로 G09D-01의 10초 안이며, 계약 §5.7의 문언과 R2R-03(a)의 정지 지연식(22.1)은 이 배수를 넣어 n × (`W_cap` + d_COMMIT + 2 × `T_post`)로 읽는다.
+
+## 23. DEF-DESKTOP-RETRY-SPIN: 정지 재시도 시도 사이 최소 간격(기준 DEF-G15-R3 r4 `d1a4ffa0`, 공개는 R3 뒤)
+
+근거: 제안 r2 `build/def-desktop-retry-spin/proposal-r2.md` `980335118d6b49ec`(판정 `decision-r1.json` `39c12a48` 방향 B, root 배정 r250), pA 검토 r1 `888f1ab1`(PA-01~03)
+
+### 23.1 요구와 위험
+
+- **요구:** `DesktopRecorder.stop()`의 자동 재시도(R3)가 즉시 `WRITER_ACK_PENDING`을 받을 때 한 core를 다 쓰지 않는다.
+  - 이웃 시도의 시작은 `STOP_RETRY_MIN_INTERVAL`(0.5 s) 이상 떨어진다.
+  - 실패한 시도가 그보다 짧으면 **남은 시간만** 쉰다. 길면 쉬지 않는다.
+  - 쉬는 중의 `cancel_stop_retry()`는 곧바로 끝낸다.
+- **바뀌지 않아야 하는 것:**
+  - 제품 경로(실패 시도마다 `_join_workers(5.0)`, 시도 ≥ 2.9 s)의 시점과 시도 수
+  - 창 65 s·상한 120 s 검사식과 그 순서(포기 검사가 쉼보다 먼저)
+  - `ack_pending`·`note_stop_retry`·다른 오류 경로
+  - 녹음 저장 경로: 쉼은 소스가 닫힌 뒤에만 있고 어떤 잠금도 쥐지 않는다. 포기해도 원본이 남고 다시 정지하면 모두 회복된다.
+- **위험:**
+  - 산술 오류(늘 MIN, 짧으면 MIN 통째로, 루프 시작부터 잼)
+  - 순서 오류(쉼이 포기 검사 앞)
+  - 깨지 않는 쉼(`time.sleep`)
+  - 취소 뒤 한 번 더 시도, 취소 뒤 다시 던지지 않음
+  - 벽시계에 기댄 시험의 CI 흔들림
+
+### 23.2 계약
+
+```python
+STOP_RETRY_MIN_INTERVAL = 0.5
+...
+            while True:
+                attempt = _stop_clock()
+                try:
+                    result = recording.stop(health_extra=extra)
+                    break
+                except RecordingError as error:
+                    ...  # R3: progress, cancel / window / cap checks, raise
+                    remaining = STOP_RETRY_MIN_INTERVAL - (now - attempt)
+                    if remaining > 0 and self._stop_cancel.wait(remaining):
+                        raise
+```
+
+- `now`는 포기 검사가 쓰는 실패 직후의 `_stop_clock()` 읽기다(`_registered`보다 먼저 읽힘).
+- 쉼은 `self._stop_cancel.wait`로만 하고, 시각은 `_stop_clock()`으로만 읽는다. 이 둘이 가상 시간 시험의 seam이다.
+- `remaining > 0`은 엄격하다. d = MIN이면 쉼 호출이 없다.
+- MIN = 0이면 쉼이 없어 R3 r4와 같다.
+- **상한 넘침:** 마지막으로 통과한 실패 뒤의 쉼은 `started + CAP`을 넘을 수 있다. 넘침은 MIN + d 이하다. 그동안 `stop_retry_left_s`는 0이다. 제품 경로는 쉼이 없어 R3와 같다.
+
+### 23.3 입력 분할
+
+| 축 | 값 | V 대표(가상 s) | R 대표(실시간) |
+|---|---|---|---|
+| F 실패 시도 길이 d | f1 긴 d ≥ MIN | 1.0 | 1.0 s 막힘 |
+| | f2 즉시 | 0 | ≈ 0 |
+| | f4 짧은 0 < d < MIN | 0.25 | 0.2 s 막힘 |
+| | f3 섞임 | 주기 (0, 0.25, 1.0) | — |
+| | 경계 | 0.5 / 0.4375 / 0.5625 | — |
+| P 진행 | p0 없음 / p1 창 안 한 번 / p2 매 실패 뒤 | 끝난 시도 수 기준 각본 | |
+| E 끝 | e1 k ≥ 2번째 성공 / e2 창 / e3 상한 / e4 쉼 중 취소 / e5 시도 중 취소(그 시도 실패) / e6 다른 오류 | e6 = `STORAGE_FAILED_PARTIAL_MEDIA_PRESERVED` | |
+| W 창 | w65 기본 / ws 작은 값 / w0 | | |
+| M 최소 간격 | m 양수(0.5, R04·L2는 3.0) / m0 | | |
+| C 부르는 곳 | `stop()` / `close()`(상태 RECORDING) | | |
+
+- **dyadic 값:** V의 모든 길이·창·상한·취소 시점은 0.0625의 배수인 dyadic 값이다. 그래서 가상 시계 덧셈이 정확하고, 기대는 `==`로, 창·상한의 `>=` 경계도 정확히 고정한다.
+
+### 23.4 분모
+
+- **Ω** = F 4 × P 3 × E 6 × W 3 × M 2 × C 2 = 864
+- **제외:**
+
+| ID | 규칙 | 근거 | 수(첫 규칙 기준) |
+|---|---|---|---|
+| X1 | e4 ∧ (f1 ∨ m0 ∨ w0) | 쉼이 없다 | 108 |
+| X2 | w0 ∧ (e1 ∨ e3) | 첫 실패에서 늘 포기한다 | 96 |
+| X3 | ¬w0 ∧ e2 ∧ p2 | 매 실패 뒤 진행이 창을 되감는다 | 32 |
+
+- **|F| = 628**
+- **V로 만들 수 없는 칸 20:** m0 ∧ f2 ∧ ¬w0 ∧ (e2 ∨ e3)
+  - 가상 시계가 멈춰 각본 끝에 닿는다.
+  - 실시간에서는 R3 r4의 바쁜 루프 자체다.
+  - 행을 두지 않는다. m0의 뜻은 V26이 고정한다.
+- **덮기(필수):**
+
+| ID | 기준 | 수 |
+|---|---|---|
+| K1 | 축마다 모든 값 | 21값 |
+| K2 | (F × E) 성립 쌍 | 23 |
+| K3 | (W × F) | 12 |
+| K4 | d 경계, 창·상한 `>=` 경계, 상한 넘침 | — |
+| K5 | 녹음 저장 경로·손실 행 | L1·L2, Ω 밖의 불변식 행 |
+| K6 | 독립 모델 생성 비교 | M01 |
+
+### 23.5 시험 계층(`tests/integration/test_desktop_stop_retry.py`, 새 파일)
+
+- 제안 r2의 `tests/unit/`에서 옮겼다. L 행이 실제 `Library`·SQLite·thread를 쓰므로 `integration` 표지다.
+
+**공통 가짜 `FakeRecording`**
+- `stop(health_extra)`는 각본의 i번째 `(d, 결과)`를 따른다. 결과는 ack, ack + 안에서 취소(공개 API `cancel_stop_retry()`), ok, err다.
+- 각본을 넘는 호출은 `ScriptEnd`(시험 전용 예외)를 낸다. 그래서 루프를 늘리는 변이도 멈추지 않고 실패한다.
+- `health_snapshot()`의 `storage_backlog.registered`는 **끝난 시도 수**로 각본을 따른다. 호출 수와 무관하다.
+- `note_stop_retry` 기록, `sources_released`, `join_writer` 횟수, `epochs = {}`, `session_id`를 둔다.
+- `DesktopRecorder(FakeLibrary(), factory)`에 `recording`만 꽂는다. `FakeLibrary.get_session().state`는 RECORDING이다.
+
+**V(가상 시간)**
+- `desktop._stop_clock`을 가상 시계로 바꾼다(0.0 시작). 가짜 `stop`이 시계를 d만큼 민다.
+- `recorder._stop_cancel`은 `FakeEvent`다.
+  - `wait(τ)`는 τ를 적고 시계를 τ만큼 민 뒤 거짓을 돌려준다.
+  - 각본의 "j번째 쉼 +x 취소"면 x만 밀고 깃발을 세운 뒤 참이다. 이미 서 있으면 참이다.
+
+**R(실시간)**
+- 실제 시계를 쓴다. `recorder._stop_cancel`은 `SpyEvent(threading.Event)`다. τ, 들어감과 나옴을 적고 실제 `wait`를 부른다.
+- 가짜 막힘은 다른 Event의 `wait(d)`다(CPU 0).
+- 취소는 다른 thread(`threading.Timer`)가 한다.
+
+**L(실제 저장)**
+- 실제 `Library`, 실제 `RecordingService`, 실제 `DesktopRecorder`를 쓴다. 두 트랙(mic, system loopback)이다.
+- 가짜 소스가 desktop 콜백으로 트랙마다 구별되는 10 ms block을 넣는다.
+- 정지 때 그 service 인스턴스의 `stop`을 감싼다. 처음 k번은 즉시 `WRITER_ACK_PENDING`을 내고 service는 부르지 않는다. 앞으로 생길 수 있는 즉시 실패 경로의 대역이다.
+
+**M(모델)**
+- 시험 파일 안에 §23.2 문장으로 쓴 시뮬레이터를 둔다. 구현을 import하지 않는다.
+- Hypothesis가 각본을 만든다. V harness 위 실제 `DesktopRecorder`의 관측과 `==`로 비교한다.
+
+### 23.6 V 행(CAND = B, MIN 0.5, CAP 120, W 65, C stop이 기본)
+
+공통 기대:
+- `note_stop_retry` 기록 = `[CAP, None]`
+- 실패 끝이면 그 `RecordingError` args이고 `capture_progress().ack_pending`이 참이다.
+- 성공 끝이면 ack가 거짓이고 `_control_mode == "ENDED"`다.
+
+보조 불변식(모든 V·M):
+- 이어진 이웃 시도: `시작_{k+1} − 시작_k = max(d_k, MIN)`
+- 쉼 인자 = `MIN − d_k`(양수일 때만)
+- 취소를 본 뒤 시도 0
+
+| 행 | 쌍 | 각본, P·W·CAP·M·C | 시도 시작 | 쉼 인자 | 끝 | BASE |
+|---|---|---|---|---|---|---|
+| V01 | f2·e1 | 0 ack ×3 → ok(0) | 0, .5, 1, 1.5 | .5 ×3 | ok 1.5 | FAIL |
+| V02 | f2·e2 | 0 ack 반복 | 0 … 65(131) | .5 ×130 | ACK 65.0 | FAIL |
+| V03 | f2·e3 | 0 ack 반복, p2 | 0 … 120(241) | .5 ×240 | ACK 120.0 | FAIL |
+| V04 | f2·e4 | 0 ack 반복, 쉼 #2 +.125 취소 | 0, .5, 1 | .5, .5, .5 | ACK 1.125, 취소 뒤 시도 0 | FAIL |
+| V05 | f2·e5 | 0 ack, 0 ack, 0 ack + 취소 | 0, .5, 1 | .5, .5 | ACK 1.0 | FAIL |
+| V06 | f2·e6 | 0 ack ×2 → err(0) | 0, .5, 1 | .5, .5 | err 1.0 | FAIL |
+| V07 | f1·e1 | 1 ack ×2 → ok(1) | 0, 1, 2 | — | ok 3.0 | PASS |
+| V08 | f1·e2 | 1 ack 반복, W 2.5 | 0, 1, 2 | — | ACK 3.0 | PASS |
+| V09 | f1·e3 | 1 ack 반복, p2, CAP 3.5 | 0, 1, 2, 3 | — | ACK 4.0 | PASS |
+| V10 | f1·e5 | 1 ack, 1 ack + 취소 | 0, 1 | — | ACK 2.0 | PASS |
+| V11 | f1·e6 | 1 ack → err(1) | 0, 1 | — | err 2.0 | PASS |
+| V12 | f4·e1 | .25 ack ×2 → ok(.25) | 0, .5, 1 | .25, .25 | ok 1.25 | FAIL |
+| V13 | f4·e2 | .25 ack 반복, W 1.75 | 0, .5, 1, 1.5 | .25 ×3 | ACK 1.75 | FAIL |
+| V14 | f4·e3 | .25 ack 반복, p2, CAP 1.25 | 0, .5, 1 | .25, .25 | ACK 1.25 | FAIL |
+| V15 | f4·e4 | .25 ack 반복, 쉼 #1 +.125 취소 | 0, .5 | .25, .25 | ACK .875, 취소 뒤 시도 0 | FAIL |
+| V16 | f4·e5 | .25 ack, .25 ack + 취소 | 0, .5 | .25 | ACK .75 | FAIL |
+| V17 | f4·e6 | .25 ack → err(.25) | 0, .5 | .25 | err .75 | FAIL |
+| V18 | f3·e1 | 0, .25, 1 ack → ok(0) | 0, .5, 1, 2 | .5, .25 | ok 2.0 | FAIL |
+| V19 | f3·e2 | (0, .25, 1) 반복, W 3.5 | 0, .5, 1, 2, 2.5, 3 | .5, .25, .5, .25 | ACK 4.0 | FAIL |
+| V20 | f3·e3 | (0, .25, 1) 반복, p2, CAP 2.5 | 0, .5, 1, 2, 2.5 | .5, .25, .5 | ACK 2.75 | FAIL |
+| V21 | f3·e4 | (0, .25, 1) 반복, 쉼 #2 +.125 취소 | 0, .5, 1, 2 | .5, .25, .5 | ACK 2.125, 취소 뒤 시도 0 | FAIL |
+| V22 | f3·e5 | 0, .25, 1 + 취소 | 0, .5, 1 | .5, .25 | ACK 2.0 | FAIL |
+| V23 | f3·e6 | 0, .25 ack → err(1) | 0, .5, 1 | .5, .25 | err 2.0 | FAIL |
+| V24 | f2·e2·p1 | 0 ack 반복, 셋째 실패 뒤 등록 1, W 2.0 | 0 … 3(7) | .5 ×6 | ACK 3.0 | FAIL |
+| V25 | 경계 | .5, .4375, .5625 ack → ok(0) | 0, .5, 1, 1.5625 | .0625 | ok 1.5625 | FAIL |
+| V26 | m0 | MIN 0, .25 ack 반복, W 1.0 | 0, .25, .5, .75 | — | ACK 1.0 | PASS |
+| V27 | C close | V18 각본, `close()` | V18 | V18 | 정상 반환, `join_writer` 1 | FAIL |
+| V28a~d | w0 × f1·f2·f3·f4 | 첫 시도 ack, W 0 | 0 | — | ACK 1.0 / 0 / 0 / .25 | PASS |
+| V29 | f2·e3 넘침 | 0 ack 반복, p2, CAP 1.25 | 0, .5, 1, 1.5 | .5 ×3 | ACK 1.5 | FAIL |
+
+- "반복" 각본은 기대 시도 수 + 2개이고, 그 뒤 `ScriptEnd`다.
+- BASE(R3 r4)는 가상 시계를 밀지 않는다. 그래서 반복 각본의 BASE는 `ScriptEnd`로 끝난다(FAIL).
+- 쉼 번호(#)는 0부터 센다.
+
+### 23.7 R 행(실시간, 효과)
+
+| 행 | 쌍 | 입력 | 단언 | BASE |
+|---|---|---|---|---|
+| R01 | f2·e2 | 즉시 ack, W 2.0 | 시도 thread의 `thread_time` 증분 ≤ 0.2 s | FAIL |
+| | | | 시도 수 ∈ [2, 6] | |
+| | | | 이웃 시작 간격 ≥ 0.48 | |
+| | | | 경과 ≥ 2.0 | |
+| | | | ACK, ack 참 | |
+| R02 | f4·e2 | 0.2 s 막힘 ack, W 1.5 | 쉼 ≥ 1회 | FAIL |
+| | | | 모든 τ_k ≤ MIN − (가짜 끝_k − 가짜 시작_k) + 1e-6 | |
+| | | | 이웃 시작 간격 ≥ 0.48 | |
+| | | | 경과 ≥ 1.5 | |
+| | | | ACK | |
+| R03 | f1·e1 | 1.0 s 막힘 ack ×2 → ok | 시도 3, 쉼 호출 0 | PASS |
+| | | | ok, ack 거짓, ENDED | |
+| | | | 경과 ≥ 2.0 | |
+| R04 | f2·e4 | 즉시 ack, M 3.0, Timer가 첫 시도 +0.3 s 취소 | 시도 1, 취소 뒤 시도 0 | FAIL |
+| | | | args `("WRITER_ACK_PENDING",)`, `ack_pending` 참 | |
+| | | | note `[x, None]`, t_call + CAP ≤ x ≤ 가짜 시작_1 + CAP | |
+| | | | 취소 → 끝 ≤ 1.0 s | |
+| R05 | f1·e5 | 1.0 s 막힘 ack, Timer +0.3 s 취소 | 시도 1, 쉼 호출 0, R04와 같은 결과 셋 | PASS |
+
+- 기록만(user property·측정 줄): 경과, 간격, τ, 지연
+
+### 23.8 L 행(녹음 저장 경로·손실, 실제 저장)
+
+| 행 | 입력 | 단언 | BASE |
+|---|---|---|---|
+| L1 | 두 트랙 × 50 block, 정지 때 즉시 실패 3회 → 실제 stop | 시도 4, 쉼 3회(각 0 < τ ≤ 0.5), 이웃 시작 간격 ≥ 0.48 | FAIL(쉼 0). 저장 단언은 PASS |
+| | | 결과 `FINALIZED`, `frame_count` = 받아들인 frame 합, ack 거짓 | |
+| | | 트랙마다 저장된 PCM(첫 sequence 순 chunk 이음) = 받아들인 block payload를 sequence 순으로 이은 것 | |
+| | | mic chunk에는 mic payload만, system에는 system만 | |
+| L2 | 같은 녹음, M 3.0, W 5.0, 정지의 모든 시도 즉시 실패 | 정지 thread가 첫 쉼 안에 있는 동안 다른 thread의 `capture_progress()`, `recording.health_snapshot()`, `observations()`가 모두 돌아온다(그 사이 SpyEvent 나옴 0: 쉼이 desktop `_lock`·recording `_gate`를 쥐지 않음) | FAIL(쉼이 없어 5 s 안에 쉼 진입 없음) |
+| | | `cancel_stop_retry()` → args `("WRITER_ACK_PENDING",)`, 시도 1, `ack_pending` 참, `stop_retry_left_s` None | |
+| | | 대역을 걷고 `recorder.stop()`을 다시 부르면 `FINALIZED` | |
+| | | 저장 PCM이 L1과 같은 단언을 만족한다(포기해도 원본 보존, 회복 경로 그대로) | |
+
+### 23.9 M01(Hypothesis, 가상 시간)
+
+| 항목 | 값 |
+|---|---|
+| 각본 | 1~12시도 |
+| d | {0, .0625, .125, .25, .4375, .5, .5625, .75, 1} |
+| 결과 | ack(가중 6), ack + 취소, ok, err |
+| 진행 | 시도마다 +0/+1 |
+| W | {0, .75, 1.5, 2.25, 65} |
+| CAP | {1.25, 2.5, 120} |
+| MIN | {0, .5} |
+| 쉼 중 취소 | 없음 또는 (j ∈ 0~3, +.0625·.125) |
+| C | stop·close |
+
+- **비교:** 시도 시작, 쉼 인자, 끝(결과 종류·code·시각), note 기록, `ack_pending`, `join_writer` 수를 모델과 `==`로 비교한다.
+- **설정:** `max_examples = 400`, `derandomize = True`, `deadline = None`, `database = None`
+- **기록:** 관측 칸 (F, E, W, P, M, C)의 수를 측정 줄로 남긴다. 칸 전수는 필수 아니다.
+- **bound 밖은 미검증이다:** 13시도 이상, 다른 d. 긴 이력은 V02·V03이 진다.
+
+### 23.10 대응표
+
+**(F × E) 23쌍**
+
+| | e1 | e2 | e3 | e4 | e5 | e6 |
+|---|---|---|---|---|---|---|
+| f1 | V07, R03 | V08 | V09 | 불가(X1) | V10, R05 | V11 |
+| f2 | V01 | V02, V24, R01 | V03, V29 | V04, R04 | V05 | V06 |
+| f3 | V18, V27 | V19 | V20 | V21 | V22 | V23 |
+| f4 | V12 | V13, R02 | V14 | V15 | V16 | V17 |
+
+**(W × F) 12쌍**
+
+| | f1 | f2 | f3 | f4 |
+|---|---|---|---|---|
+| w65 | V07, V09~V11 | V01~V06 | V18, V20~V23 | V12, V14~V17 |
+| ws | V08 | V24, R01 | V19 | V13, R02 |
+| w0 | V28a | V28b | V28c | V28d |
+
+**그 밖의 값**
+
+| 축 값 | 행 |
+|---|---|
+| p1 | V24 |
+| p2 | V03, V09, V14, V20, V29 |
+| m0 | V26 |
+| m 3.0 | R04, L2 |
+| C close | V27 |
+| d 경계 | V25 |
+| 창 `>=` | V02, V24 |
+| 상한 `>=` | V03, V14 |
+| 넘침 | V29 |
+| 저장 | L1, L2 |
+
+### 23.11 oracle과 벽시계 정책
+
+- **V·M:** 벽시계가 없다. 가상 시각의 손 literal(V)과 독립 모델(M)을 `==`로 비교한다.
+- **R·L의 벽시계 단언은 하한과 사건 순서만이다:**
+  - 경과 ≥ 창
+  - 간격 ≥ MIN − 0.02
+  - τ ≤ MIN − 가짜 경과(같은 단조 시계의 순서)
+- **상한은 둘뿐이다:**
+  - `thread_time` ≤ 0.2 s(CPU라 다른 프로세스 부하와 무관)
+  - R04 취소 → 끝 ≤ 1.0 s(B는 수 ms, `time.sleep` 변이는 2.7 s 이상)
+- **시도 수 상한:** 간격 하한에서 나온다(부하는 시도 수를 줄이기만 한다).
+
+### 23.12 변이(CAND 위, 정확히 한 번 편집, 지정 행만, LF)
+
+| ID | 변이 | 지정 행 |
+|---|---|---|
+| MS-1 | 쉼 제거(= R3 r4) | V01, R01 |
+| MS-2 | 쉼을 포기 검사 앞으로 | V28b, V02 |
+| MS-3 | `self._stop_cancel.wait(remaining)` → `time.sleep(remaining)`(깨움 없음) | V04, R04 |
+| MS-4 | 늘 MIN(안 A) | V07, R03 |
+| MS-5 | 간격을 `started`부터 | V18, R01 |
+| MS-6 | 쉼 중 취소에 한 번 더 시도 | V04, R04 |
+| MS-7 | 짧으면 MIN 통째로 | V12, R02 |
+| MS-8 | 쉼 중 취소에 `break` | V04, R04 |
+| MS-9 | `remaining > 0` → `>= 0` | V25 |
+
+- **KILLED:** 지정 행 가운데 하나 이상이 단언에서 실패해야 KILLED다.
+- **M01·L:** 기록만 한다.
+
+### 23.13 실행 계획(L35, 한 번에 하나, 반복마다 시작 직전 RAM·commit ≥ 6 GB)
+
+- **실행 tree:** `git archive 42e23f41`(core.autocrlf=false) + R3 r4 후보 8파일(`candidate-600d831c-merge`, sha 단언) + 이 단위 3파일
+- **BASE:** 같은 tree에서 `desktop.py`만 R3 r4 `d1a4ffa0`
+- **새 모듈:**
+  - BASE 1회 LF: 기대 열과 대조
+  - CAND LF 1회 · CRLF 1회
+  - CAND 반복 3회 LF: 시간 민감 판정
+- **변이 9:** 지정 행만, 한 묶음
+- **R3 desktop 회귀:**
+  - `test_seal_backpressure.py`의 R3F-3·3b·3c·3d·3e: 측정 줄의 시도 수·`cancel_to_end_s`·결과를 R3 r4 기록과 비교
+  - `tests/ui/test_capture_start_ui.py` 모듈
+  - R3 변이 가운데 desktop 대상
+- **정적 검사:** ruff check·format, mypy `src/recoryn`
+- **HEAVY:** desktop을 쓰는 27모듈 전체는 이 단위에서 돌지 않는다. root 승인이나 공개 생성기 몫이다.
+
+### 23.14 결과(작성자 pB, 이 PC)
+
+- **봉인:** §23.1~23.13은 `build/def-desktop-retry-spin/impl/case-space.md` `6b414608`이다(봉인본에서는 §22.1~22.13이고, 공개 때 절 번호만 23으로 바꿨다). 2026-12-24T14:07:09Z, 시험·제품 편집 전에 봉인했다.
+- **봉인 뒤 추록**(`impl/r2/case-space-addenda.md`):
+  - AD-1·AD-8: M01 관측 칸 셈 방식, 판정 무관
+  - AD-2·AD-3·AD-9: 운영과 기준
+  - AD-4: X4(w0 ∧ f3)를 제외해 **\|F\| = 592**, (W × F) 11쌍. V28c는 V28b와 같은 중복 행
+  - AD-5: 간격 하한을 `MIN − 0.02 − 2 × time.get_clock_info("monotonic").resolution`으로
+  - AD-6: R02의 τ를 진입 때 끝난 시도로 짝지음
+  - AD-7: r1 메모리 범위 정정
+
+**r1**(`git archive 42e23f41` + R3 r4 공개 파일 8 + 이 단위 3파일, 시험 `cab4444c`)
+
+| 실행 | 결과 |
+|---|---|
+| BASE(R3 `desktop.py`) 새 모듈 | 28 failed · 12 passed. 40 node 모두 §23.6~23.8의 BASE 열과 같다 |
+| | L1은 저장 단언을 모두 통과한 뒤 "쉼 3회"에서 실패한다(0회) |
+| CAND LF 1, CRLF 1, LF ×3 | 다섯 번 모두 40 passed(11.9~12.4 s) |
+| 측정(다섯 번) | R01: 시도 5, `thread_time` 0.0 s, 경과 2.026~2.047 s |
+| | R02: τ 0.2845~0.2999 s(가짜 시도 0.200~0.215 s) |
+| | R04: 취소 → 끝 0.0001 s |
+| | L1: 두 트랙 50/50 block 저장 일치 |
+| | 이웃 시작 간격 최소 0.4994 s |
+| M01 | 400예가 모델과 같다 |
+| 변이 MS-1~MS-9 | **9/9 KILLED**(지정 행이 모두 단언에서 실패). M01도 돌린 8개(MS-3 제외)에서 모두 실패 |
+| R3 회귀 `test_seal_backpressure.py -k r3f_3` | CAND·BASE 5 passed |
+| | 시도 수 4·3·4·1·2와 오류가 BASE, R3 기록과 같다 |
+| | 3d `cancel_to_end_s` 3.002 s(BASE 3.004) |
+| UI `tests/ui/test_capture_start_ui.py` | CAND·BASE 493 passed |
+| R3 변이 MF4~MF9(CAND 위에 적용) | 6/6 KILLED |
+| 정적 | ruff check·format(283파일), mypy `src/recoryn scripts packaging`(103파일) 통과 |
+| L35(AD-7) | 26반복(24실행) 시작 직전 RAM 10.30~13.11 GB · commit 6.07~9.03 GB. 거부와 재실행은 AD-3. HEAVY 0 |
+
+**r2**(`git archive dd16430c`(R3 공개 `4eea3ec` + CI-TIMING-06-FIX) + 이 단위 3파일, 시험 `c9095f56`, 제품 `03f946a8` 그대로)
+
+| 실행 | 결과 |
+|---|---|
+| CAND LF, CRLF | 둘 다 40 passed(12.25·12.26 s) |
+| | 하한 `GAP_FLOOR` 0.48(3.13.1 QPC) |
+| | 측정 간격 최소: R01 0.5001·0.5061, R02 0.507, L1 0.5056 |
+| | R02 짝 `[1, 2, 3]`, τ 0.2854~0.2997 |
+| BASE 새 모듈 | 28 failed · 12 passed. BASE 열과 40/40 같다 |
+| 바뀐 행의 변이(MS-1 R01, MS-4 R03, MS-5 R01, MS-7 R02) | 4/4 KILLED |
+| | MS-7은 R02의 진입 짝에서 τ 0.5 > 0.5 − 0.205로 실패 |
+| 시계 probe(`tools/probe_clock.py`, pytest 없이 실제 `DesktopRecorder.stop()` 재시도) | **CPython 3.11.15**: `GetTickCount64()` 0.015625 s, 바닥 0.44875 |
+| | 즉시 실패 간격 48개 최소 **0.500**(값은 500·515·516 ms뿐, 바닥 아래 0, 0.48 아래 0) |
+| | 0.2 s 시도의 쉼 12개 진입 짝 위반 0 |
+| | **3.13.1**: QPC 1e-7, 바닥 0.48, 최소 0.5005, 위반 0 |
+| L35 | r2 7실행 시작 직전 RAM 17.34~17.66 GB · commit 7.18~7.37 GB. HEAVY 0 |
+
+### 23.15 남는 것
+
+- desktop을 쓰는 27모듈 전체(HEAVY)는 돌지 않았다. root 승인이나 공개 생성기 몫이다.
+- **3.11에서 새 모듈 전체는 돌지 않았다:** 이 PC에 3.11용 hypothesis wheel이 없고 네트워크는 금지다. 3.11 근거는 판독(30 tick = 0.46875 ≥ 바닥 0.44875)과 위 probe다. 원격 CI 3.11 첫 실행이 최종 증거다.
+- 실장비·배터리는 확인하지 않았다.
+- 바쁜 루프의 SQL·`_gate` 경합은 측정하지 않았다. 이 단위 뒤에는 즉시 실패 경로에서도 시도가 초당 2회 이하다.
+- R1 경계(§21.5)는 그대로다. 절 번호는 DEF-G15-R1(`39a50dee`)이 §22로 먼저 공개되어 23이다(판정 r3 O-3, 판정 r4). 시험 파일 `tests/integration/test_desktop_stop_retry.py`의 docstring·주석이 가리키는 §22와 §22.x(22.2·22.6·22.8·22.9·22.11)는 이 절 §23과 §23.x다. 이 절의 r1·r2 실행은 R1이 없는 tree(`42e23f41` + R3 r4, `dd16430c`)에서 했다. 공개 부모 `0014f646` tree(R1의 건강 thread, TEST-QT-LIFETIME-02의 conftest 포함)에서는 root가 공개 전에 이 절의 시험 모듈과 `test_desktop_independent.py`를 가볍게 돌렸다(Python 3.13.1, 69 passed, `build/def-desktop-retry-spin/root-exact-run/run.log` `a26cfd03`). Python 3.11과 전체 suite의 첫 실행은 이 commit의 CI다.
