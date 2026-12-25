@@ -3986,3 +3986,137 @@ def _legacy_expected(component: str) -> _Shape:
         "version": version,
         "objects": sorted(_objects(text), key=lambda obj: (obj["name"], obj["kind"])),
     }
+
+
+# G09a a-1 (decision D-6): which physical user_version a store may open, judged only from the
+# facts that store read on its own connection. Pure: no I/O, no admission, no ownership. A
+# store without a verified g09.management registry (ABSENT) keeps the old 0/1 guards and never
+# opens physical 2; a store with verified registry facts (REGISTERED) opens only physical 2.
+# Wiring this into the constructors and the owner's expected_version is a-2.
+_FORMAT_OPEN_VERSIONS: dict[tuple[str, str], tuple[int, ...]] = {
+    ("library", "ABSENT"): (0, 1),
+    ("jobs", "ABSENT"): (0, 1),
+    ("content", "ABSENT"): (1,),
+    ("security", "ABSENT"): (0, 1),
+    ("library", "REGISTERED"): (2,),
+    ("jobs", "REGISTERED"): (2,),
+    ("content", "REGISTERED"): (2,),
+    ("security", "REGISTERED"): (2,),
+}
+
+
+def _format_open_versions(role: str, registry: str) -> tuple[int, ...]:
+    """The physical versions a store role may open, given its registry fact (D-6)."""
+    if type(role) is not str or type(registry) is not str:
+        raise ValueError("INVALID_FORMAT_INPUT")
+    try:
+        return _FORMAT_OPEN_VERSIONS[(role, registry)]
+    except KeyError:
+        raise ValueError("INVALID_FORMAT_INPUT") from None
+
+
+# G09a a-1: the named G1U source policy (assembled norm 2.2, "G1U B" paragraph). One row per
+# named family: (family, physical versions, target profile or None). A family with CONS2 moves
+# explicitly to the same layout plus consent (and its supported cost); G1U plus cost without
+# CONS2 is unsupported. The policy is the same for the untyped and the observed typed grants
+# variant; it is a schema fact only and grants no migration, consent, cost or deletion right.
+_G1U_NAMED_POLICY: tuple[tuple[str, tuple[int, ...], str | None], ...] = (
+    ("G1U_ONLY", (0, 1), "F2_S_CONS"),
+    ("L_G1U_ONLY", (1,), "F2_L_CONS"),
+    ("LJ_G1U_ONLY", (1,), "F2_LJ_CONS"),
+    ("LC_G1U_ONLY", (1,), "F2_LC_CONS"),
+    ("LJC_G1U_ONLY", (1,), "F2_LJC_CONS"),
+    ("G1U_CONS2", (0, 1), "F2_S_CONS"),
+    ("L_G1U_CONS2", (1,), "F2_L_CONS"),
+    ("LJ_G1U_CONS2", (1,), "F2_LJ_CONS"),
+    ("LC_G1U_CONS2", (1,), "F2_LC_CONS"),
+    ("LJC_G1U_CONS2", (1,), "F2_LJC_CONS"),
+    ("G1U_CONS2_COST1", (0, 1), "F2_S_CONS_COST1"),
+    ("L_G1U_CONS2_COST1", (1,), "F2_L_CONS_COST1"),
+    ("LJ_G1U_CONS2_COST1", (1,), "F2_LJ_CONS_COST1"),
+    ("LC_G1U_CONS2_COST1", (1,), "F2_LC_CONS_COST1"),
+    ("LJC_G1U_CONS2_COST1", (1,), "F2_LJC_CONS_COST1"),
+    ("G1U_CONS2_COST2", (0, 1), "F2_S_CONS_COST2"),
+    ("L_G1U_CONS2_COST2", (1,), "F2_L_CONS_COST2"),
+    ("LJ_G1U_CONS2_COST2", (1,), "F2_LJ_CONS_COST2"),
+    ("LC_G1U_CONS2_COST2", (1,), "F2_LC_CONS_COST2"),
+    ("LJC_G1U_CONS2_COST2", (1,), "F2_LJC_CONS_COST2"),
+    ("G1U_COST1", (0, 1), None),
+    ("L_G1U_COST1", (1,), None),
+    ("LJ_G1U_COST1", (1,), None),
+    ("LC_G1U_COST1", (1,), None),
+    ("LJC_G1U_COST1", (1,), None),
+    ("G1U_COST2", (0, 1), None),
+    ("L_G1U_COST2", (1,), None),
+    ("LJ_G1U_COST2", (1,), None),
+    ("LC_G1U_COST2", (1,), None),
+    ("LJC_G1U_COST2", (1,), None),
+)
+
+
+@_mc_dataclass(frozen=True, slots=True)
+class _NamedLegacyPolicy:
+    """The policy of one named G1U family at one physical version; facts, not authority."""
+
+    source_family: str
+    physical_versions: tuple[int, ...]
+    explicit_migration_supported: bool
+    target_profile: str | None
+    old_grant_transferred: bool
+    fresh_execution_explicit_consent_required: bool
+    existing_consent_cost_history_and_debt_preserved: bool
+
+
+def _g1u_named_policy(source_family: str, physical_version: int) -> _NamedLegacyPolicy | None:
+    """The named G1U policy, or None for an unknown family or an unnamed physical version."""
+    if type(source_family) is not str or type(physical_version) is not int:
+        raise ValueError("INVALID_POLICY_INPUT")
+    for family, versions, target in _G1U_NAMED_POLICY:
+        if family != source_family:
+            continue
+        if physical_version not in versions:
+            return None
+        # Old grants are never copied; a new execution needs fresh explicit consent; the
+        # existing consent/cost history, UNKNOWN exposure and debt stay as they are.
+        return _NamedLegacyPolicy(family, versions, target is not None, target, False, True, True)
+    return None
+
+
+def _verify_record_context(
+    record: RecordDocument, *, plan: PlanDocument, prior: RecordDocument | None
+) -> None:
+    """The RECORD rules that need its plan and predecessor (management wire NULL table).
+
+    POST credits exactly the planned E of that DB; APPLY leaves restore_effect NULL and
+    ROLLBACK names one; record q>0 carries the exact digest of record q-1. Pure and I/O-free.
+    Binding plan_digest to the plan bytes is the migration journal's (a-3), not checked here.
+    """
+    if type(record) is not RecordDocument or type(plan) is not PlanDocument:
+        raise _mb_bad()
+    if prior is not None and type(prior) is not RecordDocument:
+        raise _mb_bad()
+    if record.operation_id != plan.operation_id:
+        raise _mb_bad()
+    if [target.db_id for target in record.targets] != [target.db_id for target in plan.targets]:
+        raise _mb_bad()
+    planned = {target.db_id: target.target_epoch for target in plan.targets}
+    for target in record.targets:
+        if target.source_cut == "POST" and target.credited_epoch != planned[target.db_id]:
+            raise _mb_bad()
+        if plan.kind == "APPLY":
+            if target.restore_effect is not None:
+                raise _mb_bad()
+        elif target.restore_effect is None:
+            raise _mb_bad()
+    if record.sequence == 0:
+        if prior is not None:
+            raise _mb_bad()
+        return
+    if (
+        prior is None
+        or prior.sequence != record.sequence - 1
+        or prior.operation_id != record.operation_id
+        or prior.plan_digest != record.plan_digest
+        or record.prior_digest != _shape_sha256(_mr_encode_record(prior)).hexdigest()
+    ):
+        raise _mb_bad()

@@ -2573,3 +2573,79 @@ formal `G09a-X-G1U-01`~`07` 대응은 D28-AM0 7항이 정본이다. 시험에서
 ### a-1과의 관계(판정 D-10)
 
 G-P09a a-1(`schema.py`의 형식 판정)은 409의 줄 근거에 기대지 않는다. a-1이 쓰는 것은 408~409의 DDL 규범 문장과 versioned fixture `tests/fixtures/g09_schema_v1.json`이다. 위 표대로 근거 DDL도 바뀌지 않았다.
+
+## G09a a-1: 형식 판정·G1U 명명 정책·RECORD 문맥 검사
+
+### AM-1(규범 개정, append 전용): storage→schema 단방향 의존
+
+조립안 §3의 의존 문장(schema→stdlib, maintenance 타입→schema, migration→schema/coordination/maintenance 타입, app facade→실제 store/security/migration)에 storage→schema 단방향을 더한다(G-P09a 계약 판정 D-6 ①).
+- store가 자기 연결에서 읽은 사실로 schema의 순수 형식 판정을 부르는 방향만 허용한다. 호출부는 a-2다.
+- schema→storage 의존은 계속 0이다. a-1 시점에 schema를 import하는 storage 모듈은 0이다.
+
+### 범위·BASE·소유
+
+- BASE는 main `42e23f4`다. 계약은 G-P09a 계약 r3, 추록 A1·r2, 판정 r1~r8(`build/g-p09a-contract/decisions-r1.json`~`decisions-r8.json`)다.
+- 경우의 수 봉인은 `build/g-p09a/a1/case-space.md`와 추록 r1~r3다.
+- a-1 행은 88이다(계약 r3 배분). SC 12·FP 8·CAW 26·CAN 14의 60행은 기존 node를 그대로 쓴다(증분 0). 새 행은 28이다: CAN-08·13·14·15, G1U 7, H 17.
+- 제품 변경은 `schema.py`에 private 순수 함수 셋을 더한 것뿐이다. I/O, 권위, 입장, 소유 변경은 0이다.
+- 공개 inspector(P1), store 생성자 연결(a-2), migration·journal(a-3)은 이 절의 범위 밖이다.
+
+### 제품 함수
+
+1. **`_format_open_versions(role, registry)`(판정 D-6).** store가 자기 연결에서 읽은 사실만으로 열 수 있는 물리 version을 낸다.
+   - registry ABSENT: library (0, 1), jobs (0, 1), content (1,), security (0, 1)
+   - registry REGISTERED: 모두 (2,)
+   - 그 밖의 입력은 `ValueError("INVALID_FORMAT_INPUT")`이다.
+   - 물리 2는 등록된 registry가 있을 때만 열린다. 구버전 0/1 guard는 형식 2를 열지 않는다.
+2. **`_g1u_named_policy(source_family, physical_version)`(조립안 §2.2 G1U B안).** named family 30개의 정책 표다.
+   - 지원 20 family는 versioned golden `G1U_named_source_target_policy`와 같은 target이다.
+   - CONS2 없는 G1U+cost 10 family는 `explicit_migration_supported=False`, target None이다.
+   - 물리 version은 standalone S가 0·1, L·LJ·LC·LJC 계열이 1이다. 그 밖의 version과 모르는 family는 None이다.
+   - 모든 정책은 옛 grant 복사 0, 새 실행의 명시 재동의 필요, 기존 consent·비용 이력·UNKNOWN 노출·부채 보존이다.
+   - 정책은 schema 사실이며 이행·동의·비용·삭제 권위를 주지 않는다. 무타입·L 계열 G1U DB를 이 family로 분류하는 일은 이 절의 범위 밖이다.
+3. **`_verify_record_context(record, *, plan, prior)`(조립안 §4 NULL 표).** D12가 보류한 RECORD 규칙 넷을 plan과 앞 record에 비춰 검사한다.
+   - POST의 `credited_epoch`는 그 DB의 계획 E와 같아야 한다.
+   - APPLY는 `restore_effect`가 NULL이고, ROLLBACK은 값이 있어야 한다.
+   - sequence q>0이면 정확한 q−1 record digest(관리 wire canonical bytes의 SHA-256)를 지녀야 한다.
+   - 위반은 `SchemaWireError("MALFORMED")`다. plan_digest와 plan bytes의 결속은 a-3 몫이다.
+
+### 행과 oracle
+
+- **H 17(`test_handoff_case`).** 계획 정본 218행의 이름을 손 입력과 손 기대로 고정했다.
+  - 분류 행 15는 기존 private 분류기 `_inspect_schema_with_legacy_jobs`를 읽기 전용 연결로 부른다. 각 행은 결과 tuple(kind·reason·물리 version·profile·component의 이름·version·FP·pointer)을 단언한다.
+  - 함께 단언하는 것: source bytes 불변, 곁 파일 0, 쓰기 시도 0, I/O 0.
+  - 음성 짝은 source-backed DDL literal의 한 곳만 바꾼다.
+  - H06(content만)과 H22(journal 없는 부분 표)의 기대는 `None`(미기술, profile 없음, 입장 0)이다. 이를 닫힌 INVALID로 바꾸는 전체 닫힘은 전체 검사 단위의 몫이다.
+  - H16은 `_format_open_versions` 8칸 전수와 잘못된 입력 셋이다. H19는 기존 `deletion_history.HistoryEntry`의 최대 세대 규칙과 `advance`의 낮춤 거부다.
+- **G1U 7(`test_named_legacy_profile_policy`).** 기대는 §10.2 1229~1235행의 손 literal이다.
+  - golden 정책 20행과 행마다 대조한다.
+  - `C0_CREATE_repair 0`은 정책 호출의 I/O 0으로 관측한다. 실제 이행의 CREATE·repair 0은 a-3이 회귀로 확인한다.
+- **CAN-08·13·14·15(`test_management_tagged_null`).** versioned hand6 PLAN과 CAN-03 정상 짝에서 손 literal 값만 바꾼다.
+  - 각 음성은 단일 decode를 통과한 문서를 문맥 검사만 거부함을 단언한다.
+  - CAN-13의 정본 입력(prior NULL)은 단일 decode가 이미 거부한다. 그래서 기록으로만 두고, 목표 검출은 다른 hex64 digest와 sequence 2 prior다.
+- **문맥 검사의 나머지 규칙(분모 밖 8 node, `test_management_record_context_rules`).** 타입 둘(record·plan 자리의 다른 문서), plan 소속 둘(operation_id, target db_id 목록), 사슬 넷(sequence 0의 prior, prior의 operation_id·plan_digest, prior가 record가 아님)마다 단일 decode를 통과하는 음성이 하나씩 있고, 완전한 정상 짝을 함께 단언한다. 사슬 검사는 다른 operation의 record를 이어 붙이는 것을 막는다.
+- **분모 밖 감사 셋.** 손 literal 해시, 행 ID, G1U 90칸 손 규칙과 golden의 일치, CAN 4행이 D12 보류 목록의 CAN과 같음, 문맥 규칙 8개의 이름을 고정한다.
+
+### 기존 시험의 결속 적응
+
+- **D18 native fixture.** `tests/fixtures/g09_inventory_native_memory_literals_v1.json`에 `schema.py` 재결속 기록 하나를 더했다.
+  - 좌표 5개와 보존 위치 6개는 바뀌지 않는다.
+  - 시험은 이 직전 fixture를 bytes 그대로 되살려 이력 사슬을 잇는다.
+- **선택 범위 감사.** property 감사의 허용 node 합집합에 a-1 node 39개를 더했다.
+- 둘 다 입력·손 기대·분모를 바꾸지 않는다.
+
+### 작성자 게이트 결과와 비작성자 재확인(R1 CHANGES_REQUESTED → R2 ACCEPTABLE)
+
+- 새 행·문맥 규칙·감사와 기존 CAN 53 node가 LF·CRLF 각각 통과했다(`-W error::ResourceWarning`). BASE 제품 위에서는 새 제품이 필요한 21 node가 실패했다.
+- schema 의존 네 모듈 1169 node가 LF·CRLF 각각 통과했다(같은 경고 설정).
+- 정적 검사(ruff, format, mypy)를 통과했다.
+- `recoryn.schema` import 비용은 BASE와 측정 잡음 안에서 같았다.
+- 단일 결함 변이 23개는 모두 목표 단언으로 검출됐다. 그중 하나(L 계열 물리 0 허용)는 formal 행이 아니라 감사 node가 잡았다. 문맥 검사의 타입·db_id 검사를 지운 변이 셋은 닫힌 오류 대신 다른 예외가 새어 나와 오류 타입 단언에서 잡혔다.
+- U2 공개 경로 시험 18파일(하한) 회귀는 별도 기록이다.
+- 비작성자 재확인 R2는 ACCEPTABLE이며, 이는 같은 모델의 D06 비작성자 검토이고 최종 승인이 아니다([G-P09a a-1 검토](../reviews/g-p09a-a1-review.md)).
+
+### 미검증·남은 gate
+
+- 정확 tree 전체 suite·coverage7·offline wheel·원격 CI(3.11·3.13)와 공개
+- 무타입·L 계열 G1U DB의 실제 분류, `None`의 전체 닫힘, store 생성자 연결(a-2), plan_digest 결속과 실제 이행(a-3)
+- 실사용자 DB와 장치

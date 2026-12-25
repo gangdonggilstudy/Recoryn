@@ -413,6 +413,40 @@ def _private_legacy_g1u_nodes():
     } | {base + "test_private_legacy_g1u_literal_audit"}
 
 
+def _a1_nodes():
+    base = "tests/unit/test_schema_catalog.py::"
+    handoff = (1, 2, 3, 5, 6, 7, 8, 9, 10, 12, 15, 16, 17, 18, 19, 20, 22)
+    return (
+        {base + "test_handoff_case[G09-H-" + str(n).zfill(2) + "]" for n in handoff}
+        | {
+            base + "test_named_legacy_profile_policy[G09a-X-G1U-0" + str(n) + "]"
+            for n in range(1, 8)
+        }
+        | {
+            base + "test_management_tagged_null[G09a-X-CAN-" + n + "]"
+            for n in ("08", "13", "14", "15")
+        }
+        | {
+            base + "test_management_record_context_rules[" + label + "]"
+            for label in (
+                "R0-record-is-plan",
+                "R0-plan-is-record",
+                "R1-plan-operation-differs",
+                "R1-plan-db-differs",
+                "R4-sequence0-with-prior",
+                "R4-prior-other-operation",
+                "R4-prior-other-plan-digest",
+                "R4-prior-not-a-record",
+            )
+        }
+        | {
+            base + "test_handoff_case_literal_audit",
+            base + "test_named_legacy_profile_policy_literal_audit",
+            base + "test_management_tagged_null_context_literal_audit",
+        }
+    )
+
+
 def test_management_wire_selected_scope(request):
     own = (
         "tests/unit/test_schema_catalog.py::",
@@ -440,6 +474,7 @@ def test_management_wire_selected_scope(request):
         | _private_legacy_security_nodes()
         | _private_legacy_lcprefix_nodes()
         | _private_legacy_g1u_nodes()
+        | _a1_nodes()
     )
     assert not any(
         item.get_closest_marker("skip") or item.get_closest_marker("xfail")

@@ -458,6 +458,144 @@ _WIRE_FIXTURE = _wire_data()
 _WIRE_CAW = _WIRE_FIXTURE["caw"]
 _WIRE_CAN = _WIRE_FIXTURE["can"]
 
+# G09a a-1 (SD-1, SD-5): the four D12-deferred CAN rows. Their rules need the plan and the
+# previous record, so each row checks one single-decode-valid document against its context.
+# Inputs derive from the versioned hand6 PLAN and the CAN-03 complete POST counterpart; every
+# edited value below is a hand literal, and digests are computed by the test with hashlib.
+_A1_CAN_ROWS = [
+    {
+        "id": "G09a-X-CAN-08",
+        "context": "CREDIT",
+        "plan": {"kind": "APPLY", "target_epoch": 7},
+        "positive": {"credited_epoch": 7, "source_epoch": 7},
+        "negatives": {"credited_6": {"credited_epoch": 6, "source_epoch": 7}},
+        "oracle": "POST_CREDIT_MUST_EQUAL_PLANNED_E_NOT_ANY_POSITIVE",
+    },
+    {
+        "id": "G09a-X-CAN-13",
+        "context": "CHAIN",
+        "plan": {"kind": "APPLY", "target_epoch": 1},
+        "positive": {"sequence": 1, "prior": "SEQUENCE0", "prior_digest": "EXACT"},
+        "negatives": {
+            "null_prior_digest": {"sequence": 1, "prior": "SEQUENCE0", "prior_digest": None},
+            "other_hex64": {"sequence": 1, "prior": "SEQUENCE0", "prior_digest": "9" * 64},
+            "prior_sequence_2": {"sequence": 1, "prior": "SEQUENCE2", "prior_digest": "EXACT"},
+        },
+        "oracle": "NEXT_RECORD_REQUIRES_EXACT_PREDECESSOR_DIGEST",
+    },
+    {
+        "id": "G09a-X-CAN-14",
+        "context": "EFFECT",
+        "plan": {"kind": "APPLY", "target_epoch": 1},
+        "positive": {"restore_effect": None},
+        "negatives": {"backup_returned": {"restore_effect": "BACKUP_RETURNED"}},
+        "oracle": "APPLY_EFFECT_MUST_BE_NULL",
+    },
+    {
+        "id": "G09a-X-CAN-15",
+        "context": "EFFECT",
+        "plan": {"kind": "ROLLBACK", "target_epoch": 1},
+        "positive": {"restore_effect": "INTENT_RECORDED"},
+        "negatives": {"null_effect": {"restore_effect": None}},
+        "oracle": "ROLLBACK_REQUIRES_CLOSED_EFFECT_VALUE",
+    },
+]
+# The one negative a single decode already refuses (sequence 1 with a NULL prior_digest);
+# it stays as a record only and is not the target detection of the context check.
+_A1_CAN_SINGLE_DECODE_REFUSALS = {("G09a-X-CAN-13", "null_prior_digest")}
+# a-1 r2 (RA1-01): the context check's type, plan-membership and chain rules (seal rules 0, 1
+# and 4), one single-decode-valid negative each, with complete normal counterparts. Local nodes,
+# outside the 88-row denominator.
+_A1_CONTEXT_RULES = [
+    {"label": "R0-record-is-plan", "case": "RECORD_IS_PLAN"},
+    {"label": "R0-plan-is-record", "case": "PLAN_IS_RECORD"},
+    {"label": "R1-plan-operation-differs", "case": "PLAN_OPERATION", "value": "c" * 32},
+    {"label": "R1-plan-db-differs", "case": "PLAN_DB", "value": "8" * 32},
+    {"label": "R4-sequence0-with-prior", "case": "SEQUENCE0_PRIOR"},
+    {"label": "R4-prior-other-operation", "case": "PRIOR_OPERATION", "value": "d" * 32},
+    {"label": "R4-prior-other-plan-digest", "case": "PRIOR_PLAN_DIGEST", "value": "c" * 64},
+    {"label": "R4-prior-not-a-record", "case": "PRIOR_IS_PLAN"},
+]
+_A1_CAN_ROLLBACK_REVERSES = "9" * 32
+
+
+def _a1_canonical(value):
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+
+
+def _a1_can_plan(spec):
+    plan = json.loads(_WIRE_FIXTURE["hand6"]["PLAN"]["raw_utf8"])
+    target = plan["targets"][0]
+    target["target_epoch"] = spec["target_epoch"]
+    target["post_contract"]["pointer"]["epoch"] = spec["target_epoch"]
+    if spec["kind"] == "ROLLBACK":
+        plan["kind"] = "ROLLBACK"
+        plan["reverses_operation_id"] = _A1_CAN_ROLLBACK_REVERSES
+    return _a1_canonical(plan)
+
+
+def _a1_can_post_record():
+    (row,) = [r for r in _WIRE_CAN if r["id"] == "G09a-X-CAN-03"]
+    return json.loads(row["positive_raw"])
+
+
+def _a1_can_record(row, values):
+    """One record raw for a row, and its prior raw (or None)."""
+    record = _a1_can_post_record()
+    target = record["targets"][0]
+    prior = None
+    if row["context"] == "CREDIT":
+        target["credited_epoch"] = values["credited_epoch"]
+        target["source_pointer"]["epoch"] = values["source_epoch"]
+    elif row["context"] == "EFFECT":
+        target["restore_effect"] = values["restore_effect"]
+    else:
+        prior_doc = _a1_can_post_record()
+        if values["prior"] == "SEQUENCE2":
+            prior_doc["sequence"] = 2
+            prior_doc["prior_digest"] = "c" * 64
+        prior = _a1_canonical(prior_doc)
+        record["sequence"] = values["sequence"]
+        record["prior_digest"] = (
+            hashlib.sha256(prior).hexdigest()
+            if values["prior_digest"] == "EXACT"
+            else values["prior_digest"]
+        )
+    return _a1_canonical(record), prior
+
+
+def _a1_can_context_case(row):
+    """G09a a-1: CAN-08/13/14/15 against the real plan/predecessor context check."""
+    record_kind = s.ManagementObjectKind.RECORD
+    with _management_no_io([]):
+        plan = s.decode_management(_a1_can_plan(row["plan"]), kind=s.ManagementObjectKind.PLAN)
+        assert plan.kind == row["plan"]["kind"]
+        assert plan.targets[0].target_epoch == row["plan"]["target_epoch"]
+        raw, prior_raw = _a1_can_record(row, row["positive"])
+        record = s.decode_management(raw, kind=record_kind)
+        assert s.encode_management(record) == raw
+        prior = None if prior_raw is None else s.decode_management(prior_raw, kind=record_kind)
+        assert s._verify_record_context(record, plan=plan, prior=prior) is None, (
+            "CONTEXT_COMPLETE_NORMAL_COUNTERPART_MUST_PASS"
+        )
+        for label, values in row["negatives"].items():
+            raw, prior_raw = _a1_can_record(row, values)
+            single, error = _wire_capture(
+                lambda raw=raw: s.decode_management(raw, kind=record_kind)
+            )
+            if (row["id"], label) in _A1_CAN_SINGLE_DECODE_REFUSALS:
+                _wire_closed(error, "CAN13_NULL_PRIOR_IS_A_SINGLE_DECODE_REFUSAL")
+                continue
+            assert error is None, "CONTEXT_NEGATIVE_MUST_PASS_SINGLE_DECODE:" + label
+            prior = None if prior_raw is None else s.decode_management(prior_raw, kind=record_kind)
+            _, error = _wire_capture(
+                lambda single=single, prior=prior: s._verify_record_context(
+                    single, plan=plan, prior=prior
+                )
+            )
+            _wire_closed(error, row["oracle"] + ":" + label)
+            assert error.__cause__ is None and error.__context__ is None
+
 
 def _wire_plain(value):
     if dataclasses.is_dataclass(value):
@@ -537,8 +675,13 @@ def test_management_wire_types(row, tmp_path, monkeypatch):
         ), "CAW12_ACTUAL_DIGEST63_GUARD_REACHED"
 
 
-@pytest.mark.parametrize("row", _WIRE_CAN, ids=[row["id"] for row in _WIRE_CAN])
+@pytest.mark.parametrize(
+    "row", _WIRE_CAN + _A1_CAN_ROWS, ids=[row["id"] for row in _WIRE_CAN + _A1_CAN_ROWS]
+)
 def test_management_tagged_null(row):
+    if "context" in row:
+        _a1_can_context_case(row)
+        return
     positive = row["positive_raw"].encode()
     raw = row["raw_utf8"].encode()
     with _management_no_io([]):
@@ -5578,7 +5721,7 @@ def _native_memory_fixture():
     assert len(raw) == 183259
     assert (
         hashlib.sha256(raw).hexdigest()
-        == "ea7d7d143a1c151cd13fd06261c2023952929ec4408a9249e5825087f68873fe"
+        == "5d67f5c41626ff0e3ac80190dda98e5303e2b3c204eb4781f70d81bffc614ede"
     )
     data = json.loads(raw)
     assert set(data) == {"format", "literals", "observability", "selection", "source_metadata"}
@@ -5614,9 +5757,9 @@ def _native_memory_fixture():
     }
     assert rebinding == {
         "format": "recoryn.inventory-native-source-rebinding.v1",
-        "prior_fixture_sha256": "0d16599b65ae1521ef47d717531f076ba391aa9a02d5f0b7f3434afd56e35b34",
-        "prior_source_sha256": "da01c7a722fa89091b27c32595ded08e29a26dbc8a603a3ac37f7841921005fb",
-        "current_source_sha256": "5b3696bdb77ee82292f76ec90a3378bba23ef7a2bfe275eeecd33a3ed67e0c9b",
+        "prior_fixture_sha256": "ea7d7d143a1c151cd13fd06261c2023952929ec4408a9249e5825087f68873fe",
+        "prior_source_sha256": "5b3696bdb77ee82292f76ec90a3378bba23ef7a2bfe275eeecd33a3ed67e0c9b",
+        "current_source_sha256": "93fc8d4c5bef85f068b3f8b0a611e7b668ade78200341f1b364199dba308762f",
         "coordinates": [
             {
                 "pointer": "/literals/cases/1/calls/0/product_query_program/3/failure_prefix/current_source_raise_line",
@@ -5661,7 +5804,7 @@ def _native_memory_fixture():
         == "6df581cd6a587f72e11eb206feb11f7de447d80d6ef42f6513e85bf73fb8448f"
     )
     assert data["literals"]["source_binding"] == {
-        "current_source_SHA256": "5b3696bdb77ee82292f76ec90a3378bba23ef7a2bfe275eeecd33a3ed67e0c9b",
+        "current_source_SHA256": "93fc8d4c5bef85f068b3f8b0a611e7b668ade78200341f1b364199dba308762f",
         "locations_for_future_rebinding_only": {
             "read_rows": [3261, 3309],
             "stamp": [3312, 3316],
@@ -5729,6 +5872,25 @@ def _native_memory_fixture():
                 hashlib.sha256(raw_call).hexdigest()
                 == prior_effective[call["descriptive_call_key"]]
             )
+    # G09a a-1: restore the pre-a-1 fixture (D28 binding of the BASE schema.py) first.
+    a1_prior = json.loads(json.dumps(data))
+    a1_prior["source_metadata"]["rebinding"] = {
+        "format": "recoryn.inventory-native-source-rebinding.v1",
+        "prior_fixture_sha256": "0d16599b65ae1521ef47d717531f076ba391aa9a02d5f0b7f3434afd56e35b34",
+        "prior_source_sha256": "da01c7a722fa89091b27c32595ded08e29a26dbc8a603a3ac37f7841921005fb",
+        "current_source_sha256": "5b3696bdb77ee82292f76ec90a3378bba23ef7a2bfe275eeecd33a3ed67e0c9b",
+        "coordinates": rebinding["coordinates"],
+        "effective_call_canonical_sha256": rebinding["effective_call_canonical_sha256"],
+    }
+    a1_prior["literals"]["source_binding"]["current_source_SHA256"] = (
+        "5b3696bdb77ee82292f76ec90a3378bba23ef7a2bfe275eeecd33a3ed67e0c9b"
+    )
+    a1_prior_raw = (json.dumps(a1_prior, ensure_ascii=False, indent=2) + "\n").encode("utf8")
+    assert len(a1_prior_raw) == 183259
+    assert (
+        hashlib.sha256(a1_prior_raw).hexdigest()
+        == "ea7d7d143a1c151cd13fd06261c2023952929ec4408a9249e5825087f68873fe"
+    )
     # TEST-CODEC-ORDER-S3: restore the G1U fixture (schema.py:933 codec-free length) first.
     g1u_fixture = json.loads(json.dumps(data))
     g1u_fixture["source_metadata"]["rebinding"] = {
@@ -57299,3 +57461,794 @@ def test_private_legacy_g1u_literal_audit(request):
     assert {k: am1["prefix"][k] for k in ("d22", "inventory2")} == {
         k: am1["original_prefix"][k] for k in ("d22", "inventory2")
     }
+
+
+# ---------------------------------------------------------------------------------------------
+# G09a a-1 (pA, root r255/r256): the handoff cases H (17 a-1 rows), the named G1U policy (7) and
+# their literal audits. Sealed case space: build/g-p09a/a1/case-space.md + addendum r1/r2. The
+# hand literal below is bound to the seal by _A1_HAND_SHA256; expectations never come from the
+# product tables, policy constants or encoder. FP and component versions come from the versioned
+# golden fixture (independent hand data).
+_A1_FORBIDDEN_ACTIONS = {
+    sqlite3.SQLITE_INSERT,
+    sqlite3.SQLITE_UPDATE,
+    sqlite3.SQLITE_DELETE,
+    sqlite3.SQLITE_CREATE_TABLE,
+    sqlite3.SQLITE_CREATE_INDEX,
+    sqlite3.SQLITE_CREATE_TRIGGER,
+    sqlite3.SQLITE_CREATE_VIEW,
+    sqlite3.SQLITE_DROP_TABLE,
+    sqlite3.SQLITE_DROP_INDEX,
+    sqlite3.SQLITE_DROP_TRIGGER,
+    sqlite3.SQLITE_DROP_VIEW,
+    sqlite3.SQLITE_ALTER_TABLE,
+    sqlite3.SQLITE_TRANSACTION,
+    sqlite3.SQLITE_SAVEPOINT,
+    sqlite3.SQLITE_ATTACH,
+    sqlite3.SQLITE_DETACH,
+}
+
+
+def _a1_legacy(profile, physical, components):
+    return {
+        "kind": "KNOWN_LEGACY",
+        "reason": "MIGRATION_REQUIRED",
+        "physical_version": physical,
+        "profile_id": profile,
+        "components": components,
+        "pointer": "ABSENT",
+    }
+
+
+def _a1_closed(kind, reason):
+    return {
+        "kind": kind,
+        "reason": reason,
+        "physical_version": None,
+        "profile_id": None,
+        "components": [],
+        "pointer": None,
+    }
+
+
+def _a1_case(label, components, user_version, expected, edit=None, drop=()):
+    return {
+        "label": label,
+        "components": components,
+        "user_version": user_version,
+        "edit": edit,
+        "drop": list(drop),
+        "expected": expected,
+    }
+
+
+_A1_L = ["library.core", "storage.projection", "capture.health"]
+_A1_J = ["jobs.core", "jobs.receipts", "jobs.checkpoints"]
+_A1_C = ["content.core", "content.summary_requests"]
+_A1_COST2 = ["security.consent", "security.cost.legacy", "security.cost"]
+_A1_MISMATCH = _a1_closed("INVALID", "SCHEMA_COMPONENT_MISMATCH")
+_A1_UNSUPPORTED = _a1_closed("UNSUPPORTED", "UNSUPPORTED_SCHEMA")
+_A1_COST2_FACTS = ["security.consent", "security.cost", "security.cost.legacy"]
+
+_A1_HAND = {
+    "H": [
+        {
+            "id": "G09-H-01",
+            "name": "빈 새 profile",
+            "kind": "CLASSIFY",
+            "cases": [
+                _a1_case(
+                    "empty-uv0",
+                    [],
+                    0,
+                    {
+                        "kind": "EMPTY",
+                        "reason": "NONE",
+                        "physical_version": 0,
+                        "profile_id": None,
+                        "components": [],
+                        "pointer": None,
+                    },
+                ),
+                _a1_case("empty-uv1", [], 1, _A1_MISMATCH),
+            ],
+        },
+        {
+            "id": "G09-H-02",
+            "name": "정상 Library1",
+            "kind": "CLASSIFY",
+            "cases": [
+                _a1_case(
+                    "l-j-c-uv1",
+                    _A1_L + _A1_J + _A1_C,
+                    1,
+                    _a1_legacy(
+                        "LEGACY_LIBRARY_H3G3_CONTENT_S1_JOBS_R1K1",
+                        1,
+                        [
+                            "capture.health",
+                            "content.core",
+                            "content.summary_requests",
+                            "jobs.checkpoints",
+                            "jobs.core",
+                            "jobs.receipts",
+                            "library.core",
+                            "storage.projection",
+                        ],
+                    ),
+                )
+            ],
+        },
+        {
+            "id": "G09-H-03",
+            "name": "security0 legacy",
+            "kind": "CLASSIFY",
+            "cases": [
+                _a1_case(
+                    "consent-uv0",
+                    ["security.consent"],
+                    0,
+                    _a1_legacy("LEGACY_SECURITY_CONS2_LOCAL4", 0, ["security.consent"]),
+                )
+            ],
+        },
+        {
+            "id": "G09-H-05",
+            "name": "jobs-only profile",
+            "kind": "CLASSIFY",
+            "cases": [
+                _a1_case(
+                    "jobs-uv0",
+                    _A1_J,
+                    0,
+                    _a1_legacy(
+                        "LEGACY_JOBS_R1K1", 0, ["jobs.checkpoints", "jobs.core", "jobs.receipts"]
+                    ),
+                )
+            ],
+        },
+        {
+            "id": "G09-H-06",
+            "name": "content-only profile",
+            "kind": "CLASSIFY",
+            "cases": [
+                _a1_case("content-uv1", _A1_C, 1, None),
+                _a1_case("content-uv0", _A1_C, 0, None),
+            ],
+        },
+        {
+            "id": "G09-H-07",
+            "name": "checkpoint 표 지연 부재",
+            "kind": "CLASSIFY",
+            "cases": [
+                _a1_case(
+                    "jobs-no-checkpoints-uv0",
+                    ["jobs.core", "jobs.receipts"],
+                    0,
+                    _a1_legacy("LEGACY_JOBS_R1K0", 0, ["jobs.core", "jobs.receipts"]),
+                )
+            ],
+        },
+        {
+            "id": "G09-H-08",
+            "name": "summary_requests 키 보존",
+            "kind": "CLASSIFY",
+            "cases": [
+                _a1_case(
+                    "library-content-s1-uv1",
+                    ["library.core"] + _A1_C,
+                    1,
+                    _a1_legacy(
+                        "LEGACY_LIBRARY_H0G0_CONTENT_S1",
+                        1,
+                        ["content.core", "content.summary_requests", "library.core"],
+                    ),
+                ),
+                _a1_case(
+                    "settings-key-nullable",
+                    ["library.core"] + _A1_C,
+                    1,
+                    _A1_MISMATCH,
+                    edit=["settings_key TEXT NOT NULL", "settings_key TEXT"],
+                ),
+            ],
+        },
+        {
+            "id": "G09-H-09",
+            "name": "content 불변 trigger·선택 version",
+            "kind": "CLASSIFY",
+            "cases": [
+                _a1_case(
+                    "library-content-s0-uv1",
+                    ["library.core", "content.core"],
+                    1,
+                    _a1_legacy(
+                        "LEGACY_LIBRARY_H0G0_CONTENT_S0", 1, ["content.core", "library.core"]
+                    ),
+                ),
+                _a1_case(
+                    "trigger-after-update",
+                    ["library.core", "content.core"],
+                    1,
+                    _A1_MISMATCH,
+                    edit=[
+                        "BEFORE UPDATE ON content_revisions",
+                        "AFTER UPDATE ON content_revisions",
+                    ],
+                ),
+                _a1_case(
+                    "summary-version-default-1",
+                    ["library.core", "content.core"],
+                    1,
+                    _A1_MISMATCH,
+                    edit=[
+                        "summary_version INTEGER NOT NULL DEFAULT 0",
+                        "summary_version INTEGER NOT NULL DEFAULT 1",
+                    ],
+                ),
+            ],
+        },
+        {
+            "id": "G09-H-10",
+            "name": "consent v2 scope/policy",
+            "kind": "CLASSIFY",
+            "cases": [
+                _a1_case(
+                    "consent-uv1",
+                    ["security.consent"],
+                    1,
+                    _a1_legacy("LEGACY_SECURITY_CONS2_LOCAL4", 1, ["security.consent"]),
+                ),
+                _a1_case(
+                    "library-scope-check-removed",
+                    ["security.consent"],
+                    1,
+                    _A1_MISMATCH,
+                    edit=[" OR (scope_kind='library' AND scope_id='')", ""],
+                ),
+            ],
+        },
+        {
+            "id": "G09-H-12",
+            "name": "cost4표 완전성",
+            "kind": "CLASSIFY",
+            "cases": [
+                _a1_case(
+                    "cost2-uv0",
+                    _A1_COST2,
+                    0,
+                    _a1_legacy("LEGACY_SECURITY_CONS2_LOCAL4_COST2_META9", 0, _A1_COST2_FACTS),
+                ),
+                _a1_case(
+                    "usage-events-missing", _A1_COST2, 0, None, drop=["security_cost_usage_events"]
+                ),
+            ],
+        },
+        {
+            "id": "G09-H-15",
+            "name": "LEGACY_UNSCOPED 유지",
+            "kind": "CLASSIFY",
+            "cases": [
+                _a1_case(
+                    "cost2-uv1",
+                    _A1_COST2,
+                    1,
+                    _a1_legacy("LEGACY_SECURITY_CONS2_LOCAL4_COST2_META9", 1, _A1_COST2_FACTS),
+                ),
+                _a1_case(
+                    "legacy-unscoped-dropped",
+                    _A1_COST2,
+                    1,
+                    _A1_MISMATCH,
+                    edit=["'VERIFIED','USER_CAP','LEGACY_UNSCOPED'", "'VERIFIED','USER_CAP'"],
+                ),
+            ],
+        },
+        {
+            "id": "G09-H-16",
+            "name": "구버전0/1 guard의 형식2 거부",
+            "kind": "FORMAT",
+            "cells": [
+                ["library", "ABSENT", [0, 1]],
+                ["jobs", "ABSENT", [0, 1]],
+                ["content", "ABSENT", [1]],
+                ["security", "ABSENT", [0, 1]],
+                ["library", "REGISTERED", [2]],
+                ["jobs", "REGISTERED", [2]],
+                ["content", "REGISTERED", [2]],
+                ["security", "REGISTERED", [2]],
+            ],
+            "invalid": [["maintenance", "ABSENT"], ["library", "PARTIAL"], [True, "ABSENT"]],
+        },
+        {
+            "id": "G09-H-17",
+            "name": "health3표·UNKNOWN_TAIL",
+            "kind": "CLASSIFY",
+            "cases": [
+                _a1_case(
+                    "library-health-uv1",
+                    ["library.core", "capture.health"],
+                    1,
+                    _a1_legacy("LEGACY_LIBRARY_H3G0", 1, ["capture.health", "library.core"]),
+                ),
+                _a1_case(
+                    "tracks-missing",
+                    ["library.core", "capture.health"],
+                    1,
+                    None,
+                    drop=["capture_health_tracks"],
+                ),
+            ],
+        },
+        {
+            "id": "G09-H-18",
+            "name": "legacy-only health",
+            "kind": "CLASSIFY",
+            "cases": [
+                _a1_case(
+                    "library-only-uv1",
+                    ["library.core"],
+                    1,
+                    _a1_legacy("LEGACY_LIBRARY_H0G0", 1, ["library.core"]),
+                )
+            ],
+        },
+        {
+            "id": "G09-H-19",
+            "name": "삭제 최대 세대",
+            "kind": "DELETION",
+            # [journal_generation, journal_digest, db_generation, db_status, expected generation]
+            "generation": [
+                [3, "a" * 64, 5, "DELETED_LOCAL", 5],
+                [7, "a" * 64, 2, "DELETE_PENDING", 7],
+                [4, "a" * 64, None, None, 4],
+                [None, None, 6, "DELETE_PENDING", 6],
+            ],
+            # [base entry, newer entry, expected generation or "REFUSED"]
+            "advance": [
+                [[None, None, 5, "DELETE_PENDING"], [None, None, 6, "DELETED_LOCAL"], 6],
+                [[None, None, 5, "DELETE_PENDING"], [None, None, 4, "DELETE_PENDING"], "REFUSED"],
+                [[None, None, 5, "DELETED_LOCAL"], [None, None, 5, "DELETE_PENDING"], "REFUSED"],
+            ],
+        },
+        {
+            "id": "G09-H-20",
+            "name": "미래 component 불변",
+            "kind": "CLASSIFY",
+            "cases": [
+                _a1_case("library-uv3", _A1_L, 3, _A1_UNSUPPORTED),
+                _a1_case("empty-uv3", [], 3, _A1_UNSUPPORTED),
+            ],
+        },
+        {
+            "id": "G09-H-22",
+            "name": "journal 없는 부분 표",
+            "kind": "CLASSIFY",
+            "cases": [
+                _a1_case("library-no-health-uv1", ["library.core", "storage.projection"], 1, None),
+                _a1_case("library-no-health-uv2", ["library.core", "storage.projection"], 2, None),
+            ],
+        },
+    ],
+    # Formal rows, canonical lines 1229-1235; "family" is the hand mapping to the golden family.
+    "G1U": [
+        {
+            "id": "G09a-X-G1U-0" + str(n),
+            "source_profile": source,
+            "family": family,
+            "physical_version": physical,
+            "G1U": "UNTYPED8_FIRST3_PK",
+            "expected": {
+                "explicit_migration_supported": target is not None,
+                "target_profile": target,
+                "C0_CREATE_repair": 0,
+                "old_grant_transferred": 0,
+                "fresh_execution_explicit_consent_required": True,
+                "cost_witness_UNKNOWN_preserved": True,
+            },
+        }
+        for n, source, family, physical, target in (
+            (1, "L_G1U_ONLY", "L_G1U_ONLY", 1, "F2_L_CONS"),
+            (2, "LJ_G1U_ONLY", "LJ_G1U_ONLY", 1, "F2_LJ_CONS"),
+            (3, "LC_G1U_ONLY", "LC_G1U_ONLY", 1, "F2_LC_CONS"),
+            (4, "LJC_G1U_ONLY", "LJC_G1U_ONLY", 1, "F2_LJC_CONS"),
+            (5, "STANDALONE_G1U_CONS2", "G1U_CONS2", 0, "F2_S_CONS"),
+            (
+                6,
+                "STANDALONE_G1U_CONS2_COST2_VALID_WITNESS",
+                "G1U_CONS2_COST2",
+                0,
+                "F2_S_CONS_COST2",
+            ),
+            (7, "STANDALONE_G1U_COST2_NO_CONS2", "G1U_COST2", 0, None),
+        )
+    ],
+    # Hand rule for the 90-cell audit (5 layouts x 6 configurations x physical 0/1/2).
+    "G1U_RULE": {
+        "layouts": [
+            ["", "S", [0, 1]],
+            ["L_", "L", [1]],
+            ["LJ_", "LJ", [1]],
+            ["LC_", "LC", [1]],
+            ["LJC_", "LJC", [1]],
+        ],
+        "configs": [
+            ["G1U_ONLY", "_CONS"],
+            ["G1U_CONS2", "_CONS"],
+            ["G1U_CONS2_COST1", "_CONS_COST1"],
+            ["G1U_CONS2_COST2", "_CONS_COST2"],
+            ["G1U_COST1", None],
+            ["G1U_COST2", None],
+        ],
+        "physical": [0, 1, 2],
+    },
+    "CAN": _A1_CAN_ROWS,
+    "CAN_SINGLE_DECODE_REFUSALS": sorted([list(x) for x in _A1_CAN_SINGLE_DECODE_REFUSALS]),
+    "CONTEXT_RULES": _A1_CONTEXT_RULES,
+}
+_A1_HAND_SHA256 = "fc3dc5c68aa0f19e6e570a0d7197b33dac9ff8d5f75fd0096734d7f948aba333"
+
+
+def _a1_hand_sha256():
+    wire = json.dumps(_A1_HAND, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(wire.encode()).hexdigest()
+
+
+@functools.cache
+def _a1_golden():
+    path = Path(__file__).resolve().parents[1] / "fixtures" / "g09_schema_v1.json"
+    raw = path.read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == (
+        "8b3611904a5db6371d2ebef831f7477a9cd8fa2c6b13ad55f0774417911dedbb"
+    )
+    return json.loads(raw)
+
+
+def _a1_build(directory, case):
+    text = "\n".join(_DDL[name] for name in case["components"])
+    if case["edit"] is not None:
+        old, new = case["edit"]
+        assert text.count(old) == 1, "A1_EDIT_EXACTLY_ONE_SITE:" + old
+        text = text.replace(old, new)
+    path = directory / (case["label"] + ".db")
+    connection = sqlite3.connect(path)
+    try:
+        if text:
+            connection.executescript(text)
+        for table in case["drop"]:
+            connection.execute("DROP TABLE " + table)
+        connection.execute("PRAGMA user_version=" + str(int(case["user_version"])))
+        connection.commit()
+    finally:
+        connection.close()
+    return path
+
+
+def _a1_classify(path):
+    """Classify one source file read-only; assert no write attempt, no I/O and unchanged bytes."""
+    before = path.read_bytes()
+    names = sorted(p.name for p in path.parent.iterdir())
+    budgets = [s._InventoryReadBudget(1000000, 1000000) for _ in range(5)]
+    connection = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)
+    writes = []
+
+    def authorize(action, a, b, database, source):
+        if action in _A1_FORBIDDEN_ACTIONS or (
+            action == sqlite3.SQLITE_PRAGMA
+            and a in {"user_version", "freelist_count"}
+            and b is not None
+        ):
+            writes.append((action, a, b))
+            return sqlite3.SQLITE_DENY
+        return sqlite3.SQLITE_OK
+
+    connection.set_authorizer(authorize)
+    events = []
+    try:
+        with _management_no_io(events):
+            result = s._inspect_schema_with_legacy_jobs(connection, *budgets)
+    finally:
+        connection.close()
+    assert writes == [], "A1_SOURCE_WRITE_ATTEMPT"
+    assert events == [], "A1_SOURCE_IO_ATTEMPT"
+    assert path.read_bytes() == before, "A1_SOURCE_BYTES_CHANGED"
+    assert sorted(p.name for p in path.parent.iterdir()) == names, "A1_SIDE_FILE_CREATED"
+    return result
+
+
+def _a1_expected(expected):
+    if expected is None:
+        return None
+    golden = _a1_golden()["components"]
+    return (
+        expected["kind"],
+        expected["reason"],
+        expected["physical_version"],
+        expected["profile_id"],
+        tuple(
+            (name, golden[name]["model"]["version"], golden[name]["expected_fingerprint"])
+            for name in expected["components"]
+        ),
+        expected["pointer"],
+    )
+
+
+def _a1_actual(result):
+    if result is None:
+        return None
+    assert type(result) is s._SchemaInspectionFacts
+    return (
+        result.kind,
+        result.reason,
+        result.physical_version,
+        result.profile_id,
+        tuple((fact.name, fact.version, fact.fingerprint) for fact in result.components),
+        None if result.pointer is None else result.pointer.kind,
+    )
+
+
+def _a1_history(values):
+    from recoryn.storage.deletion_history import HistoryEntry
+
+    return HistoryEntry(*values)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("row", _A1_HAND["H"], ids=[row["id"] for row in _A1_HAND["H"]])
+def test_handoff_case(row, tmp_path):
+    if row["kind"] == "FORMAT":
+        for role, registry, versions in row["cells"]:
+            events = []
+            with _management_no_io(events):
+                actual = s._format_open_versions(role, registry)
+            assert events == []
+            assert type(actual) is tuple and actual == tuple(versions), (role, registry)
+            assert 2 not in actual or registry == "REGISTERED", "FORMAT2_ONLY_WITH_REGISTRY"
+        for role, registry in row["invalid"]:
+            with pytest.raises(ValueError) as info:
+                s._format_open_versions(role, registry)
+            assert info.value.args == ("INVALID_FORMAT_INPUT",)
+        return
+    if row["kind"] == "DELETION":
+        for journal, digest, db, status, expected in row["generation"]:
+            entry = _a1_history((journal, digest, db, status))
+            assert entry.generation == expected, (journal, db)
+        for base, newer, expected in row["advance"]:
+            old = _a1_history(base)
+            new = _a1_history(newer)
+            if expected == "REFUSED":
+                with pytest.raises(Exception) as info:
+                    old.advance(new)
+                assert type(info.value).__name__ == "ValidationError"
+                assert info.value.args == ("DELETION_HISTORY_UNAVAILABLE",)
+            else:
+                assert old.advance(new).generation == expected
+        return
+    for case in row["cases"]:
+        path = _a1_build(tmp_path, case)
+        actual = _a1_actual(_a1_classify(path))
+        assert actual == _a1_expected(case["expected"]), row["id"] + ":" + case["label"]
+
+
+def test_handoff_case_literal_audit(request):
+    assert _a1_hand_sha256() == _A1_HAND_SHA256, "A1_HAND_NOT_THE_SEALED_LITERAL"
+    ids = [row["id"] for row in _A1_HAND["H"]]
+    assert ids == [
+        "G09-H-" + str(n).zfill(2)
+        for n in (1, 2, 3, 5, 6, 7, 8, 9, 10, 12, 15, 16, 17, 18, 19, 20, 22)
+    ]
+    assert len(ids) == len(set(ids)) == 17
+    for row in _A1_HAND["H"]:
+        if row["kind"] != "CLASSIFY":
+            continue
+        labels = [case["label"] for case in row["cases"]]
+        assert len(labels) == len(set(labels))
+        for case in row["cases"]:
+            assert set(case["components"]) <= set(_DDL), case["label"]
+            text = "\n".join(_DDL[name] for name in case["components"])
+            if case["edit"] is not None:
+                assert text.count(case["edit"][0]) == 1, case["label"]
+    cells = {(role, registry) for role, registry, _ in _A1_HAND["H"][11]["cells"]}
+    assert cells == {
+        (role, registry)
+        for role in ("library", "jobs", "content", "security")
+        for registry in ("ABSENT", "REGISTERED")
+    }
+    chosen = [i for i in request.session.items if "::test_handoff_case[" in i.nodeid]
+    if chosen:
+        assert sorted(i.callspec.id for i in chosen) == sorted(ids)
+        assert not any(
+            i.get_closest_marker("skip") or i.get_closest_marker("xfail") for i in chosen
+        )
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("row", _A1_HAND["G1U"], ids=[row["id"] for row in _A1_HAND["G1U"]])
+def test_named_legacy_profile_policy(row):
+    events = []
+    with _management_no_io(events):
+        policy = s._g1u_named_policy(row["family"], row["physical_version"])
+    expected = row["expected"]
+    assert type(policy) is s._NamedLegacyPolicy
+    assert policy.source_family == row["family"]
+    assert row["physical_version"] in policy.physical_versions
+    assert policy.explicit_migration_supported is expected["explicit_migration_supported"]
+    assert policy.target_profile == expected["target_profile"]
+    assert policy.old_grant_transferred is (expected["old_grant_transferred"] != 0)
+    assert (
+        policy.fresh_execution_explicit_consent_required
+        is expected["fresh_execution_explicit_consent_required"]
+    )
+    assert (
+        policy.existing_consent_cost_history_and_debt_preserved
+        is expected["cost_witness_UNKNOWN_preserved"]
+    )
+    # C0_CREATE_repair 0: the policy is decided with no I/O and no SQLite call at all.
+    assert expected["C0_CREATE_repair"] == 0 and events == []
+    with pytest.raises(dataclasses.FrozenInstanceError):
+        policy.target_profile = "F2_J"
+    golden = _a1_golden()
+    rows = [
+        r
+        for r in golden["G1U_named_source_target_policy"]
+        if r["source_named_family"] == row["family"]
+    ]
+    if expected["explicit_migration_supported"]:
+        (match,) = rows
+        assert match["target_profile"] == expected["target_profile"]
+        assert row["physical_version"] in match["source_physical_versions"]
+        assert match["old_grant_transferred"] is False
+        assert match["existing_consent_cost_history_and_debt_preserved"] is True
+    else:
+        assert rows == [] and golden["G1U_unsupported_cost_without_CONS2"] is True
+
+
+def test_named_legacy_profile_policy_literal_audit(request):
+    assert _a1_hand_sha256() == _A1_HAND_SHA256, "A1_HAND_NOT_THE_SEALED_LITERAL"
+    rule = _A1_HAND["G1U_RULE"]
+    golden = {r["source_named_family"]: r for r in _a1_golden()["G1U_named_source_target_policy"]}
+    seen = 0
+    supported = 0
+    for prefix, layout, versions in rule["layouts"]:
+        for config, suffix in rule["configs"]:
+            family = prefix + config
+            for physical in rule["physical"]:
+                events = []
+                with _management_no_io(events):
+                    policy = s._g1u_named_policy(family, physical)
+                assert events == []
+                seen += 1
+                if physical not in versions:
+                    assert policy is None, (family, physical)
+                    continue
+                target = None if suffix is None else "F2_" + layout + suffix
+                assert policy == s._NamedLegacyPolicy(
+                    family, tuple(versions), target is not None, target, False, True, True
+                ), (family, physical)
+                if target is not None:
+                    supported += 1
+                    assert golden[family]["target_profile"] == target
+                    assert golden[family]["source_physical_versions"] == versions
+                else:
+                    assert family not in golden
+    assert seen == 90 and supported == 24
+    assert len(golden) == 20
+    for bad in ((True, 1), ("G1U_ONLY", True), ("G1U_ONLY", 1.0), (None, 0)):
+        with pytest.raises(ValueError) as info:
+            s._g1u_named_policy(*bad)
+        assert info.value.args == ("INVALID_POLICY_INPUT",)
+    assert s._g1u_named_policy("G1U_TYPED_ONLY", 0) is None
+    ids = [row["id"] for row in _A1_HAND["G1U"]]
+    assert ids == ["G09a-X-G1U-0" + str(n) for n in range(1, 8)]
+    chosen = [i for i in request.session.items if "::test_named_legacy_profile_policy[" in i.nodeid]
+    if chosen:
+        assert sorted(i.callspec.id for i in chosen) == ids
+
+
+def _a1_plan_variant(operation_id=None, db_id=None):
+    """The hand6 APPLY plan (E 1), with one consistent identity change."""
+    plan = json.loads(_a1_can_plan({"kind": "APPLY", "target_epoch": 1}))
+    target = plan["targets"][0]
+    if operation_id is not None:
+        plan["operation_id"] = operation_id
+        target["post_contract"]["pointer"]["operation_id"] = operation_id
+        target["pre_image_slot"]["operation_id"] = operation_id
+    if db_id is not None:
+        target["db_id"] = db_id
+        target["local_binding"]["db_id"] = db_id
+        target["pre_image_slot"]["db_id"] = db_id
+        plan["commit_order"] = [db_id]
+    return _a1_canonical(plan)
+
+
+def _a1_record_variant(sequence=0, prior_raw=None, operation_id=None, plan_digest=None):
+    """The CAN-03 complete POST record, at a sequence, chained to prior_raw by its digest."""
+    record = _a1_can_post_record()
+    if operation_id is not None:
+        record["operation_id"] = operation_id
+        record["targets"][0]["pre_image"]["operation_id"] = operation_id
+    if plan_digest is not None:
+        record["plan_digest"] = plan_digest
+    record["sequence"] = sequence
+    record["prior_digest"] = None if prior_raw is None else hashlib.sha256(prior_raw).hexdigest()
+    return _a1_canonical(record)
+
+
+@pytest.mark.parametrize(
+    "rule", _A1_CONTEXT_RULES, ids=[rule["label"] for rule in _A1_CONTEXT_RULES]
+)
+def test_management_record_context_rules(rule):
+    """a-1 r2 (RA1-01): every rule of _verify_record_context has its own negative."""
+    plan_kind, record_kind = s.ManagementObjectKind.PLAN, s.ManagementObjectKind.RECORD
+    with _management_no_io([]):
+        plan_raw = _a1_plan_variant()
+        plan = s.decode_management(plan_raw, kind=plan_kind)
+        record0_raw = _a1_record_variant()
+        record0 = s.decode_management(record0_raw, kind=record_kind)
+        record1 = s.decode_management(_a1_record_variant(1, record0_raw), kind=record_kind)
+        assert s._verify_record_context(record0, plan=plan, prior=None) is None
+        assert s._verify_record_context(record1, plan=plan, prior=record0) is None
+        case, value = rule["case"], rule.get("value")
+        if case == "RECORD_IS_PLAN":
+            record, context, prior = plan, plan, None
+        elif case == "PLAN_IS_RECORD":
+            record, context, prior = record0, record0, None
+        elif case == "PLAN_OPERATION":
+            other = s.decode_management(_a1_plan_variant(operation_id=value), kind=plan_kind)
+            record, context, prior = record0, other, None
+        elif case == "PLAN_DB":
+            other = s.decode_management(_a1_plan_variant(db_id=value), kind=plan_kind)
+            record, context, prior = record0, other, None
+        elif case == "SEQUENCE0_PRIOR":
+            record, context, prior = record0, plan, record0
+        elif case in ("PRIOR_OPERATION", "PRIOR_PLAN_DIGEST"):
+            changes = (
+                {"operation_id": value} if case == "PRIOR_OPERATION" else {"plan_digest": value}
+            )
+            prior_raw = _a1_record_variant(**changes)
+            prior = s.decode_management(prior_raw, kind=record_kind)
+            record = s.decode_management(_a1_record_variant(1, prior_raw), kind=record_kind)
+            context = plan
+        else:
+            assert case == "PRIOR_IS_PLAN"
+            record = s.decode_management(_a1_record_variant(1, plan_raw), kind=record_kind)
+            context, prior = plan, plan
+        _, error = _wire_capture(
+            lambda: s._verify_record_context(record, plan=context, prior=prior)
+        )
+    _wire_closed(error, "RECORD_CONTEXT_RULE:" + rule["label"])
+    assert error.__cause__ is None and error.__context__ is None
+
+
+def test_management_tagged_null_context_literal_audit(request):
+    assert _a1_hand_sha256() == _A1_HAND_SHA256, "A1_HAND_NOT_THE_SEALED_LITERAL"
+    ids = [row["id"] for row in _A1_CAN_ROWS]
+    assert ids == ["G09a-X-CAN-08", "G09a-X-CAN-13", "G09a-X-CAN-14", "G09a-X-CAN-15"]
+    assert set(ids).isdisjoint(r["id"] for r in _WIRE_CAN)
+    assert set(ids) == {i for i in _WIRE_FIXTURE["deferred10"] if i.startswith("G09a-X-CAN-")}
+    assert [row["oracle"] for row in _A1_CAN_ROWS] == [
+        "POST_CREDIT_MUST_EQUAL_PLANNED_E_NOT_ANY_POSITIVE",
+        "NEXT_RECORD_REQUIRES_EXACT_PREDECESSOR_DIGEST",
+        "APPLY_EFFECT_MUST_BE_NULL",
+        "ROLLBACK_REQUIRES_CLOSED_EFFECT_VALUE",
+    ]
+    assert _A1_CAN_SINGLE_DECODE_REFUSALS == {("G09a-X-CAN-13", "null_prior_digest")}
+    labels = [rule["label"] for rule in _A1_CONTEXT_RULES]
+    assert labels == [
+        "R0-record-is-plan",
+        "R0-plan-is-record",
+        "R1-plan-operation-differs",
+        "R1-plan-db-differs",
+        "R4-sequence0-with-prior",
+        "R4-prior-other-operation",
+        "R4-prior-other-plan-digest",
+        "R4-prior-not-a-record",
+    ]
+    rules = [
+        i for i in request.session.items if "::test_management_record_context_rules[" in i.nodeid
+    ]
+    if rules:
+        assert sorted(i.callspec.id for i in rules) == sorted(labels)
+    chosen = [i for i in request.session.items if "::test_management_tagged_null[" in i.nodeid]
+    if chosen:
+        assert sorted(i.callspec.id for i in chosen) == sorted([r["id"] for r in _WIRE_CAN] + ids)
