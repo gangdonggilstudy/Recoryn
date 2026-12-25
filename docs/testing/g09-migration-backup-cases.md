@@ -2544,3 +2544,32 @@ formal `G09a-X-G1U-01`~`07` 대응은 D28-AM0 7항이 정본이다. 시험에서
 - 실사용자 DB와 장치
 
 작성자 게이트의 PASS를 이 gate들의 완료로 넓혀 읽지 않는다.
+
+## G09a AM-3: U2 공개 뒤 줄 근거 재고정(문서 전용, append 전용)
+
+### 범위·기준
+
+- 이 절은 G-P09a 계약 판정 D-8·D-10(`build/g-p09a-contract/decisions-r1.json`·`decisions-r2.json`)의 AM-3이다. 위 327~329·350·354·409행의 줄 근거를 이 절을 덧붙인 commit의 parent `22efcfb`로 다시 적는다. 이 tree에는 U2 공개 commit `d11b5ae`가 들어 있다.
+- 원 문장과 원 줄 근거는 고치지 않는다. 원 근거(`6072ef1`, `494342a`, `840f5961`)는 그 작성 시점의 기록이다.
+- 규칙과 기대는 바뀌지 않는다. 바뀌는 것은 근거의 위치뿐이다.
+- 줄 대응은 두 blob의 줄 diff로 찾고, 내용이 바뀐 곳은 판독으로 정했다. 제품·시험 변경과 실행은 0이다.
+
+### 재고정 표
+
+| 원 행 | 원 근거 | `22efcfb` 근거 | 확인한 사실 |
+| --- | --- | --- | --- |
+| 327 | `6072ef1:src/recoryn/storage/library.py:211~270` | `src/recoryn/storage/deletion_history.py:143-173`(`read_format_one`), `src/recoryn/storage/library.py:1036-1040`(`_read_journal`), `:585-612`(`_verify_deletion_history_impl`의 병합), `:5209-5228`(`_deletion_record`), `:157`(`_DELETION_STATUSES`) | journal 검사는 공용 파서로 옮겨졌다. `.tmp-`는 Incomplete, `.json`이 아닌 항목은 Unrecognized, 폴더 부재는 DELETION_HISTORY_UNAVAILABLE이다. schema·session_id·generation·DELETE_REQUESTED·파일명 일치도 검사한다. 전체 정본은 전체 감사가 journal 기록에 `deleted_sessions` 전체를 합쳐 만든다. DB 상태는 DELETE_PENDING·DELETED_LOCAL 둘이다 |
+| 328 | 같은 파일 `:1111~1119`, `:1178~1184` | `library.py:5194-5207`(`deletion_generation`), `:5309-5315`(`pending_deletions`의 완료 tombstone 제외) | 세대는 DB 행과 고정한 journal 세대 가운데 큰 값이다. pending 목록은 완료 tombstone을 뺀다. 완료 tombstone은 DELETED_LOCAL이고, journal 세대가 같고, session 행과 media가 없는 경우다. 원 문장("pending 목록을 전체 삭제 inventory로 쓰지 않는다")은 그대로 맞다 |
+| 329 | 같은 파일 `:1343~1389`, `:1409~1446` | `library.py:5169-5178`(`delete_session`), `:5180-5192`(`retry_deletion`), `:5641-5658`(`_project_intent`), `:5690-5792`(`_progress_deletion`), `:5794-5845`(`_remove_and_seal`) | 첫 삭제는 의도를 먼저 기록하고, live면 `_pending_result`로 보류한다. 제거 뒤에도 DELETED_LOCAL과 journal이 남는다. 재시도는 expected_generation 계약이다. `_remove_and_seal`의 본문은 U2 lane으로 바뀌었다 |
+| 350 | `6072ef1:app/recording.py:61~68` | `src/recoryn/app/recording.py:136-142`(`is_live`), `:201-204`(`worker_alive`), `:997-1003`(`_seal_loop`의 `_STOP`) | `is_live`는 `_accepting`이거나 consumer·sealer thread가 살아 있을 때 참이다. sealer는 FIFO 순서로 `_STOP`을 받아야 끝난다. 그래서 넘겨받은 chunk가 남아 있는 동안 live다(판독). 원 문장이 말한 "consumer+sealer+FIFO 수명으로 강화되면"은 충족됐다. 그 뒤 문장의 요구(입장 폐쇄, 모든 ACK를 lock 밖에서 기다림, ACK_PENDING은 완료가 아님)는 그대로다 |
+| 354 | `6072ef1:storage/_coordination.py:23~55`, `840f5961:security/_core.py:219~231`, `consent.py:554` | `src/recoryn/storage/_coordination.py:174-207`(`_durable_check`, `!= 1`은 `:196-197`), `:222-241`(G-P15 callback `_target_generation`·`_target_verdict`), `:254-343`(`write_fence`), `:296-306`(callback 판정), `:346-354`(`check_write_allowed`), `src/recoryn/security/_core.py:219-231`(`connect`, `not in (0, 1)`은 `:225`), `src/recoryn/security/consent.py:554` | durable fallback은 `check_write_allowed`에서 `_durable_check`로 갈라졌다. `write_fence` 안의 callback 판정은 세 갈래다. True면 `StateConflict`로 거부한다(`:303-304`). None이면 readonly 1회 검사 `_durable_check`로 간다(`:305-306`). False면 둘 다 건너뛴다. `840f5961`은 이 저장소의 이름으로 풀리지 않는다. security 두 파일의 해당 줄은 원 문장대로 0/1 guard다. 두 파일의 마지막 변경은 `30703fe`·`234dd31`이다 |
+| 409 | `494342a:src/recoryn/storage/library.py:316–349` | `src/recoryn/storage/library.py:371-404` | 34줄이 byte 그대로다(줄 diff의 같은 블록). 파생 3표와 trigger 5의 DDL은 바뀌지 않았다 |
+
+### 기준 commit과 이후 단위
+
+- 위 줄 근거는 `22efcfb`의 것이다. "확인한 사실" 열은 그 tree를 판독한 결과다.
+- 이 절 뒤에 위 범위의 파일을 바꾸는 단위는 공개 전에 해당 행을 다시 확인한다. 바뀌었으면 append로 고친다.
+
+### a-1과의 관계(판정 D-10)
+
+G-P09a a-1(`schema.py`의 형식 판정)은 409의 줄 근거에 기대지 않는다. a-1이 쓰는 것은 408~409의 DDL 규범 문장과 versioned fixture `tests/fixtures/g09_schema_v1.json`이다. 위 표대로 근거 DDL도 바뀌지 않았다.
