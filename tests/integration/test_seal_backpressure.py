@@ -287,6 +287,67 @@ class EventHold:
         return self.released_at is None or time.monotonic() - self.released_at < 3.0
 
 
+class NoticeHold(EventHold):
+    """DEF-G15-R3-FU-FLAKE FU-2/FU-3 (post-1 P-1): hold the sealer's write commits at least
+    ``planned`` s after the first held write and until 1 s after some track handed ``chunks``
+    chunks to the sealer path (the stage 1 premise: the waiting audio is the largest track's;
+    counted at RecordingService._hand_off, never read from the notice state, post-2 P-2); at
+    most ``cap`` s. Afterwards the input goes on ``after`` s. A slow consumer fills the chunks
+    later and only makes the hold longer; a product without the notice is released on its
+    premise and still shows none."""
+
+    def __init__(
+        self, planned: float = 0.0, chunks: int = 1, after: float = 3.0, cap: float = 120.0
+    ) -> None:
+        super().__init__(planned, cap)
+        self.chunks, self.after = chunks, after
+        self.handed: dict[str, int] = {}
+        self.premise_at: float | None = None
+
+    def setup(self, plan: SealerCommits, patch: pytest.MonkeyPatch) -> None:
+        plan.hold = self.gate
+        real = RecordingService._hand_off  # HandOffWatch's wrapper (install() ran first)
+        handed = self.handed
+
+        def hand_off(service: RecordingService, seals: Any, writer: Any) -> None:
+            real(service, seals, writer)
+            handed[writer.track_id] = handed.get(writer.track_id, 0) + 1
+
+        patch.setattr(RecordingService, "_hand_off", hand_off)
+
+    def tick(self, plan: SealerCommits, run: Run, index: int, now: float) -> None:
+        moment = time.monotonic()
+        counts = list(self.handed.values())  # one copy: the consumer thread may add a track
+        if self.premise_at is None and max(counts, default=0) >= self.chunks:
+            self.premise_at = moment
+        if self.gate.is_set() or plan.first_at is None:
+            return
+        held = moment - plan.first_at
+        premise = self.premise_at is not None and moment - self.premise_at >= 1.0
+        if held >= self.cap or (held >= self.planned and premise):
+            self.released_at = moment
+            self.gate.set()
+
+    def extend(self, plan: SealerCommits, run: Run) -> bool:
+        return self.released_at is None or time.monotonic() - self.released_at < self.after
+
+
+def room(service: RecordingService, limit: int = 192, seconds: float = 60.0) -> None:
+    """FU-1: wait until the capture queue has room (the consumer's own pace, on any host)."""
+    assert service._queue is not None
+    deadline = time.monotonic() + seconds
+    while service._queue.snapshot()["queued_blocks"] >= limit:
+        assert time.monotonic() < deadline, "the consumer never made room"
+        time.sleep(0.002)
+
+
+def drained(service: RecordingService, seconds: float = 60.0) -> None:
+    """FU-5: wait until the consumer has taken every queued block."""
+    queue = service._queue
+    assert queue is not None
+    wait_for(lambda: queue.snapshot()["queued_blocks"] == 0, seconds, "the consumer caught up")
+
+
 # --- runs ------------------------------------------------------------------------------
 
 
@@ -563,17 +624,19 @@ def stalled(factory: pytest.TempPathFactory, name: str) -> Run:
     """R3C-2a/2b (sealed): a first-write stall of T_tol(C) -/+ 1.5 s for this recording's C."""
 
     over = name == "stall-over"
-    hold = EventHold()
+    # Addendum r9 F1 (over) / FU-3 (under): event holds; under keeps its planned lower bound
+    # and waits for the premise of H2-3's notice (three 2 s chunks handed on some track: 6 s >=
+    # W1 5 s), then 18 s of input as on a fast host (30 - 12 s).
+    hold = EventHold() if over else NoticeHold(chunks=3, after=18.0)
 
     def prepare(plan: SealerCommits, run: Run) -> None:
         assert run.capacity is not None
         offset = -1.5 if name == "stall-under" else 1.5
         run.stall_planned = t_tol(run.capacity, 2, DEFAULT_CHUNK) + offset
-        if over:  # addendum r9 F1: held past T_tol + 1.5 s until its loss was seen 1 s
-            hold.planned = run.stall_planned
-            plan.hold = hold.gate
-        else:
-            plan.first_stall = run.stall_planned
+        # over: held past T_tol + 1.5 s until its loss was seen 1 s; under: held T_tol - 1.5 s
+        # and until 1 s after the notice premise (FU-3)
+        hold.planned = run.stall_planned
+        plan.hold = hold.gate
 
     return shared(
         name,
@@ -582,9 +645,10 @@ def stalled(factory: pytest.TempPathFactory, name: str) -> Run:
             tracks=TRACKS2,
             chunk_frames=DEFAULT_CHUNK,
             seconds=STALL_SECONDS[name],
+            setup=hold.setup,
             prepare=prepare,
-            on_tick=hold.tick if over else None,
-            extend=hold.extend if over else None,
+            on_tick=hold.tick,
+            extend=hold.extend,
             cap=150.0,
         ),
     )
@@ -946,13 +1010,27 @@ def test_h2_11_12_low_rate_devices_never_warn_in_normal_recording(
 ) -> None:
     """Addendum r5 F2 (PB-R3-04): 96,000-frame chunks last 6 s at 16 kHz and 12 s at 8 kHz;
     one chunk in flight is not a backlog, so stage 1 stays off without sealer delay (W1 =
-    chunk + 2 s here)."""
+    chunk + 2 s here). FU-4: the input goes on until a chunk was seen waiting, then 1 s."""
+    chunk_s = 96_000 / rate
+    seen: list[float] = []
+    checked = [0]  # samples already looked at (extend runs every tick past the planned input)
+
+    def extend(plan: SealerCommits, run: Run) -> bool:
+        if not seen:
+            fresh = run.samples[checked[0] :]
+            checked[0] = len(run.samples)
+            if any((b.get("waiting_audio_s") or 0) >= chunk_s - 0.1 for _, b in fresh):
+                seen.append(time.monotonic())
+        return not seen or time.monotonic() - seen[0] < 1.0
+
     run = record(
         tmp_path / "library",
         tracks=("mic",),
         chunk_frames=DEFAULT_CHUNK,
         seconds=seconds,
         rate=rate,
+        extend=extend,
+        cap=120.0,
     )
     run.record(f"H2-low-{rate}")
     assert run.samples and {level for _, level in run.levels()} == {0}
@@ -962,18 +1040,21 @@ def test_h2_11_12_low_rate_devices_never_warn_in_normal_recording(
 
 def test_h2_13_a_low_rate_stall_still_warns_within_its_tolerance(tmp_path: Path) -> None:
     """Addendum r5 F2: a real 16 kHz stall (first write 15 s) warns within T_tol(C=5, K=1,
-    d=6 s) = 38.56 s of the stall start: one chunk in flight plus one waiting is 12 s >= W1 8 s."""
-
-    def setup(plan: SealerCommits, patch: pytest.MonkeyPatch) -> None:
-        plan.first_stall = 15.0
+    d=6 s) = 38.56 s of the stall start: one chunk in flight plus one waiting is 12 s >= W1 8 s.
+    FU-2: the stall is held at least 15 s and until 1 s after the second chunk was handed (the
+    notice premise; at most 60 s)."""
+    hold = NoticeHold(planned=15.0, chunks=2, after=3.0, cap=60.0)
 
     run = record(
         tmp_path / "library",
         tracks=("mic",),
         chunk_frames=DEFAULT_CHUNK,
         seconds=18,
-        setup=setup,
+        setup=hold.setup,
+        on_tick=hold.tick,
         rate=16_000,
+        extend=hold.extend,
+        cap=150.0,
     )
     first = next((at for at, level in run.levels() if level in (1, 2)), None)
     assert run.stall_start is not None and run.capacity is not None
@@ -1210,6 +1291,7 @@ def test_h2_10_reads_never_change_the_level(tmp_path: Path) -> None:
                 epoch = service.epochs["mic"]
                 begin = time.monotonic()
                 for index in range(600):  # 6 s: one chunk held in flight, five waiting
+                    room(service)  # FU-1: the consumer's own pace (no snapshot is read)
                     assert service.submit(block("mic", epoch, index))
                     time.sleep(0.01)
                 run.produced["mic"] = 600
@@ -1404,6 +1486,7 @@ def test_r3f_3b_a_stop_without_progress_ends_after_the_window(
 
     with desktop(tmp_path / "library", setup=setup) as desk:
         desk.pump(3)
+        drained(desk.recording)  # FU-5: no consumer drain inside the stop's first attempt
         timer = threading.Timer(3.0, first.set)  # one registration completes in attempt 1
         timer.start()
         try:
