@@ -1777,6 +1777,47 @@ CI 동등 2회차(사본 `%TEMP%\recoryn-g15-ci-d8f15f43aafb4ef0bfd1e215a15dadd5
 - 빠른 모형의 r5 실행(`f-r5-changed`)에서도 latency 거부가 많았다(R3C-2a 780개). 앞 측정 `l0-r4-stall`보다 이 PC가 바빴다.
 - 사건 해제로 판정은 섰다. 다른 세션의 실행과 겹친 것으로 읽는다.
 
+### 21.7 FU-FLAKE(DEF-G15-R3-FU-FLAKE): 소비자 실시간 가정 감사와 시험 고침
+
+- **근거:**
+  - 판정 `build/orchestrator-resource/decision-ci-flake-r9.json`
+  - CI `f04acb9d`: core 3.11은 H2-13-a `assert (None is not None)`와 H2-10 submit False(sequence 379), core 3.13은 H2-13-a다. 로그는 `build/ci-evidence/f04acb9d-311.log` `2a453b39aa31b5d3`, `-313.log` `3f8549c55224b8f6`다.
+  - CI `24bde6da` core 3.11에서도 H2-13-a가 같은 서명으로 다시 실패했다(봉인 뒤 CI, 비작성자 검토 R-5).
+    - `assert (None is not None)`, 지연 거부 691(압박 0), 첫 거부 5.58 s, 최대 대기 오디오 6.0 s, 단계 1 없음
+    - 로그는 `build/ci-evidence/24bde6da-311.log` `3c7d62e691bfe7cd`다.
+- **봉인:**
+  - `build/def-g15-r3-fu-flake/case-space.md` SHA256 `291af64a90831da7…`(2026-12-25T12:09:03Z, 시험 변경 전)
+  - 봉인 뒤 관측 기록 1 `2a7d1dffe4fbddbe…`, 기록 2 `c22556d188b79fb0…`
+  - 기록 2의 MH8 문장 정정은 `r2/case-space-post-2-correction.md`에 있다.
+- **감사:** 시험 파일의 모든 행을 소비자 느린 모형(append 앞 +6, +10·+15·+20 ms + coverage)으로 돌렸다.
+  - 기준(main `204a880f`)에서 H2-13-a(+10cov부터), H2-10·R3F-3b(+15cov부터)가 실패했다.
+  - H2-3(정체 끝 − 첫 경고 6.1 → 0.5 s)와 H2-12(첫 chunk 13.4 → 31.3 s, 구동 30 s)는 여유가 사라졌다.
+  - 바뀐 7행(H2-10, H2-13-a, stall-under를 읽는 R3C-2a·H2-3, H2-11, H2-12, R3F-3b)을 뺀 25행은 +20cov까지 단언과 뜻이 유지됐다.
+- **바뀐 행(단언은 하나도 빼거나 바꾸지 않음, 기준 단언 123개가 같은 순서로 남음):**
+  - **FU-1 H2-10:** submit마다 capture queue 자리를 기다린다(`queued_blocks < 192`, 60 s).
+  - **FU-2 H2-13-a:** 고정 15 s sleep 정체를 사건 붙잡기로 바꾼다. 하한 15 s, 그리고 둘째 chunk를 sealer 경로로 넘긴 뒤 1 s까지 붙잡는다(상한 60 s). 해제 뒤 3 s 더 구동한다.
+  - **FU-3 stall-under(R3C-2a·H2-3):** 하한 T_tol − 1.5 s, 그리고 어느 한 트랙이 chunk 셋을 넘긴 뒤 1 s까지 붙잡는다(상한 120 s). 해제 뒤 18 s 더 구동한다.
+  - **FU-4 H2-11·12:** chunk 하나가 대기 오디오로 보인 뒤 1 s까지 구동한다(상한 120 s).
+  - **FU-5 R3F-3b:** stop 전에 capture queue가 빌 때까지 기다린다.
+  - FU-2·FU-3의 해제 사건은 시험이 `RecordingService._hand_off` 반환을 트랙별로 센 값이다. 알림 상태는 읽지 않는다(관측 기록 1·2).
+- **결과:**
+  - 모듈 LF·CRLF 각 32/32
+  - **느린 모형(바뀐 행을 두 묶음으로 봄):**
+    - 바뀐 붙잡기를 읽는 7행(R3C-2a, H2-3, H2-13-a, stall-over를 읽는 R3C-2b·H2-1·H2-2·H2-5)은 최종 bytes로 +6~+30 ms(+cov)에서 모두 통과한다.
+    - 바뀐 함수의 7행(H2-10, H2-13-a, R3C-2a, H2-3, H2-11, H2-12, R3F-3b)을 같은 +30cov로 보면 기준 r5에서 6개가 실패하고(R3C-2a만 통과), 후보에서는 7개가 모두 통과한다.
+  - kill 자식 +12·+25 ms 통과
+  - 제품 변이 MH9·MH3·MW1·MW2·MF5·MF6·MF7·MH1·MW3(새)가 모두 KILLED다(`204a880f` 제품 위).
+  - 사슬 맨 위 `93ea258b` + 후보 r2(`e56c3b23488dde6a`): 단일 모듈 LF 32/32(547 s)
+- **알려진 한계(코드 변경 없음, 비작성자 검토 R-3·R-4):**
+  - **R-3 변이 기준 문자열:** MF5·MF6 변이의 기준 문자열은 사슬 맨 위 `desktop.py`에 없다. `9f751236`(DEF-DESKTOP-PAUSE-ACK)이 재시도 고리를 `_retry_writer_ack(window=…, cap=…)`로 옮겼다.
+    - 이 단위의 kill 근거는 `204a880f` 제품 위의 것이다.
+    - R3F-3b가 바꾸는 `STOP_RETRY_WINDOW`·`STOP_RETRY_CAP`은 `stop()`이 호출 때 모듈 값을 넘기므로, 사슬 맨 위에서도 시험은 같은 경로를 친다.
+    - R3 변이 묶음을 사슬 위에서 다시 돌릴 때는 기준 문자열을 다시 잡아야 한다.
+  - **R-4 남는 고정 시간 둘:**
+    - H2-13-a의 `< T_tol(C, 1, 6 s) = 38.56 s`는 벽시계 상한이다. 1트랙 소비자의 받는 비율 f가 약 0.16 미만이면 둘째 chunk가 정체 뒤 38.56 s를 넘겨 넘어가 다시 실패한다. 여유는 +30cov에서 f ≈ 0.27(경고 22.27 s)이다. CI 관측은 f ≈ 0.69(`f04acb9d`, 거부 551 / 1,800)·0.62(`24bde6da`, 691 / 1,800)로 그보다 훨씬 빠르다.
+    - H2-3의 해제 뒤 18 s 꼬리는 sealer drain 속도에 기대는 고정 시간이다(기준과 같은 길이).
+  - **R3F-3·3c:** "가득 찬 backlog" 크기는 소비자가 느리면 작아진다(최대 대기 오디오 10 → 2 s). 단언(재시도 ≥ 2, FINALIZED, 보존)은 EOF 봉인으로 성립한다.
+
 ## 22. DEF-G15-R1 — 건강 checkpoint 전용 thread(SLOW-4), W·`T_post`·K(구현)
 
 - **배정:** root r152·r172·r205·r219. 계약 작성 rcy-claude-pb, 구현 rcy-claude-p8(G-P08b B1 작성자).
