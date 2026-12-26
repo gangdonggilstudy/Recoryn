@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sqlite3
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager, nullcontext
@@ -12,8 +13,10 @@ from threading import RLock, local
 from typing import Any, NamedTuple, NoReturn
 from uuid import uuid4
 
+from recoryn import maintenance as _maintenance
 from recoryn.domain import StateConflict, ValidationError
 from recoryn.jobs.failures import BLOCK_REASONS, CODE_GROUPS, failure_decision
+from recoryn.security import check_path as _check_security_path
 from recoryn.storage import _library_db as _sql
 
 __all__ = [
@@ -162,6 +165,10 @@ def _fence(value: object) -> int:
     return value
 
 
+# The read-only stat adapter of the JobStore path check (a test seam; None = each path's lstat).
+_path_lstat: Callable[[Path], os.stat_result] | None = None
+
+
 class JobStore:
     """SQLite-linearized Job/Attempt state, with at most three local attempts.
 
@@ -188,23 +195,38 @@ class JobStore:
         self._in_publication = False
         self._memory = db_path == Path(":memory:")
         self._db_path = db_path.absolute()
+        if not self._memory:
+            # G09a a-2a ID-02/03 (decisions r6): the path is validated before any DB, lock or
+            # SQL effect; an unsafe identity is SecurityError("UNSAFE_PATH").
+            _check_security_path(self._db_path, lstat=_path_lstat)
         self._connection = sqlite3.connect(
             db_path, timeout=5.0, isolation_level=None, check_same_thread=False
         )
         self._db.row_factory = sqlite3.Row
         try:
+            # G09a a-2a (D-4): format verdict and broken-GS11 evidence before any bootstrap.
+            physical = _maintenance.physical_version(self._db)
+            if (
+                physical not in _maintenance.open_versions(self._db, "jobs")
+                or _maintenance.partial_evidence(self._db) is not None
+            ):
+                raise ValidationError("unsupported library schema version")
             with (
                 nullcontext()
                 if self._memory
                 else _sql._bootstrap_write(self._db_path, self._connection)
             ):
                 version = self._db.execute("PRAGMA user_version").fetchone()[0]
-                if version not in (0, 1):
+                if version != physical:
                     raise ValidationError("unsupported library schema version")
                 self._db.execute("PRAGMA foreign_keys=ON")
                 self._db.execute("PRAGMA journal_mode=WAL")
                 self._db.execute("PRAGMA synchronous=FULL")
-                self._db.executescript("""
+                # A registered current file (physical 2) gets no management write at all.
+                self._db.executescript(
+                    ""
+                    if physical == 2
+                    else """
                 BEGIN IMMEDIATE;
                 CREATE TABLE IF NOT EXISTS jobs (
                     job_id TEXT PRIMARY KEY, kind TEXT NOT NULL, input_key TEXT NOT NULL,
@@ -251,13 +273,14 @@ class JobStore:
                     PRIMARY KEY(attempt_id,reservation_id)
                 );
                 COMMIT;
-            """)
+            """
+                )
                 if not self._memory:
                     coordinator = _sql._coordinator_for(self._db_path)
                     self._sql_owner = _sql._DatabaseOwner(
                         coordinator,
                         legacy=self._connection,
-                        expected_version=(0, 1),
+                        expected_version=(2,) if physical == 2 else (0, 1),
                         outside=lambda: coordinator._outside(),
                         preserve_native_timeout=True,
                         validate_read_version=False,

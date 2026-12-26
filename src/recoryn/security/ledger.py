@@ -21,13 +21,20 @@ from ._core import (
     SecurityError,
     canonical,
     check_path,
-    connect,
     digest,
     identifier,
     money,
     safe_operation,
 )
+from ._core import connect as _connect
 from .cost import CostPolicy, CostQuote, CostRequest, clock_value, cost_headers, currency, quote
+
+
+def connect(path: Path) -> sqlite3.Connection:
+    """This store's security connection, role `cost` (G09a addendum r3 R3-1). The call shape
+    stays BASE's one argument, so existing seams that wrap `connect` keep working."""
+    return _connect(path, role="cost")
+
 
 _V1 = {"security_cost_meta", "security_cost_accounts", "security_cost_requests"}
 _V2 = {

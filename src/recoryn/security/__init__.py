@@ -1,6 +1,6 @@
 """Explicit consent, revocable transport, Windows secrets, and durable integer budgets."""
 
-from ._core import SecurityError
+from ._core import SecurityError, check_path
 from .consent import (
     CONSENT_POLICY_VERSION,
     ConsentBinding,
@@ -16,6 +16,7 @@ from .transport import Connection, Transport
 from .vault import CredentialVault
 
 __all__ = [
+    "check_path",
     "Connection",
     "ConsentStore",
     "ConsentBinding",

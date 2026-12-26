@@ -2649,3 +2649,66 @@ G-P09a a-1(`schema.py`의 형식 판정)은 409의 줄 근거에 기대지 않�
 - 정확 tree 전체 suite·coverage7·offline wheel·원격 CI(3.11·3.13)와 공개
 - 무타입·L 계열 G1U DB의 실제 분류, `None`의 전체 닫힘, store 생성자 연결(a-2), plan_digest 결속과 실제 이행(a-3)
 - 실사용자 DB와 장치
+
+## G09a AM-4(규범 개정, append 전용): NW05P·05C의 guard-only 관측 단언
+
+- **대상:** 정본 511행(NW12 표)의 `05P·05C` 행이다.
+  - 입력: 정상 legacy 파일 세트, `.security-lock`/root lock 파일 부재
+  - 기대: MIGRATION_REQUIRED 사실 반환
+  - 이 사실 기대는 바꾸지 않는다(판정 D-5).
+- **더하는 관측 단언 셋:** 두 entry(P=plan, C=current-only) 각각에 둔다.
+  1. **lock 파일 생성 0.** `.writer.lock`·`<db>.security-lock`을 포함해 source 디렉터리에 새 파일이 생기지 않는다.
+  2. **"사용 중 아님" 판정이 없다.** 반환은 MIGRATION_REQUIRED 사실뿐이다. lock 부재를 사용하지 않는다는 증거로 쓰지 않는다.
+  3. **배타성 주장이 없다.** 결과와 진단에 "독점·잠금 획득·입장 허가"를 뜻하는 값이 없다.
+- **UD-INSPECTOR-01과의 관계:** 이 단언은 공개 inspector(P1)의 lock 동작과 무관하다. G-P09a 자신의 C0 entry 관측이라 A·B·C 어느 결정에도 같다.
+  - 공개 inspector 쪽의 같은 단언(P1 W05)은 P1 재기준 계약이 정한다(AM-5).
+  - 비생성 lock 입증은 P1 재기준 계약의 선행 조항이다(a-1 봉인 추록 r1 AD-1).
+- **소속:**
+  - 05C는 a-2의 a-2a commit이다(`test_constructor_free_source_cut[G09a-X-NW-05C]`).
+  - 05P는 a-3이다.
+  - 이 개정 문구는 a-2a commit의 정본 append에 들어간다.
+
+## G09a a-2a 결과(유지보수 프레임 첫 commit, append 전용)
+
+- **봉인:** `build/g-p09a/a2/seal/case-space.md`(13:13:30Z, HEAD main `5bf2dd2b`). 추록 r1·r2(판정 r4·r5), 판정 r6(ID-02·03)
+- **행:** a-2a **186**(D OPEN 160, I OPEN 15, NW-01C~06C, C2-A01·A02·A06, ID-02·03). ID-01·04·05는 a-2b로 옮겼다(추록 r1).
+- **분모 밖 보강:** PT-01~04, CP-01~05, NC-01, U2-01~03, U2-10
+- **primary:** `tests/integration/test_migration_backup.py`의 `test_schema_policy_case`·`test_projection_source_matrix`·`test_constructor_free_source_cut`·`test_legacy_activation_contract`·`test_constructor_physical_binding`. 수집 ID 감사 node가 family별 정렬 ID 해시를 봉인 표와 대조한다.
+- **fixture:** `tests/g09a_layouts.py`
+  - legacy는 store 생성자가 만든다.
+  - 현재형은 `g09.management` 손 DDL, golden `expected_registry_rows`, NORMAL 유지보수 행, 물리 2로 만든다.
+
+### 제품 사실
+
+- **`recoryn.maintenance`:**
+  - 정본 §3 타입(SchemaKind, SchemaReason, SchemaInspection, DatasetLayout/RolePath, CurrentDataInspection, MaintenanceError, OperationKind/Phase/Disposition/Completion)
+  - 순수 판정: 형식 판정 `open_versions`(a-1 `_format_open_versions`, registry 사실은 물리 2에서만 분류기로 얻음)와 부분 판정 P1·P2(`_CP_COMPONENTS` 소유 목록과 shape wire)
+  - schema와 stdlib만 import한다.
+- **의존(계약 I-13 개정, 판정 r4·r6·r7):** store → maintenance, security → maintenance, jobs → security(공개 `recoryn.security.check_path`), app → maintenance. maintenance만 schema를 부른다(분류기 호출은 `maintenance.classify`). 새 순환과 역 import는 0이다.
+- **store 생성자 gate(D-4, `_bootstrap_write` 앞):** Library, JobStore, ContentStore, security `connect`(ConsentStore·CostLedger)가 형식 판정과 P1·P2를 본다.
+  - 거부는 BASE의 버전 거부와 같은 type이다. security는 `SecurityError("UNSUPPORTED_SCHEMA")`다.
+  - 거부된 파일의 bytes는 불변이다(CREATE 0, M02).
+  - 물리 2는 등록 profile에 그 store의 role 구성요소(library.core·jobs.core·content.core·security.consent·security.cost)가 있을 때만 열린다. 열 때 schema·registry·물리 version 변경은 0이다(bootstrap script 생략, owner expected_version 2). 구성요소가 없으면 BASE 거부 type으로 거부하고 아무것도 쓰지 않는다(판정 r7 R1-01). 단, 열린 Library 위의 ContentStore 거부는 그 Library의 WAL 색인 `-shm` 갱신만 있을 수 있고, 데이터·schema 쓰기는 0이다(추록 r4 R4-2). store role이 없는 security 연결은 물리 0/1에서 BASE와 같고 물리 2는 등록으로 보지 않는다(추록 r4 R4-1).
+  - legacy 0/1의 결과와 곁 효과는 BASE와 같다(D의 BASE 일치 칸을 BASE에서 실측).
+- **`MaintenanceFacade.inspect_current`(C0):** source에 쓰지 않는다(root·DB·lock·`-wal`·`-shm`·journal 생성 0).
+  - main과 WAL을 TEMP 진단 사본으로 읽는다.
+  - source `-shm`이 있으면 살아 있거나 소유 미확인 cut이라 `MAINTENANCE_BUSY`다(NW-04C).
+  - 사본 준비 중 identity가 바뀌면 검사 보류다(NW-06C).
+  - 분류기 None은 INDETERMINATE(SD-A7), P1·P2는 INVALID, 물리 ≥ 3은 UNSUPPORTED다.
+  - 손상된 삭제 이력은 `MAINTENANCE_RESUME_REQUIRED` / QUARANTINED다(SD-A10).
+- **삭제 이력 공용 규칙:** `deletion_history.staged_name`·`verify_history_files`(디스크·receipt 변경 0). Library의 staged 검사도 같은 규칙을 쓴다.
+- **JobStore 경로 검사:** connect 전 `security.check_path`(키워드 전용 `lstat` adapter)다. 하드 링크·reparse는 `SecurityError("UNSAFE_PATH")`, 첫 효과 0이다.
+
+### 봉인과 다른 관측(추록으로 닫음)
+
+- **I5 일반 open:** BASE대로 열리고 이력만 UNAVAILABLE이다. 두 생성자 모두 그렇다(판정 r3 S4).
+- **S×PARTIAL 일반 생성자:**
+  - ConsentStore: 열림. 빠진 cost 표는 재생성하지 않는다.
+  - CostLedger: `LEDGER_ROLLBACK_DETECTED`
+- **배치 C 공유 legacy:** 명명 profile이 없어 current-only는 INDETERMINATE다(추록 r2). 명명 profile 추가는 SD-2·SD-3과 함께 P1 또는 a-3의 입력이다.
+
+### 남는 것
+
+- **a-2a만 공개된 중간 상태:** 물리 2 Library의 캡처 durable 검사(`_coordination._durable_check`, a-2b 파일)는 거부된다. 물리 2 DB는 a-3 migration만 만든다.
+- **JobStore의 경로 동작 변경:** JobStore는 이제 UNC·`\\?\` 경로를 `SecurityError("UNSAFE_PATH")`로 거부한다(security `check_path`와 같은 규칙). Library는 그런 경로를 BASE대로 받는다. `check_path`의 `lstat` 기본 None은 BASE 동작이다(판정 r7).
+- **`inspect_current`의 이력 판정:** 손상된 삭제 이력은 QUARANTINED, 지금 읽을 수 없는 이력(OSError)은 그 library role의 INDETERMINATE / SCHEMA_INSPECTION_UNAVAILABLE이다. 진단 사본은 매 호출 뒤 지운다.
