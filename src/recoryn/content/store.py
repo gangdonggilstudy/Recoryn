@@ -16,6 +16,7 @@ from typing import Any, NoReturn
 from uuid import uuid4
 
 from recoryn import jobs as _jobs
+from recoryn import maintenance as _maintenance
 from recoryn.domain import StateConflict, ValidationError
 from recoryn.jobs import AttemptRecord, ContentOrigin, JobStore, content_origins
 from recoryn.storage import Library
@@ -419,17 +420,30 @@ class ContentStore:
         self._sql_local = threading.local()
         self._sql_owner: _sql._DatabaseOwner | None = None
         self._closed = False
+        self._format_versions: tuple[int, ...] = (1,)
         library.check_local_catalog()  # Construction is not management/publication permission.
         self._connection = sqlite3.connect(
             library.db_path, timeout=5, isolation_level=None, check_same_thread=False
         )
         self._db.row_factory = sqlite3.Row
         try:
+            # G09a a-2a (D-4): format verdict and broken-GS11 evidence before any bootstrap.
+            physical = _maintenance.physical_version(self._db)
+            if (
+                physical not in _maintenance.open_versions(self._db, "content")
+                or _maintenance.partial_evidence(self._db) is not None
+            ):
+                raise ValidationError("UNSUPPORTED_CONTENT_LIBRARY_SCHEMA")
+            self._format_versions = (physical,)
             with _sql._bootstrap_write(library.db_path, self._connection):
                 self._check_version(self._db)
                 self._db.execute("PRAGMA foreign_keys=ON")
                 self._db.execute("PRAGMA synchronous=FULL")
-                self._db.executescript("""
+                # A registered current file (physical 2) gets no management write at all.
+                self._db.executescript(
+                    ""
+                    if physical == 2
+                    else """
                     BEGIN IMMEDIATE;
                     CREATE TABLE IF NOT EXISTS content_revisions (
                         revision_id TEXT PRIMARY KEY,
@@ -458,12 +472,13 @@ class ContentStore:
                         request_count INTEGER NOT NULL DEFAULT 1
                     );
                     COMMIT;
-                """)
+                """
+                )
                 coordinator = _sql._coordinator_for(library.db_path)
                 self._sql_owner = _sql._DatabaseOwner(
                     coordinator,
                     legacy=self._connection,
-                    expected_version=1,
+                    expected_version=self._format_versions,
                     outside=lambda: coordinator._outside(),
                     preserve_native_timeout=True,
                 )
@@ -477,9 +492,9 @@ class ContentStore:
                 self._raise_sql_failure(primary, initializing=True)
             raise
 
-    @staticmethod
-    def _check_version(connection: sqlite3.Connection) -> None:
-        if connection.execute("PRAGMA user_version").fetchone()[0] != 1:
+    def _check_version(self, connection: sqlite3.Connection) -> None:
+        # Legacy stays BASE's 1; a registered current file accepts only 2 (MAG-18).
+        if connection.execute("PRAGMA user_version").fetchone()[0] not in self._format_versions:
             raise ValidationError("UNSUPPORTED_CONTENT_LIBRARY_SCHEMA")
 
     def _raise_sql_failure(self, error: _sql._LaneError, *, initializing: bool = False) -> NoReturn:

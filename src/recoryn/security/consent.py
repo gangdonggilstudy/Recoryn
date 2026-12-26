@@ -11,16 +11,25 @@ from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
 
+from recoryn import maintenance as _maintenance
+
 from ._core import (
     Coordinator,
     SecurityError,
     check_path,
-    connect,
     duration,
     identifier,
     safe_operation,
 )
+from ._core import connect as _connect
 from ._core import endpoint as parse_endpoint
+
+
+def connect(path: Path) -> sqlite3.Connection:
+    """This store's security connection, role `consent` (G09a addendum r3 R3-1). The call shape
+    stays BASE's one argument, so existing seams that wrap `connect` keep working."""
+    return _connect(path, role="consent")
+
 
 CONSENT_POLICY_VERSION = 2
 _MAX_INT = 2**63 - 1
@@ -551,7 +560,9 @@ class ConsentStore:
                 db.row_factory = sqlite3.Row
                 db.execute("PRAGMA query_only=ON")
                 db.execute("BEGIN")
-                if db.execute("PRAGMA user_version").fetchone()[0] not in (0, 1):
+                if _maintenance.physical_version(db) not in _maintenance.open_versions(
+                    db, "consent"
+                ):
                     return {"state": "unavailable"}
                 execution = db.execute(
                     "SELECT generation FROM security_execution WHERE id=1"
