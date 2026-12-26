@@ -21,6 +21,8 @@ from pathlib import Path
 from typing import ParamSpec, TypeVar
 from urllib.parse import urlsplit
 
+from recoryn import maintenance as _maintenance
+
 
 class SecurityError(RuntimeError):
     """Only a stable code is printable; never retain a remote diagnostic body."""
@@ -75,13 +77,16 @@ def canonical(value: object) -> bytes:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
 
 
-def check_path(path: Path) -> Path:
+def check_path(path: Path, *, lstat: Callable[[Path], os.stat_result] | None = None) -> Path:
+    """UNC, symlink/reparse and hard-linked files are UNSAFE_PATH. `lstat` is an optional
+    read-only stat adapter (G09a a-2a ID-02/03); without it every component is read with its own
+    `lstat()` exactly as before, so existing callers are unchanged."""
     path = Path(os.path.abspath(path))
     if str(path).startswith(("\\\\", "//")):
         raise SecurityError("UNSAFE_PATH")
     for part in (*reversed(path.parents), path):
         try:
-            info = part.lstat()
+            info = part.lstat() if lstat is None else lstat(part)
         except FileNotFoundError:
             continue
         if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400:
@@ -216,13 +221,20 @@ class Coordinator:
                 os.close(fd)
 
 
-def connect(path: Path) -> sqlite3.Connection:
+def connect(path: Path, *, role: str | None = None) -> sqlite3.Connection:
     path = check_path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     connection = sqlite3.connect(path, isolation_level=None, check_same_thread=False, timeout=5)
     connection.row_factory = sqlite3.Row
     try:
-        if connection.execute("PRAGMA user_version").fetchone()[0] not in (0, 1):
+        # G09a a-2a: the format verdict (D-6) and, on a shared library file (layout C), the
+        # broken-GS11 evidence P1/P2; a refusal keeps the closed code (decisions r4 AQ-3).
+        # No store role (e.g. the hash-pinned G06 legacy ledger source): never registered.
+        versions = _maintenance.open_versions(connection, "security" if role is None else role)
+        if (
+            _maintenance.physical_version(connection) not in versions
+            or _maintenance.partial_evidence(connection) is not None
+        ):
             raise SecurityError("UNSUPPORTED_SCHEMA")
         connection.execute("PRAGMA journal_mode=WAL")
         connection.execute("PRAGMA synchronous=FULL")

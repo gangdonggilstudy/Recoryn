@@ -7,6 +7,7 @@ has left the root lock; publishing a receipt must not deallocate an O(H) map the
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from hashlib import sha256
@@ -138,6 +139,31 @@ class HistoryEntry:
 class FormatOneJournal:
     records: dict[str, HistoryEntry]
     names: frozenset[str]
+
+
+# G09a a-2a: the canonical/staged shared rule. A provisional deletion protocol file in the
+# library root (stage, atomic or temporary) means an incomplete deletion history.
+_STAGED = re.compile(
+    r"\.deletion-(?:stage|atomic)-([0-9a-f]{32})\.json|\.tmp-([0-9a-f]{32})",
+    flags=re.IGNORECASE | re.ASCII,
+)
+
+
+def staged_name(name: str) -> re.Match[str] | None:
+    """Whether a root entry name is a provisional deletion protocol file (shared rule)."""
+    return _STAGED.fullmatch(name)
+
+
+def verify_history_files(root: Path) -> FormatOneJournal:
+    """Read-only C0 check of the deletion history files (no disk or receipt change, norm 415).
+
+    The canonical journal parses strictly and no staged protocol file remains; otherwise
+    ValidationError. A caller that owns staging files filters its own before deciding.
+    """
+    for path in root.iterdir():
+        if staged_name(path.name) is not None:
+            raise ValidationError("Incomplete deletion history")
+    return read_format_one(root)
 
 
 def read_format_one(
