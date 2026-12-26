@@ -1846,7 +1846,7 @@ CI 동등 2회차(사본 `%TEMP%\recoryn-g15-ci-d8f15f43aafb4ef0bfd1e215a15dadd5
 - **S 행 판정(AD-29, PB-R1P-02 (나)):** "거부 0"·`checkpoint_seq ≥ 4`·S11의 n ≥ 4·duty ≤ 0.4는 `RECORYN_R1_STRICT_TIMING=1`일 때만 단언한다. 이 변수는 로컬 HEAVY(S 행 묶음, 변이 MT1·MK1·MK2)에서만 켠다. CI suite에서는 같은 값을 junit 속성(`r1_strict_timing`·`r1_rejected`·`r1_checkpoint_seq`·`r1_attempt_starts`·`r1_duty`·`r1_deferrals_s`)으로 기록하는 특성으로 둔다. bytes·손실·영속 분기 같은 공통 단언은 늘 단언한다. `pyproject.toml`은 바꾸지 않는다.
 - **정지 지연 상한(R2R-03 a):** n × (`W_cap` + d_COMMIT + `T_post`). 시도당 bound 수 n ≤ 4다(G-P08b r2 P08bI-05 뒤).
 - **R3 인계(R2R-03 b):** R3 r1 §7.2의 정지 자동 재시도는 건강 thread만 남은 경우를 이어받지 않는다. 그 경우는 desktop의 `_ack_pending`으로 간다.
-- **I5 (a):** "COMMIT 반환 뒤 root 재획득에서 생기는 fence 0"이다. `T_post`를 넘는 root 보유(F10)만 잔여다.
+- **I5 (a):** "COMMIT 반환 뒤 root 재획득에서 생기는 fence 0"이다. `T_post`를 넘는 root 보유(F10)만 잔여다. DEF-TPOST-OBS(p8 I5 확인, §22.6.10·22.6.11): 잔여 fence가 남은 동안 건강 thread의 쓰기는 계속되고, health 읽기는 기존 fence 의미대로 거부된다: 공개 `capture_health()`와 위층의 관리 health 입력(`_health_input`)은 같은 입구에서 `SESSION_OPERATION_IN_PROGRESS`(공개 읽기는 실측)이고, 입구를 지나지 않는 capture 범위·중첩 호출만 `DELETION_HISTORY_UNAVAILABLE`(판독)이다. 그래서 desktop backend 기록과 stop의 `health_extra` 쓰기는 연기(`_defer_health`)되고, 같은 세션의 관리 확정·복구는 DEFERRED가 된다(원본 손실 0, 다음 프로세스나 재시도에서 회복).
 - **동작 변화(R2R-06 b):** 기존 seam(`_real_health_fence`, lanes `_real_health_fence` 계열)은 `T_post` 만료 1.0초 뒤에 같은 `_HealthDeferred`·fence를 낸다. 호출마다 1.0초가 는다. G-P08b 시험 모듈도 느려진다(아래).
 
 ### 22.2 행과 결과(이 PC, offscreen, 한 번에 pytest 하나, L34)
@@ -1922,6 +1922,185 @@ CI 동등 2회차(사본 `%TEMP%\recoryn-g15-ci-d8f15f43aafb4ef0bfd1e215a15dadd5
   - 새 모듈 LF / CRLF 47 / 47
   - R3 back-pressure(R3 r5 시험) LF / CRLF 32 / 32
 - **COMMIT 뒤 D 보유(U2 작성자 pA의 D-9 (i) 검토 RD9-01, 판정 r8):** `T_post`는 root 재획득마다 새로 쓰는 예산이고 health section은 COMMIT 뒤 root를 두 번(COMMIT 반환 뒤와 PRAGMA busy_timeout 복원 때) 다시 잡으므로, COMMIT 뒤 D 보유의 최악은 약 2 × `T_post`(약 2초)로 G09D-01의 10초 안이며, 계약 §5.7의 문언과 R2R-03(a)의 정지 지연식(22.1)은 이 배수를 넣어 n × (`W_cap` + d_COMMIT + 2 × `T_post`)로 읽는다.
+
+### 22.6 DEF-TPOST-OBS: health COMMIT 뒤 root 재획득 대기의 기록(봉인, 기준 main `5bf2dd2b`)
+
+- **판정:**
+  - `build/def-tpost-obs/decisions-r1.json`~`decisions-r3.json`
+    - 설계 v3 `c840a1e7` 수락
+    - RV3-A1 안 (나): COMMIT(section view)마다 계수 재시작과 두-COMMIT unit 행
+    - U4·U6 rig 메모
+  - 배정 r327
+- **probe에 따른 행 정정(구현 첫 단계, `build/def-tpost-obs/impl/probe/report.md` `955cba00`):**
+  - P-1: 건강 section마다 COMMIT 뒤 root 획득은 한 번이다(`_health_authority.__exit__` → `_without_root`, 건강 스레드·제어 thread 모두).
+  - P-2: fence가 있어도 건강 COMMIT은 다음 K 주기에 계속되고, R1 rig의 feed·공개 읽기는 fence를 풀지 않는다.
+  - 그래서 설계 v3의 O5는 사실 행 O5'로, O8'은 feed 없는 반복 행으로 바꾸고, O8'-0은 뺀다. 제품 논리는 판정 r3 그대로다.
+
+#### 22.6.1 계약(제품, `src/recoryn/storage/library.py`)
+
+| 자리 | 규칙 |
+|---|---|
+| `_SQLBound` | `post_commit_reacquires: int = 0`, `post_commit_view: Any = None` |
+| `_post_commit_point(state)` | health bound이고, 이 thread가 root를 쥐지 않았고(`not _sql_root_owned()`), 지금 section view의 `commit_returned`가 참일 때만 센다 |
+| | view가 `state.post_commit_view`와 다르면(`is not`) 계수를 0으로 하고 그 view를 기억한다(RV3-A1 안 나) |
+| | 그다음 +1 한다. 1이면 `"commit"`, 2 이상이면 `"restore"`, 아니면 `None` |
+| `_acquire_sql_root` | `state.failed` 검사 뒤, **비차단 시도 앞에서** point를 구한다 |
+| | 비차단 실패 뒤 `point is not None`이면 `_acquire_post_commit_root(state, point)`로 간다 |
+| | 옛 조건(health ∧ commit_returned)과 같은 뜻이다: 비차단 실패면 이 thread는 root(RLock)를 쥐지 않았다 |
+| `_acquire_post_commit_root(state, point)` | 대기 0.5 s 조각, 최대 1.0 s(지금과 같음) |
+| | 결과 `outcome ∈ {"acquired","stalled"}`, `waited = clock − 시작` |
+| | `stalled`이거나 `waited >= _HEALTH_POST_RECORD_SECONDS`(0.1)면 `_publication_waits`에 정확히 키 여섯을 넣는다: `{"kind": "health", "phase": "health_post_commit", "point": point, "seconds": waited, "outcome": outcome, "past_deadline": F2와 같은 식}` |
+| | `stalled`면 `_log.warning("HEALTH_POST_COMMIT_WAIT point=%s outcome=%s seconds=%.3f", …)` 한 줄을 낸 뒤 `raise self._defer_sql_bound()`(bound 안, F2 선례) |
+| §8 결정 | 1 stall 한 번에 한 줄, 2 bound 안, 3 고리 32·문턱 0.1 s, 4 `test_append_fencing.py:1489`·`:1590` phase 거름을 이 단위에 |
+
+#### 22.6.2 입력 분할과 분모
+
+| 축 | 값 |
+|---|---|
+| A 대기 결과 | 경합 없음 / 0.1 s 미만 / 정확히 0.1 s / 0.1 s 넘게 획득 / stall |
+| B 차례 | 1번째 / 2번째 이상 / 재진입(세지 않음) |
+| C 범위 | 같은 view / 새 view(같은 bound) / 새 bound |
+| D bound 종류 | health(건강 스레드) / health(제어 thread) / register / 없음(`force=True`) |
+| 분모 | 5 × 3 × 3 × 4 = 180 |
+
+- **불가능·동치 칸:**
+  - register·없음 bound는 A·B·C와 무관하게 이 기록이 0이다(U8·O10이 대표).
+  - 제품 경로의 B = 2번째 이상은 지금 코드에서 생기지 않는다(P-1). unit에서만 만든다.
+
+#### 22.6.3 unit 행(새 `tests/unit/test_health_post_commit_record.py`, 결정적)
+
+- **rig:**
+  - 실제 `Library(tmp_path)`의 `_mutex`를 상태 있는 가짜 `FakeRoot`로 잠시 바꾼다(try/finally 복원).
+  - `_sql_bounds.current = _SQLBound(...)`, `_sql_current.value = SimpleNamespace(view=SimpleNamespace(commit_returned=True))`
+  - `library_module._publication_clock`를 가짜 시계로 바꾼다(0.0 시작).
+- **`FakeRoot`:**
+  - 다른 보유자는 `free_at`(None = 영원)에 놓는다.
+  - 비차단 획득은 `now >= free_at`일 때 성공한다.
+  - `acquire(timeout)`은 `free_at − now <= timeout`이면 `now = free_at`로 성공하고, 아니면 `now += timeout`으로 실패한다. **시계를 미는 곳은 이것뿐이다.**
+  - 재진입: 이 thread의 depth > 0이면 즉시 성공한다. `release`는 depth −1이다.
+  - `_is_owned()`는 depth > 0이다(U3에서는 0이라 False, 판정 RV2-A3·검토 U4·U6 메모).
+- **값:** 2진 정확 값(0.25, 0.5)과 경계 0.1(`0.1 − 0.0`)만 쓴다.
+
+| 행 | 입력 | 기대(손 literal) |
+|---|---|---|
+| U1 | `free_at = 0.0999` | 기록 0, 경고 0, 계수 1 |
+| U2 | `free_at = 0.1` | 기록 정확히 `{"kind": "health", "phase": "health_post_commit", "point": "commit", "seconds": 0.1, "outcome": "acquired", "past_deadline": False}`, 경고 0 |
+| U3 | `free_at = None` | `_HealthDeferred`(type 정확), 기록 `{… "seconds": 1.0, "outcome": "stalled", "point": "commit" …}`, 경고 정확히 `["HEALTH_POST_COMMIT_WAIT point=commit outcome=stalled seconds=1.000"]`, `state.failed`, depth 0 |
+| U4 | 같은 view: ① 비차단 성공 → release → ② `free_at = now + 0.25` | 기록 1(②) `point == "restore"`, `seconds == 0.25`, 계수 2 |
+| U5 | bound A에서 ① 비차단 성공. 새 bound B(**같은 view 객체**, bound 범위만 떼어 봄)에서 `free_at + 0.25` | B의 기록 `point == "commit"`(bound마다 0부터) |
+| U6 | depth 1(이미 쥠)에서 재진입 → release 둘 → `free_at + 0.25` | 기록 `point == "commit"`(재진입 세지 않음) |
+| U7(RV3-A1) | 같은 bound: view1 ① 비차단 성공, ② 0.25 경합 → view2로 바꾸고 ③ 0.25 경합 | 기록 point 순서 `["restore", "commit"]`(COMMIT마다 첫 재획득이 commit) |
+| U8 | register bound(마감 없음 대신 넉넉한 마감)에서 `commit_returned` 참, 0.25 경합 | `health_post_commit` 기록 0, 계수 0, F2 기록(`phase == "publication"`) 1 |
+
+#### 22.6.4 통합 행(`tests/integration/test_health_checkpoint_thread.py`, R1 rig)
+
+| 행 | 입력 | 기대 |
+|---|---|---|
+| O1 | feed 0, 건강 checkpoint 성공 ≥ 2 | `health_post_commit` 기록 0, 경고 0 |
+| O2 | feed 0, COMMIT 반환 hook에서 root 0.03 s | 기록 0, 경고 0 |
+| O3 = R1-F9 | 0.3 s(기존 단언 유지) | 기록 정확히 1: `commit`, `acquired`, `seconds >= 0.1`. 경고 0 |
+| O4 = R1-F10 | 1.5 s(기존 단언 유지) | 기록 정확히 1: `commit`, `stalled`, `seconds >= 1.0`. 경고 정확히 1줄 `^HEALTH_POST_COMMIT_WAIT point=commit outcome=stalled seconds=\d+\.\d{3}$` |
+| **O5'(P-1)** | feed 0, `library._post_commit_point` spy, 건강 checkpoint 성공 ≥ 2 | 건강 스레드의 point가 모두 `"commit"`이고 2개 이상, `"restore"` 0, 기록 0 |
+| O6 = R1-F12 | 제어 thread, 0.3 s(기존 단언 유지) | 기록 정확히 1: `commit`, `acquired`. 경고 0 |
+| O7 | feed 0, 첫 checkpoint 뒤 고리에 F2 모양 32건(`seconds = i`)을 넣고 1.5 s | `len == 32`, 마지막 = health `stalled` `commit`, 앞 31건 = 넣은 것의 `[1:]` |
+| **O8'(P-2)** | feed 0. `seam.on_commit`이 건강 스레드의 `_checkpoint_health` 시도 안 COMMIT(Rig `local.attempt`)에서만, 보유자가 없을 때 root를 1.5 s 쥔다(재무장). 약 10 s | stalled 기록 수 = 경고 줄 수 = N ≥ 2. 이웃 경고 `created` 차 ≥ 2.9 s. 모든 기록 `commit`. 끝에 `sid in _sql_fenced`(fence가 있어도 COMMIT이 계속됨) |
+| O9 | 모든 O 행 | 기록 키 집합 정확히 여섯, `point ∈ {"commit","restore"}`, 기록 값과 경고 글에 세션 id·root 경로·run id 0 |
+| O10 | 제어 thread `_health_call(defer_capture_health, …, force=True)` 중 0.3 s | 기록 0 |
+
+- **기존 시험 phase 거름(결정 4):** `tests/integration/test_append_fencing.py:1489`·`:1590`의 `last = list(library._publication_waits)[-1]`을 `health_post_commit`을 거른 목록의 마지막으로 바꾼다. 단언 자체는 그대로다.
+- **읽기 규칙(TP-03):** 고리는 `list(library._publication_waits)` 스냅숏 또는 join 뒤에 읽는다.
+
+#### 22.6.5 독립 oracle
+
+- **unit:** 가짜 시계·mutex의 정해진 값에서 손 literal로 낸 기록·경고 글이다. 제품 상수 import는 `_HealthDeferred` type과 `_SQLBound` 생성뿐이다.
+- **통합:** 하한(`>= 0.1`, `>= 1.0`, `>= 2.9`)과 개수만 본다. 상한은 없다(TP-05).
+  - O8'의 2.9 s: K 식에서 stall 시도 길이 d ≥ 1.0 → 다음 시작 ≥ 끝 + 2d → 이웃 경고 ≥ 3.0 s다.
+
+#### 22.6.6 변이(정확히 한 번 편집, 지정 행만, LF)
+
+| ID | 변이 | 죽일 행 |
+|---|---|---|
+| T1 | stall에 기록 없음 | U3, O4 |
+| T2 | 문턱 0 | U1, O2 |
+| T3 | stall만 기록 | U2, O3, O6 |
+| T4 | acquired에도 경고 | U2, O3 |
+| T5 | 경고에 세션 id | O9 |
+| T6 | phase를 `"publication"` | U2, O3 |
+| T7 | `raise` 뒤 기록(기록 없음) | U3, O4 |
+| T8 | `seconds`에 상수 | U2 |
+| T9 | `maxlen` 변경 | O7 |
+| T10 | 조각마다 경고 | U3 |
+| T11 | 프로세스당 경고 한 번 | O8' |
+| T12 | stall마다 경고 둘 | O8', U3 |
+| T13 | `>=` → `>` | U2 |
+| T14 | point 늘 `"commit"` | U4, U7 |
+| T15 | 계수를 Library에 둠(bound 아님) | U5 |
+| T16 | 증가를 비차단 시도 뒤로 | U4 |
+| T17 | 재진입도 셈 | U6 |
+| T18 | view마다 재시작 없음 | U7 |
+| T19 | health 아닌 bound도 셈 | U8 |
+
+#### 22.6.7 실행 계획(L34)
+
+- **지금(슬롯 없이):**
+  - 짧은 단일 모듈만, 한 번에 하나, 시작마다 commit ≥ 3 GB
+  - unit 새 파일 전체
+  - `test_health_checkpoint_thread.py`의 O·F9·F10·F12 행
+  - `test_append_fencing.py`의 두 phase 거름 행
+  - ruff·mypy
+- **HEAVY 차례(p9 → p8 → pB):**
+  - 세 모듈 전체 LF·CRLF
+  - 영향 모듈(`test_append_fencing.py`, `test_management_commit_isolation.py`, `test_library_db_lanes.py`, `test_seal_mutex.py`) 묶음
+  - `:1590` SR 빈도 probe 반복
+  - 변이 T1~T19
+
+#### 22.6.8 남는 위험
+
+- TPO-R1(실장비 계수는 영속 sink가 필요)은 그대로다.
+- `"restore"`는 지금 제품 경로에서 나오지 않는다(P-1). 미래 경로 대비이고 unit이 덮는다.
+
+#### 22.6.9 봉인 추록 r2(판정 r4 TI-01·I5, 코드 검토 `review-root-impl-r1` `23c23d75`)
+
+- §22.6.1~22.6.8의 bytes는 봉인 `19cf971e` 그대로다. 행·변이 수는 바뀌지 않는다.
+- **TI-01(FU-F4 규칙: 지연 상한은 `RECORYN_R1_STRICT_TIMING`, 기본 실행은 구조 단언 + 넉넉한 대기):**
+
+| 행 | 봉인 §22.6.4 | r2 |
+|---|---|---|
+| O2 | 0.03 s 보유 → 기록 0, 경고 0 | **보유 0.01 s.** "기록 0"은 STRICT_TIMING에서만 단언한다. 기본 실행은 경고 0과, 기록이 있다면 모두 `seconds >= 0.1`(문턱 일관성)만 단언한다 |
+| O8' | 약 10 s 실행 뒤 단언 | **stalled 기록이 2개가 될 때까지 최대 60 s 기다린 뒤** 단언한다. N ≥ 2, 경고 = N, 이웃 간격 ≥ 2.9 s(하한 유지), 모두 `commit`, fence 남음 |
+| O8'·O10의 새 hook | `taken.wait(5)` | `taken.wait(15)` |
+
+- **I5(p8 확인 `build/def-g15-r1-fu-f4/i5-check/report.md` `44e9118b` CONSISTENT, 판정 r4 `r1_notes_i5`):**
+  - O8' 끝에 공개 `capture_health()`가 `StateConflict("DELETION_HISTORY_UNAVAILABLE")`로 거부됨을 단언한다(잔여 fence의 기존 의미, 선택 단언).
+  - §22 I5 (a) 줄에 한 문장을 더한다(아래 "공개 문서 문장").
+- **공개 문서 문장(§22 I5 (a) 줄 끝):** "잔여 fence가 남은 동안 건강 thread의 쓰기는 계속되고, 관리·공개 health 읽기(`capture_health()` 등)는 기존 fence 의미대로 `DELETION_HISTORY_UNAVAILABLE`로 거부된다. 그래서 desktop backend 기록과 stop의 `health_extra` 쓰기는 연기(`_defer_health`)되고, 같은 세션의 관리 확정·복구는 DEFERRED가 된다(원본 손실 0, 다음 프로세스나 재시도에서 회복)."
+
+#### 22.6.10 봉인 정정 r2a(실행 결과에 따른 정정)
+
+- §22.6.9(추록 r2 `f4753b76`)의 bytes는 그대로다. 이 절이 그 가운데 한 줄을 고친다.
+- **고치는 것:** O8' 끝의 공개 읽기 거부 단언의 code
+  - 추록 r2는 p8 판독대로 `StateConflict("DELETION_HISTORY_UNAVAILABLE")`라 적었다.
+  - r2 첫 실행에서 실제 값은 **`StateConflict("SESSION_OPERATION_IN_PROGRESS")`**였다(`runs/hct-rows-lf.log`).
+- **까닭(판독, `5bf2dd2b`):**
+  - 공개 `capture_health(sid)`(`for_capture=False`, `library.py:3229-3240`)는 `session_id`가 있는 비 query-only `_sql_section`을 연다.
+  - fence가 있는 세션이면 그 입구(입구 reconcile `:1815-`, `_live` `:1634`)가 `SESSION_OPERATION_IN_PROGRESS`로 거부한다.
+  - probe P-2의 "discard 시도 0, `StateConflict`"와 같다.
+  - p8이 짚은 `_job_authority_state` → `DELETION_HISTORY_UNAVAILABLE`(`:944`)은 관리 health 입력 경로(`_health_input`)의 거부다.
+- **행:** O8'은 `StateConflict` 형과 args `("SESSION_OPERATION_IN_PROGRESS",)`를 단언한다.
+- **공개 문서 문장(§22 I5 (a)):** 공개 `capture_health()`는 `SESSION_OPERATION_IN_PROGRESS`(실측)로, 관리 health 입력은 `DELETION_HISTORY_UNAVAILABLE`(판독)로 나눠 적는다.
+
+#### 22.6.11 봉인 정정 r3(p9 재확인 r2 P9-R2-01, 판정 r5)
+
+- §22.6.9(추록 r2 `f4753b76`)와 §22.6.10(정정 r2a `38ea88e8`)의 bytes는 그대로다. 이 절이 §22.6.10 끝 줄과 §22 I5 (a) 줄의 한 구절을 고친다. 시험·코드는 바뀌지 않는다.
+- **고치는 구절:** "관리 health 입력은 `DELETION_HISTORY_UNAVAILABLE`(판독)"
+- **까닭(판독, `library.py` blob `99460562`, `5bf2dd2b`와 사슬 머리 `64af9192`에서 같음):**
+  - 관리 health 입력 `_health_input(session_id)`(`capture=False`, `:3393`)은 `_health_authority`(`:3263-3268`)에서 먼저 `self._sql_section(session_id, purpose="_health_authority_probe")`를 연다.
+  - 이것은 공개 `capture_health()`(`:3229-3239`)와 같은 모양(세션 id, query-only 아님)이다. 그래서 위층 호출(현재 section·bound 없음)은 같은 입구 reconcile에서 `SESSION_OPERATION_IN_PROGRESS`로 거부된다.
+  - `DELETION_HISTORY_UNAVAILABLE`은 입구를 지나지 않는 호출에서만 난다: capture 범위(`capture=True`, 예 `capture_health(..., for_capture=True)`)와 중첩 호출이 `_job_authority_state`(`:944` `HISTORY_UNAVAILABLE`)를 거쳐 `_health_input`(`:3399-3401`)에서 받는다.
+  - §22.6.10의 "p8이 짚은 `_job_authority_state` → `DELETION_HISTORY_UNAVAILABLE`은 관리 health 입력 경로의 거부"도 이 범위(입구 뒤)로 읽는다.
+- **인과는 그대로다:** desktop backend 기록(`desktop.py:378`, 사슬 머리 줄)과 stop의 `health_extra`(`recording.py:1566`)는 둘 다 먼저 공개 `library.capture_health(...)`를 부른다. 그래서 그 연기는 `SESSION_OPERATION_IN_PROGRESS` 거부(실측)에서 온다.
+- **공개 문서 문장(§22 I5 (a), 바뀐 구절):** "health 읽기는 기존 fence 의미대로 거부된다: 공개 `capture_health()`와 위층의 관리 health 입력(`_health_input`)은 같은 입구에서 `SESSION_OPERATION_IN_PROGRESS`(공개 읽기는 실측)이고, 입구를 지나지 않는 capture 범위·중첩 호출만 `DELETION_HISTORY_UNAVAILABLE`(판독)이다."
+- **실측 근거 문구(p9 R-2):** §22.6.10의 "`runs/hct-rows-lf.log`"는 정정 뒤 재실행 로그(9 passed)다. 그 값은 그 재실행이 `args == ("SESSION_OPERATION_IN_PROGRESS",)` 단언으로 통과한 것이 증명한다. 실패한 첫 실행 로그는 덮어써져 남아 있지 않다. r3부터는 실행마다 로그를 따로 둔다.
 
 ## 23. DEF-DESKTOP-RETRY-SPIN: 정지 재시도 시도 사이 최소 간격(기준 DEF-G15-R3 r4 `d1a4ffa0`, 공개는 R3 뒤)
 

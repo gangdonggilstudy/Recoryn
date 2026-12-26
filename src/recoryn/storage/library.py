@@ -179,6 +179,9 @@ _HEALTH_ROOT_WAIT = 0.05
 _HEALTH_ROOT_BUDGET = 0.15
 _HEALTH_POST_COMMIT_LIMIT = 1.0
 _HEALTH_POST_COMMIT_SLICE = 0.5
+# DEF-TPOST-OBS: a post-COMMIT root wait at least this long, or a stall, is kept in
+# _publication_waits (phase health_post_commit); a stall also warns once.
+_HEALTH_POST_RECORD_SECONDS = 0.1
 _PUBLICATION_WARN_SECONDS = 5.0
 # FIX-R24 (U2P-R-24): a sealer's capture registration waits for D, root and the gate
 # dict lock before its COMMIT without the registration deadline, up to this limit from
@@ -6202,27 +6205,71 @@ class Library:
             self._admission_record(state, "D", since, "stalled")
         return since
 
-    def _acquire_post_commit_root(self) -> None:
+    def _post_commit_point(self, state: _SQLBound) -> str | None:
+        """DEF-TPOST-OBS: the order of this root acquisition after the current section's
+        COMMIT returned ("commit" first, "restore" later; None otherwise).
+
+        Counted before the non-blocking try, so an uncontended one counts too; a re-entry
+        while this thread owns root is not a reacquisition. The count restarts with each
+        section view (RV3-A1 (b)), so the first one after every COMMIT is "commit"."""
+        if state.kind != "health" or self._sql_root_owned():
+            return None
+        current = getattr(self._sql_current, "value", None)
+        view = getattr(current, "view", None) if current is not None else None
+        if not getattr(view, "commit_returned", False):
+            return None
+        if view is not state.post_commit_view:
+            state.post_commit_view = view
+            state.post_commit_reacquires = 0
+        state.post_commit_reacquires += 1
+        return "commit" if state.post_commit_reacquires == 1 else "restore"
+
+    def _acquire_post_commit_root(self, state: _SQLBound, point: str) -> None:
         """D-9 (i): after a health COMMIT returned, wait for root up to T_post in slices.
 
         Same shape as F2 (no root holder waits on what this bound holds: D, lanes). The
         COMMIT is durable; beyond T_post the bound defers and the section's commit fence
-        stays (the only residual, I5 (a))."""
+        stays (the only residual, I5 (a)). DEF-TPOST-OBS: a wait of at least
+        _HEALTH_POST_RECORD_SECONDS or a stall is kept in the RAM ring (no id or path), and
+        a stall warns once, inside the bound as F2 does."""
         started = _publication_clock()
         while True:
             left = _HEALTH_POST_COMMIT_LIMIT - (_publication_clock() - started)
             if left <= 0:
-                raise self._defer_sql_bound()
+                outcome = "stalled"
+                break
             if self._mutex.acquire(timeout=min(_HEALTH_POST_COMMIT_SLICE, left)):
-                return
+                outcome = "acquired"
+                break
+        waited = _publication_clock() - started
+        if outcome == "stalled" or waited >= _HEALTH_POST_RECORD_SECONDS:
+            past = state.deadline is not None and _registration_clock() >= state.deadline
+            self._publication_waits.append(
+                {
+                    "kind": state.kind,
+                    "phase": "health_post_commit",
+                    "point": point,
+                    "seconds": waited,
+                    "outcome": outcome,
+                    "past_deadline": past,
+                }
+            )
+        if outcome == "stalled":
+            _log.warning(
+                "HEALTH_POST_COMMIT_WAIT point=%s outcome=%s seconds=%.3f", point, outcome, waited
+            )
+            raise self._defer_sql_bound()
 
     def _acquire_sql_root(self, state: _SQLBound) -> None:
         if state.failed:
             raise self._defer_sql_bound()
+        point = self._post_commit_point(state)
         if self._mutex.acquire(blocking=False):
             return
-        if state.kind == "health" and self._sql_commit_returned():
-            self._acquire_post_commit_root()
+        # A failed non-blocking try means this thread does not own root (RLock), so this
+        # is exactly the earlier "health bound and its COMMIT returned" condition.
+        if point is not None:
+            self._acquire_post_commit_root(state, point)
             return
         if state.kind == "health" and state.root_wait > 0:
             # W: a short wait per acquisition within the bound's cumulative budget.
@@ -6925,6 +6972,10 @@ class _SQLBound:
     root_wait: float = 0.0  # DEF-G15-R1 W: per root acquisition (health thread only)
     root_budget: float = 0.0  # its cumulative budget for this bound
     root_waited: float = 0.0
+    # DEF-TPOST-OBS: root reacquisitions after the current section's COMMIT returned,
+    # restarted for each section view (RV3-A1 (b)).
+    post_commit_reacquires: int = 0
+    post_commit_view: Any = None
 
 
 class _TargetFences:

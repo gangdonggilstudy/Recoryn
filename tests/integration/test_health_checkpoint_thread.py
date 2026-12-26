@@ -10,8 +10,10 @@ released and D held there, thread independent), so the same row runs on BASE and
 from __future__ import annotations
 
 import json
+import logging
 import math
 import os
+import re
 import sqlite3
 import threading
 import time
@@ -892,6 +894,38 @@ def test_a_long_root_holder_defers_the_health_thread_within_w_cap(
         assert took <= getattr(library_module, "_HEALTH_ROOT_BUDGET", 0.15) + 0.05
 
 
+# === DEF-TPOST-OBS: post-COMMIT root wait records (g15-seal-mutex-cases.md §22.6.4) =======
+
+TPOST_KEYS = {"kind", "phase", "point", "seconds", "outcome", "past_deadline"}
+TPOST_LINE = r"HEALTH_POST_COMMIT_WAIT point=commit outcome=stalled seconds=\d+\.\d{3}"
+
+
+def post_records(library: Library) -> list[dict[str, Any]]:
+    """O9: a snapshot of the health_post_commit records (TP-03), each with exactly the six
+    keys and a closed point."""
+    records = [w for w in list(library._publication_waits) if w["phase"] == "health_post_commit"]
+    for record in records:
+        assert set(record) == TPOST_KEYS, record
+        assert record["kind"] == "health" and record["point"] in {"commit", "restore"}, record
+    return records
+
+
+def post_warnings(caplog: pytest.LogCaptureFixture) -> list[logging.LogRecord]:
+    return [
+        record
+        for record in caplog.records
+        if record.name == "recoryn.storage.library"
+        and record.getMessage().startswith("HEALTH_POST_COMMIT_WAIT")
+    ]
+
+
+def assert_no_ids(r: Rig, records: list[dict[str, Any]], lines: list[logging.LogRecord]) -> None:
+    """O9: no session id, run id or root path in any record value or warning."""
+    text = repr(records) + "\n".join(line.getMessage() for line in lines)
+    for value in (r.sid, r.run, str(r.library.root), r.library.root.as_posix()):
+        assert value not in text, value
+
+
 def _root_after_commit(r: Rig, seconds: float) -> None:
     """At a health COMMIT's return a helper takes root for `seconds` (Barrier-confirmed)."""
     library = r.library
@@ -913,9 +947,13 @@ def _root_after_commit(r: Rig, seconds: float) -> None:
 @pytest.mark.parametrize(
     ("seconds", "fenced"), [(0.3, False), (1.5, True)], ids=["R1-F9", "R1-F10"]
 )
-def test_a_root_holder_at_commit_return_and_t_post(rig: Any, seconds: float, fenced: bool) -> None:
+def test_a_root_holder_at_commit_return_and_t_post(
+    rig: Any, seconds: float, fenced: bool, caplog: pytest.LogCaptureFixture
+) -> None:
     """R1-F9 (MR3, I5 a): within T_post the attempt succeeds and leaves no fence.
-    R1-F10: beyond it the deferral and the fence remain (the residual)."""
+    R1-F10: beyond it the deferral and the fence remain (the residual).
+    DEF-TPOST-OBS O3/O4: exactly one record of that wait, and one line for the stall."""
+    caplog.set_level(logging.WARNING, logger="recoryn.storage.library")
     r = rig(("mic",))
     r.start()
     r.wait_checkpoint()
@@ -939,13 +977,26 @@ def test_a_root_holder_at_commit_return_and_t_post(rig: Any, seconds: float, fen
         assert "_HealthDeferred" in last and r.sid in r.library._sql_fenced
     else:
         assert last[-1] == "ok" and r.sid not in r.library._sql_fenced
+    records, lines = post_records(r.library), post_warnings(caplog)
+    assert_no_ids(r, records, lines)
+    assert len(records) == 1 and records[0]["point"] == "commit", records
+    if fenced:
+        assert records[0]["outcome"] == "stalled" and records[0]["seconds"] >= 1.0
+        assert [re.fullmatch(TPOST_LINE, line.getMessage()) is not None for line in lines] == [True]
+    else:
+        assert records[0]["outcome"] == "acquired" and records[0]["seconds"] >= 0.1
+        assert lines == []
     r.feed(2)
     snap = r.service.health_snapshot()
     assert snap["accepting"] and not snap["storage_failed"]
 
 
-def test_a_control_thread_bound_also_waits_t_post(rig: Any) -> None:
-    """R1-F12 (R2R-03 d, MR3): a try-only marker on the control thread."""
+def test_a_control_thread_bound_also_waits_t_post(
+    rig: Any, caplog: pytest.LogCaptureFixture
+) -> None:
+    """R1-F12 (R2R-03 d, MR3): a try-only marker on the control thread.
+    DEF-TPOST-OBS O6: one acquired "commit" record, no warning."""
+    caplog.set_level(logging.WARNING, logger="recoryn.storage.library")
     r = rig(("mic",))
     r.service.start()
     r.service.pause(timeout=30)
@@ -965,6 +1016,198 @@ def test_a_control_thread_bound_also_waits_t_post(rig: Any) -> None:
         )["deferred_run_id"]
         == r.run
     )
+    records, lines = post_records(r.library), post_warnings(caplog)
+    assert_no_ids(r, records, lines)
+    assert len(records) == 1 and records[0]["point"] == "commit", records
+    assert records[0]["outcome"] == "acquired" and records[0]["seconds"] >= 0.1
+    assert lines == []
+
+
+def test_tpost_o1_no_holder_records_nothing(rig: Any, caplog: pytest.LogCaptureFixture) -> None:
+    """DEF-TPOST-OBS O1: feed 0 and no root holder: no record and no warning."""
+    caplog.set_level(logging.WARNING, logger="recoryn.storage.library")
+    r = rig(("mic",))
+    r.service.start()
+    until(lambda: r.calls("checkpoint_capture_health", "ok", HEALTH) >= 2, "two checkpoints")
+    records, lines = post_records(r.library), post_warnings(caplog)
+    assert_no_ids(r, records, lines)
+    assert records == [] and lines == []
+
+
+def test_tpost_o2_a_short_holder_stays_under_the_threshold(
+    rig: Any, caplog: pytest.LogCaptureFixture
+) -> None:
+    """DEF-TPOST-OBS O2: a 0.01 s holder at COMMIT return stays under the threshold.
+    The 'no record' bound is a wait upper bound: asserted under STRICT_TIMING only (TI-01);
+    every run asserts no warning and that any record is at or above the threshold."""
+    caplog.set_level(logging.WARNING, logger="recoryn.storage.library")
+    r = rig(("mic",))
+    r.service.start()
+    until(lambda: r.calls("checkpoint_capture_health", "ok", HEALTH) >= 1, "a checkpoint")
+    before = r.calls("checkpoint_capture_health", "ok", HEALTH)
+    _root_after_commit(r, 0.01)
+    until(lambda: r.after_commit is None, "the hook fired", 10)
+    until(
+        lambda: r.calls("checkpoint_capture_health", "ok", HEALTH) >= before + 2,
+        "the hooked attempt ended",
+    )
+    records, lines = post_records(r.library), post_warnings(caplog)
+    assert_no_ids(r, records, lines)
+    assert lines == []
+    assert all(record["seconds"] >= 0.1 for record in records), records
+    if STRICT_TIMING:
+        assert records == []
+
+
+def test_tpost_o5_each_health_commit_has_one_post_commit_acquisition(
+    rig: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """DEF-TPOST-OBS O5' (probe P-1): on the health thread every post-COMMIT acquisition is
+    the first after its COMMIT ("commit"); "restore" does not occur on this path."""
+    r = rig(("mic",))
+    points: list[tuple[str, str]] = []
+    real = r.library._post_commit_point
+
+    def spy(state: Any) -> str | None:
+        point = real(state)
+        if point is not None:
+            points.append((threading.current_thread().name, point))
+        return point
+
+    monkeypatch.setattr(r.library, "_post_commit_point", spy)
+    r.service.start()
+    until(lambda: r.calls("checkpoint_capture_health", "ok", HEALTH) >= 2, "two checkpoints")
+    mine = [point for name, point in list(points) if name.startswith(HEALTH)]
+    assert len(mine) >= 2 and set(mine) == {"commit"}, mine
+    assert post_records(r.library) == []
+
+
+def test_tpost_o7_the_ring_keeps_the_last_32(rig: Any) -> None:
+    """DEF-TPOST-OBS O7: 32 F2-shaped records, then a stall: the oldest one drops."""
+    r = rig(("mic",))
+    r.service.start()
+    until(lambda: r.calls("checkpoint_capture_health", "ok", HEALTH) >= 1, "a checkpoint")
+    prefill = [
+        {
+            "kind": "register",
+            "phase": "publication",
+            "point": "root",
+            "seconds": float(index),
+            "outcome": "acquired",
+            "past_deadline": False,
+        }
+        for index in range(32)
+    ]
+    r.library._publication_waits.extend(prefill)
+    _root_after_commit(r, 1.5)
+    until(lambda: r.sid in r.library._sql_fenced, "the stall fenced the session", 10)
+    time.sleep(0.2)
+    ring = list(r.library._publication_waits)
+    assert len(ring) == 32
+    assert ring[:31] == prefill[1:]
+    assert (ring[-1]["phase"], ring[-1]["point"], ring[-1]["outcome"]) == (
+        "health_post_commit",
+        "commit",
+        "stalled",
+    )
+
+
+def test_tpost_o8_repeated_stalls_are_k_spaced_and_each_warns_once(
+    rig: Any, caplog: pytest.LogCaptureFixture
+) -> None:
+    """DEF-TPOST-OBS O8' (probe P-2): with a 1.5 s holder after every checkpoint COMMIT and
+    no feed, stalls repeat every K cycle although the fence stays; one line per stall."""
+    caplog.set_level(logging.WARNING, logger="recoryn.storage.library")
+    r = rig(("mic",))
+    library = r.library
+    holding = threading.Event()
+    armed = {"on": True}
+    holders: list[threading.Thread] = []
+
+    def on_commit() -> None:
+        if not armed["on"] or holding.is_set():
+            return
+        if not threading.current_thread().name.startswith(HEALTH):
+            return
+        if not getattr(r.local, "attempt", False):
+            return  # only the checkpoint attempt's COMMIT, never a deferral marker
+        taken = threading.Event()
+
+        def hold() -> None:
+            with library._mutex:
+                holding.set()
+                taken.set()
+                time.sleep(1.5)
+                holding.clear()
+
+        holder = threading.Thread(target=hold, name="r1-tpost-o8", daemon=True)
+        holders.append(holder)
+        holder.start()
+        assert taken.wait(15)
+
+    r.seam.on_commit = on_commit
+    r.service.start()
+    # TI-01: wait for the second stall (60 s budget), not a fixed window.
+    until(
+        lambda: len([w for w in post_records(library) if w["outcome"] == "stalled"]) >= 2,
+        "two stalls",
+        60,
+    )
+    armed["on"] = False
+    r.seam.on_commit = None
+    for holder in holders:
+        holder.join(5)
+    records, lines = post_records(library), post_warnings(caplog)
+    assert_no_ids(r, records, lines)
+    stalled = [record for record in records if record["outcome"] == "stalled"]
+    assert len(stalled) >= 2 and len(lines) == len(stalled), (records, len(lines))
+    assert {record["point"] for record in records} == {"commit"}
+    created = [line.created for line in lines]
+    assert all(b - a >= 2.9 for a, b in zip(created, created[1:], strict=False)), created
+    assert r.sid in library._sql_fenced
+    # I5 (p8 check, 22.6.10): the residual fence refuses the public health read at its entry.
+    with pytest.raises(StateConflict) as refused:
+        library.capture_health(r.sid)
+    assert refused.value.args == ("SESSION_OPERATION_IN_PROGRESS",)  # 22.6.10
+
+
+def test_tpost_o10_a_forced_health_call_has_no_bound_and_no_record(
+    rig: Any, caplog: pytest.LogCaptureFixture
+) -> None:
+    """DEF-TPOST-OBS O10: _health_call(force=True) opens no bound, so a 0.3 s holder at
+    its COMMIT return is waited for without a record."""
+    caplog.set_level(logging.WARNING, logger="recoryn.storage.library")
+    r = rig(("mic",))
+    r.service.start()
+    r.service.pause(timeout=30)
+    library = r.library
+    me = threading.current_thread().name
+    fired: list[str] = []
+
+    def hook() -> None:
+        fired.append(threading.current_thread().name)
+        taken = threading.Event()
+
+        def hold() -> None:
+            with library._mutex:
+                taken.set()
+                time.sleep(0.3)
+
+        threading.Thread(target=hold, name="r1-tpost-o10", daemon=True).start()
+        assert taken.wait(15)
+
+    r.after_commit = hook
+    r.service._health_call(
+        library.defer_capture_health,
+        r.sid,
+        r.run,
+        expected_health_version=r.service._health_version,
+        force=True,
+    )
+    assert fired == [me]
+    records, lines = post_records(library), post_warnings(caplog)
+    assert_no_ids(r, records, lines)
+    assert records == [] and lines == []
 
 
 # === D: the G-P08b boundary =================================================================

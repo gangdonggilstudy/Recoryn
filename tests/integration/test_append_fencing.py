@@ -1486,7 +1486,9 @@ def u24_limit(library, monkeypatch, caplog):
     queue = library._sql_owner.coordinator
     with queue._condition:
         assert queue._requests == {} and queue._proofs == {} and queue._active is None
-    last = list(library._publication_waits)[-1]
+    # DEF-TPOST-OBS (§22.6.4, decision 4): health post-commit records are not this row's.
+    waits = [w for w in list(library._publication_waits) if w["phase"] != "health_post_commit"]
+    last = waits[-1]
     assert (last["phase"], last["point"], last["outcome"]) == ("admission", "D", "stalled")
     lines = [r.getMessage() for r in caplog.records if r.name == "recoryn.storage.library"]
     stalled = [line for line in lines if "REGISTRATION_ADMISSION_WAIT" in line]
@@ -1587,7 +1589,9 @@ def u24_stall(library, monkeypatch, caplog, *, at, lock):
     queue = library._sql_owner.coordinator
     with queue._condition:
         assert queue._requests == {} and queue._proofs == {} and queue._active is None
-    last = list(library._publication_waits)[-1]
+    # DEF-TPOST-OBS (§22.6.4, decision 4): health post-commit records are not this row's.
+    waits = [w for w in list(library._publication_waits) if w["phase"] != "health_post_commit"]
+    last = waits[-1]
     assert (last["phase"], last["point"], last["outcome"]) == ("admission", lock, "stalled")
     lines = [r.getMessage() for r in caplog.records if r.name == "recoryn.storage.library"]
     stalled = [line for line in lines if "REGISTRATION_ADMISSION_WAIT" in line]
