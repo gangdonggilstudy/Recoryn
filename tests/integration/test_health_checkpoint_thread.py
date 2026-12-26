@@ -62,6 +62,8 @@ class CommitSeam:
         self.commits: list[tuple[str, float, float]] = []  # (thread, began, ended)
         # FU-F4: every health COMMIT's begin time, appended before its hold/delay is read
         self.begins: list[float] = []
+        # DEF-CI-FLAKE-R17: the pause each health COMMIT read, appended before its sleep
+        self.pauses: list[float] = []
         self.transactions: list[tuple[str, bool, float]] = []  # (thread, health, at)
 
 
@@ -97,6 +99,7 @@ class SeamConnection(sqlite3.Connection):
                 seam.holding.set()
                 assert seam.hold.wait(30)
             pause = seam.delays.pop(0) if seam.delays else seam.delay
+            seam.pauses.append(pause)
             if pause:
                 time.sleep(pause)
         elif seam is not None and open_ and name.startswith(SEALER) and seam.sealer_delay:
@@ -497,15 +500,17 @@ def test_a_control_health_write_never_overlaps_the_health_thread(rig: Any) -> No
 
 
 def test_a_stop_timeout_during_a_health_commit_leaves_the_writer_ack_pending(rig: Any) -> None:
-    """R1-L5 (MT4)"""
+    """R1-L5 (MO2, AD-37)"""
     r = rig()
     r.start()
     r.wait_checkpoint()
     r.delay = 3.0
-    mark = time.monotonic()
     # FU-F4: the next attempt's delayed COMMIT has begun (an event; the gap to it is
-    # max(1 s, 2 x the last attempt), longer than a fixed 1.1 s on a slow runner)
-    until(lambda: any(at >= mark for at in r.seam.begins), "a delayed health COMMIT began")
+    # max(1 s, 2 x the last attempt), longer than a fixed 1.1 s on a slow runner).
+    # DEF-CI-FLAKE-R17: judged by the pause the COMMIT read, not by its begin time: on a
+    # 15.6 ms clock an undelayed COMMIT that began just before the delay was set can share
+    # the clock tick of the setting. A COMMIT that read 3.0 is inside its 3 s sleep.
+    until(lambda: any(p == 3.0 for p in r.seam.pauses), "a delayed health COMMIT began")
     with pytest.raises(RecordingError, match="WRITER_ACK_PENDING"):
         r.service.stop(timeout=0.5)
     assert r.calls("finish_capture_health") == 0

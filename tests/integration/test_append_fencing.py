@@ -229,7 +229,9 @@ L = list(
 )
 
 
-def await_condition(predicate, deadline=5):
+def await_condition(predicate, deadline=15):
+    # DEF-CI-FLAKE-R17 (the FU-F4 rule): a wait budget, not a latency bound under test; a
+    # passing run returns as soon as the predicate holds.
     end = time.monotonic() + deadline
     while not predicate():
         assert time.monotonic() < end, "controlled lifecycle checkpoint missing"
