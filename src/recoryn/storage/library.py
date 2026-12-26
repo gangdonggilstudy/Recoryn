@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 import logging
 import os
-import re
 import sqlite3
 import sys
 import threading
@@ -27,6 +26,7 @@ from time import sleep as _registration_wait
 from types import TracebackType
 from typing import Any, BinaryIO, Literal, NoReturn, Protocol
 
+from recoryn import maintenance as _maintenance
 from recoryn.domain import (
     PCMBlock,
     Session,
@@ -91,6 +91,7 @@ from .deletion_history import (
     HistoryClockSample,
     HistoryEntry,
     read_format_one,
+    staged_name,
 )
 
 
@@ -328,6 +329,9 @@ class Library:
         # Validated journal (session -> generation) and the journal directory stamp
         # it was read at. Updated in the same root_mutex section that publishes an
         # intent; any other change to the directory forces a full re-validation.
+        # G09a a-2a: the physical version this open accepts on reads ((1,) for a legacy file
+        # after bootstrap, (2,) for a registered current file); set by the constructor gate.
+        self._format_versions: tuple[int, ...] = (1,)
         self._intent_journal: dict[str, int] | None = None
         self._intent_stamp: tuple[int, int, int] | None = None
         self._intent_names: set[str] | frozenset[str] = set()  # entry names the index implies
@@ -349,8 +353,18 @@ class Library:
             connection = sqlite3.connect(self.db_path, timeout=5, check_same_thread=False)
             self._connection = connection
             connection.row_factory = sqlite3.Row
+            # G09a a-2a (D-4): the format verdict and the broken-GS11 evidence (P1/P2) come
+            # before any bootstrap write, so a refused file keeps its bytes (CREATE 0, M02).
+            physical = _maintenance.physical_version(connection)
+            if (
+                physical not in _maintenance.open_versions(connection, "library")
+                or _maintenance.partial_evidence(connection) is not None
+            ):
+                raise ValidationError("Unsupported library schema")
+            self._format_versions = (2,) if physical == 2 else (1,)
             with _sql._bootstrap_write(self.db_path, connection):
-                self._check_version()
+                if _maintenance.physical_version(connection) != physical:
+                    raise ValidationError("Unsupported library schema")
                 existing = connection.execute(
                     "SELECT 1 FROM sqlite_master WHERE type='table' AND name='sessions'"
                 ).fetchone()
@@ -359,7 +373,11 @@ class Library:
                 connection.execute("PRAGMA journal_mode=WAL")
                 connection.execute("PRAGMA synchronous=FULL")
                 connection.execute("PRAGMA foreign_keys=ON")
-                connection.executescript("""
+                # A registered current file (physical 2) gets no management write at all.
+                connection.executescript(
+                    ""
+                    if physical == 2
+                    else """
                 BEGIN IMMEDIATE;
                 CREATE TABLE IF NOT EXISTS sessions (
                     session_id TEXT PRIMARY KEY, state TEXT NOT NULL, state_version INTEGER NOT NULL,
@@ -441,13 +459,18 @@ class Library:
                 CREATE UNIQUE INDEX IF NOT EXISTS capture_health_gap_phase ON capture_health_events(session_id,gap_id,kind);
                 PRAGMA user_version=1;
                 COMMIT;
-            """)
+            """
+                )
                 if not self._missing_deletion_history:
                     mkdir(journal)
                 coordinator = _sql._coordinator_for(self.db_path)
                 self._sql_h = _sql._RankGate(coordinator, "H")
                 self._sql_owner = _sql._DatabaseOwner(
-                    coordinator, legacy=connection, outside=self._sql_outside, authority_owner=True
+                    coordinator,
+                    legacy=connection,
+                    outside=self._sql_outside,
+                    authority_owner=True,
+                    expected_version=self._format_versions,
                 )
                 # Bind an issuer only after its native owner is registered, so a
                 # failed constructor cannot strand an issuer on another store's coordinator.
@@ -601,7 +624,9 @@ class Library:
             records = dict(parsed.records)
             with self._audit_reader() as connection:
                 connection.execute("BEGIN")
-                if connection.execute("PRAGMA user_version").fetchone()[0] != 1:
+                if connection.execute("PRAGMA user_version").fetchone()[0] not in (
+                    self._format_versions
+                ):
                     raise ValidationError(_HISTORY_UNAVAILABLE)
                 # U2P-PERF-01 P2: one fetch per statement in the same R transaction;
                 # identity is still checked on every execute/fetch, not once per row.
@@ -984,7 +1009,8 @@ class Library:
 
     def _check_version(self) -> None:
         version = self._db.execute("PRAGMA user_version").fetchone()[0]
-        if version not in (0, 1):
+        # Legacy keeps BASE's (0, 1); a registered current file accepts only 2 (MAG-11).
+        if version not in ((0, 1) if self._format_versions == (1,) else self._format_versions):
             raise ValidationError("Unsupported library schema")
 
     @contextmanager
@@ -1427,7 +1453,7 @@ class Library:
                 (session_id,),
             ).fetchone()
         owner.identity.check()
-        if version is None or version[0] != 1:
+        if version is None or version[0] not in self._format_versions:
             raise ValidationError("Cannot verify writer deletion intent")
         if deleted is not None:
             integer(deleted[0], minimum=1)
@@ -1545,7 +1571,7 @@ class Library:
                         "SELECT generation,status FROM deleted_sessions WHERE session_id=?",
                         (session_id,),
                     ).fetchone()
-                if missing or version != 1:
+                if missing or version not in self._format_versions:
                     raise ValidationError(_HISTORY_UNAVAILABLE)
                 if deleted is not None:
                     integer(deleted[0], minimum=1)
@@ -2048,7 +2074,7 @@ class Library:
                 catalog = None
                 with before.owner.readonly_snapshot() as loan, loan.transaction():
                     version = loan.execute("PRAGMA user_version").fetchone()
-                    if version is None or version[0] != 1:
+                    if version is None or version[0] not in self._format_versions:
                         raise ValidationError("Unsupported library schema")
                     if history_error is not None:
                         raise history_error
@@ -5419,11 +5445,7 @@ class Library:
         stamp = self._stage_root_stamp()
         incomplete = False
         for path in self.root.iterdir():
-            match = re.fullmatch(
-                r"\.deletion-(?:stage|atomic)-([0-9a-f]{32})\.json|\.tmp-([0-9a-f]{32})",
-                path.name,
-                flags=re.IGNORECASE | re.ASCII,
-            )
+            match = staged_name(path.name)  # the shared canonical/staged rule (G09a a-2a)
             if match is None:
                 continue
             registered = active.get(path)
@@ -6714,7 +6736,7 @@ class Library:
                 raise ValueError("Library is closed")
             cut = self._history_observation_cut()
             try:
-                if version != 1 or self._missing_deletion_history:
+                if version not in self._format_versions or self._missing_deletion_history:
                     raise ValidationError(_HISTORY_UNAVAILABLE)
                 if deleted is not None:
                     integer(deleted[0], minimum=1)
