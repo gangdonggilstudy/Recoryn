@@ -7,32 +7,25 @@ on:
 permissions:
   contents: read
 
+# CI-SHARDS (docs/testing/ci-shards-cases.md, build/ci-shards/r2/design.md): the core suite runs
+# as four shards per Python, split by test file with weights (scripts/ci_shard.py,
+# scripts/ci_shard_weights.json); each Python's coverage job verifies that every collected test
+# ran exactly once and checks the unchanged budgets on the combined data. "core (3.11)" and
+# "core (3.13)" stay the per-Python status. Before this the single 3.11 core job took about
+# 2 h (f2c5057e: 7660.8 s pytest) under a temporary 150 min limit.
+# The 3.11 and 3.13 blocks are the same except the version strings.
 jobs:
-  core:
+  static-311:
+    name: static (3.11)
     runs-on: windows-latest
-    # After G-P02 the offline suite took 10m21s on 3.13; on 3.11 the job hit the
-    # 15 min limit at 93% and was cancelled with no failures (run 45098064324).
-    # After G-P06 the tests alone took 38m28s on 3.11 and 27m54s on 3.13
-    # (run 45190482741, 15,031 tests). That left under two minutes of the old
-    # 40 min limit, and approved units still add large case-space suites.
-    # By 2026-12-24 the suite had about 32,600 to 32,900 tests, and its pytest
-    # step took 53 to 113 min on 3.11 (60 to 77 min on 3.13) depending on the
-    # runner. The 3.11 job of 10820e2b took about 70 min. The extra 30 min is
-    # a temporary margin until the suite is split before G-P09a a-3, and
-    # --durations=50 records which tests take the time
-    # (build/ci-time-budget/proposal.md, decisions-r1.json there).
-    timeout-minutes: 150
-    strategy:
-      fail-fast: false
-      matrix:
-        python: ["3.11", "3.13"]
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
-          python-version: ${{ matrix.python }}
+          python-version: "3.11"
       - name: Install development dependencies
         run: |
           python -m pip install --require-hashes -r requirements-dev.txt
@@ -46,16 +39,235 @@ jobs:
         run: |
           $env:MYPYPATH = 'src'
           python -m mypy src/recoryn scripts packaging
-      - name: Offline core tests
+      - name: Build wheel without runtime dependencies
+        run: python -m pip wheel --no-deps --no-build-isolation --wheel-dir dist .
+
+  shard-311:
+    name: core shard ${{ matrix.shard }}/4 (3.11)
+    runs-on: windows-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      SHARD_COUNT: "4"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.11"
+      - name: Install development dependencies
+        run: |
+          python -m pip install --require-hashes -r requirements-dev.txt
+          python -m pip install --no-deps --no-build-isolation -e .
+      - name: Shard plan ${{ matrix.shard }}/4
+        run: python scripts/ci_shard.py plan --shard ${{ matrix.shard }}/${{ env.SHARD_COUNT }} --out shard-args.txt --plan shard-plan.json
+      - name: Offline core tests (shard ${{ matrix.shard }}/4)
         env:
           QT_QPA_PLATFORM: offscreen
           HF_HUB_OFFLINE: '1'
           HF_HUB_DISABLE_TELEMETRY: '1'
-        run: python -m pytest -q -p no:cacheprovider -W error::ResourceWarning --durations=50 --cov=recoryn --cov-branch --cov-report=term-missing --cov-report=json:coverage.json --cov-fail-under=85
-      - name: Check separate line and branch budgets
-        run: python scripts/check_coverage.py coverage.json
+        run: python -m pytest -q -p no:cacheprovider -W error::ResourceWarning --durations=50 --junitxml=junit.xml --cov=recoryn --cov-branch --cov-report= "@shard-args.txt"
+      - name: Keep shard results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: core-311-s${{ matrix.shard }}
+          path: |
+            .coverage
+            junit.xml
+            shard-args.txt
+            shard-plan.json
+          include-hidden-files: true
+          overwrite: true
+          if-no-files-found: warn
+          retention-days: 7
+
+  coverage-311:
+    name: core coverage (3.11)
+    needs: shard-311
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.11"
+      - name: Install development dependencies
+        run: |
+          python -m pip install --require-hashes -r requirements-dev.txt
+          python -m pip install --no-deps --no-build-isolation -e .
+      - name: Download shard results
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.1.8
+        with:
+          pattern: core-311-s*
+          path: shards
+      - name: Collect the test set
+        shell: bash
+        env:
+          QT_QPA_PLATFORM: offscreen
+          HF_HUB_OFFLINE: '1'
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: python -X utf8 -m pytest --collect-only -q -p no:cacheprovider > collected.txt
+      - name: Verify shards
+        run: python scripts/ci_shard.py verify --dir shards --count 4 --collected collected.txt
+      - name: Combined coverage budget
+        shell: bash
+        run: |
+          python -m coverage combine --keep shards/core-311-s1/.coverage shards/core-311-s2/.coverage shards/core-311-s3/.coverage shards/core-311-s4/.coverage
+          python -m coverage report --show-missing --fail-under=85
+          python -m coverage json -o coverage.json
+          python scripts/check_coverage.py coverage.json
+
+  core-311:
+    name: core (3.11)
+    needs: [static-311, shard-311, coverage-311]
+    if: always()
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.11"
+      - name: Aggregate (3.11)
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: python scripts/ci_gate.py --expect static-311 shard-311 coverage-311
+
+  static-313:
+    name: static (3.13)
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - name: Install development dependencies
+        run: |
+          python -m pip install --require-hashes -r requirements-dev.txt
+          python -m pip install --no-deps --no-build-isolation -e .
+      - name: Lint
+        run: python -m ruff check src tests scripts packaging
+      - name: Formatting
+        run: python -m ruff format --check src tests scripts packaging
+      - name: Types
+        shell: pwsh
+        run: |
+          $env:MYPYPATH = 'src'
+          python -m mypy src/recoryn scripts packaging
       - name: Build wheel without runtime dependencies
         run: python -m pip wheel --no-deps --no-build-isolation --wheel-dir dist .
+
+  shard-313:
+    name: core shard ${{ matrix.shard }}/4 (3.13)
+    runs-on: windows-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      SHARD_COUNT: "4"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - name: Install development dependencies
+        run: |
+          python -m pip install --require-hashes -r requirements-dev.txt
+          python -m pip install --no-deps --no-build-isolation -e .
+      - name: Shard plan ${{ matrix.shard }}/4
+        run: python scripts/ci_shard.py plan --shard ${{ matrix.shard }}/${{ env.SHARD_COUNT }} --out shard-args.txt --plan shard-plan.json
+      - name: Offline core tests (shard ${{ matrix.shard }}/4)
+        env:
+          QT_QPA_PLATFORM: offscreen
+          HF_HUB_OFFLINE: '1'
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: python -m pytest -q -p no:cacheprovider -W error::ResourceWarning --durations=50 --junitxml=junit.xml --cov=recoryn --cov-branch --cov-report= "@shard-args.txt"
+      - name: Keep shard results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: core-313-s${{ matrix.shard }}
+          path: |
+            .coverage
+            junit.xml
+            shard-args.txt
+            shard-plan.json
+          include-hidden-files: true
+          overwrite: true
+          if-no-files-found: warn
+          retention-days: 7
+
+  coverage-313:
+    name: core coverage (3.13)
+    needs: shard-313
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - name: Install development dependencies
+        run: |
+          python -m pip install --require-hashes -r requirements-dev.txt
+          python -m pip install --no-deps --no-build-isolation -e .
+      - name: Download shard results
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.1.8
+        with:
+          pattern: core-313-s*
+          path: shards
+      - name: Collect the test set
+        shell: bash
+        env:
+          QT_QPA_PLATFORM: offscreen
+          HF_HUB_OFFLINE: '1'
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: python -X utf8 -m pytest --collect-only -q -p no:cacheprovider > collected.txt
+      - name: Verify shards
+        run: python scripts/ci_shard.py verify --dir shards --count 4 --collected collected.txt
+      - name: Combined coverage budget
+        shell: bash
+        run: |
+          python -m coverage combine --keep shards/core-313-s1/.coverage shards/core-313-s2/.coverage shards/core-313-s3/.coverage shards/core-313-s4/.coverage
+          python -m coverage report --show-missing --fail-under=85
+          python -m coverage json -o coverage.json
+          python scripts/check_coverage.py coverage.json
+
+  core-313:
+    name: core (3.13)
+    needs: [static-313, shard-313, coverage-313]
+    if: always()
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - name: Aggregate (3.13)
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: python scripts/ci_gate.py --expect static-313 shard-313 coverage-313
 
   optional-runtime:
     runs-on: windows-latest

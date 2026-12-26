@@ -76,5 +76,9 @@ branch = true
 source = ["recoryn"]
 patch = ["subprocess"]
 
+# CI-SHARDS: the combine job joins the shard data files; one canonical source path.
+[tool.coverage.paths]
+source = ["src/recoryn", "*/src/recoryn", '*\src\recoryn']
+
 [tool.coverage.report]
 show_missing = true
