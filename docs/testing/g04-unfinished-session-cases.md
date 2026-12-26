@@ -163,6 +163,7 @@ def finalize_unfinished(self, session_id: str, *, expected_version: int | None =
 - 닫힌 코드: `SESSION_LIVE`, `DELETE_PENDING`, `STALE_SESSION_VERSION`, `NOT_FOUND`, `STATE_CONFLICT`(그 밖의 상태 충돌), `STORAGE_ERROR`(OSError·sqlite3.Error·ValidationError).
   - 예외 메시지 원문은 출력하지 않는다(`cli.py:305-308`의 원칙 유지).
 - `code` 키는 이 두 명령에만 붙인다. 기존 명령의 출력은 바꾸지 않는다.
+  - **예외(GF-14, `docs/testing/gf14-sync-root-cases.md` §8):** 라이브러리 루트가 거부되면(네트워크·없는 드라이브·동기화 폴더·링크) 모든 명령이 `Library` 생성 전에 끝난다. 출력은 `{"error": "ValidationError", "message": "Operation failed; media preserved", "code": "STORAGE_ROOT_*", "hint": <고정 문구>}`이고, 동기화 폴더면 닫힌 `evidence`(K1~K4 kind)가 더해진다. 이 `code`는 lane별 code 함수보다 먼저 정해진다. 종료 1이다.
 - `recover`·`export`·`inspect`·`list`(옵션 없음)·`delete`의 동작과 출력은 그대로다.
   - `recover` 결과에는 §3.1의 추가 키 두 개가 함께 나온다.
   - export는 계속 FINALIZED만 받는다. 확정 전 내보내기 거부는 회귀 행으로 둔다.

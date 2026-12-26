@@ -12,6 +12,7 @@
   - CE-LIST-TYPE의 주입 지점이 첫 `sessions_page`로 옮겼다(시험 1줄, AD-14). 기대는 그대로다.
   - C-C1에 예외 하나, §4 주입 표의 LIST 행, §2 뒤 지금 줄 번호를 고쳤다.
   - §7의 "결과 줄과 INTERNAL_ERROR 줄이 둘 다"는 기본 `list`에서 실제로 일어난다. 기본 `list`는 `_print(result)` 대신 page마다 쓴다. 둘째 page 이후 실패면 닫히지 않은 행 줄 + 오류 줄, 완전한 목록 뒤 닫기 실패면 닫힌 목록 줄 + 오류 줄이다(r5).
+- **GF-14(2026-12-25, `build/gf-14/` 판정 r1, `docs/testing/gf14-sync-root-cases.md` §8).** 라이브러리 루트 거부가 모든 명령의 lane code보다 먼저다(아래 예외 문장). CE 행은 정상 루트라 기대가 그대로다. `cli.py`·`ui/main.py` 지금 줄 번호를 GF-14 줄 이동에 맞췄다.
 
 - **계약.** GS-P03 계약 r4 단위 c(`build/gs-p03-contract/r4/`)이고, root 판정 `decisions-r5.json`이 받아들였다(`unit_c`: b 뒤, G-P09b 전). 경우의 수는 코드보다 먼저 봉인했다(`build/gs-p03c/case-space.md`).
 - **BASE.** main `8a11ecf`다. `src/recoryn/cli.py`는 sha256 `67e538bb…`이고, 마지막 변경은 `494342a`다. GS-P03b(`7a849e2`)가 main에 있다.
@@ -54,11 +55,11 @@
 
 - **오류 code:** `_error_code` `:213-222`, `_deletion_error_code` `:235-242`
 - **명령 준비:** `_retry_deletion` 첫 호출 `:247`, `_simulate` `:266`, `_export` 첫 호출 `:321`
-- **본문 앞부분:** `from recoryn.storage import Library` `:507`(§1의 `:402`), `deletion` 판정 `:509-511`, preflight `:517`
+- **본문 앞부분:** `from recoryn.storage import Library` `:508`(§1의 `:402`), `deletion` 판정 `:511-513`, preflight `:519`
 - **명령별 고유 호출:**
-  - `:521`·`:523`·`:525`·`:533`·`:535`·`:544`·`:550`
+  - `:523`·`:525`·`:527`·`:535`·`:537`·`:546`·`:552`
   - **LIST는 `:159`**(`_stream_list`의 첫 `sessions_page`). 옛 `:424`는 없어졌다(AD-14)
-- **출력과 예외 처리:** `_print(result)` `:553`(§7의 `:447`), 그 뒤 `:554-566`, KeyboardInterrupt `:567-569`, 잡히는 5종 `:570-582`, catch-all `:583-595`
+- **출력과 예외 처리:** `_print(result)` `:555`(§7의 `:447`), 그 뒤 `:556-568`, KeyboardInterrupt `:569-571`, 잡히는 5종 `:572-595`(GF-14 루트 거부 분기 포함), catch-all `:596-608`
 
 ## 3. 가족과 분모
 
@@ -90,6 +91,8 @@
   | DELETE | `delete s1` | `delete_session`(앞선 `revoke_session`은 실행됨) | 키 없음 |
   | LISTD | `list --delete-pending` | `pending_deletions` | `code: STORAGE_ERROR` |
   | RETRY | `delete s1 --retry-only` | `deletion_generation` | `code: STORAGE_ERROR` |
+
+  - **예외(GF-14, `docs/testing/gf14-sync-root-cases.md` §8):** 라이브러리 루트가 거부되면(네트워크·없는 드라이브·동기화 폴더·링크) 모든 명령이 `Library` 생성 전에 끝난다. 출력은 `{"error": "ValidationError", "message": "Operation failed; media preserved", "code": "STORAGE_ROOT_*", "hint": <고정 문구>}`이고, 동기화 폴더면 닫힌 `evidence`(K1~K4 kind)가 더해진다. 이 `code`는 lane별 code 함수보다 먼저 정해진다. 종료 1이다. CE-TYPE 행은 정상 루트를 쓰므로 기대가 바뀌지 않는다.
 
 - **기대.**
   - 종료 1
