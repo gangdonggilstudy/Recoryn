@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import threading
 import types
 from collections.abc import Callable, Iterator
 from pathlib import Path
@@ -23,6 +24,7 @@ import pytest
 from recoryn.domain import AudioFormat, PCMBlock, SessionState, StateConflict, ValidationError
 from recoryn.storage import ChunkWriter, Library
 from recoryn.storage import deletion_history as history_module
+from recoryn.storage.deletion_history import HistoryClockSample
 
 pytestmark = pytest.mark.integration
 
@@ -67,9 +69,38 @@ class Clock:
         return step
 
 
-def interrupted_library(root: Path) -> Library:
+class PairClock:
+    """A deterministic history clock pair, injected as Library(history_clock=...) like the other
+    history tests (DEF-HISTORY-CLOCK-STEP-FU1). Each reading moves the monotonic value by 1 us;
+    wall = monotonic + a fixed epoch offset + the step; span 0; the row's precision. The
+    runner's real clock resolution never reaches these samples."""
+
+    def __init__(self, precision_ns: int) -> None:
+        self.lock = threading.Lock()
+        self.mono = 1_000 * 1_000_000_000
+        self.offset = 1_766_000_000 * 1_000_000_000
+        self.step = 0
+        self.precision_ns = precision_ns
+
+    def __call__(self) -> HistoryClockSample:
+        with self.lock:
+            self.mono += 1_000
+            wall = self.mono + self.offset + self.step
+            return HistoryClockSample(self.mono, wall, 0, self.precision_ns)
+
+    def wall_step(self, step_ns: int) -> Callable[[Library], None]:
+        """A wall-clock step at the step point: Δwall = Δmono + step."""
+
+        def step(library: Library) -> None:
+            with self.lock:
+                self.step = step_ns
+
+        return step
+
+
+def interrupted_library(root: Path, history_clock: PairClock | None = None) -> Library:
     """One INTERRUPTED session with three sealed chunks and a READY receipt (G04 setup)."""
-    library = Library(root)
+    library = Library(root, history_clock=history_clock)
     library.create_session("old")
     library.transition("old", SessionState.RECORDING, 0)
     rows = []
@@ -250,12 +281,14 @@ def test_hcs05_an_old_consistent_receipt_is_still_renewed(
     assert len(renewals) == 1
 
 
-# --- the clock-resolution axis (addendum r1, steps widened by addendum r2) -------------------
+# --- the clock-resolution axis (addendum r1, steps widened by r2, injected clock by FU1) -----
 
+# (resolution s, precision ns, step ns, renewals): the tolerance is span + precision of both
+# samples; the pair has span 0, so 2 x precision = 31.25 ms (3.11) or 2 ms (3.13, 1 ms floor).
 RESOLUTION = {
-    "HCS-06a": (0.015625, 10 * MS, 0),  # 3.11 model: +10 ms is inside ~31 ms, not renewed
-    "HCS-06b": (0.015625, 100 * MS, 1),  # 3.11 model: +100 ms is renewed
-    "HCS-06c": (1e-7, 10 * MS, 1),  # 3.13 model (1 ms floor): +10 ms is renewed
+    "HCS-06a": (0.015625, 15_625_000, 10 * MS, 0),  # 3.11 model: +10 ms inside 31.25 ms
+    "HCS-06b": (0.015625, 15_625_000, 100 * MS, 1),  # 3.11 model: +100 ms is renewed
+    "HCS-06c": (1e-7, 1_000_000, 10 * MS, 1),  # 3.13 model (1 ms floor): +10 ms is renewed
 }
 
 
@@ -263,18 +296,42 @@ RESOLUTION = {
 def test_hcs06_the_tolerance_follows_the_clock_resolution(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, row: str
 ) -> None:
-    resolution, step_ns, expected = RESOLUTION[row]
+    resolution, precision, step_ns, expected = RESOLUTION[row]
     monkeypatch.setattr(
         history_module, "_clock_info", lambda name: types.SimpleNamespace(resolution=resolution)
     )
-    library = interrupted_library(tmp_path / "library")
+    # The product maps the resolution to the precision (it reads _clock_info only).
+    assert HistoryClockSample.now().precision_ns == precision
+    pair = PairClock(precision)
+    library = interrupted_library(tmp_path / "library", history_clock=pair)
     try:
-        clock = Clock(monkeypatch)
-        step_at_health_recovery(monkeypatch, library, clock.wall_step(step_ns))
+        step_at_health_recovery(monkeypatch, library, pair.wall_step(step_ns))
         renewals = count_renewals(monkeypatch, library)
         result = library.finalize_unfinished("old")
         assert finalized(result) == ("FINALIZED", CHUNKS)
         assert len(renewals) == expected
+    finally:
+        library.close()
+
+
+def test_hcs06g_a_fine_real_clock_renews_a_ten_ms_step(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """HCS-06g, the real-clock guard: only where the clocks the product reads are fine (3.13
+    on Windows). A coarse runner (3.11, 15.625 ms) is the injected HCS-06a/b model instead."""
+    resolutions = {
+        name: history_module._clock_info(name).resolution for name in ("time", "monotonic")
+    }
+    if max(resolutions.values()) > 1e-3:
+        pytest.skip(f"real clock resolution is coarse: {resolutions}")
+    library = interrupted_library(tmp_path / "library")
+    try:
+        clock = Clock(monkeypatch)
+        step_at_health_recovery(monkeypatch, library, clock.wall_step(10 * MS))
+        renewals = count_renewals(monkeypatch, library)
+        result = library.finalize_unfinished("old")
+        assert finalized(result) == ("FINALIZED", CHUNKS)
+        assert len(renewals) == 1
     finally:
         library.close()
 

@@ -190,3 +190,39 @@
   - 같은 프로세스의 단조 시계는 뒤로 가지 않으므로 운영상 동치다(재확인 정보).
   - Δmono < 0이면 Δwall ≥ 0일 때 skew가 그만큼 커지고, 1 s를 넘으면 상한이 따로 막는다.
 - **계약 r2 `:56` 파일:** 그대로 둔다. 추록 §6.1이 개정 수단이다(판정 r2).
+
+## 8. 추록 FU1(판정 `build/orchestrator-resource/decision-ci-flake-r16.json`, DEF-HISTORY-CLOCK-STEP-FU1)
+
+위 §1~§7은 바꾸지 않는다. 이 절은 HCS-06 행의 시계 입력을 바꾼다. 경우의 수 `build/def-history-clock-step-fu1/case-space.md`를 시험 변경 전에 봉인했다.
+
+### 8.1 결함
+
+- **CI:** 사슬 맨 위 `f2c5057e`의 core 3.11에서 HCS-06c가 준비 단계 `verify_deletion_history(fresh=True)` = UNAVAILABLE로 실패했다(`build/ci-evidence/f2c5057e-311.log`). `15ccbc20` 위 사슬 commit 모두 3.11에서 실패하고 3.13은 통과한다.
+- **까닭:** 기준 HCS-06은 `_clock_info`만 모형 분해능으로 바꾸고 실제 시계를 썼다.
+  - 실제 3.11은 `time.time`·`monotonic`이 둘 다 약 15.6 ms로 양자화되고, 틱 시각이 서로 다르다.
+  - 그래서 계단 없이도 한 표본 쌍의 |Δmono − Δwall|이 한 틱에 이른다.
+  - 1 ms 바닥 모형(허용폭 약 2 ms)에서는 새 영수증부터 시계 비일관이 된다.
+  - §7.1의 "두 시계가 함께 움직임, 지터 ≤ 0.875 ms" 가정은 time.time의 거친 분해능과 위상 차이를 넣지 않았다.
+
+### 8.2 행
+
+| ID | 입력 | 기대 |
+|---|---|---|
+| HCS-06a | 주입 시계 쌍(`Library(history_clock=…)`), precision 15,625,000 ns(3.11 분해능 0.015625 s), +10 ms | FINALIZED, 갱신 0(허용폭 31.25 ms 안) |
+| HCS-06b | 같은 쌍, +100 ms | FINALIZED, 갱신 1 |
+| HCS-06c | 주입 시계 쌍, precision 1,000,000 ns(3.13 분해능 1e-7 → 1 ms 바닥), +10 ms | FINALIZED, 갱신 1(허용폭 2 ms 밖) |
+| HCS-06g(새) | 실제 시계와 실제 `_clock_info`, +10 ms. 제품이 읽는 두 시계 분해능이 모두 1 ms 이하일 때만 돈다(아니면 skip, 이유에 두 값) | FINALIZED, 갱신 1 |
+
+- **주입 시계 쌍:** 읽을 때마다 단조값이 1 µs 늘고, wall = 단조 + 고정 오프셋 + 계단이며, span은 0이다. runner의 실제 분해능과 무관하다.
+- **분해능 → precision:** 06a~c는 행 분해능으로 바꾼 `_clock_info` 아래에서 제품 `HistoryClockSample.now().precision_ns`가 그 행 precision과 같음을 단언한다. 이 값은 `_clock_info`에만 기댄다.
+  - "허용폭이 분해능을 따른다"는 뜻은 두 단계로 남는다. 분해능 → precision은 제품 `now()`가, precision → 갱신은 제품 `within`과 관리 갱신 지점이 맡는다.
+- **변이 판별(§6.4):** HCS-M1은 06b·06c가, HCS-M2는 06a가 그대로 잡는다. `now()`가 분해능을 무시하는 결함은 06a·06b의 사상 단언이 잡는다.
+- 모듈 node는 17 → 18이다.
+
+### 8.3 재현 모형
+
+- **모형:** 실행 tree에서만 `deletion_history.py`의 시계 import를 바꾼다(`build/def-history-clock-step-fu1/tools/coarse-model.json`).
+  - 두 시계는 실제 단조 시간을 15.625 ms로 내린다. wall은 Q/2 위상으로 내린다.
+  - `_clock_info`는 두 시계 모두 0.015625를 낸다.
+- **기준:** HCS-06c가 CI와 같은 서명으로 실패한다(비율은 FU1 보고).
+- **FU1 후보:** HCS-06a~c 통과, HCS-06g skip, 나머지 행 통과.
