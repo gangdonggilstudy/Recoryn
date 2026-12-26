@@ -504,7 +504,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             _print({"error": "DESKTOP_DEPENDENCY_MISSING", "install": "recoryn[desktop]"})
             return 1
     # Help/version return before optional runtime modules or storage initialization.
+    from recoryn.app.storage_root import storage_root_text
     from recoryn.storage import Library
+    from recoryn.storage._safe import StorageRootRejected
 
     deletion = (args.command == "list" and args.delete_pending) or (
         args.command == "delete" and args.retry_only
@@ -570,7 +572,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (ValueError, RuntimeError, OSError, sqlite3.Error, KeyError) as error:
         # Do not persist/print exception repr: SDKs and paths may contain private data.
         payload = {"error": type(error).__name__, "message": "Operation failed; media preserved"}
-        if deletion:
+        if isinstance(error, StorageRootRejected):
+            # GF-14: a refused library root names its closed reason and the fixed guidance;
+            # the error name stays ValidationError for machine readers.
+            payload = {
+                "error": "ValidationError",
+                "message": "Operation failed; media preserved",
+                "code": error.reason,
+                "hint": storage_root_text(error.reason),
+            }
+            if error.evidence is not None:  # O-2: a closed kind (K1..K4), never a path
+                payload["evidence"] = error.evidence
+        elif deletion:
             payload["code"] = _deletion_error_code(error)
         elif _paged(args):
             payload["code"] = _page_error_code(error)

@@ -69,6 +69,7 @@ from recoryn.app.status import (
 )
 from recoryn.domain import SessionState, StateConflict, ValidationError
 from recoryn.storage import Library
+from recoryn.storage._safe import StorageRootRejected
 from recoryn.ui import a11y
 from recoryn.ui.tasks import Task
 
@@ -2067,10 +2068,22 @@ def _default_root(environ: Mapping[str, str]) -> Path:
     return (Path(base) if base else Path.home()) / "Recoryn"
 
 
+def _show_root_rejection(text: str) -> None:
+    """GF-14: a refused library root, said before any window exists."""
+    QMessageBox.critical(None, "Recoryn", text)
+
+
 def run(root: str | None = None) -> int:
     application = QApplication.instance() or QApplication(sys.argv[:1])
     data = Path(root) if root else _default_root(os.environ)
-    with Library(data, defer_history=True) as library:
+    try:
+        library = Library(data, defer_history=True)
+    except StorageRootRejected as error:
+        from recoryn.app.storage_root import storage_root_text
+
+        _show_root_rejection(storage_root_text(error.reason))
+        return 1
+    with library:
         window = user_window(library)
         window.show()
         return application.exec()
