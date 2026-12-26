@@ -60,6 +60,7 @@ from ._coordination import (
 from ._safe import (
     MAX_JSON_BYTES,
     SCHEMA_VERSION,
+    active_store_root,
     atomic_json,
     canonical,
     check_path,
@@ -69,7 +70,6 @@ from ._safe import (
     open_file,
     read_json,
     remove_tree,
-    root_path,
     safe_path,
     schema,
     sha256,
@@ -277,7 +277,7 @@ class Library:
         history_clock: Callable[[], HistoryClockSample] | None = None,
         defer_history: bool = False,
     ) -> None:
-        self.root = root_path(root)
+        self.root = active_store_root(root)  # GF-14: before any directory or lock
         self._mutex = root_mutex(self.root)
         self._lock_file: BinaryIO | None = None
         self._connection: sqlite3.Connection | None = None
