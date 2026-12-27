@@ -241,3 +241,5 @@
 | UW-22 | 실패 콜백의 `_w5_carry = None` 없음 | SW-W5-07 |
 
 - 합계: 19 → **21**(판정 r5의 "19 + 1"에 실패 콜백 지움의 변이 하나를 더함)
+
+- **UI-STALE-WARNING(2026-12-27, `docs/testing/ui-stale-warning-cases.md`):** SW-W3-06의 `DEVICE_STOP_FAILED` 실패는 `Win.fail`이 작업 안에서 직접 던지는 합성 경로다. 제품 제어 경로에서는 장치 정지 실패가 `CAPTURE_ACK_PENDING`(R)으로 감싸진다(`app/desktop.py` `_close_sources`, UI-STALE-WARNING r2 §1).

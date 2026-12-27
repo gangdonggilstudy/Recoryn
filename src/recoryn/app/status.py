@@ -20,15 +20,37 @@ _FAILURE_TEXTS = {
     ),
 }
 RETRY_CODES = frozenset(_FAILURE_TEXTS)
+# UI-STALE-WARNING (docs/testing/ui-stale-warning-cases.md §2.4): the two start failures keep
+# their own texts; they stay outside RETRY_CODES, which is built from _FAILURE_TEXTS above.
+_START_FAILURE_TEXTS = {
+    "CAPTURE_START_FAILED_MEDIA_PRESERVED": (
+        "녹음을 시작하지 못했습니다 · 그 전 원본은 보존됐으니 다시 시도하세요. "
+        "(CAPTURE_START_FAILED_MEDIA_PRESERVED)"
+    ),
+    "CAPTURE_START_FAILED_ACK_PENDING": (
+        "녹음을 시작하지 못했고 장치 종료를 확인하지 못했습니다 · 잠시 뒤 다시 시도하세요. "
+        "(CAPTURE_START_FAILED_ACK_PENDING)"
+    ),
+}
 PAUSE_RESOLVED = "앞의 일시정지는 다시 시도해 완료됐습니다."
 STOP_RESOLVED = "앞의 정지는 다시 시도해 종료 확인을 마쳤습니다."
 PAUSE_STOP_RESOLVED = "앞의 종료 확인은 정지로 마쳤습니다."
 CLOSE_RESOLVED = "작업 확인이 끝났습니다 · 이제 닫을 수 있습니다."
+# UI-STALE-WARNING W8 (§2.3): a later success settles a start failure; each text says only
+# what that success assures, in the past tense.
+START_RETRY_RESOLVED = (
+    "앞의 녹음 시작 실패는 다시 시작해 해결됐습니다 · 그 전 원본은 보존돼 있습니다."
+)
+START_RETRY_ACK_RESOLVED = "앞의 녹음 시작 실패는 다시 시작해 해결됐고 장치 종료 확인도 끝났습니다."
+START_FAILURE_STOP_RESOLVED = "앞의 녹음 시작 실패 뒤 정지를 마쳤습니다 · 원본은 보존돼 있습니다."
+START_FAILURE_PAUSE_RESOLVED = "앞의 녹음 시작 실패 뒤 장치 종료 확인과 일시정지를 마쳤습니다."
 
 
 def failure_text(code: str) -> str:
     """An operation failure (GS-P01c C-O1, C-O4b): a retry code says what is pending."""
     text = _FAILURE_TEXTS.get(code)
+    if text is None:
+        text = _START_FAILURE_TEXTS.get(code)
     return (
         text if text is not None else f"작업 실패: {code} · 보존된 원본과 복구 정보를 확인하세요."
     )

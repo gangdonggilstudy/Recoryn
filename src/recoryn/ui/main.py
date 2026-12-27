@@ -64,6 +64,10 @@ from recoryn.app.status import (
     PAUSE_RESOLVED,
     PAUSE_STOP_RESOLVED,
     RETRY_CODES,
+    START_FAILURE_PAUSE_RESOLVED,
+    START_FAILURE_STOP_RESOLVED,
+    START_RETRY_ACK_RESOLVED,
+    START_RETRY_RESOLVED,
     STOP_RESOLVED,
     failure_text,
 )
@@ -113,6 +117,38 @@ def _resolution(prior: str | None, now: str) -> str | None:
         return STOP_RESOLVED
     if now == "stop" and prior in _PAUSE_ACTIONS:
         return PAUSE_STOP_RESOLVED
+    return None
+
+
+# UI-STALE-WARNING W8 (docs/testing/ui-stale-warning-cases.md §2.1): the success that settles a
+# start failure. The media-preserved failure paused and released its sources before it was
+# raised; the ack-pending one is resolved only behind the stop-acknowledgement fact gate.
+_START_MEDIA_PRESERVED = "CAPTURE_START_FAILED_MEDIA_PRESERVED"
+_START_ACK_PENDING = "CAPTURE_START_FAILED_ACK_PENDING"
+_W8_MEDIA_PRESERVED = {"resume": START_RETRY_RESOLVED, "stop": START_FAILURE_STOP_RESOLVED}
+_W8_ACK_PENDING = {
+    "pause": START_FAILURE_PAUSE_RESOLVED,
+    "suspend": START_FAILURE_PAUSE_RESOLVED,
+    "resume": START_RETRY_ACK_RESOLVED,
+    "stop": START_FAILURE_STOP_RESOLVED,
+}
+
+
+def _stale_resolution(
+    start: WarningTag, action: str, w2_clean: bool, ack_settled: Callable[[], bool]
+) -> str | None:
+    """W8: the text that replaces a start failure after this success, or None (keep it).
+
+    ``w2_clean`` is W2 (nothing was written since the operation began); ``ack_settled`` is
+    read only for an ack-pending start failure whose action is in its table."""
+    if not w2_clean or start.kind != "failure":
+        return None
+    if start.code == _START_MEDIA_PRESERVED:
+        return _W8_MEDIA_PRESERVED.get(action)
+    if start.code == _START_ACK_PENDING:
+        text = _W8_ACK_PENDING.get(action)
+        if text is not None and ack_settled():
+            return text
     return None
 
 
@@ -1637,8 +1673,14 @@ class MainWindow(QMainWindow):
 
         W3: a retry-code failure of the same control action is resolved by this success when
         the recorder confirms the stop acknowledgement. W4a: the suspend notice ends with the
-        suspend operation and the pause-unknown refusal with a pause."""
-        if self._warning_tag.seq != start.seq:
+        suspend operation and the pause-unknown refusal with a pause. W8 (UI-STALE-WARNING): a
+        start failure is replaced by what the settling success assures (``_stale_resolution``)."""
+        clean = self._warning_tag.seq == start.seq
+        text = _stale_resolution(start, action, clean, self._ack_settled)
+        if text is not None:
+            self._set_warning(text, "result", action)
+            return
+        if not clean:
             return
         if start.kind == "failure" and start.code in RETRY_CODES:
             text = _resolution(start.action, action)
