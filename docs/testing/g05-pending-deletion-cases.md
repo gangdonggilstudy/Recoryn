@@ -134,6 +134,8 @@ MainWindow 초기 구성/정상 세션 목록 갱신에서 `pending_deletions()`
 
 새 `--retry-only`는 완료0, 대기/NOT_PENDING2, 이력 손상·stale·저장 오류1을 제안한다. 정상 list는0, 조회 실패1이다. 두 목록 flag 동시 사용, retry-only 없는 expected-generation, 잘못된 N은 parser 오류2이며 Library를 열기 전에 거부한다. 예외 본문/절대 경로 대신 닫힌 코드로 출력한다. DELETION_HISTORY_UNAVAILABLE / DELETE_HISTORY_CONFLICT / STALE_DELETE_GENERATION / DELETION_METADATA_PENDING과 현재 대기 이유를 사용하며 다른 명령의 기존 안전 오류 계약은 보존한다. 실제 CLI 명령명·새 exit2 정책은 C00 승인 항목이다.
 
+유지보수 control 거부 우선(G-P09b AM): CLI 공용 except에서 a-2b store 층 control 거부(`StateConflict(code)`, `args == (code,)`, code ∈ {`MAINTENANCE_RESUME_REQUIRED`, `MAINTENANCE_CONTROL_UNAVAILABLE`, `MAINTENANCE_BUSY`})는 이 목록의 갈래 code보다 앞이고, 그 세 값으로 `code` 칸을 낸다. `guidance` 칸은 이 세 값과만 함께 나온다. exit 1과 `error`·`message`는 그대로다.
+
 ## 5. 경우의 수·분모·독립 oracle
 
 ### 5.1 유한 대표 집합
@@ -304,7 +306,7 @@ G-P04 push/CI와 C00 시작 신호 뒤 정확한 기준 commit·파일 hash를 �
 | --- | --- |
 | `storage/library.py` | `pending_deletions()`, `retry_deletion(id, *, expected_generation)`, 읽기 전용 `deletion_generation(id)` 추가. `delete_session`과 retry가 공유 진행부 `_progress_deletion`을 쓴다. 이력 엄격 검증 `_deletion_history`(journal + DB 행의 ID·양의 정확한 int 세대·지원 status), journal 선읽기 `_journal_prefetch`, live/reader/claim 보류 `_deletion_blocker`, 제거·tombstone 단계 `_remove_and_seal` |
 | `ui/main.py` | 삭제 대기 목록·상세·‘삭제 대기 재시도’(선택)·‘모두 재시도’, 시작/새로고침 때 worker 조회와 세대 번호, 조회 실패의 확인 전 표시, 재시도 결과·늦은 결과 처리, 목록 재구성 중 사라진 선택의 신호 발신 |
-| `cli.py` | `list --delete-pending`(--unfinished와 상호 배타), `delete ID --retry-only [--expected-generation N]`, 닫힌 코드·exit |
+| `cli.py` | `list --delete-pending`(--unfinished와 상호 배타), `delete ID --retry-only [--expected-generation N]`, 닫힌 코드·exit(유지보수 control 거부 우선은 §4.2 AM) |
 
 ### 10.3 계약안과 달라졌거나 구체화한 점
 

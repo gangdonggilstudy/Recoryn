@@ -1113,6 +1113,7 @@ X00은 최종 공유3파일과 실행 사본의 해시 일치, AUTH14 PASS·원 
 - `--unfinished`·`--delete-pending`과 함께 쓸 수 없다(argparse 오류).
 - 실패는 기존 오류 JSON에 `code`를 단다. `STALE_SESSION_VERSION`·`DELETION_HISTORY_UNAVAILABLE`·`STATE_CONFLICT`·`STORAGE_ERROR` 가운데 하나이고 exit 1이다.
   - **예외(GF-14, `docs/testing/gf14-sync-root-cases.md` §8):** 라이브러리 루트가 거부되면(네트워크·없는 드라이브·동기화 폴더·링크) 모든 명령이 `Library` 생성 전에 끝난다. 출력은 `{"error": "ValidationError", "message": "Operation failed; media preserved", "code": "STORAGE_ROOT_*", "hint": <고정 문구>}`이고, 동기화 폴더면 닫힌 `evidence`(K1~K4 kind)가 더해진다. 이 `code`는 lane별 code 함수보다 먼저 정해진다. 종료 1이다. 그래서 page lane의 닫힌 code 집합에 `STORAGE_ROOT_NETWORK`·`STORAGE_ROOT_DRIVE_UNAVAILABLE`·`STORAGE_ROOT_SYNC_FOLDER`·`STORAGE_ROOT_LINK`가 더해진다.
+  - 유지보수 control 거부 우선(G-P09b AM): CLI 공용 except에서 a-2b store 층 control 거부(`StateConflict(code)`, `args == (code,)`, code ∈ {`MAINTENANCE_RESUME_REQUIRED`, `MAINTENANCE_CONTROL_UNAVAILABLE`, `MAINTENANCE_BUSY`})는 이 목록의 갈래 code보다 앞이고, 그 세 값으로 `code` 칸을 낸다. `guidance` 칸은 이 세 값과만 함께 나온다. exit 1과 `error`·`message`는 그대로다.
 
 ### 21.3 입력 분할과 분모(canonical 72 = D 60 + H 8 + I 4, §6)
 

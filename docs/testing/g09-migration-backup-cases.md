@@ -161,10 +161,11 @@ NOT_INCLUDED는 처음부터 설정하지 않은 component의 부재와 다르�
 ## 7. UI·CLI·오류
 
 - 새 유지보수 UI는 일반 stores를 열기 전 status/dry plan을 표시한다. MainWindow에서는 진행 중 작업 종료 필요, backup 위치·포함 범위·미완료 자료·키/동의 재설정·삭제/원장 보류를 보여 준다. 승인 기본값은 취소이며 Esc로 시작하지 않는다.
-- CLI 제안: `maintenance status`, `maintenance migrate --backup-output PATH`, `maintenance resume OP_ID`, `maintenance rollback OP_ID`, `backup --output PATH [--session ID]`, `restore BUNDLE --output NEW_ROOT [--authority-root ROOT]`, `import BUNDLE --output NEW_ROOT [--authority-root ROOT]`. 유지보수 명령 분기는 기존 `with Library(...)`보다 앞이다.
+- CLI 제안: `maintenance status`, `maintenance migrate --backup-output PATH`, `maintenance resume OP_ID`, `maintenance rollback OP_ID`, `backup --output PATH [--session ID]`, `restore BUNDLE --output NEW_ROOT [--authority-root ROOT]`, `import BUNDLE --output NEW_ROOT [--authority-root ROOT]`, `maintenance repair`(control header 수리, a-3 R5-03·Q-AM 갈래). 유지보수 명령 분기는 기존 `with Library(...)`보다 앞이다.
 - CLI의 쓰기 명령은 dry-plan 후 명시 `--yes` 또는 대화형 확인을 요구한다. 자동 실행 환경에서 확인 부재는 안전 종료다. 기존 root 덮어쓰기/force-unlock/unsafe-ledger 플래그는 없다.
 - exit0은 요청된 단계 완료, exit2는 유지보수 재개/권위 확인이 필요한 보류, exit1은 입력/검증 실패다. 완료된 backup과 복원 뒤 READY_LOCAL/권한 재설정 필요를 JSON의 별도 필드로 구별한다. 완료 후 취소는 이미 게시한 정상 artifact를 삭제하지 않는다.
-- 폐쇄 코드: MIGRATION_REQUIRED, UNSUPPORTED_SCHEMA, SCHEMA_COMPONENT_MISMATCH, MAINTENANCE_BUSY, DB_BUSY, MAINTENANCE_RESUME_REQUIRED, MIGRATION_ROLLBACK_UNSAFE, BACKUP_INCOMPLETE, BACKUP_VERIFY_FAILED, UNSUPPORTED_IMPORT_FORMAT, RESTORE_DELETE_HISTORY_UNKNOWN, RESTORE_LEDGER_UNRESOLVED, RESTORE_KEY_RELINK_REQUIRED, RESTORE_AUTHORITY_REQUIRED, RESTORE_GRANT_INACTIVE. 실제 예외 본문·SQL·키·전체 경로를 라벨/로그에 넣지 않는다.
+- 폐쇄 코드: MIGRATION_REQUIRED, UNSUPPORTED_SCHEMA, SCHEMA_COMPONENT_MISMATCH, MAINTENANCE_BUSY, DB_BUSY, MAINTENANCE_RESUME_REQUIRED, MIGRATION_ROLLBACK_UNSAFE, BACKUP_INCOMPLETE, BACKUP_VERIFY_FAILED, UNSUPPORTED_IMPORT_FORMAT, RESTORE_DELETE_HISTORY_UNKNOWN, RESTORE_LEDGER_UNRESOLVED, RESTORE_KEY_RELINK_REQUIRED, RESTORE_AUTHORITY_REQUIRED, RESTORE_GRANT_INACTIVE, BACKUP_LOCATION_REFUSED, RESTORE_STATE_CHANGED, MAINTENANCE_PLAN_CHANGED. 실제 예외 본문·SQL·키·전체 경로를 라벨/로그에 넣지 않는다.
+- 닫힌 guidance(유지보수 오류의 `guidance` 칸, 표시·로그는 enum 이름만): NONE, OPEN_NORMALLY_FIRST, FREE_SPACE_NEEDED, CLOSE_OTHER_RECORYN, UNSUPPORTED_SOURCE, UNSUPPORTED_LAYOUT, REPAIR_CONTROL_STATE, CHECK_APP_DATA_LOCATION, RESTORE_AGAIN, CHOOSE_BACKUP_LOCATION. 사용자 문구는 b의 닫힌 글 표가 맡고 CLI는 enum 이름만 낸다.
 - 재실행/더블 클릭은 operation ID·plan digest·단계 CAS로 멱등이다. 입력 snapshot/authority가 바뀌면 재검토를 요구한다. 미해결 상태에서 종료해도 다음 시작은 NORMAL로 돌아가지 않는다.
 
 ## 8. 입력 공간·분모·독립 oracle
@@ -816,13 +817,13 @@ G1U B안은 security subprofile의 명명 범위다. whole-file G1U-only 물리0
 | SchemaKind | EMPTY/KNOWN_LEGACY/CURRENT/INVALID/UNSUPPORTED/INDETERMINATE |
 | SchemaReason | NONE/MIGRATION_REQUIRED/SCHEMA_COMPONENT_MISMATCH/UNSUPPORTED_SCHEMA/SCHEMA_INSPECTION_UNAVAILABLE |
 | ComponentFact / SchemaInspection | `(name,version,fingerprint)` / `(kind,reason,physical_version:int|None,profile_id:str|None,components:tuple[ComponentFact,...])` |
-| ManagementObjectKind / SchemaWireError | BINDINGS/PLAN/RECORD/PROGRESS/OUTPUT/COMPLETE / ValueError 하위형, 내부 kind=MALFORMED/LIMIT_EXCEEDED |
+| ManagementObjectKind / SchemaWireError | BINDINGS/PLAN/RECORD/PROGRESS/OUTPUT/COMPLETE/RESTORE_RESULT/RELINK/AUTHORITY_LINK / ValueError 하위형, 내부 kind=MALFORMED/LIMIT_EXCEEDED |
 | DatasetLayout / RolePath | `(primary:Path,roles:tuple[RolePath,...])` / `(role,path:Path)`; role=library/jobs/content/consent/consent1-legacy/cost. caller complete/required/관리root 인자0 |
-| OperationKind / Phase | APPLY/ROLLBACK / PREPARING/IMAGE_VERIFIED/APPLYING/VERIFYING/VERIFIED |
+| OperationKind / Phase | APPLY/ROLLBACK/RESTORE/IMPORT / PREPARING/IMAGE_VERIFIED/APPLYING/VERIFYING/VERIFIED |
 | Disposition / Completion | RUNNING/NEEDS_RESUME/QUARANTINED/RECONCILIATION_REQUIRED / INCOMPLETE/COMPLETED/ROLLED_BACK |
 | MaintenancePlan | `(operation_id,kind,dataset_id,reverses_operation_id,targets,commit_order,approval_digest,plan_digest)`; plan_digest는 hash core 밖 |
 | MaintenanceResult / CurrentDataInspection | `(operation_id,kind,phase,disposition,completion,output_digest)` / `(schemas,maintenance)`; 권위/ACK0 |
-| MaintenanceError(RuntimeError) | code/phase|None/disposition|None만 안전 표시. code=MIGRATION_REQUIRED/UNSUPPORTED_SCHEMA/SCHEMA_COMPONENT_MISMATCH/MAINTENANCE_BUSY/DB_BUSY/MAINTENANCE_RESUME_REQUIRED/MIGRATION_ROLLBACK_UNSAFE |
+| MaintenanceError(RuntimeError) | code/phase|None/disposition|None/guidance만 안전 표시(guidance는 §7 닫힌 guidance). code=MIGRATION_REQUIRED/UNSUPPORTED_SCHEMA/SCHEMA_COMPONENT_MISMATCH/MAINTENANCE_BUSY/DB_BUSY/MAINTENANCE_RESUME_REQUIRED/MIGRATION_ROLLBACK_UNSAFE/MAINTENANCE_CONTROL_UNAVAILABLE/MAINTENANCE_PLAN_CHANGED |
 | MaintenanceProposal / ApprovalIntent | `(request_nonce,kind,reverses_operation_id,layout,source_snapshot,change_contract,approval_digest)` / **`(proposal_digest,request_nonce)`** |
 | EffectKind / CredentialStage | BIRTH/WORK_ACCEPT/NETWORK_O/NETWORK_WRITE / I/U/r/READ_ACCEPT/O/WRITE |
 | CleanupStage / State | LEASE/AUTH_COPY/TICKET_CLAIM/DISPATCH_CACHE/CONNECTION_CLOSE/REQUEST_END / NOT_ENTERED/ENTERED/RETURNED/FAILED |
@@ -846,7 +847,7 @@ MaintenanceFacade.current_data(layout: DatasetLayout) -> CurrentDataLease
 CurrentDataLease.close() -> None
 ```
 
-plan/inspect는 C0 source/관리 쓰기0이다. current_data는 별도 actual admission/use의 opaque handle이며 진단 DTO가 아니다. legacy는 MIGRATION_REQUIRED, EMPTY를 CURRENT로 승격0이다. close 요청/반환만으로 전체 자식 ACK를 발명하지 않는다. INPUT/approval core는 hash용 typed record이며 위6종 이외의 새 durable path를 만들지 않는다.
+plan/inspect는 C0 source/관리 쓰기0이다. current_data는 별도 actual admission/use의 opaque handle이며 진단 DTO가 아니다. legacy는 MIGRATION_REQUIRED, EMPTY를 CURRENT로 승격0이다. close 요청/반환만으로 전체 자식 ACK를 발명하지 않는다. INPUT/approval core는 hash용 typed record이며 위9종 이외의 새 durable path를 만들지 않는다.
 
 ```text
 coordination._reserve_birth(kind: ProducerKind, candidate: BirthCandidate, *, parent: _FactoryReceipt|None) -> _BirthReservation
@@ -876,7 +877,7 @@ CredentialLease._completion_receipt() -> _LeaseCompletionReceipt|None
 EgressGateway._finish_cleanup(request: _RequestOwner, primary: SecurityError|None) -> _RequestCleanupReceipt
 ```
 
-opaque 권위 정의는 storage/_coordination.py에 두고 security 타입을 runtime import하지 않는다. actual issuer instance/nonce 표가 발급하며 같은 field/dataclass/context는 권한0이다. 기존 public constructor/ticket/CredentialService/Gateway 인자·release()->None·원 CAS를 유지한다. factory None은 unclassified 호환이며 CORE/OPERATING seal0이다. stage context의 nested/thread 밖 누출·재사용0이다. actual operating receipt는 b 소관이며 a에서 genuine current CORE seal도 operating 입장으로 올리지 않는다.
+opaque 권위 정의는 storage/_coordination.py에 두고 security 타입을 runtime import하지 않는다. actual issuer instance/nonce 표가 발급하며 같은 field/dataclass/context는 권한0이다. 기존 public constructor/ticket/CredentialService/Gateway 인자·release()->None·원 CAS를 유지한다. factory None은 unclassified 호환이며 CORE/OPERATING seal0이다. stage context의 nested/thread 밖 누출·재사용0이다. actual operating receipt는 b 소관이며 a에서 genuine current CORE seal도 operating 입장으로 올리지 않는다. G-P09b의 어느 b 단위도 OPERATING production receipt를 세우지 않으므로 REG-07은 UNESTABLISHED로 남는다.
 
 ## 4. 관리 wire·고정 path·NULL
 
@@ -907,6 +908,8 @@ Id=ASCII 소문자 hex32, Digest=소문자 hex64, Seq/Epoch=exact int0..92233720
 | binding link / binding hash projection | `{db_id,anchor_identity,namespace_identity,catalog_id,link_nonce,binding_digest}` / `{db_id,dataset_id,current,primary,link_nonce}` |
 | output / target | `{format,operation_id,plan_digest,targets}` / `{db_id,profile_id,physical_version,components,source_pointer,data_digest,media_digest,sidecar_digests,deletion_digest,health_digest}`; recoryn-maintenance-output-v1 |
 | complete | `{format,operation_id,plan_digest,record_digest,output_digest}`; recoryn-maintenance-complete-v1 |
+| restore | `{format,operation_id,plan_digest,output_digest,dataset_id,restore_epoch,kind,result,holds,deletion,ledger,authority,source,imported_jobs}`; recoryn-maintenance-restore-v1, RESTORE·IMPORT 전용 write-once. kind RESTORE/IMPORT, result READY_LOCAL/READ_ONLY_QUARANTINE/RECONCILIATION_REQUIRED, holds는 §7 RESTORE_* 폐쇄 코드의 정렬 unique 목록, imported_jobs `{count,digest}`(digest는 같은 operation의 imported-jobs bytes SHA-256) |
+| imported-jobs | `{format,operation_id,jobs}`; recoryn-maintenance-imported-jobs-v1, RESTORE·IMPORT 전용 write-once. jobs는 게시 때 target jobs의 job_id 전부(fence한 것 포함)를 코드 포인트 순·중복0으로 두고, 원소는 JobStore job_id 규칙(str, strip 뒤 비지 않음, NUL0, 128자 이하)이다 |
 
 INPUT/current ComponentFact는 이름순 name/version/fingerprint 사실, post component는 위 component/version/fingerprint다. 현재 source/output sidecar_digests는 source 사실이며 record sidecars의 image artifact ref와 구별한다. C2 plan에 미래 image hash/identity를 요구하지 않는다. entries는(dataset_id,db_id), targets/binding_links/fresh targets는db_id, components는 component명, roles는 lexical unique, history는 완전 canonical bytes, credits는(operation_id,sequence,record_digest), artifact sidecars는(operation_id,db_id,kind), source sidecar는kind순이다. commit_order는 target db_id의 정확 순열이며 lookup sort와 별도로 고정한다. 중복 key/상충 binding/같은 physical의 복수 db_id 분할0이다.
 
@@ -928,7 +931,7 @@ binding_digest에 operation_ref/plan_digest·floor·미래 record/marker를 넣�
 
 ### 고정 path·발견·atomic 게시
 
-actual anchor의`.recoryn-maintenance/v1/bindings.json`, primary의 같은 namespace 아래`operations/<hex32>/plan.json`, `records/<q>.json`, `progress.json`, `images/<db_id>.sqlite`/`<db_id>.cost-witness`, `output.json`, `complete.json`만 계산한다. q는0 또는 leading-zero 없는 양의 십진/signed64다. Library root가 primary, standalone은DB parent, split은Library primary+각 별도DB parent다. serialized 임의 path/관리root를 따르지 않는다. secondary-only startup은 참조만으로 보류할 수 있지만 primary 추측open0, 명시한 완전 DatasetLayout의 actual anchor/namespace/name/history/roles를 대조한다.
+actual anchor의`.recoryn-maintenance/v1/bindings.json`, primary의 같은 namespace 아래`operations/<hex32>/plan.json`, `records/<q>.json`, `progress.json`, `images/<db_id>.sqlite`/`<db_id>.cost-witness`, `output.json`, `imported-jobs.json`·`restore.json`(RESTORE·IMPORT operation만), `complete.json`만 계산한다. q는0 또는 leading-zero 없는 양의 십진/signed64다. Library root가 primary, standalone은DB parent, split은Library primary+각 별도DB parent다. serialized 임의 path/관리root를 따르지 않는다. secondary-only startup은 참조만으로 보류할 수 있지만 primary 추측open0, 명시한 완전 DatasetLayout의 actual anchor/namespace/name/history/roles를 대조한다.
 
 C0는 read-only이며 constructor/mkdir/source open-for-write/lock O_CREAT/WAL/SHM/checkpoint0이다. 관련 namespace/header/catalog/current pointer/operation/history 흔적이 있는데 필수 자료가 없으면 UNKNOWN이며 새 빈 lineage로 초기화하지 않는다. 유효 catalog가 같은 parent의 다른DB만 관리함이 확인되면 무관 legacy의0/1 호환을 일괄 BUSY로 막지 않는다. current FileId뿐 아니라 저장name/과거ID의 현재 해석도 대조하고 교체를 새dataset으로 채택0이다. 모든 관련 operation/역R/nonterminal을 조사해 plan→연속records→progress→output/complete를 검증한다. head lag는 C0수선0·NEEDS_RESUME, gap/foreign은보류다. valid marker를 lag 때문에 삭제하지 않는다.
 
@@ -959,7 +962,7 @@ C0 plan은core bytes/actual preview instance/nonce를 issuer표에 보관한다.
 
 I_d는 고정 pre INPUT의 canonical hash다. 새 pointer/현재 I/output/record/marker를 I에 넣지 않고 옛 pointer의 옛 I는 과거 사실로 구분한다. data digest의 typed cell·명명 table/열/row 순서·중복 보존·metadata 두 표 제외·sqlite_sequence 보존은 아래 exact container로 구체화한다. raw 업무 내용/secret을 관리 journal/log에 넣지 않는다.
 
-hash 순서는`현재pre사실→I→예정post COMMIT→actualC4/전체검증→output→output_digest→VERIFIEDrecorddigest→complete`다. plan은자기hash를core밖에 두고 output은자기hash/미래VERIFIED/marker/catalog완료hash/가변cleanup을 포함하지 않는다. creditrecord는자기digest/나중catalogcredit를 담지 않아 record→catalogfloorcredit→최종VERIFIED→marker의 순환0이다. marker후완료DB/journal/catalog재쓰기0, completion은유효marker/R연결에서 도출한다.
+hash 순서는`현재pre사실→I→예정post COMMIT→actualC4/전체검증→output→output_digest→VERIFIEDrecorddigest→complete`다. RESTORE·IMPORT는 VERIFIEDrecorddigest와 complete 사이에`imported-jobs→restore`를 둔다. restore는 imported-jobs bytes digest를 싣고, complete는 restore를 검증한 뒤에만 쓴다. plan은자기hash를core밖에 두고 output은자기hash/미래VERIFIED/marker/catalog완료hash/가변cleanup을 포함하지 않는다. creditrecord는자기digest/나중catalogcredit를 담지 않아 record→catalogfloorcredit→최종VERIFIED→marker의 순환0이다. marker후완료DB/journal/catalog재쓰기0, completion은유효marker/R연결에서 도출한다.
 
 ### 5.1 recoryn-data-v1 exact container
 
@@ -1071,7 +1074,7 @@ restoreintent/실 APIreturn/no-copy 는다른사실이다. 미실행 backup 을�
 | floor max 의새 operation | 변경전 MAINTENANCE_BUSY·phase/dispositionNULL·자동 retry0. 동일 M/R maxE resume 는재계산 0 |
 | 원 security/금융/삭제 reason 존재 | 원 code/outcome_known 우선·genericJSON/schema/transport 덮기 0 |
 
-catch 순서는 MaintenanceError→SecurityError→명시 domain/inputadapter→unexpected 다. unexpected/TypeError/fixtureerror 를정상 INDETERMINATE PASS 로세지않는다. code/phase/disposition 만표시하고 rawpath/SQL/exception/secret 을로그/GUI/DB/설정/export/지원출력에남기지않는다. 진단/validwire/marker 는현재소유·입장 permit 이아니다.
+catch 순서는 MaintenanceError→SecurityError→명시 domain/inputadapter→unexpected 다. unexpected/TypeError/fixtureerror 를정상 INDETERMINATE PASS 로세지않는다. code/phase/disposition/guidance(enum이름) 만표시하고 rawpath/SQL/exception/secret 을로그/GUI/DB/설정/export/지원출력에남기지않는다. 진단/validwire/marker 는현재소유·입장 permit 이아니다.
 
 ## 9. 유한분모·oracle·수락
 
