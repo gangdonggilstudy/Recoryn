@@ -571,14 +571,15 @@ def test_a_consumer_failure_keeps_the_control_force_checkpoint(
     r = rig(("mic",))
     r.start()
     r.wait_checkpoint()
-    real = ChunkWriter.append
+    real = ChunkWriter.append_batch
 
-    def append(self: ChunkWriter, block: PCMBlock) -> None:
-        if threading.current_thread().name.startswith("recoryn-writer-"):
-            raise OSError("append fails")
-        real(self, block)
+    def append(self: ChunkWriter, blocks: Any) -> None:
+        for block in blocks:  # DEF-WRITER-THROUGHPUT: the consumer appends batches
+            if threading.current_thread().name.startswith("recoryn-writer-"):
+                raise OSError("append fails")
+            real(self, (block,))
 
-    monkeypatch.setattr(ChunkWriter, "append", append)
+    monkeypatch.setattr(ChunkWriter, "append_batch", append)
     real_mark = r.service._mark_interrupted
 
     def mark() -> None:
@@ -1417,14 +1418,15 @@ def test_a_writer_error_ends_the_health_thread_before_another_attempt(
     library = r.library
     marks: dict[str, float] = {}
     held, release = threading.Event(), threading.Event()
-    real_append = ChunkWriter.append
+    real_append = ChunkWriter.append_batch
     real_register = library.register_chunk
 
-    def append(self: ChunkWriter, block: PCMBlock) -> None:
-        if block.sequence == 10 and threading.current_thread().name.startswith(CONSUMER):
-            held.set()
-            assert release.wait(30)
-        real_append(self, block)
+    def append(self: ChunkWriter, blocks: Any) -> None:
+        for block in blocks:  # DEF-WRITER-THROUGHPUT: the consumer appends batches; hold block 10
+            if block.sequence == 10 and threading.current_thread().name.startswith(CONSUMER):
+                held.set()
+                assert release.wait(30)
+            real_append(self, (block,))
 
     def register(capability: Any) -> Any:
         if threading.current_thread().name.startswith(SEALER) and "error" not in marks:
@@ -1432,7 +1434,7 @@ def test_a_writer_error_ends_the_health_thread_before_another_attempt(
             raise OSError("the sealer cannot register")
         return real_register(capability)
 
-    monkeypatch.setattr(ChunkWriter, "append", append)
+    monkeypatch.setattr(ChunkWriter, "append_batch", append)
     monkeypatch.setattr(library, "register_chunk", register)
     try:
         r.feed(9)  # sequences 2..10: the chunk 0..9 reaches the sealer; the consumer holds

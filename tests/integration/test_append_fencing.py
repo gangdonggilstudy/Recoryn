@@ -70,17 +70,19 @@ def test_no_media_write_starts_after_each_blocking_authority(
                 trace.events.append(("D", kind))
                 entered.append(1)
 
-        original_append = ChunkWriter._append
+        # DEF-WRITER-THROUGHPUT: _append became _prepare_block + _write_batch; the hook moved to
+        # _write_batch (after validation, still inside the operation lock and before fence 1)
+        original_append = ChunkWriter._write_batch
         original_sync = ChunkWriter._sync
         original_publish = ChunkWriter._publish
 
-        def append(self, value):
+        def append(self, *batch):
             target = role == "payload" or (
                 role == "recovery" and "recovery-work" in self.staging_path.parts
             )
             if target and point == "before":
                 publish()
-            return original_append(self, value)
+            return original_append(self, *batch)
 
         def synced(self):
             result = original_sync(self)
@@ -114,7 +116,7 @@ def test_no_media_write_starts_after_each_blocking_authority(
             ):
                 publish()
 
-        monkeypatch.setattr(ChunkWriter, "_append", append)
+        monkeypatch.setattr(ChunkWriter, "_write_batch", append)
         monkeypatch.setattr(ChunkWriter, "_sync", synced)
         monkeypatch.setattr(ChunkWriter, "_publish", publishing)
         trace.sync_hook = sync_hook

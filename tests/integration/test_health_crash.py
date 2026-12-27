@@ -105,7 +105,7 @@ if stage in (2,3):
     def append(*_):
         entered.set()
         threading.Event().wait(300)
-    ChunkWriter.append=append
+    ChunkWriter.append_batch=append  # DEF-WRITER-THROUGHPUT: the consumer appends batches
     assert svc.submit(block(1))
     assert entered.wait(10)
     if stage==3:

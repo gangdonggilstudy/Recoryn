@@ -7,6 +7,7 @@ import os
 import threading
 import uuid
 import weakref
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, BinaryIO
@@ -43,6 +44,11 @@ from ._safe import (
 
 _writers: weakref.WeakSet[ChunkWriter] = weakref.WeakSet()
 _writers_lock = threading.Lock()
+
+# DEF-WRITER-THROUGHPUT W1 (decisions-r4): the most audio, per track, one batched write may
+# carry (k_max). The consumer reads it at each take, so tests may patch it (0 = one packet).
+# On a power loss the audio written but not yet fsynced is at most this much per track.
+WRITE_BATCH_MS = 100
 
 
 def has_active_writer(root: Path, session_id: str) -> bool:
@@ -420,8 +426,39 @@ class ChunkWriter:
                     _writers.add(self)
 
     def append(self, block: PCMBlock) -> None:
+        self.append_batch((block,))
+
+    def append_batch(self, blocks: Sequence[PCMBlock]) -> None:
+        """DEF-WRITER-THROUGHPUT W1: the consumer's one write entry. Each block is validated
+        and gets the same record as a single append; the batch is written with one fence,
+        payload write and fsync, then one fence, journal write and fsync. A block that fails
+        validation ends the batch: the blocks before it are written, then its error is raised
+        (the result of appending them one by one)."""
         with self._operation_lock:
-            self._append(block)
+            batch = tuple(blocks)
+            if not batch:
+                return
+            if self._closed or self._failed or self._closing:
+                with write_fence(self.root, self.session_id):
+                    check_write_allowed(self.root, self.session_id)
+                raise ValueError("Writer is closed or failed")
+            prepared: list[tuple[PCMBlock, bytes]] = []
+            digest = self._hash.copy()
+            previous, offset, count = self._previous, self._bytes, self._count
+            failure: BaseException | None = None
+            for block in batch:
+                try:
+                    encoded = self._prepare_block(block, previous, offset, count)
+                except BaseException as error:
+                    failure = error
+                    break
+                prepared.append((block, encoded))
+                digest.update(block.payload)
+                previous, offset, count = block, offset + len(block.payload), count + 1
+            if prepared:
+                self._write_batch(prepared, digest)
+            if failure is not None:
+                raise failure
 
     def _check_media_write(self) -> None:
         """Root held: every actual media write, including private recovery paths."""
@@ -436,11 +473,10 @@ class ChunkWriter:
         elif self._closing:
             raise ValueError("Writer is closing")
 
-    def _append(self, block: PCMBlock) -> None:
-        if self._closed or self._failed or self._closing:
-            with write_fence(self.root, self.session_id):
-                check_write_allowed(self.root, self.session_id)
-            raise ValueError("Writer is closed or failed")
+    def _prepare_block(
+        self, block: PCMBlock, previous: PCMBlock | None, offset: int, count: int
+    ) -> bytes:
+        """One block's checks and journal record, as for a single append (no I/O)."""
         if (block.session_id, block.track_id, block.epoch_id, block.format) != (
             self.session_id,
             self.track_id,
@@ -448,17 +484,17 @@ class ChunkWriter:
             self.format,
         ):
             raise ValidationError("Writer identity mismatch")
-        _next(self._previous, block)
+        _next(previous, block)
         if (
             not 0 < len(block.payload) <= MAX_BLOCK_BYTES
-            or self._bytes + len(block.payload) > MAX_CHUNK_BYTES
-            or self._count >= MAX_RECORDS
+            or offset + len(block.payload) > MAX_CHUNK_BYTES
+            or count >= MAX_RECORDS
         ):
             raise ValidationError("Chunk size limit exceeded")
         record = {
             "schema_version": 1,
             "metadata": block.to_metadata(),
-            "offset": self._bytes,
+            "offset": offset,
             "length": len(block.payload),
             "payload_sha256": sha256(block.payload),
         }
@@ -466,8 +502,10 @@ class ChunkWriter:
         encoded = canonical(record) + b"\n"
         if len(encoded) > MAX_JSON_BYTES:
             raise ValidationError("Journal size limit exceeded")
-        next_hash = self._hash.copy()
-        next_hash.update(block.payload)
+        return encoded
+
+    def _write_batch(self, prepared: list[tuple[PCMBlock, bytes]], digest: Any) -> None:
+        """Payload write -> payload fsync -> journal write -> journal fsync, once per batch."""
         started = False
         try:
             with write_fence(self.root, self.session_id):
@@ -477,22 +515,22 @@ class ChunkWriter:
                 if self._pcm is None:
                     self._open()
                 assert self._pcm is not None and self._journal is not None
-                write_all(self._pcm, block.payload)
+                write_all(self._pcm, b"".join(block.payload for block, _ in prepared))
             # open_file supplies unbuffered FileIO: sync adds no new logical bytes.
             sync(self._pcm)
             with write_fence(self.root, self.session_id, generation=generation):
                 self._check_media_continuation(generation)
-                write_all(self._journal, encoded)
+                write_all(self._journal, b"".join(encoded for _, encoded in prepared))
             sync(self._journal)
             with write_fence(self.root, self.session_id, generation=generation):
                 self._check_media_continuation(generation)
-                self._hash = next_hash
+                self._hash = digest
                 if self._count == 0:
-                    self._first_sequence = block.sequence
-                self._frames += block.frame_count
-                self._bytes += len(block.payload)
-                self._count += 1
-                self._previous = block
+                    self._first_sequence = prepared[0][0].sequence
+                self._frames += sum(block.frame_count for block, _ in prepared)
+                self._bytes += sum(len(block.payload) for block, _ in prepared)
+                self._count += len(prepared)
+                self._previous = prepared[-1][0]
         except BaseException:
             # An admission refusal before any I/O leaves the already confirmed
             # prefix usable after an explicit authority repair. Once I/O starts,

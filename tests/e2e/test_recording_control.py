@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import threading
+from collections.abc import Sequence
 from dataclasses import replace
 from pathlib import Path
 
@@ -34,19 +35,20 @@ def test_pause_is_acknowledged_after_drain_and_resume_uses_new_epoch(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     entered, release, closed, paused = (threading.Event() for _ in range(4))
-    original_append, original_close = ChunkWriter.append, BoundedCaptureQueue.close
+    original_append, original_close = ChunkWriter.append_batch, BoundedCaptureQueue.close
     failures: list[BaseException] = []
 
-    def slow_append(writer: ChunkWriter, pcm: PCMBlock) -> None:
-        entered.set()
-        assert release.wait(5)
-        original_append(writer, pcm)
+    def slow_append(writer: ChunkWriter, pcms: Sequence[PCMBlock]) -> None:
+        for pcm in pcms:  # DEF-WRITER-THROUGHPUT: the consumer appends batches; hold each block
+            entered.set()
+            assert release.wait(5)
+            original_append(writer, (pcm,))
 
     def observe_close(pending: BoundedCaptureQueue) -> None:
         original_close(pending)
         closed.set()
 
-    monkeypatch.setattr(ChunkWriter, "append", slow_append)
+    monkeypatch.setattr(ChunkWriter, "append_batch", slow_append)
     monkeypatch.setattr(BoundedCaptureQueue, "close", observe_close)
     with Library(tmp_path / "library") as library:
         service = RecordingService(library, {"mic": AudioFormat(48000, 1)}, max_blocks=1)
@@ -96,10 +98,10 @@ def test_pause_is_acknowledged_after_drain_and_resume_uses_new_epoch(
 def test_storage_failure_is_not_reported_as_finalized(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    def fail_append(writer: ChunkWriter, pcm: PCMBlock) -> None:
+    def fail_append(writer: ChunkWriter, pcms: Sequence[PCMBlock]) -> None:
         raise OSError("a private diagnostic must not be copied into a CLI message")
 
-    monkeypatch.setattr(ChunkWriter, "append", fail_append)
+    monkeypatch.setattr(ChunkWriter, "append_batch", fail_append)  # DEF-WRITER-THROUGHPUT
     with Library(tmp_path / "library") as library:
         service = RecordingService(library, {"mic": AudioFormat(48000, 1)})
         service.start()
@@ -115,14 +117,15 @@ def test_pause_timeout_keeps_gate_closed_until_actual_writer_ack(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     entered, release = threading.Event(), threading.Event()
-    original_append = ChunkWriter.append
+    original_append = ChunkWriter.append_batch
 
-    def stalled_append(writer: ChunkWriter, pcm: PCMBlock) -> None:
-        entered.set()
-        assert release.wait(5)
-        original_append(writer, pcm)
+    def stalled_append(writer: ChunkWriter, pcms: Sequence[PCMBlock]) -> None:
+        for pcm in pcms:  # DEF-WRITER-THROUGHPUT: the consumer appends batches; hold each block
+            entered.set()
+            assert release.wait(5)
+            original_append(writer, (pcm,))
 
-    monkeypatch.setattr(ChunkWriter, "append", stalled_append)
+    monkeypatch.setattr(ChunkWriter, "append_batch", stalled_append)
     with Library(tmp_path / "library") as library:
         service = RecordingService(library, {"mic": AudioFormat(48000, 1)})
         try:

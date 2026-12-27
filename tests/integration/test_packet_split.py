@@ -469,11 +469,13 @@ def test_health_checkpoint_counts_packet_once_and_finishes_at_its_last_fragment(
 ):
     appended, checkpoints = [], []
     at_last, control_done = threading.Event(), threading.Event()
-    original_append, original_checkpoint = ChunkWriter.append, RecordingService._checkpoint_health
+    original_append = ChunkWriter.append_batch
+    original_checkpoint = RecordingService._checkpoint_health
 
-    def append(self, value):
-        original_append(self, value)
-        appended.append(value)
+    def append(self, values):
+        for value in values:  # DEF-WRITER-THROUGHPUT: one fragment per write, as before
+            original_append(self, (value,))
+            appended.append(value)
 
     def checkpoint(self, *args, **kwargs):
         # DEF-G15-R1: the health thread (BASE: the consumer, after a packet's last fragment)
@@ -486,7 +488,7 @@ def test_health_checkpoint_counts_packet_once_and_finishes_at_its_last_fragment(
                 assert control_done.wait(5)
         return original_checkpoint(self, *args, **kwargs)
 
-    monkeypatch.setattr(ChunkWriter, "append", append)
+    monkeypatch.setattr(ChunkWriter, "append_batch", append)
     monkeypatch.setattr(RecordingService, "_checkpoint_health", checkpoint)
     with Library(tmp_path) as library, held_consumer(monkeypatch) as (entered, release):
         service = RecordingService(library, {"mic": FMT}, session_id="s")

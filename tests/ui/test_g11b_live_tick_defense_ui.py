@@ -127,14 +127,19 @@ class Writes:
         base = recording_module.ChunkWriter
 
         class Seam(base):  # type: ignore[misc, valid-type]
-            def append(self, block: PCMBlock) -> None:
+            def append_batch(self, blocks: Any) -> None:
+                # DEF-WRITER-THROUGHPUT: the consumer appends batches; count each block
+                for block in blocks:
+                    self._append_one(block)
+
+            def _append_one(self, block: PCMBlock) -> None:
                 if owner.armed:
                     error = OSError("fixture: injected storage failure")
                     with owner.lock:
                         owner.refused.append(repr(error))
                     raise error
                 try:
-                    super().append(block)
+                    super().append_batch((block,))
                 except BaseException as error:
                     with owner.lock:
                         owner.refused.append(repr(error))

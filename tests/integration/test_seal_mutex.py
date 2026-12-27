@@ -844,6 +844,7 @@ frames = {"append-payload-synced": 96000, "two-chunks": 8}.get(phase, 12)
 library = Library(root)
 service = RecordingService(library, {"mic": FMT}, session_id="crashed", chunk_frames=frames)
 if phase == "append-payload-synced":
+    chunks.WRITE_BATCH_MS = 0  # DEF-WRITER-THROUGHPUT: one block per write, for the sync count
     original_sync = chunks.sync
     count = [0]
 
@@ -1021,6 +1022,7 @@ def test_injected_latency_keeps_the_root_mutex_short(
 
         monkeypatch.setattr(ChunkWriter, "_prepare", slow_prepare)
         monkeypatch.setattr(chunks, "sync", slow_sync)
+        monkeypatch.setattr(chunks, "WRITE_BATCH_MS", 0)  # DEF-WRITER-THROUGHPUT: per-block delay
         seen = structure_probe(monkeypatch, measured)
         tracks = ("mic", "system")[:track_count]
         service = RecordingService(
@@ -1802,7 +1804,7 @@ def test_sealer_failure_aborts_every_queued_writer_and_loses_no_appended_block(
     writers: list[ChunkWriter] = []
     appended: list[int] = []
     original_init = ChunkWriter.__init__
-    original_append = ChunkWriter.append
+    original_append = ChunkWriter.append_batch
     original_prepare = ChunkWriter._prepare
     park = Park()
 
@@ -1810,9 +1812,10 @@ def test_sealer_failure_aborts_every_queued_writer_and_loses_no_appended_block(
         original_init(self, *args, **kwargs)
         writers.append(self)  # strong references: an unaborted writer stays visible
 
-    def append(self: ChunkWriter, item: PCMBlock) -> None:
-        original_append(self, item)
-        appended.append(item.sequence)
+    def append(self: ChunkWriter, items: Any) -> None:
+        for item in items:  # DEF-WRITER-THROUGHPUT: the consumer appends batches
+            original_append(self, (item,))
+            appended.append(item.sequence)
 
     def prepare(self: ChunkWriter) -> Any:
         if not park.used:
@@ -1821,7 +1824,7 @@ def test_sealer_failure_aborts_every_queued_writer_and_loses_no_appended_block(
         return original_prepare(self)
 
     monkeypatch.setattr(ChunkWriter, "__init__", init)
-    monkeypatch.setattr(ChunkWriter, "append", append)
+    monkeypatch.setattr(ChunkWriter, "append_batch", append)
     monkeypatch.setattr(ChunkWriter, "_prepare", prepare)
     with recording(root, chunk_frames=12) as (library, service):
         epoch = service.epochs["mic"]

@@ -1193,7 +1193,7 @@ def _join(actor):
 
 
 def watch_append(patch, recorder):
-    original_append, original_sync = chunks_module.ChunkWriter.append, chunks_module.sync
+    original_append, original_sync = chunks_module.ChunkWriter.append_batch, chunks_module.sync
     local = threading.local()
     completed, writers, syncs = [], [], []
     appended = threading.Event()
@@ -1211,12 +1211,12 @@ def watch_append(patch, recorder):
             )
         return result
 
-    def append(writer, block):
+    def append_one(writer, block):
         if writer.session_id != recorder.session_id:
-            return original_append(writer, block)
+            return original_append(writer, (block,))
         local.writer = writer
         try:
-            result = original_append(writer, block)
+            result = original_append(writer, (block,))
             completed.append((block.track_id, block.sequence, time.monotonic()))
             writers.append(writer)
             appended.set()
@@ -1224,8 +1224,13 @@ def watch_append(patch, recorder):
         finally:
             local.writer = None
 
+    def append(writer, blocks):
+        # DEF-WRITER-THROUGHPUT: the consumer appends batches; observe one block per write
+        for block in blocks:
+            append_one(writer, block)
+
     patch.setattr(chunks_module, "sync", sync)
-    patch.setattr(chunks_module.ChunkWriter, "append", append)
+    patch.setattr(chunks_module.ChunkWriter, "append_batch", append)
     return appended, completed, writers, syncs
 
 

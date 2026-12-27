@@ -113,9 +113,14 @@ class Appends:
         base = recording_module.ChunkWriter
 
         class Counted(base):  # type: ignore[misc, valid-type]
-            def append(self, block: PCMBlock) -> None:
+            def append_batch(self, blocks: Any) -> None:
+                # DEF-WRITER-THROUGHPUT: the consumer appends batches; count each block
+                for block in blocks:
+                    self._append_one(block)
+
+            def _append_one(self, block: PCMBlock) -> None:
                 try:
-                    super().append(block)
+                    super().append_batch((block,))
                 except BaseException:
                     with owner.lock:
                         owner.refused += 1

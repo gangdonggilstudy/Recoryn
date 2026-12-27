@@ -134,6 +134,7 @@ def track_health_lines(snapshot: dict[str, Any]) -> list[str]:
     if snapshot.get("detail_complete") is False:
         lines.append("상세 일부 미조회 · 전체 이력은 건강 상세에서 확인하세요")
     lines.extend(storage_backlog_lines(snapshot))
+    lines.extend(writer_load_lines(snapshot))
     return lines
 
 
@@ -159,6 +160,17 @@ def storage_backlog_lines(snapshot: dict[str, Any]) -> list[str]:
         waiting = int(backlog.get("seal_waiting") or 0) + int(backlog.get("seal_in_flight") or 0)
         lines.append(f"정지 중 · 봉인 대기 {waiting}개 · 최대 {left}초 남음")
     return lines
+
+
+def writer_load_lines(snapshot: dict[str, Any]) -> list[str]:
+    """DEF-WRITER-THROUGHPUT N1: one fixed literal at level 1 (no track, device, path or id).
+
+    A null level (unknown, or the storage already failed) writes no notice.
+    """
+    load = snapshot.get("writer_load")
+    if isinstance(load, dict) and load.get("level") == 1:
+        return ["저장 처리 지연 · 계속되면 오디오가 유실될 수 있습니다"]
+    return []
 
 
 @dataclass(frozen=True, slots=True)

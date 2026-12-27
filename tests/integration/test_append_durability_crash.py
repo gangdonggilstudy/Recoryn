@@ -79,15 +79,19 @@ def init(self,*args,**kwargs):
    'pcm_sync':0,'journal_sync':0,'descriptor_sync':False,'cataloged':False}
 patch.setattr(ChunkWriter,'__init__',init)
 
-original_append=ChunkWriter.append
-def append(self,item):
+original_append=ChunkWriter.append_batch
+def append_one(self,item):
  with freeze:infos[self.chunk_id]['sequence']=item.sequence
- result=original_append(self,item)
+ result=original_append(self,(item,))
  if armed and item.sequence==1 and stage==8:
   service._checkpoint_health(force=True)
   with freeze:checkpoint()
  return result
-patch.setattr(ChunkWriter,'append',append)
+def append(self,items):
+ # DEF-WRITER-THROUGHPUT: the consumer appends batches; one block per write keeps the
+ # one-record journal writes that write() below parses
+ for item in items:append_one(self,item)
+patch.setattr(ChunkWriter,'append_batch',append)
 
 def info_for(path):
  for info in infos.values():

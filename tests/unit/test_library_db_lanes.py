@@ -3785,7 +3785,7 @@ def _r11_service_churn(tmp_path, monkeypatch):
         names, read, append = (
             library._list_journal,
             library._read_target_snapshot,
-            ChunkWriter.append,
+            ChunkWriter.append_batch,
         )
 
         def bump():
@@ -3805,13 +3805,13 @@ def _r11_service_churn(tmp_path, monkeypatch):
             bump()
             return result
 
-        def appended(writer, block):
-            result = append(writer, block)
-            if writer.session_id == "s":
-                counters["appended"] += 1
-                if block.sequence == 7:
-                    done.set()
-            return result
+        def appended(writer, blocks):
+            for block in blocks:  # DEF-WRITER-THROUGHPUT: the consumer appends batches
+                append(writer, (block,))
+                if writer.session_id == "s":
+                    counters["appended"] += 1
+                    if block.sequence == 7:
+                        done.set()
 
         try:
             service.start()
@@ -3820,7 +3820,7 @@ def _r11_service_churn(tmp_path, monkeypatch):
             with monkeypatch.context() as patch:
                 patch.setattr(library, "_list_journal", listed)
                 patch.setattr(library, "_read_target_snapshot", observed)
-                patch.setattr(ChunkWriter, "append", appended)
+                patch.setattr(ChunkWriter, "append_batch", appended)
                 for i in range(8):
                     block = PCMBlock(
                         "s",

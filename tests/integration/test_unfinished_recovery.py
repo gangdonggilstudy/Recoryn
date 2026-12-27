@@ -942,13 +942,13 @@ elif phase in ("recovery_work", "finalize_committing"):
         writer.append(block(i))
     if phase == "recovery_work":
         writer.abort()  # the crash leftover is staging only
-        original_append = ChunkWriter._append
+        original_append = ChunkWriter._write_batch  # DEF-WRITER-THROUGHPUT: recovery appends 1 block
 
-        def append(self, item):
-            original_append(self, item)
+        def append(self, *batch):
+            original_append(self, *batch)
             if "recovery-work" in str(self.staging_path):
                 pause()
-        ChunkWriter._append = append
+        ChunkWriter._write_batch = append
     else:
         library.register_chunk(writer.seal())
         library.finalize_session = lambda session_id: pause()
@@ -1221,14 +1221,21 @@ def _storage_failure(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, cause: str
             with monkeypatch.context() as patch:
                 if cause == "enospc":
                     calls = 0
+                    written = 0
                     original = chunk_module.write_all
 
                     def write_all(stream: Any, data: bytes) -> None:
-                        nonlocal calls
+                        nonlocal calls, written
                         calls += 1
                         if calls == 5:  # the third block's payload
                             raise OSError(errno.ENOSPC, "G04 injected ENOSPC")
                         original(stream, data)
+                        written += 1
+
+                    def journaled(blocks: int) -> Callable[[], bool]:
+                        # DEF-WRITER-THROUGHPUT r6: one block per batch (payload, journal), so
+                        # the fifth write stays the third block's payload under batched writes
+                        return lambda: written >= 2 * blocks
 
                     patch.setattr(chunk_module, "write_all", write_all)
                 elif cause == "seal_failed":
@@ -1249,6 +1256,8 @@ def _storage_failure(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, cause: str
                 count = 1 if cause == "seal_failed" else 3
                 for index in range(count):
                     assert service.submit(block("s", service.epochs["mic"], index))
+                    if cause == "enospc" and index + 1 < count:
+                        wait_for(journaled(index + 1))  # its journal is written: next take
                 if cause == "health_failed":
                     result = service.stop(timeout=60)
                     assert result["state"] == "FINALIZED"

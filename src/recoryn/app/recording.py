@@ -13,10 +13,12 @@ import sqlite3
 import threading
 import time
 import uuid
+from collections import deque
 from collections.abc import Callable
 from fractions import Fraction
 from typing import Any
 
+import recoryn.storage.chunks as storage_chunks
 from recoryn.capture import BoundedCaptureQueue
 from recoryn.capture.queue import CaptureItem, packet_blocks, queue_byte_budget
 from recoryn.domain import (
@@ -56,6 +58,15 @@ SEAL_SECONDS = 10.0
 _BACKLOG_W1 = max(2.0, SEAL_SECONDS / 2)
 _BACKLOG_CHUNK_MARGIN_S = 2.0
 _backlog_clock = time.monotonic
+# DEF-WRITER-THROUGHPUT N1 (proposal r3 section 5.2): the writer-load notice.
+_LOAD_WINDOW_S = 2.0  # batches whose end lies in the last 2 s
+_LOAD_UTILIZATION = 0.8  # S2: the utilization at k_max batches, held 2 s
+_LOAD_UTILIZATION_HOLD_S = 2.0
+_LOAD_QUEUE_FRACTION = 0.5  # S3 (N2): queue occupancy at takes, held 0.5 s
+_LOAD_QUEUE_HOLD_S = 0.5
+_LOAD_STALL_S = 1.0  # S4: one batch in progress this long
+_LOAD_CALM_S = 2.0  # level 0 after every signal was off this long
+_LOAD_MIN_FIT = 10
 _STOP = object()
 # DEF-G15-R1 K: the health thread's next attempt starts max(1 s, 2 x the last attempt's
 # wall time) after it ended; it checks its end conditions every 0.1 s.
@@ -251,6 +262,171 @@ class _Backlog:
             return {"seal_capacity": self.capacity, "level": None, "stop_retry_left_s": None}
 
 
+def _fit_batches(samples: list[tuple[int, float]]) -> tuple[float, float] | None:
+    """S2: least squares t = F + v * n over (blocks, seconds) of the window's batches.
+
+    None when there are fewer than ten batches or the batch size never varies (a consumer
+    that keeps up writes single blocks: not applicable, never unknown, proposal r3 R-2)."""
+    if len(samples) < _LOAD_MIN_FIT:
+        return None
+    mean_n = sum(n for n, _ in samples) / len(samples)
+    mean_t = sum(t for _, t in samples) / len(samples)
+    spread = sum((n - mean_n) ** 2 for n, _ in samples)
+    if spread == 0:
+        return None
+    slope = sum((n - mean_n) * (t - mean_t) for n, t in samples) / spread
+    return max(0.0, mean_t - slope * mean_n), max(0.0, slope)
+
+
+class _WriterLoad:
+    """DEF-WRITER-THROUGHPUT N1: RAM-only writer-load facts and the notice level.
+
+    One leaf lock, never held while writing or waiting. State changes only at consumer
+    events (a batch begins or ends, a take observes the queue); level() is a pure function of
+    (state, now), so reads never change it. Signals (all to level 1): S1 the window's mean
+    batch reaches k_max/2; S2 the utilization a k_max batch would have reaches 0.8 for 2 s;
+    S3 the queue is half full for 0.5 s; S4 one batch has been in progress 1 s. Level 0 once
+    every signal was off for 2 s. A failure makes the level unknown (None) and never reaches
+    the recording path; a failed S2 fit only makes that signal unknown.
+    """
+
+    def __init__(self) -> None:
+        self.lock = threading.Lock()
+        self.reset()
+
+    def reset(self) -> None:
+        with self.lock:
+            # (end, seconds, blocks, frames, rate) of each finished batch, newest last.
+            self.records: deque[tuple[float, float, int, int, int]] = deque()
+            self.batch_since: float | None = None
+            self.queue_fraction = 0.0
+            self.queue_since: float | None = None
+            self.utilization: float | None = None
+            self.utilization_state = "not_applicable"
+            self.utilization_since: float | None = None
+            self.calm_since: float | None = None
+            self.latch = False
+            self.broken = False
+
+    @staticmethod
+    def _limit_ms() -> float:
+        return float(storage_chunks.WRITE_BATCH_MS)
+
+    def _window(self, now: float) -> list[tuple[float, float, int, int, int]]:
+        return [record for record in self.records if now - record[0] <= _LOAD_WINDOW_S]
+
+    def _batch_ms(self, now: float) -> float | None:
+        window = self._window(now)
+        if not window:
+            return None
+        return sum(frames / rate * 1000 for _, _, _, frames, rate in window) / len(window)
+
+    def _raw(self, now: float) -> bool:
+        batch_ms = self._batch_ms(now)
+        return (
+            (batch_ms is not None and batch_ms >= self._limit_ms() / 2)
+            or (
+                self.utilization_since is not None
+                and now - self.utilization_since >= _LOAD_UTILIZATION_HOLD_S
+            )
+            or (self.queue_since is not None and now - self.queue_since >= _LOAD_QUEUE_HOLD_S)
+            or (self.batch_since is not None and now - self.batch_since >= _LOAD_STALL_S)
+        )
+
+    def level(self, now: float, storage_failed: bool) -> int | None:
+        """Pure: lock held by the caller; never changes the state."""
+        if storage_failed or self.broken:
+            return None
+        if self._raw(now) or (
+            self.latch and (self.calm_since is None or now - self.calm_since < _LOAD_CALM_S)
+        ):
+            return 1
+        return 0
+
+    def _fit(self, now: float) -> None:
+        window = self._window(now)
+        try:
+            fit = _fit_batches([(blocks, seconds) for _, seconds, blocks, _, _ in window])
+            if fit is None:
+                self.utilization, self.utilization_state = None, "not_applicable"
+            else:
+                fixed, per_block = fit
+                arrivals = sum(blocks for _, _, blocks, _, _ in window) / _LOAD_WINDOW_S
+                k_blocks = sum(
+                    (self._limit_ms() * rate / 1000) / (frames / blocks)
+                    for _, _, blocks, frames, rate in window
+                ) / len(window)
+                k_blocks = max(1.0, k_blocks)
+                self.utilization = arrivals * (fixed / k_blocks + per_block)
+                self.utilization_state = "ok"
+        except Exception:
+            self.utilization, self.utilization_state = None, "unknown"
+        if self.utilization is not None and self.utilization >= _LOAD_UTILIZATION:
+            self.utilization_since = (
+                now if self.utilization_since is None else self.utilization_since
+            )
+        else:
+            self.utilization_since = None
+
+    def _event(self, update: Callable[[float], None]) -> None:
+        try:
+            with self.lock:
+                now = _backlog_clock()
+                if self.calm_since is not None and now - self.calm_since >= _LOAD_CALM_S:
+                    self.latch = False  # calm lasted 2 s before this event
+                if self._raw(now):
+                    # A signal held up to this event (S2-S4 can switch on between events and
+                    # stay on until one): calm restarts from the first event that sees it off.
+                    self.latch, self.calm_since = True, None
+                update(now)
+                while self.records and now - self.records[0][0] > _LOAD_WINDOW_S:
+                    self.records.popleft()
+                self._fit(now)
+                if self.queue_fraction >= _LOAD_QUEUE_FRACTION:
+                    self.queue_since = now if self.queue_since is None else self.queue_since
+                else:
+                    self.queue_since = None
+                if self._raw(now):
+                    self.latch, self.calm_since = True, None
+                elif self.calm_since is None:
+                    self.calm_since = now
+        except Exception:
+            self.broken = True  # the notice becomes unknown, the recording goes on
+
+    def begin(self) -> None:
+        self._event(lambda now: setattr(self, "batch_since", now))
+
+    def end(self, blocks: int, frames: int, rate: int, seconds: float) -> None:
+        def update(now: float) -> None:
+            self.batch_since = None
+            self.records.append((now, seconds, blocks, frames, rate))
+
+        self._event(update)
+
+    def took(self, fraction: float) -> None:
+        self._event(lambda now: setattr(self, "queue_fraction", fraction))
+
+    def snapshot(self, storage_failed: bool) -> dict[str, Any]:
+        try:
+            with self.lock:
+                now = _backlog_clock()
+                batch_ms = self._batch_ms(now)
+                return {
+                    "level": self.level(now, storage_failed),
+                    "batch_ms": None if batch_ms is None else round(batch_ms, 1),
+                    "batches": len(self._window(now)),
+                    "utilization": None if self.utilization is None else round(self.utilization, 3),
+                    "utilization_state": self.utilization_state,
+                    "queue_fraction": round(self.queue_fraction, 3),
+                    "in_batch_s": 0.0
+                    if self.batch_since is None
+                    else round(now - self.batch_since, 3),
+                }
+        except Exception:
+            self.broken = True
+            return {"level": None, "utilization_state": "unknown"}
+
+
 def _copy_track(value: dict[str, Any]) -> dict[str, Any]:
     """Copy the closed RAM DTO without recursively walking scalar gap fields."""
     return {
@@ -346,6 +522,7 @@ class RecordingService:
             len(self.formats),
             self.chunk_frames,
         )
+        self._writer_load = _WriterLoad()
         library.create_session(self.session_id)
         # Recovery and finalization refuse a session this service may still write.
         library.register_live_owner(self.session_id, self)
@@ -481,6 +658,8 @@ class RecordingService:
         }
         # DEF-G15-R3 H2: built outside the gate with its own leaf lock only (SD-10).
         result["storage_backlog"] = self._backlog.snapshot(result["storage_failed"])
+        # DEF-WRITER-THROUGHPUT N1: its own leaf lock only, outside the gate.
+        result["writer_load"] = self._writer_load.snapshot(result["storage_failed"])
         return result
 
     @property
@@ -840,6 +1019,7 @@ class RecordingService:
             self._cutoff_ns = None
             self._seals = queue.Queue(maxsize=self._seal_capacity)
             self._backlog.reset()  # leaf lock under the gate (I7 allows; never reversed)
+            self._writer_load.reset()  # DEF-WRITER-THROUGHPUT N1, the same rule
             self._sealer = threading.Thread(
                 target=self._seal_loop,
                 args=(self._seals,),
@@ -1266,37 +1446,68 @@ class RecordingService:
             raise
         self._backlog.handed()
 
+    def _batch_cap(self, block: PCMBlock) -> int:
+        """W1: a writer's frame limit in one take (k_max per track, read at each take)."""
+        rate = self.formats[block.track_id].sample_rate
+        return max(0, int(float(storage_chunks.WRITE_BATCH_MS) * rate / 1000))
+
+    def _append_staged(self, writer: ChunkWriter, blocks: list[PCMBlock]) -> None:
+        load = self._writer_load
+        load.begin()
+        started = time.monotonic()
+        try:
+            writer.append_batch(blocks)
+        finally:
+            load.end(
+                len(blocks),
+                sum(block.frame_count for block in blocks),
+                self.formats[blocks[0].track_id].sample_rate,
+                time.monotonic() - started,
+            )
+
     def _consume(self) -> None:
         writers: dict[tuple[str, str], ChunkWriter] = {}
         frames: dict[tuple[str, str], int] = {}
         pending = self._queue
         seals = self._seals
         assert pending is not None and seals is not None
+        load = self._writer_load
         try:
             while True:
                 if self._writer_error is not None:
                     raise RecordingError("SEALER_FAILED")
                 try:
-                    block = pending.get(timeout=0.1)
+                    taken = pending.get_many(self._batch_cap, timeout=0.1)
                 except queue.Empty:
+                    load.took(0.0)
                     continue
                 except EOFError:
                     break
-                key = (block.track_id, block.epoch_id)
-                if key not in writers:
-                    writers[key] = ChunkWriter(self.library.root, block)
-                    frames[key] = 0
-                writers[key].append(block)
-                frames[key] += block.frame_count
-                if (
-                    frames[key] >= self.chunk_frames
-                    and block.fragment_index + 1 == block.fragment_count
-                ):
-                    # The sealer owns it from here; the writer stays active until
-                    # its catalog registration, so a delete waits for it.
-                    self._hand_off(seals, writers[key])
-                    del writers[key]
-                    frames.pop(key)
+                facts = pending.snapshot()
+                load.took(float(facts["queued_blocks"]) / max(1, int(facts["max_blocks"])))
+                # W1: blocks gather per writer in queue order; a writer that completes its
+                # chunk writes and hands off at once (the hand-off order stays the queue
+                # order of completing blocks); the rest write at the end of the take.
+                staged: dict[tuple[str, str], list[PCMBlock]] = {}
+                for block in taken:
+                    key = (block.track_id, block.epoch_id)
+                    if key not in writers:
+                        writers[key] = ChunkWriter(self.library.root, block)
+                        frames[key] = 0
+                    staged.setdefault(key, []).append(block)
+                    frames[key] += block.frame_count
+                    if (
+                        frames[key] >= self.chunk_frames
+                        and block.fragment_index + 1 == block.fragment_count
+                    ):
+                        self._append_staged(writers[key], staged.pop(key))
+                        # The sealer owns it from here; the writer stays active until
+                        # its catalog registration, so a delete waits for it.
+                        self._hand_off(seals, writers[key])
+                        del writers[key]
+                        frames.pop(key)
+                for key, blocks in staged.items():
+                    self._append_staged(writers[key], blocks)
             for key in list(writers):
                 self._hand_off(seals, writers[key])
                 del writers[key]

@@ -2,6 +2,7 @@
 
 import json
 import wave
+from collections.abc import Sequence
 from pathlib import Path
 from threading import Event
 
@@ -82,16 +83,17 @@ def test_full_queue_close_preserves_last_drop_and_cutoff(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     entered, release = Event(), Event()
-    original_append = ChunkWriter.append
+    original_append = ChunkWriter.append_batch
 
-    def held_append(writer: ChunkWriter, block: PCMBlock) -> None:
-        if block.sequence == 0:
-            entered.set()
-            if not release.wait(10):
-                raise RuntimeError("P04 synchronization timeout")
-        original_append(writer, block)
+    def held_append(writer: ChunkWriter, blocks: Sequence[PCMBlock]) -> None:
+        for block in blocks:  # DEF-WRITER-THROUGHPUT: the consumer appends batches; hold each block
+            if block.sequence == 0:
+                entered.set()
+                if not release.wait(10):
+                    raise RuntimeError("P04 synchronization timeout")
+            original_append(writer, (block,))
 
-    monkeypatch.setattr(ChunkWriter, "append", held_append)
+    monkeypatch.setattr(ChunkWriter, "append_batch", held_append)
     with Library(tmp_path) as library:
         service = RecordingService(library, {"mic": AudioFormat(48000, 1)}, max_blocks=1)
         try:
@@ -133,10 +135,10 @@ def test_full_queue_close_preserves_last_drop_and_cutoff(
 def test_storage_failure_interrupts_without_claiming_finalized(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    def fail_append(writer: ChunkWriter, block: PCMBlock) -> None:
+    def fail_append(writer: ChunkWriter, blocks: Sequence[PCMBlock]) -> None:
         raise OSError("P04 injected storage failure")
 
-    monkeypatch.setattr(ChunkWriter, "append", fail_append)
+    monkeypatch.setattr(ChunkWriter, "append_batch", fail_append)  # DEF-WRITER-THROUGHPUT
     with Library(tmp_path) as library:
         service = RecordingService(library, {"mic": AudioFormat(48000, 1)})
         try:

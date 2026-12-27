@@ -5,7 +5,7 @@ callers. This implementation makes no hard real-time guarantee.
 """
 
 from collections import deque
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from math import isfinite
 from queue import Empty
 from threading import TIMEOUT_MAX, Condition, Lock
@@ -164,6 +164,45 @@ class BoundedCaptureQueue:
             block = self._blocks.popleft()
             self._queued_bytes -= len(block.payload)
             return block
+
+    def get_many(
+        self, cap: Callable[[PCMBlock], int], timeout: float | None = None
+    ) -> list[PCMBlock]:
+        """DEF-WRITER-THROUGHPUT W1: wait as get() does, then take the FIFO front for batches.
+
+        cap(block) is the frame limit of that block's writer (track, epoch) in this take. A
+        packet's fragments are taken together (offer_packet keeps them contiguous) and a
+        writer's first packet is taken even past its limit (packet boundary first). The take
+        stops at the first packet that would carry an already started writer past its limit:
+        it and every later block stay queued, in order.
+        """
+        first = self.get(timeout)
+        taken = [first]
+        with self._condition:
+            last = first
+            while last.fragment_index + 1 < last.fragment_count and self._blocks:
+                last = self._blocks.popleft()  # the rest of a packet whose head get() took
+                self._queued_bytes -= len(last.payload)
+                taken.append(last)
+            key = (taken[0].track_id, taken[0].epoch_id)
+            frames = {key: sum(block.frame_count for block in taken)}
+            limits = {key: cap(taken[0])}
+            while self._blocks:
+                head = self._blocks[0]
+                count = head.fragment_count - head.fragment_index
+                packet = [self._blocks[index] for index in range(min(count, len(self._blocks)))]
+                key = (head.track_id, head.epoch_id)
+                if key not in limits:
+                    limits[key] = cap(head)
+                size = sum(block.frame_count for block in packet)
+                if key in frames and frames[key] + size > limits[key]:
+                    break
+                for _ in packet:
+                    block = self._blocks.popleft()
+                    self._queued_bytes -= len(block.payload)
+                    taken.append(block)
+                frames[key] = frames.get(key, 0) + size
+        return taken
 
     def close(self) -> None:
         """Reject future input and wake all readers without consuming capacity."""
