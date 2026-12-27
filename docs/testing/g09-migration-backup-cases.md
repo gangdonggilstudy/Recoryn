@@ -166,6 +166,7 @@ NOT_INCLUDED는 처음부터 설정하지 않은 component의 부재와 다르�
 - exit0은 요청된 단계 완료, exit2는 유지보수 재개/권위 확인이 필요한 보류, exit1은 입력/검증 실패다. 완료된 backup과 복원 뒤 READY_LOCAL/권한 재설정 필요를 JSON의 별도 필드로 구별한다. 완료 후 취소는 이미 게시한 정상 artifact를 삭제하지 않는다.
 - 폐쇄 코드: MIGRATION_REQUIRED, UNSUPPORTED_SCHEMA, SCHEMA_COMPONENT_MISMATCH, MAINTENANCE_BUSY, DB_BUSY, MAINTENANCE_RESUME_REQUIRED, MIGRATION_ROLLBACK_UNSAFE, BACKUP_INCOMPLETE, BACKUP_VERIFY_FAILED, UNSUPPORTED_IMPORT_FORMAT, RESTORE_DELETE_HISTORY_UNKNOWN, RESTORE_LEDGER_UNRESOLVED, RESTORE_KEY_RELINK_REQUIRED, RESTORE_AUTHORITY_REQUIRED, RESTORE_GRANT_INACTIVE, BACKUP_LOCATION_REFUSED, RESTORE_STATE_CHANGED, MAINTENANCE_PLAN_CHANGED. 실제 예외 본문·SQL·키·전체 경로를 라벨/로그에 넣지 않는다.
 - 닫힌 guidance(유지보수 오류의 `guidance` 칸, 표시·로그는 enum 이름만): NONE, OPEN_NORMALLY_FIRST, FREE_SPACE_NEEDED, CLOSE_OTHER_RECORYN, UNSUPPORTED_SOURCE, UNSUPPORTED_LAYOUT, REPAIR_CONTROL_STATE, CHECK_APP_DATA_LOCATION, RESTORE_AGAIN, CHOOSE_BACKUP_LOCATION. 사용자 문구는 b의 닫힌 글 표가 맡고 CLI는 enum 이름만 낸다.
+- 두 code 목록의 관계: §3 `MaintenanceError` code(9)는 유지보수 facade가 `MaintenanceError`로 내는 값이고, 위 폐쇄 코드(18)는 UI·CLI에 보이는 유지보수·backup·복원·가져오기 code다. 겹치는 8: MIGRATION_REQUIRED, UNSUPPORTED_SCHEMA, SCHEMA_COMPONENT_MISMATCH, MAINTENANCE_BUSY, DB_BUSY, MAINTENANCE_RESUME_REQUIRED, MIGRATION_ROLLBACK_UNSAFE, MAINTENANCE_PLAN_CHANGED. `MaintenanceError`에만 있는 1: MAINTENANCE_CONTROL_UNAVAILABLE(store 층 control 거부를 facade가 그대로 올림. 이 목록 밖이지만 CLI 공용 except에서는 `code` 칸으로 나온다, G04·G05·GS11 닫힌 목록의 유지보수 control 거부 우선 문장). 폐쇄 코드에만 있는 10: BACKUP_INCOMPLETE, BACKUP_VERIFY_FAILED, UNSUPPORTED_IMPORT_FORMAT, RESTORE_DELETE_HISTORY_UNKNOWN, RESTORE_LEDGER_UNRESOLVED, RESTORE_KEY_RELINK_REQUIRED, RESTORE_AUTHORITY_REQUIRED, RESTORE_GRANT_INACTIVE, BACKUP_LOCATION_REFUSED, RESTORE_STATE_CHANGED(backup·복원·가져오기·권위 연결의 결과·보류·거부 code).
 - 재실행/더블 클릭은 operation ID·plan digest·단계 CAS로 멱등이다. 입력 snapshot/authority가 바뀌면 재검토를 요구한다. 미해결 상태에서 종료해도 다음 시작은 NORMAL로 돌아가지 않는다.
 
 ## 8. 입력 공간·분모·독립 oracle
@@ -899,14 +900,14 @@ Id=ASCII 소문자 hex32, Digest=소문자 hex64, Seq/Epoch=exact int0..92233720
 | plan target | `{db_id,roles,physical_binding,local_binding,pre_profile,pre_pointer,pre_state_digest,target_profile,target_epoch,input_digest,post_contract,pre_image_slot,sidecar_slots}` |
 | physical_binding / local_binding | `{anchor_identity,parent_identity,name,identity}` / `{anchor_identity,namespace_identity,catalog_id,db_id,link_nonce}` |
 | post_contract / post component | `{profile_id,physical_version,components,pointer,preservation_digest}` / `{component,version,fingerprint}` |
-| INPUT core | `{format,dataset_id,db_id,roles,physical_binding,pre_profile,components,pre_pointer,pre_data_digest,deletion_digest,health_digest,sidecar_digests}`; recoryn-maintenance-input-v1 |
+| INPUT core | `{format,dataset_id,db_id,roles,physical_binding,pre_profile,components,pre_pointer,pre_data_digest,deletion_digest,health_digest,sidecar_digests}`; recoryn-maintenance-input-v1. `deletion_digest`=§5.2 deletion evidence, `health_digest`=§5.2 component data(`capture.health`) |
 | source sidecar fact | `{kind,digest,identity}`; COST_WITNESS/현재 source FILE, DB 내 동일kind 중복0·기존 고정 paired-witness 위치 |
 | planned slot / verified artifact ref | `{operation_id,db_id,kind}` / `{operation_id,db_id,kind,digest,identity}`; DB_IMAGE/COST_WITNESS·actual artifact FILE |
 | progress | `{format,version,operation_id,plan_digest,sequence,record_digest}`; recoryn-maintenance-progress-v1/version1 |
 | record | `{format,version,operation_id,plan_digest,sequence,prior_digest,phase,disposition,targets,binding_links,output_digest}`; recoryn-maintenance-record-v1/version1 |
 | record target | `{db_id,source_cut,source_pointer,source_digest,pre_image,sidecars,credited_epoch,restore_effect}` |
 | binding link / binding hash projection | `{db_id,anchor_identity,namespace_identity,catalog_id,link_nonce,binding_digest}` / `{db_id,dataset_id,current,primary,link_nonce}` |
-| output / target | `{format,operation_id,plan_digest,targets}` / `{db_id,profile_id,physical_version,components,source_pointer,data_digest,media_digest,sidecar_digests,deletion_digest,health_digest}`; recoryn-maintenance-output-v1 |
+| output / target | `{format,operation_id,plan_digest,targets}` / `{db_id,profile_id,physical_version,components,source_pointer,data_digest,media_digest,sidecar_digests,deletion_digest,health_digest}`; recoryn-maintenance-output-v1. `deletion_digest`=§5.2 deletion evidence, `health_digest`=§5.2 component data(`capture.health`) |
 | complete | `{format,operation_id,plan_digest,record_digest,output_digest}`; recoryn-maintenance-complete-v1 |
 | restore | `{format,operation_id,plan_digest,output_digest,dataset_id,restore_epoch,kind,result,holds,deletion,ledger,authority,source,imported_jobs}`; recoryn-maintenance-restore-v1, RESTORE·IMPORT 전용 write-once. kind RESTORE/IMPORT, result READY_LOCAL/READ_ONLY_QUARANTINE/RECONCILIATION_REQUIRED, holds는 §7 RESTORE_* 폐쇄 코드의 정렬 unique 목록, imported_jobs `{count,digest}`(digest는 같은 operation의 imported-jobs bytes SHA-256) |
 | imported-jobs | `{format,operation_id,jobs}`; recoryn-maintenance-imported-jobs-v1, RESTORE·IMPORT 전용 write-once. jobs는 게시 때 target jobs의 job_id 전부(fence한 것 포함)를 코드 포인트 순·중복0으로 두고, 원소는 JobStore job_id 규칙(str, strip 뒤 비지 않음, NUL0, 128자 이하)이다 |
@@ -991,6 +992,19 @@ sqlite_sequence는 **실제 engine table 부재면 NULL, 존재하면 sequence o
 `pre_data_digest`/`data_digest`는 이 검증된 논리 stream의 hash다. media/deletion/health/sidecar 근거를 합쳐 생략하거나 raw file bytes 동일을 요구하지 않는다. metadata pointer 변화만으로 업무 data hash를 바꾸거나 hash가 같다고 현재 소유/권위를 발급하지 않는다.
 
 이 stream 전체는 관리 JSON object가 아니므로 **관리8MiB 한도를 사용자 DB/전체 data hash stream 크기에 소급하지 않는다.** 실제 phase/기한·현재 소유 아래 bounded 처리/필요한 TEMP 정렬을 사용할 수 있으나 source 변경0·본문 로그0·실제 I/O 종료 회수를 유지한다. 업무 행/본문 전체 wire를 관리 JSON/journal/로그/지원 출력이나 새 영속 data artifact로 persist하지 않고 digest만 저장한다. 임시 정렬은 새 정본 data 파일이나 raw snapshot 영속화 scope가 아니며 임의 크기/시간/메모리 성능을 보장하지 않는다. C0 source/관리 쓰기0 규칙도 바뀌지 않는다.
+
+### 5.2 deletion·health digest
+
+INPUT core와 OUTPUT target의 `deletion_digest`·`health_digest`는 아래 두 object의 관리 wire canonical bytes(§4)의 SHA256(소문자 hex64)이다. 정확 명명 profile에 해당 component(`library.core`, `capture.health`)가 없으면 NULL이고(§4 NULL 표), 표가 비었다는 것은 NULL이 아니다. deletion은 component가 없으면 journal도 읽지 않는다.
+
+- deletion evidence: exact `{format:"recoryn-deletion-evidence-v1", tombstones, journal}`.
+  - `tombstones`는 `deleted_sessions` 전 행이고, 열은 선언 순서이며 실제 table 정보와 같아야 한다. cell은 §5.1 typed cell이고, row는 row canonical bytes 순이며 같은 row 중복도 보존한다.
+  - `journal`은 exact `{present, entries}`다. library.core DB를 담은 Library root(standalone DB_PARENT면 그 parent)의 `deletion-journal`이 없으면 `{present:false, entries:[]}`다. 실제 디렉터리면 `present:true`이고, 재귀 없이 이름과 상관없이 일반 파일인 자식 전부(`.tmp-*`·stage·atomic 파일 포함)를 원소 `{name, sha256}`(원 bytes의 SHA256)으로 `name`의 UTF-8 bytes 순에 둔다.
+  - 경로·mtime·ctime·크기·file identity·속성 칸은 없다. 그래서 b-2·b-3a 사본에서도 같은 값이다.
+  - 구조 원인은 UNKNOWN(digest도 NULL도 아님)이고 `## 8. 오류·결과` 표 `managedtyped 손상/필수자료유실` 행의 길이다: (a) `deletion-journal`이 있지만 실제 디렉터리가 아님(일반 파일, junction·symlink 같은 reparse point), (b) 자식이 일반 파일이 아님, (c) 자식 이름이 엄격 UTF-8로 인코딩되지 않음.
+  - 일시 읽기 실패(디렉터리·자식의 lstat·목록·열기·읽기 오류, 목록과 읽기 사이에 사라진 자식)는 UNKNOWN과 다른 내부 판정이고 같은 표 `read/coherentcut/예산불명` 행의 길(durable operation 전 MAINTENANCE_BUSY, 알려진 operation은 MAINTENANCE_RESUME_REQUIRED + 실제 disposition)이다. 새 사용자 닫힌 code는 없다.
+  - 구조 원인이 읽기 실패보다 앞서고 결과는 목록 순서에 기대지 않는다: 디렉터리 구조 → 목록 → 모든 자식의 구조 → 파일 읽기 순으로 판정한다.
+- component data: exact `{format:"recoryn-component-data-v1", component:"capture.health", tables}`. `tables`는 catalog `capture.health`의 table 셋(`capture_health_events`·`capture_health_runs`·`capture_health_tracks`)을 이름 UTF-8 bytes 순으로 두고, 열·row·cell·정렬·중복 보존은 §5.1 Table 그대로다. 다른 component 표와 `sqlite_sequence` 칸은 없다. catalog가 이 component에 AUTOINCREMENT 표를 주면 조용히 빼지 않고 거부하며, 새 AM이 필요하다.
 
 ## 6. 실제 registry·resource use·C1/drain
 
