@@ -27,6 +27,7 @@ from recoryn.storage import _library_db as lanes
 from recoryn.storage import chunks as chunks_module
 from recoryn.storage import library as library_module
 from recoryn.storage.chunks import issued_descriptor
+from tests.stall_diagnostics import stall_note
 
 pytestmark = pytest.mark.integration
 PCM = b"\x11\x00" * 480
@@ -70,8 +71,14 @@ def _load_publish_hand():
 publish = _load_publish_hand()
 
 
-def wait(event, label):
-    assert event.wait(15), label
+# DEF-CI-FLAKE-R18 (decision-ci-flake-r18, FU-F4 rule): a wait is a budget, not a bound under
+# test. A wait for an event the sealer raises gets SEALER_WAIT (a CI runner stalled the sealer
+# past 15 s, r18); a timed-out wait reports the live workers' frames and registration waits.
+SEALER_WAIT = 60.0
+
+
+def wait(event, label, budget=15):
+    assert event.wait(budget), label + stall_note()
 
 
 def submit_packet(recorder, sequence, track="mic"):
@@ -224,7 +231,7 @@ def _d08_order(library, recorder, order):
             # the sealer's marking ended (on R1 the consumer is not parked and its own
             # failure path would otherwise race the sealer's transition).
             waited = not events["marked"].is_set()
-            wait(events["marked"], "the sealer marked first under mark-first")
+            wait(events["marked"], "the sealer marked first under mark-first", SEALER_WAIT)
         row = {"thread": who(), "fence_at_entry": library._sql_fenced.version("capture")}
         if waited is not None:
             key = "waited_for_fence" if order == "fence-first" else "waited_for_sealer_mark"
@@ -350,7 +357,7 @@ def proof_deadline_subtrace(tmp_path, patch, cut, order=None):
     patch.setattr(library, "register_chunk", register)
     try:
         assert all(ok for _, _, ok in source.feed(range(200)))
-        wait(entered, "real sealer must reach the named proof validator cut")
+        wait(entered, "real sealer must reach the named proof validator cut", SEALER_WAIT)
         if order == "fence-first":
             # Armed only now: the sealer waits at its proof cut, as the test takes root.
             forced["armed"].set()
@@ -365,7 +372,9 @@ def proof_deadline_subtrace(tmp_path, patch, cut, order=None):
                 assert not outcome.is_set() and errors == []
                 assert native_calls == []
             else:
-                wait(outcome, "the admission limit must end the wait while root is held")
+                wait(
+                    outcome, "the admission limit must end the wait while root is held", SEALER_WAIT
+                )
                 assert len(errors) == 1
                 error = errors[0]
                 assert isinstance(error, StateConflict)
@@ -384,7 +393,7 @@ def proof_deadline_subtrace(tmp_path, patch, cut, order=None):
                 resume_health()
                 assert recorder._sealer.is_alive()
         if cut == 1:
-            wait(outcome, "the registration completes once root is released")
+            wait(outcome, "the registration completes once root is released", SEALER_WAIT)
             assert errors == [] and "done" in observations
             assert [
                 w
@@ -392,7 +401,11 @@ def proof_deadline_subtrace(tmp_path, patch, cut, order=None):
                 if (w["phase"], w["point"], w["outcome"]) == ("admission", "root", "acquired")
             ]
         if order == "mark-first":
-            wait(forced["marked"], "sealer _mark_interrupted returned under the forced order")
+            wait(
+                forced["marked"],
+                "sealer _mark_interrupted returned under the forced order",
+                SEALER_WAIT,
+            )
             forced["release"].set()
         source.acknowledge()
         recorder.join_writer()
@@ -987,7 +1000,7 @@ def registration_case(tmp_path, patch, case, *, timeout_ms=5000):
 
         def feed():
             assert all(ok for _, _, ok in source.feed(range(200)))
-            wait(pending, "one genuine capture request")
+            wait(pending, "one genuine capture request", SEALER_WAIT)
 
         if case in (1, 2, 8, 9, 10):
             with manager_held(library):
@@ -1008,14 +1021,18 @@ def registration_case(tmp_path, patch, case, *, timeout_ms=5000):
                     assert not done.is_set()
                 else:
                     close_actor = _actor(library.close)
-                    wait(done, "queued register must observe closing before permit expiry")
+                    wait(
+                        done,
+                        "queued register must observe closing before permit expiry",
+                        SEALER_WAIT,
+                    )
                     assert type(errors[0]) is ValueError
                     assert errors[0].args == ("Library is closed",)
                     assert state["sql"] == []
         else:
             feed()
         if native_peer:
-            wait(busy, "actual production BEGIN must return native BUSY")
+            wait(busy, "actual production BEGIN must return native BUSY", SEALER_WAIT)
             assert {error.sqlite_errorcode & 255 for error in state["native_errors"]} == {5}
             assert not any(error.sqlite_errorcode & 255 == 6 for error in state["native_errors"])
             if case in (3, 5):
@@ -1027,7 +1044,7 @@ def registration_case(tmp_path, patch, case, *, timeout_ms=5000):
                     owner._slots["W"].mutex,
                 ]
                 for index in range(4):
-                    wait(signals[index], "native BUSY then H/K/C retry")
+                    wait(signals[index], "native BUSY then H/K/C retry", SEALER_WAIT)
                     assert lease_cuts[-1]["held"] == []
                     assert lease_cuts[-1]["state"] == "PENDING"
                     if held_raw:
@@ -1038,7 +1055,7 @@ def registration_case(tmp_path, patch, case, *, timeout_ms=5000):
                     if index == 0:
                         peer.rollback()
                     resumes[index].set()
-        wait(done, "actual registration outcome")
+        wait(done, "actual registration outcome", SEALER_WAIT)
         if case in (4, 6, 8) or (case == 12 and native_peer):
             assert len(errors) == 1
             assert type(errors[0]) is sqlite3.OperationalError
@@ -1544,7 +1561,7 @@ def profile_case(tmp_path, patch, case):
         next_sequence = 200
         if case == 11:
             accepted[1].extend(sources[1].feed([199], tracks))
-            wait(warm_entered, "real held sealer reaches pre-API warm barrier")
+            wait(warm_entered, "real held sealer reaches pre-API warm barrier", SEALER_WAIT)
             capacity = recorders[1].seal_capacity  # DEF-G15-R3: C, not a literal 5
             while recorders[1]._seals.qsize() < capacity:
                 rows = sources[1].feed(range(next_sequence, next_sequence + 10), tracks)
@@ -1853,7 +1870,7 @@ def acknowledgement_case(tmp_path, patch, case):
         actor = _actor(
             lambda: recorder.pause(timeout=5) if case == 12 else recorder.stop(timeout=0.05)
         )
-        wait(entered, "actual consumer drain hands the partial writer to sealer")
+        wait(entered, "actual consumer drain hands the partial writer to sealer", SEALER_WAIT)
         assert not registered.is_set()
         assert issued_descriptor(capabilities[0], library.root) is not None
         assert library.chunks("live") == []

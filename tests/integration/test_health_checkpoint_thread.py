@@ -28,6 +28,7 @@ import recoryn.storage.library as library_module
 from recoryn.app.recording import RecordingError, RecordingService
 from recoryn.domain import AudioFormat, PCMBlock, SessionState, StateConflict, ValidationError
 from recoryn.storage import ChunkWriter, Library
+from tests.stall_diagnostics import stall_note
 
 pytestmark = pytest.mark.integration
 
@@ -45,6 +46,11 @@ STRICT_TIMING = os.environ.get("RECORYN_R1_STRICT_TIMING") == "1"
 # budget (until's 15 s); a latency bound under test (F4's 4 within 6 s, F8 W_cap, F11's
 # cumulative wait, O2 p99) is asserted only with STRICT_TIMING, and a structural assertion of
 # the same property stays in the default run.
+# DEF-CI-FLAKE-R18 (decision-ci-flake-r18): a drain's worker join (stop, pause, join_writer)
+# is such a wait budget too: a CI runner stalled the sealer for 30+ s (r18), so every drain
+# that waits for the sealer gets this budget. R1-L5's 0.5 s stop is the bound under test and
+# keeps its value. A WRITER_ACK_PENDING carries stall diagnostics as a note (rig fixture).
+DRAIN_BUDGET = 120.0
 _WRITES = ("INSERT", "UPDATE", "DELETE", "REPLACE")
 
 
@@ -396,6 +402,18 @@ def rig(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, hooks: list[Any]) -> An
 
     # Before any Library opens: every connection of the row carries the COMMIT seam.
     monkeypatch.setattr(sqlite3, "connect", connect)
+    real_join = RecordingService._join_workers
+
+    def noted_join(self: RecordingService, timeout: float | None) -> None:
+        # DEF-CI-FLAKE-R18: the original join, unchanged; a WRITER_ACK_PENDING keeps its
+        # type and text and gains the live workers' frames and the registration waits.
+        try:
+            real_join(self, timeout)
+        except RecordingError as error:
+            error.add_note(stall_note())
+            raise
+
+    monkeypatch.setattr(RecordingService, "_join_workers", noted_join)
 
     def make(tracks: tuple[str, ...] = ("mic", "system"), **options: Any) -> Rig:
         library = Library(tmp_path / f"lib{len(made)}").__enter__()
@@ -422,7 +440,7 @@ def rig(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, hooks: list[Any]) -> An
 
         joiner = threading.Thread(target=join, name="r1-teardown-join", daemon=True)
         joiner.start()
-        joiner.join(30)
+        joiner.join(DRAIN_BUDGET)
         if joiner.is_alive():
             stuck.append(value)  # the library stays open: closing it may block on live workers
             continue
@@ -430,7 +448,9 @@ def rig(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, hooks: list[Any]) -> An
         if errors:
             raise errors[0]
     SEAMS.clear()
-    assert not stuck, "join_writer() did not return within 30 s (teardown watchdog)"
+    assert not stuck, (
+        f"join_writer() did not return within {DRAIN_BUDGET} s (teardown watchdog)" + stall_note()
+    )
     assert hooks == []
 
 
@@ -447,13 +467,13 @@ def test_a_held_health_commit_holds_the_stop(rig: Any) -> None:
     r.holding.clear()
     until(lambda: r.holding.is_set(), "a health COMMIT held")
     done: list[Any] = []
-    stopper = threading.Thread(target=lambda: done.append(r.service.stop(timeout=30)))
+    stopper = threading.Thread(target=lambda: done.append(r.service.stop(timeout=DRAIN_BUDGET)))
     stopper.start()
     time.sleep(0.5)
     assert not done and r.calls("finish_capture_health") == 0 and r.status(run) == "OPEN"
     r.hold.set()
     r.hold = None
-    stopper.join(30)
+    stopper.join(DRAIN_BUDGET)
     assert done and done[0]["state"] == "FINALIZED" and r.status(run) == "CLOSED"
 
 
@@ -463,7 +483,7 @@ def test_resume_starts_a_new_health_thread_for_the_new_run(rig: Any) -> None:
     r.start()
     r.wait_checkpoint()
     first, old_thread = r.run, health_thread(r.service)
-    r.service.pause(timeout=30)
+    r.service.pause(timeout=DRAIN_BUDGET)
     assert (old_thread is None or not old_thread.is_alive()) and r.status(first) == "CLOSED"
     r.service.resume()
     assert r.run != first
@@ -472,7 +492,7 @@ def test_resume_starts_a_new_health_thread_for_the_new_run(rig: Any) -> None:
     # FU-F4: the new run's second checkpoint ends about 1 s + 4 x COMMIT after resume
     # (gap max(1 s, 2 x attempt)); a fixed 6 s fails once a COMMIT takes ~1.2 s
     until(lambda: (r.service._persisted_checkpoint or {}).get("checkpoint_seq", 0) >= 2, "new")
-    assert r.service.stop(timeout=30)["state"] == "FINALIZED"
+    assert r.service.stop(timeout=DRAIN_BUDGET)["state"] == "FINALIZED"
 
 
 def test_a_paused_stop_has_no_live_health_thread(rig: Any) -> None:
@@ -480,9 +500,9 @@ def test_a_paused_stop_has_no_live_health_thread(rig: Any) -> None:
     r = rig()
     r.start()
     r.wait_checkpoint()
-    r.service.pause(timeout=30)
+    r.service.pause(timeout=DRAIN_BUDGET)
     assert health_threads() == [] and not r.service.worker_alive
-    assert r.service.stop(timeout=30)["state"] == "FINALIZED"
+    assert r.service.stop(timeout=DRAIN_BUDGET)["state"] == "FINALIZED"
 
 
 def test_a_control_health_write_never_overlaps_the_health_thread(rig: Any) -> None:
@@ -538,7 +558,7 @@ def test_a_health_thread_that_cannot_start_is_a_write_deferral(
     snap = r.service.health_snapshot()
     assert snap["accepting"] and snap["health_status"] == "DEFERRED"
     assert r.run in r.service._write_deferred_runs and r.service._health_thread is None
-    result = r.service.stop(timeout=30)
+    result = r.service.stop(timeout=DRAIN_BUDGET)
     assert result["state"] == "FINALIZED" and r.calls("recover_session") == 0
     assert r.calls("resolve_capture_health_deferral", "ok") == 1
     r.assert_bytes()
@@ -571,7 +591,7 @@ def test_a_consumer_failure_keeps_the_control_force_checkpoint(
     until(lambda: r.service.storage_failed, "writer_error")
     before = r.calls("checkpoint_capture_health", who="MainThread")
     with pytest.raises(RecordingError, match="STORAGE_FAILED_PARTIAL_MEDIA_PRESERVED"):
-        r.service.stop(timeout=30)
+        r.service.stop(timeout=DRAIN_BUDGET)
     assert r.calls("checkpoint_capture_health", who="MainThread") == before + 1
 
 
@@ -618,7 +638,7 @@ def test_an_abnormal_health_thread_end_is_classified(
         r.service, "_checkpoint_health", RecordingService._checkpoint_health.__get__(r.service)
     )
     r.feed(2)
-    result = r.service.stop(timeout=30)
+    result = r.service.stop(timeout=DRAIN_BUDGET)
     assert result["state"] == "FINALIZED" and r.calls("recover_session") == 0
     assert r.calls("resolve_capture_health_deferral", "ok") == 1
     r.assert_bytes()
@@ -719,7 +739,7 @@ def test_a_refused_health_write_defers_and_recording_goes_on(rig: Any) -> None:
     if hasattr(r.service, "_health_thread"):  # R1: the run's own thread lives on (AD-36)
         thread = health_thread(r.service)
         assert thread is not None and thread.is_alive()
-    assert r.service.stop(timeout=30)["state"] == "FINALIZED"
+    assert r.service.stop(timeout=DRAIN_BUDGET)["state"] == "FINALIZED"
     r.assert_bytes()
 
 
@@ -749,7 +769,7 @@ def test_an_unexpected_health_error_never_ends_the_thread(rig: Any) -> None:
         thread = health_thread(r.service)
         assert thread is not None and thread.is_alive()
     assert len(r.log) > attempts or r.service._defer_marker_pending is False
-    assert r.service.stop(timeout=30)["state"] == "FINALIZED"
+    assert r.service.stop(timeout=DRAIN_BUDGET)["state"] == "FINALIZED"
 
 
 def _intent_refusal(r: Rig, patch: pytest.MonkeyPatch, *, guard_only: bool) -> list[str]:
@@ -786,7 +806,7 @@ def test_a_health_bound_keeps_its_own_refusal_through_the_intent_query(
     r.start()
     r.wait_checkpoint()
     r.service._next_resolve_attempt = float("inf")
-    r.service.pause(timeout=30)  # quiet: no health thread competes
+    r.service.pause(timeout=DRAIN_BUDGET)  # quiet: no health thread competes
     r.service._health_version = r.service._health_version  # as persisted
     _intent_refusal(r, monkeypatch, guard_only=site == "guard")
     with pytest.raises(StateConflict) as caught:
@@ -806,7 +826,7 @@ def test_other_bounds_still_refuse_an_unverifiable_intent(
     """R1-F5c (MP2): the same instance outside a health bound stays a ValidationError."""
     r = rig(("mic",))
     r.service.start()
-    r.service.pause(timeout=30)
+    r.service.pause(timeout=DRAIN_BUDGET)
     _intent_refusal(r, monkeypatch, guard_only=False)
     with pytest.raises(ValidationError, match="Cannot verify writer deletion intent"):
         if bound == "none":
@@ -824,7 +844,7 @@ def test_real_root_contention_in_the_intent_query_stays_resolvable(
     root is released; a helper holds root past W_cap; no injection of the class."""
     r = rig(("mic",))
     r.service.start()
-    r.service.pause(timeout=30)
+    r.service.pause(timeout=DRAIN_BUDGET)
     library = r.library
     real_call, real_intent = library._sql_call, library._writer_intent
     armed = {"on": True, "intent": False}
@@ -878,7 +898,7 @@ def test_a_long_root_holder_defers_the_health_thread_within_w_cap(
     wait for root); with STRICT_TIMING also within W_cap + 50 ms."""
     r = rig(("mic",))
     r.service.start()
-    r.service.pause(timeout=30)
+    r.service.pause(timeout=DRAIN_BUDGET)
     if not hasattr(r.service, "_health_local"):  # BASE: no W
         r.service._health_local = threading.local()
     r.service._health_local.on = True
@@ -1004,7 +1024,7 @@ def test_a_control_thread_bound_also_waits_t_post(
     caplog.set_level(logging.WARNING, logger="recoryn.storage.library")
     r = rig(("mic",))
     r.service.start()
-    r.service.pause(timeout=30)
+    r.service.pause(timeout=DRAIN_BUDGET)
     _root_after_commit(r, 0.3)
     r.service._health_call(
         r.library.defer_capture_health,
@@ -1184,7 +1204,7 @@ def test_tpost_o10_a_forced_health_call_has_no_bound_and_no_record(
     caplog.set_level(logging.WARNING, logger="recoryn.storage.library")
     r = rig(("mic",))
     r.service.start()
-    r.service.pause(timeout=30)
+    r.service.pause(timeout=DRAIN_BUDGET)
     library = r.library
     me = threading.current_thread().name
     fired: list[str] = []
@@ -1234,7 +1254,7 @@ def test_a_b1_resolution_runs_on_the_health_thread(rig: Any) -> None:
     names = {w for _, w, n, o in r.log if n == "resolve_capture_health_deferral" and o == "ok"}
     assert names and all(w.startswith(HEALTH) for w in names)
     assert not any(w.startswith("recoryn-writer-") for _, w, _, _ in r.log)
-    assert r.service.stop(timeout=30)["state"] == "FINALIZED"
+    assert r.service.stop(timeout=DRAIN_BUDGET)["state"] == "FINALIZED"
 
 
 def test_a_drain_resolution_runs_after_the_health_thread_ended(rig: Any) -> None:
@@ -1257,7 +1277,7 @@ def test_a_drain_resolution_runs_after_the_health_thread_ended(rig: Any) -> None
             r.library.resolve_capture_health_deferral
         ),
     )
-    assert r.service.stop(timeout=30)["state"] == "FINALIZED"
+    assert r.service.stop(timeout=DRAIN_BUDGET)["state"] == "FINALIZED"
     assert seen == [False]
     assert not thread.is_alive()
     assert health_thread(r.service) in (None, thread)
@@ -1329,7 +1349,7 @@ def test_a_slow_health_commit_never_refuses_pcm(
     commits = [c for c in r.seam.commits if c[1] >= began]
     starts = r.health_attempts(began, ended)
     r.seam.delay, r.seam.delays, r.seam.sealer_delay = 0.0, [], 0.0
-    assert r.service.stop(timeout=60)["state"] == "FINALIZED"
+    assert r.service.stop(timeout=DRAIN_BUDGET)["state"] == "FINALIZED"
     r.common()
     duty = None
     if len(starts) >= 2:
@@ -1380,7 +1400,7 @@ def test_the_health_thread_starts_after_a_slow_begin(rig: Any) -> None:
         and started < returned
     ]
     assert early == [] and writes == []
-    assert r.service.stop(timeout=30)["state"] == "FINALIZED"
+    assert r.service.stop(timeout=DRAIN_BUDGET)["state"] == "FINALIZED"
 
 
 def test_a_writer_error_ends_the_health_thread_before_another_attempt(
@@ -1390,7 +1410,7 @@ def test_a_writer_error_ends_the_health_thread_before_another_attempt(
     for max(1, 2d) + 0.5 s; no health attempt starts after it, the health thread ends and
     join_writer() alone (no drain) returns. With STRICT_TIMING the health thread ends within
     0.5 s of the observed error and join_writer() returns within 5 s; the default run waits
-    up to 15 s for each (DEF-G15-R1-FU-F4 r2, RF-03)."""
+    up to 15 s for its end and DRAIN_BUDGET for the join (DEF-G15-R1-FU-F4 r2, RF-03)."""
     r = rig(("mic",), chunk_frames=10 * FRAMES)
     r.start()
     r.wait_checkpoint()
@@ -1431,7 +1451,7 @@ def test_a_writer_error_ends_the_health_thread_before_another_attempt(
     joiner = threading.Thread(target=r.service.join_writer)
     began = time.monotonic()
     joiner.start()
-    joiner.join(15)
+    joiner.join(DRAIN_BUDGET)
     joined_s = time.monotonic() - began
     request.node.user_properties.append(("r1_t1_ended_s", round(ended_s, 4)))
     request.node.user_properties.append(("r1_t1_joined_s", round(joined_s, 4)))
@@ -1454,7 +1474,7 @@ def test_a_deletion_close_ends_the_health_thread(rig: Any) -> None:
     assert not deleter.is_alive() and outcome
     joiner = threading.Thread(target=r.service.join_writer)
     joiner.start()
-    joiner.join(15)
+    joiner.join(DRAIN_BUDGET)
     assert not joiner.is_alive() and health_threads() == []
 
 
@@ -1510,7 +1530,7 @@ def test_normal_recording_has_no_root_caused_health_deferral(
         seq = _persisted_seq(r)
         elapsed = round(time.monotonic() - began, 3)
         during = list(refusals)
-        assert r.service.stop(timeout=30)["state"] == "FINALIZED"
+        assert r.service.stop(timeout=DRAIN_BUDGET)["state"] == "FINALIZED"
         r.common()
         request.node.user_properties.append(
             (f"r1_f4_repeat_{repeat}", {"seq_in_6s": in_window, "seq": seq, "elapsed_s": elapsed})
@@ -1546,7 +1566,7 @@ def test_the_consumer_writes_no_health_sql(rig: Any, request: pytest.FixtureRequ
     ended = time.monotonic()
     rows = [(name, health) for name, health, at in r.seam.transactions if began <= at < ended]
     attempts = [at for name, at in r.attempts if name.startswith(HEALTH) and began <= at < ended]
-    assert r.service.stop(timeout=30)["state"] == "FINALIZED"
+    assert r.service.stop(timeout=DRAIN_BUDGET)["state"] == "FINALIZED"
     r.common()
     assert [name for name, health in rows if health and name.startswith(CONSUMER)] == []
     other = [name for name, health in rows if not health and name.startswith(CONSUMER)]
@@ -1663,7 +1683,7 @@ def test_repeated_root_holders_stay_within_the_bound_cap(
     assert over == [], over  # no requested wait beyond the remaining budget (structural cap)
     if STRICT_TIMING:
         assert sum(seam.waits) <= cap + 0.05, seam.waits
-    assert r.service.stop(timeout=30)["state"] == "FINALIZED"
+    assert r.service.stop(timeout=DRAIN_BUDGET)["state"] == "FINALIZED"
 
 
 # === O, A: control under management writes, submit latency, persisted order ================
@@ -1689,9 +1709,10 @@ def _blocks(service: RecordingService, sequence: int) -> list[PCMBlock]:
 
 def test_control_operations_under_management_writes_finish(rig: Any) -> None:
     """R1-O1 (MT3): start/pause/resume/stop five times (20 operations) while another thread
-    writes other sessions, every health COMMIT 0.3 s; all within the 60 s watchdog. The
-    management writes are session creations plus the app's history audit: a deletion would
-    change the journal and, without the app's audit cadence, refuse the next start()."""
+    writes other sessions, every health COMMIT 0.3 s; all within the watchdog
+    (DRAIN_BUDGET + 60 s). The management writes are session creations plus the app's
+    history audit: a deletion would change the journal and, without the app's audit
+    cadence, refuse the next start()."""
     r = rig(("mic",))
     library = r.library
     r.seam.delay = 0.3
@@ -1728,18 +1749,18 @@ def test_control_operations_under_management_writes_finish(rig: Any) -> None:
             for block in _blocks(service, sequence):
                 assert service.submit(block)
             sequence += 1
-            service.pause(timeout=30)
+            service.pause(timeout=DRAIN_BUDGET)
             service.resume()
             for block in _blocks(service, sequence):
                 assert service.submit(block)
             sequence += 1
-            assert service.stop(timeout=30)["state"] == "FINALIZED"
+            assert service.stop(timeout=DRAIN_BUDGET)["state"] == "FINALIZED"
 
     manager = threading.Thread(target=manage, name="r1-o1-management")
     runner = threading.Thread(target=cycles, name="r1-o1-control")
     manager.start()
     runner.start()
-    runner.join(60)
+    runner.join(DRAIN_BUDGET + 60)
     finished = not runner.is_alive()
     done.set()
     manager.join(30)
@@ -1780,7 +1801,7 @@ def test_a_slow_health_commit_never_delays_submit(rig: Any, request: pytest.Fixt
     r.seam.delay = 1.5
     r.produce(6.0, slow)
     r.seam.delay = 0.0
-    assert r.service.stop(timeout=60)["state"] == "FINALIZED"
+    assert r.service.stop(timeout=DRAIN_BUDGET)["state"] == "FINALIZED"
     r.common()
 
     def p99(values: list[float]) -> float:
@@ -1822,7 +1843,7 @@ def test_each_persisted_checkpoint_moves_forward(rig: Any) -> None:
     r.produce(6.0)
     r.seam.on_commit = None
     r.seam.delay = 0.0
-    assert r.service.stop(timeout=60)["state"] == "FINALIZED"
+    assert r.service.stop(timeout=DRAIN_BUDGET)["state"] == "FINALIZED"
     r.common()
     changed = [row for index, row in enumerate(rows) if index == 0 or row[0] != rows[index - 1][0]]
     assert len(changed) >= 2, rows
