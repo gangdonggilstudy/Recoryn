@@ -67,6 +67,24 @@ def _parser() -> argparse.ArgumentParser:
         type=_page_size,
         help="print the stored sessions as one JSON line per page of N (1-128)",
     )
+    # GF-10: judged before any Library exists; the library root is never created or written.
+    inventory = commands.add_parser(
+        "inventory",
+        help="read-only media inventory for a damaged library (no repair, no restore)",
+        description=(
+            "Read-only: lists the media folders as JSON lines (one per session) without "
+            "opening or repairing the database. Consent, edits, transcripts, summaries and job "
+            "history are not restored. While it runs, the app and other commands cannot open "
+            "this library. The default check reads file sizes and the last journal record only; "
+            "--verify reads all audio and journal records (about 1.2-1.6x the audio size) and "
+            "takes long. stdout is incomplete whenever the exit code is non-zero."
+        ),
+    )
+    inventory.add_argument(
+        "--verify",
+        action="store_true",
+        help="read every audio block and journal record (slow)",
+    )
     for name in ("inspect", "recover", "export", "delete", "finalize"):
         command = commands.add_parser(name)
         command.add_argument("session_id")
@@ -197,6 +215,11 @@ def _page_error_code(error: BaseException) -> str:
 
 def _print(value: object) -> None:
     print(json.dumps(value, ensure_ascii=False, sort_keys=True, allow_nan=False))
+
+
+def _print_flushed(value: dict[str, Any]) -> None:
+    """One streamed line; flushed so each session shows as progress."""
+    print(json.dumps(value, ensure_ascii=False, sort_keys=True, allow_nan=False), flush=True)
 
 
 _REFUSAL_CODES = frozenset(
@@ -503,6 +526,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         except ImportError:
             _print({"error": "DESKTOP_DEPENDENCY_MISSING", "install": "recoryn[desktop]"})
             return 1
+    if args.command == "inventory":
+        # Outside the shared try below: inventory prints its own closed end line on an
+        # interrupt and never the shared recovery_available line (nothing to recover).
+        from recoryn.app.inventory import run_inventory
+
+        try:
+            return run_inventory(args.root, verify=args.verify, emit=_print_flushed)
+        except OSError:
+            return 1  # stdout itself failed; no further line can be shown
     # Help/version return before optional runtime modules or storage initialization.
     from recoryn.app.storage_root import storage_root_text
     from recoryn.storage import Library

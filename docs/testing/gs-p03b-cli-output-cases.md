@@ -5,6 +5,7 @@
 - **r2(2026-12-23).** 비작성자 검토 r1(`build/gs-p03b/review-root-r1/`, ACCEPTABLE S3 5)과 root 판정 `decisions-r1.json`에 따라 시험의 oracle을 보강했다. 행 수·ID·제품은 그대로다.
 - **GS-P11b(2026-12-25, `build/gs-p11b/` 판정 r3~r5).** 기본 `list`가 keyset page를 하나씩 읽어 같은 bytes를 흘려 쓴다(gs11 §21, AD-10). 그래서 CE-LIST 행의 주입 지점이 `list_sessions`에서 첫 `sessions_page`로 옮겼다(시험 1줄, AD-14). 기대는 그대로다. C-B2·C-B3에 예외를 적고(r5: 닫기 실패, Ctrl+C), §2 뒤에 지금 줄 번호를 더했다.
 - **GF-14(2026-12-25, `build/gf-14/` 판정 r1, `docs/testing/gf14-sync-root-cases.md` §8).** 라이브러리 루트 거부가 모든 명령의 lane code보다 먼저다(아래 예외 문장). CE 행은 정상 루트라 기대가 그대로다. `cli.py`·`ui/main.py` 지금 줄 번호를 GF-14 줄 이동에 맞췄다.
+- **GF-10(2026-12-27, `build/c3-gf/gf10/` 판정 r7).** 새 `inventory` 명령은 아래 GF-14 예외 문장의 설계된 예외다(그 문장 끝). CE 행은 `inventory`를 쓰지 않아 기대가 그대로다. `cli.py` 지금 줄 번호를 GF-10 줄 이동(`:69` 뒤 +18, `:199` 뒤 +23, `:505` 뒤 +32)에 맞췄다.
 
 - **계약.** GS-P03 계약 r4 단위 b(`build/gs-p03-contract/r4/`)이고, root 판정 `decisions-r5.json`이 받아들였다. 경우의 수는 코드보다 먼저 봉인했다(`build/gs-p03b/case-space.md`).
 - **BASE.** main `e76cf56`이다. 이 단위가 읽는 제품·fixture 파일은 `9b7ad0a`와 bytes가 같다. `cli.py`는 `ddbb909`와도 같다.
@@ -53,10 +54,10 @@
 
 - `cli.py`:
   - 그대로: `_default_root` `:21-23`, parser default `:40`
-  - 옮김: UNC 검사 `:298`, 링크 거부 `:309`, `mkdir` `:313`, `_export` 첫 호출 `:321`, `check_management_history` `:519`, KBI `:569`, payload `:574`
+  - 옮김: UNC 검사 `:321`, 링크 거부 `:332`, `mkdir` `:336`, `_export` 첫 호출 `:344`, `check_management_history` `:551`, KBI `:601`, payload `:606`
 - 명령별 주입 지점(위 표의 행):
-  - LISTU `:523`, FINALIZE `:535`, RECOVER `:546`, DELETE `:552`
-  - **LIST는 `:159`**(`_stream_list`의 첫 `sessions_page`)다. 옛 `:424`의 `list_sessions` 호출은 없어졌다(AD-14)
+  - LISTU `:555`, FINALIZE `:567`, RECOVER `:578`, DELETE `:584`
+  - **LIST는 `:177`**(`_stream_list`의 첫 `sessions_page`)다. 옛 `:424`의 `list_sessions` 호출은 없어졌다(AD-14)
 - `ui/main.py`: `export_selected` `:1388`, `time_ns` `:1395`, `_export` 호출 `:1400`, `run` `:2076`, `Library(…defer_history=True)` `:2080`(GF-14 공개 때 root가 공개 부모 `c049ba0f` 위 병합본 `ui/main.py`로 다시 맞춤, 후보 r2 줄은 `:1331`·`:1338`·`:1343`·`:1959`·`:1963`)
   - 위 표의 `:1011`~`:1539`는 `1872e6c`에서도 이미 맞지 않았다. 그때는 `:1203`·`:1210`·`:1215`·`:1825`·`:1828`이었다
 - 이 단위가 바꾸지 않은 `app/recording.py`·`tests/ui/conftest.py` 참조는 다시 보지 않았다.
@@ -86,7 +87,7 @@ ID는 `GSP03B-CR-01`~`05`, `GSP03B-CE-<명령>-<예외>`(명령 `EXPORT`·`SIMUL
     | KEY | `"KeyError"` |
 
   - LISTU·FINALIZE·RECOVER만 `code`를 가진다. KEY면 `NOT_FOUND`, 그 밖은 `STORAGE_ERROR`다.
-  - **예외(GF-14, `docs/testing/gf14-sync-root-cases.md` §8):** 라이브러리 루트가 거부되면(네트워크·없는 드라이브·동기화 폴더·링크) 모든 명령이 `Library` 생성 전에 끝난다. 출력은 `{"error": "ValidationError", "message": "Operation failed; media preserved", "code": "STORAGE_ROOT_*", "hint": <고정 문구>}`이고, 동기화 폴더면 닫힌 `evidence`(K1~K4 kind)가 더해진다. 이 `code`는 lane별 code 함수보다 먼저 정해진다. 종료 1이다. CE 행은 정상 루트를 쓰므로 기대가 바뀌지 않는다.
+  - **예외(GF-14, `docs/testing/gf14-sync-root-cases.md` §8):** 라이브러리 루트가 거부되면(네트워크·없는 드라이브·동기화 폴더·링크) 모든 명령이 `Library` 생성 전에 끝난다. 출력은 `{"error": "ValidationError", "message": "Operation failed; media preserved", "code": "STORAGE_ROOT_*", "hint": <고정 문구>}`이고, 동기화 폴더면 닫힌 `evidence`(K1~K4 kind)가 더해진다. 이 `code`는 lane별 code 함수보다 먼저 정해진다. 종료 1이다. CE 행은 정상 루트를 쓰므로 기대가 바뀌지 않는다. 단 `inventory`(GF-10, 판정 `build/c3-gf/gf10/decisions-r7.json`)는 설계된 예외다: `Library`를 만들지 않고 공용 try보다 먼저 자기 입장(`_safe.root_path`)으로 루트를 보므로 UNC·네트워크·없는 드라이브·링크는 `{"error": "LIBRARY_ROOT_UNSAFE"}`와 종료 1로 끝나고, 동기화 폴더는 거부하지 않고 읽는다(읽기 전용, `docs/testing/gf10-inventory-cases.md`).
   - `cli._error_code`·`_deletion_error_code`와 closed 집합은 기대를 만드는 데 import하지 않는다.
   - **CE-DELETE의 원본 미디어.** 5행 모두 `media(root) == {}`를 단언한다. 이 단언은 의도적으로 공허하다. 행마다 새 빈 Library를 쓰고, 주입이 `delete_session` 호출 자체에서 예외를 던지기 때문이다. 오류 출력 계약(C-B2)은 미디어가 있는지와 무관하다. 미디어가 있을 때의 삭제 보존은 기존 삭제 시험의 범위다.
 - **CR.** `cli._default_root()`와 `cli._parser().parse_args(["list"]).root`를 손 경로와 비교한다. "없음·빈 값"은 `USERPROFILE`·`HOME`을 tmp로 바꾼다. GUI는 `recoryn.ui.main.Library`를 spy로 바꿔 경로와 `defer_history=True`를 받고, sentinel 예외로 창 생성 전에 멈춘다. 기대 경로와 홈 아래 생성은 0이다.
