@@ -14,6 +14,7 @@ import os
 import sqlite3
 import subprocess
 import sys
+from collections.abc import Iterator
 from contextlib import closing, suppress
 from pathlib import Path
 from typing import Any
@@ -56,6 +57,26 @@ def db(tmp_path: Path) -> Path:
     return path
 
 
+@pytest.fixture(params=["alone", "foreign"])
+def earlier_holder(
+    request: pytest.FixtureRequest, control: Path, tmp_path_factory: pytest.TempPathFactory
+) -> Iterator[Path | None]:
+    """CF-02 (a-2b1 CI fix): a live holder that an earlier test left in this process's anchor
+    registry, as in a CI shard run; the registry checks are about the test's own anchors only."""
+    if request.param == "alone":
+        yield None
+        return
+    other = tmp_path_factory.mktemp("earlier") / "held.sqlite"
+    other.write_bytes(b"x")
+    key = c._key_of_file(other)
+    held = c._try_byte(key, c.USE_BYTE, exclusive=False)
+    assert held is not None
+    try:
+        yield c._anchor_path(key)
+    finally:
+        held.release()
+
+
 class FakeClock:
     def __init__(self) -> None:
         self.now = 100.0
@@ -94,7 +115,10 @@ def test_s0_missing_localappdata_is_a_closed_refusal(
     assert control_reason(refused.value) is ControlReason.NAMESPACE_UNAVAILABLE
 
 
-def test_s0_shared_bytes_count_in_one_process(control: Path, db: Path) -> None:
+def test_s0_shared_bytes_count_in_one_process(
+    control: Path, db: Path, earlier_holder: Path | None
+) -> None:
+    before = set(c._anchors)  # CF-02: what earlier tests still hold is not this test's
     key = c._key_of_file(db)
     deadline = c._backend_clock() + 1
     first = c._take_byte(key, c.USE_BYTE, exclusive=False, deadline=deadline)
@@ -109,7 +133,8 @@ def test_s0_shared_bytes_count_in_one_process(control: Path, db: Path) -> None:
     exclusive = c._try_byte(key, c.USE_BYTE, exclusive=True)
     assert exclusive is not None
     exclusive.release()
-    assert c._anchors == {}  # the last holder closed the shared handle
+    assert set(c._anchors) == before  # the last holder closed the shared handle
+    assert earlier_holder is None or earlier_holder in c._anchors
     assert (control / (key.name() + ".anchor")).exists()  # the file stays (no GC)
 
 
@@ -358,10 +383,11 @@ def test_s1_missing_file_birth_binds_the_created_file(control: Path, tmp_path: P
 
 
 def test_s1_parent_replaced_before_the_pin_is_busy_without_rebind(
-    control: Path, tmp_path: Path
+    control: Path, tmp_path: Path, earlier_holder: Path | None
 ) -> None:
     """ID-05 basis: the parent sampled at reservation (P17) is replaced before the use is
     acquired (P18); revalidation refuses with BUSY and binds nothing."""
+    before = set(c._anchors)  # CF-02
     parent = tmp_path / "p"
     parent.mkdir()
     reservation = c._reserve_birth(
@@ -374,7 +400,8 @@ def test_s1_parent_replaced_before_the_pin_is_busy_without_rebind(
         c._revalidate_use(prepared)
     assert args(refused) == BUSY
     assert not c._pending_births and not (parent / "jobs.sqlite").exists()
-    assert c._anchors == {}
+    assert set(c._anchors) == before
+    assert earlier_holder is None or earlier_holder in c._anchors
 
 
 @pytest.mark.parametrize("api", ["acquire", "revalidate", "admit", "validate", "finish", "close"])
@@ -887,10 +914,11 @@ def test_golden_header_bytes(control: Path) -> None:
 
 
 def test_release_all_keeps_releasing_after_an_unlock_failure(
-    control: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    control: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, earlier_holder: Path | None
 ) -> None:
     """RL-01 (addendum r10 S3-6, MAG-75): the first UnlockFileEx failure does not leak the
     other locks or the anchor handles; the failure is raised once, after everything else."""
+    before = set(c._anchors)  # CF-02
     first, second = sqlite_file(tmp_path / "a.sqlite"), sqlite_file(tmp_path / "b.sqlite")
     keys = [c._key_of_file(first), c._key_of_file(second)]
     held = [c._try_byte(key, c.ADMISSION_BYTE, exclusive=True) for key in keys]
@@ -910,8 +938,148 @@ def test_release_all_keeps_releasing_after_an_unlock_failure(
     assert args(failed) == CONTROL
     assert len(calls) == 2  # the second lock was still released
     monkeypatch.setattr(c._OSLocks, "unlock", real_unlock)  # not undo(): keep LOCALAPPDATA
-    assert not c._anchors  # every anchor handle was closed
+    assert set(c._anchors) == before  # every anchor handle this test opened was closed
+    assert earlier_holder is None or earlier_holder in c._anchors
     for key in keys:  # the OS locks are gone with the closed handles
         again = c._try_byte(key, c.ADMISSION_BYTE, exclusive=True)
         assert again is not None
         again.release()
+
+
+def _pcm(sequence: int = 0) -> Any:
+    from recoryn.domain import AudioFormat, PCMBlock
+
+    sample = b"\x01\x00" * 2
+    return PCMBlock("s", "mic", "e", sequence, AudioFormat(48_000, 1), 2, sample, 0, 0)
+
+
+@pytest.mark.parametrize("row", ["CF-01a", "CF-01b", "CF-01c", "CF-01d"])
+def test_held_writer_retires_at_unhold(control: Path, tmp_path: Path, row: str) -> None:
+    """CF-01 (a-2b1 CI fix, fix note F-1): the recording sealer holds a writer across seal(); an
+    abort or a failed seal while held defers the retire of the library root's use to unhold(),
+    which must finish it, or the use and its anchor outlive the writer until the process ends."""
+    from recoryn.storage import ChunkWriter
+
+    root = tmp_path / "library"
+    root.mkdir()
+    before = set(c._anchors)
+    writer = ChunkWriter(root, _pcm(), "c")
+    assert writer._resource is not None
+    use = writer._resource.use
+    anchor = c._anchor_path(use.key)
+    assert anchor in c._anchors and not use.closed
+    writer.append(_pcm())
+    writer.hold()
+    if row == "CF-01a":  # the sealer's path when its writer was aborted before sealing
+        writer.abort()
+        assert writer._resource is not None and anchor in c._anchors  # held: deferred
+    elif row == "CF-01b":  # a seal that fails at publication, then the sealer aborts
+        writer.path.mkdir(parents=True)  # the final bundle appears before publication
+        with pytest.raises(FileExistsError):
+            writer.seal()
+        assert writer._failed and writer._resource is not None and anchor in c._anchors
+        writer.abort()
+        assert writer._resource is not None and anchor in c._anchors
+    elif row == "CF-01c":  # a held seal that succeeds keeps its capability until unhold
+        writer.seal()
+        assert writer.capability is not None and writer._resource is not None
+    else:  # CF-01d: unhold of an open writer retires nothing
+        writer.unhold()
+        assert writer._resource is not None and anchor in c._anchors and not use.closed
+        writer.abort()
+        assert writer._resource is None and use.closed
+        assert set(c._anchors) == before
+        return
+    writer.unhold()
+    assert writer._resource is None and use.closed
+    assert use not in c._participants.get(use.key, set())
+    assert set(c._anchors) == before  # the library root's anchor handle is closed
+
+
+@pytest.mark.parametrize("when", ["after-close", "during-close"])
+@pytest.mark.parametrize("mode", ["abort", "seal"])
+def test_unhold_retires_only_after_the_close_returns(
+    control: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mode: str, when: str
+) -> None:
+    """CF-03 (a-2b1 CI fix r2, review A2B1-CIF-REV-01, note amendment 1): _closed is set before
+    the streams are closed; an unhold during an abort or seal close returns at once without
+    retiring, the root use keeps its S (no X on the key) until the close returned, and then the
+    closer retires it; its scope is closed exactly once."""
+    import threading
+
+    from recoryn.storage import ChunkWriter, chunks
+
+    root = tmp_path / "library"
+    root.mkdir()
+    before = set(c._anchors)
+    writer = ChunkWriter(root, _pcm(), "c")
+    writer.append(_pcm())
+    writer.hold()
+    scope = writer._resource
+    assert scope is not None
+    use = scope.use
+    closes: list[object] = []
+    real_birth_close = chunks._birth_close
+
+    def counted(candidate: Any) -> None:
+        if candidate is scope:
+            closes.append(candidate)
+        real_birth_close(candidate)
+
+    monkeypatch.setattr(chunks, "_birth_close", counted)
+    entered, go = threading.Event(), threading.Event()
+    stream = writer._pcm
+    assert stream is not None
+
+    class HeldClose:  # the payload stream; only its close waits for the test
+        def __getattr__(self, name: str) -> Any:
+            return getattr(stream, name)
+
+        def close(self) -> None:
+            entered.set()
+            assert go.wait(30)
+            stream.close()
+
+    writer._pcm = HeldClose()  # type: ignore[assignment]
+    errors: list[str] = []
+
+    def finish() -> None:
+        try:
+            writer.abort() if mode == "abort" else writer.seal()
+        except BaseException as error:  # noqa: BLE001 - reported below
+            errors.append(repr(error))
+
+    worker = threading.Thread(target=finish, name=f"cf03-{mode}")
+    unholder: threading.Thread | None = None
+    worker.start()
+    try:
+        assert entered.wait(30)
+        assert writer._closed and not use.closed  # logically closed, still closing
+        if when == "during-close":
+            unholder = threading.Thread(target=writer.unhold, name="cf03-unhold")
+            unholder.start()
+            unholder.join(5)
+            assert not unholder.is_alive()  # unhold never waits for a running operation
+            assert writer._resource is not None and not use.closed  # the closer retires later
+            exclusive = c._try_byte(use.key, c.USE_BYTE, exclusive=True)
+            if exclusive is not None:
+                exclusive.release()
+            assert exclusive is None  # the use still holds its S while the file closes
+        go.set()
+        worker.join(30)
+        assert not worker.is_alive() and errors == []
+        if unholder is None:
+            writer.unhold()
+        else:
+            unholder.join(30)
+            assert not unholder.is_alive()
+        assert writer._resource is None and use.closed
+        writer.abort()  # a later abort and unhold retire nothing again
+        writer.unhold()
+        assert len(closes) == 1
+    finally:
+        go.set()
+        worker.join(30)
+        if unholder is not None:
+            unholder.join(30)
+    assert set(c._anchors) == before

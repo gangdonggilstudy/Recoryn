@@ -404,6 +404,7 @@ class ChunkWriter:
         self._first_sequence = first_block.sequence
         self._hash = hashlib.sha256()
         self._closed = False
+        self._files_closed = False  # set only after _close_files' close calls returned
         self._failed = False
         # Serialize this writer across sync/close; never wait for it under root.
         self._operation_lock = threading.RLock()
@@ -427,7 +428,9 @@ class ChunkWriter:
             raise
 
     def _retire_resource(self) -> None:
-        scope, self._resource = self._resource, None
+        # One winner takes the scope (abort and unhold may both get here); the close runs unlocked.
+        with _writers_lock:
+            scope, self._resource = self._resource, None
         _birth_close(scope)
 
     def _open(self) -> None:
@@ -611,8 +614,15 @@ class ChunkWriter:
             sealed = self._capability
             if sealed is None and self._closed and not self._seal_in_progress:
                 self._sealing = False
+            # _closed is set before the streams are closed; a close still running keeps the use,
+            # and its operation retires it once done (abort sees held False, a seal releases).
+            retire = sealed is None and self._files_closed and not self._seal_in_progress
         if sealed is not None:
             sealed.release()
+        elif retire:
+            # An abort or a failed seal while held deferred the retire to here; without it the
+            # library root's use would outlive the writer until the process ends.
+            self._retire_resource()
 
     @property
     def capability(self) -> SealedChunk | None:
@@ -754,12 +764,16 @@ class ChunkWriter:
     def _close_files(self) -> None:
         self._closed = True
         error: OSError | None = None
-        for stream in (self._pcm, self._journal):
-            if stream is not None:
-                try:
-                    stream.close()
-                except OSError as exc:
-                    error = exc
-        self._pcm = self._journal = None
+        try:
+            for stream in (self._pcm, self._journal):
+                if stream is not None:
+                    try:
+                        stream.close()
+                    except OSError as exc:
+                        error = exc
+            self._pcm = self._journal = None
+        finally:
+            with _writers_lock:  # the close calls returned: only now may unhold retire the use
+                self._files_closed = True
         if error is not None:
             raise error
