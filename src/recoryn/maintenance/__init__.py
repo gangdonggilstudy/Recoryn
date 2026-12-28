@@ -1,7 +1,8 @@
 """G09a maintenance value types and the pure schema verdicts the stores share (a-2a).
 
 The norm (g09 assembled §3) fixes these names and values. Dependencies: this package imports
-only `recoryn.schema` and the standard library; stores and security call it (contract I-13
+only `recoryn.schema`, `recoryn.domain` (a-2b1: the exact StateConflict type that
+`control_reason` reads) and the standard library; stores and security call it (contract I-13
 amended by a-2 decisions r4: store -> maintenance, security -> maintenance). No function here
 writes, locks or grants admission: a schema fact is never an owner, ACK or permit.
 """
@@ -14,14 +15,18 @@ from enum import StrEnum
 from pathlib import Path
 
 from recoryn import schema as _schema
+from recoryn.domain import StateConflict
 from recoryn.schema import ComponentFact
 
 __all__ = [
     "ComponentFact",
+    "ControlReason",
     "Completion",
     "CurrentDataInspection",
     "DatasetLayout",
     "Disposition",
+    "EffectKind",
+    "control_reason",
     "MaintenanceError",
     "OperationKind",
     "Phase",
@@ -73,6 +78,36 @@ class Completion(StrEnum):
     INCOMPLETE = "INCOMPLETE"
     COMPLETED = "COMPLETED"
     ROLLED_BACK = "ROLLED_BACK"
+
+
+class ControlReason(StrEnum):
+    """The closed cause of StateConflict("MAINTENANCE_CONTROL_UNAVAILABLE") (seal addendum r7
+    R7-1). It rides on the same exception instance; args stay (code,), never message text."""
+
+    HEADER_CORRUPT = "HEADER_CORRUPT"
+    HEADER_UNREADABLE = "HEADER_UNREADABLE"
+    NAMESPACE_UNAVAILABLE = "NAMESPACE_UNAVAILABLE"
+
+
+_CONTROL_UNAVAILABLE = "MAINTENANCE_CONTROL_UNAVAILABLE"
+_REASON_ATTRIBUTE = "control_reason"
+
+
+def control_reason(error: BaseException) -> ControlReason | None:
+    """The cause of an exact StateConflict("MAINTENANCE_CONTROL_UNAVAILABLE"); None otherwise."""
+    if type(error) is not StateConflict or error.args != (_CONTROL_UNAVAILABLE,):
+        return None
+    reason = getattr(error, _REASON_ATTRIBUTE, None)
+    return reason if type(reason) is ControlReason else None
+
+
+class EffectKind(StrEnum):
+    """The effect an admission permit covers (canonical §3 :827, a-2b)."""
+
+    BIRTH = "BIRTH"
+    WORK_ACCEPT = "WORK_ACCEPT"
+    NETWORK_O = "NETWORK_O"
+    NETWORK_WRITE = "NETWORK_WRITE"
 
 
 _ERROR_CODES = frozenset(

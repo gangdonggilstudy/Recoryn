@@ -72,6 +72,7 @@ from recoryn.app.status import (
     failure_text,
 )
 from recoryn.domain import SessionState, StateConflict, ValidationError
+from recoryn.maintenance import ControlReason, control_reason
 from recoryn.storage import Library
 from recoryn.storage._safe import StorageRootRejected
 from recoryn.ui import a11y
@@ -2110,6 +2111,48 @@ def _default_root(environ: Mapping[str, str]) -> Path:
     return (Path(base) if base else Path.home()) / "Recoryn"
 
 
+# G09a a-2b1 (seal addendum r7 R7-2): a maintenance control refusal of the Library
+# constructor ends the start before any window exists. Closed texts by (code, control_reason);
+# the final wording is b and the repair entry is a-3.
+_CONTROL_START_TEXT: dict[tuple[str, ControlReason | None], str] = {
+    ("MAINTENANCE_CONTROL_UNAVAILABLE", ControlReason.HEADER_CORRUPT): (
+        "유지보수 제어 상태가 손상되어 라이브러리를 열지 않았습니다 · "
+        "녹음 원본은 바꾸지 않았습니다. 제어 상태를 수리해야 합니다."
+    ),
+    ("MAINTENANCE_CONTROL_UNAVAILABLE", ControlReason.HEADER_UNREADABLE): (
+        "유지보수 제어 상태를 읽지 못해 라이브러리를 열지 않았습니다 · "
+        "녹음 원본은 바꾸지 않았습니다. 제어 상태를 수리해야 합니다."
+    ),
+    ("MAINTENANCE_CONTROL_UNAVAILABLE", ControlReason.NAMESPACE_UNAVAILABLE): (
+        "앱 데이터 위치(LOCALAPPDATA)를 쓸 수 없어 라이브러리를 열지 않았습니다 · "
+        "녹음 원본은 바꾸지 않았습니다. 앱 데이터 위치를 확인하세요."
+    ),
+    ("MAINTENANCE_RESUME_REQUIRED", None): (
+        "끝나지 않은 유지보수가 있어 라이브러리를 열지 않았습니다 · "
+        "녹음 원본은 바꾸지 않았습니다. 유지보수를 재개해야 합니다."
+    ),
+    ("MAINTENANCE_BUSY", None): (
+        "다른 유지보수가 진행 중이라 라이브러리를 열지 않았습니다 · "
+        "녹음 원본은 바꾸지 않았습니다. 끝난 뒤 다시 실행하세요."
+    ),
+}
+
+
+def _control_start_text(error: BaseException) -> str | None:
+    """The closed start text of an exact maintenance StateConflict; None for anything else."""
+    if type(error) is not StateConflict or len(error.args) != 1:
+        return None
+    code = error.args[0]
+    if type(code) is not str:
+        return None
+    return _CONTROL_START_TEXT.get((code, control_reason(error)))
+
+
+def _show_control_refusal(text: str) -> None:
+    """A refused library start, said before any window exists."""
+    QMessageBox.critical(None, "Recoryn", text)
+
+
 def _show_root_rejection(text: str) -> None:
     """GF-14: a refused library root, said before any window exists."""
     QMessageBox.critical(None, "Recoryn", text)
@@ -2124,6 +2167,12 @@ def run(root: str | None = None) -> int:
         from recoryn.app.storage_root import storage_root_text
 
         _show_root_rejection(storage_root_text(error.reason))
+        return 1
+    except StateConflict as error:
+        text = _control_start_text(error)
+        if text is None:
+            raise
+        _show_control_refusal(text)
         return 1
     with library:
         window = user_window(library)

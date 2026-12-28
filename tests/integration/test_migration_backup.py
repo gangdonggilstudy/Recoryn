@@ -17,7 +17,9 @@ from __future__ import annotations
 import hashlib
 import itertools
 import sqlite3
+import threading
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -657,13 +659,20 @@ def test_legacy_activation_contract(tmp_path: Path, row: str) -> None:
 @pytest.mark.parametrize(
     ("row", "literal"),
     [
+        ("G09a-X-ID-01", None),
         ("G09a-X-ID-02", {"st_mode": 0o100644, "st_nlink": 2, "st_file_attributes": 0}),
         ("G09a-X-ID-03", {"st_mode": 0o100644, "st_nlink": 1, "st_file_attributes": 1024}),
+        ("G09a-X-ID-04", None),
+        ("G09a-X-ID-05", None),
     ],
+    ids=["G09a-X-ID-01", "G09a-X-ID-02", "G09a-X-ID-03", "G09a-X-ID-04", "G09a-X-ID-05"],
 )
 def test_constructor_physical_binding(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, row: str, literal: dict[str, int]
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, row: str, literal: dict[str, int] | None
 ) -> None:
+    if literal is None:  # the a-2b1 rows (canonical :1203, :1206, :1207)
+        _physical_binding_b1(tmp_path, monkeypatch, row)
+        return
     import types
 
     import recoryn.jobs as jobs_module
@@ -979,6 +988,8 @@ def test_a2a_named_row_ids_match_the_seal(collected_ids: dict[str, list[str]]) -
     for family, function in AUDIT_FUNCTIONS.items():
         ids = []
         for parameter in collected_ids[function]:
+            if parameter in A2B1_ROWS.get(function, ()):
+                continue  # a-2b1 rows of the same function are audited by their own seal
             match = re.match(ROW_ID[family], parameter)
             assert match is not None, (family, parameter)
             ids.append(match.group(0))
@@ -988,6 +999,28 @@ def test_a2a_named_row_ids_match_the_seal(collected_ids: dict[str, list[str]]) -
         assert digest == SEALED_ID_SHA256[family], family
         total += len(ids)
     assert total == 186
+
+
+# a-2b1 rows (seal addendum r6 R6-2 BQ-3): their own literal id sets in this module.
+A2B1_ROWS: dict[str, frozenset[str]] = {
+    "test_constructor_physical_binding": frozenset(
+        {"G09a-X-ID-01", "G09a-X-ID-04", "G09a-X-ID-05"}
+    ),
+}
+
+
+def test_a2b1_row_ids_match_the_seal(collected_ids: dict[str, list[str]]) -> None:
+    ids = set(collected_ids["test_constructor_physical_binding"])
+    assert A2B1_ROWS["test_constructor_physical_binding"] <= ids
+    busy = collected_ids["test_busy_budget_case"]
+    assert len(busy) == len(set(busy)) == 33
+    expected = (
+        [f"G09-B-{n:03d}" for n in range(1, 7)]
+        + [f"G09-B-{n:03d}" for n in range(37, 46)]
+        + [f"G09-B-{n:03d}" for n in range(91, 100)]
+        + [f"G09-B-{n:03d}" for n in range(145, 154)]
+    )
+    assert sorted(busy) == expected
 
 
 def test_mag_library_read_sites_accept_a_registered_two(tmp_path: Path) -> None:
@@ -1274,3 +1307,325 @@ def test_mag_14q_query_only_read_site(
         assert refused.value.args == ("DELETION_HISTORY_UNAVAILABLE",)
         monkeypatch.undo()
     assert physical(db) == (1 if state == "legacy1" else 2)
+
+
+# --- G09a a-2b1 rows: ID-01/04/05 and B 33 (seal addendum r6 R6-6, r8 R8-5) ---------------
+
+BUSY = ("MAINTENANCE_BUSY",)
+
+
+def _b1_control(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    base = tmp_path / "localappdata"
+    base.mkdir()
+    monkeypatch.setenv("LOCALAPPDATA", str(base))
+
+
+class _Hold:
+    """Hold one constructor thread at a named cut, outside every product lock."""
+
+    def __init__(self, monkeypatch: pytest.MonkeyPatch, cut: str, thread: str) -> None:
+        from recoryn.storage import _coordination as c
+
+        self.reached, self.go, self.thread = threading.Event(), threading.Event(), thread
+        monkeypatch.setitem(c._cuts, cut, self.hook)
+
+    def hook(self) -> None:
+        if threading.current_thread().name == self.thread and not self.reached.is_set():
+            self.reached.set()
+            assert self.go.wait(30)
+
+
+def _run(name: str, call: Any) -> tuple[threading.Thread, dict[str, Any]]:
+    box: dict[str, Any] = {}
+
+    def target() -> None:
+        try:
+            box["value"] = call()
+        except BaseException as error:  # noqa: BLE001 - the outcome is the oracle
+            box["error"] = error
+
+    worker = threading.Thread(target=target, name=name)
+    worker.start()
+    return worker, box
+
+
+def _core(root: Path, layout: str) -> Any:
+    from recoryn.app import maintenance as entry
+
+    return entry._assemble_core(layout_of(root, layout), factory=entry._core_factory())
+
+
+def _physical_binding_b1(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, row: str) -> None:
+    from recoryn.app import maintenance as entry
+    from recoryn.domain import StateConflict
+    from recoryn.jobs import JobStore
+    from recoryn.maintenance import MaintenanceError
+    from recoryn.storage import Library
+    from recoryn.storage import _coordination as c
+
+    _b1_control(tmp_path, monkeypatch)
+    if row == "G09a-X-ID-01":
+        # The case alias names the same physical file; the closed physical gate (not a
+        # forged or missing owner) refuses with no connect or first effect; without C1 the
+        # same alias joins the same physical group.
+        root = tmp_path / "root"
+        g.build_legacy(root, "L")
+        db = root / "library.sqlite"
+        alias = Path(str(db).upper())
+        assert str(alias) != str(db) and c._key_of_file(alias) == c._key_of_file(db)
+        library = Library(root)
+        try:
+            owner = entry._close_admission(_core(root, "L"))
+            before = g.snapshot(root)
+            with pytest.raises(StateConflict) as refused:
+                JobStore(alias)
+            assert refused.value.args == BUSY
+            assert g.snapshot(root) == before
+            c._release_c1(owner)
+            joined = JobStore(alias)
+            try:
+                assert joined._resource is not None
+                assert joined._resource.use.key == c._key_of_file(db)
+            finally:
+                joined.close()
+        finally:
+            library.close()
+        return
+    if row == "G09a-X-ID-04":
+        # Two trusted JobStore births of one missing file: N2 is refused while N1 is pending
+        # (no create or SQL for N2), C1 cannot image meanwhile, N1 binds the real created file
+        # and a later N2 joins that physical group.
+        folder = tmp_path / "jobs"
+        folder.mkdir()
+        target = folder / "jobs.sqlite"
+        hold = _Hold(monkeypatch, "effect.before_first", "id04-n1")
+        worker, box = _run("id04-n1", lambda: JobStore(target))
+        assert hold.reached.wait(30)
+        assert not target.exists()
+        with pytest.raises(StateConflict) as second:
+            JobStore(target)
+        assert second.value.args == BUSY
+        assert not target.exists()  # create 0 and SQL 0 for N2
+        facade = entry._assemble_core(
+            DatasetLayout(folder, (RolePath("jobs", target),)), factory=entry._core_factory()
+        )
+        with pytest.raises(MaintenanceError) as image:
+            entry._close_admission(facade)
+        assert (image.value.code, image.value.phase, image.value.disposition) == (
+            "MAINTENANCE_BUSY",
+            None,
+            None,
+        )
+        hold.go.set()
+        worker.join(30)
+        assert "error" not in box, box.get("error")
+        first = box["value"]
+        try:
+            assert first._resource.use.key == c._key_of_file(target)  # no path-only rebind
+            later = JobStore(target)
+            try:
+                assert later._resource.use.key == first._resource.use.key
+            finally:
+                later.close()
+        finally:
+            first.close()
+        return
+    # G09a-X-ID-05: the parent is replaced in the unpinned interval after the reservation.
+    parent = tmp_path / "p"
+    parent.mkdir()
+    (parent / "keep.txt").write_bytes(b"P17")
+    hold = _Hold(monkeypatch, "birth.reserved", "id05")
+    worker, box = _run("id05", lambda: JobStore(parent / "jobs.sqlite"))
+    assert hold.reached.wait(30)
+    parent.rename(tmp_path / "p17")
+    parent.mkdir()  # P18 at the same path, made by the test actor
+    hold.go.set()
+    worker.join(30)
+    assert type(box.get("error")) is StateConflict and box["error"].args == BUSY
+    assert sorted(p.name for p in parent.iterdir()) == []  # no create/SQL/lock under P18
+    assert (tmp_path / "p17" / "keep.txt").read_bytes() == b"P17"  # the actor's data kept
+    assert not (tmp_path / "p17" / "jobs.sqlite").exists()  # not silently rebound to P17
+    fresh = JobStore(parent / "jobs.sqlite")  # an unchanged-parent fresh birth succeeds
+    fresh.close()
+
+
+B_ROWS = [
+    ("G09-B-001", "L", "ROOT", "BEFORE_DEADLINE"),
+    ("G09-B-002", "L", "ROOT", "AT_DEADLINE"),
+    ("G09-B-003", "L", "ROOT", "NOT_RELEASED"),
+    ("G09-B-004", "L", "SQLITE", "BEFORE_DEADLINE"),
+    ("G09-B-005", "L", "SQLITE", "AT_DEADLINE"),
+    ("G09-B-006", "L", "SQLITE", "NOT_RELEASED"),
+    ("G09-B-037", "S", "ROOT", "BEFORE_DEADLINE"),
+    ("G09-B-038", "S", "ROOT", "AT_DEADLINE"),
+    ("G09-B-039", "S", "ROOT", "NOT_RELEASED"),
+    ("G09-B-040", "S", "SECURITY_COORDINATOR", "BEFORE_DEADLINE"),
+    ("G09-B-041", "S", "SECURITY_COORDINATOR", "AT_DEADLINE"),
+    ("G09-B-042", "S", "SECURITY_COORDINATOR", "NOT_RELEASED"),
+    ("G09-B-043", "S", "SQLITE", "BEFORE_DEADLINE"),
+    ("G09-B-044", "S", "SQLITE", "AT_DEADLINE"),
+    ("G09-B-045", "S", "SQLITE", "NOT_RELEASED"),
+    ("G09-B-091", "P", "ROOT", "BEFORE_DEADLINE"),
+    ("G09-B-092", "P", "ROOT", "AT_DEADLINE"),
+    ("G09-B-093", "P", "ROOT", "NOT_RELEASED"),
+    ("G09-B-094", "P", "SECURITY_COORDINATOR", "BEFORE_DEADLINE"),
+    ("G09-B-095", "P", "SECURITY_COORDINATOR", "AT_DEADLINE"),
+    ("G09-B-096", "P", "SECURITY_COORDINATOR", "NOT_RELEASED"),
+    ("G09-B-097", "P", "SQLITE", "BEFORE_DEADLINE"),
+    ("G09-B-098", "P", "SQLITE", "AT_DEADLINE"),
+    ("G09-B-099", "P", "SQLITE", "NOT_RELEASED"),
+    ("G09-B-145", "C", "ROOT", "BEFORE_DEADLINE"),
+    ("G09-B-146", "C", "ROOT", "AT_DEADLINE"),
+    ("G09-B-147", "C", "ROOT", "NOT_RELEASED"),
+    ("G09-B-148", "C", "SECURITY_COORDINATOR", "BEFORE_DEADLINE"),
+    ("G09-B-149", "C", "SECURITY_COORDINATOR", "AT_DEADLINE"),
+    ("G09-B-150", "C", "SECURITY_COORDINATOR", "NOT_RELEASED"),
+    ("G09-B-151", "C", "SQLITE", "BEFORE_DEADLINE"),
+    ("G09-B-152", "C", "SQLITE", "AT_DEADLINE"),
+    ("G09-B-153", "C", "SQLITE", "NOT_RELEASED"),
+]
+# Hand literals: the shared budget is 10 s from 1000.0; BEFORE releases at 5 s, AT exactly at
+# the deadline (no attempt is made at the deadline itself, canonical M29).
+_RELEASE_AT = {"BEFORE_DEADLINE": 1005.0, "AT_DEADLINE": 1010.0, "NOT_RELEASED": None}
+
+
+class _Budget:
+    """A fake clock in exact binary steps; the peer is released when it reaches release_at."""
+
+    def __init__(self, release_at: float | None) -> None:
+        self.now = 1000.0
+        self.release_at = release_at
+        self.release: Any = None
+
+    def clock(self) -> float:
+        return self.now
+
+    def wait(self, seconds: float) -> None:
+        self.now += seconds
+        if self.release is not None and self.release_at is not None and self.now >= self.release_at:
+            release, self.release = self.release, None
+            release()
+
+
+def _peer_thread(enter: Any) -> Any:
+    """A test-owned peer thread holding a boundary until release() (an Event, no sleep)."""
+    held, go = threading.Event(), threading.Event()
+
+    def body() -> None:
+        with enter():
+            held.set()
+            assert go.wait(60)
+
+    worker = threading.Thread(target=body, name="b-peer")
+    worker.start()
+    assert held.wait(30)
+
+    def release() -> None:
+        go.set()
+        worker.join(30)
+
+    return release
+
+
+def _durable(root: Path) -> dict[str, tuple[int, str]]:
+    """The source snapshot without SQLite's volatile shared-memory index (-shm)."""
+    return {name: fact for name, fact in g.snapshot(root).items() if not name.endswith("-shm")}
+
+
+def _participants(root: Path, layout: str) -> list[Any]:
+    from recoryn.security import ConsentStore, CostLedger
+    from recoryn.storage import Library
+
+    files = g.db_files(root, layout)
+    opened: list[Any] = []
+    if "library" in files:
+        opened.append(Library(root))
+    if "security" in files:
+        opened += [ConsentStore(files["security"]), CostLedger(files["security"])]
+    return opened
+
+
+@pytest.mark.parametrize(
+    ("row", "layout", "boundary", "release"), B_ROWS, ids=[r[0] for r in B_ROWS]
+)
+def test_busy_budget_case(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    row: str,
+    layout: str,
+    boundary: str,
+    release: str,
+) -> None:
+    """B (rows-spec §3.1, action OPEN = the a-2b1 C1 entry): one call inside one 10 s budget.
+    BEFORE succeeds; AT and NOT_RELEASED are MAINTENANCE_BUSY (DB_BUSY at the SQLite boundary)
+    with no phase or disposition, no header, unchanged source, and a fresh birth right after."""
+    import contextlib
+
+    from recoryn.app import maintenance as entry
+    from recoryn.jobs import JobStore
+    from recoryn.maintenance import MaintenanceError
+    from recoryn.security import ConsentStore
+    from recoryn.security import _core as security_core
+    from recoryn.storage import _coordination as c
+    from recoryn.storage._safe import root_path
+
+    _b1_control(tmp_path, monkeypatch)
+    root = tmp_path / "root"
+    g.build_legacy(root, layout)
+    files = g.db_files(root, layout)
+    participants = _participants(root, layout)
+    budget = _Budget(_RELEASE_AT[release])
+    monkeypatch.setattr(c, "_backend_clock", budget.clock)
+    monkeypatch.setattr(c, "_backend_wait", budget.wait)
+    monkeypatch.setattr(entry, "_TRY_SLICE", 0.25)
+    keys = frozenset(
+        {c._key_of_file(path) for path in set(files.values())} | {c._key_of_directory(root)}
+    )
+    before = _durable(root)  # before any peer holds a lock file open
+    release_peer: Any
+    if boundary == "ROOT":
+        release_peer = _peer_thread(lambda: c.root_mutex(root_path(root)))
+    elif boundary == "SECURITY_COORDINATOR":
+        release_peer = _peer_thread(lambda: security_core.Coordinator(files["security"]).hold())
+    else:
+        target = files["security"] if layout == "S" else files["library"]
+        writer = sqlite3.connect(target, timeout=0, isolation_level=None)
+        writer.execute("BEGIN IMMEDIATE")
+
+        def release_peer() -> None:
+            writer.execute("ROLLBACK")
+            writer.close()
+
+    budget.release = release_peer
+    try:
+        if release == "BEFORE_DEADLINE":
+            owner = entry._close_admission(_core(root, layout))
+            assert {c._read_header(key).state for key in keys} == {"CLOSED"}  # type: ignore[union-attr]
+            assert budget.now < 1010.0
+            c._release_c1(owner)
+        else:
+            with pytest.raises(MaintenanceError) as refused:
+                entry._close_admission(_core(root, layout))
+            code = "DB_BUSY" if boundary == "SQLITE" else "MAINTENANCE_BUSY"
+            assert (refused.value.code, refused.value.phase, refused.value.disposition) == (
+                code,
+                None,
+                None,
+            )
+            assert budget.now == 1010.0  # the budget is not renewed; no retry after it
+            assert all(c._read_header(key) is None for key in keys)  # no header, no C1
+            assert not c._frozen and not c._pending_births
+    finally:
+        if budget.release is not None:
+            budget.release()
+        assert _durable(root) == before
+        try:
+            # Registration does not wait: a fresh birth on the same keys is admitted at once.
+            if "library" in files:
+                JobStore(files["library"]).close()
+            else:
+                ConsentStore(files["security"]).close()
+        finally:
+            for store in reversed(participants):
+                with contextlib.suppress(Exception):
+                    store.close()

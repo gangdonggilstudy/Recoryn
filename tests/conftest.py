@@ -343,3 +343,15 @@ def pytest_unconfigure(config: pytest.Config) -> None:
         if sys.__stderr__ is not None:
             sys.__stderr__.write("".join(traceback.format_exception(error)))
     _session_errors.clear()
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _control_namespace(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Path]:
+    """G09a a-2b1 (seal addendum r8 R8-2, decisions a-2b r3 R6-4): every test and its child
+    processes see a per-session LOCALAPPDATA below basetemp, so no test writes the real
+    %LOCALAPPDATA%\\Recoryn\\control namespace. A test's own monkeypatch works on top of it.
+    """
+    base = tmp_path_factory.mktemp("localappdata")
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("LOCALAPPDATA", str(base))
+        yield base

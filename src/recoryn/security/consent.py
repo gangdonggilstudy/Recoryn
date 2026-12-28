@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from recoryn import maintenance as _maintenance
+from recoryn.storage import _coordination as _coord
 
 from ._core import (
     Coordinator,
@@ -162,7 +163,15 @@ class ConsentStore:
         self._ttl = duration(ttl_seconds)
         self.execution_id = uuid.uuid4().hex
         self._closed = False
-        self._db = connect(self.db_path)
+        # G09a a-2b1: the birth comes before the first resource effect (connect).
+        self._resource: _coord._BirthScope | None = _coord._birth_open(
+            _coord.ProducerKind.CONSENT_SCOPE, self.db_path, "consent"
+        )
+        try:
+            self._db = connect(self.db_path)
+        except BaseException:
+            self._retire_resource()
+            raise
         try:
             with self.coordinator.hold():
                 self._db.execute("BEGIN IMMEDIATE")
@@ -187,7 +196,18 @@ class ConsentStore:
             finally:
                 self._db.close()
                 self._closed = True
+                self._retire_resource()
             raise
+        try:
+            assert self._resource is not None
+            _coord._birth_finish(self._resource)
+        except BaseException:
+            self.close()
+            raise
+
+    def _retire_resource(self) -> None:
+        scope, self._resource = self._resource, None
+        _coord._birth_close(scope)
 
     def _initialize(self, policy_version: int) -> None:
         tables = {
@@ -296,6 +316,7 @@ class ConsentStore:
             if not self._closed:
                 self._db.close()
                 self._closed = True
+        self._retire_resource()
 
     def __enter__(self) -> ConsentStore:
         return self

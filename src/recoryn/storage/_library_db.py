@@ -469,6 +469,13 @@ class _WriteCoordinator:
         with self._condition:
             return tuple((r.ordinal, r.kind, r.state) for r in self._requests.values())
 
+    def observed(self) -> tuple[str, int]:
+        """G09a a-2b1 S12 (seal addendum r8 R8-6): state and owner count, read only."""
+        with self._condition:
+            if self._retired:
+                return "RETIRED", self._owner_count
+            return ("CLOSING" if self._closing else "LIVE"), self._owner_count
+
 
 _registry_lock = threading.Lock()
 _coordinators: weakref.WeakValueDictionary[Path, _WriteCoordinator] = weakref.WeakValueDictionary()
@@ -508,6 +515,34 @@ def _coordinator_for(
         )
         _coordinators[identity.path] = created
         return created
+
+
+@dataclass(frozen=True, slots=True)
+class _CoordinatorObservation:
+    """S12: ABSENT, LIVE, CLOSING or RETIRED; `quiescent` is retired or absent (for a-3)."""
+
+    state: str
+    owners: int
+
+    @property
+    def quiescent(self) -> bool:
+        return self.state in ("ABSENT", "RETIRED")
+
+
+def _observe(path: Path) -> _CoordinatorObservation:
+    """G09a a-2b1 S12 (decisions D-2, seal addendum r8 R8-6): the coordinator of one database
+    in this process, read only. It never creates, binds or changes a coordinator; a registered
+    coordinator of another file identity (a replaced file) is ABSENT for this one."""
+    try:
+        identity = _DatabaseIdentity.read(path)
+    except FileNotFoundError:
+        return _CoordinatorObservation("ABSENT", 0)
+    with _registry_lock:
+        current = _coordinators.get(identity.path)
+    if current is None or current.identity != identity:
+        return _CoordinatorObservation("ABSENT", 0)
+    state, owners = current.observed()
+    return _CoordinatorObservation(state, owners)
 
 
 class _RankGate:

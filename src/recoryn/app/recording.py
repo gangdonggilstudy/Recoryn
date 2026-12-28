@@ -37,6 +37,7 @@ from recoryn.domain.capture_health import (
     transition_track,
 )
 from recoryn.storage import ChunkWriter, Library
+from recoryn.storage import _coordination as _coord
 from recoryn.storage.library import (
     _HEALTH_ROOT_BUDGET,
     _HEALTH_ROOT_WAIT,
@@ -523,13 +524,31 @@ class RecordingService:
             self.chunk_frames,
         )
         self._writer_load = _WriterLoad()
-        library.create_session(self.session_id)
-        # Recovery and finalization refuse a session this service may still write.
-        library.register_live_owner(self.session_id, self)
-        self._control_root = library.root
-        self._control_instance = library.deletion_history_instance
-        self._control_session = self.session_id
-        self._control_registration = library.register_capture_controller(self.session_id, self)
+        # G09a a-2b1: a child birth of the Library's actual use before the first effect
+        # (create_session); retired only when the writer has really stopped (join_writer).
+        library_scope = getattr(library, "_resource", None)
+        self._resource: _coord._BirthScope | None = _coord._birth_open(
+            _coord.ProducerKind.RECORDING_RUN,
+            library.db_path,
+            "recording",
+            parent=None if library_scope is None or library_scope.use.closed else library_scope.use,
+        )
+        try:
+            library.create_session(self.session_id)
+            # Recovery and finalization refuse a session this service may still write.
+            library.register_live_owner(self.session_id, self)
+            self._control_root = library.root
+            self._control_instance = library.deletion_history_instance
+            self._control_session = self.session_id
+            self._control_registration = library.register_capture_controller(self.session_id, self)
+            _coord._birth_finish(self._resource)
+        except BaseException:
+            self._retire_resource()
+            raise
+
+    def _retire_resource(self) -> None:
+        scope, self._resource = self._resource, None
+        _coord._birth_close(scope)
 
     @property
     def seal_capacity(self) -> int:
@@ -1830,3 +1849,4 @@ class RecordingService:
             if self._queue is not None:
                 self._queue.close()
         self._join_workers(None)
+        self._retire_resource()

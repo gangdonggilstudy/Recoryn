@@ -13,6 +13,8 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 
+from recoryn.storage import _coordination as _coord
+
 from ._core import SecurityError, identifier
 from ._core import endpoint as parse_endpoint
 from .consent import ConsentBinding, ConsentStore
@@ -172,6 +174,9 @@ class CredentialService:
             for n, maximum in ((native_workers, 4), (pending_limit, 8), (target_limit, 2))
         ):
             raise SecurityError("INPUT_INVALID")
+        # G09a a-2b1: a child birth of the consent store's actual use (CONSENT_SCOPE).
+        scope = getattr(consents, "_resource", None)
+        path = getattr(consents, "db_path", None)
         self.vault = vault
         self.consents = consents
         self.execution_id = consents.execution_id
@@ -192,6 +197,28 @@ class CredentialService:
         self._native_workers = native_workers
         self._pending_limit, self._target_limit = pending_limit, target_limit
         self._executor: ThreadPoolExecutor | None = None
+        # G09a a-2b1: the birth after every argument and field is set (no effect before),
+        # closed again if its finish fails.
+        self._resource: _coord._BirthScope | None = (
+            None
+            if path is None
+            else _coord._birth_open(
+                _coord.ProducerKind.CONSENT_SCOPE,
+                path,
+                "credential",
+                parent=None if scope is None or scope.use.closed else scope.use,
+            )
+        )
+        if self._resource is not None:
+            try:
+                _coord._birth_finish(self._resource)
+            except BaseException:
+                self._retire_resource()
+                raise
+
+    def _retire_resource(self) -> None:
+        scope, self._resource = self._resource, None
+        _coord._birth_close(scope)
 
     def _emit(
         self, stage: str, nonce: str, *, checked: bool = False, committed: bool = False
@@ -497,4 +524,6 @@ class CredentialService:
             executor = self._executor
         if complete and executor is not None:
             executor.shutdown(wait=True)
+        if complete:
+            self._retire_resource()
         return complete

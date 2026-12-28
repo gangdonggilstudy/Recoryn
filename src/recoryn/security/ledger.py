@@ -15,6 +15,8 @@ from pathlib import Path
 from typing import Any
 from weakref import ReferenceType, ref
 
+from recoryn.storage import _coordination as _coord
+
 from . import cost_catalog
 from ._core import (
     Coordinator,
@@ -109,7 +111,15 @@ class CostLedger:
         ] = OrderedDict()
         if self._witness.exists() and not self.db_path.exists():
             raise SecurityError("LEDGER_ROLLBACK_DETECTED")
-        self._db = connect(self.db_path)
+        # G09a a-2b1: the birth comes before the first resource effect (connect).
+        self._resource: _coord._BirthScope | None = _coord._birth_open(
+            _coord.ProducerKind.LEDGER_TAIL, self.db_path, "cost"
+        )
+        try:
+            self._db = connect(self.db_path)
+        except BaseException:
+            self._retire_resource()
+            raise
         try:
             with self.coordinator.hold():
                 tables = self._tables()
@@ -118,13 +128,13 @@ class CostLedger:
                         raise SecurityError("LEDGER_ROLLBACK_DETECTED")
                     self._verify()
                     self._ensure_clock_audit()
-                    return
-                if self._witness.exists():
-                    if not _V1 <= tables or self._read_witness().get("schema_version") != 1:
+                else:
+                    if self._witness.exists():
+                        if not _V1 <= tables or self._read_witness().get("schema_version") != 1:
+                            raise SecurityError("LEDGER_ROLLBACK_DETECTED")
+                    elif tables & _V1:
                         raise SecurityError("LEDGER_ROLLBACK_DETECTED")
-                elif tables & _V1:
-                    raise SecurityError("LEDGER_ROLLBACK_DETECTED")
-                self._db.executescript("""
+                    self._db.executescript("""
                     BEGIN IMMEDIATE;
                     CREATE TABLE IF NOT EXISTS security_cost_meta(id INTEGER PRIMARY KEY, revision INTEGER);
                     CREATE TABLE IF NOT EXISTS security_cost_accounts(provider TEXT PRIMARY KEY, amount_limit INTEGER);
@@ -134,20 +144,31 @@ class CostLedger:
                         UNIQUE(provider,request_id));
                     COMMIT;
                 """)
-                meta = self._db.execute(
-                    "SELECT revision FROM security_cost_meta WHERE id=1"
-                ).fetchone()
-                if meta is None:
-                    if self._witness.exists():
-                        raise SecurityError("LEDGER_ROLLBACK_DETECTED")
-                    self._db.execute("INSERT INTO security_cost_meta VALUES(1,0)")
-                    self._write_witness()
-                self._verify()
-                self._initialize_v2()
+                    meta = self._db.execute(
+                        "SELECT revision FROM security_cost_meta WHERE id=1"
+                    ).fetchone()
+                    if meta is None:
+                        if self._witness.exists():
+                            raise SecurityError("LEDGER_ROLLBACK_DETECTED")
+                        self._db.execute("INSERT INTO security_cost_meta VALUES(1,0)")
+                        self._write_witness()
+                    self._verify()
+                    self._initialize_v2()
         except BaseException:
             self._db.close()
             self._closed = True
+            self._retire_resource()
             raise
+        try:
+            assert self._resource is not None
+            _coord._birth_finish(self._resource)
+        except BaseException:
+            self.close()
+            raise
+
+    def _retire_resource(self) -> None:
+        scope, self._resource = self._resource, None
+        _coord._birth_close(scope)
 
     def _tables(self) -> set[str]:
         return {
@@ -307,6 +328,7 @@ class CostLedger:
                 self._prepared_quotes.clear()
                 self._reserved_quotes.clear()
                 self._dispatches.clear()
+        self._retire_resource()
 
     def _state(self) -> dict[str, Any]:
         revision = self._db.execute(

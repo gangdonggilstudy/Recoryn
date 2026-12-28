@@ -20,6 +20,7 @@ from recoryn import maintenance as _maintenance
 from recoryn.domain import StateConflict, ValidationError
 from recoryn.jobs import AttemptRecord, ContentOrigin, JobStore, content_origins
 from recoryn.storage import Library
+from recoryn.storage import _coordination as _coord
 from recoryn.storage import _library_db as _sql
 
 from .models import Claim, Segment, identifier, text_value
@@ -421,10 +422,18 @@ class ContentStore:
         self._sql_owner: _sql._DatabaseOwner | None = None
         self._closed = False
         self._format_versions: tuple[int, ...] = (1,)
-        library.check_local_catalog()  # Construction is not management/publication permission.
-        self._connection = sqlite3.connect(
-            library.db_path, timeout=5, isolation_level=None, check_same_thread=False
+        # G09a a-2b1: the birth comes before the first resource effect (connect).
+        self._resource: _coord._BirthScope | None = _coord._birth_open(
+            _coord.ProducerKind.CONTENT_ACCESS, library.db_path, "content"
         )
+        try:
+            library.check_local_catalog()  # Construction is not management/publication permission.
+            self._connection = sqlite3.connect(
+                library.db_path, timeout=5, isolation_level=None, check_same_thread=False
+            )
+        except BaseException:
+            self._retire_resource()
+            raise
         self._db.row_factory = sqlite3.Row
         try:
             # G09a a-2a (D-4): format verdict and broken-GS11 evidence before any bootstrap.
@@ -488,9 +497,20 @@ class ContentStore:
             except BaseException as secondary:
                 primary.add_note("secondary constructor close: " + type(secondary).__name__)
             self._closed = True
+            self._retire_resource()
             if isinstance(primary, _sql._LaneError):
                 self._raise_sql_failure(primary, initializing=True)
             raise
+        try:
+            assert self._resource is not None
+            _coord._birth_finish(self._resource)
+        except BaseException:
+            self.close()
+            raise
+
+    def _retire_resource(self) -> None:
+        scope, self._resource = self._resource, None
+        _coord._birth_close(scope)
 
     def _check_version(self, connection: sqlite3.Connection) -> None:
         # Legacy stays BASE's 1; a registered current file accepts only 2 (MAG-18).
@@ -530,6 +550,7 @@ class ContentStore:
             self._connection.close()
         with self._mutex:
             self._closed = True
+        self._retire_resource()
 
     def __enter__(self) -> ContentStore:
         self._ensure_open()

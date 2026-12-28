@@ -26,7 +26,7 @@ from typing import Any
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import pytest
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QMessageBox
 
 import recoryn.ui.main as main_module
 from recoryn.ui.main import MainWindow
@@ -344,9 +344,27 @@ def test_s3b_run_opens_the_library_at_the_default_root(
         application.processEvents()
         return 0
 
+    shown: list[tuple[object, ...]] = []
     monkeypatch.setattr(QApplication, "exec", exec_)
-    assert main_module.run(None) == 0
-    assert opened == [expected.resolve()]
+    # The modal dialog is recorded, never shown: an offscreen run must not block.
+    monkeypatch.setattr(QMessageBox, "critical", lambda *given: shown.append(given))
+    if row == "S3B-P03-06":
+        assert main_module.run(None) == 0
+        assert opened == [expected.resolve()]
+        assert shown == []
+    else:
+        # G09a a-2b1 (seal addendum r8 R8-1, decisions a-2b r3 R7-3): without LOCALAPPDATA the
+        # maintenance control namespace is a closed refusal (BQ-1, no guessed fallback). The
+        # start ends with the closed-cause dialog and 1; the root stays where DEF-P03-1 put it
+        # and nothing is created there.
+        assert main_module.run(None) == 1
+        assert opened == []
+        assert len(shown) == 1
+        parent, title, text = shown[0]
+        assert parent is None and title == "Recoryn"
+        assert isinstance(text, str) and "LOCALAPPDATA" in text
+        assert "녹음 원본은 바꾸지 않았습니다" in text
+        assert not expected.exists()
     assert not (cwd / "Recoryn").exists()  # never the current folder
 
 

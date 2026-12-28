@@ -17,6 +17,7 @@ from recoryn import maintenance as _maintenance
 from recoryn.domain import StateConflict, ValidationError
 from recoryn.jobs.failures import BLOCK_REASONS, CODE_GROUPS, failure_decision
 from recoryn.security import check_path as _check_security_path
+from recoryn.storage import _coordination as _coord
 from recoryn.storage import _library_db as _sql
 
 __all__ = [
@@ -199,9 +200,19 @@ class JobStore:
             # G09a a-2a ID-02/03 (decisions r6): the path is validated before any DB, lock or
             # SQL effect; an unsafe identity is SecurityError("UNSAFE_PATH").
             _check_security_path(self._db_path, lstat=_path_lstat)
-        self._connection = sqlite3.connect(
-            db_path, timeout=5.0, isolation_level=None, check_same_thread=False
-        )
+        # G09a a-2b1: the birth comes before the first resource effect (connect).
+        self._resource: _coord._BirthScope | None = None
+        if not self._memory:
+            self._resource = _coord._birth_open(
+                _coord.ProducerKind.JOB_ATTEMPT, self._db_path, "jobs"
+            )
+        try:
+            self._connection = sqlite3.connect(
+                db_path, timeout=5.0, isolation_level=None, check_same_thread=False
+            )
+        except BaseException:
+            self._retire_resource()
+            raise
         self._db.row_factory = sqlite3.Row
         try:
             # G09a a-2a (D-4): format verdict and broken-GS11 evidence before any bootstrap.
@@ -291,9 +302,20 @@ class JobStore:
             except BaseException as secondary:
                 primary.add_note("secondary constructor close: " + type(secondary).__name__)
             self._closed = True
+            self._retire_resource()
             if isinstance(primary, _sql._LaneError):
                 self._raise_sql_failure(primary, initializing=True)
             raise
+        if self._resource is not None:
+            try:
+                _coord._birth_finish(self._resource)
+            except BaseException:
+                self.close()
+                raise
+
+    def _retire_resource(self) -> None:
+        scope, self._resource = self._resource, None
+        _coord._birth_close(scope)
 
     def __enter__(self) -> JobStore:
         self._ensure_open()
@@ -341,6 +363,7 @@ class JobStore:
             self._connection.close()
         with self._lock:
             self._closed = True
+        self._retire_resource()
 
     @contextmanager
     def _transaction(self) -> Iterator[None]:

@@ -15,6 +15,11 @@ from typing import Any, BinaryIO
 from recoryn.domain import AudioFormat, PCMBlock, ValidationError
 
 from ._coordination import (
+    ProducerKind,
+    _birth_close,
+    _birth_finish,
+    _birth_open,
+    _BirthScope,
     check_write_allowed,
     retry_sealed_read,
     write_fence,
@@ -409,6 +414,21 @@ class ChunkWriter:
         self._held = False
         self._capability: SealedChunk | None = None
         self._sealed: ChunkDescriptor | None = None  # what the capability vouches for
+        # G09a a-2b1: after BASE's own argument checks (their codes come first) and before the
+        # first file effect, the writer's birth holds the library root's directory use until
+        # the sealed chunk is released or the writer is aborted.
+        self._resource: _BirthScope | None = _birth_open(
+            ProducerKind.CHUNK_WRITER, self.root, "chunk_writer"
+        )
+        try:
+            _birth_finish(self._resource)
+        except BaseException:
+            self._retire_resource()
+            raise
+
+    def _retire_resource(self) -> None:
+        scope, self._resource = self._resource, None
+        _birth_close(scope)
 
     def _open(self) -> None:
         self._check_media_write()
@@ -638,10 +658,13 @@ class ChunkWriter:
 
     def _release(self, sealed: SealedChunk) -> None:
         with _writers_lock:
-            if self._capability is sealed:
+            released = self._capability is sealed
+            if released:
                 self._capability = None
                 _issued.discard(sealed)
                 self._sealing = False
+        if released:
+            self._retire_resource()
 
     def _cleanup_failure(self) -> None:
         """Keep the original storage/fence error primary even if cleanup also fails."""
@@ -711,6 +734,10 @@ class ChunkWriter:
             self._closing = True
         with self._operation_lock:
             self._abort()
+        with _writers_lock:
+            held = self._held
+        if not held:
+            self._retire_resource()
 
     def _abort(self) -> None:
         self._closing = True

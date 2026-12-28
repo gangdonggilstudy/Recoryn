@@ -22,6 +22,7 @@ from typing import ParamSpec, TypeVar
 from urllib.parse import urlsplit
 
 from recoryn import maintenance as _maintenance
+from recoryn.domain import StateConflict
 
 
 class SecurityError(RuntimeError):
@@ -38,6 +39,11 @@ _P = ParamSpec("_P")
 _T = TypeVar("_T")
 
 
+_MAINTENANCE_REFUSALS = frozenset(
+    {("MAINTENANCE_BUSY",), ("MAINTENANCE_RESUME_REQUIRED",), ("MAINTENANCE_CONTROL_UNAVAILABLE",)}
+)
+
+
 def safe_operation(function: Callable[_P, _T]) -> Callable[_P, _T]:
     @wraps(function)
     def guarded(*args: _P.args, **kwargs: _P.kwargs) -> _T:
@@ -45,6 +51,12 @@ def safe_operation(function: Callable[_P, _T]) -> Callable[_P, _T]:
             return function(*args, **kwargs)
         except SecurityError:
             raise
+        except StateConflict as error:
+            # G09a a-2b1: a maintenance admission refusal keeps its closed code (decisions
+            # a-2b r1 BQ-4, seal addendum r6 R6-3); any other conflict stays BASE's mapping.
+            if error.args[:1] in _MAINTENANCE_REFUSALS:
+                raise
+            raise SecurityError("SECURITY_STATE_UNAVAILABLE") from None
         except FileExistsError:
             raise SecurityError("ALREADY_EXISTS") from None
         except (OSError, sqlite3.Error, ValueError, TypeError, OverflowError):

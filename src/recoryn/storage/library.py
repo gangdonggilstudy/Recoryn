@@ -50,12 +50,19 @@ from recoryn.domain.capture_health import (
 from . import _library_db as _sql
 from . import _safe as _safe_io
 from ._coordination import (
+    ProducerKind,
     RetryWriteObservation,
+    _birth_close,
+    _birth_finish,
+    _birth_open,
+    _BirthScope,
     bounded_sealed_reads,
     register_intent_check,
+    register_staging_view,
     retry_sealed_read,
     root_mutex,
     unregister_intent_check,
+    unregister_staging_view,
 )
 from ._safe import (
     MAX_JSON_BYTES,
@@ -279,6 +286,9 @@ class Library:
     ) -> None:
         self.root = active_store_root(root)  # GF-14: before any directory or lock
         self._mutex = root_mutex(self.root)
+        # G09a a-2b1: this constructor's birth (reservation, actual use, BIRTH admission);
+        # retired only by the real close (seal addendum r6, canonical §6 :1006).
+        self._resource: _BirthScope | None = None
         self._lock_file: BinaryIO | None = None
         self._connection: sqlite3.Connection | None = None
         self._sql_owner: _sql._DatabaseOwner | None = None
@@ -347,10 +357,18 @@ class Library:
         # held only for O(1) dict/set work, never across SQL, another lock or a wait.
         self._deferred_health_facts: dict[str, set[str | None]] = {}
         self._deferred_health_lock = threading.Lock()
-        mkdir(self.root)
-        self.db_path = safe_path(self.root, "library.sqlite")
-        for suffix in ("-wal", "-shm", "-journal"):
-            safe_path(self.root, "library.sqlite" + suffix)
+        # The birth comes before the first resource effect (mkdir, lock, connect).
+        self._resource = _birth_open(
+            ProducerKind.LIBRARY_CONTROL, self.root / "library.sqlite", "library"
+        )
+        try:
+            mkdir(self.root)
+            self.db_path = safe_path(self.root, "library.sqlite")
+            for suffix in ("-wal", "-shm", "-journal"):
+                safe_path(self.root, "library.sqlite" + suffix)
+        except BaseException:
+            self._retire_resource()
+            raise
         try:
             self._acquire_lock()
             connection = sqlite3.connect(self.db_path, timeout=5, check_same_thread=False)
@@ -509,8 +527,19 @@ class Library:
             self._append_target_check,
             self._append_target_generation,
         )
+        register_staging_view(self.root, self._staging_pending_ack)  # G09a C2-S (r9 R9-1)
         with self._mutex:
             self._job_authorities[self.db_path] = self
+        try:
+            assert self._resource is not None
+            _birth_finish(self._resource)
+        except BaseException:
+            self.close()
+            raise
+
+    def _retire_resource(self) -> None:
+        scope, self._resource = self._resource, None
+        _birth_close(scope)
 
     def verify_deletion_history(
         self, *, fresh: bool = False, can_publish: Callable[[], bool] | None = None
@@ -5436,6 +5465,23 @@ class Library:
         status = os.stat(self.root)
         return status.st_dev, status.st_ino, status.st_mtime_ns
 
+    def _staging_pending_ack(self, name: str) -> bool:
+        """G09a a-2b1 C2-S S10 (seal addendum r9 R9-1): RAM only, no lock and no I/O. The
+        same condition as the "ownership pending" case of _inspect_staged_intents: this
+        instance registered the exact nonce, its lifetime is live and no identity is recorded.
+        """
+        match = staged_name(name)
+        if match is None or match.group(1) is None:
+            return False
+        registered = self._staged_files.get(self.root / name)
+        return (
+            registered is not None
+            and registered[0] == self._authority.instance
+            and registered[1] == match.group(1)
+            and registered[2] in self._staged_lifetimes
+            and registered[3] is None
+        )
+
     def _inspect_staged_intents(self) -> tuple[tuple[int, int, int], int]:
         """Control lane only: preserve/quarantine incomplete protocol files in place.
 
@@ -5957,14 +6003,17 @@ class Library:
 
     def _close_impl(self) -> None:
         with self._mutex:
-            if self._connection is None and self._lock_file is None:
-                return
-            if self._sql_owner is not None:
-                with self._sql_owner.coordinator._condition:
-                    active = self._sql_owner.coordinator._active
-                    if active is not None and active.thread == threading.get_ident():
-                        raise StateConflict("SESSION_OPERATION_IN_PROGRESS")
-            self._sql_closing = True
+            idle = self._connection is None and self._lock_file is None
+            if not idle:
+                if self._sql_owner is not None:
+                    with self._sql_owner.coordinator._condition:
+                        active = self._sql_owner.coordinator._active
+                        if active is not None and active.thread == threading.get_ident():
+                            raise StateConflict("SESSION_OPERATION_IN_PROGRESS")
+                self._sql_closing = True
+        if idle:
+            self._retire_resource()
+            return
         owner = self._sql_owner
         # Native drain/close must finish successfully before authority or OS retirement.
         if owner is not None:
@@ -5972,6 +6021,7 @@ class Library:
         elif self._connection is not None:
             self._connection.close()
         unregister_intent_check(self.root, self._append_check)
+        unregister_staging_view(self.root, self._staging_pending_ack)
         with self._mutex:
             retired = (self._intent_failure, self._intent_journal, self._journal_listing)
             self._authority.close()
@@ -5997,6 +6047,7 @@ class Library:
             with self._mutex:
                 self._lock_file = None
         del retired
+        self._retire_resource()
 
     def __enter__(self) -> Library:
         return self
