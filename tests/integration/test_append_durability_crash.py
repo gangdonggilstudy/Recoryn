@@ -279,7 +279,7 @@ def checkpoint_image(checkpoints, tracks, stage):
 # 0.5-0.7 s (max 2.4 s over 25 runs); CI 3.11 ran about 2x slower with coverage tracing
 # of subprocesses. Start (interpreter + imports) and work (open, record, checkpoint) are
 # bounded separately; work exceeds the actor's own service.stop(timeout=30) so its
-# diagnostics come first, and both stay inside faulthandler_timeout=600.
+# diagnostics come first, and both stay inside the per-test faulthandler timeout (1200 s, exit).
 START_GUARD, WORK_GUARD = 120.0, 60.0
 
 

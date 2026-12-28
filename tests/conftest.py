@@ -244,8 +244,305 @@ class _FixtureOwner:
                 _fixture_owned_tops.add(widget)
 
 
+_GUARD_NAME = "test-residual-guard"
+_GUARD_PREFIX = "TEST-RESIDUAL-GUARD: "
+_GUARD_INI = {  # ini name: (help, default seconds)
+    "residual_guard_grace_s": ("session-end wait for non-daemon threads", "120"),
+    "residual_guard_interrupted_grace_s": ("the same wait after an interrupted run", "10"),
+    "residual_guard_notice_s": ("a wait this long or longer is reported", "1"),
+    "residual_guard_diag_s": ("one stack dump of a test running this long", "600"),
+    "residual_guard_test_backstop_s": ("exit 8 when one test runs this long", "1260"),
+    "residual_guard_phase_s": ("exit 8 after this long without progress outside tests", "1200"),
+    "residual_guard_final_s": ("exit after this long in the rest of the shutdown", "300"),
+}
+
+
+def pytest_addoption(parser: pytest.Parser) -> None:
+    for name, (text, default) in _GUARD_INI.items():
+        parser.addini(name, f"TEST-RESIDUAL-GUARD: {text} (s)", default=default)
+
+
+class _ResidualGuard:
+    """TEST-RESIDUAL-GUARD (build/test-residual-guard/design-v2.md): a session that cannot end, or
+    a run that stops making progress, ends with a report instead of waiting for the job limit.
+
+    Session end (rules R-A1..A9): just before the interpreter joins its non-daemon threads (a
+    threading atexit callback, which runs before concurrent.futures' own), idle executor workers are
+    woken as the interpreter would; the other non-daemon threads get a grace period (120 s, 10 s
+    after an interrupt). Threads that end in it pass (a line when the wait took 1 s or more); any
+    still alive are named with the test after which each was first seen, all stacks are dumped and
+    the process exits (pytest's status, 7 when that was 0). A passing check arms a 300 s exit timer
+    over the rest of the shutdown. Running (R-B1..B5): pytest's per-test faulthandler timeout
+    (pyproject) dumps and exits; a daemon watchdog dumps a test once at 600 s, exits 8 when a test
+    runs 1260 s (pytest's timer is cancelled after a failure) or when 1200 s pass without progress
+    outside tests. At the session-end check the watchdog stops watching but its thread keeps
+    running (a daemon, it ends with the interpreter). Off with -p no:test-residual-guard.
+    """
+
+    def __init__(self) -> None:
+        self.lock = threading.Lock()
+        self.values: dict[str, float] = {}
+        self.session: pytest.Session | None = None
+        self.first_seen: weakref.WeakKeyDictionary[threading.Thread, str] = (
+            weakref.WeakKeyDictionary()
+        )
+        self.last_nodeid = "(no test)"
+        self.phase, self.beat_at = "configure", time.monotonic()
+        self.test_nodeid: str | None = None
+        self.test_started: float | None = None
+        self.diagnosed: tuple[str, float] | None = None
+        self.monitoring, self.paused = True, False
+        self.at_exit_registered = self.checked = False
+        self.watchdog: threading.Thread | None = None
+        self.err_fd = 2  # replaced by a private copy of the real stderr at configure
+
+    def pytest_configure(self, config: pytest.Config) -> None:
+        # Capture is suspended here: during collection and tests fd 2 is pytest's capture file
+        # (as for pytest's own faulthandler, which copies stderr at this point too).
+        try:
+            self.err_fd = os.dup(2)
+        except OSError:
+            self.err_fd = 2
+        for name, (_, default) in _GUARD_INI.items():
+            try:
+                self.values[name] = float(config.getini(name))
+            except (TypeError, ValueError):
+                self.values[name] = float(default)
+        # R-A1: their exit hooks are registered first, so this one (registered last) runs first.
+        import concurrent.futures.process  # noqa: F401
+        import concurrent.futures.thread  # noqa: F401
+
+        register = getattr(threading, "_register_atexit", None)
+        if register is not None:
+            register(self._at_exit)
+            self.at_exit_registered = True
+        self.watchdog = threading.Thread(
+            target=self._watch, name="pytest-residual-guard-watchdog", daemon=True
+        )
+        self.watchdog.start()
+
+    # --- progress beats ---------------------------------------------------------------------
+
+    def _beat(self, phase: str) -> None:
+        with self.lock:
+            self.phase, self.beat_at = phase, time.monotonic()
+
+    def pytest_sessionstart(self, session: pytest.Session) -> None:
+        self.session = session
+        self._beat("sessionstart")
+
+    def pytest_collectstart(self, collector: Any) -> None:
+        self._beat("collect")
+
+    def pytest_collectreport(self, report: Any) -> None:
+        self._beat("collect")
+
+    def pytest_runtest_logstart(self, nodeid: str, location: Any) -> None:
+        with self.lock:
+            now = time.monotonic()
+            self.phase, self.beat_at = "test", now
+            self.test_nodeid, self.test_started, self.last_nodeid = nodeid, now, nodeid
+
+    def pytest_runtest_logfinish(self, nodeid: str, location: Any) -> None:
+        main = threading.main_thread()
+        for thread in threading.enumerate():  # R-A8: reporting only
+            if not thread.daemon and thread is not main and thread not in self.first_seen:
+                self.first_seen[thread] = nodeid
+        with self.lock:
+            self.phase, self.beat_at = "between tests", time.monotonic()
+            self.test_nodeid = self.test_started = None
+
+    @pytest.hookimpl(hookwrapper=True, tryfirst=True)
+    def pytest_sessionfinish(self, session: pytest.Session) -> Generator[None, None, None]:
+        self._beat("sessionfinish")
+        yield
+        self._beat("after sessionfinish")
+
+    @pytest.hookimpl(tryfirst=True)
+    def pytest_terminal_summary(self) -> None:
+        self._beat("terminal summary")
+
+    @pytest.hookimpl(trylast=True)
+    def pytest_unconfigure(self, config: pytest.Config) -> None:
+        self._beat("unconfigure")
+        if not self.at_exit_registered:  # R-A1 fallback: no threading atexit hook
+            self._at_exit()
+
+    def pytest_enter_pdb(self) -> None:
+        with self.lock:
+            self.paused = True
+
+    def pytest_leave_pdb(self) -> None:
+        with self.lock:
+            now = time.monotonic()
+            self.paused, self.beat_at = False, now
+            if self.test_started is not None:
+                self.test_started = now
+
+    # --- output -----------------------------------------------------------------------------
+
+    @staticmethod
+    def _flush(timeout: float | None = None) -> None:
+        def flush() -> None:
+            for stream in (sys.stdout, sys.stderr):
+                try:
+                    if stream is not None:
+                        stream.flush()
+                except Exception:
+                    pass
+
+        if timeout is None:
+            flush()
+            return
+        worker = threading.Thread(target=flush, name="pytest-residual-guard-flush", daemon=True)
+        worker.start()  # another thread may hold a stream lock while it hangs
+        worker.join(timeout)
+
+    def _write(self, text: str) -> None:
+        try:
+            os.write(self.err_fd, text.encode("utf-8", "backslashreplace"))
+        except OSError:
+            pass
+
+    def _dump(self) -> None:
+        try:
+            faulthandler.dump_traceback(file=self.err_fd, all_threads=True)
+        except Exception:
+            pass
+
+    # --- running: the watchdog (R-B2, R-B3) -------------------------------------------------
+
+    def _watch(self) -> None:
+        diag = self.values["residual_guard_diag_s"]
+        backstop = self.values["residual_guard_test_backstop_s"]
+        phase_limit = self.values["residual_guard_phase_s"]
+        period = min(5.0, max(0.05, min(diag, backstop, phase_limit) / 10))
+        tick = threading.Event()  # never set: a plain periodic wait
+        while True:
+            tick.wait(period)
+            with self.lock:
+                if not self.monitoring or self.paused:
+                    continue
+                now = time.monotonic()
+                nodeid, started, phase = self.test_nodeid, self.test_started, self.phase
+                beat_at, last, diagnosed = self.beat_at, self.last_nodeid, self.diagnosed
+            if started is not None and nodeid is not None:
+                elapsed = now - started
+                if elapsed >= backstop:
+                    self._watchdog_exit(f"test {nodeid}", elapsed, nodeid)
+                elif elapsed >= diag and diagnosed != (nodeid, started):
+                    with self.lock:
+                        self.diagnosed = (nodeid, started)
+                    self._flush(timeout=2.0)
+                    self._write(
+                        f"{_GUARD_PREFIX}{nodeid} running {elapsed:.1f} s (diagnostic, no exit)\n"
+                    )
+                    self._dump()
+            elif now - beat_at >= phase_limit:
+                self._watchdog_exit(phase, now - beat_at, last)
+
+    def _watchdog_exit(self, phase: str, seconds: float, nodeid: str) -> None:
+        self._flush(timeout=2.0)
+        self._write(
+            f"{_GUARD_PREFIX}watchdog: {phase} {seconds:.1f} s without progress after {nodeid};"
+            " exit 8\n"
+        )
+        self._dump()
+        os._exit(8)
+
+    # --- session end (R-A2..A7) -------------------------------------------------------------
+
+    def _status(self) -> int:
+        try:
+            return int(self.session.exitstatus) if self.session is not None else 0
+        except (TypeError, ValueError):
+            return 0
+
+    @staticmethod
+    def _wake_pools() -> None:
+        """R-A3: what the interpreter's own exit hooks do first; never blocks."""
+        try:
+            import concurrent.futures.thread as pool_thread
+
+            with pool_thread._global_shutdown_lock:  # type: ignore[attr-defined]
+                pool_thread._shutdown = True  # type: ignore[attr-defined]
+            for _, work in list(pool_thread._threads_queues.items()):  # type: ignore[attr-defined]
+                work.put(None)
+        except Exception:
+            pass
+        try:
+            import concurrent.futures.process as pool_process
+
+            pool_process._global_shutdown = True  # type: ignore[attr-defined]
+            for _, wakeup in list(pool_process._threads_wakeups.items()):  # type: ignore[attr-defined]
+                wakeup.wakeup()
+        except Exception:
+            pass
+
+    def _at_exit(self) -> None:
+        if self.checked:
+            return
+        self.checked = True
+        with self.lock:
+            self.monitoring = False  # stop watching; the daemon thread itself keeps running
+        status = self._status()
+        grace = self.values[
+            "residual_guard_interrupted_grace_s" if status == 2 else "residual_guard_grace_s"
+        ]
+        started = time.monotonic()
+        self._wake_pools()
+        main, current = threading.main_thread(), threading.current_thread()
+        targets = [
+            thread
+            for thread in threading.enumerate()
+            if thread is not main and thread is not current and not thread.daemon
+        ]
+        alive = [thread for thread in targets if thread.is_alive()]
+        try:
+            while alive and time.monotonic() - started < grace:
+                alive[0].join(0.1)
+                alive = [thread for thread in alive if thread.is_alive()]
+        except KeyboardInterrupt:  # a second interrupt: report now
+            alive = [thread for thread in alive if thread.is_alive()]
+            if not alive:
+                alive = [thread for thread in targets if thread.is_alive()]
+        if alive:
+            self._residual_exit(alive, status, time.monotonic() - started)
+        waited = time.monotonic() - started
+        if targets and waited >= self.values["residual_guard_notice_s"]:
+            names = ", ".join(
+                f"{thread.name} (first seen after {self.first_seen.get(thread, 'the session')})"
+                for thread in targets
+            )
+            self._flush()
+            self._write(
+                f"{_GUARD_PREFIX}{len(targets)} thread(s) ended {waited:.1f} s after the session:"
+                f" {names}\n"
+            )
+        final = self.values["residual_guard_final_s"]
+        if final > 0:  # R-A7: the rest of the shutdown (exit hooks, module GC, Qt destructors)
+            faulthandler.dump_traceback_later(final, exit=True, file=self.err_fd)
+
+    def _residual_exit(self, alive: list[threading.Thread], status: int, seconds: float) -> None:
+        code = status if status else 7
+        lines = [
+            f"{_GUARD_PREFIX}{len(alive)} non-daemon thread(s) still alive {seconds:.1f} s after"
+            f" the session (pytest exit {status}); exit {code}"
+        ]
+        lines += [
+            f"{_GUARD_PREFIX}  {thread.name} ident={thread.ident} first seen after"
+            f" {self.first_seen.get(thread, 'the session')}"
+            for thread in alive
+        ]
+        self._flush()
+        self._write("\n".join(lines) + "\n")
+        self._dump()
+        os._exit(code)
+
+
 def pytest_configure(config: pytest.Config) -> None:
     config.pluginmanager.register(_FixtureOwner(), "test-qt-lifetime-02-fixture-owner")
+    config.pluginmanager.register(_ResidualGuard(), _GUARD_NAME)
 
 
 @contextmanager

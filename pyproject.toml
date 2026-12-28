@@ -44,7 +44,8 @@ recoryn-desktop = "recoryn.ui:launch"
 where = ["src"]
 
 [tool.pytest.ini_options]
-faulthandler_timeout = 600
+faulthandler_timeout = 1200
+faulthandler_exit_on_timeout = true
 testpaths = ["tests"]
 pythonpath = ["src"]
 addopts = "--strict-markers --import-mode=importlib"
