@@ -5721,7 +5721,7 @@ def _native_memory_fixture():
     assert len(raw) == 183259
     assert (
         hashlib.sha256(raw).hexdigest()
-        == "5d67f5c41626ff0e3ac80190dda98e5303e2b3c204eb4781f70d81bffc614ede"
+        == "77cbf9f4d8ad8d1bf68051dff23a3063603100e55ce91bf35bfa08c7e21eea98"
     )
     data = json.loads(raw)
     assert set(data) == {"format", "literals", "observability", "selection", "source_metadata"}
@@ -5757,9 +5757,9 @@ def _native_memory_fixture():
     }
     assert rebinding == {
         "format": "recoryn.inventory-native-source-rebinding.v1",
-        "prior_fixture_sha256": "ea7d7d143a1c151cd13fd06261c2023952929ec4408a9249e5825087f68873fe",
-        "prior_source_sha256": "5b3696bdb77ee82292f76ec90a3378bba23ef7a2bfe275eeecd33a3ed67e0c9b",
-        "current_source_sha256": "93fc8d4c5bef85f068b3f8b0a611e7b668ade78200341f1b364199dba308762f",
+        "prior_fixture_sha256": "5d67f5c41626ff0e3ac80190dda98e5303e2b3c204eb4781f70d81bffc614ede",
+        "prior_source_sha256": "93fc8d4c5bef85f068b3f8b0a611e7b668ade78200341f1b364199dba308762f",
+        "current_source_sha256": "b1caf4d9ad01aa65e7fab0a9b6f5f1b3c7d051b596dc88a27e4744734ecdc1bf",
         "coordinates": [
             {
                 "pointer": "/literals/cases/1/calls/0/product_query_program/3/failure_prefix/current_source_raise_line",
@@ -5804,7 +5804,7 @@ def _native_memory_fixture():
         == "6df581cd6a587f72e11eb206feb11f7de447d80d6ef42f6513e85bf73fb8448f"
     )
     assert data["literals"]["source_binding"] == {
-        "current_source_SHA256": "93fc8d4c5bef85f068b3f8b0a611e7b668ade78200341f1b364199dba308762f",
+        "current_source_SHA256": "b1caf4d9ad01aa65e7fab0a9b6f5f1b3c7d051b596dc88a27e4744734ecdc1bf",
         "locations_for_future_rebinding_only": {
             "read_rows": [3261, 3309],
             "stamp": [3312, 3316],
@@ -5872,6 +5872,26 @@ def _native_memory_fixture():
                 hashlib.sha256(raw_call).hexdigest()
                 == prior_effective[call["descriptive_call_key"]]
             )
+    # G09A-G1U-CLS (seal GR2-01): restore the pre-G1U-CLS fixture (the a-1 binding of the
+    # BASE schema.py) first; the coordinates did not move, only the source sha did.
+    cls_prior = json.loads(json.dumps(data))
+    cls_prior["source_metadata"]["rebinding"] = {
+        "format": "recoryn.inventory-native-source-rebinding.v1",
+        "prior_fixture_sha256": "ea7d7d143a1c151cd13fd06261c2023952929ec4408a9249e5825087f68873fe",
+        "prior_source_sha256": "5b3696bdb77ee82292f76ec90a3378bba23ef7a2bfe275eeecd33a3ed67e0c9b",
+        "current_source_sha256": "93fc8d4c5bef85f068b3f8b0a611e7b668ade78200341f1b364199dba308762f",
+        "coordinates": rebinding["coordinates"],
+        "effective_call_canonical_sha256": rebinding["effective_call_canonical_sha256"],
+    }
+    cls_prior["literals"]["source_binding"]["current_source_SHA256"] = (
+        "93fc8d4c5bef85f068b3f8b0a611e7b668ade78200341f1b364199dba308762f"
+    )
+    cls_prior_raw = (json.dumps(cls_prior, ensure_ascii=False, indent=2) + "\n").encode("utf8")
+    assert len(cls_prior_raw) == 183259
+    assert (
+        hashlib.sha256(cls_prior_raw).hexdigest()
+        == "5d67f5c41626ff0e3ac80190dda98e5303e2b3c204eb4781f70d81bffc614ede"
+    )
     # G09a a-1: restore the pre-a-1 fixture (D28 binding of the BASE schema.py) first.
     a1_prior = json.loads(json.dumps(data))
     a1_prior["source_metadata"]["rebinding"] = {
@@ -57011,6 +57031,11 @@ def _d28_prepare(native, row):
 @pytest.mark.parametrize("row", _D28_CASES, ids=[r[0] for r in _D28_CASES])
 def test_private_legacy_g1u(row, monkeypatch, request, tmp_path):
     identifier, family, origin, profile, label, version, expected, first = row
+    # G09A-G1U-CLS AM-G1U 8: GU014/GU017 keep their sealed D28 input and d22/inventory2 bytes;
+    # their result, shape, version and DTO are the AM 8 hand literal (`_D28_HAND` untouched).
+    am8 = _G1C_AM8.get(identifier)
+    if am8 is not None:
+        expected = am8["expected"]
     database, constructors = _d28_database(tmp_path, label)
     state = {
         "phase": "entry",
@@ -57180,9 +57205,12 @@ def test_private_legacy_g1u(row, monkeypatch, request, tmp_path):
                     lambda: s._inspect_schema_with_legacy_jobs(connection, *budgets)
                 )
         for phase in ("d22", "inventory2", "shape", "version"):
-            assert [sql for part, sql in state["executed"] if part == phase] == _D28_HAND[
-                "prefix24"
-            ][identifier][phase], "D28_HAND_PHASE_PREFIX:" + phase
+            wanted = _D28_HAND["prefix24"][identifier][phase]
+            if am8 is not None and phase in ("shape", "version"):
+                wanted = am8[phase]
+            assert [sql for part, sql in state["executed"] if part == phase] == wanted, (
+                "D28_HAND_PHASE_PREFIX:" + phase
+            )
         assert state["d22_calls"] == 1 and state["d22_result"] is None
         assert all(a is b for a, b in zip(state["validations"][:5], budgets, strict=True))
         if expected == "NONE":
@@ -57203,7 +57231,7 @@ def test_private_legacy_g1u(row, monkeypatch, request, tmp_path):
                 }[expected]
             )
             if expected == "KNOWN_LEGACY":
-                dto = _D28_HAND["dto24"][identifier]
+                dto = am8["dto"] if am8 is not None else _D28_HAND["dto24"][identifier]
                 assert dataclasses.asdict(result) == {
                     **dto,
                     "components": tuple(dto["components"]),
@@ -57226,7 +57254,8 @@ def test_private_legacy_g1u(row, monkeypatch, request, tmp_path):
             assert type(actual) is s._InventoryCollectionError and actual.args == ("LIMIT",)
         assert len(state["inventories"]) == 2
         assert all(v["candidate"] is None for v in state["inventories"])
-        assert all(v["projected"] == (label != "c04-untyped") for v in state["inventories"])
+        projected = True if am8 is not None else label != "c04-untyped"
+        assert all(v["projected"] == projected for v in state["inventories"])
         for v in state["inventories"]:
             if v["projected"]:
                 assert sorted(tuple(o) for o in v["logical"]) == [
@@ -57235,12 +57264,16 @@ def test_private_legacy_g1u(row, monkeypatch, request, tmp_path):
         change = _d28_shape_change(identifier)
         mismatch = None if change is None else change[3]
         fixed = {c[0]: c[2] for c in _D28_HAND["components"]}
+        if am8 is not None:
+            fixed = {c["name"]: c["fingerprint"] for c in am8["dto"]["components"]}
         for event in state["legacy_shapes"]:
             if "fingerprint" in event:
                 assert (event["fingerprint"] != fixed[event["component"]]) == (
                     event["component"] == mismatch
                 )
-        if family == "MATCH":
+        if am8 is not None:
+            assert [e["component"] for e in state["legacy_shapes"]] == am8["names"]
+        elif family == "MATCH":
             assert not state["legacy_shapes"]
         else:
             names = _D28_HAND["profiles4"][profile][1]
@@ -58069,6 +58102,16 @@ def test_named_legacy_profile_policy(row):
     with _management_no_io(events):
         policy = s._g1u_named_policy(row["family"], row["physical_version"])
     expected = row["expected"]
+    # G09A-G1U-CLS AM-G1U 5 (seal GR2-03): `_A1_HAND` and its sha stay sealed; the override table
+    # gives the effective target of the five *_G1U_ONLY families. The golden keeps the old one.
+    sealed = expected
+    if row["family"] in _G1C_HAND["policy_override"]:
+        target = _G1C_HAND["policy_override"][row["family"]]
+        expected = {
+            **expected,
+            "target_profile": target,
+            "explicit_migration_supported": target is not None,
+        }
     assert type(policy) is s._NamedLegacyPolicy
     assert policy.source_family == row["family"]
     assert row["physical_version"] in policy.physical_versions
@@ -58093,9 +58136,9 @@ def test_named_legacy_profile_policy(row):
         for r in golden["G1U_named_source_target_policy"]
         if r["source_named_family"] == row["family"]
     ]
-    if expected["explicit_migration_supported"]:
+    if sealed["explicit_migration_supported"]:  # the golden map20 keeps the sealed target
         (match,) = rows
-        assert match["target_profile"] == expected["target_profile"]
+        assert match["target_profile"] == sealed["target_profile"]
         assert row["physical_version"] in match["source_physical_versions"]
         assert match["old_grant_transferred"] is False
         assert match["existing_consent_cost_history_and_debt_preserved"] is True
@@ -58122,16 +58165,19 @@ def test_named_legacy_profile_policy_literal_audit(request):
                     assert policy is None, (family, physical)
                     continue
                 target = None if suffix is None else "F2_" + layout + suffix
+                # AM-G1U 5: the override table supersedes five sealed targets (golden untouched).
+                effective = _G1C_HAND["policy_override"].get(family, target)
                 assert policy == s._NamedLegacyPolicy(
-                    family, tuple(versions), target is not None, target, False, True, True
+                    family, tuple(versions), effective is not None, effective, False, True, True
                 ), (family, physical)
-                if target is not None:
+                if effective is not None:
                     supported += 1
+                if target is not None:
                     assert golden[family]["target_profile"] == target
                     assert golden[family]["source_physical_versions"] == versions
                 else:
                     assert family not in golden
-    assert seen == 90 and supported == 24
+    assert seen == 90 and supported == 22
     assert len(golden) == 20
     for bad in ((True, 1), ("G1U_ONLY", True), ("G1U_ONLY", 1.0), (None, 0)):
         with pytest.raises(ValueError) as info:
@@ -58252,3 +58298,2972 @@ def test_management_tagged_null_context_literal_audit(request):
     chosen = [i for i in request.session.items if "::test_management_tagged_null[" in i.nodeid]
     if chosen:
         assert sorted(i.callspec.id for i in chosen) == sorted([r["id"] for r in _WIRE_CAN] + ids)
+
+
+# ---------------------------------------------------------------------------------------------
+# G09A-G1U-CLS (implementation seal build/g09a-g1u-cls/impl/seal.md, contract and case space r2):
+# the canonical untyped G1U and the L/LC/LJC + G1U composites. `_G1C_HAND` holds the hand rows
+# and hand tables; `_G1C_AM8` holds the AM-G1U 8 expectations of PRIVATE-GU014/GU017. Both are
+# pinned by `_G1C_HAND_SHA256`. Expected traces are composed from the sealed D27/D28 hand shape
+# programs and the hand per-table index lists, never from the product.
+_G1C_HAND = {
+    "library": {
+        "L": [
+            "LEGACY_LIBRARY_H0G0",
+            "LEGACY_LIBRARY_H3G0",
+            "LEGACY_LIBRARY_H3G3",
+        ],
+        "LC": [
+            "LEGACY_LIBRARY_H0G0_CONTENT_S0",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S1",
+            "LEGACY_LIBRARY_H3G0_CONTENT_S1",
+            "LEGACY_LIBRARY_H3G3_CONTENT_S1",
+        ],
+        "LJC": [
+            "LEGACY_LIBRARY_H0G0_CONTENT_S0_JOBS_R1K0",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S0_JOBS_R1K1",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S1_JOBS_R1K0",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S1_JOBS_R1K1",
+            "LEGACY_LIBRARY_H3G0_CONTENT_S1_JOBS_R1K0",
+            "LEGACY_LIBRARY_H3G0_CONTENT_S1_JOBS_R1K1",
+            "LEGACY_LIBRARY_H3G3_CONTENT_S1_JOBS_R1K0",
+            "LEGACY_LIBRARY_H3G3_CONTENT_S1_JOBS_R1K1",
+        ],
+    },
+    "security": {
+        "G1U_ONLY": [
+            "ONLY",
+            [
+                "security.consent.legacy",
+                "security.grants_legacy",
+            ],
+        ],
+        "G1U_CONS2": [
+            "CONS2_LOCAL4",
+            [
+                "security.consent",
+                "security.grants_legacy",
+            ],
+        ],
+        "G1U_CONS2_COST1": [
+            "CONS2_LOCAL4_COST1",
+            [
+                "security.consent",
+                "security.cost.legacy",
+                "security.grants_legacy",
+            ],
+        ],
+        "G1U_CONS2_COST2": [
+            "CONS2_LOCAL4_COST2_META9",
+            [
+                "security.consent",
+                "security.cost",
+                "security.cost.legacy",
+                "security.grants_legacy",
+            ],
+        ],
+        "G1U_COST1": [
+            None,
+            [
+                "security.consent.legacy",
+                "security.cost.legacy",
+                "security.grants_legacy",
+            ],
+        ],
+        "G1U_COST2": [
+            None,
+            [
+                "security.consent.legacy",
+                "security.cost",
+                "security.cost.legacy",
+                "security.grants_legacy",
+            ],
+        ],
+    },
+    "indexes": {
+        "attempts": [
+            "sqlite_autoindex_attempts_1",
+            "sqlite_autoindex_attempts_2",
+        ],
+        "capture_health_events": [
+            "capture_health_event_order",
+            "capture_health_gap_phase",
+            "sqlite_autoindex_capture_health_events_1",
+        ],
+        "capture_health_runs": [
+            "sqlite_autoindex_capture_health_runs_1",
+        ],
+        "capture_health_tracks": [
+            "sqlite_autoindex_capture_health_tracks_1",
+        ],
+        "chunks": [
+            "sqlite_autoindex_chunks_1",
+            "sqlite_autoindex_chunks_2",
+        ],
+        "content_events": [],
+        "content_revisions": [
+            "content_session",
+            "sqlite_autoindex_content_revisions_1",
+        ],
+        "content_selections": [
+            "sqlite_autoindex_content_selections_1",
+        ],
+        "content_summary_requests": [
+            "sqlite_autoindex_content_summary_requests_1",
+        ],
+        "deleted_sessions": [
+            "sqlite_autoindex_deleted_sessions_1",
+        ],
+        "events": [],
+        "job_checkpoints": [
+            "sqlite_autoindex_job_checkpoints_1",
+        ],
+        "job_create_receipts": [
+            "sqlite_autoindex_job_create_receipts_1",
+        ],
+        "job_local_readers": [
+            "sqlite_autoindex_job_local_readers_1",
+        ],
+        "job_remote_intents": [
+            "sqlite_autoindex_job_remote_intents_1",
+        ],
+        "job_sessions": [
+            "job_session_lookup",
+            "sqlite_autoindex_job_sessions_1",
+        ],
+        "jobs": [
+            "jobs_dedup",
+            "sqlite_autoindex_jobs_1",
+        ],
+        "recoryn_maintenance": [],
+        "recoryn_schema_components": [
+            "sqlite_autoindex_recoryn_schema_components_1",
+        ],
+        "security_consent_meta": [],
+        "security_cost_accounts": [
+            "sqlite_autoindex_security_cost_accounts_1",
+        ],
+        "security_cost_accounts_v2": [
+            "sqlite_autoindex_security_cost_accounts_v2_1",
+            "sqlite_autoindex_security_cost_accounts_v2_2",
+        ],
+        "security_cost_meta": [],
+        "security_cost_meta_v2": [],
+        "security_cost_requests": [
+            "sqlite_autoindex_security_cost_requests_1",
+            "sqlite_autoindex_security_cost_requests_2",
+        ],
+        "security_cost_requests_v2": [
+            "sqlite_autoindex_security_cost_requests_v2_1",
+            "sqlite_autoindex_security_cost_requests_v2_2",
+        ],
+        "security_cost_usage_events": [
+            "sqlite_autoindex_security_cost_usage_events_1",
+        ],
+        "security_execution": [],
+        "security_grants": [
+            "sqlite_autoindex_security_grants_1",
+        ],
+        "security_grants_v2": [
+            "sqlite_autoindex_security_grants_v2_1",
+            "sqlite_autoindex_security_grants_v2_2",
+        ],
+        "security_local_endpoints": [
+            "sqlite_autoindex_security_local_endpoints_1",
+        ],
+        "security_sessions": [
+            "sqlite_autoindex_security_sessions_1",
+        ],
+        "sessions": [
+            "sqlite_autoindex_sessions_1",
+        ],
+        "sqlite_sequence": [],
+        "storage_catalog_meta": [],
+        "storage_events": [],
+        "storage_pending_deletions": [
+            "sqlite_autoindex_storage_pending_deletions_1",
+        ],
+        "storage_visible_sessions": [
+            "sqlite_autoindex_storage_visible_sessions_1",
+        ],
+    },
+    "autoincrement_tables": {
+        "jobs.core": [
+            "sqlite_sequence",
+        ],
+    },
+    "untyped_fp": "recoryn-shape-v1:7c59f8580cf34879f134570171511b6b888adffaea82ba42d6e2811c6027dfc8",
+    "new_ids_sha256": "2defb0587f72bcd367bd08cd65c1336c9e1d9fc36669f35cd037e18245427772",
+    "policy_override": {
+        "G1U_ONLY": None,
+        "L_G1U_ONLY": "F2_L",
+        "LJ_G1U_ONLY": "F2_LJ",
+        "LC_G1U_ONLY": "F2_LC",
+        "LJC_G1U_ONLY": "F2_LJC",
+    },
+    "cleanup": {
+        "ONLY": [
+            "security.consent.legacy",
+            "security.grants_legacy",
+        ],
+        "CONS2": [
+            "security.grants_legacy",
+        ],
+    },
+    "mutations": {
+        "gr-mixed": [
+            "security.grants_legacy",
+            "(provider, ",
+            "(provider TEXT, ",
+        ],
+        "gr-pk-order": [
+            "security.grants_legacy",
+            "PRIMARY KEY(provider,endpoint,data_type)",
+            "PRIMARY KEY(endpoint,provider,data_type)",
+        ],
+        "trio-collate": [
+            "security.consent.legacy",
+            "model_digest TEXT,",
+            "model_digest TEXT COLLATE NOCASE,",
+        ],
+        "content-type": [
+            "content.core",
+            "transcript_id TEXT,",
+            "transcript_id BLOB,",
+        ],
+        "trio-untyped": [
+            "security.consent.legacy",
+            "generation TEXT);",
+            "generation);",
+        ],
+        "gr-untyped-constraint": [
+            "security.grants_legacy",
+            "(provider, ",
+            "(provider NOT NULL, ",
+        ],
+        "library-untyped": [
+            "library.core",
+            "finalized_chunks TEXT,",
+            "finalized_chunks,",
+        ],
+        "gr-quoted-name": [
+            "security.grants_legacy",
+            "CREATE TABLE security_grants(",
+            'CREATE TABLE "security_grants"(',
+        ],
+    },
+    "quoted_forms": [
+        '"Security_Grants"',
+        "[security_grants]",
+        "`SECURITY_GRANTS`",
+    ],
+    "rows": [
+        [
+            "G1C-P001",
+            "PASS",
+            None,
+            "G1U_ONLY",
+            "U",
+            0,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P002",
+            "PASS",
+            None,
+            "G1U_ONLY",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P003",
+            "PASS",
+            None,
+            "G1U_CONS2",
+            "U",
+            0,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P004",
+            "PASS",
+            None,
+            "G1U_CONS2",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P005",
+            "PASS",
+            None,
+            "G1U_CONS2_COST1",
+            "U",
+            0,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P006",
+            "PASS",
+            None,
+            "G1U_CONS2_COST1",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P007",
+            "PASS",
+            None,
+            "G1U_CONS2_COST2",
+            "U",
+            0,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P008",
+            "PASS",
+            None,
+            "G1U_CONS2_COST2",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P009",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0",
+            "G1U_ONLY",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P010",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0",
+            "G1U_ONLY",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P011",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0",
+            "G1U_CONS2",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P012",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0",
+            "G1U_CONS2",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P013",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0",
+            "G1U_CONS2_COST1",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P014",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0",
+            "G1U_CONS2_COST1",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P015",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0",
+            "G1U_CONS2_COST2",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P016",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0",
+            "G1U_CONS2_COST2",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P017",
+            "PASS",
+            "LEGACY_LIBRARY_H3G0",
+            "G1U_ONLY",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P018",
+            "PASS",
+            "LEGACY_LIBRARY_H3G0",
+            "G1U_ONLY",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P019",
+            "PASS",
+            "LEGACY_LIBRARY_H3G0",
+            "G1U_CONS2",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P020",
+            "PASS",
+            "LEGACY_LIBRARY_H3G0",
+            "G1U_CONS2",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P021",
+            "PASS",
+            "LEGACY_LIBRARY_H3G0",
+            "G1U_CONS2_COST1",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P022",
+            "PASS",
+            "LEGACY_LIBRARY_H3G0",
+            "G1U_CONS2_COST1",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P023",
+            "PASS",
+            "LEGACY_LIBRARY_H3G0",
+            "G1U_CONS2_COST2",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P024",
+            "PASS",
+            "LEGACY_LIBRARY_H3G0",
+            "G1U_CONS2_COST2",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P025",
+            "PASS",
+            "LEGACY_LIBRARY_H3G3",
+            "G1U_ONLY",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P026",
+            "PASS",
+            "LEGACY_LIBRARY_H3G3",
+            "G1U_ONLY",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P027",
+            "PASS",
+            "LEGACY_LIBRARY_H3G3",
+            "G1U_CONS2",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P028",
+            "PASS",
+            "LEGACY_LIBRARY_H3G3",
+            "G1U_CONS2",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P029",
+            "PASS",
+            "LEGACY_LIBRARY_H3G3",
+            "G1U_CONS2_COST1",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P030",
+            "PASS",
+            "LEGACY_LIBRARY_H3G3",
+            "G1U_CONS2_COST1",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P031",
+            "PASS",
+            "LEGACY_LIBRARY_H3G3",
+            "G1U_CONS2_COST2",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P032",
+            "PASS",
+            "LEGACY_LIBRARY_H3G3",
+            "G1U_CONS2_COST2",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P033",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S0",
+            "G1U_ONLY",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P034",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S0",
+            "G1U_ONLY",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P035",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S0",
+            "G1U_CONS2",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P036",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S0",
+            "G1U_CONS2",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P037",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S0",
+            "G1U_CONS2_COST1",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P038",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S0",
+            "G1U_CONS2_COST1",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P039",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S0",
+            "G1U_CONS2_COST2",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P040",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S0",
+            "G1U_CONS2_COST2",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P041",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S1",
+            "G1U_ONLY",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P042",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S1",
+            "G1U_ONLY",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P043",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S1",
+            "G1U_CONS2",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P044",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S1",
+            "G1U_CONS2",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P045",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S1",
+            "G1U_CONS2_COST1",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P046",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S1",
+            "G1U_CONS2_COST1",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P047",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S1",
+            "G1U_CONS2_COST2",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P048",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S1",
+            "G1U_CONS2_COST2",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P049",
+            "PASS",
+            "LEGACY_LIBRARY_H3G0_CONTENT_S1",
+            "G1U_ONLY",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P050",
+            "PASS",
+            "LEGACY_LIBRARY_H3G0_CONTENT_S1",
+            "G1U_ONLY",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P051",
+            "PASS",
+            "LEGACY_LIBRARY_H3G0_CONTENT_S1",
+            "G1U_CONS2",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P052",
+            "PASS",
+            "LEGACY_LIBRARY_H3G0_CONTENT_S1",
+            "G1U_CONS2",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P053",
+            "PASS",
+            "LEGACY_LIBRARY_H3G0_CONTENT_S1",
+            "G1U_CONS2_COST1",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P054",
+            "PASS",
+            "LEGACY_LIBRARY_H3G0_CONTENT_S1",
+            "G1U_CONS2_COST1",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P055",
+            "PASS",
+            "LEGACY_LIBRARY_H3G0_CONTENT_S1",
+            "G1U_CONS2_COST2",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P056",
+            "PASS",
+            "LEGACY_LIBRARY_H3G0_CONTENT_S1",
+            "G1U_CONS2_COST2",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P057",
+            "PASS",
+            "LEGACY_LIBRARY_H3G3_CONTENT_S1",
+            "G1U_ONLY",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P058",
+            "PASS",
+            "LEGACY_LIBRARY_H3G3_CONTENT_S1",
+            "G1U_ONLY",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P059",
+            "PASS",
+            "LEGACY_LIBRARY_H3G3_CONTENT_S1",
+            "G1U_CONS2",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P060",
+            "PASS",
+            "LEGACY_LIBRARY_H3G3_CONTENT_S1",
+            "G1U_CONS2",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P061",
+            "PASS",
+            "LEGACY_LIBRARY_H3G3_CONTENT_S1",
+            "G1U_CONS2_COST1",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P062",
+            "PASS",
+            "LEGACY_LIBRARY_H3G3_CONTENT_S1",
+            "G1U_CONS2_COST1",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P063",
+            "PASS",
+            "LEGACY_LIBRARY_H3G3_CONTENT_S1",
+            "G1U_CONS2_COST2",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P064",
+            "PASS",
+            "LEGACY_LIBRARY_H3G3_CONTENT_S1",
+            "G1U_CONS2_COST2",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P065",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S0_JOBS_R1K0",
+            "G1U_ONLY",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P066",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S0_JOBS_R1K0",
+            "G1U_ONLY",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P067",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S0_JOBS_R1K0",
+            "G1U_CONS2",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P068",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S0_JOBS_R1K0",
+            "G1U_CONS2",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P069",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S0_JOBS_R1K0",
+            "G1U_CONS2_COST1",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P070",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S0_JOBS_R1K0",
+            "G1U_CONS2_COST1",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P071",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S0_JOBS_R1K0",
+            "G1U_CONS2_COST2",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P072",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S0_JOBS_R1K0",
+            "G1U_CONS2_COST2",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P073",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S0_JOBS_R1K1",
+            "G1U_ONLY",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P074",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S0_JOBS_R1K1",
+            "G1U_ONLY",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P075",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S0_JOBS_R1K1",
+            "G1U_CONS2",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P076",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S0_JOBS_R1K1",
+            "G1U_CONS2",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P077",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S0_JOBS_R1K1",
+            "G1U_CONS2_COST1",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P078",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S0_JOBS_R1K1",
+            "G1U_CONS2_COST1",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P079",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S0_JOBS_R1K1",
+            "G1U_CONS2_COST2",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P080",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S0_JOBS_R1K1",
+            "G1U_CONS2_COST2",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P081",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S1_JOBS_R1K0",
+            "G1U_ONLY",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P082",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S1_JOBS_R1K0",
+            "G1U_ONLY",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P083",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S1_JOBS_R1K0",
+            "G1U_CONS2",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P084",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S1_JOBS_R1K0",
+            "G1U_CONS2",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P085",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S1_JOBS_R1K0",
+            "G1U_CONS2_COST1",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P086",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S1_JOBS_R1K0",
+            "G1U_CONS2_COST1",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P087",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S1_JOBS_R1K0",
+            "G1U_CONS2_COST2",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P088",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S1_JOBS_R1K0",
+            "G1U_CONS2_COST2",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P089",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S1_JOBS_R1K1",
+            "G1U_ONLY",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P090",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S1_JOBS_R1K1",
+            "G1U_ONLY",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P091",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S1_JOBS_R1K1",
+            "G1U_CONS2",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P092",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S1_JOBS_R1K1",
+            "G1U_CONS2",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P093",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S1_JOBS_R1K1",
+            "G1U_CONS2_COST1",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P094",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S1_JOBS_R1K1",
+            "G1U_CONS2_COST1",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P095",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S1_JOBS_R1K1",
+            "G1U_CONS2_COST2",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P096",
+            "PASS",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S1_JOBS_R1K1",
+            "G1U_CONS2_COST2",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P097",
+            "PASS",
+            "LEGACY_LIBRARY_H3G0_CONTENT_S1_JOBS_R1K0",
+            "G1U_ONLY",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P098",
+            "PASS",
+            "LEGACY_LIBRARY_H3G0_CONTENT_S1_JOBS_R1K0",
+            "G1U_ONLY",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P099",
+            "PASS",
+            "LEGACY_LIBRARY_H3G0_CONTENT_S1_JOBS_R1K0",
+            "G1U_CONS2",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P100",
+            "PASS",
+            "LEGACY_LIBRARY_H3G0_CONTENT_S1_JOBS_R1K0",
+            "G1U_CONS2",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P101",
+            "PASS",
+            "LEGACY_LIBRARY_H3G0_CONTENT_S1_JOBS_R1K0",
+            "G1U_CONS2_COST1",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P102",
+            "PASS",
+            "LEGACY_LIBRARY_H3G0_CONTENT_S1_JOBS_R1K0",
+            "G1U_CONS2_COST1",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P103",
+            "PASS",
+            "LEGACY_LIBRARY_H3G0_CONTENT_S1_JOBS_R1K0",
+            "G1U_CONS2_COST2",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P104",
+            "PASS",
+            "LEGACY_LIBRARY_H3G0_CONTENT_S1_JOBS_R1K0",
+            "G1U_CONS2_COST2",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P105",
+            "PASS",
+            "LEGACY_LIBRARY_H3G0_CONTENT_S1_JOBS_R1K1",
+            "G1U_ONLY",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P106",
+            "PASS",
+            "LEGACY_LIBRARY_H3G0_CONTENT_S1_JOBS_R1K1",
+            "G1U_ONLY",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P107",
+            "PASS",
+            "LEGACY_LIBRARY_H3G0_CONTENT_S1_JOBS_R1K1",
+            "G1U_CONS2",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P108",
+            "PASS",
+            "LEGACY_LIBRARY_H3G0_CONTENT_S1_JOBS_R1K1",
+            "G1U_CONS2",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P109",
+            "PASS",
+            "LEGACY_LIBRARY_H3G0_CONTENT_S1_JOBS_R1K1",
+            "G1U_CONS2_COST1",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P110",
+            "PASS",
+            "LEGACY_LIBRARY_H3G0_CONTENT_S1_JOBS_R1K1",
+            "G1U_CONS2_COST1",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P111",
+            "PASS",
+            "LEGACY_LIBRARY_H3G0_CONTENT_S1_JOBS_R1K1",
+            "G1U_CONS2_COST2",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P112",
+            "PASS",
+            "LEGACY_LIBRARY_H3G0_CONTENT_S1_JOBS_R1K1",
+            "G1U_CONS2_COST2",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P113",
+            "PASS",
+            "LEGACY_LIBRARY_H3G3_CONTENT_S1_JOBS_R1K0",
+            "G1U_ONLY",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P114",
+            "PASS",
+            "LEGACY_LIBRARY_H3G3_CONTENT_S1_JOBS_R1K0",
+            "G1U_ONLY",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P115",
+            "PASS",
+            "LEGACY_LIBRARY_H3G3_CONTENT_S1_JOBS_R1K0",
+            "G1U_CONS2",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P116",
+            "PASS",
+            "LEGACY_LIBRARY_H3G3_CONTENT_S1_JOBS_R1K0",
+            "G1U_CONS2",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P117",
+            "PASS",
+            "LEGACY_LIBRARY_H3G3_CONTENT_S1_JOBS_R1K0",
+            "G1U_CONS2_COST1",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P118",
+            "PASS",
+            "LEGACY_LIBRARY_H3G3_CONTENT_S1_JOBS_R1K0",
+            "G1U_CONS2_COST1",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P119",
+            "PASS",
+            "LEGACY_LIBRARY_H3G3_CONTENT_S1_JOBS_R1K0",
+            "G1U_CONS2_COST2",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P120",
+            "PASS",
+            "LEGACY_LIBRARY_H3G3_CONTENT_S1_JOBS_R1K0",
+            "G1U_CONS2_COST2",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P121",
+            "PASS",
+            "LEGACY_LIBRARY_H3G3_CONTENT_S1_JOBS_R1K1",
+            "G1U_ONLY",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P122",
+            "PASS",
+            "LEGACY_LIBRARY_H3G3_CONTENT_S1_JOBS_R1K1",
+            "G1U_ONLY",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P123",
+            "PASS",
+            "LEGACY_LIBRARY_H3G3_CONTENT_S1_JOBS_R1K1",
+            "G1U_CONS2",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P124",
+            "PASS",
+            "LEGACY_LIBRARY_H3G3_CONTENT_S1_JOBS_R1K1",
+            "G1U_CONS2",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P125",
+            "PASS",
+            "LEGACY_LIBRARY_H3G3_CONTENT_S1_JOBS_R1K1",
+            "G1U_CONS2_COST1",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P126",
+            "PASS",
+            "LEGACY_LIBRARY_H3G3_CONTENT_S1_JOBS_R1K1",
+            "G1U_CONS2_COST1",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P127",
+            "PASS",
+            "LEGACY_LIBRARY_H3G3_CONTENT_S1_JOBS_R1K1",
+            "G1U_CONS2_COST2",
+            "U",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-P128",
+            "PASS",
+            "LEGACY_LIBRARY_H3G3_CONTENT_S1_JOBS_R1K1",
+            "G1U_CONS2_COST2",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "",
+            None,
+        ],
+        [
+            "G1C-V001",
+            "VERSION",
+            None,
+            "G1U_ONLY",
+            "U",
+            2,
+            "INVALID",
+            "",
+            None,
+        ],
+        [
+            "G1C-V002",
+            "VERSION",
+            None,
+            "G1U_ONLY",
+            "U",
+            3,
+            "UNSUPPORTED",
+            "",
+            None,
+        ],
+        [
+            "G1C-V003",
+            "VERSION",
+            "LEGACY_LIBRARY_H0G0",
+            "G1U_CONS2",
+            "U",
+            0,
+            "INVALID",
+            "",
+            None,
+        ],
+        [
+            "G1C-V004",
+            "VERSION",
+            "LEGACY_LIBRARY_H3G3_CONTENT_S1",
+            "G1U_CONS2_COST2",
+            "T",
+            2,
+            "INVALID",
+            "",
+            None,
+        ],
+        [
+            "G1C-V005",
+            "VERSION",
+            "LEGACY_LIBRARY_H3G3_CONTENT_S1_JOBS_R1K1",
+            "G1U_ONLY",
+            "U",
+            3,
+            "UNSUPPORTED",
+            "",
+            None,
+        ],
+        [
+            "G1C-V006",
+            "VERSION",
+            "LEGACY_LIBRARY_H3G3",
+            "G1U_CONS2",
+            "T",
+            3,
+            "UNSUPPORTED",
+            "",
+            None,
+        ],
+        [
+            "G1C-V007",
+            "VERSION",
+            "LEGACY_LIBRARY_H3G0",
+            "G1U_CONS2_COST1",
+            "U",
+            2,
+            "INVALID",
+            "",
+            None,
+        ],
+        [
+            "G1C-V008",
+            "VERSION",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S0",
+            "G1U_CONS2_COST1",
+            "T",
+            3,
+            "UNSUPPORTED",
+            "",
+            None,
+        ],
+        [
+            "G1C-V009",
+            "VERSION",
+            "LEGACY_LIBRARY_H3G0_CONTENT_S1",
+            "G1U_CONS2",
+            "U",
+            0,
+            "INVALID",
+            "",
+            None,
+        ],
+        [
+            "G1C-V010",
+            "VERSION",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S1_JOBS_R1K0",
+            "G1U_CONS2",
+            "T",
+            2,
+            "INVALID",
+            "",
+            None,
+        ],
+        [
+            "G1C-V011",
+            "VERSION",
+            "LEGACY_LIBRARY_H3G0_CONTENT_S1_JOBS_R1K1",
+            "G1U_CONS2_COST2",
+            "U",
+            0,
+            "INVALID",
+            "",
+            None,
+        ],
+        [
+            "G1C-V012",
+            "VERSION",
+            None,
+            "G1U_CONS2_COST2",
+            "U",
+            3,
+            "UNSUPPORTED",
+            "",
+            None,
+        ],
+        [
+            "G1C-A001",
+            "VARIANT",
+            None,
+            "G1U_ONLY",
+            "U",
+            0,
+            "INVALID",
+            "gr-mixed",
+            "security.grants_legacy",
+        ],
+        [
+            "G1C-A002",
+            "VARIANT",
+            "LEGACY_LIBRARY_H0G0",
+            "G1U_CONS2",
+            "U",
+            1,
+            "INVALID",
+            "gr-mixed",
+            "security.grants_legacy",
+        ],
+        [
+            "G1C-A003",
+            "VARIANT",
+            None,
+            "G1U_ONLY",
+            "U",
+            0,
+            "INVALID",
+            "gr-pk-order",
+            "security.grants_legacy",
+        ],
+        [
+            "G1C-A004",
+            "VARIANT",
+            None,
+            "G1U_ONLY",
+            "U",
+            0,
+            "INVALID",
+            "trio-collate",
+            "security.consent.legacy",
+        ],
+        [
+            "G1C-A005",
+            "VARIANT",
+            "LEGACY_LIBRARY_H3G3_CONTENT_S1",
+            "G1U_CONS2",
+            "U",
+            1,
+            "INVALID",
+            "content-type",
+            "content.core",
+        ],
+        [
+            "G1C-G001",
+            "GRAMMAR",
+            None,
+            "G1U_ONLY",
+            "U",
+            0,
+            "NONE",
+            "trio-untyped",
+            None,
+        ],
+        [
+            "G1C-G002",
+            "GRAMMAR",
+            None,
+            "G1U_ONLY",
+            "U",
+            0,
+            "NONE",
+            "gr-untyped-constraint",
+            None,
+        ],
+        [
+            "G1C-G003",
+            "GRAMMAR",
+            "LEGACY_LIBRARY_H0G0",
+            "G1U_ONLY",
+            "T",
+            1,
+            "NONE",
+            "library-untyped",
+            None,
+        ],
+        [
+            "G1C-G004",
+            "GRAMMAR",
+            None,
+            "G1U_ONLY",
+            "U",
+            0,
+            "KNOWN_LEGACY",
+            "gr-quoted-name",
+            None,
+        ],
+        [
+            "G1C-M001",
+            "MATCH",
+            None,
+            "G1U_COST1",
+            "U",
+            0,
+            "NONE",
+            "",
+            None,
+        ],
+        [
+            "G1C-M002",
+            "MATCH",
+            None,
+            "G1U_COST2",
+            "U",
+            1,
+            "NONE",
+            "",
+            None,
+        ],
+        [
+            "G1C-M003",
+            "MATCH",
+            "LEGACY_LIBRARY_H3G3",
+            "G1U_COST1",
+            "T",
+            1,
+            "NONE",
+            "",
+            None,
+        ],
+        [
+            "G1C-M004",
+            "MATCH",
+            "LEGACY_LIBRARY_H3G3_CONTENT_S1_JOBS_R1K1",
+            "G1U_COST2",
+            "U",
+            1,
+            "NONE",
+            "",
+            None,
+        ],
+        [
+            "G1C-M005",
+            "MATCH",
+            "LEGACY_LIBRARY_H0G0",
+            "G1U_COST2",
+            "T",
+            2,
+            "NONE",
+            "",
+            None,
+        ],
+        [
+            "G1C-M006",
+            "MATCH",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S1",
+            "G1U_COST1",
+            "U",
+            3,
+            "NONE",
+            "",
+            None,
+        ],
+        [
+            "G1C-M007",
+            "MATCH",
+            "LEGACY_LIBRARY_H3G0_CONTENT_S1",
+            "G1U_COST2",
+            "T",
+            0,
+            "NONE",
+            "",
+            None,
+        ],
+        [
+            "G1C-M008",
+            "MATCH",
+            "LEGACY_LIBRARY_H0G0_CONTENT_S0_JOBS_R1K0",
+            "G1U_COST1",
+            "T",
+            2,
+            "NONE",
+            "",
+            None,
+        ],
+        [
+            "G1C-M009",
+            "MATCH",
+            None,
+            "G1U_COST2",
+            "T",
+            3,
+            "NONE",
+            "",
+            None,
+        ],
+        [
+            "G1C-M010",
+            "MATCH",
+            "LEGACY_LIBRARY_H3G3",
+            "G1U_CONS2",
+            "U",
+            1,
+            "NONE",
+            "no-grants",
+            None,
+        ],
+        [
+            "G1C-M011",
+            "MATCH",
+            "LEGACY_LIBRARY_H3G3",
+            "G1U_CONS2",
+            "T",
+            1,
+            "NONE",
+            "lj-jobs",
+            None,
+        ],
+        [
+            "G1C-M012",
+            "MATCH",
+            "LEGACY_LIBRARY_H0G0",
+            "G1U_ONLY",
+            "U",
+            1,
+            "NONE",
+            "grants-only",
+            None,
+        ],
+        [
+            "G1C-M013",
+            "MATCH",
+            "LEGACY_LIBRARY_H3G3",
+            "G1U_CONS2",
+            "U",
+            2,
+            "NONE",
+            "management",
+            None,
+        ],
+        [
+            "G1C-M014",
+            "MATCH",
+            "LEGACY_LIBRARY_H3G3",
+            "G1U_ONLY",
+            "U",
+            1,
+            "NONE",
+            "drop-trigger",
+            None,
+        ],
+        [
+            "G1C-Q001",
+            "QUOTA",
+            "LEGACY_LIBRARY_H3G3_CONTENT_S1",
+            "G1U_CONS2_COST2",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "quota-R",
+            None,
+        ],
+        [
+            "G1C-Q002",
+            "QUOTA",
+            "LEGACY_LIBRARY_H3G3_CONTENT_S1",
+            "G1U_CONS2_COST2",
+            "T",
+            1,
+            "INDETERMINATE",
+            "quota-R-1",
+            None,
+        ],
+        [
+            "G1C-O001",
+            "OLDGRANT",
+            None,
+            "G1U_CONS2",
+            "U",
+            0,
+            "KNOWN_LEGACY",
+            "grant-rows",
+            None,
+        ],
+        [
+            "G1C-O002",
+            "OLDGRANT",
+            "LEGACY_LIBRARY_H3G3_CONTENT_S1_JOBS_R1K1",
+            "G1U_CONS2_COST2",
+            "T",
+            1,
+            "KNOWN_LEGACY",
+            "grant-rows",
+            None,
+        ],
+    ],
+}
+_G1C_AM8 = {
+    "PRIVATE-GU014": {
+        "expected": "KNOWN_LEGACY",
+        "projected": True,
+        "d22": [
+            "SELECT count(*) FROM main.sqlite_schema",
+            "PRAGMA main.schema_version",
+            "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+            "PRAGMA main.table_list",
+            'PRAGMA main.table_xinfo("security_execution")',
+            'PRAGMA main.index_list("security_execution")',
+            'PRAGMA main.table_xinfo("security_grants")',
+            'PRAGMA main.index_list("security_grants")',
+            'PRAGMA main.index_xinfo("sqlite_autoindex_security_grants_1")',
+            'PRAGMA main.table_xinfo("security_local_endpoints")',
+            'PRAGMA main.index_list("security_local_endpoints")',
+            'PRAGMA main.index_xinfo("sqlite_autoindex_security_local_endpoints_1")',
+            'PRAGMA main.table_xinfo("security_sessions")',
+            'PRAGMA main.index_list("security_sessions")',
+            'PRAGMA main.index_xinfo("sqlite_autoindex_security_sessions_1")',
+            "PRAGMA main.schema_version",
+        ],
+        "inventory2": [
+            "PRAGMA main.schema_version",
+            "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+            "PRAGMA main.table_list",
+            'PRAGMA main.table_xinfo("security_execution")',
+            'PRAGMA main.index_list("security_execution")',
+            'PRAGMA main.table_xinfo("security_grants")',
+            'PRAGMA main.index_list("security_grants")',
+            'PRAGMA main.index_xinfo("sqlite_autoindex_security_grants_1")',
+            'PRAGMA main.table_xinfo("security_local_endpoints")',
+            'PRAGMA main.index_list("security_local_endpoints")',
+            'PRAGMA main.index_xinfo("sqlite_autoindex_security_local_endpoints_1")',
+            'PRAGMA main.table_xinfo("security_sessions")',
+            'PRAGMA main.index_list("security_sessions")',
+            'PRAGMA main.index_xinfo("sqlite_autoindex_security_sessions_1")',
+            "PRAGMA main.schema_version",
+        ],
+        "shape": [
+            "PRAGMA main.schema_version",
+            "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+            'PRAGMA main.table_xinfo("security_execution")',
+            'PRAGMA main.foreign_key_list("security_execution")',
+            'PRAGMA main.index_list("security_execution")',
+            'PRAGMA main.table_xinfo("security_local_endpoints")',
+            'PRAGMA main.foreign_key_list("security_local_endpoints")',
+            'PRAGMA main.index_list("security_local_endpoints")',
+            'PRAGMA main.index_xinfo("sqlite_autoindex_security_local_endpoints_1")',
+            'PRAGMA main.table_xinfo("security_sessions")',
+            'PRAGMA main.foreign_key_list("security_sessions")',
+            'PRAGMA main.index_list("security_sessions")',
+            'PRAGMA main.index_xinfo("sqlite_autoindex_security_sessions_1")',
+            "PRAGMA main.schema_version",
+            "PRAGMA main.schema_version",
+            "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+            'PRAGMA main.table_xinfo("security_grants")',
+            'PRAGMA main.foreign_key_list("security_grants")',
+            'PRAGMA main.index_list("security_grants")',
+            'PRAGMA main.index_xinfo("sqlite_autoindex_security_grants_1")',
+            "PRAGMA main.schema_version",
+        ],
+        "version": [
+            "PRAGMA main.user_version",
+        ],
+        "names": [
+            "security.consent.legacy",
+            "security.grants_legacy",
+        ],
+        "dto": {
+            "kind": "KNOWN_LEGACY",
+            "reason": "MIGRATION_REQUIRED",
+            "physical_version": 0,
+            "profile_id": "LEGACY_SECURITY_G1U_UNTYPED_ONLY",
+            "components": [
+                {
+                    "name": "security.consent.legacy",
+                    "version": 1,
+                    "fingerprint": "recoryn-shape-v1:3510b4e79e42aca1c3c58cd517b3a0894bf0bb3eb2feff9cf6ad1dac114794f0",
+                },
+                {
+                    "name": "security.grants_legacy",
+                    "version": 1,
+                    "fingerprint": "recoryn-shape-v1:7c59f8580cf34879f134570171511b6b888adffaea82ba42d6e2811c6027dfc8",
+                },
+            ],
+            "pointer": {
+                "kind": "ABSENT",
+            },
+        },
+    },
+    "PRIVATE-GU017": {
+        "expected": "KNOWN_LEGACY",
+        "projected": True,
+        "d22": [
+            "SELECT count(*) FROM main.sqlite_schema",
+            "PRAGMA main.schema_version",
+            "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+            "PRAGMA main.table_list",
+            'PRAGMA main.table_xinfo("chunks")',
+            'PRAGMA main.index_list("chunks")',
+            'PRAGMA main.index_xinfo("sqlite_autoindex_chunks_1")',
+            'PRAGMA main.index_xinfo("sqlite_autoindex_chunks_2")',
+            'PRAGMA main.table_xinfo("deleted_sessions")',
+            'PRAGMA main.index_list("deleted_sessions")',
+            'PRAGMA main.index_xinfo("sqlite_autoindex_deleted_sessions_1")',
+            'PRAGMA main.table_xinfo("security_execution")',
+            'PRAGMA main.index_list("security_execution")',
+            'PRAGMA main.table_xinfo("security_grants")',
+            'PRAGMA main.index_list("security_grants")',
+            'PRAGMA main.index_xinfo("sqlite_autoindex_security_grants_1")',
+            'PRAGMA main.table_xinfo("security_local_endpoints")',
+            'PRAGMA main.index_list("security_local_endpoints")',
+            'PRAGMA main.index_xinfo("sqlite_autoindex_security_local_endpoints_1")',
+            'PRAGMA main.table_xinfo("security_sessions")',
+            'PRAGMA main.index_list("security_sessions")',
+            'PRAGMA main.index_xinfo("sqlite_autoindex_security_sessions_1")',
+            'PRAGMA main.table_xinfo("sessions")',
+            'PRAGMA main.index_list("sessions")',
+            'PRAGMA main.index_xinfo("sqlite_autoindex_sessions_1")',
+            'PRAGMA main.table_xinfo("storage_events")',
+            'PRAGMA main.index_list("storage_events")',
+            "PRAGMA main.schema_version",
+        ],
+        "inventory2": [
+            "PRAGMA main.schema_version",
+            "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+            "PRAGMA main.table_list",
+            'PRAGMA main.table_xinfo("chunks")',
+            'PRAGMA main.index_list("chunks")',
+            'PRAGMA main.index_xinfo("sqlite_autoindex_chunks_1")',
+            'PRAGMA main.index_xinfo("sqlite_autoindex_chunks_2")',
+            'PRAGMA main.table_xinfo("deleted_sessions")',
+            'PRAGMA main.index_list("deleted_sessions")',
+            'PRAGMA main.index_xinfo("sqlite_autoindex_deleted_sessions_1")',
+            'PRAGMA main.table_xinfo("security_execution")',
+            'PRAGMA main.index_list("security_execution")',
+            'PRAGMA main.table_xinfo("security_grants")',
+            'PRAGMA main.index_list("security_grants")',
+            'PRAGMA main.index_xinfo("sqlite_autoindex_security_grants_1")',
+            'PRAGMA main.table_xinfo("security_local_endpoints")',
+            'PRAGMA main.index_list("security_local_endpoints")',
+            'PRAGMA main.index_xinfo("sqlite_autoindex_security_local_endpoints_1")',
+            'PRAGMA main.table_xinfo("security_sessions")',
+            'PRAGMA main.index_list("security_sessions")',
+            'PRAGMA main.index_xinfo("sqlite_autoindex_security_sessions_1")',
+            'PRAGMA main.table_xinfo("sessions")',
+            'PRAGMA main.index_list("sessions")',
+            'PRAGMA main.index_xinfo("sqlite_autoindex_sessions_1")',
+            'PRAGMA main.table_xinfo("storage_events")',
+            'PRAGMA main.index_list("storage_events")',
+            "PRAGMA main.schema_version",
+        ],
+        "shape": [
+            "PRAGMA main.schema_version",
+            "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+            'PRAGMA main.table_xinfo("chunks")',
+            'PRAGMA main.foreign_key_list("chunks")',
+            'PRAGMA main.index_list("chunks")',
+            'PRAGMA main.index_xinfo("sqlite_autoindex_chunks_2")',
+            'PRAGMA main.index_xinfo("sqlite_autoindex_chunks_1")',
+            'PRAGMA main.table_xinfo("deleted_sessions")',
+            'PRAGMA main.foreign_key_list("deleted_sessions")',
+            'PRAGMA main.index_list("deleted_sessions")',
+            'PRAGMA main.index_xinfo("sqlite_autoindex_deleted_sessions_1")',
+            'PRAGMA main.table_xinfo("sessions")',
+            'PRAGMA main.foreign_key_list("sessions")',
+            'PRAGMA main.index_list("sessions")',
+            'PRAGMA main.index_xinfo("sqlite_autoindex_sessions_1")',
+            'PRAGMA main.table_xinfo("storage_events")',
+            'PRAGMA main.foreign_key_list("storage_events")',
+            'PRAGMA main.index_list("storage_events")',
+            "PRAGMA main.schema_version",
+            "PRAGMA main.schema_version",
+            "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+            'PRAGMA main.table_xinfo("security_execution")',
+            'PRAGMA main.foreign_key_list("security_execution")',
+            'PRAGMA main.index_list("security_execution")',
+            'PRAGMA main.table_xinfo("security_local_endpoints")',
+            'PRAGMA main.foreign_key_list("security_local_endpoints")',
+            'PRAGMA main.index_list("security_local_endpoints")',
+            'PRAGMA main.index_xinfo("sqlite_autoindex_security_local_endpoints_1")',
+            'PRAGMA main.table_xinfo("security_sessions")',
+            'PRAGMA main.foreign_key_list("security_sessions")',
+            'PRAGMA main.index_list("security_sessions")',
+            'PRAGMA main.index_xinfo("sqlite_autoindex_security_sessions_1")',
+            "PRAGMA main.schema_version",
+            "PRAGMA main.schema_version",
+            "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+            'PRAGMA main.table_xinfo("security_grants")',
+            'PRAGMA main.foreign_key_list("security_grants")',
+            'PRAGMA main.index_list("security_grants")',
+            'PRAGMA main.index_xinfo("sqlite_autoindex_security_grants_1")',
+            "PRAGMA main.schema_version",
+        ],
+        "version": [
+            "PRAGMA main.user_version",
+        ],
+        "names": [
+            "library.core",
+            "security.consent.legacy",
+            "security.grants_legacy",
+        ],
+        "dto": {
+            "kind": "KNOWN_LEGACY",
+            "reason": "MIGRATION_REQUIRED",
+            "physical_version": 1,
+            "profile_id": "LEGACY_LIBRARY_H0G0_SECURITY_G1U_TYPED_ONLY",
+            "components": [
+                {
+                    "name": "library.core",
+                    "version": 1,
+                    "fingerprint": "recoryn-shape-v1:582f0b08f997d875adecfb581a6f2c38de3056815c146f5d588f1e4d61ebda47",
+                },
+                {
+                    "name": "security.consent.legacy",
+                    "version": 1,
+                    "fingerprint": "recoryn-shape-v1:3510b4e79e42aca1c3c58cd517b3a0894bf0bb3eb2feff9cf6ad1dac114794f0",
+                },
+                {
+                    "name": "security.grants_legacy",
+                    "version": 1,
+                    "fingerprint": "recoryn-shape-v1:33ae4fbba32d45ccd075176e5444e9729cdf1a84d4d6fdcba6e8bba218664bc8",
+                },
+            ],
+            "pointer": {
+                "kind": "ABSENT",
+            },
+        },
+    },
+}
+_G1C_HAND_SHA256 = "a4bb456698d9375890630201b7bde45716a836276d0f65993f5087b0ced93d3b"
+_G1C_CASES = tuple(tuple(r) for r in _G1C_HAND["rows"])
+_G1C_MANAGEMENT_OBJECTS = (("recoryn_maintenance", "table"), ("recoryn_schema_components", "table"))
+
+
+def _g1c_fixed():
+    """Component name -> (version, fixed FP) from the sealed D27/D28 hand components."""
+    return {c[0]: (c[1], c[2]) for c in _D27_HAND["components"] + _D28_HAND["components"]}
+
+
+def _g1c_component_objects():
+    found = {c[0]: [tuple(o) for o in c[3]] for c in _D27_HAND["components"]}
+    found.update({c[0]: [tuple(o) for o in c[3]] for c in _D28_HAND["components"]})
+    found["g09.management"] = list(_G1C_MANAGEMENT_OBJECTS)
+    return found
+
+
+def _g1c_names(row):
+    _id, _family, library, security, _variant, _physical, _expected, label, _stop = row
+    names = []
+    if library is not None:
+        profiles = {p[0]: p[1] for p in _D27_HAND["profiles18"] + _D27_HAND["profiles4"]}
+        names += profiles[library]
+    names += _G1C_HAND["security"][security][1]
+    if label == "no-grants":
+        names.remove("security.grants_legacy")
+    if label == "grants-only":
+        names.remove("security.consent.legacy")
+    if label == "lj-jobs":
+        names += ["jobs.checkpoints", "jobs.core", "jobs.receipts"]
+    if label == "management":
+        names.append("g09.management")
+    return sorted(names)
+
+
+def _g1c_logical(names, label):
+    objects = _g1c_component_objects()
+    logical = {o for name in names for o in objects[name]}
+    if label == "drop-trigger":
+        logical.remove(("storage_catalog_delete", "trigger"))
+    return sorted(logical)
+
+
+def _g1c_inventory(names, label):
+    """Hand inventory read rule: tables (and engine tables) by name, each with its indexes."""
+    tables = {o[0] for o in _g1c_logical(names, label) if o[1] == "table"}
+    for name in names:
+        tables |= set(_G1C_HAND["autoincrement_tables"].get(name, ()))
+    sql = [
+        "PRAGMA main.schema_version",
+        "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+        "PRAGMA main.table_list",
+    ]
+    for table in sorted(tables):
+        sql += [
+            'PRAGMA main.table_xinfo("' + table + '")',
+            'PRAGMA main.index_list("' + table + '")',
+        ]
+        sql += ['PRAGMA main.index_xinfo("' + index + '")' for index in _G1C_HAND["indexes"][table]]
+    return sql + ["PRAGMA main.schema_version"]
+
+
+def _g1c_profile_id(row):
+    _id, _family, library, security, variant, _physical, _expected, label, _stop = row
+    suffix = _G1C_HAND["security"][security][0]
+    tail = "SECURITY_G1U_" + ("UNTYPED_" if variant == "U" else "TYPED_") + suffix
+    return ("LEGACY_" if library is None else library + "_") + tail
+
+
+def _g1c_expect(row):
+    """The hand expectation of one row: four phase traces and, when KNOWN_LEGACY, the DTO."""
+    _id, family, _library, _security, variant, physical, expected, label, stop = row
+    names = _g1c_names(row)
+    inventory = _g1c_inventory(names, label)
+    reaches_shape = expected not in ("NONE",)
+    programs = {**_D27_HAND["shape"], **_D28_HAND["shape"]}
+    shape = []
+    if reaches_shape:
+        for name in names:
+            shape += programs[name]
+            if name == stop:
+                break
+    version = ["PRAGMA main.user_version"] if reaches_shape and stop is None else []
+    if label == "quota-R-1":
+        version = []
+    result = {
+        "d22": ["SELECT count(*) FROM main.sqlite_schema", *inventory],
+        "inventory2": inventory,
+        "shape": shape,
+        "version": version,
+        "names": names,
+        "logical": _g1c_logical(names, label),
+        "dto": None,
+    }
+    if expected == "KNOWN_LEGACY":
+        fixed = _g1c_fixed()
+        components = []
+        for name in names:
+            version_number, fingerprint = fixed[name]
+            if name == "security.grants_legacy" and variant == "U":
+                fingerprint = _G1C_HAND["untyped_fp"]
+            components.append({"name": name, "version": version_number, "fingerprint": fingerprint})
+        result["dto"] = {
+            "kind": "KNOWN_LEGACY",
+            "reason": "MIGRATION_REQUIRED",
+            "physical_version": physical,
+            "profile_id": _g1c_profile_id(row),
+            "components": tuple(components),
+            "pointer": {"kind": "ABSENT"},
+        }
+    return result
+
+
+def _g1c_quota(names):
+    """Hand shape usage of the QUOTA composite from the sealed D27 and D28 quota details: every
+    per-table PRAGMA keeps its cost; a sqlite_schema read sees both parts of the one file."""
+    d27, d28 = _D27_HAND["quota"]["details"], _D28_HAND["quota"]["details"]
+    schema_sql = "SELECT type,name,tbl_name,sql FROM main.sqlite_schema"
+    costs = {}
+    for detail in d27 + d28:
+        if detail["SQL"] != schema_sql:
+            key = (detail["rows_count"], detail["header_UTF8"], detail["cell_UTF8"])
+            costs.setdefault(detail["SQL"], set()).add(key)
+    assert all(len(v) == 1 for v in costs.values()), "G1C_QUOTA_SINGLE_COST"
+    both = [d for d in d27 + d28 if d["SQL"] == schema_sql]
+    assert len({(d["rows_count"], d["cell_UTF8"]) for d in both if d in d27}) == 1
+    assert len({(d["rows_count"], d["cell_UTF8"]) for d in both if d in d28}) == 1
+    schema = (
+        next(d for d in d27 if d["SQL"] == schema_sql)["rows_count"]
+        + next(d for d in d28 if d["SQL"] == schema_sql)["rows_count"],
+        19,
+        next(d for d in d27 if d["SQL"] == schema_sql)["cell_UTF8"]
+        + next(d for d in d28 if d["SQL"] == schema_sql)["cell_UTF8"],
+    )
+    programs = {**_D27_HAND["shape"], **_D28_HAND["shape"]}
+    rows = text = 0
+    details = []
+    for name in names:
+        for sql in programs[name]:
+            cost = schema if sql == schema_sql else next(iter(costs[sql]))
+            rows, text = rows + cost[0], text + cost[1] + cost[2]
+            details.append((sql, cost))
+    return rows, text, details
+
+
+def _g1c_ddl(name, variant, label):
+    if name == "security.consent.legacy":
+        text = _D28_HAND["legacy_DDL"][name]
+    elif name == "security.grants_legacy":
+        text = _D28_HAND["UNTYPED_GR_DDL"] if variant == "U" else _D28_HAND["legacy_DDL"][name]
+    else:
+        text = _DDL[name]
+    mutation = _G1C_HAND["mutations"].get(label)
+    if mutation is not None and mutation[0] == name:
+        assert text.count(mutation[1]) == 1, "G1C_SINGLE_MUTATION_SITE"
+        text = text.replace(mutation[1], mutation[2], 1)
+    return text
+
+
+def _g1c_quota_build(native, tmp_path):
+    """D28 quota fixture (typed COST2 G1U, real stores) plus the D27 quota library texts."""
+    quota_row = next(r for r in _D28_CASES if r[4] == "quota-R")
+    _d28_prepare(native, quota_row)
+    library_rows = _D27_HAND["quota"]["details"][1]["rows"]
+    kinds = ("table", "index", "trigger")
+    for kind in kinds:
+        for row_kind, _name, _owner, sql in sorted(
+            library_rows, key=lambda r: (r[1] != "sessions", r[1])
+        ):
+            if row_kind == kind and sql is not None:
+                native.execute(sql).close()
+
+
+def _g1c_build(native, row, tmp_path):
+    _id, family, _library, _security, variant, physical, _expected, label, _stop = row
+    names = _g1c_names(row)
+    native.execute("PRAGMA foreign_keys=OFF").close()
+    if family == "QUOTA":
+        _g1c_quota_build(native, tmp_path)
+    else:
+        assert not _d24_schema_rows(native)
+        order = [n for n in names if n == "library.core"] + [
+            n for n in names if n != "library.core"
+        ]
+        for name in order:
+            native.executescript(_g1c_ddl(name, variant, label))
+    if label == "drop-trigger":
+        native.execute('DROP TRIGGER "storage_catalog_delete"').close()
+    if label == "grant-rows":
+        native.executemany(
+            "INSERT INTO security_grants VALUES(?,?,?,?,?,?,?,?)",
+            [("p" + str(i), "e", "d", "g" + str(i), "gen", 1, 9.0, 1) for i in range(3)],
+        ).close()
+        native.executemany(
+            "INSERT INTO security_grants_v2 VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            [
+                (
+                    "p" + str(i),
+                    "e",
+                    "c",
+                    "d",
+                    "library",
+                    "",
+                    1,
+                    "v" + str(i),
+                    "gen",
+                    0,
+                    1.0,
+                    2.0,
+                    1,
+                    None,
+                )
+                for i in range(2)
+            ],
+        ).close()
+    native.execute("PRAGMA user_version=" + str(physical)).close()
+    after = _d24_schema_rows(native)
+    logical = sorted((n, r[0]) for n, r in after.items() if not n.startswith("sqlite_"))
+    assert logical == sorted(_g1c_expect(row)["logical"]), "G1C_PREPARED_LOGICAL"
+    return {"logical": logical, "names": names}
+
+
+@pytest.mark.parametrize("row", _G1C_CASES, ids=[r[0] for r in _G1C_CASES])
+def test_private_g1u_cls(row, monkeypatch, request, tmp_path):
+    identifier, family, library, security, variant, physical, expected, label, stop = row
+    if family == "QUOTA":
+        database, _ = _d28_database(tmp_path, "quota-R")
+    else:
+        database = tmp_path / "g1c.sqlite"
+    hand = _g1c_expect(row)
+    state = {
+        "phase": "entry",
+        "case_label": label,
+        "d25_label": label,
+        "label": "",
+        "E": None,
+        "close_error": sqlite3.OperationalError("G1C_CLOSE"),
+        "executed": [],
+        "prefix": [],
+        "cursors": [],
+        "stamps": {},
+        "raised": [],
+        "reads": [],
+        "validations": [],
+        "inventories": [],
+        "legacy_shapes": [],
+        "d22_calls": 0,
+    }
+    native = sqlite3.connect(database, isolation_level=None)
+    io_events, writes = [], []
+    log = {"ID": identifier, "family": family}
+    try:
+        log["preparation"] = _g1c_build(native, row, tmp_path)
+        before_grants = None
+        if label == "grant-rows":
+            before_grants = native.execute("SELECT * FROM security_grants ORDER BY 1").fetchall()
+        native.row_factory, native.text_factory = sqlite3.Row, str
+        native.execute("BEGIN").close()
+        changes = native.total_changes
+        connection = _D23Connection(native, state)
+        budgets = [s._InventoryReadBudget(1000000, 1000000) for _ in range(5)]
+        quota = None
+        if family == "QUOTA":
+            quota = _g1c_quota(hand["names"])
+            limit = quota[0] - (1 if label == "quota-R-1" else 0)
+            budgets[2] = s._InventoryReadBudget(limit, 1000000)
+        real_read = s._inventory_read_rows
+        real_d22, real_inventory, real_shape = (
+            s._inspect_schema_facts,
+            s._collect_supplied_inventory,
+            s._component_shape_wire_read,
+        )
+
+        def record(fn, *args, **kwargs):
+            try:
+                return fn(*args, **kwargs)
+            except Exception as actual:
+                state["raised"].append(actual)
+                raise
+
+        def read(c, sql, header, b, usage):
+            if state["phase"] == "legacy":
+                state["phase"] = "version"
+            event = {"phase": state["phase"], "sql": sql, "usage_ref": usage}
+            state["reads"].append(event)
+            try:
+                answer = record(real_read, c, sql, header, b, usage)
+                event["rows"] = len(answer[1])
+                event["header_UTF8"] = sum(len(v.encode("utf8")) for v in answer[0])
+                event["cell_UTF8"] = sum(
+                    len(v.encode("utf8")) for r in answer[1] for v in r if type(v) is str
+                )
+                return answer
+            finally:
+                event["after"] = list(usage)
+
+        def d22(*args):
+            state["d22_calls"] += 1
+            state["phase"] = "d22"
+            try:
+                answer = record(real_d22, *args)
+                state["d22_result"] = answer
+                return answer
+            finally:
+                state["phase"] = "legacy"
+
+        def inventory(*args):
+            phase = "d22" if state["phase"] == "d22" else "inventory2"
+            state["phase"] = phase
+            event = {"phase": phase}
+            state["inventories"].append(event)
+            try:
+                answer = record(real_inventory, *args)
+                event["projected"] = answer is not None
+                event["logical"] = None if answer is None else answer.logical_objects
+                return answer
+            finally:
+                state["phase"] = "d22" if phase == "d22" else "legacy"
+
+        def shape(c, model, **kwargs):
+            previous_phase = state["phase"]
+            state["phase"] = "shape"
+            event = {"component": model["component"]}
+            state["legacy_shapes"].append(event)
+            try:
+                wire = record(real_shape, c, model, **kwargs)
+                event["fingerprint"] = "recoryn-shape-v1:" + hashlib.sha256(wire).hexdigest()
+                return wire
+            finally:
+                state["phase"] = previous_phase
+
+        forbidden = {
+            sqlite3.SQLITE_INSERT,
+            sqlite3.SQLITE_UPDATE,
+            sqlite3.SQLITE_DELETE,
+            sqlite3.SQLITE_CREATE_TABLE,
+            sqlite3.SQLITE_CREATE_INDEX,
+            sqlite3.SQLITE_CREATE_TRIGGER,
+            sqlite3.SQLITE_DROP_TABLE,
+            sqlite3.SQLITE_DROP_INDEX,
+            sqlite3.SQLITE_DROP_TRIGGER,
+            sqlite3.SQLITE_ALTER_TABLE,
+            sqlite3.SQLITE_TRANSACTION,
+            sqlite3.SQLITE_ATTACH,
+        }
+
+        def authorize(action, a, b, db, source):
+            if action in forbidden or (
+                action == sqlite3.SQLITE_PRAGMA and a == "user_version" and b is not None
+            ):
+                writes.append((action, a, b))
+                return sqlite3.SQLITE_DENY
+            if action == sqlite3.SQLITE_READ and a in {"security_grants", "security_grants_v2"}:
+                writes.append(("GRANT_ROW_READ", a, b))  # R6: the classifier reads no grant row
+            return sqlite3.SQLITE_OK
+
+        native.set_authorizer(authorize)
+        with monkeypatch.context() as patch:
+            patch.setattr(s, "_inventory_read_rows", read)
+            patch.setattr(s, "_inspect_schema_facts", d22)
+            patch.setattr(s, "_collect_supplied_inventory", inventory)
+            patch.setattr(s, "_component_shape_wire_read", shape)
+            with _management_no_io(io_events):
+                result, error = _wire_capture(
+                    lambda: s._inspect_schema_with_legacy_jobs(connection, *budgets)
+                )
+        for phase in ("d22", "inventory2", "shape", "version"):
+            assert [sql for part, sql in state["executed"] if part == phase] == hand[phase], (
+                "G1C_HAND_PHASE:" + phase
+            )
+        assert state["d22_calls"] == 1 and state["d22_result"] is None
+        reason = {
+            "KNOWN_LEGACY": "MIGRATION_REQUIRED",
+            "INVALID": "SCHEMA_COMPONENT_MISMATCH",
+            "UNSUPPORTED": "UNSUPPORTED_SCHEMA",
+            "INDETERMINATE": "SCHEMA_INSPECTION_UNAVAILABLE",
+        }
+        if expected == "NONE":
+            assert result is error is None
+        else:
+            assert error is None and type(result) is s._SchemaInspectionFacts
+            assert (result.kind, result.reason) == (expected, reason[expected])
+            if expected == "KNOWN_LEGACY":
+                assert dataclasses.asdict(result) == hand["dto"]
+                assert type(result.pointer) is s.AbsentPointer
+            else:
+                assert result.physical_version is result.profile_id is result.pointer is None
+                assert result.components == ()
+        projected = label not in {"trio-untyped", "gr-untyped-constraint", "library-untyped"}
+        assert len(state["inventories"]) == 2
+        assert all(v["projected"] == projected for v in state["inventories"])
+        if projected:
+            for v in state["inventories"]:
+                assert sorted(tuple(o) for o in v["logical"]) == [
+                    tuple(o) for o in log["preparation"]["logical"]
+                ]
+        names = hand["names"]
+        read_names = [e["component"] for e in state["legacy_shapes"]]
+        if expected == "NONE":
+            assert not read_names
+        else:
+            stop_at = names.index(stop) + 1 if stop else len(names)
+            assert read_names == names[:stop_at]  # name order; security.grants_legacy once
+            assert read_names.count("security.grants_legacy") <= 1
+        fixed = _g1c_fixed()
+        for event in state["legacy_shapes"]:
+            if "fingerprint" not in event:
+                continue
+            wanted = fixed[event["component"]][1]
+            if event["component"] == "security.grants_legacy" and variant == "U":
+                wanted = _G1C_HAND["untyped_fp"]
+            assert (event["fingerprint"] != wanted) == (event["component"] == stop)
+        if family == "QUOTA":
+            limit_rows, limit_text, details = quota
+            shape_reads = [r for r in state["reads"] if r["phase"] == "shape"]
+            assert [r["sql"] for r in shape_reads] == [d[0] for d in details]
+            for event, (_, cost) in zip(shape_reads, details, strict=True):
+                if "rows" in event:
+                    assert (event["rows"], event["header_UTF8"], event["cell_UTF8"]) == cost
+            assert shape_reads[-1]["after"] == (
+                [limit_rows - 1, limit_text] if label == "quota-R-1" else [limit_rows, limit_text]
+            ), "G1C_INDEPENDENT_CUMULATIVE_QUOTA"
+            if label == "quota-R-1":
+                actual = state["raised"][-1]
+                assert type(actual) is s._InventoryCollectionError and actual.args == ("LIMIT",)
+        if label == "gr-quoted-name":
+            golden = json.loads(
+                (Path(__file__).resolve().parents[1] / "fixtures/g09_schema_v1.json").read_bytes()
+            )
+            model = golden["legacy_variants"]["G1U"]["model"]["objects"][0]
+            for form in _G1C_HAND["quoted_forms"]:
+                ddl = _D28_HAND["UNTYPED_GR_DDL"].replace("security_grants(", form + "(", 1)
+                (described,) = s._objects(ddl)
+                assert described["name"] == "security_grants"
+                assert [list(c) for c in described["columns"]] == model["columns"]
+        if label == "grant-rows":
+            layout = next((k for k, v in _G1C_HAND["library"].items() if library in v), None)
+            family_name = security if layout is None else layout + "_" + security
+            policy = s._g1u_named_policy(family_name, physical)
+            assert policy is not None and policy.old_grant_transferred is False
+            native.set_authorizer(None)
+            after_grants = native.execute("SELECT * FROM security_grants ORDER BY 1").fetchall()
+            assert [tuple(r) for r in after_grants] == [tuple(r) for r in before_grants]
+        assert not io_events and not writes, "G1C_NO_IO_WRITE_OR_GRANT_READ"
+        assert native.total_changes == changes and native.in_transaction
+        assert all(c["close_attempt"] == 1 and c["closed"] for c in state["cursors"])
+        log.update(
+            phase_SQL={
+                phase: [sql for part, sql in state["executed"] if part == phase]
+                for phase in ("d22", "inventory2", "shape", "version")
+            },
+            result_kind=getattr(result, "kind", None),
+            profile_id=getattr(result, "profile_id", None),
+        )
+    finally:
+        for actual in state["raised"]:
+            actual.__traceback__ = None
+        native.set_authorizer(None)
+        native.rollback()
+        native.close()
+        request.node.user_properties.append(("g1c_case", json.dumps(log, sort_keys=True)))
+
+
+def _g1c_hand_wire():
+    body = {"hand": _G1C_HAND, "am8": _G1C_AM8}
+    return json.dumps(body, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode()
+
+
+def test_private_g1u_cls_literal_audit(request):
+    assert hashlib.sha256(_g1c_hand_wire()).hexdigest() == _G1C_HAND_SHA256
+    raw = (Path(__file__).resolve().parents[1] / "fixtures/g09_schema_v1.json").read_bytes()
+    assert (
+        hashlib.sha256(raw).hexdigest()
+        == "8b3611904a5db6371d2ebef831f7477a9cd8fa2c6b13ad55f0774417911dedbb"
+    )
+    golden = json.loads(raw)
+    g1u = golden["legacy_variants"]["G1U"]
+    # Variant twins (AM-G1U 1·3): the untyped FP is the golden one, the typed one is D28-AM0's.
+    assert g1u["expected_fingerprint"] == _G1C_HAND["untyped_fp"] == s._G1U_UNTYPED_GRANTS_FP
+    assert len(g1u["expected_wire_utf8"].encode("utf8")) == 652
+    assert all(column[1] == "" for column in g1u["model"]["objects"][0]["columns"])
+    typed = dict((c[0], c[2]) for c in _D28_HAND["components_legacy"])["security.grants_legacy"]
+    assert (
+        typed == "recoryn-shape-v1:33ae4fbba32d45ccd075176e5444e9729cdf1a84d4d6fdcba6e8bba218664bc8"
+    )
+    # The product profile tables against the hand rule (AM-G1U 4): 60 typed composites, 64 twins.
+    library = [lib for layout in ("L", "LC", "LJC") for lib in _G1C_HAND["library"][layout]]
+    assert len(library) == 15 and not _G1C_HAND["library"].get("LJ")
+    by_id = {p[0]: p for p in _D27_HAND["profiles18"] + _D27_HAND["profiles4"]}
+    security = [p for p in _D28_HAND["profiles4"]]
+    hand_profiles, hand_twins = [], {}
+    for typed_id, _, _ in security:
+        hand_twins[typed_id] = typed_id.replace("_G1U_TYPED_", "_G1U_UNTYPED_")
+    for lib in library:
+        for typed_id, security_names, _ in security:
+            composite = lib + "_" + typed_id.removeprefix("LEGACY_")
+            names = tuple(sorted(list(by_id[lib][1]) + list(security_names)))
+            hand_profiles.append((composite, names, tuple(by_id[lib][2])))
+            hand_twins[composite] = composite.replace("_G1U_TYPED_", "_G1U_UNTYPED_")
+    # The partitions are pairwise distinct (below), so the first-match order is immaterial.
+    assert sorted(s._G1U_CLS_PROFILES) == sorted(hand_profiles)
+    assert len(s._G1U_CLS_PROFILES) == len(hand_profiles) == 60
+    assert s._G1U_CLS_UNTYPED_TWIN == hand_twins
+    assert len(s._LEGACY_INSPECTION_PROFILES) == 26
+    new_ids = sorted({p[0] for p in hand_profiles} | set(hand_twins.values()))
+    assert len(new_ids) == 124
+    assert hashlib.sha256("\n".join(new_ids).encode()).hexdigest() == _G1C_HAND["new_ids_sha256"]
+    objects = _g1c_component_objects()
+    every = [p[1] for p in s._LEGACY_INSPECTION_PROFILES] + [p[1] for p in hand_profiles]
+    partitions = [frozenset(o for n in names for o in objects[n]) for names in every]
+    assert len(set(partitions)) == len(every) == 86  # one partition per typed profile
+    # Grammar (AM-G1U 2): bare-name columns only in the normalized table name security_grants.
+    for ddl in (
+        _D28_HAND["UNTYPED_GR_DDL"].replace("(provider, ", "(provider NOT NULL, ", 1),
+        "CREATE TABLE security_execution(id INTEGER PRIMARY KEY, generation)",
+        "CREATE TABLE sessions(session_id TEXT PRIMARY KEY, state)",
+    ):
+        _, refused = _wire_capture(lambda d=ddl: s._objects(d))
+        assert type(refused) is ValueError and refused.args == ("Unsupported component shape",)
+    (described,) = s._objects(_D28_HAND["UNTYPED_GR_DDL"])
+    assert [list(c) for c in described["columns"]] == g1u["model"]["objects"][0]["columns"]
+    # IR-01 (AM-G1U 2): file classification takes only the lower-case stored name. A whole file
+    # whose grants table differs in case is NONE for both variants, because the inventory
+    # projection keeps that spelling outside its `known` set (D18 region, unchanged).
+    for grants in (_D28_HAND["UNTYPED_GR_DDL"], _D28_HAND["legacy_DDL"]["security.grants_legacy"]):
+        probe = sqlite3.connect(":memory:", isolation_level=None)
+        try:
+            probe.executescript(_D28_HAND["legacy_DDL"]["security.consent.legacy"])
+            mixed = grants.replace(
+                "CREATE TABLE security_grants(", 'CREATE TABLE "Security_Grants"('
+            )
+            assert mixed != grants
+            probe.executescript(mixed)
+            budgets = [s._InventoryReadBudget(1000000, 1000000) for _ in range(5)]
+            assert s._inspect_schema_with_legacy_jobs(probe, *budgets) is None
+        finally:
+            probe.close()
+    # Public S1: the catalog FPs are unchanged and the identifier increment is still one name.
+    for name, component in golden["components"].items():
+        wire = expected_shape_wire(name, component["model"]["version"])
+        assert (
+            "recoryn-shape-v1:" + hashlib.sha256(wire).hexdigest()
+            == component["expected_fingerprint"]
+        )
+    import re
+
+    catalog_words = {
+        word.lower()
+        for _, ddl in s._CATALOG.values()
+        for word in re.findall("[A-Za-z_][A-Za-z0-9_]*", ddl)
+        if word.upper() not in s._KEYWORDS
+    }
+    assert set(s._IDENTIFIERS) - catalog_words == {"security_grants"}
+    # Policy (AM-G1U 5): the five overridden families, the other 25 untouched, no grant copied.
+    override = _G1C_HAND["policy_override"]
+    rule = _A1_HAND["G1U_RULE"]
+    for prefix, layout, versions in rule["layouts"]:
+        for config, suffix in rule["configs"]:
+            family = prefix + config
+            target = None if suffix is None else "F2_" + layout + suffix
+            effective = override.get(family, target)
+            for physical in versions:
+                policy = s._g1u_named_policy(family, physical)
+                assert policy.target_profile == effective
+                assert policy.old_grant_transferred is False
+    # Cleanup allow-list (AM-G1U 6): source minus target per supported new profile.
+    letters = {
+        "L": ["capture.health", "library.core", "storage.projection"],
+        "J": ["jobs.checkpoints", "jobs.core", "jobs.receipts"],
+        "C": ["content.core", "content.summary_requests"],
+        "CONS": ["security.consent"],
+        "COST1": ["security.cost.legacy"],
+        "COST2": ["security.cost", "security.cost.legacy"],
+    }
+    assert s._G1U_LEGACY_ONLY_COMPONENTS == frozenset(_G1C_HAND["cleanup"]["ONLY"])
+    family_of = {v[0]: k for k, v in _G1C_HAND["security"].items() if v[0] is not None}
+    suffix_of = dict(rule["configs"])
+    for profile_id, names, _ in hand_profiles:
+        layout = next(
+            k
+            for k, v in _G1C_HAND["library"].items()
+            if any(profile_id.startswith(lib + "_SECURITY_") for lib in v)
+        )
+        family = family_of[profile_id.split("_G1U_TYPED_")[1]]
+        target = override.get(layout + "_" + family, "F2_" + layout + suffix_of[family])
+        parts = target.removeprefix("F2_").split("_")
+        wanted = {"g09.management"}
+        for letter in parts[0]:
+            wanted |= set(letters[letter])
+        for part in parts[1:]:
+            wanted |= set(letters[part])
+        cleanup = set(names) - wanted
+        key = "ONLY" if family == "G1U_ONLY" else "CONS2"
+        assert cleanup == set(_G1C_HAND["cleanup"][key])
+        assert cleanup <= s._G1U_LEGACY_ONLY_COMPONENTS
+    # Hand inventory rule calibration on the sealed D28 rows that read a plain schema.
+    for d28 in _D28_CASES:
+        config = _D28_HAND["configs24"][d28[0]]
+        if config["shape_change"] is not None:
+            continue
+        tables = sorted({o[0] for o in config["logical"] if o[1] == "table"})
+        rebuilt = [
+            "PRAGMA main.schema_version",
+            "SELECT type,name,tbl_name,sql FROM main.sqlite_schema",
+            "PRAGMA main.table_list",
+        ]
+        for table in tables:
+            rebuilt += [
+                'PRAGMA main.table_xinfo("' + table + '")',
+                'PRAGMA main.index_list("' + table + '")',
+            ]
+            rebuilt += ['PRAGMA main.index_xinfo("' + i + '")' for i in _G1C_HAND["indexes"][table]]
+        rebuilt.append("PRAGMA main.schema_version")
+        assert _D28_HAND["prefix24"][d28[0]]["inventory2"] == rebuilt, d28[0]
+    # AM-G1U 8: GU014/GU017 keep their D28 d22/inventory2 bytes; shape/version/DTO are AM 8.
+    assert set(_G1C_AM8) == {"PRIVATE-GU014", "PRIVATE-GU017"}
+    for identifier, am8 in _G1C_AM8.items():
+        for phase in ("d22", "inventory2"):
+            assert am8[phase] == _D28_HAND["prefix24"][identifier][phase]
+    assert _D28_HAND_SHA256 == "51ec8942edb20eea36cf6ef2b5e7861d12db30f055ef6bcb8a8a271146aa8c18"
+    # Rows and nodes.
+    assert Counter(r[1] for r in _G1C_CASES) == {
+        "PASS": 128,
+        "VERSION": 12,
+        "VARIANT": 5,
+        "GRAMMAR": 4,
+        "MATCH": 14,
+        "QUOTA": 2,
+        "OLDGRANT": 2,
+    }
+    ids = [r[0] for r in _G1C_CASES]
+    assert len(ids) == len(set(ids)) == 167
+    nodes = {"tests/unit/test_schema_catalog.py::test_private_g1u_cls[" + i + "]" for i in ids} | {
+        "tests/unit/test_schema_catalog.py::test_private_g1u_cls_literal_audit"
+    }
+    chosen = [i for i in request.session.items if "::test_private_g1u_cls" in i.nodeid]
+    if len(chosen) > 1:
+        assert {i.nodeid for i in chosen} == nodes
+    assert not any(i.get_closest_marker("skip") or i.get_closest_marker("xfail") for i in chosen)

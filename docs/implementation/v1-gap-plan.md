@@ -392,3 +392,11 @@ Q5에 따라 legacy helper body 변경이 허용됐다. 바뀌는 곳은 legacy 
 r1 lint 실패, r2의 공개 S1 단언 누락, 영향 r1 감사 선택 오류는 원본으로 보존했다. r3는 fb6c500에서 같은 게이트를 통과했고, r4는 읽기 순서 감사 단언과 BASE 재결속만 더했다. 이 결과를 PASS로 소급하지 않는다.
 
 비작성자 제품 검토 R1(p9)은 CHANGES_REQUESTED S3 4였다. 제품 코드와 oracle은 수용됐고, 변이 10개 중 8개가 KILLED, 2개는 동치였다. S3 4건은 r5에서 고쳤다. r4 후보의 세 모듈 B 1112는 root가 LF·CRLF 각 1112 PASS로 실행했다. 다음은 문서 작성 시점에 아직 별도 gate다. r5 재확인, r5의 세 모듈 B 1112 LF/CRLF와 정확7 tree QA(root HEAVY), full·coverage7·wheel·실3.11·새CI·공개다. C05 지원은 별도 규범 결정 대상이며 D28 뒤에도 None이다. 보류된 P1의 G1U UNSUPPORTED 문구는 D28 뒤 재기준한다. 유형 지정 `security_grants`+CONS2 local3 None을 고정하는 행은 없다. 무타입 G1U, L 계열 G1U, cost-only, Library/security 동거, readonly-WAL/public inspector, 운영 연결/권위, 실사용자 업그레이드/자료, 전체 G09a/v1, 실장비 완료는 이 증분으로 선언하지 않는다.
+
+## G09a G1U-CLS: 무타입 G1U와 L/LC/LJC + G1U 분류
+
+main `f73b4a8a`(a-2a 포함)를 BASE로 삼는다. a-3 설계 r6 §8의 M-A2(판정 r6 "제안대로")와 G1U-ORDER-01을 따른다. golden `legacy_variants.G1U`의 무타입 G1U를 받고, L/LC/LJC + G1U 동거 파일을 library 쪽 명명형과 standalone G1U profile의 합성으로 분류한다. 새 profile은 124개(S 무타입 4, 합성 120)이고 기존 26행 표는 그대로다. LJ 계열은 library 쪽 명명형이 없어 분류 profile 0이다. 정책 5 family(`G1U_ONLY` → None, L 계열 `*_G1U_ONLY` → `F2_L*`)는 [g09 cases](../testing/g09-migration-backup-cases.md) G1U-CLS 절의 AM-G1U가 대체한다. KNOWN_LEGACY는 schema 사실일 뿐이며 이행, owner/ACK, 동의·금융·삭제 권위, old grant 승계를 주지 않는다.
+
+설계 r2와 구현 봉인(`build/g09a-g1u-cls/impl/seal.md`)이 코드 전에 고정됐다. 신규 168 node는 기능 167과 감사 1이고, formal 증분은 0이다. 기존 node는 GU014·GU017과 a-1 formal 01~04의 기대만 명시 대체하며 node 수는 늘지 않는다. D18 fixture는 재결속 기록 하나(네 값)만 바뀌고 좌표는 그대로다. 모두 설계 수이며, 세 모듈 B·변이·정확 tree QA는 HEAVY 슬롯 차례다.
+
+순서는 G1U-CLS 공개가 a-3 코드보다 먼저다. a-3p는 그 위에서 rebase하고, a-3 HELD_G1U 88행은 a-3 추록에서 G1U 합성 fixture로 되살린다. 보류 중인 public inspector(P1)는 그 뒤에 재기준한다.

@@ -2729,3 +2729,83 @@ G-P09a a-1(`schema.py`의 형식 판정)은 409의 줄 근거에 기대지 않�
 - **a-2a만 공개된 중간 상태:** 물리 2 Library의 캡처 durable 검사(`_coordination._durable_check`, a-2b 파일)는 거부된다. 물리 2 DB는 a-3 migration만 만든다.
 - **JobStore의 경로 동작 변경:** JobStore는 이제 UNC·`\\?\` 경로를 `SecurityError("UNSAFE_PATH")`로 거부한다(security `check_path`와 같은 규칙). Library는 그런 경로를 BASE대로 받는다. `check_path`의 `lstat` 기본 None은 BASE 동작이다(판정 r7).
 - **`inspect_current`의 이력 판정:** 손상된 삭제 이력은 QUARANTINED, 지금 읽을 수 없는 이력(OSError)은 그 library role의 INDETERMINATE / SCHEMA_INSPECTION_UNAVAILABLE이다. 진단 사본은 매 호출 뒤 지운다.
+
+## G09a G1U-CLS: 무타입 G1U와 L/LC/LJC + G1U 분류
+
+### G1U-CLS AM-G1U(규범 개정, append 전용)
+
+이 개정은 §2.2 명명형 단락(`:804`), G1U B안 단락(`:806`), §10.2 `G09a-X-G1U-01`~`07` 행, D26·D28 절, versioned golden `tests/fixtures/g09_schema_v1.json`을 고치지 않는다. 원문은 당시 판정 이력으로 남고, 아래가 유효 규칙을 더하거나 대체한다.
+
+1. **변형 key `G1U_UNTYPED8_FIRST3_PK` 지원.** golden `legacy_variants.G1U`의 손 모델·wire(652 B)·FP `recoryn-shape-v1:7c59f8580cf34879f134570171511b6b888adffaea82ba42d6e2811c6027dfc8`를 그대로 쓴다. component는 `security.grants_legacy` v1이고, D28-AM0 2항의 유형 지정 FP(`33ae4fbb…`)와 FP로만 구별한다. D28-AM0 1항의 "무타입은 지원하지 않는다"를 대체한다.
+2. **문법.** 정규화된 표 이름(소문자, 따옴표·`[]`·`` ` `` 제거)이 `security_grants`일 때만 이름 뒤 토큰이 0개인 열을 type `""`로 기술한다. 무타입 열 뒤의 열 제약, 다른 이름 표의 무타입 열은 지금처럼 거부한다.
+   - **파일 분류는 소문자로 저장된 이름 `security_grants`만 받는다.** 저장 이름의 대소문자가 다르면(예: `"Security_Grants"`) inventory 투영의 `known` 집합(`schema.py:3116-3118`, D18 좌표 구역, 이 개정에서 바꾸지 않음)이 원 표기를 남긴다. 그래서 그 파일은 무타입·유형 지정 모두 None이다(실패 쪽으로 닫힘).
+   - 문법 기술(`_objects`)은 대소문자·따옴표 표기를 모두 정규화한다. 이 차이는 의도된 것이다.
+3. **변형 선택.** 무타입·유형 지정 두 profile은 논리 객체 분할이 같다. component 읽기는 §2.2 검사 순서대로 profile tuple 이름순이며, `security.grants_legacy` 차례에 그 shape를 **한 번** 읽어 두 고정 FP 가운데 정확히 하나와 맞는 변형으로 정한다. 둘 다 아니면 INVALID/SCHEMA_COMPONENT_MISMATCH다. "observed FP를 expected 선택에 쓰지 않는다"의 예외는 이 한 쌍뿐이다. 두 기대는 모두 손 고정이고 읽기 수는 늘지 않는다.
+4. **새 profile 124.** S 무타입 `LEGACY_SECURITY_G1U_UNTYPED_{ONLY|CONS2_LOCAL4|CONS2_LOCAL4_COST1|CONS2_LOCAL4_COST2_META9}` 4개(물리 0/1)와, library 쪽 명명형 15(L 3·LC 4·LJC 8) × G1U family 4 × 변형 2의 합성 120개(물리 1)다. 합성 ID는 `{library ID}_SECURITY_G1U_{UNTYPED|TYPED}_{접미}`, component는 두 쪽의 합을 이름순으로 둔다. 새 124 ID의 정렬 목록(LF 연결) sha256은 `2defb0587f72bcd367bd08cd65c1336c9e1d9fc36669f35cd037e18245427772`다. library 쪽 LJ 명명형이 없으므로 LJ 계열 G1U의 분류 profile은 0이다.
+5. **정책 5 family 유효 target.** 정본 `:806`의 G1U-only 부분("whole-file G1U-only 물리0/1, L/LJ/LC/LJC+G1U-only 물리1은 같은 구성+CONS2로 … 명시 이행한다")을 **대체한다.** `G1U_ONLY`는 target None(명시 이행 미지원)이다. 이행은 역할 component를 만들지 않으며, consent 역할 layout은 정상 열기가 CONS2를 더한 뒤 `G1U_CONS2`로 이행한다. `L_G1U_ONLY`·`LJ_G1U_ONLY`·`LC_G1U_ONLY`·`LJC_G1U_ONLY`는 `F2_L`·`F2_LJ`·`F2_LC`·`F2_LJC`이며 옛 표 정리만 하고 CONS는 없다. 나머지 25 family와 golden map20은 그대로다. formal `G09a-X-G1U-01`~`04`의 `target_profile` 기대도 이 표가 대체한다.
+6. **정리 허용 component(a-3 입력).** 정리 대상은 source component − target component이고, `{security.consent.legacy, security.grants_legacy}`의 부분집합이어야 한다. `*_G1U_CONS2*`는 `security.grants_legacy`, L 계열 `*_G1U_ONLY`는 둘 다다. L 계열 `*_G1U_ONLY`의 trio 정리는 다음 세 조건에서만 한다.
+   - 그 경로에 consent·consent1-legacy 역할이 없다.
+   - 정리하는 표와 표별 행 수를 change_contract·preview의 typed 사실로 둔다.
+   - 되돌림은 before-image로 `ROLLBACK_SAFE` 창 안에서만 한다.
+   local endpoint 승인 상실의 문구는 b 몫이다.
+7. **범위 문장 대체.** D26 끝 문단과 D28 "범위·채택·역할"의 "무타입 G1U 지원, L 계열 16 family … 범위 밖"을 대체한다. 지원은 S 4 family × 변형 2와 L/LC/LJC × 4 family × 변형 2다. CONS2 없는 G1U + cost(C05), LJ 계열, non-G1U Library·security 동거, CONS2 local3·cost meta8은 계속 밖이다.
+8. **기존 기대의 명시 대체(D28-AM1 꼴).** `_D28_HAND`와 그 sha `51ec8942…`, `_A1_HAND`와 그 sha `fc3dc5c6…`는 고치지 않는다.
+   - `PRIVATE-GU014`(c04-untyped, 물리 0): None → `LEGACY_SECURITY_G1U_UNTYPED_ONLY` KNOWN_LEGACY. d22·inventory2 trace는 D28 손 기대와 byte 동일하고, shape·version·DTO는 손 literal `_G1C_AM8`이다.
+   - `PRIVATE-GU017`(library.core + C04, 물리 1): None → `LEGACY_LIBRARY_H0G0_SECURITY_G1U_TYPED_ONLY` KNOWN_LEGACY. 같은 규칙이다.
+   - a-1 정책: 덮어쓰기 표 `_G1C_HAND["policy_override"]`가 위 5 family의 유효 target을 준다. 정책 시험의 golden 비교는 원 target을 유지하고, 정책 감사의 지원 칸 수는 24 → 22다.
+9. **비권위.** D28-AM0 5항 그대로다. KNOWN_LEGACY/MIGRATION_REQUIRED는 이행 실행, owner/ACK, 동의·금융·삭제 권위를 주지 않는다. old grant는 30 family 모든 물리 칸에서 승계하지 않고(`old_grant_transferred=false`), 분류기는 `security_grants` 행을 읽지 않는다.
+
+### 범위·채택·역할
+
+설계 r2(계약 `33588a0b…`, 경우의 수 `05bfd454…`)는 판정 G09A-G1U-CLS-DECISIONS-R2(`3b9b198a…`)로 봉인 기준이 됐다. 구현 봉인 `build/g09a-g1u-cls/impl/seal.md`(`0b781375…`, 2026-12-26T20:47:19Z)는 GR2-01(D18 재결속에서 시험이 고칠 곳 넷), GR2-02(trace 감사 범위), GR2-03(`_A1_HAND` 보존과 덮어쓰기 표)을 코드 전에 고정했다. 코드 기준은 main `f73b4a8a`이고 구현 작성자는 rcy-claude-p8이다. 비작성자 코드 검토는 root 하위 검토자, 세 모듈 B·변이·정확 tree QA는 HEAVY 슬롯 차례에 root가 시작한다. a-3 코드보다 먼저 공개하고, a-3p는 그 위에서 rebase한다(Q6).
+
+### 구현
+
+- **`src/recoryn/schema.py`.** `_table`의 세 줄(`:297-298`·`:300`)만 3390줄 앞에서 줄 수를 지키며 바꿨다. D18 좌표(`3110-3223`·`3261-3309`·`3312-3316`·`3319-3390`, raise 줄 `3270`·`3295`·`3296`·`3305`)는 움직이지 않았다. legacy 루프는 `_LEGACY_INSPECTION_PROFILES`(26행, 그대로) 뒤에 합성 60행 `_G1U_CLS_PROFILES`를 이어 보고, component를 이름순으로 읽는다. 26행에서는 이미 이름순이라 읽기 순서가 바뀌지 않는다. 무타입 쌍은 `_G1U_CLS_UNTYPED_TWIN`(64)으로 `security.grants_legacy` 차례에 고른다. `_LEGACY_COMPONENTS`·`_LEGACY_COMPONENT_DDL`·`_CATALOG`·`_IDENTIFIERS`는 그대로다. `_G1U_NAMED_POLICY` 5행과 정리 허용 `_G1U_LEGACY_ONLY_COMPONENTS`를 더했다.
+- **D18 fixture 재결속 기록 1.** 네 값만 바뀐다. `prior_fixture_sha256`은 `5d67f5c4…`(183,259 B), `prior_source_sha256`은 `93fc8d4c…`, `current_source_sha256`과 `literals.source_binding.current_source_SHA256`은 새 `schema.py` LF sha다. 좌표 다섯은 prior = current 그대로다. fixture 길이는 183,259 B 그대로다.
+- **`tests/unit/test_schema_catalog.py`.** fixture 원본 sha literal, 현재 rebinding의 세 값, source_binding 한 값을 바꾸고, 이번 재결속을 되돌려 `5d67f5c4…`를 다시 만드는 사슬 고리를 하나 더했다. 앞 고리(a-1·D28·D27)는 그대로다.
+- **`tests/property/test_management_wire_case_space.py`.** `_private_legacy_g1u_cls_nodes()`가 새 168 node를 선택 범위에 더한다.
+
+### 경우의 수
+
+새 node는 `test_private_g1u_cls[G1C-…]` 167개와 `test_private_g1u_cls_literal_audit` 1개다. 이름은 D28 감사의 node 부분 일치(`::test_private_legacy_g1u`)에 걸리지 않도록 `test_private_g1u_cls`로 했다.
+
+| family | 행 | 뜻 |
+| --- | ---: | --- |
+| PASS | 128 | 새 명명 양성 전수(S 무타입 4 × 물리 0/1, 합성 120 × 물리 1) |
+| VERSION | 12 | 허용 밖 물리. 0·2 INVALID, 3 UNSUPPORTED |
+| VARIANT | 5 | 섞인 type 2, PK 순서, trio collation, library component type |
+| GRAMMAR | 4 | 다른 표 무타입, 제약 붙은 무타입, library 표 무타입, 따옴표 이름 |
+| MATCH | 14 | CONS2 없는 G1U + cost 9, non-G1U 동거, LJ 꼴, grant 단독, 관리 표 + 물리 2, 부분 library |
+| QUOTA | 2 | 합성 shape 누적 행 exact / 1 부족 |
+| OLDGRANT | 2 | grant 행이 있는 S·합성, grant 표 행 읽기 0 |
+
+- Ω = library 쪽 16 × G1U family 6 × 변형 2 × 물리 4 = 768이다. 기대는 양성 136(새 128 + D28 8), 허용 밖 물리 376, 미지원 256으로 나뉜다. layout 계열로 접은 192칸 위에서 선택 행의 2-tuple 덮음은 92/92다. pairwise는 전체 조합의 증명이 아니다.
+- 손 oracle은 봉인된 `_D27_HAND`·`_D28_HAND`의 component FP·shape 프로그램과 손 표별 index 목록(`_G1C_HAND["indexes"]`)에서 합성한다. 제품 표·parser·`expected_shape_wire`로 기대를 만들지 않는다. `_G1C_HAND`와 `_G1C_AM8`은 `_G1C_HAND_SHA256`으로 고정했다. 감사는 손 inventory 규칙을 D28 24행의 inventory2 손 기대로 교정한다.
+- trace 감사 범위(봉인 GR2-02)는 셋이다. (a) `PRIVATE-GU001`~`024` 가운데 GU014·GU017을 뺀 22행의 네 단계 trace는 `_D28_HAND`와 byte 동일하고 `_D28_HAND_SHA256`은 그대로다. (b) `PRIVATE-LS016` trace도 byte 동일하다. (c) GU014·GU017은 d22·inventory2가 D28 손 기대와 byte 동일하고, shape·version·DTO만 `_G1C_AM8`과 일치한다.
+- 변이 GM-01~17은 설계 r2 §7 그대로다. GM-16(별도 사전 읽기)의 kill 행은 감사, PASS trace, LS016이다. GM-17은 `_tokens`가 따옴표 식별자를 소문자로 바꾸지 않는 꼴이며 G1C-G004가 잡는다.
+
+### 봉인과 다른 점
+
+- **G1C-G004 분류 입력.** 봉인 r2는 `"Security_Grants"`(따옴표·대소문자)의 분류를 KNOWN_LEGACY로 적었다.
+  - inventory 투영의 `known` 집합(`schema.py:3116-3118`, D18 좌표 구역)이 `security_grants`를 catalog 객체로 보지 않는다. 그래서 대소문자가 다른 표 이름은 원 표기로 남고 `_inv_parse_table`이 None을 낸다. 기존 동작이고 유형 지정도 같다.
+  - 고치려면 좌표 구역을 편집해야 해 정지 조건에 걸린다.
+  - 그래서 G004는 따옴표 소문자 `"security_grants"`로 분류(KNOWN_LEGACY)한다. 세 표기 `"Security_Grants"`·`[security_grants]`·`` `SECURITY_GRANTS` ``는 `_objects` 직접 기술로 같은 손 모델임을 본다.
+  - 대소문자가 다른 전체 파일이 무타입·유형 지정 모두 None이라는 것은 감사가 단언한다(AM-G1U 2, 구현 검토 IR-01).
+- **QUOTA 합성.** 봉인 r2는 LJC 무타입 COST2 합성을 적었다.
+  - 독립 손 비용이 있는 것은 D27 quota(LC H3G3 S1)와 D28 quota(유형 지정 COST2)뿐이다. 그래서 그 둘을 한 파일에 둔 `LEGACY_LIBRARY_H3G3_CONTENT_S1_SECURITY_G1U_TYPED_CONS2_LOCAL4_COST2_META9`을 쓴다.
+  - 손 비용은 두 상세의 query별 비용을 합하고, `sqlite_schema` 읽기만 두 부분의 행·cell을 더한다.
+  - **예산 측정(IR-02):** 가장 큰 합성 `LEGACY_LIBRARY_H3G3_CONTENT_S1_JOBS_R1K1_SECURITY_G1U_{TYPED|UNTYPED}_CONS2_LOCAL4_COST2_META9`의 shape 단계 누적 사용량을 쟀다.
+    - 결과: 1,358행, text 221,273 B(유형 지정) / 220,683 B(무타입)
+    - 제품 caller 예산(행·text 각 1,000,000, `maintenance/__init__.py:162-187`) 대비 text 약 22%, 행 약 0.14%다.
+    - 검토자 `probe_budget.py` `c900263e`와 작성자 재측정이 같다.
+- **`_table` 편집은 세 줄이다.** 계약 r2 §3.1은 두 줄(`:297-298`)이라 적었다. 실제로는 `:300`(`column_type or ""`)까지 세 줄을 바꿨다. 모두 줄 수 보존이고 D18 좌표 밖이다.
+- **덮어쓰기 표 이름.** 봉인 GR2-03의 `_G1U_CLS_POLICY_OVERRIDE` 대신 `_G1C_HAND["policy_override"]`에 두었다. 같은 `_G1C_HAND_SHA256` 고정 안이다.
+- **D28 감사 적응 불요.** 설계 r2 AM 8의 "D28 감사 `[:26]` 접두 비교"는 필요 없었다. 합성 profile과 무타입 쌍을 별도 표에 두어 `_LEGACY_INSPECTION_PROFILES`(26)·`_LEGACY_COMPONENTS`가 그대로이고, D28 감사는 원문 그대로 통과한다.
+
+### 남는 것
+
+- 세 모듈 B, 변이 GM-01~17, 정확 tree QA는 HEAVY 슬롯 차례다.
+- BASE가 무타입 G1U 파일을 열면 `G1U_UNTYPED_CONS2_LOCAL4`(UI 경로는 `…_COST2_META9`)가 된다는 것은 코드 추론이다. a-3 BASE probe가 관측으로 확정한다.
+- a-3 HELD_G1U 88행의 되살림(배치 C fixture `LEGACY_LIBRARY_H3G3_CONTENT_S1_JOBS_R1K1_SECURITY_G1U_TYPED_CONS2_LOCAL4_COST2_META9`, target `F2_LJC_CONS_COST2`)과 L `*_G1U_ONLY`의 trio 정리, 배치 C 단일 DB hook 규칙은 a-3 추록 몫이다.
+- 배정표 행은 뒤 문서 commit에서 다룬다.

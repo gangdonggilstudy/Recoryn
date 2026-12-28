@@ -413,6 +413,17 @@ def _private_legacy_g1u_nodes():
     } | {base + "test_private_legacy_g1u_literal_audit"}
 
 
+def _private_legacy_g1u_cls_nodes():
+    """G09A-G1U-CLS: the 167 hand rows (case space r2 §4) and their literal audit."""
+    base = "tests/unit/test_schema_catalog.py::"
+    rows = [("P", 128), ("V", 12), ("A", 5), ("G", 4), ("M", 14), ("Q", 2), ("O", 2)]
+    return {
+        base + "test_private_g1u_cls[G1C-" + prefix + str(i).zfill(3) + "]"
+        for prefix, count in rows
+        for i in range(1, count + 1)
+    } | {base + "test_private_g1u_cls_literal_audit"}
+
+
 def _a1_nodes():
     base = "tests/unit/test_schema_catalog.py::"
     handoff = (1, 2, 3, 5, 6, 7, 8, 9, 10, 12, 15, 16, 17, 18, 19, 20, 22)
@@ -474,6 +485,7 @@ def test_management_wire_selected_scope(request):
         | _private_legacy_security_nodes()
         | _private_legacy_lcprefix_nodes()
         | _private_legacy_g1u_nodes()
+        | _private_legacy_g1u_cls_nodes()
         | _a1_nodes()
     )
     assert not any(

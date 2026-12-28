@@ -294,10 +294,10 @@ def _table(cursor: _Cursor, name: str) -> _Shape:
                 raise _invalid()
             continue
         column_name = item.name()
-        column_type = item.pop()[1]
-        if column_type not in {"INTEGER", "TEXT", "REAL", "BLOB"} or column_name in columns:
+        column_type = item.pop()[1] if item or name != "security_grants" else None
+        if column_type not in {"INTEGER", "TEXT", "REAL", "BLOB", None} or column_name in columns:
             raise _invalid()
-        column: list[Any] = [column_name, column_type, False, None, 0, 0, "BINARY"]
+        column: list[Any] = [column_name, column_type or "", False, None, 0, 0, "BINARY"]
         columns[column_name] = column
         while item:
             if item.take("NOT"):
@@ -3743,11 +3743,18 @@ def _inspect_schema_with_legacy_jobs(
         projection = _collect_supplied_inventory(connection, inventory_budget)
         if projection is None:
             return None
-        for _profile_id, names, _versions in _LEGACY_INSPECTION_PROFILES:
+        for _profile_id, names, _versions in _LEGACY_INSPECTION_PROFILES + _G1U_CLS_PROFILES:
+            # Reads follow the profile tuple's name order (canonical :2408); the 26 named
+            # profiles already list the pool in that order, the G1U-CLS composites need the sort.
             components = tuple(
-                component
-                for component in _CP_COMPONENTS + _LEGACY_COMPONENTS
-                if component[0] in names
+                sorted(
+                    (
+                        component
+                        for component in _CP_COMPONENTS + _LEGACY_COMPONENTS
+                        if component[0] in names
+                    ),
+                    key=lambda component: component[0],
+                )
             )
             objects = tuple(sorted(obj for component in components for obj in component[3]))
             if projection.logical_objects == objects:
@@ -3769,9 +3776,14 @@ def _inspect_schema_with_legacy_jobs(
             wire = _component_shape_wire_read(connection, expected, reader=read)
             observed_fp = "recoryn-shape-v1:" + _shape_sha256(wire).hexdigest()
             if observed_fp != fixed_fp:
-                return _SchemaInspectionFacts(
-                    "INVALID", "SCHEMA_COMPONENT_MISMATCH", None, None, (), None
-                )
+                # G09A-G1U-CLS (AM-G1U 3): the untyped and the typed G1U share one partition;
+                # the one read of security.grants_legacy picks the twin whose fixed FP it equals.
+                if name == "security.grants_legacy" and observed_fp == _G1U_UNTYPED_GRANTS_FP:
+                    _profile_id = _G1U_CLS_UNTYPED_TWIN[_profile_id]
+                else:
+                    return _SchemaInspectionFacts(
+                        "INVALID", "SCHEMA_COMPONENT_MISMATCH", None, None, (), None
+                    )
             facts.append(ComponentFact(name, version, observed_fp))
         physical = _inventory_stamp(
             _inventory_read_rows(
@@ -3988,6 +4000,40 @@ def _legacy_expected(component: str) -> _Shape:
     }
 
 
+# G09A-G1U-CLS (AM-G1U 1-4): the canonical untyped G1U (golden legacy_variants.G1U, 652 B) is the
+# same security.grants_legacy v1 with its own fixed FP. L/LC/LJC + G1U files are named by the
+# library profile and the standalone G1U profile they consist of; LJ has no library form. The
+# untyped and typed twins share one partition and are told apart only at the grants read.
+_G1U_UNTYPED_GRANTS_FP = (
+    "recoryn-shape-v1:7c59f8580cf34879f134570171511b6b888adffaea82ba42d6e2811c6027dfc8"
+)
+
+
+def _g1u_cls_profiles() -> tuple[
+    tuple[tuple[str, tuple[str, ...], tuple[int, ...]], ...], dict[str, str]
+]:
+    library = [p for p in _LEGACY_INSPECTION_PROFILES if p[0].startswith("LEGACY_LIBRARY_")]
+    security = [
+        p for p in _LEGACY_INSPECTION_PROFILES if p[0].startswith("LEGACY_SECURITY_G1U_TYPED_")
+    ]
+    composites = []
+    twins = {typed: typed.replace("_G1U_TYPED_", "_G1U_UNTYPED_") for typed, _, _ in security}
+    for library_id, library_names, library_versions in library:
+        for typed, security_names, _ in security:
+            composite = library_id + "_" + typed.removeprefix("LEGACY_")
+            names = tuple(sorted(library_names + security_names))
+            composites.append((composite, names, library_versions))
+            twins[composite] = composite.replace("_G1U_TYPED_", "_G1U_UNTYPED_")
+    return tuple(composites), twins
+
+
+_G1U_CLS_PROFILES, _G1U_CLS_UNTYPED_TWIN = _g1u_cls_profiles()
+
+# G09A-G1U-CLS (AM-G1U 6, a-3 input): the only components a migration may clean up as "old
+# tables"; source minus target of every supported G1U profile lies inside this set.
+_G1U_LEGACY_ONLY_COMPONENTS = frozenset({"security.consent.legacy", "security.grants_legacy"})
+
+
 # G09a a-1 (decision D-6): which physical user_version a store may open, judged only from the
 # facts that store read on its own connection. Pure: no I/O, no admission, no ownership. A
 # store without a verified g09.management registry (ABSENT) keeps the old 0/1 guards and never
@@ -4020,12 +4066,16 @@ def _format_open_versions(role: str, registry: str) -> tuple[int, ...]:
 # explicitly to the same layout plus consent (and its supported cost); G1U plus cost without
 # CONS2 is unsupported. The policy is the same for the untyped and the observed typed grants
 # variant; it is a schema fact only and grants no migration, consent, cost or deletion right.
+#
+# G09A-G1U-CLS (AM-G1U 5, replacing the G1U-only part of canonical :806): a migration never
+# creates a role component, so whole-file G1U_ONLY has no target (normal opening adds CONS2
+# first) and L-family *_G1U_ONLY only cleans its old tables up into the library profile.
 _G1U_NAMED_POLICY: tuple[tuple[str, tuple[int, ...], str | None], ...] = (
-    ("G1U_ONLY", (0, 1), "F2_S_CONS"),
-    ("L_G1U_ONLY", (1,), "F2_L_CONS"),
-    ("LJ_G1U_ONLY", (1,), "F2_LJ_CONS"),
-    ("LC_G1U_ONLY", (1,), "F2_LC_CONS"),
-    ("LJC_G1U_ONLY", (1,), "F2_LJC_CONS"),
+    ("G1U_ONLY", (0, 1), None),
+    ("L_G1U_ONLY", (1,), "F2_L"),
+    ("LJ_G1U_ONLY", (1,), "F2_LJ"),
+    ("LC_G1U_ONLY", (1,), "F2_LC"),
+    ("LJC_G1U_ONLY", (1,), "F2_LJC"),
     ("G1U_CONS2", (0, 1), "F2_S_CONS"),
     ("L_G1U_CONS2", (1,), "F2_L_CONS"),
     ("LJ_G1U_CONS2", (1,), "F2_LJ_CONS"),
